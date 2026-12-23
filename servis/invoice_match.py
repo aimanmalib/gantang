@@ -6,9 +6,9 @@ import re
 from decimal import Decimal
 
 from teras.balasan import missing, reply
-from teras.invois import Books, cents, explain, invoice_total, ledger_total, money, within_tolerance
+from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, "
           "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price.")
 WHY_DISTINCT = "Recomputes the invoice line by line, values each quantity and price exception, and tests which named item explains the ledger difference."
@@ -102,7 +102,7 @@ def finish(text, reconciled, gap, loose, code, **details):
     """`loose` are the amounts that found no place in the calculation: the answer then says so and is given with less confidence."""
     notes = []
     if loose:
-        listed = " and ".join(money(value, code) for value in loose[:5])
+        listed = " and ".join(value if isinstance(value, str) else money(value, code) for value in loose[:5])
         notes = [f"Not used in the calculation: {listed}. If this amount belongs to the invoice or the ledger, say which, and ask again."]
         text += f" This reading is not certain: {listed} could not be placed."
     return reply(text, method=METHOD, confidence="unplaced" if loose else "computed", verdict="reconciled" if reconciled else "not_reconciled",
@@ -122,6 +122,9 @@ async def answer(ask, client):
     ledger, posting, balance = ledger_total(books)
     invoice, sums, slip = invoice_total(books, base, ledger)
     code = books.currency
+    lines_worth = sum(line.quantity * line.price for line in books.of("invoice") if line.price is not None)
+    if invoice is not None and invoice < lines_worth and not books.discounted and not books.find("discount") and any(line.price is None for line in books.of("invoice")):
+        books.doubts.append(invoice)
     order_total = next(iter(books.amounts("total", "po")), None) if not any(line.price for line in books.of("po")) else None
     if invoice is None:
         return missing(["the invoice amount"], EXAMPLE, METHOD)
@@ -133,7 +136,7 @@ async def answer(ask, client):
             return missing([f"the exchange rate between {' and '.join(books.mixed)}"], "add: at an exchange rate of 1.08", METHOD)
         invoice, sums, code = converted
 
-    credit, debit = books.once("credit"), books.once("debit_note")
+    credit, debit = share(books, "credit", invoice), books.once("debit_note")
     books.place("credit", "debit_note")
     expected = invoice - credit + debit
     parts = [f" less credit {money(credit, code)}" if credit else "", f" plus debit note {money(debit, code)}" if debit else ""]
@@ -141,7 +144,7 @@ async def answer(ask, client):
         findings.append({"check": "order total", "amount": invoice - order_total,
                          "text": f"invoice total {money(invoice, code)} is above the order total {money(order_total, code)} by {money(invoice - order_total, code)}"})
         over = invoice - order_total
-    rate = books.percent("tax") or Decimal(0)
+    rate = books.tax_rate() or Decimal(0)
     over_gross = cents(over * (1 + rate)) if books.lines else over
     said, gap, settled, explained = [], Decimal(0), True, False
     if ledger is not None:
@@ -176,13 +179,14 @@ async def answer(ask, client):
     body = " ".join(part for part in (body, sums, posting) if part)
     shown = gap if gap and not settled else (over_gross or slip or (Decimal(0) if explained else gap))
     added = sum(books.once(part) for part in ("tax", "freight", "other"))
-    if ledger is None or not added or gap != -added:
+    taxed = added or any(books.percent(part) for part in ("tax", "freight", "other"))
+    if ledger is None or not taxed or INSIDE.search(books.text) or (books.lines and gap != -added):
         books.place("tax", "freight", "other")  # parts of the stated total; a ledger that is higher by just that much leaves it open whether they were in it
     if settled and books.once("payment") == invoice:
         books.place("payment")  # payments that add up to the invoice agree with it, such as "two instalments of $1,200"
     if order_total is not None:
         books.place_values("po", order_total)
-    loose = books.loose(invoice, expected, ledger, base, over, over_gross, invoice - over_gross)
+    loose = books.loose(invoice, expected, base, over, over_gross, invoice - over_gross, ledger=ledger)
     if expected < 0:
         loose = loose or [invoice]  # nobody asks about an invoice below zero: a figure was read for the wrong thing
     return finish(body, good, shown, loose, code, invoice_total=invoice, expected_amount=expected, ledger_total=ledger,

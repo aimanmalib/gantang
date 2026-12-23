@@ -61,7 +61,7 @@ def test_odd_input_never_breaks_the_reply(http, name):
 
 
 REPEATED = ["1 units ", "invoice 5 units at $5 ledger ,", "1" + " " * 50, "a.", "1,", "$5 in of for ", "a-", "how many euro per ", "received the ",
-            "$5 total ", "1 has been ", "A-1 $5 and ", "invoice 1001 $5 ", "$5 for ", ". ", '"', "a:"]
+            "$5 total ", "1 has been ", "A-1 $5 and ", "invoice 1001 $5 ", "$5 for ", "We paid $5. ", ". ", '"', "a:"]
 
 
 @pytest.mark.parametrize("name", LIVE)

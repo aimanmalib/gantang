@@ -49,3 +49,16 @@ in the calculation. If one is left over, the reply uses the rule `unplaced` in `
 `limits`. An open ledger balance is compared with the invoice less the payments, because a balance that ignores a payment is an error even when it equals the invoice.
 
 `teras/invois.py` holds the totals and the reasons for a difference; `servis/invoice_match.py` keeps the line match and the wording of the reply.
+
+## D9. An amount counts only when the sentence says whose it is
+
+Extends D8. Marking what is left over was not enough: an amount could be added to the ledger only because the ledger was the last document named ("why is it off by
+$500?"). `teras/pasti.py` now decides for each unlabelled amount whether the words around it tie it to a document. If they do not, it is kept out of the totals and
+named in the reply. The same holds for:
+
+- a percentage that took no part, and tax or freight that may or may not be inside the stated total;
+- an amount repeated in another sentence. It counts again when the text gives another date or says "another"; it counts once when the text points back to it
+  ("the $1,000 payment"); otherwise the reply says that it is not sure;
+- amounts that did not happen or belong to another time ("a credit was requested", "last month"), fractions in words, and "paid twice".
+
+The cost is that some correct answers carry the confidence 0.4. A wrong figure given as certain is worse than a right one given with a warning.

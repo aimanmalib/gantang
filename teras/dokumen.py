@@ -7,30 +7,36 @@ from bisect import bisect
 from dataclasses import dataclass
 from decimal import Decimal
 
-from teras.soalan import sentences, tokens
+from teras.pasti import GAP_AFTER, OWN_NOUN, POINTING, hedged, is_charge, tied
+from teras.soalan import MONTH, sentences, tokens
 
 DOCUMENTS = {
-    "ledger": r"(?:general |ap |accounts payable |sub-?)?ledger|accounts payable|gl\b|posted|postings?|booked|recorded|journal|(?:the|our|its) books|"
+    "ledger": r"(?:general |ap |accounts payable |sub-?)?ledger|accounts payable|gl\b|posted|postings?|booked|recorded|journal|(?:the|our|its|my|your|their) books|"
               r"ap\b|erp|entry|entries|accounting (?:system|records?)",
     "po": r"purchase orders?|pos?\b|ordered|order\b|contract(?:ed)?|agreed|authori[sz]ed|approved",
     "receipt": r"goods receipts?(?: notes?)?|receiving (?:report|log|record)s?|grns?\b|delivery notes?|packing slips?|received(?! (?:an?|the|your|our) (?:\w+ )?invoice)|"
-               r"delivered|receipts?|warehouse (?:confirmed|counted|log)",
+               r"delivered|receipts?|time ?sheets?|warehouse (?:confirmed|counted|log)",
     "invoice": r"invoices?|invoiced|billed|bills?\b|charged|charges",
 }
 CONCEPTS = {
-    "unit_price": r"each\b|per (?:unit|piece|item|box|case|kg|hour|licen[cs]e|seat|\w+)|apiece|/ ?(?:unit|ea|pc|kg|hr|hour)\b|unit (?:price|cost)|price per unit",
-    "credit": r"credit (?:notes?|memos?)|credit of|credited(?! to)|credits?\b(?! (?:to|card|terms?|account))",
+    "unit_price": r"each\b|per (?:unit|piece|item|box|case|kg|hour|licen[cs]e|seat|\w+)|apiece|/ ?(?:unit|ea|pc|kg|hr|hour)\b|unit (?:price|cost)|price per unit|"
+                  r"(?:agreed|contract(?:ed)?|hourly|daily|unit|po|order) (?:rate|price)",
+    "credit": r"credit (?:notes?|memos?)|credit of|credited(?! to)|credits?\b(?! (?:to|card|terms?|account))|refund(?:s|ed)?\b",
     "debit_note": r"debit (?:notes?|memos?)",
     "withholding": r"withholding(?: tax)?|withheld|retention|retainage",
-    "tax": r"(?:sales |state |input )?tax\b|vat\b|gst\b|hst\b",
+    "tax": r"(?:(?:sales|state|input|output|service|consumption|value[- ]added|local|city|excise|import|goods and services|use|turnover) )?tax\b|vat\b|[ph]st\b|"
+           r"[csiq]?gst\b|sst\b|qst\b|ppn\b|iva\b|tva\b|mwst\b|(?:(?:import|customs|excise|stamp) )?dut(?:y|ies)\b|lev(?:y|ies)\b",
     "freight": r"freight|shipping|handling|delivery (?:charge|fee)s?|surcharge",
     "discount": r"discounts?|rebate",
-    "payment": r"payments?\b(?! terms)|paid|remitted|remittance|deposit|prepaid|prepayment|advance",
-    "tolerance": r"toleran\w+|threshold",
+    "payment": r"(?:(?:down|up-?front|initial|partial|part|advance|interim|progress|prior) )?payments?\b(?! terms)|paid|remitted|remittance|deposit|prepaid|"
+               r"prepayment|advance",
+    "tolerance": r"toleran\w+|threshold|allow\w*(?: for)?(?: an?)? (?:variance|difference)|(?:differences?|variances?)(?: of)? (?:under|below|up to|less than|within|"
+                 r"smaller than)",
     "rate": r"exchange rate|fx rate",
     "fee": r"(?:bank|wire|transfer|transaction|processing) (?:fees?|charges?)",
-    "other": r"(?:[a-z-]+ )?fees?\b",
-    "claimed": r"difference|discrepancy|variance|mismatch|gap",
+    "other": r"(?:[a-z-]+ )?fees?\b|(?:service|admin\w*|fuel|set-?up|call-?out) charges?|mark-?up\b|interest\b|penalt(?:y|ies)\b",
+    "claimed": r"difference|discrepancy|variance|mismatch|gap\b|shortfall|(?:off|out|short|differs?|differ|apart|lower|higher|less|more|exceeds?[\w ]*|wrong|misses|"
+               r"(?:over|under)(?:stated|states?|posted|recorded|paid|billed|charged)?(?: it| the \w+)?) by|missing|the other",
     "subtotal": r"sub-?total|before tax|excluding (?:tax|vat|gst)|pre-tax|net of tax|goods\b(?! (?:receipts?|received|notes?))|merchandise|net\b(?! (?:balance|amount due))",
     "balance": r"balance|outstanding|open item|remaining|owed|owing|unpaid|open\b|due\b(?! (?:on|in|by|date|within))",
     "total": r"total|amount(?: due)?|gross|including (?:tax|vat|gst)|sum",
@@ -41,6 +47,8 @@ PREFIXES = {"inv": "invoice", "invoice": "invoice", "po": "po", "purchase order"
 FILLER = (r"(?:\s|\(|\)|,(?= (?:including|excluding))|(?:in|of|for|as|is|was|has|have|had|been|already|a|an|the|early|payment(?= discount)|"
           r"trade|state|still|now|currently|\d+(?:\.\d+)?%)\b)*")
 BREAK = re.compile(r"[;,()+]|\band\b|\bplus\b|\bbut\b|\bwhile\b|\bless\b|\bminus\b|(?<!paid )\bwith\b|\bagainst\b|\bversus\b|\bvs\b", re.I)
+
+CLAUSE = re.compile(BREAK.pattern + r"|:(?=\s+(?:the |our |an? )?invoice)", re.I)
 
 DOC_RE = {name: re.compile(rf"\b(?:{pattern})", re.I) for name, pattern in DOCUMENTS.items()}
 CONCEPT_RE = {name: re.compile(rf"(?<!\w)(?:{pattern})", re.I) for name, pattern in CONCEPTS.items()}
@@ -64,10 +72,12 @@ LEADS_ON = re.compile(r"\w*(?:[\s:=(]|(?:amounts?|due|value|price|charges?|fee|i
 LABELLED = re.compile(rf"(?<!\w)(?:{'|'.join(f'(?:{pattern})' for pattern in CONCEPTS.values())})\w*(?:[\s:=(]|(?:of|is|was|for|due)\b)*$", re.I)
 PRICE_BEFORE = re.compile(r"(?:\bat|@|[x×]|\bfor|\b(?:price|rate|cost)(?: of)?|\bpriced at|=|:)\s*$|\b(?:unit|contract|agreed)\w* (?:price|cost|rate)\b", re.I)
 FOR_ID = re.compile(r"\s+(?:for|against|on)\s+(?:invoice\s+)?", re.I)
-LISTED = re.compile(r"[\s,]*(?:\b(?:on|dated)\b)?[\s,]*(?:\band\b|\bplus\b|\bthen\b|&)\s*(?:(?:then|later|another|a (?:second|third|further|final))\b)?"
+LISTED = re.compile(rf"[\s,]*(?:\b(?:on|dated|in)\b)?[\s,]*(?:{MONTH}\b)?[\s,]*(?:\band\b|\bplus\b|\bthen\b|&)\s*(?:(?:then|later|another|a (?:second|third|further|"
+                    rf"final))\b)?"
                     r"\s*(?:(?:one|of|for)\b\s*)*", re.I)
-HEADING = re.compile(r"\b(?:payments|credits|credit notes|credit memos|deposits|entries|postings)\b\s*(?:of|:|were|are)?\s*$", re.I)
-COUNTED = r"entr(?:y|ies)|postings?|payments?|invoices?|bills|credits?|debits?|instal+ments?|transactions?|deposits?|remittances?|charges?|amounts?|lines?|items?"
+HEADING = re.compile(rf"\b(?:payments|credits|credit notes|credit memos|deposits|entries|postings)\b\s*(?:of|:|were|are)?\s*(?:(?:in |on )?{MONTH}\s*)?$", re.I)
+COUNTED = (r"entr(?:y|ies)|postings?|payments?|invoices?|bills|credits?|debits?|instal+ments?|transactions?|deposits?|remittances?|charges?|amounts?|lines?|items?|"
+           r"(?:notes?|memos?)")
 COUNT = re.compile(rf"\b(?P<n>two|three|four|five|six|\d{{1,2}})\s+(?:\w+\s+)??(?:{COUNTED})\s+(?:of|for|at)\s*$", re.I)
 PAID_IN = re.compile(r"payment|instal|deposit|remit", re.I)
 INVOICE_OF = re.compile(r"\binvoice\b[^;,]*\b(?:of|for|is|was)\s*$", re.I)
@@ -90,6 +100,9 @@ class Fact:
     sentence: int = 0
     paid: bool = False    # "the invoice of $4,000 was paid"
     placed: bool = False  # set once the amount has a part in the answer
+    said: str = ""        # the whole sentence
+    tied: bool = True     # the words around it say whose amount it is
+    hedged: bool = False  # "a credit was requested", "last month's bill"
 
 
 @dataclass
@@ -116,7 +129,7 @@ class Sentence:
 
     def __init__(self, text, start, end, carried):
         named = sorted((m.start(), m.end(), name) for name, pattern in DOC_RE.items() for m in pattern.finditer(text, start, end))
-        self.breaks = [m.start() for m in BREAK.finditer(text, start, end)]
+        self.breaks = [m.start() for m in CLAUSE.finditer(text, start, end)]
         self.steps = []  # (position from which it holds, document)
         here, last, clause, seen = carried, None, -1, set()
         for at, stop, name in sorted([*named, *((m.start(), m.end(), None) for m in WHOSE.finditer(text, start, end))], key=lambda step: step[:2]):
@@ -154,7 +167,7 @@ def _name(token):
     return name.lstrip("# ")
 
 
-def _labels(text, inside, end):
+def _labels(text, inside, start, end):
     """The label written after each figure, or None when that label introduces the next figure ("at $1.50 total $300").
 
     Figures with nothing but labels between them form a chain. A chain that opens with a label ("tax $80 total $1,080") has its labels in front;
@@ -169,13 +182,17 @@ def _labels(text, inside, end):
         after = text[token.end:follower.start if follower else end]
         name, match = next(((name, m) for name, pattern in AFTER_RE.items() if (m := pattern.match(after))), (None, None))
         if token.kind == "percent":
-            labels[index], chain = None if name in ("total", "subtotal", "balance", "payment") else name, []
+            name = "discount" if re.match(r"\s*off\b(?! by)", after, re.I) else name
+            labels[index], chain = None if name in ("total", "subtotal", "balance") else name, []
+            continue
+        if GAP_AFTER.match(text, token.end, end):
+            labels[index], chain = "claimed", []
             continue
         chain.append((index, name))
         if name and follower is not None and follower.kind in FIGURES and LEADS_ON.fullmatch(after, match.end()):
             continue
         head = chain[0][0]
-        before = text[inside[head - 1].end if head else 0:inside[head].start]
+        before = text[inside[head - 1].end if head else start:inside[head].start]
         priced = PRICE_BEFORE.search(before) and head and inside[head - 1].kind == "quantity"
         behind = name is not None and not priced and not LABELLED.search(before)
         added = re.search(r"(?:\bplus|\+)\s*$", before, re.I)
@@ -186,7 +203,7 @@ def _labels(text, inside, end):
     return labels
 
 
-def _lists(text, inside):
+def _lists(text, inside, start):
     """Positions of the second and later amounts of a list: "payments of $1,000, $500 and $1,500", also with a date after each."""
     found, run, headed = set(), [], False
     figures = [index for index, token in enumerate(inside) if token.kind != "date"]
@@ -194,14 +211,14 @@ def _lists(text, inside):
         between = inside[one:two + 1]
         gap = "".join(text[a.end:b.start] for a, b in zip(between, between[1:], strict=False))
         if not run:
-            headed = HEADING.search(text[inside[one - 1].end if one else 0:inside[one].start])
+            headed = HEADING.search(text[inside[one - 1].end if one else start:inside[one].start])
         if inside[one].kind != inside[two].kind or inside[two].kind not in FIGURES:
             run = []
         elif LISTED.fullmatch(gap):
             found.update([*run, two])
             run = []
         else:  # a bare comma counts only when the list goes on to an "and"
-            run = [*run, two] if gap.replace(" on ", "").strip() == "," else []
+            run = [*run, two] if re.sub(rf"\b(?:on|in|{MONTH})\b", "", gap, flags=re.I).strip() == "," else []
             found.update(run if headed else [])
     return found
 
@@ -213,8 +230,9 @@ def read(text):
     for number, (start, end) in enumerate(sentences(text)):
         inside = [t for t in everything if start <= t.start < end]
         sentence = Sentence(text, start, end, carried)
-        labels, listed = _labels(text, inside, end), _lists(text, inside)
+        labels, listed = _labels(text, inside, start, end), _lists(text, inside, start)
         ref, edge, open_line, rated, earlier = "", start, None, None, None
+        since = start  # end of the last amount that belongs to a document
         for index, token in enumerate(inside):
             if token.kind == "id":
                 if token.extra not in ("line", "item", "account", "acct", "sku"):
@@ -228,8 +246,9 @@ def read(text):
             clause = BREAK.split(before)[-1]
             after = text[token.end:stop]
             following = DOC_AFTER.match(after)
-            if following:
-                doc = NAMED_AFTER[following["doc"].lower()]
+            own = OWN_NOUN.match(after) if POINTING.search(before) else None
+            if following or own:
+                doc = NAMED_AFTER.get((following or own)["doc"].lower(), "ledger" if own and own["doc"].lower() == "journal" else "invoice")
             if token.kind == "quantity" and re.fullmatch(COUNTED, token.extra):
                 continue  # "2 entries of $600" counts postings, not goods
             if token.kind == "quantity" or (token.kind == "number" and QTY_AFTER.match(after)) or (
@@ -255,8 +274,10 @@ def read(text):
             rated = concept if token.kind == "percent" else None
             if open_line and open_line.price is None and token.kind != "percent" and concept in (None, "unit_price", "claimed") and PRICE_BEFORE.search(
                     before) and (
-                    concept == "unit_price" or not re.search(r"\bfor\s*$", before, re.I)):
+                    concept == "unit_price" or open_line.quantity == 1 or not re.search(r"\bfor\s*$", before, re.I)):
                 concept = "unit_price"
+            if concept is None and open_line and open_line.price is not None and token.kind == "money" and doc == open_line.doc == "invoice" and is_charge(before, after):
+                concept = "other"
             of_invoice = INVOICE_OF.search(before)
             paid = bool(of_invoice) and concept == "payment" and labels[index] == "payment"
             if paid:
@@ -272,7 +293,7 @@ def read(text):
                 named = _last(CONCEPT_RE, clause)
                 concept = named[1] if named else "payment" if PAID_IN.search(count.group()) else None if concept == "unit_price" else concept
             if concept == "unit_price":
-                if open_line and open_line.price is None and open_line.doc == doc:
+                if open_line and open_line.price is None and open_line.doc == (doc or "invoice"):
                     open_line.price = token.value
                 else:
                     lines.append(Line(doc or "invoice", "", Decimal(0), token.value))
@@ -280,8 +301,19 @@ def read(text):
                 facts += [Fact(doc or "invoice", concept or ("percent" if token.kind == "percent" else "total"), token.value,
                                token.extra if token.kind == "money" else None, owner, before.strip(), token.kind == "percent", concept is not None,
                                index in listed, number, paid) for _ in range(times)]
+                so_far = text[since:token.start]
+                named_here = bool(following) or any(since <= t.start < token.start for t in inside if t.kind == "id") or any(
+                    pattern.search(so_far) for pattern in DOC_RE.values())
+                goods = index and inside[index - 1].kind == "quantity" and inside[index - 1].start >= since
+                sure = concept is not None or index in listed or token.kind == "percent" or paid or (
+                    index and inside[index - 1].kind == "id" and inside[index - 1].start >= since and not re.search(
+                        r"\b(?:we|why|other|so)\b", text[inside[index - 1].end:token.start], re.I)) or tied(
+                    before, so_far, after, goods, doc, earlier and earlier[0], named_here)
+                for fact in facts[-times:]:
+                    fact.said, fact.tied, fact.hedged = text[start:end], sure, hedged(before, after)
                 earlier = (doc, concept)
-            behind = AFTER_RE[concept].match(after) if token.kind == "money" and concept and concept == labels[index] else None
+                since = since if concept == "claimed" else token.end
+            behind = AFTER_RE[concept].match(after) if token.kind in ("money", "percent") and concept and concept == labels[index] else None
             edge = token.end + (behind.end() if behind else 0)  # "$80 tax = $1,080": the label is used up
         carried = sentence.document(end)
     return facts, lines

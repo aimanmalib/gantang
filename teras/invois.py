@@ -2,14 +2,22 @@
 
 Every amount that takes part in the answer is marked as placed. What stays unmarked is reported, so the reply can say that it is not sure.
 """
+import re
 from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 
 from teras.dokumen import read
+from teras.pasti import ASKED, FRACTION, NOT_RECEIVED, REPEATED, said_again
 
+# The tax is already inside the amount, or comes on top of it.
+INSIDE = re.compile(r"\bincl\w*|\bof which\b|\bbeing\b|\bcontain\w*|\bcomprising\b|\((?=[^)]*(?:\btax|\bvat|\bgst|\bsst|freight|shipping)\b)", re.I)
+ON_TOP = re.compile(r"\bplus\b|\bbefore (?:adding )?(?:\d[\d.]*% )?(?:\w+ )?(?:tax|vat|gst|sst)\b|\bexclu\w*|\bnet of (?:\w+ )?(?:tax|vat|gst|sst)\b|\badd(?:ed)?\b|"
+                    r"\bapplies\b|\bextra\b|\bon top\b|"
+                    r"\band (?:\w+ )?(?:tax|vat|gst|sst) (?:at|of) \d[\d.]*%", re.I)
+AFTER_PAYMENT = re.compile(r"\bafter (?:\w+ ){0,2}(?:\S*\d\S* )?(?:\w+ )?(?:payment|deposit|instal)", re.I)
 CENT, ZERO = Decimal("0.01"), Decimal(0)
-SIDE_NOTES = ("claimed", "tolerance", "rate", "percent")  # figures that say something about the amounts and are not amounts to place
+SIDE_NOTES = ("claimed", "tolerance", "rate")  # figures that say something about the amounts and are not amounts to place
 
 
 def cents(value):
@@ -34,7 +42,58 @@ class Books:
             other_side = [f for f in self.find("total", "ledger") if "debit" in f.text.lower() and (f.sentence, f.value) == (fact.sentence, fact.value)]
             if other_side and "note" not in fact.text.lower():
                 fact.concept = "total"
+        self.doubts = [match.group() for match in FRACTION.finditer(text)] + [match[1] for match in REPEATED.finditer(text)]  # figures whose part in the answer is a guess
+        self.doubts += [f.value for f in self.facts if f.hedged and not f.percent and f.concept not in SIDE_NOTES]
+        self.doubts += [f"{f.value.normalize():f}%" if f.percent else f.value for f in self.facts
+                        if f.concept in ("payment", "discount", "withholding") and ASKED.search(f.text)]  # "is that the 10% discount?" asks and does not tell
+        stated = {f.doc for f in self.facts if f.tied and f.concept in ("total", "subtotal", "balance")}
+        for fact in self.facts:
+            if not fact.tied and fact.doc in stated:
+                fact.concept = "stray"  # "where did the other $500 go?": nothing says that it is an amount of the invoice or the ledger
+            elif not fact.tied:
+                self.doubts.append(fact.value)
+        if not self.of("receipt"):
+            self.doubts += [f'"{match.group()}"' for match in NOT_RECEIVED.finditer(text)]
+        for fact in self.find("credit", "ledger"):
+            if re.match(r"\W*(?:with|less|minus)\b", fact.text, re.I) and not re.search(r"\bnot\b|\bunapplied\b", fact.said, re.I):
+                self.doubts.append(fact.value)  # "$1,000 with a credit of $200": is the credit already in the $1,000?
+        self._doubt_taxes()
+        self._doubt_quantities()
         self.discounted = ZERO  # the discount already taken off the stated invoice total
+
+    def _doubt_taxes(self):
+        """A charge the ledger is said to hold, and a tax amount that does not follow from its rate."""
+        for fact in self.facts:
+            if fact.doc == "ledger" and fact.concept in ("tax", "freight", "other") and not fact.percent and re.search(r"ledger|books|"
+                                                                                                                       r"\bgl\b", fact.said, re.I) and not re.search(
+                    r"\b(?:not|miss\w*|without|left out|exclud\w*|omit\w*|never)\b", fact.said, re.I):
+                self.doubts.append(fact.value)
+        rates = {f.value / 100 for f in self.facts if f.percent and f.concept == "tax"}
+        bases = {f.value for f in self.facts if not f.percent} | {sum(line.quantity * line.price for line in self.of("invoice") if line.price is not None)}
+        rate = next(iter(rates), ZERO)
+        shares, with_tax = {cents(base * rate) for base in bases}, {cents(base * (1 + rate)) for base in bases}
+        for fact in self.find("tax") if len(rates) == 1 else []:
+            if fact.value in shares:
+                continue
+            if fact.value in with_tax:
+                fact.concept, fact.named = "total", True  # "plus 20% VAT = $7,200"
+            elif not any(abs(base * rate - fact.value) < 1 for base in (*bases, *(b - fact.value for b in bases))):
+                self.doubts.append(fact.value)
+
+    def _doubt_quantities(self):
+        """"Last month it was 35 hours": a second quantity of the same goods on the same document."""
+        for doc in ("invoice", "ledger"):
+            priced = {line.item: line.quantity for line in self.of(doc) if line.price is not None and line.quantity}
+            self.doubts += [f"{line.quantity:f} {line.item}s" for line in self.of(doc) if line.item in priced and line.quantity not in (0, priced[line.item])]
+
+    def tax_rate(self):
+        """The rate of all taxes together: "5% GST and 7% PST"."""
+        rates = [f for f in self.facts if f.concept == "tax" and f.percent]
+        different = {f.value: f for f in rates}
+        if len(different) > 1 and not (len({f.sentence for f in rates}) == 1 and re.search(r"\d% (?:\w+ ){1,2}(?:and|plus|,) (?:a )?\d", rates[0].said, re.I)):
+            self.doubts += [f"{value.normalize():f}%" for value in different]
+            return rates[0].value / 100
+        return sum(different) / 100 if rates else None
 
     def find(self, concept, *docs):
         return [f for f in self.facts if f.concept == concept and not f.percent and (not docs or f.doc in docs)]
@@ -45,17 +104,36 @@ class Books:
     def percent(self, concept, *docs):
         return next((f.value / 100 for f in self.facts if f.concept == concept and f.percent and (not docs or f.doc in docs)), None)
 
+    def distinct(self, facts):
+        """The amounts to count. One sentence adds up. An amount said again in another sentence counts again when the text says it is a new one."""
+        by_doc, counted, matched = {}, {}, Counter()
+        for fact in facts:
+            kept, same = by_doc.setdefault(fact.doc, []), counted.setdefault((fact.doc, fact.value), [])
+            here = (fact.doc, fact.value, fact.sentence)
+            earlier = len(same) - matched[here, "counted"]
+            # Each earlier mention can stand for one amount of this sentence.
+            if earlier > matched[here, "repeated"]:
+                new = said_again(fact, same[earlier - 1])
+                if new is None:
+                    self.doubts.append(fact.value)
+                if not new:
+                    matched[here, "repeated"] += 1
+                    continue
+            matched[here, "counted"] += 1
+            same.append(fact)
+            kept.append(fact)
+        union = Counter()
+        for kept in by_doc.values():
+            union |= Counter(f.value for f in kept)  # the payment made and the payment in the ledger are one payment
+        values = list(union.elements())
+        whole = _whole(values) if values else None  # "payments total $2,500: $1,000 in March and $1,500 in April"
+        return values if whole is None or any(f.listed for f in facts if f.value == whole) else [whole]
+
     def once(self, concept):
-        """Sum of the amounts of one concept. Amounts of one sentence add up; the same amount said again elsewhere counts once."""
-        said = {}
+        """Sum of the amounts of one concept, each counted once."""
         if concept == "payment" and not self.find(concept):
             return sum((f.value for f in self.facts if f.paid), ZERO)
-        for fact in self.find(concept):
-            said.setdefault((fact.sentence, fact.doc), Counter())[fact.value] += 1
-        union = Counter()
-        for amounts in said.values():
-            union |= amounts
-        return sum(union.elements(), ZERO)
+        return sum(self.distinct(self.find(concept)), ZERO)
 
     def place(self, *concepts):
         for fact in self.facts:
@@ -65,12 +143,30 @@ class Books:
         for fact in self.facts:
             fact.placed |= fact.doc == doc and fact.value in values
 
-    def loose(self, *known):
-        """Amounts that took no part in the answer and do not repeat one that did."""
-        known = {abs(value) for value in known if value is not None} | {f.value for f in self.facts if f.placed}
-        known |= {line.quantity * line.price for line in self.lines if line.price is not None}
-        left = [f.value for f in self.facts if not f.placed and not f.percent and f.concept not in SIDE_NOTES and f.value not in known]
-        return list(dict.fromkeys(left))
+    def loose(self, *known, ledger=None):
+        """Figures that took no part in the answer and do not repeat one that did, and the ones whose part is a guess."""
+        known = {abs(value) for value in known if value is not None} | {line.quantity * line.price for line in self.lines if line.price is not None}
+        prices = {line.price for line in self.lines if line.quantity}
+        used = {}
+        for fact in self.facts:
+            if fact.placed and not fact.percent:
+                used.setdefault(fact.value, {}).setdefault(fact.doc, fact)
+        left = [line.price for line in self.lines if not line.quantity and line.price not in prices | known]  # "$10 per tyre for fitting"
+        for fact in self.facts:
+            if fact.placed or fact.concept in SIDE_NOTES:
+                continue
+            if fact.percent:
+                left.append(f"{fact.value.normalize():f}%")
+                continue
+            twins = used.get(fact.value, {})  # by document
+            if fact.doc == "invoice" and fact.concept in ("total", "stray"):
+                seen = fact.value in known or "invoice" in twins  # an invoice amount that only equals the ledger is still open
+            else:
+                seen = fact.value in known or fact.value == ledger or bool(twins)
+            # The same figure as one that was used, but the text does not say that it is the same amount.
+            if not seen or (fact.doc in twins and said_again(fact, twins[fact.doc]) is not False):
+                left.append(fact.value)
+        return list(dict.fromkeys([*left, *self.doubts]))
 
     def of(self, doc):
         return [line for line in self.lines if line.doc == doc]
@@ -85,6 +181,14 @@ def _whole(values):
 def stated_total(books, extra, ledger):
     """(amount, sentence) for the invoice as the question states it. Loose amounts are added up when they are a list or when their sum is what the ledger has."""
     facts = books.find("total", "invoice")
+    kept = {}
+    for fact in list(facts):
+        first = kept.setdefault((fact.value, fact.ref), fact)
+        new = said_again(fact, first) if first.sentence != fact.sentence else True
+        if not new:  # the same amount in another sentence is the same invoice
+            books.doubts += [fact.value] if new is None else []
+            fact.placed = True
+            facts.remove(fact)
     if not facts:
         return None, ""
     named, plain = [f for f in facts if f.named], [f for f in facts if not f.named]
@@ -122,16 +226,25 @@ def invoice_total(books, base, ledger=None):
     fees = sum((f.value for f in other), ZERO)
     if parts_base is None and fees and not books.find("total", "invoice"):
         parts_base, fees = fees, ZERO  # "a rental fee of $500 plus 10% tax": the fee is what is sold
-    amount, rate = sum((f.value for f in taxes), ZERO), books.percent("tax", "invoice", "po", "ledger")
+    amount, rate = sum((f.value for f in taxes), ZERO), books.tax_rate()
+    markup = books.percent("other", "invoice") or books.percent("freight", "invoice")
     extras = [("tax", amount), ("freight", sum((f.value for f in freight), ZERO)), ("fees", fees)]
-    stated, note = stated_total(books, sum(value for _, value in extras), ledger)
-    if stated is not None and any(f.value == stated - sum(value for _, value in extras) != stated for f in books.find("total", "invoice")):
+    extra = sum(value for _, value in extras)
+    sums = books.amounts("total", "invoice")
+    if rate and not amount:  # "$900; with 10% tax it comes to $990"
+        extra = next((cents(low * rate) for low in sums if low + cents(low * rate) in sums), extra)
+    stated, note = stated_total(books, extra, ledger)
+    if stated is not None and any(f.value == stated - extra != stated for f in books.find("total", "invoice")):
         books.place("tax", "freight", "other")
         return stated, note, ZERO
     if parts_base is not None and stated == parts_base and _added_later(books, stated):
         stated = None  # "12 units at $15 for $180 plus $9 tax"
-    if parts_base is None and stated is not None and (any(v for _, v in extras) or rate) and " plus " in books.text and "including" not in books.text:
+    if parts_base is None and stated is not None and (any(v for _, v in extras) or rate or markup) and ON_TOP.search(books.text) and not INSIDE.search(books.text):
         parts_base, stated = stated, None  # "$1,000 plus $80 tax": the amount given is the goods value
+    if parts_base is None and stated is not None and (off := _taken_off(books, stated)):
+        books.discounted = off
+        books.place("discount")
+        return stated - off, f"Invoice total = {stated:,.2f} - discount {off:,.2f} = {stated - off:,.2f}.", ZERO
     if parts_base is None:
         if stated is None:  # "$4,000 outstanding" or "$4,000, paid in full" is all that is said about the invoice
             other = next(iter(books.find("balance", "invoice") or books.find("payment", "invoice")), None)
@@ -142,9 +255,13 @@ def invoice_total(books, base, ledger=None):
     books.place("tax", "freight", "other", "subtotal")
     if not amount and rate:
         extras[0] = ("tax", cents(parts_base * rate))
+        if stated is None and (extras[1][1] or fees or markup) and ledger != parts_base + sum(value for _, value in extras):
+            books.doubts.append(f"{(rate * 100).normalize():f}%")  # is the tax on the goods only, or on the freight and fees too?
+    if markup and not fees and not extras[1][1]:
+        extras[2] = ("fees", cents(parts_base * markup))
     total = parts_base + sum(value for _, value in extras)
     shown = " + ".join([f"goods {parts_base:,.2f}", *(f"{name} {value:,.2f}" for name, value in extras if value)])
-    off = _share(books, "discount", parts_base)
+    off = share(books, "discount", parts_base)
     reduced = off and [f for f in books.find("discount", "invoice") if cents(f.value) == cents(total - off)]
     if stated is None and reduced and books.percent("discount"):
         stated = total - off  # "less 10% discount comes to $2,700": the amount is what is left, not the discount
@@ -154,10 +271,19 @@ def invoice_total(books, base, ledger=None):
         books.place("discount")
         return stated, f"Invoice total = {shown} - discount {off:,.2f} = {stated:,.2f}.", ZERO
     if stated is not None and cents(total) != cents(stated):
+        books.doubts += [f.value for f in books.find("total", "invoice") if base and f.value == stated and not f.named]
         known = not base or rate or amount or not any(word in books.text for word in ("tax", "vat", "freight", "shipping"))
         if known:
             return stated, f"The invoice parts add up to {money(total, books.currency)} ({shown}), not the stated {money(stated, books.currency)}.", stated - total
     return (stated if stated is not None else total), (f"Invoice total = {shown} = {total:,.2f}." if total != parts_base else ""), ZERO
+
+
+def _taken_off(books, stated):
+    """The discount in "$1,000 less a 5% discount", when no amount after it says what is left."""
+    at = next((index for index, f in enumerate(books.facts) if f.concept == "discount" and f.doc == "invoice"), None)
+    if at is None or not re.match(r"[\s,(]*(?:less|minus)\b", books.facts[at].text, re.I) or any(f.doc == "invoice" and f.concept == "total" for f in books.facts[at + 1:]):
+        return ZERO
+    return share(books, "discount", stated)
 
 
 def _added_later(books, stated):
@@ -166,17 +292,25 @@ def _added_later(books, stated):
     return any(f.concept in ("tax", "freight", "other") and f.text.lower().startswith(("plus", "+")) for f in books.facts[at + 1:])
 
 
-def _share(books, concept, base):
+def share(books, concept, base):
     """An amount given as a percentage of the invoice, or as a figure."""
-    rate = books.percent(concept)
-    return cents(base * rate) if rate else books.once(concept)
+    share = sum((cents(base * f.value / 100) for f in books.facts if f.concept == concept and f.percent), ZERO)
+    if not share or concept == "discount":
+        return share or books.once(concept)
+    amount = books.once(concept)
+    return share if amount in (ZERO, share) else share + amount
 
 
 def ledger_total(books):
     """(amount, note, is it an open balance). Balances win over postings; two equal postings are kept as posted twice."""
     balance = books.find("balance", "ledger")
+    if books.find("total", "ledger"):  # "the ledger shows $3,600. The $400 is still unpaid": the second sentence is not about the ledger
+        balance = [f for f in balance if re.search(r"ledger|books|balance|\bgl\b|\bap\b", f.said, re.I)]
     if balance:
         balance[-1].placed = True
+        entered = books.amounts("total", "ledger")
+        if entered and balance[-1].value not in (entered[-1], sum(entered), entered[-1] - books.once("payment"), sum(entered) - books.once("payment")):
+            books.doubts.append(balance[-1].value)  # two ledger figures that do not lead to each other
         for fact in books.find("total", "ledger") + books.find("payment", "ledger"):
             fact.placed = True  # the postings that lead to the balance
         return balance[-1].value, "", True
@@ -184,12 +318,12 @@ def ledger_total(books):
     facts = facts or books.find("payment", "ledger")
     for fact in facts:
         fact.placed = True
-    posted = [f.value for f in facts]
-    if not posted:
+    if not facts:
         return None, "", False
+    posted = books.distinct(facts)
     if facts[0].concept == "payment":
         return sum(posted, ZERO), "", False
-    if any(word in books.text for word in ("twice", "duplicate", "two times")) and len(posted) == 1:
+    if any(word in books.text for word in ("twice", "duplicate", "two times")) and len(posted) == 1 and posted[0] / 2 not in books.amounts("total", "invoice"):
         return posted[0] * 2, f"The ledger holds the same posting of {money(posted[0], books.currency)} twice.", False
     if "debit" in books.text and "credit" in books.text and len(set(posted)) == 1:
         return posted[0], "", False
@@ -214,9 +348,10 @@ def _match(books, reasons, gap, sizes):
 
 def explain(books, invoice, expected, ledger, balance=False):
     """(expected ledger amount, settled, sentence). settled = a normal reason such as a payment, so the two still reconcile."""
-    paid = books.once("payment")
-    normal = [("the payment already made", "payment", paid), ("the withholding", "withholding", _share(books, "withholding", invoice)),
-              ("the discount", "discount", ZERO if books.discounted else _share(books, "discount", invoice))]
+    paid = share(books, "payment", invoice)
+    balance = balance or bool(paid and AFTER_PAYMENT.search(books.text) and books.find("total", "ledger"))
+    normal = [("the payment already made", "payment", paid), ("the withholding", "withholding", share(books, "withholding", invoice)),
+              ("the discount", "discount", ZERO if books.discounted else share(books, "discount", invoice))]
     normal = [reason for reason in normal if balance or reason[2] != ledger]
     if expected != ledger and (found := _match(books, normal, expected - ledger, (1, 2, 3))):
         return expected, True, f"{found} accounts for the whole difference"
@@ -229,7 +364,7 @@ def explain(books, invoice, expected, ledger, balance=False):
     gap = expected - ledger
     if gap == 0:
         return expected, True, ""
-    credit, tax_rate = books.once("credit"), books.percent("tax")
+    credit, tax_rate = share(books, "credit", invoice), books.tax_rate()
     tax = books.once("tax") or (cents(invoice - invoice / (1 + tax_rate)) if tax_rate else ZERO)
     errors = [("the credit note, which the ledger does not reflect", "credit", -credit), ("the credit note posted with the wrong sign", "credit", -2 * credit),
               ("the debit note, which the ledger does not include", "debit_note", books.once("debit_note")),

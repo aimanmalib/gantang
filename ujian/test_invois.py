@@ -11,7 +11,9 @@ import pytest
 from servis.invoice_match import answer
 from teras.katalog import Ask
 
-WORDINGS = json.loads((Path(__file__).resolve().parent / "ayat-invois.json").read_text(encoding="utf-8"))
+HERE = Path(__file__).resolve().parent
+WORDINGS = json.loads((HERE / "ayat-invois.json").read_text(encoding="utf-8"))
+UNSURE = json.loads((HERE / "ayat-ragu.json").read_text(encoding="utf-8"))
 
 
 def wrong(text, reconciled, discrepancy):
@@ -28,6 +30,28 @@ def dollars(value):
 def test_wordings_worked_out_by_hand():
     assert len(WORDINGS) > 200
     assert [said for said in (wrong(*row) for row in WORDINGS) if said] == []
+
+
+def test_a_wording_the_rules_do_not_cover_is_never_answered_with_full_confidence():
+    """These may be read wrongly. What may not happen is a wrong figure with the confidence of a computed one."""
+    assert len(UNSURE) > 100
+    sure = []
+    for text, reconciled, discrepancy in UNSURE:
+        body = asyncio.run(answer(Ask(text), None))
+        right = body.get("reconciled") is reconciled and round(float(body["discrepancy"]), 2) == round(float(discrepancy), 2)
+        if not right and body["confidence_rule"] not in ("unplaced", "none"):
+            sure.append(f"{text} -> {body['answer']}")
+    assert sure == []
+
+
+@pytest.mark.parametrize(("text", "named"), [
+    ("Invoice INV-5 for $5,000. Half was paid. The ledger balance is $2,500.", "Half"),
+    ("Invoice INV-6 is $2,000 plus 10% commission. The ledger shows $2,000.", "10%"),
+    ("Invoice INV-9 is $4,000, ledger $3,500. How do I clear the $500?", "500.00"),
+])
+def test_the_figure_in_doubt_is_named(text, named):
+    body = asyncio.run(answer(Ask(text), None))
+    assert body["confidence_rule"] == "unplaced" and f"{named}" in body["answer"].split("not certain:")[1]
 
 
 PRICE = ["at {}", "at {} each", "@ {}", "x {}", "at {} per unit", "at a price of {}", "at a rate of {}"]
