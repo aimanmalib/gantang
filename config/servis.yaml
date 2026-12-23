@@ -1,0 +1,446 @@
+# 48 services. One entry = one module servis/<module>.py. Turn a service off with hidup: false.
+# register = the single intent registered first; later = added with updateMiner after the service has been live for 6 hours.
+# compute and sources are the build brief; replace them with the final English wording when the module lands.
+servis:
+  - name: invoice-match
+    module: invoice_match
+    slug: gantang-invoice-match
+    wave: 0
+    hidup: true
+    register: INVOICE_LEDGER_RECONCILE_GENERAL
+    later: []
+    compute: "padanan tiga hala baris, kuantiti, cukai, nota kredit; beza bernilai"
+    sources: "data soalan"
+  - name: fx-midrate
+    module: fx_midrate
+    slug: gantang-fx-midrate
+    wave: 0
+    hidup: true
+    register: FX_NOW_EUR
+    later: [FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]
+    compute: "kadar pertengahan langsung, disemak silang dengan bank pusat; beza > 0.3 % ditunjuk"
+    sources: "suapan Chainlink pada rantaian (EUR, GBP, JPY, CAD), ECB, Riksbank, Bank of Canada"
+  - name: dns-records
+    module: dns_records
+    slug: gantang-dns-records
+    wave: 0
+    hidup: true
+    register: DNS_RECORD_LOOKUP_GENERAL
+    later: []
+    compute: "jawapan pelayan berautoriti lawan dua penyelesai, beza ditunjuk"
+    sources: "DNS langsung, DoH"
+  - name: po-check
+    module: po_check
+    slug: gantang-po-check
+    wave: 1
+    hidup: true
+    register: PURCHASE_ORDER_VERIFY_GENERAL
+    later: []
+    compute: "vendor, jumlah, kelulusan, bajet lawan rekod yang diberi; medan tiada disebut"
+    sources: "data soalan"
+  - name: patch-check
+    module: patch_check
+    slug: gantang-patch-check
+    wave: 1
+    hidup: true
+    register: CODE_PATCH_VERIFY_GENERAL
+    later: []
+    compute: "tampalan terpakai pada konteks? fail disentuh, sintaks dihurai, hasil ujian yang diberi; tiada kod dijalankan"
+    sources: "data soalan"
+  - name: test-regression
+    module: test_regression
+    slug: gantang-test-regression
+    wave: 1
+    hidup: true
+    register: REGRESSION_VERIFY_GENERAL
+    later: []
+    compute: "beza dua larian: lulus→gagal, gagal→lulus, hilang"
+    sources: "data soalan"
+  - name: datacenter-pue
+    module: datacenter_pue
+    slug: gantang-datacenter-pue
+    wave: 1
+    hidup: true
+    register: DATACENTER_TELEMETRY_VERIFY_GENERAL
+    later: []
+    compute: "PUE = jumlah / IT, beban rak, suhu masukan lawan julat"
+    sources: "data soalan"
+  - name: shipment-delay
+    module: shipment_delay
+    slug: gantang-shipment-delay
+    wave: 1
+    hidup: true
+    register: SHIPMENT_DELAY_RISK_GENERAL
+    later: []
+    compute: "kebarangkalian lewat daripada penampan masa + faktor bernama"
+    sources: "data soalan, PortWatch, Open-Meteo"
+  - name: wash-trading
+    module: wash_trading
+    slug: gantang-wash-trading
+    wave: 1
+    hidup: true
+    register: WASH_TRADING_DETECTION_GENERAL
+    later: []
+    compute: "graf pindahan: kitaran, ulang-alik, nisbah bersih / kasar"
+    sources: "data soalan, RPC awam"
+  - name: tls-cert
+    module: tls_cert
+    slug: gantang-tls-cert
+    wave: 1
+    hidup: true
+    register: SSL_VERIFICATION_CERT
+    later: []
+    compute: "jabat tangan langsung: rantai, tarikh luput, nama"
+    sources: "sambungan terus"
+  - name: company-register
+    module: company_register
+    slug: gantang-company-register
+    wave: 1
+    hidup: true
+    register: CORPORATE_REGISTRY_LOOKUP_GENERAL
+    later: []
+    compute: "status, nombor daftar, tarikh tubuh, alamat"
+    sources: "Companies House (fail pukal bertarikh), GLEIF, SEC EDGAR"
+  - name: token-supply
+    module: token_supply
+    slug: gantang-token-supply
+    wave: 1
+    hidup: true
+    register: TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+    later: []
+    compute: "bekalan, perpuluhan, alamat bakar pada blok bernombor"
+    sources: "RPC awam"
+  - name: sanctions-screen
+    module: sanctions_screen
+    slug: gantang-sanctions-screen
+    wave: 2
+    hidup: true
+    register: SANCTIONS_SCREENING_MATCH_GENERAL
+    later: []
+    compute: "padanan nama + alias + tarikh lahir, skor, had"
+    sources: "OFAC, EU, UN, UK"
+  - name: weather
+    module: weather
+    slug: gantang-weather
+    wave: 2
+    hidup: true
+    register: WEATHER_FORECAST_GENERAL
+    later: [WEATHER_CHECK_TEMPERATURE]
+    compute: "julat dua atau tiga agensi; suhu semasa = cerapan stesen"
+    sources: "MET Norway, Open-Meteo, NWS, METAR"
+  - name: validator-duty
+    module: validator_duty
+    slug: gantang-validator-duty
+    wave: 2
+    hidup: true
+    register: VALIDATOR_PERFORMANCE_VERIFY_GENERAL
+    later: []
+    compute: "status, baki berkesan, pemotongan; kecekapan perakuan bagi epok yang nod awam masih simpan sahaja, dinyatakan"
+    sources: "beacon API awam"
+  - name: ip-location
+    module: ip_location
+    slug: gantang-ip-location
+    wave: 2
+    hidup: true
+    register: IP_GEOLOCATION_GENERAL
+    later: []
+    compute: "lokasi, awalan, ASN"
+    sources: "RIPEstat, RDAP"
+  - name: document-seal
+    module: document_seal
+    slug: gantang-document-seal
+    wave: 2
+    hidup: true
+    register: DOCUMENT_AUTHENTICITY_GENERAL
+    later: []
+    compute: "hash, tandatangan, rantai sijil yang diberi"
+    sources: "data soalan"
+  - name: chain-proof
+    module: chain_proof
+    slug: gantang-chain-proof
+    wave: 2
+    hidup: true
+    register: CROSS_CHAIN_STATE_VERIFY_GENERAL
+    later: []
+    compute: "hash pengepala blok, bukti Merkle-Patricia"
+    sources: "data soalan, RPC awam"
+  - name: product-code
+    module: product_code
+    slug: gantang-product-code
+    wave: 2
+    hidup: true
+    register: PRODUCT_AUTHENTICITY_GENERAL
+    later: []
+    compute: "digit semak GTIN, awalan, notis panggil balik"
+    sources: "CPSC, openFDA"
+  - name: defi-yield
+    module: defi_yield
+    slug: gantang-defi-yield
+    wave: 2
+    hidup: true
+    register: CRYPTO_YIELD_RATE_GENERAL
+    later: []
+    compute: "hasil asas lawan ganjaran, saiz kolam"
+    sources: "DefiLlama"
+  - name: text-overlap
+    module: text_overlap
+    slug: gantang-text-overlap
+    wave: 2
+    hidup: true
+    register: PLAGIARISM_DETECTION_GENERAL
+    later: []
+    compute: "cap jari teks (winnowing) + petikan bertindih"
+    sources: "data soalan"
+  - name: fare-rules
+    module: fare_rules
+    slug: gantang-fare-rules
+    wave: 2
+    hidup: true
+    register: FARE_RULE_VERIFY_GENERAL
+    later: []
+    compute: "syarat tiket yang diberi + peraturan 24 jam US DOT"
+    sources: "data soalan"
+  - name: bin-stock
+    module: bin_stock
+    slug: gantang-bin-stock
+    wave: 2
+    hidup: true
+    register: WAREHOUSE_INVENTORY_GENERAL
+    later: []
+    compute: "ada − diperuntuk + masuk, ambang isi semula"
+    sources: "data soalan"
+  - name: vuln-triage
+    module: vuln_triage
+    slug: gantang-vuln-triage
+    wave: 2
+    hidup: true
+    register: VULNERABILITY_TRIAGE_GENERAL
+    later: []
+    compute: "tertib ikut KEV, EPSS, CVSS, kritikal aset"
+    sources: "CISA, FIRST, NVD"
+  - name: cve-score
+    module: cve_score
+    slug: gantang-cve-score
+    wave: 2
+    hidup: true
+    register: CVE_LOOKUP_CVSS
+    later: []
+    compute: "skor + vektor + versi, kedua-dua penerbit bila berbeza"
+    sources: "NVD"
+  - name: dependency-cve
+    module: dependency_cve
+    slug: gantang-dependency-cve
+    wave: 2
+    hidup: true
+    register: SECURITY_REVIEW_GENERAL
+    later: []
+    compute: "pakej + versi lawan nasihat; corak rahsia bocor"
+    sources: "OSV"
+  - name: vendor-check
+    module: vendor_check
+    slug: gantang-vendor-check
+    wave: 2
+    hidup: true
+    register: VENDOR_VERIFY_GENERAL
+    later: []
+    compute: "cukai, daftar, domain, sekatan → satu keputusan"
+    sources: "VIES, GLEIF, RDAP, senarai sekatan"
+  - name: company-enrich
+    module: company_enrich
+    slug: gantang-company-enrich
+    wave: 2
+    hidup: true
+    register: B2B_IDENTITY_ENRICHMENT_GENERAL
+    later: []
+    compute: "domain → entiti, ibu pejabat, industri, bilangan pekerja + tarikhnya; medan tak diketahui dibiar kosong"
+    sources: "Wikidata, GLEIF, RDAP, SEC EDGAR"
+  - name: paper-search
+    module: paper_search
+    slug: gantang-paper-search
+    wave: 2
+    hidup: true
+    register: ACADEMIC_SEARCH_GENERAL
+    later: []
+    compute: "carian tiga indeks, nyahpendua ikut DOI"
+    sources: "Crossref, Europe PMC, arXiv"
+  - name: macro-print
+    module: macro_print
+    slug: gantang-macro-print
+    wave: 2
+    hidup: true
+    register: MACRO_ECONOMIC_INDICATOR_GENERAL
+    later: []
+    compute: "nilai terkini + tempoh + tarikh terbit; julat sasaran Fed"
+    sources: "BLS, New York Fed, Eurostat, World Bank, DBnomics"
+  - name: reserve-ratio
+    module: reserve_ratio
+    slug: gantang-reserve-ratio
+    wave: 3
+    hidup: true
+    register: ASSET_RESERVE_ATTESTATION_GENERAL
+    later: []
+    compute: "rizab diakui / bekalan pada rantaian, pada blok bernombor"
+    sources: "suapan Proof of Reserve pada rantaian, halaman ketelusan penerbit, RPC awam"
+  - name: delivery-window
+    module: delivery_window
+    slug: gantang-delivery-window
+    wave: 3
+    hidup: true
+    register: DELIVERY_WINDOW_VERIFY_GENERAL
+    later: []
+    compute: "tetingkap + hari bekerja + cuti umum; hari transit minimum dan maksimum"
+    sources: "data soalan, jadual transit pembawa (petikan + tarikh), Nager.Date, jadual cuti sendiri"
+  - name: gas-fee
+    module: gas_fee
+    slug: gantang-gas-fee
+    wave: 3
+    hidup: true
+    register: GAS_PRICE_GENERAL
+    later: []
+    compute: "yuran asas + persentil 20 blok"
+    sources: "RPC awam"
+  - name: grid-price
+    module: grid_price
+    slug: gantang-grid-price
+    wave: 3
+    hidup: true
+    register: GRID_POWER_PRICE_GENERAL
+    later: []
+    compute: "harga nod atau zon: sehari ke depan dan masa nyata, bagi jam diminta"
+    sources: "NYISO, MISO, ISO-NE, CAISO, Energy-Charts (EU)"
+  - name: filing-watch
+    module: filing_watch
+    slug: gantang-filing-watch
+    wave: 3
+    hidup: true
+    register: REGULATORY_FILING_MONITOR_GENERAL
+    later: []
+    compute: "penyata terkini ikut jenis, tarikh, pautan"
+    sources: "SEC EDGAR"
+  - name: depth-slippage
+    module: depth_slippage
+    slug: gantang-depth-slippage
+    wave: 3
+    hidup: true
+    register: LIQUIDITY_DEPTH_VERIFY_GENERAL
+    later: []
+    compute: "sebut harga kolam bagi saiz diminta lawan harga tengah → gelinciran"
+    sources: "kontrak sebut harga AMM melalui RPC (Ethereum, Base, Arbitrum)"
+  - name: mail-auth
+    module: mail_auth
+    slug: gantang-mail-auth
+    wave: 3
+    hidup: true
+    register: EMAIL_SECURITY_GENERAL
+    later: []
+    compute: "SPF (kiraan carian), DKIM, DMARC dihurai"
+    sources: "DNS langsung"
+  - name: hashprice
+    module: hashprice
+    slug: gantang-hashprice
+    wave: 3
+    hidup: true
+    register: MINING_HASHPRICE_VERIFY_GENERAL
+    later: []
+    compute: "(ganjaran + yuran) / kesukaran bagi blok diminta, dalam sat dan USD"
+    sources: "mempool.space, harga BTC pada rantaian"
+  - name: wallet-balance
+    module: wallet_balance
+    slug: gantang-wallet-balance
+    wave: 3
+    hidup: true
+    register: WALLET_BALANCE_CHECK_GENERAL
+    later: []
+    compute: "nama ENS diselesaikan; baki syiling + token pada blok bernombor"
+    sources: "RPC awam"
+  - name: payment-id
+    module: payment_id
+    slug: gantang-payment-id
+    wave: 3
+    hidup: true
+    register: PAYMENT_METHOD_VERIFY_GENERAL
+    later: []
+    compute: "Luhn, IBAN mod 97, ABA; pengeluar kad dilabel \"senarai terbuka, tidak rasmi\""
+    sources: "data soalan, binlist-data"
+  - name: sla-math
+    module: sla_math
+    slug: gantang-sla-math
+    wave: 3
+    hidup: true
+    register: SLA_COMPLIANCE_GENERAL
+    later: []
+    compute: "uptime, baki ralat, minit langgar"
+    sources: "data soalan, halaman status awam servis bernama"
+  - name: return-window
+    module: return_window
+    slug: gantang-return-window
+    wave: 3
+    hidup: true
+    register: RETURN_POLICY_VERIFY_GENERAL
+    later: []
+    compute: "kiraan hari, keadaan, yuran"
+    sources: "data soalan, jadual dasar 40 peruncit (petikan + URL + tarikh)"
+  - name: tvl
+    module: tvl
+    slug: gantang-tvl
+    wave: 3
+    hidup: true
+    register: TVL_LOOKUP_GENERAL
+    later: []
+    compute: "TVL protokol; jika soalan menamakan satu token: baki kolam DEX token itu × harga"
+    sources: "DefiLlama, RPC awam"
+  - name: travel-disruption
+    module: travel_disruption
+    slug: gantang-travel-disruption
+    wave: 3
+    hidup: true
+    register: TRAVEL_DISRUPTION_GENERAL
+    later: []
+    compute: "henti darat, kelewatan lapangan terbang, status talian; status nombor penerbangan dinyatakan tidak tersedia"
+    sources: "FAA NAS, TfL"
+  - name: url-lists
+    module: url_lists
+    slug: gantang-url-lists
+    wave: 3
+    hidup: true
+    register: URL_SAFE_GENERAL
+    later: [URL_SCAN_VERDICT]
+    compute: "senarai dan penapis mana yang menandakan, umur domain"
+    sources: "Phishing.Database, DNS penapis (Cloudflare 1.1.1.2, Quad9), RDAP"
+  - name: tx-receipt
+    module: tx_receipt
+    slug: gantang-tx-receipt
+    wave: 3
+    hidup: true
+    register: ONCHAIN_TX_LOOKUP_GENERAL
+    later: [CRYPTO_TRANSFER_VERIFY_GENERAL]
+    compute: "status, pihak, yuran, pengesahan"
+    sources: "RPC awam"
+  - name: endpoint-health
+    module: endpoint_health
+    slug: gantang-endpoint-health
+    wave: 3
+    hidup: true
+    register: SERVER_UPTIME_MONITOR_GENERAL
+    later: [API_HEALTH_CHECK_GENERAL]
+    compute: "kod, latensi, bentuk JSON; bilangan lokasi ukur dinyatakan"
+    sources: "sambungan terus"
+  - name: threat-ip
+    module: threat_ip
+    slug: gantang-threat-ip
+    wave: 3
+    hidup: true
+    register: THREAT_IP_REPUTATION_GENERAL
+    later: [THREAT_INTELLIGENCE_INDICATOR]
+    compute: "senarai mana yang memuatkan IP, bilangan laporan serangan"
+    sources: "Feodo, Spamhaus DROP, Tor, blocklist.de, DNS penapis"
+# Reserve intents. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md).
+rizab:
+  - STORM_ALERT_GENERAL
+  - LIVE_PORT_CONGESTION_GENERAL
+  - ONCHAIN_METRIC_VERIFY_GENERAL
+  - MALWARE_DETECTION_HASH
+  - TRANSACTION_RISK_GENERAL
+  - ROUTE_ETA_GENERAL
+  - SMART_CONTRACT_AUDIT_GENERAL
+  - VESSEL_TELEMETRY_VERIFY_GENERAL
