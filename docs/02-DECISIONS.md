@@ -41,3 +41,11 @@ recompute both sides from the recording.
 
 The server access log is switched off in code because it would contain the question. One line per request keeps the service name, the verdict and the time. An
 internal error logs its type and position only.
+
+## D8. An amount without a place lowers the confidence
+
+`invoice-match` reads free text with fixed rules, and a rule can meet a sentence it does not fit. Every amount in the question is therefore marked when it takes part
+in the calculation. If one is left over, the reply uses the rule `unplaced` in `config/had.yaml` instead of `computed`, and names the amount in the answer and in
+`limits`. An open ledger balance is compared with the invoice less the payments, because a balance that ignores a payment is an error even when it equals the invoice.
+
+`teras/invois.py` holds the totals and the reasons for a difference; `servis/invoice_match.py` keeps the line match and the wording of the reply.

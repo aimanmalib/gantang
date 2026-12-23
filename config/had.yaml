@@ -19,4 +19,5 @@ confidence:
   single: 0.85               # one source answered
   differs: 0.7               # sources answered and differ
   partial: 0.5               # part of the input or of the sources is missing
+  unplaced: 0.4              # an amount in the question took no part in the calculation
   none: 0.0                  # no answer

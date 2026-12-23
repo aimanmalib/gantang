@@ -1,0 +1,89 @@
+"""invoice-match on ordinary wordings. The expected figures are worked out in the test or by hand, never by the service."""
+import asyncio
+import itertools
+import json
+import random
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from servis.invoice_match import answer
+from teras.katalog import Ask
+
+WORDINGS = json.loads((Path(__file__).resolve().parent / "ayat-invois.json").read_text(encoding="utf-8"))
+
+
+def wrong(text, reconciled, discrepancy):
+    """None when the reply is right and sure, else what it said."""
+    body = asyncio.run(answer(Ask(text), None))
+    right = body.get("reconciled") is reconciled and round(float(body["discrepancy"]), 2) == round(float(discrepancy), 2)
+    return None if right and body["confidence_rule"] == "computed" else f"{text} -> wanted {reconciled} {discrepancy}, got {body['answer']}"
+
+
+def dollars(value):
+    return f"${value:,.2f}"
+
+
+def test_wordings_worked_out_by_hand():
+    assert len(WORDINGS) > 200
+    assert [said for said in (wrong(*row) for row in WORDINGS) if said] == []
+
+
+PRICE = ["at {}", "at {} each", "@ {}", "x {}", "at {} per unit", "at a price of {}", "at a rate of {}"]
+TOTAL = [" total {}", ", total {}", " for a total of {}", " totalling {}", " with a total of {}", " (total {})", ". The total is {}.", " = {}", " and comes to {}",
+         ", which totals {}", " for {} in total", ""]
+LEDGER = ["The ledger shows {}.", "Ledger: {}.", "It was posted to the ledger at {}.", "The ledger balance is {}.", "{} was posted to the ledger."]
+
+
+def test_quantity_lines_with_every_way_to_write_the_total():
+    draw, said = random.Random(8), []
+    for price, total, ledger in itertools.product(PRICE, TOTAL, LEDGER):
+        goods = draw.sample(["bolts", "chairs", "licences", "hours"], draw.choice([1, 2, 3]))
+        lines = [(draw.randint(2, 400), Decimal(draw.randint(50, 90000)) / 100) for _ in goods]
+        whole, off = sum(q * p for q, p in lines), draw.choice([0, 7, -12])
+        listed = " and ".join(f"{q} {item} {price.format(dollars(p))}" for item, (q, p) in zip(goods, lines, strict=True))
+        said.append(wrong(f"Invoice INV-8 bills {listed}{total.format(dollars(whole))}. {ledger.format(dollars(whole + off))}", off == 0, abs(off)))
+    assert len(said) == 420 and [line for line in said if line] == []
+
+
+PAID = ["Payments of {} were made.", "We paid {}.", "Payments: {}.", "The customer has paid {}.", "Payments received: {}."]
+OPEN = ["The ledger balance is {}.", "The ledger shows {} outstanding.", "The ledger shows {} owed.", "The ledger has {} still due.",
+        "The outstanding balance in the ledger is {}."]
+
+
+def test_an_open_balance_is_lower_by_every_payment():
+    draw, said = random.Random(9), []
+    for paid, balance, count in itertools.product(PAID, OPEN, (2, 3)):
+        invoice, payments = draw.randint(5000, 90000), draw.sample(range(100, 1600), count)
+        listed = f"{', '.join(map(dollars, payments[:-1]))} and {dollars(payments[-1])}"
+        # Posted correctly, posted with an error, and with no payment taken off at all.
+        for left, off in ((invoice - sum(payments), 0), (invoice - sum(payments) + 40, 40), (invoice, sum(payments))):
+            said.append(wrong(f"Invoice INV-9 is {dollars(invoice)}. {paid.format(listed)} {balance.format(dollars(left))}", off == 0, off))
+    assert len(said) == 150 and [line for line in said if line] == []
+
+
+@pytest.mark.parametrize(("one", "two"), [("INV-1", "INV-2"), ("A-1", "A-2"), ("A1", "A2"), ("1001", "1002"), ("2026-01", "2026-02"), ("S-9/1", "S-9/2")])
+def test_two_invoices_are_matched_by_number(one, two):
+    for bills in ("Invoice {0} is {1} and invoice {2} is {3}.", "Invoices {0} ({1}) and {2} ({3}).", "Invoices: {0} {1}, {2} {3}."):
+        for ledger in ("The ledger shows {0} at {1} and {2} at {3}.", "Ledger: {0} {1}, {2} {3}.", "The ledger has {1} for {0} and {3} for {2}."):
+            for off in (0, 500):
+                text = f"{bills.format(one, '$1,000', two, '$2,000')} {ledger.format(one, '$1,000', two, dollars(2000 + off))}"
+                assert wrong(text, off == 0, off) is None
+
+
+@pytest.mark.parametrize("text", [
+    "Invoice INV-1 is $900.00, Friday $35.00. The ledger shows $900.00.",
+    "Invoice INV-1 is $5,000. A payment of $2,000 was made. The ledger shows $5,000.",
+    "Invoice INV-1 is $1,000, tax $80. The ledger shows $1,080.",
+])
+def test_an_amount_without_a_place_lowers_the_confidence_and_is_named(text):
+    body = asyncio.run(answer(Ask(text), None))
+    assert body["confidence_rule"] == "unplaced" and body["confidence"] < 0.5
+    assert "could not be placed" in body["answer"] and any("Not used in the calculation" in line for line in body["limits"])
+
+
+def test_a_payment_the_balance_ignores_is_given_as_the_reason():
+    body = asyncio.run(answer(Ask("Invoice totals $5,000. Partial payment of $2,000 made. Ledger shows $5,000 owed."), None))
+    assert body["discrepancy"] == 2000
+    assert "it equals the payment (USD 2,000.00), which the ledger balance does not reflect" in body["answer"]

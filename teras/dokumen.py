@@ -28,29 +28,51 @@ CONCEPTS = {
     "payment": r"payments?\b(?! terms)|paid|remitted|remittance|deposit|prepaid|prepayment|advance",
     "tolerance": r"toleran\w+|threshold",
     "rate": r"exchange rate|fx rate",
+    "fee": r"(?:bank|wire|transfer|transaction|processing) (?:fees?|charges?)",
+    "other": r"(?:[a-z-]+ )?fees?\b",
     "claimed": r"difference|discrepancy|variance|mismatch|gap",
-    "subtotal": r"sub-?total|before tax|excluding (?:tax|vat|gst)|pre-tax|net of tax|goods value|merchandise",
-    "balance": r"balance|outstanding|open item|remaining|net\b",
+    "subtotal": r"sub-?total|before tax|excluding (?:tax|vat|gst)|pre-tax|net of tax|goods\b(?! (?:receipts?|received|notes?))|merchandise|net\b(?! (?:balance|amount due))",
+    "balance": r"balance|outstanding|open item|remaining|owed|owing|unpaid|open\b|due\b(?! (?:on|in|by|date|within))",
     "total": r"total|amount(?: due)?|gross|including (?:tax|vat|gst)|sum",
 }
 PREFIXES = {"inv": "invoice", "invoice": "invoice", "po": "po", "purchase order": "po", "order": "po", "grn": "receipt", "gr": "receipt",
             "goods receipt": "receipt", "receipt": "receipt", "je": "ledger", "gl": "ledger", "ap": "ledger", "journal entry": "ledger",
             "account": "ledger", "acct": "ledger"}
-FILLER = r"(?:\s|\(|\)|,(?= (?:including|excluding))|(?:in|of|for|as|is|was|a|an|the|early|payment(?= discount)|trade|state|\d+(?:\.\d+)?%)\b)*"
-BREAK = re.compile(r"[;,()]|\band\b|\bplus\b|\bbut\b|\bwhile\b|\bless\b|\bminus\b|\bwith\b|\bagainst\b|\bversus\b|\bvs\b", re.I)
+FILLER = (r"(?:\s|\(|\)|,(?= (?:including|excluding))|(?:in|of|for|as|is|was|has|have|had|been|already|a|an|the|early|payment(?= discount)|"
+          r"trade|state|still|now|currently|\d+(?:\.\d+)?%)\b)*")
+BREAK = re.compile(r"[;,()+]|\band\b|\bplus\b|\bbut\b|\bwhile\b|\bless\b|\bminus\b|(?<!paid )\bwith\b|\bagainst\b|\bversus\b|\bvs\b", re.I)
 
 DOC_RE = {name: re.compile(rf"\b(?:{pattern})", re.I) for name, pattern in DOCUMENTS.items()}
 CONCEPT_RE = {name: re.compile(rf"(?<!\w)(?:{pattern})", re.I) for name, pattern in CONCEPTS.items()}
 AFTER_RE = {name: re.compile(rf"{FILLER}(?:{pattern})", re.I) for name, pattern in CONCEPTS.items()}
-DOC_AFTER = re.compile(r"\s*(?:\w+\s+){0,2}?(?:in|on|to|per|by|under)\s+(?:(?:the|our|its|a|an)\s+)?(?:\w+\s+)??(?P<doc>ledger|general ledger|accounts payable|books|gl\b|"
+DOC_AFTER = re.compile(r"\s*(?:(?!tie|agree|match|reconcil|compar|correspond|outstanding|owed|due|unpaid|open)\w+\s+){0,2}?"
+                       r"(?:in|on|to|into|per|by|under)\s+(?:(?:the|our|its|a|an)\s+)?(?:\w+\s+)??"
+                       r"(?P<doc>ledger|general ledger|accounts payable|books|gl\b|"
                        r"purchase order|po\b|invoice|goods receipt|grn\b)(?!\s*(?:as|at|for|with|of|shows?|has|balance|entry|posting|total|is)\b)", re.I)
 QTY_AFTER = re.compile(r"\s*(?:of\s+[\w-]+\s+)?(?:(?:were|was|are|have been|had been|actually|only|units?|items?)\s+)*"
                        r"(?P<verb>received|delivered|ordered|billed|invoiced|accepted|approved)\b", re.I)
 MONEY_SHAPE = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{2}")
-BEFORE_AMOUNT = re.compile(r"(?:\b(?:total\w*|amount\w*|for|of|at|as|is|was|shows?|has|have|had|balance|rate|posted|recorded|booked|paid|price)|[:=@x×])\s*$", re.I)
+BEFORE_AMOUNT = re.compile(r"(?:\b(?:total\w*|amount\w*|for|of|at|as|is|was|shows?|has|have|had|balance|rate|posted|recorded|booked|paid|price|ledger)|[:=@x×])\s*$", re.I)
 VERBS = {"received": "receipt", "delivered": "receipt", "accepted": "receipt", "approved": "receipt", "ordered": "po", "billed": "invoice", "invoiced": "invoice"}
 NAMED_AFTER = {"ledger": "ledger", "general ledger": "ledger", "accounts payable": "ledger", "books": "ledger", "gl": "ledger", "purchase order": "po",
                "po": "po", "invoice": "invoice", "goods receipt": "receipt", "grn": "receipt"}
+OUT_OF = re.compile(r"\s*(?:out )?of (?:the )?", re.I)
+WHOSE = re.compile(r"\b(?:whose|which)\b", re.I)  # points back at the document named just before
+# Between a label and the figure it introduces: "total $300", "tax of 30", "total amount due: 3,000".
+LEADS_ON = re.compile(r"\w*(?:[\s:=(]|(?:amounts?|due|value|price|charges?|fee|invoice|before|excluding|including|tax|gross|grand|down|"
+                      r"by|with|is|was|of|for|at|to|comes|a|the)\b)*", re.I)
+LABELLED = re.compile(rf"(?<!\w)(?:{'|'.join(f'(?:{pattern})' for pattern in CONCEPTS.values())})\w*(?:[\s:=(]|(?:of|is|was|for|due)\b)*$", re.I)
+PRICE_BEFORE = re.compile(r"(?:\bat|@|[x×]|\bfor|\b(?:price|rate|cost)(?: of)?|\bpriced at|=|:)\s*$|\b(?:unit|contract|agreed)\w* (?:price|cost|rate)\b", re.I)
+FOR_ID = re.compile(r"\s+(?:for|against|on)\s+(?:invoice\s+)?", re.I)
+LISTED = re.compile(r"[\s,]*(?:\b(?:on|dated)\b)?[\s,]*(?:\band\b|\bplus\b|\bthen\b|&)\s*(?:(?:then|later|another|a (?:second|third|further|final))\b)?"
+                    r"\s*(?:(?:one|of|for)\b\s*)*", re.I)
+HEADING = re.compile(r"\b(?:payments|credits|credit notes|credit memos|deposits|entries|postings)\b\s*(?:of|:|were|are)?\s*$", re.I)
+COUNTED = r"entr(?:y|ies)|postings?|payments?|invoices?|bills|credits?|debits?|instal+ments?|transactions?|deposits?|remittances?|charges?|amounts?|lines?|items?"
+COUNT = re.compile(rf"\b(?P<n>two|three|four|five|six|\d{{1,2}})\s+(?:\w+\s+)??(?:{COUNTED})\s+(?:of|for|at)\s*$", re.I)
+PAID_IN = re.compile(r"payment|instal|deposit|remit", re.I)
+INVOICE_OF = re.compile(r"\binvoice\b[^;,]*\b(?:of|for|is|was)\s*$", re.I)
+COUNT_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+FIGURES = ("money", "number", "percent")
 GENERIC = {"", "unit", "item", "piece", "pc", "pcs", "ea", "x", "good", "product"}
 
 
@@ -63,6 +85,11 @@ class Fact:
     ref: str          # nearest identifier before the figure in the same sentence
     text: str         # the clause it came from
     percent: bool = False
+    named: bool = False   # the question itself says what the amount is
+    listed: bool = False  # second or later amount of a list
+    sentence: int = 0
+    paid: bool = False    # "the invoice of $4,000 was paid"
+    placed: bool = False  # set once the amount has a part in the answer
 
 
 @dataclass
@@ -91,8 +118,14 @@ class Sentence:
         named = sorted((m.start(), m.end(), name) for name, pattern in DOC_RE.items() for m in pattern.finditer(text, start, end))
         self.breaks = [m.start() for m in BREAK.finditer(text, start, end)]
         self.steps = []  # (position from which it holds, document)
-        here, clause, seen = carried, -1, set()
-        for at, stop, name in named:
+        here, last, clause, seen = carried, None, -1, set()
+        for at, stop, name in sorted([*named, *((m.start(), m.end(), None) for m in WHOSE.finditer(text, start, end))], key=lambda step: step[:2]):
+            if name is None:
+                if last:
+                    here = last
+                    self.steps.append((stop, here))
+                continue
+            last = name
             if bisect(self.breaks, at) != clause:
                 clause, seen = bisect(self.breaks, at), set()
             # Inside one clause a ledger keeps an invoice it only mentions.
@@ -115,18 +148,77 @@ def _item(text, token):
     return after.group(1).lower().rstrip("s") if after and token.extra else ""
 
 
+def _name(token):
+    """The bare identifier: "invoice no. #A-1" -> "A-1"."""
+    name = re.sub(r"^(?:invoice|purchase order|credit (?:note|memo)|journal entry)s?\s+(?:no\.?|number|#|reference|ref)?\s*#?", "", token.value, flags=re.I)
+    return name.lstrip("# ")
+
+
+def _labels(text, inside, end):
+    """The label written after each figure, or None when that label introduces the next figure ("at $1.50 total $300").
+
+    Figures with nothing but labels between them form a chain. A chain that opens with a label ("tax $80 total $1,080") has its labels in front;
+    one that opens with a bare figure and closes with a label ("$1,000 net $80 tax") has them behind.
+    """
+    labels, chain = [None] * len(inside), []
+    for index, token in enumerate(inside):
+        if token.kind not in FIGURES:
+            chain = []
+            continue
+        follower = inside[index + 1] if index + 1 < len(inside) else None
+        after = text[token.end:follower.start if follower else end]
+        name, match = next(((name, m) for name, pattern in AFTER_RE.items() if (m := pattern.match(after))), (None, None))
+        if token.kind == "percent":
+            labels[index], chain = None if name in ("total", "subtotal", "balance", "payment") else name, []
+            continue
+        chain.append((index, name))
+        if name and follower is not None and follower.kind in FIGURES and LEADS_ON.fullmatch(after, match.end()):
+            continue
+        head = chain[0][0]
+        before = text[inside[head - 1].end if head else 0:inside[head].start]
+        priced = PRICE_BEFORE.search(before) and head and inside[head - 1].kind == "quantity"
+        behind = name is not None and not priced and not LABELLED.search(before)
+        added = re.search(r"(?:\bplus|\+)\s*$", before, re.I)
+        for position, label in chain[:-1]:
+            # "$1,000 + $80 tax = $1,080": what is added carries its own label.
+            labels[position] = label if behind or (added and position == head and label not in ("total", "subtotal")) else None
+        labels[index], chain = name, []
+    return labels
+
+
+def _lists(text, inside):
+    """Positions of the second and later amounts of a list: "payments of $1,000, $500 and $1,500", also with a date after each."""
+    found, run, headed = set(), [], False
+    figures = [index for index, token in enumerate(inside) if token.kind != "date"]
+    for one, two in zip(figures, figures[1:], strict=False):
+        between = inside[one:two + 1]
+        gap = "".join(text[a.end:b.start] for a, b in zip(between, between[1:], strict=False))
+        if not run:
+            headed = HEADING.search(text[inside[one - 1].end if one else 0:inside[one].start])
+        if inside[one].kind != inside[two].kind or inside[two].kind not in FIGURES:
+            run = []
+        elif LISTED.fullmatch(gap):
+            found.update([*run, two])
+            run = []
+        else:  # a bare comma counts only when the list goes on to an "and"
+            run = [*run, two] if gap.replace(" on ", "").strip() == "," else []
+            found.update(run if headed else [])
+    return found
+
+
 def read(text):
     """(facts, lines): the amounts and percentages, and the quantity lines, each attached to a document."""
     facts, lines, carried = [], [], None
     everything = tokens(text)
-    for start, end in sentences(text):
+    for number, (start, end) in enumerate(sentences(text)):
         inside = [t for t in everything if start <= t.start < end]
         sentence = Sentence(text, start, end, carried)
-        ref, edge, open_line, rated = "", start, None, None
+        labels, listed = _labels(text, inside, end), _lists(text, inside)
+        ref, edge, open_line, rated, earlier = "", start, None, None, None
         for index, token in enumerate(inside):
             if token.kind == "id":
                 if token.extra not in ("line", "item", "account", "acct", "sku"):
-                    ref = re.sub(r"^(?:invoice|purchase order|credit (?:note|memo)|journal entry)s?\s+(?:no\.?|number|#|reference|ref)?\s*#?", "", token.value, flags=re.I)
+                    ref = _name(token)
                 continue
             if token.kind in ("date", "term"):
                 continue
@@ -138,35 +230,58 @@ def read(text):
             following = DOC_AFTER.match(after)
             if following:
                 doc = NAMED_AFTER[following["doc"].lower()]
+            if token.kind == "quantity" and re.fullmatch(COUNTED, token.extra):
+                continue  # "2 entries of $600" counts postings, not goods
             if token.kind == "quantity" or (token.kind == "number" and QTY_AFTER.match(after)) or (
                     token.kind == "number" and doc == "receipt" and re.search(r"(?:only|just|received|of|delivered|shows|for)\s*$", before, re.I)):
                 verb = QTY_AFTER.match(after)
                 own = VERBS.get(token.extra) or (VERBS[verb["verb"].lower()] if verb else None)
                 open_line = Line(own or doc or "invoice", "" if token.extra in VERBS else _item(text, token), token.value)
+                if token.kind == "quantity" and lines and lines[-1].doc == "receipt" and OUT_OF.fullmatch(text[edge:token.start]):
+                    lines[-1].item, open_line.doc = open_line.item, "po"  # "received 40 of 50 drums"
                 lines.append(open_line)
                 edge = token.end
                 continue
-            if token.kind == "number" and not (MONEY_SHAPE.fullmatch(text[token.start:token.end]) or BEFORE_AMOUNT.search(before)):
+            if token.kind == "number" and not (token.extra == "nothing" or MONEY_SHAPE.fullmatch(text[token.start:token.end]) or BEFORE_AMOUNT.search(before)):
                 continue
-            concept = next((name for name, pattern in AFTER_RE.items() if pattern.match(after)), None)
+            concept = labels[index]
             if concept is None:
                 named = _last(CONCEPT_RE, clause)
                 concept = named[1] if named else None
+            if concept is None and index in listed and not following and earlier and earlier[0] == doc:
+                concept = earlier[1]  # the second amount of "payments of $1,000 and $1,500"
             if concept is None and rated and re.fullmatch(r"[\s(=:,]*(?:(?:is|of|or|amounts to|comes to)\s*)?", before, re.I):
                 concept = rated  # "sales tax of 7.5% is $150.00"
             rated = concept if token.kind == "percent" else None
-            if open_line and open_line.price is None and token.kind != "percent" and concept in (None, "unit_price", "claimed") and re.search(
-                    r"(?:\bat|@|[x×]|\bfor|\bprice of|\bpriced at|=|:)\s*$|\b(?:unit|contract|agreed)\w* (?:price|cost|rate)\b", before, re.I) and (
+            if open_line and open_line.price is None and token.kind != "percent" and concept in (None, "unit_price", "claimed") and PRICE_BEFORE.search(
+                    before) and (
                     concept == "unit_price" or not re.search(r"\bfor\s*$", before, re.I)):
                 concept = "unit_price"
+            of_invoice = INVOICE_OF.search(before)
+            paid = bool(of_invoice) and concept == "payment" and labels[index] == "payment"
+            if paid:
+                doc, concept = "invoice", None
+            elif doc == "ledger" and of_invoice and before.rstrip().endswith("of") and earlier and earlier[0] == "ledger":
+                doc = "invoice"  # "the ledger shows $1,500 outstanding on invoice INV-9 of $4,000"
+            follower = inside[index + 1] if index + 1 < len(inside) else None
+            owner = _name(follower) if follower and follower.kind == "id" and FOR_ID.fullmatch(after) else ref  # "$500 for INV-1"
+            count = COUNT.search(before)
+            times = 1  # "two postings of $600" is two amounts
+            if count and (concept == "unit_price" or index + 1 not in listed):
+                times = COUNT_WORDS.get(count["n"].lower()) or int(count["n"])
+                named = _last(CONCEPT_RE, clause)
+                concept = named[1] if named else "payment" if PAID_IN.search(count.group()) else None if concept == "unit_price" else concept
             if concept == "unit_price":
                 if open_line and open_line.price is None and open_line.doc == doc:
                     open_line.price = token.value
                 else:
                     lines.append(Line(doc or "invoice", "", Decimal(0), token.value))
             else:
-                facts.append(Fact(doc or "invoice", concept or ("percent" if token.kind == "percent" else "total"), token.value,
-                                  token.extra or None, ref, before.strip(), token.kind == "percent"))
-            edge = token.end
+                facts += [Fact(doc or "invoice", concept or ("percent" if token.kind == "percent" else "total"), token.value,
+                               token.extra if token.kind == "money" else None, owner, before.strip(), token.kind == "percent", concept is not None,
+                               index in listed, number, paid) for _ in range(times)]
+                earlier = (doc, concept)
+            behind = AFTER_RE[concept].match(after) if token.kind == "money" and concept and concept == labels[index] else None
+            edge = token.end + (behind.end() if behind else 0)  # "$80 tax = $1,080": the label is used up
         carried = sentence.document(end)
     return facts, lines
