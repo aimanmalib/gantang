@@ -1,0 +1,13 @@
+{
+  "network": "ethereum-sepolia",
+  "chain_id": 11155111,
+  "wallet_network_key": "evm-sepolia",
+  "rpc": [
+    "https://ethereum-sepolia-rpc.publicnode.com",
+    "https://sepolia.drpc.org",
+    "https://1rpc.io/sepolia"
+  ],
+  "rpc_timeout_s": 12,
+  "min_zero_readings": 2,
+  "gas_marker": "state/gas-sepolia.txt"
+}
