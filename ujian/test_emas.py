@@ -1,0 +1,77 @@
+"""Golden cases: the service agrees with the second path, on recorded sources."""
+import ast
+import asyncio
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from app import run
+from teras import balasan, katalog
+from ukur import laluan_kedua
+from ukur.rakaman import Replay
+
+FOLDER = Path(__file__).resolve().parent / "emas"
+FILES = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted(FOLDER.glob("*.json"))}
+CASES = [pytest.param(name, case, id=f"{name}:{case['id']}") for name, cases in FILES.items() for case in cases]
+
+
+def ask(name, params, drop=()):
+    return asyncio.run(run(katalog.live()[name], params, Replay(name, drop)))
+
+
+def test_every_live_service_has_golden_cases():
+    assert set(katalog.live()) <= set(FILES)
+    for name, cases in FILES.items():
+        assert len(cases) >= 10 and sum(bool(case.get("edge")) for case in cases) >= 3, name
+        assert len({case["id"] for case in cases}) == len(cases), name
+
+
+@pytest.mark.parametrize(("name", "case"), CASES)
+def test_golden_case(name, case):
+    body = ask(name, case["params"])
+    assert balasan.problems(body) == []
+    if "verdict" in case:
+        assert body["verdict"] == case["verdict"]
+        return
+    for field, wanted in case["expected"].items():
+        got = len(body["records"]) if field == "count" else body[field]
+        if isinstance(wanted, bool):
+            assert got is wanted, f"{field}: {body['answer']}"
+        else:
+            assert math.isclose(got, wanted, rel_tol=1e-6, abs_tol=1e-6), f"{field}: {got} is not {wanted}; {body['answer']}"
+    if "matches" in case:
+        assert body["matches"] is case["matches"]
+
+
+@pytest.mark.parametrize(("name", "case"), CASES)
+def test_expected_values_come_from_the_second_path(name, case):
+    assert laluan_kedua.expected(name, Replay(name).data, case) == case.get("expected")
+
+
+def test_second_path_imports_nothing_from_the_services():
+    tree = ast.parse(Path(laluan_kedua.__file__).read_text(encoding="utf-8"))
+    names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
+    names |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+    assert not {name for name in names if name.split(".")[0] in ("servis", "teras", "app", "ukur")}
+
+
+def test_same_question_same_numbers():
+    for name, cases in FILES.items():
+        assert ask(name, cases[0]["params"]) == ask(name, cases[0]["params"])
+
+
+def test_rate_falls_back_to_central_banks_when_the_chains_are_down():
+    body = ask("fx-midrate", {"currency": "EUR"}, drop=("rpc", "drpc"))
+    assert body["evidence"][0]["source"].startswith("European Central Bank")
+    assert body["rate"] == pytest.approx(1 / 1.0678, rel=1e-6)
+    assert any("No on-chain feed" in line for line in body["limits"])
+
+
+def test_nothing_is_invented_when_every_source_is_down():
+    for name, params in (("fx-midrate", {"currency": "EUR"}), ("dns-records", {"name": "example.com", "record_type": "MX"})):
+        body = ask(name, params, drop=("http", "dns:"))
+        assert balasan.problems(body) == []
+        assert body["verdict"] == "source_unavailable" and body["confidence"] == 0
+        assert not {"rate", "has_record", "value"} & set(body)

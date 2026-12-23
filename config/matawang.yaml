@@ -1,0 +1,53 @@
+# On-chain price feeds (USD per unit). Each address was checked with description() and decimals().
+feeds:
+  EUR: [{chain: ethereum, address: "0xb49f677943BC038e9857d61E7d053CaA2C1734C1"}, {chain: polygon, address: "0x73366Fe0AA0Ded304479862808e02506FE556a98"}]
+  GBP: [{chain: ethereum, address: "0x5c0Ab2d9b5a7ed9f470386e82BB36A3613cDd4b5"}, {chain: polygon, address: "0x099a2540848573e94fb1Ca0Fa420b00acbBc845a"}]
+  JPY: [{chain: ethereum, address: "0xBcE206caE7f0ec07b545EddE332A47C2F75bbeb3"}, {chain: polygon, address: "0xD647a6fC9BC6402301583C91decC5989d8Bc382D"}]
+  CAD: [{chain: ethereum, address: "0xa34317DB73e77d453b1B8d04550c44D10e981C8e"}, {chain: polygon, address: "0xACA44ABb8B04D07D883202F99FA5E3c53ed57Fb5"}]
+  CHF: [{chain: ethereum, address: "0x449d117117838fFA61263B61dA6301AA2a88B13A"}]
+  AUD: [{chain: ethereum, address: "0x77F9710E7d0A19669A13c055F62cd80d313dF022"}]
+  SEK: [{chain: polygon, address: "0xbd92B4919ae82be8473859295dEF0e778A626302"}]
+  SGD: [{chain: polygon, address: "0x8CE3cAc0E6635ce04783709ca3CC4F5fc5304299"}]
+
+# Names people use. Longer names are tried first, so "canadian dollar" wins over "dollar".
+names:
+  USD: [us dollar, u.s. dollar, american dollar, united states dollar, dollar, greenback]
+  EUR: [euro]
+  GBP: [pound sterling, british pound, sterling, pound, quid]
+  JPY: [japanese yen, yen]
+  CAD: [canadian dollar, loonie]
+  SEK: [swedish krona, swedish kronor, swedish crown, krona, kronor, kr]
+  CHF: [swiss franc, franc]
+  AUD: [australian dollar]
+  NZD: [new zealand dollar]
+  SGD: [singapore dollar]
+  HKD: [hong kong dollar]
+  NOK: [norwegian krone, norwegian kroner]
+  DKK: [danish krone, danish kroner]
+  CNY: [chinese yuan, yuan, renminbi]
+  INR: [indian rupee]
+  KRW: [south korean won, korean won]
+  MXN: [mexican peso]
+  MYR: [malaysian ringgit, ringgit]
+  IDR: [indonesian rupiah, rupiah]
+  THB: [thai baht, baht]
+  PHP: [philippine peso]
+  TRY: [turkish lira, lira]
+  ZAR: [south african rand, rand]
+  BRL: [brazilian real]
+  PLN: [polish zloty, zloty]
+  CZK: [czech koruna, koruna]
+  HUF: [hungarian forint, forint]
+  RON: [romanian leu]
+  ISK: [icelandic krona]
+  ILS: [israeli shekel, shekel]
+  PEN: [peruvian sol]
+  RUB: [russian ruble, ruble, rouble]
+  SAR: [saudi riyal]
+  TWD: [new taiwan dollar, taiwan dollar]
+  VND: [vietnamese dong]
+
+# Codes that are also ordinary words ("10 pens", "try"): read as money only in capitals.
+capitals_only: [PEN, TRY, RON, PHP]
+
+symbols: {"US$": USD, "$": USD, "€": EUR, "£": GBP, "¥": JPY, "C$": CAD, "A$": AUD, "RM": MYR, "₹": INR}

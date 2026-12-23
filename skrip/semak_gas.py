@@ -73,7 +73,7 @@ def decide(readings, min_zero):
 def write_marker(path, address, balance):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name)
-    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     with os.fdopen(fd, "w", encoding="utf-8") as out:
         out.write(f"address={address}\nbalance_wei={balance}\nread_at={now}\n")
     os.replace(temporary, path)
@@ -109,7 +109,7 @@ def main(argv=None, call=rpc_call):
         return 2
     code, message, changed = run(cfg, address, Path(args.marker) if args.marker else ROOT / cfg["gas_marker"], call)
     if changed or code == 2 or not args.on_change:
-        print(f"{dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')} {message}")
+        print(f"{dt.datetime.now(dt.UTC).isoformat(timespec='seconds')} {message}")
     return 0 if args.on_change and code == 1 else code
 
 

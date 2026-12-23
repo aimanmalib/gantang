@@ -9,8 +9,8 @@ servis:
     hidup: true
     register: INVOICE_LEDGER_RECONCILE_GENERAL
     later: []
-    compute: "padanan tiga hala baris, kuantiti, cukai, nota kredit; beza bernilai"
-    sources: "data soalan"
+    compute: "three-way match of invoice, order and goods received against the ledger, with every difference valued and explained"
+    sources: "figures in the question"
   - name: fx-midrate
     module: fx_midrate
     slug: gantang-fx-midrate
@@ -18,8 +18,9 @@ servis:
     hidup: true
     register: FX_NOW_EUR
     later: [FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]
-    compute: "kadar pertengahan langsung, disemak silang dengan bank pusat; beza > 0.3 % ditunjuk"
-    sources: "suapan Chainlink pada rantaian (EUR, GBP, JPY, CAD), ECB, Riksbank, Bank of Canada"
+    options: {feed_max_age_h: 100, show_difference_pct: 0.3}  # 100 h covers a long weekend, when the market and the feeds stand still
+    compute: "mid-market rate from on-chain price feeds, checked against central banks; differences above 0.3 % are shown"
+    sources: "Chainlink feeds on Ethereum and Polygon, ECB, Sveriges Riksbank, Bank of Canada"
   - name: dns-records
     module: dns_records
     slug: gantang-dns-records
@@ -27,8 +28,9 @@ servis:
     hidup: true
     register: DNS_RECORD_LOOKUP_GENERAL
     later: []
-    compute: "jawapan pelayan berautoriti lawan dua penyelesai, beza ditunjuk"
-    sources: "DNS langsung, DoH"
+    options: {max_names: 3, nameservers_asked: 2, zone_labels_max: 6}
+    compute: "records from the zone's own name servers compared with two public resolvers; differences are shown"
+    sources: "authoritative name servers, Cloudflare and Google public resolvers"
   - name: po-check
     module: po_check
     slug: gantang-po-check

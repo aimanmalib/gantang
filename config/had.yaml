@@ -1,0 +1,22 @@
+# Limits shared by every service. A service may override timeouts in its own entry of servis.yaml.
+request_timeout_s: 20        # whole request, all sources together
+upstream_timeout_s: 8        # one call to one source
+max_question_chars: 8000
+user_agent: gantang/0.1
+cache_entries: 2000
+yaml_dir: rekod/yaml
+
+# Calls to a host the caller names.
+guard:
+  ports: [80, 443]
+  max_redirects: 3
+  max_body_bytes: 1048576
+
+# confidence is looked up here, never estimated.
+confidence:
+  computed: 0.99             # arithmetic on figures given in the question
+  agreed: 0.97               # two or more independent sources agree
+  single: 0.85               # one source answered
+  differs: 0.7               # sources answered and differ
+  partial: 0.5               # part of the input or of the sources is missing
+  none: 0.0                  # no answer

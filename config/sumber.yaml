@@ -1,0 +1,33 @@
+# Sources. cache_s = how long one reading may be reused; retrieved_at always reports when the reading was taken.
+# The licence sentence for each source is in docs/SOURCES.md.
+sources:
+  ethereum:
+    label: Ethereum mainnet, public RPC (read only)
+    url: https://ethereum-rpc.publicnode.com
+    fallback: [https://eth.drpc.org, https://1rpc.io/eth]
+    cache_s: 60
+  polygon:
+    label: Polygon PoS, public RPC (read only)
+    url: https://polygon-bor-rpc.publicnode.com
+    fallback: [https://polygon.drpc.org, https://1rpc.io/matic]
+    cache_s: 60
+  ecb:
+    label: European Central Bank euro reference rates
+    url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+    cache_s: 1800
+  riksbank:
+    label: Sveriges Riksbank SEK/USD
+    url: https://api.riksbank.se/swea/v1/Observations/Latest/SEKUSDPMI
+    cache_s: 3600
+  bank-of-canada:
+    label: Bank of Canada daily exchange rates
+    url: https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=1
+    cache_s: 1800
+  doh-cloudflare:
+    label: Cloudflare public resolver
+    url: https://cloudflare-dns.com/dns-query
+    cache_s: 30
+  doh-google:
+    label: Google Public DNS
+    url: https://dns.google/resolve
+    cache_s: 30

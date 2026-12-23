@@ -1,0 +1,77 @@
+"""Second path for the golden cases: expected answers worked out without importing anything from servis/ or teras/.
+
+It reads the same recordings with its own decoding, or evaluates the written arithmetic of a case. Fractions are used instead of decimals.
+"""
+import ast
+import operator
+import re
+from datetime import datetime, timedelta
+from fractions import Fraction
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+
+def arithmetic(text):
+    """'120*45*1.08 - 500' -> Fraction. Only + - * / and numbers."""
+    def walk(node):
+        if isinstance(node, ast.Expression):
+            return walk(node.body)
+        if isinstance(node, ast.BinOp):
+            return OPS[type(node.op)](walk(node.left), walk(node.right))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -walk(node.operand)
+        if isinstance(node, ast.Constant):
+            return Fraction(ast.get_source_segment(text, node))
+        raise ValueError(f"not arithmetic: {text}")
+    return walk(ast.parse(text, mode="eval"))
+
+
+# Contract address -> currency, typed in here on purpose instead of being read from the configuration.
+FEEDS = {"0xb49f677943bc038e9857d61e7d053caa2c1734c1": "EUR", "0x73366fe0aa0ded304479862808e02506fe556a98": "EUR", "0x5c0ab2d9b5a7ed9f470386e82bb36a3613cdd4b5": "GBP",
+         "0x099a2540848573e94fb1ca0fa420b00acbbc845a": "GBP", "0xbce206cae7f0ec07b545edde332a47c2f75bbeb3": "JPY", "0xd647a6fc9bc6402301583c91decc5989d8bc382d": "JPY",
+         "0xa34317db73e77d453b1b8d04550c44d10e981c8e": "CAD", "0xaca44abb8b04d07d883202f99fa5e3c53ed57fb5": "CAD", "0xbd92b4919ae82be8473859295def0e778a626302": "SEK"}
+
+
+def dollars_per_unit(recording, currency):
+    """Newest feed round younger than 100 hours, else the ECB table. Every feed listed above has 8 decimals."""
+    now, rounds = datetime.fromisoformat(recording["recorded_at"]), []
+    for key, held in recording["http"].items():
+        address = re.search(r'"to": "(0x\w+)"', key)
+        if address and "0xfeaf968c" in key and FEEDS.get(address[1].lower()) == currency:
+            raw = bytes.fromhex(re.search(r'"result":\s*"0x(\w+)"', held["body"])[1])
+            price, updated = int.from_bytes(raw[32:64]), int.from_bytes(raw[96:128])
+            if now - datetime.fromtimestamp(updated, now.tzinfo) < timedelta(hours=100):
+                rounds.append((updated, Fraction(price, 10**8)))
+    if rounds:
+        return max(rounds)[1]
+    table = next(held["body"] for key, held in recording["http"].items() if "ecb.europa.eu" in key)
+    per_euro = {code: Fraction(rate) for code, rate in re.findall(r"currency='(\w{3})' rate='([\d.]+)'", table)}
+    return per_euro["USD"] / per_euro[currency]
+
+
+def fx(recording, case):
+    base, quote, amount = case["pair"]
+    value = {code: Fraction(1) if code == "USD" else dollars_per_unit(recording, code) for code in (base, quote)}
+    rate = value[base] / value[quote]
+    return {"rate": float(rate), "converted_amount": float(Fraction(str(amount)) * rate)}
+
+
+def dig(recording, case):
+    """Read the output of `dig +noall +comments +answer`, saved when the case was recorded."""
+    name, kind = case["dig"]
+    output = recording["dig"][f"{name} {kind}"]
+    rows = [line.split(None, 4) for line in output.splitlines() if line and not line.startswith(";")]
+    found = [row[4] for row in rows if row[3] == kind]
+    return {"has_record": bool(found)} | ({"count": len(found)} if case.get("stable") else {})
+
+
+def invoice(_, case):
+    return {"discrepancy": float(arithmetic(case["working"])), "reconciled": case["reconciled"]}
+
+
+PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice}
+
+
+def expected(service, recording, case):
+    """What the case should give, or None for a case that expects a refusal or a request for more input."""
+    return None if "verdict" in case else PATHS[service](recording, case)

@@ -1,0 +1,59 @@
+"""Record what the sources returned, and replay it. Tests use the replay, so they never touch the network."""
+import base64
+import datetime as dt
+import json
+from pathlib import Path
+
+from teras.klien import Client, stamp
+
+FOLDER = Path(__file__).resolve().parent.parent / "ujian" / "rakaman"
+
+
+def http_key(method, url, body):
+    return f"{method} {url}" + (f" {body.decode()}" if body else "")
+
+
+class Recorder(Client):
+    def __init__(self):
+        super().__init__()
+        self.started, self.http, self.dns = super().now(), {}, {}
+
+    async def _http(self, method, url, headers, body):
+        status, content = await super()._http(method, url, headers, body)
+        self.http[http_key(method, url, body)] = {"status": status, "read_at": stamp(self.now()), "body": content.decode()}
+        return status, content
+
+    async def _udp(self, address, query):
+        wire = await super()._udp(address, query)
+        self.dns[f"{address} {base64.b64encode(query).decode()}"] = {"read_at": stamp(self.now()), "wire": base64.b64encode(wire).decode()}
+        return wire
+
+    def save(self, name, **more):
+        data = {"recorded_at": stamp(self.started), "http": self.http, "dns": self.dns, **more}
+        FOLDER.mkdir(parents=True, exist_ok=True)
+        (FOLDER / f"{name}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+class Replay(Client):
+    """Answers from a recording. Anything that was not recorded behaves like a source that is down."""
+
+    def __init__(self, name=None, drop=()):
+        super().__init__()
+        path = FOLDER / f"{name}.json"
+        self.data = json.loads(path.read_text(encoding="utf-8")) if name and path.exists() else {"recorded_at": "2026-01-01T00:00:00Z", "http": {}, "dns": {}}
+        self.drop = tuple(drop)
+
+    def now(self):
+        return dt.datetime.fromisoformat(self.data["recorded_at"])
+
+    async def _http(self, method, url, headers, body):
+        held = self.data["http"].get(http_key(method, url, body))
+        if held is None or any(part in url for part in self.drop):
+            raise OSError("not in the recording")
+        return held["status"], held["body"].encode()
+
+    async def _udp(self, address, query):
+        held = self.data["dns"].get(f"{address} {base64.b64encode(query).decode()}")
+        if held is None or "dns:" in self.drop:
+            raise OSError("not in the recording")
+        return base64.b64decode(held["wire"])

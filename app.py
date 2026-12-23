@@ -1,0 +1,114 @@
+"""HTTP entry point: /healthz, /m/<name>, /yaml/<file>.
+
+    uv run python app.py            # listens on 0.0.0.0:8080 (HOST and PORT override it)
+
+Questions are never written anywhere. The server access log is off because it would contain them; one line per request records the
+service, the status and the time taken.
+"""
+import asyncio
+import logging
+import os
+import re
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, Response
+
+from teras import balasan, katalog
+from teras.klien import Client, SourceDown
+from teras.pagar import Blocked
+from teras.tetapan import ROOT, limits
+
+SPACES = re.compile(r"[^\S\n]+")
+YAML_FILE = re.compile(r"[a-z0-9-]+-v[0-9]+\.yaml")
+log = logging.getLogger("gantang")
+
+
+async def run(service, params, client):
+    """One question to one service. Whatever happens, the caller gets a reply in the contract shape."""
+    method = service.module.METHOD
+    clean = {key: SPACES.sub(" ", value).strip() for key, value in params.items() if value.strip()}
+    question = clean.pop("question", "")
+    size = limits()["max_question_chars"]
+    if sum(map(len, clean.values())) + len(question) > size:
+        body = balasan.reply(f"The question is longer than {size} characters. Send a shorter one.", verdict="input_too_long", method=method,
+                             confidence="none", limitations=["Nothing was computed."])
+    else:
+        ask = katalog.Ask(question, clean, service.entry.get("options", {}))
+        try:
+            async with asyncio.timeout(service.entry.get("timeout_s", limits()["request_timeout_s"])):
+                body = await service.module.answer(ask, client)
+        except Blocked as reason:
+            body = balasan.refused(str(reason), method)
+        except SourceDown as reason:
+            body = balasan.unavailable(str(reason), method)
+        except TimeoutError:
+            body = balasan.unavailable("the sources took too long", method)
+        except Exception as error:  # a reply beats a 500; the log names the type and place, never the input
+            trace = error.__traceback__
+            while trace.tb_next:
+                trace = trace.tb_next
+            log.error("service=%s error=%s at %s:%s", service.name, type(error).__name__, os.path.basename(trace.tb_frame.f_code.co_filename),
+                      trace.tb_lineno)
+            body = balasan.reply("This question could not be processed. No figure is given.", verdict="error", method=method, confidence="none",
+                                 limitations=["The input has a form this service does not read yet."])
+    return body | {"service": service.name, "version": service.module.VERSION}
+
+
+def openapi_params(service):
+    described = [{"name": "question", "in": "query", "required": False, "schema": {"type": "string"},
+                  "description": "The full question in plain text. Enough on its own."}]
+    for param in service.params():
+        kind = "number" if param["type"] == "number" else "string"
+        described.append({"name": param["name"], "in": "query", "required": False, "schema": {"type": kind}, "description": param["description"]})
+    return described
+
+
+def create_app(client=None):
+    logging.getLogger("uvicorn.access").disabled = True
+    services = katalog.live()
+    source_client = client or Client()
+
+    @asynccontextmanager
+    async def lifespan(_):
+        yield
+        await source_client.close()
+
+    app = FastAPI(title="Gantang", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+
+    @app.get("/healthz")
+    async def healthz():
+        return {"ok": True, "live": sorted(services), "pending": len(katalog.pending())}
+
+    def mount(service):
+        async def endpoint(request: Request):
+            started = time.monotonic()
+            body = await run(service, dict(request.query_params), source_client)
+            log.info("service=%s verdict=%s ms=%d", service.name, body.get("verdict", "value"), (time.monotonic() - started) * 1000)
+            return JSONResponse(body, headers={"Cache-Control": "no-store"})
+
+        app.get(f"/m/{service.name}", name=service.name, summary=service.entry["compute"], openapi_extra={"parameters": openapi_params(service)})(endpoint)
+
+    for service in services.values():
+        mount(service)
+
+    @app.get("/yaml/{file}")
+    async def descriptor(file: str):
+        path = ROOT / limits()["yaml_dir"] / file
+        if not YAML_FILE.fullmatch(file) or not path.is_file():
+            return JSONResponse({"error": "no such file"}, status_code=404)
+        # The address carries the version, so its bytes never change.
+        return Response(path.read_bytes(), media_type="application/yaml", headers={"Cache-Control": "public, max-age=31536000, immutable, no-transform"})
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # it would log full source addresses, names from questions included
+    uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8080")), access_log=False)

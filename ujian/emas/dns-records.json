@@ -1,0 +1,16 @@
+[
+ {"id": "null-mx", "edge": true, "params": {"question": "Does example.com have an MX record?"}, "dig": ["example.com", "MX"], "stable": true, "expected": {"has_record": true, "count": 1}},
+ {"id": "param-txt", "params": {"name": "google.com", "record_type": "TXT"}, "dig": ["google.com", "TXT"], "stable": true, "expected": {"has_record": true, "count": 14}},
+ {"id": "nameservers", "params": {"question": "What nameservers does wikipedia.org use?"}, "dig": ["wikipedia.org", "NS"], "stable": true, "expected": {"has_record": true, "count": 3}},
+ {"id": "dmarc", "params": {"question": "Does example.com have a DMARC policy?"}, "dig": ["_dmarc.example.com", "TXT"], "stable": true, "expected": {"has_record": true, "count": 1}},
+ {"id": "alias", "params": {"question": "What is the CNAME of www.github.com?"}, "dig": ["www.github.com", "CNAME"], "stable": true, "expected": {"has_record": true, "count": 1}},
+ {"id": "alias-followed", "params": {"question": "What is the A record of www.github.com?"}, "dig": ["www.github.com", "A"], "expected": {"has_record": true}},
+ {"id": "reverse", "params": {"question": "What is the PTR record for 8.8.8.8?"}, "dig": ["8.8.8.8.in-addr.arpa", "PTR"], "stable": true, "expected": {"has_record": true, "count": 1}},
+ {"id": "soa", "params": {"name": "iana.org", "record_type": "SOA"}, "dig": ["iana.org", "SOA"], "stable": true, "expected": {"has_record": true, "count": 1}},
+ {"id": "expected-value", "params": {"question": "Does one.one.one.one resolve to 1.1.1.1?"}, "dig": ["one.one.one.one", "A"], "stable": true, "matches": true, "expected": {"has_record": true, "count": 2}},
+ {"id": "expected-value-wrong", "edge": true, "params": {"question": "Does one.one.one.one resolve to 9.9.9.9?"}, "dig": ["one.one.one.one", "A"], "stable": true, "matches": false, "expected": {"has_record": true, "count": 2}},
+ {"id": "no-such-name", "edge": true, "params": {"question": "Is there a CAA record for nope-does-not-exist-9921.com?"}, "dig": ["nope-does-not-exist-9921.com", "CAA"], "stable": true, "expected": {"has_record": false, "count": 0}},
+ {"id": "name-without-type", "edge": true, "params": {"name": "example.com", "record_type": "CNAME"}, "dig": ["example.com", "CNAME"], "stable": true, "expected": {"has_record": false, "count": 0}},
+ {"id": "private-address", "edge": true, "params": {"name": "169.254.169.254", "record_type": "A"}, "verdict": "refused"},
+ {"id": "no-name", "edge": true, "params": {"question": "Which records are there?"}, "verdict": "insufficient_input"}
+]

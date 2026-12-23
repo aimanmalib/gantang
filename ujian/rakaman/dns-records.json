@@ -1,0 +1,353 @@
+{
+ "dig": {
+  "8.8.8.8.in-addr.arpa PTR": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 6572\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\n8.8.8.8.in-addr.arpa.\t1857\tIN\tPTR\tdns.google.\n\n",
+  "_dmarc.example.com TXT": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 34987\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\n_dmarc.example.com.\t300\tIN\tTXT\t\"v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s\"\n\n",
+  "example.com CNAME": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 45735\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n",
+  "example.com MX": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 36232\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nexample.com.\t\t180\tIN\tMX\t0 .\n\n",
+  "google.com TXT": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31459\n;; flags: qr rd ra; QUERY: 1, ANSWER: 14, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\ngoogle.com.\t\t300\tIN\tTXT\t\"onetrust-domain-verification=0d477fe608074e6f9c12bca7826035cc\"\ngoogle.com.\t\t300\tIN\tTXT\t\"onetrust-domain-verification=6d685f1d41a94696ad7ef771f68993e0\"\ngoogle.com.\t\t300\tIN\tTXT\t\"work-accounts-domain-verification=Tcj6JjIMZOw2KsSEw2Nt2rLae89tN6\"\ngoogle.com.\t\t300\tIN\tTXT\t\"globalsign-smime-dv=CDYX+XFHUw2wml6/Gb8+59BsH31KzUr6c1l2BPvqKX8=\"\ngoogle.com.\t\t300\tIN\tTXT\t\"MS=E4A68B9AB2BB9670BCE15412F62916164C0B20BB\"\ngoogle.com.\t\t300\tIN\tTXT\t\"google-site-verification=4ibFUgB-wXLQ_S7vsXVomSTVamuOXBiVAzpR5IZ87D0\"\ngoogle.com.\t\t300\tIN\tTXT\t\"apple-domain-verification=30afIBcvSuDV2PLX\"\ngoogle.com.\t\t300\tIN\tTXT\t\"atlassian-domain-verification=qHNgCEzbaPYwr8eufOCc6Uv/U/LU9BegUrQIKi7o3ixJb59FtxML7HPtQLk/WoI/\"\ngoogle.com.\t\t300\tIN\tTXT\t\"v=spf1 include:_spf.google.com ~all\"\ngoogle.com.\t\t300\tIN\tTXT\t\"Z29vZ2xl\"\ngoogle.com.\t\t300\tIN\tTXT\t\"cisco-ci-domain-verification=47c38bc8c4b74b7233e9053220c1bbe76bcc1cd33c7acf7acd36cd6a5332004b\"\ngoogle.com.\t\t300\tIN\tTXT\t\"facebook-domain-verification=22rm551cu4k0ab0bxsw536tlds4h95\"\ngoogle.com.\t\t300\tIN\tTXT\t\"docusign=05958488-4752-4ef2-95eb-aa7ba8a3bd0e\"\ngoogle.com.\t\t300\tIN\tTXT\t\"arcules-domain-verification=2R4t5G7nI6tRCo61lpxxbLksPYstxhGmtV75cpr8x9K\"\n\n",
+  "iana.org SOA": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 19578\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\niana.org.\t\t3600\tIN\tSOA\tsns.dns.icann.org. noc.dns.icann.org. 2026120318 7200 3600 1209600 3600\n\n",
+  "nope-does-not-exist-9921.com CAA": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 44261\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n",
+  "one.one.one.one A": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 13496\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\none.one.one.one.\t21600\tIN\tA\t1.1.1.1\none.one.one.one.\t21600\tIN\tA\t1.0.0.1\n\n",
+  "wikipedia.org NS": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 18955\n;; flags: qr rd ra; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwikipedia.org.\t\t20765\tIN\tNS\tns1.wikimedia.org.\nwikipedia.org.\t\t20765\tIN\tNS\tns0.wikimedia.org.\nwikipedia.org.\t\t20765\tIN\tNS\tns2.wikimedia.org.\n\n",
+  "www.github.com A": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 8344\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.github.com.\t\t3541\tIN\tCNAME\tgithub.com.\ngithub.com.\t\t60\tIN\tA\t20.6.7.17\n\n",
+  "www.github.com CNAME": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 397\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.github.com.\t\t3588\tIN\tCNAME\tgithub.com.\n\n"
+ },
+ "dns": {
+  "108.162.192.162 AAAAAAABAAAAAAABB2V4YW1wbGUDY29tAAAFAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAAABAAAAAQABB2V4YW1wbGUDY29tAAAFAAHADAAGAAEAAAcIADIHZWxsaW90dAJucwpjbG91ZGZsYXJlwBQDZG5zwDSQXxiVAAAnEAAACWAACTqAAAAHCAAAKQTQAAAAAAAA"
+  },
+  "108.162.192.162 AAAAAAABAAAAAAABB2V4YW1wbGUDY29tAAAPAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:19Z",
+   "wire": "AACEAAABAAEAAAABB2V4YW1wbGUDY29tAAAPAAHADAAPAAEAAAEsAAMAAAAAACkE0AAAAAAAAA=="
+  },
+  "108.162.192.162 AAAAAAABAAAAAAABBl9kbWFyYwdleGFtcGxlA2NvbQAAEAABAAApBNAAAAAAAAA=": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAEAAAABBl9kbWFyYwdleGFtcGxlA2NvbQAAEAABwAwAEAABAAABLAArKnY9RE1BUkMxO3A9cmVqZWN0O3NwPXJlamVjdDthZGtpbT1zO2FzcGY9cwAAKQTQAAAAAAAA"
+  },
+  "108.162.192.249 AAAAAAABAAAAAAABA29uZQNvbmUDb25lA29uZQAAAQABAAApBNAAAAAAAAA=": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAAABAAIAAAABA29uZQNvbmUDb25lA29uZQAAAQABwAwAAQABAAFRgAAEAQAAAcAMAAEAAQABUYAABAEBAQEAACkE0AAAAAAAAA=="
+  },
+  "108.162.193.236 AAAAAAABAAAAAAABA29uZQNvbmUDb25lA29uZQAAAQABAAApBNAAAAAAAAA=": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAAABAAIAAAABA29uZQNvbmUDb25lA29uZQAAAQABwAwAAQABAAFRgAAEAQEBAcAMAAEAAQABUYAABAEAAAEAACkE0AAAAAAAAA=="
+  },
+  "108.162.195.228 AAAAAAABAAAAAAABB2V4YW1wbGUDY29tAAAFAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAAABAAAAAQABB2V4YW1wbGUDY29tAAAFAAHADAAGAAEAAAcIADIHZWxsaW90dAJucwpjbG91ZGZsYXJlwBQDZG5zwDSQXxiVAAAnEAAACWAACTqAAAAHCAAAKQTQAAAAAAAA"
+  },
+  "108.162.195.228 AAAAAAABAAAAAAABB2V4YW1wbGUDY29tAAAPAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:19Z",
+   "wire": "AACEAAABAAEAAAABB2V4YW1wbGUDY29tAAAPAAHADAAPAAEAAAEsAAMAAAAAACkE0AAAAAAAAA=="
+  },
+  "108.162.195.228 AAAAAAABAAAAAAABBl9kbWFyYwdleGFtcGxlA2NvbQAAEAABAAApBNAAAAAAAAA=": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAEAAAABBl9kbWFyYwdleGFtcGxlA2NvbQAAEAABwAwAEAABAAABLAArKnY9RE1BUkMxO3A9cmVqZWN0O3NwPXJlamVjdDthZGtpbT1zO2FzcGY9cwAAKQTQAAAAAAAA"
+  },
+  "192.33.14.30 AAAAAAABAAAAAAABGG5vcGUtZG9lcy1ub3QtZXhpc3QtOTkyMQNjb20AAQEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAwABAAAAAQABGG5vcGUtZG9lcy1ub3QtZXhpc3QtOTkyMQNjb20AAQEAAcAlAAYAAQAAA4QAPQFhDGd0bGQtc2VydmVycwNuZXQABW5zdGxkDHZlcmlzaWduLWdyc8AlayxI2AAABwgAAAOEAAk6gAAAA4QAACkQAAAAAAAAAA=="
+  },
+  "192.5.6.30 AAAAAAABAAAAAAABGG5vcGUtZG9lcy1ub3QtZXhpc3QtOTkyMQNjb20AAQEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAwABAAAAAQABGG5vcGUtZG9lcy1ub3QtZXhpc3QtOTkyMQNjb20AAQEAAcAlAAYAAQAAA4QAPQFhDGd0bGQtc2VydmVycwNuZXQABW5zdGxkDHZlcmlzaWduLWdyc8AlayxI2AAABwgAAAOEAAk6gAAAA4QAACkQAAAAAAAAAA=="
+  },
+  "198.51.44.8 AAAAAAABAAAAAAABA3d3dwZnaXRodWIDY29tAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAIAAAABA3d3dwZnaXRodWIDY29tAAABAAHADAAFAAEAAA4QAALAEMAQAAEAAQAAADwABBQGBxEAACkE0AAAAAAAAA=="
+  },
+  "198.51.44.8 AAAAAAABAAAAAAABA3d3dwZnaXRodWIDY29tAAAFAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAEAAAABA3d3dwZnaXRodWIDY29tAAAFAAHADAAFAAEAAA4QAALAEAAAKQTQAAAAAAAA"
+  },
+  "198.51.45.8 AAAAAAABAAAAAAABA3d3dwZnaXRodWIDY29tAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAIAAAABA3d3dwZnaXRodWIDY29tAAABAAHADAAFAAEAAA4QAALAEMAQAAEAAQAAADwABBQGBxEAACkE0AAAAAAAAA=="
+  },
+  "198.51.45.8 AAAAAAABAAAAAAABA3d3dwZnaXRodWIDY29tAAAFAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAEAAAABA3d3dwZnaXRodWIDY29tAAAFAAHADAAFAAEAAA4QAALAEAAAKQTQAAAAAAAA"
+  },
+  "199.43.133.53 AAAAAAABAAAAAAABBGlhbmEDb3JnAAAGAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAAABAAEABAABBGlhbmEDb3JnAAAGAAHADAAGAAEAAA4QACoDc25zA2RucwVpY2FubsARA25vY8AqeMQkfgAAHCAAAA4QABJ1AAAADhDADAACAAEAAVGAAAUCbnPALsAMAAIAAQABUYAAFAFiDGlhbmEtc2VydmVycwNuZXQAwAwAAgABAAFRgAAEAWHAb8AMAAIAAQABUYAABAFjwG8AACkQAAAAAAAAAA=="
+  },
+  "199.43.135.53 AAAAAAABAAAAAAABBGlhbmEDb3JnAAAGAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:21Z",
+   "wire": "AACEAAABAAEAAAABBGlhbmEDb3JnAAAGAAHADAAGAAEAAA4QACoDc25zA2RucwVpY2FubsARA25vY8AqeMQkfgAAHCAAAA4QABJ1AAAADhAAACkQAAAAAAAAAA=="
+  },
+  "208.80.153.231 AAAAAAABAAAAAAABCXdpa2lwZWRpYQNvcmcAAAIAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAMAAAABCXdpa2lwZWRpYQNvcmcAAAIAAcAMAAIAAQACowAAEANuczAJd2lraW1lZGlhwBbADAACAAEAAqMAAAYDbnMxwC/ADAACAAEAAqMAAAYDbnMywC8AACkE0AAAAAAAAA=="
+  },
+  "208.80.154.238 AAAAAAABAAAAAAABCXdpa2lwZWRpYQNvcmcAAAIAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAMAAAABCXdpa2lwZWRpYQNvcmcAAAIAAcAMAAIAAQACowAAEANuczAJd2lraW1lZGlhwBbADAACAAEAAqMAAAYDbnMywC/ADAACAAEAAqMAAAYDbnMxwC8AACkE0AAAAAAAAA=="
+  },
+  "216.239.32.10 AAAAAAABAAAAAAABATgBOAE4ATgHaW4tYWRkcgRhcnBhAAAMAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAEAAAABATgBOAE4ATgHaW4tYWRkcgRhcnBhAAAMAAHADAAMAAEAAVGAAAwDZG5zBmdvb2dsZQAAACkCAAAAAAAAAA=="
+  },
+  "216.239.32.10 AAAAAAABAAAAAAABBmdvb2dsZQNjb20AABAAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAA4AAAABBmdvb2dsZQNjb20AABAAAcAMABAAAQAAASwAQUB3b3JrLWFjY291bnRzLWRvbWFpbi12ZXJpZmljYXRpb249VGNqNkpqSU1aT3cyS3NTRXcyTnQyckxhZTg5dE42wAwAEAABAAABLABIR2FyY3VsZXMtZG9tYWluLXZlcmlmaWNhdGlvbj0yUjR0NUc3bkk2dFJDbzYxbHB4eGJMa3NQWXN0eGhHbXRWNzVjcHI4eDlLwAwAEAABAAABLAAuLWRvY3VzaWduPTA1OTU4NDg4LTQ3NTItNGVmMi05NWViLWFhN2JhOGEzYmQwZcAMABAAAQAAASwAQUBnbG9iYWxzaWduLXNtaW1lLWR2PUNEWVgrWEZIVXcyd21sNi9HYjgrNTlCc0gzMUt6VXI2YzFsMkJQdnFLWDg9wAwAEAABAAABLAA+PW9uZXRydXN0LWRvbWFpbi12ZXJpZmljYXRpb249NmQ2ODVmMWQ0MWE5NDY5NmFkN2VmNzcxZjY4OTkzZTDADAAQAAEAAAEsAEVEZ29vZ2xlLXNpdGUtdmVyaWZpY2F0aW9uPTRpYkZVZ0Itd1hMUV9TN3ZzWFZvbVNUVmFtdU9YQmlWQXpwUjVJWjg3RDDADAAQAAEAAAEsACwrTVM9RTRBNjhCOUFCMkJCOTY3MEJDRTE1NDEyRjYyOTE2MTY0QzBCMjBCQsAMABAAAQAAASwAX15hdGxhc3NpYW4tZG9tYWluLXZlcmlmaWNhdGlvbj1xSE5nQ0V6YmFQWXdyOGV1Zk9DYzZVdi9VL0xVOUJlZ1VyUUlLaTdvM2l4SmI1OUZ0eE1MN0hQdFFMay9Xb0kvwAwAEAABAAABLABeXWNpc2NvLWNpLWRvbWFpbi12ZXJpZmljYXRpb249NDdjMzhiYzhjNGI3NGI3MjMzZTkwNTMyMjBjMWJiZTc2YmNjMWNkMzNjN2FjZjdhY2QzNmNkNmE1MzMyMDA0YsAMABAAAQAAASwAKyphcHBsZS1kb21haW4tdmVyaWZpY2F0aW9uPTMwYWZJQmN2U3VEVjJQTFjADAAQAAEAAAEsADw7ZmFjZWJvb2stZG9tYWluLXZlcmlmaWNhdGlvbj0yMnJtNTUxY3U0azBhYjBieHN3NTM2dGxkczRoOTXADAAQAAEAAAEsAAkIWjI5dloyeGzADAAQAAEAAAEsACQjdj1zcGYxIGluY2x1ZGU6X3NwZi5nb29nbGUuY29tIH5hbGzADAAQAAEAAAEsAD49b25ldHJ1c3QtZG9tYWluLXZlcmlmaWNhdGlvbj0wZDQ3N2ZlNjA4MDc0ZTZmOWMxMmJjYTc4MjYwMzVjYwAAKQIAAAAAAAAA"
+  },
+  "216.239.34.10 AAAAAAABAAAAAAABATgBOAE4ATgHaW4tYWRkcgRhcnBhAAAMAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAAEAAAABATgBOAE4ATgHaW4tYWRkcgRhcnBhAAAMAAHADAAMAAEAAVGAAAwDZG5zBmdvb2dsZQAAACkCAAAAAAAAAA=="
+  },
+  "216.239.34.10 AAAAAAABAAAAAAABBmdvb2dsZQNjb20AABAAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-23T22:19:20Z",
+   "wire": "AACEAAABAA4AAAABBmdvb2dsZQNjb20AABAAAcAMABAAAQAAASwASEdhcmN1bGVzLWRvbWFpbi12ZXJpZmljYXRpb249MlI0dDVHN25JNnRSQ282MWxweHhiTGtzUFlzdHhoR210Vjc1Y3ByOHg5S8AMABAAAQAAASwALi1kb2N1c2lnbj0wNTk1ODQ4OC00NzUyLTRlZjItOTVlYi1hYTdiYThhM2JkMGXADAAQAAEAAAEsAEFAd29yay1hY2NvdW50cy1kb21haW4tdmVyaWZpY2F0aW9uPVRjajZKaklNWk93MktzU0V3Mk50MnJMYWU4OXRONsAMABAAAQAAASwALCtNUz1FNEE2OEI5QUIyQkI5NjcwQkNFMTU0MTJGNjI5MTYxNjRDMEIyMEJCwAwAEAABAAABLABfXmF0bGFzc2lhbi1kb21haW4tdmVyaWZpY2F0aW9uPXFITmdDRXpiYVBZd3I4ZXVmT0NjNlV2L1UvTFU5QmVnVXJRSUtpN28zaXhKYjU5RnR4TUw3SFB0UUxrL1dvSS/ADAAQAAEAAAEsAAkIWjI5dloyeGzADAAQAAEAAAEsAEFAZ2xvYmFsc2lnbi1zbWltZS1kdj1DRFlYK1hGSFV3MndtbDYvR2I4KzU5QnNIMzFLelVyNmMxbDJCUHZxS1g4PcAMABAAAQAAASwAPj1vbmV0cnVzdC1kb21haW4tdmVyaWZpY2F0aW9uPTBkNDc3ZmU2MDgwNzRlNmY5YzEyYmNhNzgyNjAzNWNjwAwAEAABAAABLABFRGdvb2dsZS1zaXRlLXZlcmlmaWNhdGlvbj00aWJGVWdCLXdYTFFfUzd2c1hWb21TVFZhbXVPWEJpVkF6cFI1SVo4N0QwwAwAEAABAAABLAAkI3Y9c3BmMSBpbmNsdWRlOl9zcGYuZ29vZ2xlLmNvbSB+YWxswAwAEAABAAABLAA8O2ZhY2Vib29rLWRvbWFpbi12ZXJpZmljYXRpb249MjJybTU1MWN1NGswYWIwYnhzdzUzNnRsZHM0aDk1wAwAEAABAAABLAA+PW9uZXRydXN0LWRvbWFpbi12ZXJpZmljYXRpb249NmQ2ODVmMWQ0MWE5NDY5NmFkN2VmNzcxZjY4OTkzZTDADAAQAAEAAAEsAF5dY2lzY28tY2ktZG9tYWluLXZlcmlmaWNhdGlvbj00N2MzOGJjOGM0Yjc0YjcyMzNlOTA1MzIyMGMxYmJlNzZiY2MxY2QzM2M3YWNmN2FjZDM2Y2Q2YTUzMzIwMDRiwAwAEAABAAABLAArKmFwcGxlLWRvbWFpbi12ZXJpZmljYXRpb249MzBhZklCY3ZTdURWMlBMWAAAKQIAAAAAAAAA"
+  }
+ },
+ "http": {
+  "GET https://cloudflare-dns.com/dns-query?name=8.8.8.8.in-addr.arpa&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"8.8.8.8.in-addr.arpa\",\"type\":2}],\"Authority\":[{\"name\":\"8.8.8.in-addr.arpa\",\"type\":6,\"TTL\":60,\"data\":\"ns1.google.com. dns-admin.google.com. 1049791880 900 900 1800 60\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=8.8.8.8.in-addr.arpa&type=PTR": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"8.8.8.8.in-addr.arpa\",\"type\":12}],\"Answer\":[{\"name\":\"8.8.8.8.in-addr.arpa\",\"type\":12,\"TTL\":72430,\"data\":\"dns.google.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=8.8.8.in-addr.arpa&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"8.8.8.in-addr.arpa\",\"type\":2}],\"Answer\":[{\"name\":\"8.8.8.in-addr.arpa\",\"type\":2,\"TTL\":345600,\"data\":\"ns2.google.com.\"},{\"name\":\"8.8.8.in-addr.arpa\",\"type\":2,\"TTL\":345600,\"data\":\"ns1.google.com.\"},{\"name\":\"8.8.8.in-addr.arpa\",\"type\":2,\"TTL\":345600,\"data\":\"ns3.google.com.\"},{\"name\":\"8.8.8.in-addr.arpa\",\"type\":2,\"TTL\":345600,\"data\":\"ns4.google.com.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=_dmarc.example.com&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"_dmarc.example.com\",\"type\":2}],\"Authority\":[{\"name\":\"example.com\",\"type\":6,\"TTL\":1800,\"data\":\"elliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=_dmarc.example.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"_dmarc.example.com\",\"type\":16}],\"Answer\":[{\"name\":\"_dmarc.example.com\",\"type\":16,\"TTL\":300,\"data\":\"\\\"v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s\\\"\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=a.gtld-servers.net&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"a.gtld-servers.net\",\"type\":1}],\"Answer\":[{\"name\":\"a.gtld-servers.net\",\"type\":1,\"TTL\":83840,\"data\":\"192.5.6.30\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=a.iana-servers.net&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"a.iana-servers.net\",\"type\":1}],\"Answer\":[{\"name\":\"a.iana-servers.net\",\"type\":1,\"TTL\":1800,\"data\":\"199.43.135.53\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=b.gtld-servers.net&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"b.gtld-servers.net\",\"type\":1}],\"Answer\":[{\"name\":\"b.gtld-servers.net\",\"type\":1,\"TTL\":78168,\"data\":\"192.33.14.30\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=b.iana-servers.net&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"b.iana-servers.net\",\"type\":1}],\"Answer\":[{\"name\":\"b.iana-servers.net\",\"type\":1,\"TTL\":1800,\"data\":\"199.43.133.53\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=com&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"com\",\"type\":2}],\"Answer\":[{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"a.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"b.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"c.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"d.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"e.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"f.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"g.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"h.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"i.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"j.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"k.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"l.gtld-servers.net.\"},{\"name\":\"com\",\"type\":2,\"TTL\":167332,\"data\":\"m.gtld-servers.net.\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=dns1.p08.nsone.net&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"dns1.p08.nsone.net\",\"type\":1}],\"Answer\":[{\"name\":\"dns1.p08.nsone.net\",\"type\":1,\"TTL\":86400,\"data\":\"198.51.44.8\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=dns2.p08.nsone.net&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"dns2.p08.nsone.net\",\"type\":1}],\"Answer\":[{\"name\":\"dns2.p08.nsone.net\",\"type\":1,\"TTL\":86400,\"data\":\"198.51.45.8\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=dorthy.ns.cloudflare.com&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"dorthy.ns.cloudflare.com\",\"type\":1}],\"Answer\":[{\"name\":\"dorthy.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"108.162.192.249\"},{\"name\":\"dorthy.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"172.64.32.249\"},{\"name\":\"dorthy.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"173.245.58.249\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=elliott.ns.cloudflare.com&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"elliott.ns.cloudflare.com\",\"type\":1}],\"Answer\":[{\"name\":\"elliott.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"108.162.195.228\"},{\"name\":\"elliott.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"162.159.44.228\"},{\"name\":\"elliott.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"172.64.35.228\"}]}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=example.com&type=CNAME": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":5}],\"Authority\":[{\"name\":\"example.com\",\"type\":6,\"TTL\":1800,\"data\":\"elliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=example.com&type=MX": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":15}],\"Answer\":[{\"name\":\"example.com\",\"type\":15,\"TTL\":135,\"data\":\"0 .\"}]}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=example.com&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"example.com\",\"type\":2}],\"Answer\":[{\"name\":\"example.com\",\"type\":2,\"TTL\":86400,\"data\":\"hera.ns.cloudflare.com.\"},{\"name\":\"example.com\",\"type\":2,\"TTL\":86400,\"data\":\"elliott.ns.cloudflare.com.\"}]}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=github.com&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"github.com\",\"type\":2}],\"Answer\":[{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"dns1.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"dns2.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"dns3.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"dns4.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"ns-1283.awsdns-32.org.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"ns-1707.awsdns-21.co.uk.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"ns-421.awsdns-52.com.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":900,\"data\":\"ns-520.awsdns-01.net.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=google.com&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"google.com\",\"type\":2}],\"Answer\":[{\"name\":\"google.com\",\"type\":2,\"TTL\":345600,\"data\":\"ns4.google.com.\"},{\"name\":\"google.com\",\"type\":2,\"TTL\":345600,\"data\":\"ns2.google.com.\"},{\"name\":\"google.com\",\"type\":2,\"TTL\":345600,\"data\":\"ns3.google.com.\"},{\"name\":\"google.com\",\"type\":2,\"TTL\":345600,\"data\":\"ns1.google.com.\"}]}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=google.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"google.com\",\"type\":16}],\"Answer\":[{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"apple-domain-verification=30afIBcvSuDV2PLX\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"google-site-verification=4ibFUgB-wXLQ_S7vsXVomSTVamuOXBiVAzpR5IZ87D0\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"Z29vZ2xl\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"atlassian-domain-verification=qHNgCEzbaPYwr8eufOCc6Uv/U/LU9BegUrQIKi7o3ixJb59FtxML7HPtQLk/WoI/\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"cisco-ci-domain-verification=47c38bc8c4b74b7233e9053220c1bbe76bcc1cd33c7acf7acd36cd6a5332004b\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"arcules-domain-verification=2R4t5G7nI6tRCo61lpxxbLksPYstxhGmtV75cpr8x9K\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"work-accounts-domain-verification=Tcj6JjIMZOw2KsSEw2Nt2rLae89tN6\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"MS=E4A68B9AB2BB9670BCE15412F62916164C0B20BB\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"onetrust-domain-verification=6d685f1d41a94696ad7ef771f68993e0\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"facebook-domain-verification=22rm551cu4k0ab0bxsw536tlds4h95\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"v=spf1 include:_spf.google.com ~all\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"onetrust-domain-verification=0d477fe608074e6f9c12bca7826035cc\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"docusign=05958488-4752-4ef2-95eb-aa7ba8a3bd0e\\\"\"},{\"name\":\"google.com\",\"type\":16,\"TTL\":260,\"data\":\"\\\"globalsign-smime-dv=CDYX+XFHUw2wml6/Gb8+59BsH31KzUr6c1l2BPvqKX8=\\\"\"}]}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=hera.ns.cloudflare.com&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"hera.ns.cloudflare.com\",\"type\":1}],\"Answer\":[{\"name\":\"hera.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"108.162.192.162\"},{\"name\":\"hera.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"172.64.32.162\"},{\"name\":\"hera.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"173.245.58.162\"}]}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=iana.org&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"iana.org\",\"type\":2}],\"Answer\":[{\"name\":\"iana.org\",\"type\":2,\"TTL\":86400,\"data\":\"a.iana-servers.net.\"},{\"name\":\"iana.org\",\"type\":2,\"TTL\":86400,\"data\":\"b.iana-servers.net.\"},{\"name\":\"iana.org\",\"type\":2,\"TTL\":86400,\"data\":\"c.iana-servers.net.\"},{\"name\":\"iana.org\",\"type\":2,\"TTL\":86400,\"data\":\"ns.icann.org.\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=iana.org&type=SOA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"iana.org\",\"type\":6}],\"Answer\":[{\"name\":\"iana.org\",\"type\":6,\"TTL\":3600,\"data\":\"sns.dns.icann.org. noc.dns.icann.org. 2026120318 7200 3600 1209600 3600\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=nope-does-not-exist-9921.com&type=CAA": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nope-does-not-exist-9921.com\",\"type\":257}],\"Authority\":[{\"name\":\"com\",\"type\":6,\"TTL\":900,\"data\":\"a.gtld-servers.net. nstld.verisign-grs.com. 1798064329 1800 900 604800 900\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=nope-does-not-exist-9921.com&type=NS&cd=1": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"nope-does-not-exist-9921.com\",\"type\":2}],\"Authority\":[{\"name\":\"com\",\"type\":6,\"TTL\":900,\"data\":\"a.gtld-servers.net. nstld.verisign-grs.com. 1798064329 1800 900 604800 900\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=ns0.wikimedia.org&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"ns0.wikimedia.org\",\"type\":1}],\"Answer\":[{\"name\":\"ns0.wikimedia.org\",\"type\":1,\"TTL\":172800,\"data\":\"208.80.154.238\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=ns1.google.com&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"ns1.google.com\",\"type\":1}],\"Answer\":[{\"name\":\"ns1.google.com\",\"type\":1,\"TTL\":344357,\"data\":\"216.239.32.10\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=ns1.wikimedia.org&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"ns1.wikimedia.org\",\"type\":1}],\"Answer\":[{\"name\":\"ns1.wikimedia.org\",\"type\":1,\"TTL\":172800,\"data\":\"208.80.153.231\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=ns2.google.com&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"ns2.google.com\",\"type\":1}],\"Answer\":[{\"name\":\"ns2.google.com\",\"type\":1,\"TTL\":345600,\"data\":\"216.239.34.10\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=one.one.one&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"one.one.one\",\"type\":2}],\"Answer\":[{\"name\":\"one.one.one\",\"type\":2,\"TTL\":86400,\"data\":\"terin.ns.cloudflare.com.\"},{\"name\":\"one.one.one\",\"type\":2,\"TTL\":86400,\"data\":\"dorthy.ns.cloudflare.com.\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=one.one.one.one&type=A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"one.one.one.one\",\"type\":1}],\"Answer\":[{\"name\":\"one.one.one.one\",\"type\":1,\"TTL\":81210,\"data\":\"1.1.1.1\"},{\"name\":\"one.one.one.one\",\"type\":1,\"TTL\":81210,\"data\":\"1.0.0.1\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=one.one.one.one&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"one.one.one.one\",\"type\":2}],\"Authority\":[{\"name\":\"one.one.one\",\"type\":6,\"TTL\":1800,\"data\":\"dorthy.ns.cloudflare.com. dns.cloudflare.com. 2422837032 10000 2400 604800 1800\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=terin.ns.cloudflare.com&type=A&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"terin.ns.cloudflare.com\",\"type\":1}],\"Answer\":[{\"name\":\"terin.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"108.162.193.236\"},{\"name\":\"terin.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"172.64.33.236\"},{\"name\":\"terin.ns.cloudflare.com\",\"type\":1,\"TTL\":86353,\"data\":\"173.245.59.236\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=wikipedia.org&type=NS": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"wikipedia.org\",\"type\":2}],\"Answer\":[{\"name\":\"wikipedia.org\",\"type\":2,\"TTL\":172800,\"data\":\"ns0.wikimedia.org.\"},{\"name\":\"wikipedia.org\",\"type\":2,\"TTL\":172800,\"data\":\"ns1.wikimedia.org.\"},{\"name\":\"wikipedia.org\",\"type\":2,\"TTL\":172800,\"data\":\"ns2.wikimedia.org.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=wikipedia.org&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"wikipedia.org\",\"type\":2}],\"Answer\":[{\"name\":\"wikipedia.org\",\"type\":2,\"TTL\":172800,\"data\":\"ns0.wikimedia.org.\"},{\"name\":\"wikipedia.org\",\"type\":2,\"TTL\":172800,\"data\":\"ns1.wikimedia.org.\"},{\"name\":\"wikipedia.org\",\"type\":2,\"TTL\":172800,\"data\":\"ns2.wikimedia.org.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=www.github.com&type=A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.github.com\",\"type\":1}],\"Answer\":[{\"name\":\"www.github.com\",\"type\":5,\"TTL\":2976,\"data\":\"github.com.\"},{\"name\":\"github.com\",\"type\":1,\"TTL\":4,\"data\":\"20.247.166.64\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=www.github.com&type=CNAME": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.github.com\",\"type\":5}],\"Answer\":[{\"name\":\"www.github.com\",\"type\":5,\"TTL\":3600,\"data\":\"github.com.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=www.github.com&type=NS&cd=1": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":true,\"Question\":[{\"name\":\"www.github.com\",\"type\":2}],\"Answer\":[{\"name\":\"www.github.com\",\"type\":5,\"TTL\":3600,\"data\":\"github.com.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"dns1.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"dns2.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"dns3.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"dns4.p08.nsone.net.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"ns-1283.awsdns-32.org.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"ns-1707.awsdns-21.co.uk.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"ns-421.awsdns-52.com.\"},{\"name\":\"github.com\",\"type\":2,\"TTL\":3600,\"data\":\"ns-520.awsdns-01.net.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=8.8.8.8.in-addr.arpa&type=PTR": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"8.8.8.8.in-addr.arpa.\",\"type\":12}],\"Answer\":[{\"name\":\"8.8.8.8.in-addr.arpa.\",\"type\":12,\"TTL\":11526,\"data\":\"dns.google.\"}]}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=_dmarc.example.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"_dmarc.example.com.\",\"type\":16}],\"Answer\":[{\"name\":\"_dmarc.example.com.\",\"type\":16,\"TTL\":300,\"data\":\"v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s\"}],\"Comment\":\"Response from 108.162.192.162.\"}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=example.com&type=CNAME": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com.\",\"type\":5}],\"Authority\":[{\"name\":\"example.com.\",\"type\":6,\"TTL\":1712,\"data\":\"elliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800\"}]}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=example.com&type=MX": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com.\",\"type\":15}],\"Answer\":[{\"name\":\"example.com.\",\"type\":15,\"TTL\":300,\"data\":\"0 .\"}],\"Comment\":\"Response from 162.159.44.228.\"}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=google.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"google.com.\",\"type\":16}],\"Answer\":[{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"globalsign-smime-dv=CDYX+XFHUw2wml6/Gb8+59BsH31KzUr6c1l2BPvqKX8=\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"atlassian-domain-verification=qHNgCEzbaPYwr8eufOCc6Uv/U/LU9BegUrQIKi7o3ixJb59FtxML7HPtQLk/WoI/\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"apple-domain-verification=30afIBcvSuDV2PLX\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"Z29vZ2xl\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"onetrust-domain-verification=6d685f1d41a94696ad7ef771f68993e0\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"cisco-ci-domain-verification=47c38bc8c4b74b7233e9053220c1bbe76bcc1cd33c7acf7acd36cd6a5332004b\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"google-site-verification=4ibFUgB-wXLQ_S7vsXVomSTVamuOXBiVAzpR5IZ87D0\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"MS=E4A68B9AB2BB9670BCE15412F62916164C0B20BB\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"docusign=05958488-4752-4ef2-95eb-aa7ba8a3bd0e\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"work-accounts-domain-verification=Tcj6JjIMZOw2KsSEw2Nt2rLae89tN6\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"onetrust-domain-verification=0d477fe608074e6f9c12bca7826035cc\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"arcules-domain-verification=2R4t5G7nI6tRCo61lpxxbLksPYstxhGmtV75cpr8x9K\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"v=spf1 include:_spf.google.com ~all\"},{\"name\":\"google.com.\",\"type\":16,\"TTL\":300,\"data\":\"facebook-domain-verification=22rm551cu4k0ab0bxsw536tlds4h95\"}],\"Comment\":\"Response from 216.239.38.10.\"}",
+   "read_at": "2026-12-23T22:19:19Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=iana.org&type=SOA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"iana.org.\",\"type\":6}],\"Answer\":[{\"name\":\"iana.org.\",\"type\":6,\"TTL\":3600,\"data\":\"sns.dns.icann.org. noc.dns.icann.org. 2026120318 7200 3600 1209600 3600\"}],\"Comment\":\"Response from 199.43.133.53.\"}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=nope-does-not-exist-9921.com&type=CAA": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nope-does-not-exist-9921.com.\",\"type\":257}],\"Authority\":[{\"name\":\"com.\",\"type\":6,\"TTL\":900,\"data\":\"a.gtld-servers.net. nstld.verisign-grs.com. 1798064344 1800 900 604800 900\"}],\"Comment\":\"Response from 192.48.79.30.\"}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=one.one.one.one&type=A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"one.one.one.one.\",\"type\":1}],\"Answer\":[{\"name\":\"one.one.one.one.\",\"type\":1,\"TTL\":21600,\"data\":\"1.0.0.1\"},{\"name\":\"one.one.one.one.\",\"type\":1,\"TTL\":21600,\"data\":\"1.1.1.1\"}],\"Comment\":\"Response from 173.245.59.236.\"}",
+   "read_at": "2026-12-23T22:19:21Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=wikipedia.org&type=NS": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"wikipedia.org.\",\"type\":2}],\"Answer\":[{\"name\":\"wikipedia.org.\",\"type\":2,\"TTL\":21600,\"data\":\"ns2.wikimedia.org.\"},{\"name\":\"wikipedia.org.\",\"type\":2,\"TTL\":21600,\"data\":\"ns0.wikimedia.org.\"},{\"name\":\"wikipedia.org.\",\"type\":2,\"TTL\":21600,\"data\":\"ns1.wikimedia.org.\"}],\"Comment\":\"Response from 198.35.27.27.\"}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=www.github.com&type=A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.github.com.\",\"type\":1}],\"Answer\":[{\"name\":\"www.github.com.\",\"type\":5,\"TTL\":2969,\"data\":\"github.com.\"},{\"name\":\"github.com.\",\"type\":1,\"TTL\":60,\"data\":\"140.82.114.3\"}],\"Comment\":\"Response from 198.51.44.72.\"}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  },
+  "GET https://dns.google/resolve?name=www.github.com&type=CNAME": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.github.com.\",\"type\":5}],\"Answer\":[{\"name\":\"www.github.com.\",\"type\":5,\"TTL\":3600,\"data\":\"github.com.\"}],\"Comment\":\"Response from 198.51.44.72.\"}",
+   "read_at": "2026-12-23T22:19:20Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-23T22:19:19Z"
+}

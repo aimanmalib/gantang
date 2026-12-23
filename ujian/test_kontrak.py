@@ -1,0 +1,115 @@
+"""The reply contract over HTTP, for every service that is switched on and built."""
+import json
+import logging
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+from ujian_emas import cases as golden
+
+from app import create_app
+from teras import balasan, katalog
+from teras.tetapan import intent_specs, limits, services
+from ukur.rakaman import Replay
+
+LIVE = sorted(katalog.live())
+SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "fx-midrate": {"rate", "converted_amount"}, "dns-records": {"has_record"}}
+
+
+@pytest.fixture(scope="module")
+def http():
+    return {name: TestClient(create_app(Replay(name)), raise_server_exceptions=False) for name in LIVE}
+
+
+def test_healthz_lists_the_live_services(http):
+    body = http[LIVE[0]].get("/healthz").json()
+    assert body["ok"] and body["live"] == LIVE and len(LIVE) + body["pending"] == sum(entry["hidup"] for entry in services())
+
+
+@pytest.mark.parametrize("name", LIVE)
+def test_a_question_alone_is_enough(http, name):
+    case = next(c for c in golden(name) if "question" in c["params"] and "expected" in c)
+    reply = http[name].get(f"/m/{name}", params=case["params"])
+    body = reply.json()
+    assert reply.status_code == 200 and balasan.problems(body) == []
+    assert body["service"] == name and body["version"]
+
+
+@pytest.mark.parametrize("name", LIVE)
+def test_parameters_alone_are_enough(http, name):
+    case = next(c for c in golden(name) if "question" not in c["params"] and "expected" in c)
+    reply = http[name].get(f"/m/{name}", params=case["params"])
+    assert reply.status_code == 200 and balasan.problems(reply.json()) == [] and reply.json()["confidence"] > 0
+
+
+@pytest.mark.parametrize("name", LIVE)
+def test_missing_input_is_a_200_that_names_the_field(http, name):
+    for params in ({}, {"question": ""}, {"question": "???"}, {"unknown": "x"}):
+        reply = http[name].get(f"/m/{name}", params=params)
+        body = reply.json()
+        assert reply.status_code == 200 and balasan.problems(body) == []
+        assert body["verdict"] == "insufficient_input" and body["missing"] and body["missing"][0] in body["answer"]
+
+
+@pytest.mark.parametrize("name", LIVE)
+def test_odd_input_never_breaks_the_reply(http, name):
+    odd = ["\x00\ud7ff", "9" * 400, "$" * 50, "1/0 -- 2/2/2 %%%", "a." * 300, "::::", "(((" * 40, "x" * (limits()["max_question_chars"] + 1), "€1e999 USD EUR"]
+    for text in odd:
+        reply = http[name].get(f"/m/{name}", params={"question": text})
+        assert reply.status_code == 200 and balasan.problems(reply.json()) == [], text[:20]
+        assert reply.json().get("verdict") != "error", text[:20]
+
+
+REPEATED = ["1 units ", "invoice 5 units at $5 ledger ,", "1" + " " * 50, "a.", "1,", "$5 in of for ", "a-", "how many euro per ", "received the ", ". ", '"', "a:"]
+
+
+@pytest.mark.parametrize("name", LIVE)
+def test_long_repetitive_questions_do_not_hold_the_server(http, name):
+    """Processor time, not wall time, so a busy machine does not change the result."""
+    size = limits()["max_question_chars"]
+    for part in REPEATED:
+        started = time.process_time()
+        assert http[name].get(f"/m/{name}", params={"question": (part * size)[:size]}).status_code == 200
+        assert time.process_time() - started < 1.5, part
+
+
+@pytest.mark.parametrize("name", LIVE)
+def test_parameters_and_fields_match_the_specification(http, name):
+    described = {p["name"]: p for p in http[name].get("/openapi.json").json()["paths"][f"/m/{name}"]["get"]["parameters"]}
+    service = katalog.live()[name]
+    specs = [intent_specs()[intent] for intent in service.intents()]
+    for spec in specs:
+        for param in spec["param"]:
+            assert described[param["name"]]["description"], param["name"]
+    assert described["question"]["description"]
+    assert {field["name"] for spec in specs for field in spec["medan"]} == SPEC_FIELDS[name]
+    case = next(c for c in golden(name) if "expected" in c)
+    assert set(http[name].get(f"/m/{name}", params=case["params"]).json()) >= SPEC_FIELDS[name]
+
+
+def test_yaml_route_serves_versioned_files_only(http, tmp_path, monkeypatch):
+    client = http[LIVE[0]]
+    monkeypatch.setitem(limits(), "yaml_dir", str(tmp_path))
+    (tmp_path / "fx-midrate-v1.yaml").write_bytes(b"name: x\r\n")
+    (tmp_path / "secret.yaml").write_bytes(b"no")
+    good = client.get("/yaml/fx-midrate-v1.yaml")
+    assert good.status_code == 200 and good.content == b"name: x\r\n" and "immutable" in good.headers["cache-control"]
+    for bad in ("secret.yaml", "..%2Fhad.yaml", "fx-midrate-v2.yaml", "fx-midrate-v1.yaml%0a"):
+        assert client.get(f"/yaml/{bad}").status_code == 404, bad
+
+
+def test_questions_are_not_logged(http, caplog):
+    caplog.set_level(logging.DEBUG)
+    http["invoice-match"].get("/m/invoice-match", params={"question": "Invoice zebra-442 is $10.00 and the ledger shows $11.00"})
+    ours = [record.getMessage() for record in caplog.records if record.name.startswith(("gantang", "uvicorn"))]
+    assert any("service=invoice-match" in line for line in ours) and "zebra" not in json.dumps(ours)
+    assert logging.getLogger("uvicorn.access").disabled
+
+
+def test_a_crash_becomes_a_reply_without_the_input(http, monkeypatch, caplog):
+    async def broken(ask, client):
+        raise KeyError(ask.question)
+    monkeypatch.setattr(katalog.live()["invoice-match"].module, "answer", broken)
+    reply = http["invoice-match"].get("/m/invoice-match", params={"question": "zebra"})
+    assert reply.status_code == 200 and reply.json()["verdict"] == "error" and balasan.problems(reply.json()) == []
+    assert "zebra" not in caplog.text and "KeyError" in caplog.text
