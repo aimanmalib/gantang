@@ -20,7 +20,7 @@
 ## 24 December 2026: invoice-match stops guessing
 
 - A review found wrong figures given with confidence 0.99, for example a stated difference added to the ledger, two equal monthly payments counted once, and a
-  "6% service tax" ignored. The first new set of 77 everyday sentences gave 51 such answers.
+  "6% service tax" ignored. The first new set of 78 everyday sentences gave 50 such answers.
 - Read now: stated differences, equal payments in separate sentences, more names for taxes and charges, deposits and credits given as a percentage, and charges
   written after a priced line ("5 laptops at $1,200 plus $300 setup").
 - Everything the rules cannot place is named and lowers the confidence (decision D9).
