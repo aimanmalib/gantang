@@ -97,3 +97,12 @@
 - From a machine outside the host, `/healthz` and the three services were asked three times, 10 s apart: 12 of 12 answered 200, each in under 0.8 s.
 - `ukur/uji_sumber.py`, 24 December 22:11 UTC: 63 of 64 planned sources gave the expected content (`rekod/sumber/2026-12-24.json`). Energy-Charts returned HTTP 503 in
   every run that evening; Eurostat failed once with HTTP 500 and answered later.
+
+## 25 December 2026: registration tools
+
+- `teras/yaml_jana.py`, `teras/daftar.py`, `teras/rantai.py`, `teras/pantau.py`, `teras/kitar.py`, `teras/semak_pisah.py` (decision D17). Addresses and limits in
+  `config/daftar.yaml`; the node schema in `teras/skema-yaml-nod.json`.
+- First YAML versions for the three pilots in `rekod/yaml/`. Nothing has been sent: registration runs on the host, where the wallet is.
+- Tested against a fake `cast` and a fake node: a second run does not register again, a send without a recorded result blocks the next one, a family name, an
+  evaluator intent, another chain and a YAML whose public bytes differ are all refused before any transaction.
+- `semak_pisah.py` against the node on 24 December 2026 22:39 UTC: the sets are apart (M + R 64, K 18, A 14) and every intent in them is canonical there.

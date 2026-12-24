@@ -165,3 +165,26 @@ The cost is some doubt about harmless references that the question names only on
 - There is one container, not two behind a switch. The proxy retries for some seconds while it is being replaced, so a question that arrives then waits.
 - `ukur/uji_sumber.py` asks every planned source once. The European Union puts a key in the address of its sanctions list, so the address is read from the
   open data portal each time and is not stored here.
+
+## D17. Registration is a queue of checked steps, and a send without a result stops the queue
+
+- The YAML is written by `teras/yaml_jana.py` from the module and its catalogue entry and checked against `teras/skema-yaml-nod.json`, a closed JSON Schema written
+  from the node's YAML page (8 Dec 2026), plus the rules a schema cannot hold: the same intents in the transaction, in `semantics` and on every endpoint. Each version is
+  written once (`rekod/yaml/<name>-v<n>.yaml`, opened with `x`), so the bytes behind an on-chain sha256 never change. A test fails when a module changes and no new
+  version was written.
+- Parameters the intent specification marks required are declared required; `question` is optional. The service answers from either, and the node then knows which
+  parameter carries the key it asks about (`params_required` in `config/daftar.yaml` turns this off).
+- `teras/daftar.py` sends only after: the RPC reports chain 11155111; every intent is a leaf id from M or R (a family name such as `DNS_RECORD_LOOKUP` is refused and
+  the leaf is named); the public address serves the committed bytes, and the sha256 is taken from the download; the node does not already list the slug under our
+  wallet; a `cast call` of the same transaction succeeds. An intent line is written before the transaction and a result line after it.
+- A send that failed without a revert may have been broadcast. Its intent line stays open and blocks that service until someone checks the chain, because sending
+  again could register it twice. A revert while estimating closes the line.
+- `cast` takes a raw key only as `--private-key`. The key stays in the memory of the registering process and in the argument list of the one `cast` child that signs;
+  every message and record has it blanked out. Processes of the same user can read the key file anyway, so this adds no reader. The alternative, signing in Python,
+  would add a signing library to the project for the same exposure.
+- Test USDC is minted and the Diamond approved only when the next bond would not be covered (`minerBondOf`, `quoteMinerBond`). Every transaction carries a 0.01 gwei tip.
+- `teras/kitar.py` is one round of the queue (KG5): no gas marker, nothing sent; `teras/semak_pisah.py` must exit 0; services in `state/sedia-daftar.json` without an id
+  are registered with their single `register` intent; then `teras/pantau.py` reads `/api/miners/<id>` and `/validation` and keeps a status line only when something
+  other than the queue position changed.
+- `teras/semak_pisah.py` uses the standard library only, so other repositories can run it with `--compare <their copy>`. It checks that no intent or family sits in
+  two of M + R, K and A, that every intent is canonical on the node, and with `--address` that no registration of our wallet carries a K or A intent.

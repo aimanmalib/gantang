@@ -1,0 +1,54 @@
+version: '1'
+kind: miner
+slug: gantang-dns-records
+name: Gantang dns-records
+description: 'Records from the zone''s own name servers compared with two public resolvers; differences are shown. Asks the authoritative servers directly and compares them with two resolvers, so a stale cache or a failed DNSSEC check is visible. Sources: authoritative name servers, Cloudflare and Google public resolvers. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/dns-records
+  external_path: /m/dns-records
+  method: GET
+  description: The name is asked at the zone's own name servers and at two public resolvers. has_record is true when at least one record of the asked type comes back; the authoritative answer decides when they differ.
+  intents:
+  - DNS_RECORD_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: name
+        type: string
+        intents:
+        - '*'
+        description: Domain name
+      - name: record_type
+        type: string
+        intents:
+        - '*'
+        description: DNS record type
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+semantics:
+  supported_intents:
+  - DNS_RECORD_LOOKUP_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

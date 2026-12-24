@@ -42,3 +42,13 @@ def intent_specs():
     """Specifications keyed by the leaf id used for registration (and by the family name when both are the same)."""
     specs = json.loads((ROOT / "teras" / "spek-intent.json").read_text(encoding="utf-8"))
     return {spec["intent"]: spec for spec in specs.values()}
+
+
+@cache
+def registration():
+    return _yaml("daftar.yaml")
+
+
+@cache
+def intent_sets():
+    return json.loads((ROOT / "teras" / "set-intent.json").read_text(encoding="utf-8"))

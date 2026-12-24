@@ -51,6 +51,8 @@ If step 2 fails, fix the `answer` sentence first (direct answer, unit, date), th
 - The YAML is generated from the module, checked against the node schema kept in this repository, and served from an address that never changes:
   `/yaml/<name>-v<n>.yaml`. The sha256 is computed from the bytes downloaded from that public address.
 - Register the single `register` intent first. Dry run with `cast call`, then send. Minimum price: 0.01 test USDC.
+- Tools (decision D17): `python -m teras.yaml_jana <name>` writes the YAML; `python -m teras.daftar <name> --dry-run` shows what would be sent; `teras/kitar.py`
+  runs the queue every 10 minutes and `teras/pantau.py` keeps `state/status.jsonl`. Addresses and limits are in `config/daftar.yaml`.
 - A rejected registration is read, fixed within 6 hours and updated on the same id. After three failures the service is withdrawn and a reserve takes its
   place.
 - A new YAML is tested on a copy before `updateMiner`: a rejected YAML takes down a service that was live.

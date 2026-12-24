@@ -1,0 +1,36 @@
+# Registration on the Telegraph network (Ethereum Sepolia only; the chain id is also fixed in code).
+# Addresses read from https://anjoman.ai/docs/protocol/addresses-and-params on 24 Dec 2026. The retired Diamond 0x3624…b99b is not used.
+diamond: "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b"
+usdc: "0xcc194e1a843B658526D0D5C431f670028582Ae17"
+node: https://devnode.telegraphprotocol.com
+public_base: https://gantang.aimanmalib.com   # base_url in every YAML and the host the YAML is downloaded from
+
+min_price_usdc: 10000          # 6 decimals: 0.01 test USDC, the network floor
+priority_fee: 0.01gwei         # tip on every transaction
+approve_usdc: 50000000         # allowance given to the Diamond when it is below the next bond (test USDC, 6 decimals)
+mint_usdc: 50000000            # test USDC minted when the balance is below the next bond
+cast: cast                     # Foundry binary
+cast_timeout_s: 180
+download_timeout_s: 20
+
+# Files under the repository folder; state/ is never committed.
+records: state/daftar.jsonl    # intent before every send, result after it
+lock: state/dompet.lock        # one sender at a time for every project that uses the wallet
+queue: state/sedia-daftar.json # services that passed the local judge (written by a host step, read by kitar)
+status: state/status.jsonl     # one line each time a registration changes state on the node
+gas_marker: state/gas-sepolia.txt
+
+# The key file is JSON outside the repository; the first of these fields that holds a 32-byte hex key is used.
+key_fields: [private_key, privateKey, kunci_peribadi, kunci, key]
+
+# What every generated YAML says besides the service itself.
+yaml:
+  protocol: generic
+  rate_limit_per_sec: 5
+  circuit_threshold: 5
+  circuit_cooldown_seconds: 30
+  max_question_chars_from: had.yaml   # MAX_PARAM_SIZE of `question` follows max_question_chars
+  signal_mapping: {confidence_field: confidence, label_field: verdict, reason_field: answer}
+  # spec = a parameter the intent specification marks required is declared required; the service itself also answers from `question` alone.
+  params_required: spec
+  types: {string: string, enum: string, datetime: string, integer: integer, number: number, bool: boolean}
