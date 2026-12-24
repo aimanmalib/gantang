@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Everything that has to pass before a commit. Needs only uv; no test touches the network.
+# Everything that has to pass before a commit. Needs uv and git; no test touches the network.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
