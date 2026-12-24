@@ -48,6 +48,7 @@ GIVEN_BACK = re.compile(r"\bback\b|\b(?:to|for) (?:another|the other|other|the c
                         r"\b(?:supplier|vendor|they) (?:still )?(?:has|have) (?:the|our)\b", re.I)
 # "A payment of $300 is due" gives a payment, although "due" reads like an open balance.
 OF_A_KIND = re.compile(rf"\b{KINDS}\s*(?:\b(?:of|for)|:)?\s*\W?$", re.I)
+DUE_KIND = re.compile(rf"\b{KINDS}\s+(?:still\s+|now\s+)?(?:due|owed|owing|outstanding|expected)\b[^,;]*$", re.I)  # "Payment due: $300"
 # A credit or discount that somebody else received; the supplier who received a payment is as it should be.
 THEY_GOT = re.compile(r"\b(?:they|he|she|supplier|vendor|customer|company|client) (?:\w+ )?(?:got|received)\b|"
                       r"\b(?!(?:we|i|and|or|then|also|now|been|was|were|is|are|have|has|had|later|since|just|already|goods|invoice|credit|discount|rebate|refund|note|memo|"
@@ -66,7 +67,7 @@ TAKEN_BACK = re.compile(
 def unmade(fact, alone):
     """True when the sentence denies the reduction, asks or wishes for it, or puts it in the future. `alone`: it gives no other kind of amount."""
     said = fact.said
-    if says(DENIED, said) or says(GIVER_DENIED, said) or OWED_BEFORE.search(fact.text) or DUE_AFTER.match(fact.tail):
+    if says(DENIED, said) or says(GIVER_DENIED, said) or OWED_BEFORE.search(fact.text) or DUE_KIND.search(fact.text) or DUE_AFTER.match(fact.tail):
         return True
     if fact.concept not in ("payment", "withholding") and says(THEY_GOT, said):
         return True
@@ -79,7 +80,7 @@ def unmade(fact, alone):
 
 def not_made(books, text):
     """Leave out every reduction that did not take place, and name what throws doubt on the others."""
-    facts = [f for f in books.facts if f.concept in REDUCTIONS or (OF_A_KIND.search(f.text) and DUE_AFTER.match(f.tail))]
+    facts = [f for f in books.facts if f.concept in REDUCTIONS or (OF_A_KIND.search(f.text) and DUE_AFTER.match(f.tail)) or DUE_KIND.search(f.text)]
     for fact in facts:
         if unmade(fact, not any(f.sentence == fact.sentence and f.concept not in (*REDUCTIONS, "unmade") for f in books.facts)):
             books.doubts.append(f"{fact.value.normalize():f}%" if fact.percent else fact.value)
