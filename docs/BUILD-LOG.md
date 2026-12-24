@@ -79,3 +79,5 @@
 - Of the 60 statements that took place, asked with three kinds each, 34 of 180 are answered with full confidence, before and after the change. The others are
   mostly in words outside the short list for credits ("came off", "landed").
 - `ujian/ayat-berlaku.json` now holds 3,436 sentences, 460 of them from this set. The answers come from its writer and were not all checked by hand.
+- 8,000 characters of "the $5 credit applies" held the server for over 20 seconds, before this change as well. The times of a clause are now found once, and the speed
+  test covers three such questions.

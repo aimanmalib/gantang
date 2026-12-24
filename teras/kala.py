@@ -1,5 +1,6 @@
 """Whether a sentence about a credit, discount or payment speaks of a time that is still to come: "the credit comes on Friday", "it is issued later"."""
 import re
+from bisect import bisect_left
 from functools import lru_cache
 
 from teras.tetapan import words
@@ -94,13 +95,14 @@ def tells_of_the_past(said):
 
 def _planned(clause):
     """A present tense of giving with a time before or after it."""
+    times = [match.start() for match in WHEN.finditer(clause)]  # found once: a long question may hold hundreds of verbs
     for verb in GIVES.finditer(clause):
         if LATER_IN_VERB.search(verb.group()):
             return True
-        after = clause[verb.end():]
-        if (when := WHEN.search(after)) and not _happened(after[:when.start()]):
+        following = bisect_left(times, verb.end())
+        if following < len(times) and not _happened(clause[verb.end():times[following]]):
             return True
-        if (when := WHEN.search(clause[:verb.start()])) and not _happened(clause[:verb.start()]):
+        if times and times[0] < verb.start() and not _happened(clause[:verb.start()]):
             return True
     return False
 
@@ -161,6 +163,7 @@ def _unclear(after, others):
     return False
 
 
+@lru_cache(maxsize=256)
 def maybe_a_plan(said, text, payment=False):
     """The present tense, or no verb, next to something that may be a time. `text` is the question: a name that it gives elsewhere is no time."""
     others = text.replace(said.strip(), " ", 1)
@@ -171,8 +174,7 @@ def maybe_a_plan(said, text, payment=False):
     for clause in clauses:
         if not listed and not _happened(clause) and (_strange(clause, others) or CLOCK.search(clause)):
             return True
-        for verb in GIVES.finditer(clause):
-            after = clause[verb.end():]
+        for after in GIVES.split(clause)[1:]:  # from one verb to the next, so that a long question is read once
             if not _happened(after) and (_strange(after, others, given=True) or _unclear(after, others)):
                 return True
     return False
