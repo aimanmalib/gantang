@@ -105,3 +105,5 @@ withholding and debit note, whatever the ledger shows:
 - sentences that give a credit or discount have a short word list of their own in `config/kata.yaml`, as payments already had.
 
 "The credit is not in the ledger" denies the posting and not the credit, so the credit still counts.
+
+Of the 3,011 sentences of D11, 919 are now answered with full confidence and 832 more are right but marked as uncertain (922 and 810 before).
