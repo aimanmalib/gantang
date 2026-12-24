@@ -7,7 +7,7 @@ from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 
-from teras.berlaku import CONFIRMED_IN, not_made
+from teras.berlaku import CONFIRMED_IN, in_the_books, not_made
 from teras.dokumen import read
 from teras.kata import unknown
 from teras.pasti import (
@@ -95,7 +95,7 @@ class Books:
             if re.match(r"\W*(?:with|less|minus)\b", fact.text, re.I) and not re.search(r"\bnot\b|\bunapplied\b", fact.said, re.I):
                 self.doubts.append(fact.value)  # "$1,000 with a credit of $200": is the credit already in the $1,000?
         for fact in self.facts:
-            if fact.concept in ("discount", "credit", "withholding", "tax", "freight", "other") and (
+            if fact.concept in ("discount", "credit", "withholding", "tax", "freight", "other") and not in_the_books(fact, text) and (
                     says(WE_DID, fact.said) or (says(ACTED, fact.said) and not says(NOT_THERE, fact.said))):
                 self.doubts.append(f"{fact.value.normalize():f}%" if fact.percent else fact.value)
             elif fact.concept == "credit" and "refund" in (fact.text + fact.tail).lower() and self.find("payment"):

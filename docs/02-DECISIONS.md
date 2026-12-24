@@ -107,3 +107,20 @@ withholding and debit note, whatever the ledger shows:
 "The credit is not in the ledger" denies the posting and not the credit, so the credit still counts.
 
 Of the 3,011 sentences of D11, 919 are now answered with full confidence and 832 more are right but marked as uncertain (922 and 810 before).
+
+## D13. The tense decides whether a reduction took place
+
+Extends D12. "The $300 credit comes on Friday" and "the credit note is issued later" were still taken off with full confidence: D12 looked for words such as
+"expected" or "due", and a plan in the present tense has none of them. `teras/kala.py` now reads the tense instead of adding more words:
+
+- a present tense of giving (comes, applies, is issued, we get, we pay) next to a day, a month, "later" or "after payment" is a plan, and so is an amount with a
+  time and no verb ("Credit of $300 on Friday"). The amount is left out and named;
+- the past and the perfect (was issued, has been given, we received) keep the reduction, whatever time stands next to them;
+- the same holds for a neighbouring sentence without an amount ("It comes on Friday.", "After we pay.");
+- several payments may share one verb or heading: "We paid $2,500 in March and $1,000 in April".
+
+"Credit $300 applied on Friday" is read as a statement of something done.
+
+A sentence that only says that the credit is in the ledger now counts with full confidence, when no other sentence speaks of the credit.
+
+Of the 3,011 sentences of D11, 918 are now answered with full confidence and 829 more are right but marked as uncertain (919 and 832 before).

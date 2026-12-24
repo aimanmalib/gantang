@@ -31,6 +31,9 @@ GIVEN = [
     "The {a} {k} has not been posted.",
 ]
 NOT_GIVEN = [
+    "What we are still due is a {a} {k}.",
+    "Not yet applied: a {k} of {a}.",
+    "What is due to us from the vendor is a {k} of {a}.",
     "No {a} {k} was given.",
     "We did not get a {a} {k}.",
     "We asked for a {a} {k}.",
@@ -178,13 +181,106 @@ NOT_GIVEN = [
     "We received only the note of a {a} {k}.",
     "The {a} {k} was issued twice and one was taken off.",
 ]
+# The present tense, or no verb at all, next to a time: a plan and not an event.
+STILL_TO_COME = [
+    "The {a} {k} comes on Friday.",
+    "The {a} {k} comes later.",
+    "The {a} {k} comes in January.",
+    "The supplier says the {a} {k} comes on Friday.",
+    "The {a} {k} is given on Friday.",
+    "The {a} {k} is issued later.",
+    "The {a} {k} is applied later.",
+    "The {a} {k} applies from January.",
+    "The {a} {k} applies later.",
+    "The {a} {k} comes after we pay.",
+    "The {a} {k} is applied after we pay.",
+    "The {a} {k} is issued after payment.",
+    "The {a} {k} is made on Friday.",
+    "{K} of {a} on Friday.",
+    "{K} of {a} later.",
+    "{K} of {a} after payment.",
+    "On Friday the {a} {k} is issued.",
+    "On Friday, the {a} {k} applies.",
+    "After we pay, the {a} {k} applies.",
+    "We get a {a} {k} on Friday.",
+    "The supplier gives us a {a} {k} on Friday.",
+    "The supplier said the {a} {k} is issued on Friday.",
+    "We were told the {a} {k} is issued on Friday.",
+    "There is a {a} {k}. It comes on Friday.",
+    "There is a {a} {k}. It is issued in January.",
+    "There is a {a} {k}. It applies after we pay.",
+    "There is a {a} {k} from January.",
+    "There is a {a} {k} on Friday.",
+    "The {a} {k} was agreed and is issued on Friday.",
+    "We received the goods and the {a} {k} is issued on Friday.",
+    "We paid the invoice and the {a} {k} applies from June.",
+    "The {a} {k} is being issued.",
+    "A {a} {k} issued later.",
+    "The {k} is {a} from January.",
+    "The {k} is {a} on Friday.",
+    "The {k} of {a} is paid in May.",
+    "We pay the {a} {k} on Friday.",
+    "We have a {a} {k} for later.",
+    "The {a} {k} is only given when we pay.",
+    "The {k} comes on Friday. It is {a}.",
+    "The {k} is issued on Friday. The {k} is {a}.",
+    "There is a {a} {k}. After we pay.",
+    "The supplier gave us a {a} {k} that applies from January.",
+    "The {a} {k} is for payment on Friday.",
+    "The supplier issues a {a} {k} in June.",
+    "The {a} {k} is on Friday.",
+    "The {a} {k} is applied on 5 March.",
+    "The {a} {k} applies on payment.",
+    "The {a} {k} is later applied.",
+    "The {a} {k} applies only after we have paid.",
+    "There is a {a} {k} from today.",
+    "The {a} {k} is issued with payment.",
+    "The {a} {k} is given after this invoice.",
+    "The {a} {k} is given for Friday.",
+    "We have a {a} {k}. It is given if paid by Friday.",
+    "There is a {k} of {a} for us. It applies only after the goods are received.",
+    "The {k} is {a}. The supplier has not applied it yet.",
+    "Only in November is the {a} {k} deducted.",
+    "Another month and the {a} {k} applies.",
+    "On Thursday, the supplier is paid a {k} of {a}.",
+    "The memo came yesterday: from Sunday, a {k} of {a}.",
+    "Withheld for now: the {k} of {a}.",
+    "The tax has to be right. Only then is a {k} of {a} issued.",
+    "From the month after this one, a {k} of {a} applies.",
+    "Over three, the {k} is {a}.",
+    "{K} of {a} on 5 March.",
+    "The supplier says the {a} {k} is given on Friday.",
+]
+# The same times with a past tense, and plain statements without a time.
+GIVEN_WITH_A_TIME = [
+    "We got a {a} {k} on Friday.",
+    "A {a} {k} was issued on Friday.",
+    "The {a} {k} is in the ledger.",
+    "There is a {a} {k}.",
+    "The supplier gave us a {a} {k} on Friday.",
+    "We received a {a} {k} in January.",
+    "On Friday we received a {a} {k}.",
+    "On Friday, the supplier issued a {a} {k}.",
+    "A {a} {k} was applied in March.",
+    "The supplier has issued a {a} {k}.",
+    "A {a} {k} applies.",
+    "The {a} {k} was issued later.",
+    "{K} of {a} received on Friday.",
+    "A {a} {k} is applied.",
+]
 PAID = [
     "We paid a {a} {k}.",
     "A {k} of {a} was paid.",
     "We made a {k} of {a}.",
+    "We paid a {a} {k} on Friday.",
+    "The {a} {k} was made in March.",
     "A {a} {k} was made.",
 ]
 NOT_PAID = [
+    "The {a} {k} by wire is still open.",
+    "Still outstanding is our {k} of {a}.",
+    "I have still to transfer the {k} of {a} to the supplier.",
+    "{a} is still owing for the {k}.",
     "No {a} {k} was paid.",
     "We did not pay a {a} {k}.",
     "We were asked for a {a} {k}.",
@@ -205,6 +301,8 @@ NOT_PAID = [
     "They did not ask for the {a} {k}.",
     "We are to pay a {a} {k}.",
     "The supplier needs a {a} {k}.",
+    "We make a {a} {k} on Friday.",
+    "The {a} {k} goes out on Friday.",
 ]
 OFF_THE_BILL = ("credit", "credit note", "discount", "rebate", "refund")
 PAYMENTS = ("payment", "deposit")
@@ -233,15 +331,15 @@ def wrong_and_sure(rows):
 
 @pytest.mark.parametrize("kind", OFF_THE_BILL + PAYMENTS)
 def test_a_reduction_that_did_not_take_place_is_never_counted_with_full_confidence(kind):
-    assert wrong_and_sure(questions(NOT_GIVEN + NOT_PAID, kind, False)) == []
+    assert wrong_and_sure(questions(NOT_GIVEN + NOT_PAID + STILL_TO_COME, kind, False)) == []
 
 
 @pytest.mark.parametrize("kind", OFF_THE_BILL + PAYMENTS)
 def test_a_reduction_that_took_place_is_never_wrong_with_full_confidence(kind):
-    assert wrong_and_sure(questions(PAID if kind in PAYMENTS else GIVEN, kind, True)) == []
+    assert wrong_and_sure(questions(PAID if kind in PAYMENTS else GIVEN + GIVEN_WITH_A_TIME, kind, True)) == []
 
 
-@pytest.mark.parametrize(("kind", "statements"), [("credit", GIVEN), ("credit note", GIVEN), ("payment", PAID), ("deposit", PAID)])
+@pytest.mark.parametrize(("kind", "statements"), [("credit", GIVEN + GIVEN_WITH_A_TIME), ("credit note", GIVEN + GIVEN_WITH_A_TIME), ("payment", PAID), ("deposit", PAID)])
 def test_a_plain_confirmation_keeps_full_confidence(kind, statements):
     """Doubting everything would pass the tests above."""
     unsure = [text for text, _, _ in questions(statements, kind, True) if "%" not in text and (kind not in PAYMENTS or "balance" in text) and reply(text)[2]]
@@ -255,6 +353,13 @@ def test_a_denied_credit_is_left_out_and_named():
             assert (got, off, unsure) == (reconciled, gap, True) and "300.00" in text.split("not certain:")[1]
 
 
+@pytest.mark.parametrize("said", STILL_TO_COME)
+def test_a_reduction_still_to_come_lowers_the_confidence(said):
+    """Whichever way the sentence is counted, the reply says that it is not sure."""
+    for kind, ledger in itertools.product(("credit", "credit note", "discount", "rebate", "payment"), ("4,000", "3,700")):
+        assert reply(f"Invoice INV-61 is $4,000. {said.format(a='$300', A='$300', k=kind, K=kind.capitalize())} The ledger shows ${ledger}.")[2]
+
+
 def test_a_credit_that_only_the_ledger_misses_still_counts():
     got, off, unsure, _ = reply("Invoice INV-61 is $4,000. The $300 credit is not in the ledger. The ledger shows $4,000.")
     assert (got, off, unsure) == (False, 300, False)
@@ -263,7 +368,7 @@ def test_a_credit_that_only_the_ledger_misses_still_counts():
 @pytest.mark.parametrize("part", range(4))
 def test_blind_sentences_are_never_wrong_with_full_confidence(part):
     """Written by somebody who had not seen the rules."""
-    assert len(BLIND) > 900
+    assert len(BLIND) > 2900
     assert wrong_and_sure(BLIND[part::4]) == []
 
 

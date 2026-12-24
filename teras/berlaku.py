@@ -1,6 +1,7 @@
 """Whether a credit, discount or payment in the text took place. One that was refused, asked for, promised or is still to come changes no amount."""
 import re
 
+from teras.kala import not_yet, only_a_time, still_to_come
 from teras.pasti import says
 from teras.soalan import sentences
 
@@ -18,10 +19,12 @@ GIVER_DENIED = re.compile(r"\b(?:supplier|vendor|they|he|she|seller|company|invo
 WISHED = re.compile(r"\b(?:ask(?:s|ed|ing)?|want(?:s|ed|ing)?|request\w*|expect(?:s|ed|ing)?|hop(?:e|es|ed|ing)|wait(?:s|ed|ing)?|await\w*|promis\w*|claim(?:s|ed|ing)?|"
                     r"need(?:s|ed)?|seek\w*|demand\w*|offer\w*|would|will|shall|should|could|can|may (?:be|get|give|issue|send|make|pay|apply|come|receive|credit|"
                     r"take|still|yet|also|not|have)|might|must|if|unless|until|once|to be|"
-                    r"applied for|apply for|yet to|(?:is|are|was|were|be|has|have|had) (?:\w+ )?to (?:be|get|give|issue|send|make|pay|apply|come|"
+                    r"applied for|apply for|(?:yet|still) to|(?:is|are|was|were|be|has|have|had) (?:\w+ )?to (?:be|get|give|issue|send|make|pay|apply|come|"
                     r"receive|credit|take|follow))\b", re.I)
-OWED_BEFORE = re.compile(r"\b(?:owe[sd]?|due)\s+(?:(?:us|them|to)\s+)?(?:an?|the|this|that|our|another|\W?\d|\W?$)", re.I)
-DUE_AFTER = re.compile(r"\s*(?:\w+\s+){0,2}?(?:(?:is|are|was|were|falls|fell|comes|remains|stays)\s+(?:\w+\s+){0,2}?)?"
+OWED_BEFORE = re.compile(r"\b(?:owed|due) (?:to )?(?:us|them) (?:\w+ ){0,4}?is\b|"
+                         r"\b(?:due|owed|owing|outstanding|open|unpaid) is (?:an?|the|our|this)\b|"
+                         r"\b(?:owe[sd]?|due)\s+(?:(?:us|them|to)\s+)?(?:an?|the|this|that|our|another|\W?\d|\W?$)", re.I)
+DUE_AFTER = re.compile(r"\s*(?:\w+\s+){0,4}?(?:(?:is|are|was|were|falls|fell|comes|remains|stays)\s+(?:\w+\s+){0,2}?)?"
                        r"(?:due|owed|owing|outstanding|open|unpaid|expected)\b", re.I)
 # "We should have $3,700 in the ledger after the credit": the wish is about the ledger.
 LEDGER_SHOULD = re.compile(r"\b(?:ledger|books|gl|balance)\s+(?:should|must|would|will)\b", re.I)
@@ -48,6 +51,7 @@ GIVEN_BACK = re.compile(r"\bback\b|\b(?:to|for) (?:another|the other|other|the c
                         r"\b(?:supplier|vendor|they) (?:still )?(?:has|have) (?:the|our)\b", re.I)
 # "A payment of $300 is due" gives a payment, although "due" reads like an open balance.
 OF_A_KIND = re.compile(rf"\b{KINDS}\s*(?:\b(?:of|for)|:)?\s*\W?$", re.I)
+DUE_FOR = re.compile(rf".*?\b(?:due|owed|owing|outstanding|unpaid) (?:for|as) (?:the |an? |our )?{KINDS}\b", re.I)  # "$300 is still owing for the deposit"
 DUE_KIND = re.compile(rf"\b{KINDS}\s+(?:still\s+|now\s+)?(?:due|owed|owing|outstanding|expected)\b[^,;]*$", re.I)  # "Payment due: $300"
 # A credit or discount that somebody else received; the supplier who received a payment is as it should be.
 THEY_GOT = re.compile(r"\b(?:they|he|she|supplier|vendor|customer|company|client) (?:\w+ )?(?:got|received)\b|"
@@ -63,11 +67,24 @@ TAKEN_BACK = re.compile(
     rf"\b(?:it|that|this|{KINDS})\s+(?:is|was)\s+(?:only\s+|just\s+|still\s+)?(?:asked|expected|due|owed|an? (?:mistake|request|offer|promise))\b|"
     rf"\b(?:it|that|they|supplier|vendor|we|{KINDS})\s+(?:will|may|might|could|can|should|would)\s+(?:still\s+)?(?:be\s+)?{GIVING}\b", re.I)
 
+# "Not yet applied: a credit of $300" is about the credit, unless the ledger is what lacks it.
+NOT_APPLIED = re.compile(r"^(?!.*\b(?:ledger|books|gl|system|accounts?)\b).*\b(?:not|n['’]t) yet applied\b(?! for)", re.I | re.S)
+# "The $300 credit is in the ledger." and nothing more about it: a posted credit, which counts like any other.
+IN_THE_BOOKS = re.compile(rf"\W*the \S*\d\S* {KINDS}(?: note)? is (?:already |now )?in (?:the|our) (?:ledger|books)\W*", re.I)
+
+
+def in_the_books(fact, text):
+    """The sentence only says that the reduction is posted, and no other sentence speaks of it."""
+    rest = text.replace(fact.said, " ", 1)
+    return bool(IN_THE_BOOKS.fullmatch(fact.said)) and not re.search(rf"\b(?:it|this|that|{KINDS}|not|no|only)\b", rest, re.I)
+
 
 def unmade(fact, alone):
     """True when the sentence denies the reduction, asks or wishes for it, or puts it in the future. `alone`: it gives no other kind of amount."""
     said = fact.said
-    if says(DENIED, said) or says(GIVER_DENIED, said) or OWED_BEFORE.search(fact.text) or DUE_KIND.search(fact.text) or DUE_AFTER.match(fact.tail):
+    if says(DENIED, said) or says(NOT_APPLIED, said) or says(GIVER_DENIED, said) or OWED_BEFORE.search(fact.text) or DUE_KIND.search(fact.text) or DUE_AFTER.match(fact.tail):
+        return True
+    if not_yet(said, fact.tail, fact.concept == "payment"):
         return True
     if fact.concept not in ("payment", "withholding") and says(THEY_GOT, said):
         return True
@@ -80,7 +97,7 @@ def unmade(fact, alone):
 
 def not_made(books, text):
     """Leave out every reduction that did not take place, and name what throws doubt on the others."""
-    facts = [f for f in books.facts if f.concept in REDUCTIONS or (OF_A_KIND.search(f.text) and DUE_AFTER.match(f.tail)) or DUE_KIND.search(f.text)]
+    facts = [f for f in books.facts if f.concept in REDUCTIONS or (DUE_AFTER.match(f.tail) and (OF_A_KIND.search(f.text) or DUE_FOR.match(f.tail))) or DUE_KIND.search(f.text)]
     for fact in facts:
         if unmade(fact, not any(f.sentence == fact.sentence and f.concept not in (*REDUCTIONS, "unmade") for f in books.facts)):
             books.doubts.append(f"{fact.value.normalize():f}%" if fact.percent else fact.value)
@@ -91,5 +108,7 @@ def not_made(books, text):
         books.doubts.append(f'"{found.group().strip(" .?!,")}"')
     told = {f.sentence for f in books.facts}
     for number, (start, end) in enumerate(sentences(text)):
-        if number not in told and (found := TAKEN_BACK.search(said := text[start:end].strip()) or SAID_LATER.search(said)):
+        if number not in told and (found := TAKEN_BACK.search(said := text[start:end].strip()) or SAID_LATER.search(said) or GIVER_DENIED.search(said)):
             books.doubts.append(f'"{found.group().strip()}"')
+        elif number not in told and (still_to_come(said) or only_a_time(said)):
+            books.doubts.append(f'"{said}"')

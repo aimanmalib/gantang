@@ -58,3 +58,13 @@
 - `ujian/test_berlaku.py` crosses statements (given, denied, asked for, promised, expected) with seven kinds of reduction, both ledger amounts, both orders, and
   amounts as well as percentages. Plain confirmations must keep full confidence.
 - The figures of a question are now read once instead of four times.
+
+## 24 December 2026: invoice-match reads the tense of a credit
+
+- A review found that a credit in the present tense ("The $300 credit comes on Friday", "is issued later", "applies from January") was still taken off with confidence
+  0.99. The new check is decision D13, in `teras/kala.py`.
+- Four new sets of 250 statements were written by agents that had not seen the code. The first was free; the writers of the other three used only words that the rules know,
+  so that an unknown word could not hide a wrong reading. Each statement was asked with several kinds of reduction, both ledger amounts and both orders, 2,960 questions a
+  set. Wrong with full confidence on first contact, in order: 0, 73, 56 and 52 questions, from 0, 8, 6 and 5 statements. The rules were then corrected.
+- Two statements of the last set ("The credit is not posted yet") were left out: under D12 an entry that the ledger lacks still counts. The other 998 are in
+  `ujian/ayat-berlaku.json`, which now holds 2,976 sentences. The answers come from their writers and were not all checked by hand.
