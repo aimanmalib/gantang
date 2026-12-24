@@ -92,3 +92,8 @@
 ## 25 December 2026: the first release
 
 - The API runs at `https://gantang.aimanmalib.com` with the three pilot services. `deploy/deploy.sh` releases, reports and undoes; see decision D16.
+- `--undur` was rehearsed: release `3cb3d1ce3075` back to `e41bc29a71c2` and forward again. During the release and both returns, one question was sent every half second:
+  206 of 206 were answered with 200, the slowest in 4.1 s.
+- From a machine outside the host, `/healthz` and the three services were asked three times, 10 s apart: 12 of 12 answered 200, each in under 0.8 s.
+- `ukur/uji_sumber.py`, 24 December 22:11 UTC: 63 of 64 planned sources gave the expected content (`rekod/sumber/2026-12-24.json`). Energy-Charts returned HTTP 503 in
+  every run that evening; Eurostat failed once with HTTP 500 and answered later.
