@@ -2,6 +2,7 @@
 import re
 from functools import cache
 
+from teras.kala import tells_of_the_past
 from teras.soalan import sentences, tokens
 from teras.tetapan import words
 
@@ -35,9 +36,13 @@ def unknown(text, payments, reductions=frozenset()):
         if text[start:stop].rstrip().endswith("?") and not any(char.isdigit() for char in text[start:stop]):
             continue  # "Can you double check?" gives no figure and tells nothing about one
         known = payment if text[start:stop] in payments else reduction if text[start:stop] in reductions else general
+        # "Issued by Easter", "issued EOM": in a reduction that is not in the past a capital may begin a time, unless the text gives the name elsewhere too.
+        others = None if known is not reduction or tells_of_the_past(text[start:stop]) else text[:start] + " " + text[stop:]
         for index, match in enumerate(WORD.finditer(plain, start, stop)):
             word = match.group()
             named = word[0].isupper() and not shouted and (index or NAME_FIRST.match(plain, match.end()) or word.endswith(("'s", "’s")))
+            if named and index and others is not None and word not in others:
+                named = False
             low = word.lower().replace("’", "'").strip("'-")
             sender = low.endswith("'s") or (re.search(r"\b(?:the|our|a|an)\s+(?:\w+\s+)?$", plain[max(start, match.start() - 30):match.start()], re.I)
                                             and WHO_BILLED.match(plain, match.end()))

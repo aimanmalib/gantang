@@ -2,6 +2,8 @@
 import re
 from functools import lru_cache
 
+from teras.tetapan import words
+
 DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 MONTH = r"(?:january|february|april|june|july|august|september|october|november|december|(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b)"
 DONE = (r"(?:given|issued|applied|received|sent|credited|debited|granted|made|paid|settled|cleared|agreed|approved|confirmed|deducted|taken|posted|recorded|"
@@ -15,9 +17,14 @@ AHEAD = (rf"(?:later(?! {DONE}\b)|next|tomorrow|soon|shortly|when|once|until|til
          r"(?:only )?after (?:\w+ ){1,4}?(?:is|are|has|have) \w+|another (?:day|week|month|quarter|year)|only then|for now|"
          r"from the (?:\w+ )?(?:day|week|month|quarter|year)|(?:over|above|under|below) (?:two|three|four|five|ten|twenty)|"
          r"(?:in|within|after) (?:\w+ )?(?:days?|weeks?|months?|quarters?|years?)|at (?:the )?(?:month|year|quarter|week)[ -]end|(?:at|by) the end)")
+# "Q2", "H1 2027", "FY27", "EOM", "2027", "the second half": like a day, on either side of today.
+PERIOD = (r"(?<!\bthe )(?<!\bfor )(?<!\blast )(?<!\bour )(?:(?:q[1-4]|[1-4]q|h[12]|[12]h|[fc]y ?['’]?\d{2,4})(?:[ /-]?['’]?\d{2,4})?|eo(?:[dwmqy]|fy)|cob)|"
+          r"\b(?:in|from|on|by|at|after|before|during|early|late|mid|starting)[ -](?:the )?(?:(?:fiscal|financial|calendar|tax|new|early|late|mid) )?"
+          r"(?:year )?20\d\d(?![.,]?\d)|\b(?:in|from|on|by|at|after|before) (?:the )?(?:\w+ ){0,2}(?:quarter|half|half-year|year|month|week|weekend)")
 # A day or month may lie on either side of today; the tense decides. "The March invoice" and "for March" give no time of giving.
 DATE = (rf"(?<!\bthe )(?<!\bof )(?<!\blast )(?<!\bsince )(?<!\bdated )(?<!\bour )(?:{DAY}|(?<!\bfor ){MONTH})|"
-        r"\b(?:in|from|on|by|early|late|mid|this|starting) (?:may|march)|\b(?:on|from|by) (?:the )?\d[\w/.-]*|\bthis (?:week|month|quarter|year)|\btonight|\bat month[ -]end")
+        r"\b(?:in|from|on|by|early|late|mid|this|starting) (?:may|march)|\b(?:on|from|by) (?:the )?\d[\w/.-]*|\bthis (?:week|month|quarter|year)|\btonight|\bat month[ -]end|"
+        + PERIOD)
 WHEN = re.compile(rf"\b{AHEAD}\b|{DATE}\b", re.I)
 SURELY_AHEAD = re.compile(rf"\b{AHEAD}\b", re.I)
 ADVERB = r"(?:(?:now|only|then|also|still|later|both|all|just|not|to|be|being|first|next|\w+ly)\s+)*"
@@ -40,6 +47,26 @@ LATER_IN_VERB = re.compile(r"\b(?:later|next)\b", re.I)  # "is later applied"
 LIST_OF_PAYMENTS = re.compile(r"\b(?:paid|made)\b|\bpayments\s*:", re.I)
 STARTS_WITH_TIME = re.compile(rf"^\W*(?:(?:but|and|only|not|just|on|from|in|by)\s+)*(?:{AHEAD}\b|{DATE}\b)", re.I)
 
+# What a reduction may be given in, on, by or from besides a time: the words `place` of config/kata.yaml, a sum, or a document number.
+OBJECT = re.compile(r"\b(?P<preposition>in|on|at|by|from|after|before|with|under|against|to|per)\s+(?:(?:the|our|this|that|your|its|their|an?|same|whole|original|"
+                    r"one|two|three|four|five|six|ten|twelve)\s+)*(?P<object>[^\s,;:()?!]+)", re.I)
+SUM_OR_NUMBER = re.compile(r"\W*[$€£¥].*|.*%|(?=.*\d)(?!20\d\d\b).{4,}")
+# "The ledger shows $3,000 after a payment of $1,000": what the balance is after, and not when anything is given.
+AFTER_A_SUM = re.compile(r"\b(?:after|before)\s+(?:\w+\s+){0,3}?(?:payments?|deposits?|credits?|discounts?|refunds?|rebates?)\s+(?:notes?\s+)?of\s+(?=\W?\d)", re.I)
+
+# A date without a preposition: "Credit of $300 1 March", "month 3", "3/2027", "the week after".
+ANY_MONTH = rf"(?:{MONTH}|march|may)"
+CLOCK = re.compile(rf"(?<!\bdated )(?<!\bof )(?<!\bfor )(?:\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {ANY_MONTH}|\b{ANY_MONTH} \d|"
+                   r"(?<![\w-])20\d\d-\d|(?<!\binvoice )(?<!\bbill )(?<![\w$€£¥.,-])20\d\d(?:0[1-9]|1[0-2])[0-3]\d\b|(?<![\w-])\d{1,2}[/-](?:\d{1,2}[/-])?\d{4}\b|"
+                   r"(?<!\binvoice )(?<!\bbill )(?<![\w$€£¥.,-])20\d\d\b(?![,.-]?\d)|\b(?:day|week|month|quarter|year|period) (?:\d|after\b)|\bwith the goods\b)", re.I)
+OPENING = re.compile(r"\W*(?:in|on|at|by|from|after|before)(?:\s+[\w-]+){1,4}\s*$", re.I)
+AFTER_VERB = re.compile(r"[^\s,;:()?!]+")
+NUMBERED = re.compile(r"\b(?:invoice|bill) (?:no\.? |number )?#?[\w-]*\d[\w-]*", re.I)
+PURPOSE = re.compile(r"\bfor (?:(?:the|our|this|an?|some) )?(?:[a-z]+ )?[a-z]+\b", re.I)
+REWARD = re.compile(r"\b(?:early|prompt) payment discount\b", re.I)
+NOT_GIVING = re.compile(r"\bto pay\b|\bcomes? to\b", re.I)
+TIME_WORD = re.compile(r"\b(?:days?|weeks?|months?|quarters?|years?|half|renewal|time)\b", re.I)
+
 
 @lru_cache(maxsize=256)
 def _clauses(said):
@@ -58,6 +85,11 @@ def _happened(clause):
     if HAPPENED.search(told):
         return True
     return bool(BARE_DONE.search(GIVES.sub(" ", told))) and not SURELY_AHEAD.search(clause)
+
+
+def tells_of_the_past(said):
+    """No clause of the sentence tells of giving without the past tense."""
+    return _happened(said) and not still_to_come(said)
 
 
 def _planned(clause):
@@ -101,3 +133,46 @@ def not_yet(said, tail, payment):
     if payment and not GIVES.search(own) and not SURELY_AHEAD.search(own) and LIST_OF_PAYMENTS.search(GIVES.sub(" ", said)):
         return False
     return not _happened(own)
+
+
+def _strange(clause, others, given=False):
+    """"at the audit", "by Easter": the words after a preposition are nothing that a reduction is given in or on, so they may be a time.
+    `given`: the words follow a verb of giving, where "after our $500 payment" is a time as well."""
+    place = words()["place"].split()
+    for match in OBJECT.finditer(clause if given else AFTER_A_SUM.sub(" ", clause)):
+        name = match["object"].rstrip(".'’\"")
+        if given and match["preposition"].lower() in ("after", "before"):
+            return True
+        if not (re.sub(r"['’]s$", "", name.lower()) in place or SUM_OR_NUMBER.fullmatch(name) or (name[:1].isupper() and name in others)):
+            return True
+    return False
+
+
+def _unclear(after, others):
+    """What follows a present tense of giving holds a word that is not in the list `after_giving`, and is no sum, number of an invoice or name."""
+    if WHEN.search(after) or CLOCK.search(after):
+        return True
+    known = {*words()["place"].split(), *words()["after_giving"].split()}
+    plain = PURPOSE.sub(lambda match: match.group() if TIME_WORD.search(match.group()) else " ", NUMBERED.sub(" ", REWARD.sub(" ", after)))
+    for match in AFTER_VERB.finditer(plain):
+        name = match.group().strip(".'’\"")
+        if name and not (re.sub(r"['’]s$", "", name.lower()) in known or SUM_OR_NUMBER.fullmatch(name) or (name[:1].isupper() and name in others)):
+            return True
+    return False
+
+
+def maybe_a_plan(said, text, payment=False):
+    """The present tense, or no verb, next to something that may be a time. `text` is the question: a name that it gives elsewhere is no time."""
+    others = text.replace(said.strip(), " ", 1)
+    listed = payment and LIST_OF_PAYMENTS.search(GIVES.sub(" ", said))
+    clauses = [clause for _, clause in _clauses(NOT_GIVING.sub(lambda match: " " * len(match.group()), said))]
+    if len(clauses) > 1 and OPENING.match(clauses[0]) and _happened(clauses[1]):
+        clauses = clauses[1:]  # "On Friday, the supplier issued a credit"
+    for clause in clauses:
+        if not listed and not _happened(clause) and (_strange(clause, others) or CLOCK.search(clause)):
+            return True
+        for verb in GIVES.finditer(clause):
+            after = clause[verb.end():]
+            if not _happened(after) and (_strange(after, others, given=True) or _unclear(after, others)):
+                return True
+    return False

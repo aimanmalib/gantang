@@ -68,3 +68,14 @@
   set. Wrong with full confidence on first contact, in order: 0, 73, 56 and 52 questions, from 0, 8, 6 and 5 statements. The rules were then corrected.
 - Two statements of the last set ("The credit is not posted yet") were left out: under D12 an entry that the ledger lacks still counts. The other 998 are in
   `ujian/ayat-berlaku.json`, which now holds 2,976 sentences. The answers come from their writers and were not all checked by hand.
+
+## 24 December 2026: invoice-match doubts a credit with an unknown time
+
+- A review found that a credit planned for a quarter, a half year, a year or "EOM" was still taken off with confidence 0.99. The rule is now turned around, see
+  decision D14.
+- One new set of 230 statements (170 planned, 60 that took place) was written by an agent that had not seen the code. Each was asked with three kinds of reduction, both
+  ledger amounts, both orders, and an amount as well as a percentage: 5,520 questions. Wrong with full confidence on first contact: 20, from one statement
+  ("20270930: credit of $300"); the code before this change gave 296, from 16 statements. The rule for dates without separators was then added, and the set now gives 0.
+- Of the 60 statements that took place, asked with three kinds each, 34 of 180 are answered with full confidence, before and after the change. The others are
+  mostly in words outside the short list for credits ("came off", "landed").
+- `ujian/ayat-berlaku.json` now holds 3,436 sentences, 460 of them from this set. The answers come from its writer and were not all checked by hand.

@@ -250,6 +250,32 @@ STILL_TO_COME = [
     "Over three, the {k} is {a}.",
     "{K} of {a} on 5 March.",
     "The supplier says the {a} {k} is given on Friday.",
+    # A quarter, half year, year or abbreviation.
+    "The {a} {k} is issued in Q2.",
+    "The {a} {k} is granted in Q1.",
+    "The {a} {k} applies from Q3.",
+    "The {a} {k} is issued in 2027.",
+    "The {a} {k} is issued EOM.",
+    "The {a} {k} is issued by EOM.",
+    "The {a} {k} is issued in FY27.",
+    "The {a} {k} is issued in H1.",
+    "{K} of {a} in Q1.",
+    "There is a {a} {k}. It is issued in Q2.",
+    "The {a} {k} is issued in the second half.",
+    "The {a} {k} is issued 1 March.",
+    "The {a} {k} applies 3/2027.",
+    "{K} of {a} month 3.",
+    "20270930: {k} of {a}.",
+    # In no list of times: what follows the verb is just no part of an invoice.
+    "The {a} {k} is issued at the audit.",
+    "The {a} {k} is granted on renewal.",
+    "The {a} {k} is issued by Easter.",
+    "The {a} {k} is issued Easter Monday.",
+    "The {a} {k} applies with the April invoice.",
+    "There is a {a} {k}. It is issued at the audit.",
+    "There is a {a} {k}. At the audit.",
+    "There is a {a} {k} at Christmas.",
+    "{K} of {a} Easter.",
 ]
 # The same times with a past tense, and plain statements without a time.
 GIVEN_WITH_A_TIME = [
@@ -267,6 +293,19 @@ GIVEN_WITH_A_TIME = [
     "The {a} {k} was issued later.",
     "{K} of {a} received on Friday.",
     "A {a} {k} is applied.",
+    "The {a} {k} was issued in Q2.",
+    "We received a {a} {k} in Q1.",
+    "The {a} {k} was granted in FY27.",
+    "The {a} {k} was issued in 2026.",
+    "The {a} {k} was issued EOM.",
+    "In H1 we received a {a} {k}.",
+    "In Q2, the supplier issued a {a} {k}.",
+    "The supplier gave us a {a} {k} at the audit.",
+    "There is a {a} {k} on the invoice.",
+    "The {a} {k} is given by the supplier.",
+    "The {a} {k} is deducted from the total.",
+    "A {k} of {a} is applied on invoice INV-61.",
+    "A {a} {k} is applied in full.",
 ]
 PAID = [
     "We paid a {a} {k}.",
@@ -360,6 +399,19 @@ def test_a_reduction_still_to_come_lowers_the_confidence(said):
         assert reply(f"Invoice INV-61 is $4,000. {said.format(a='$300', A='$300', k=kind, K=kind.capitalize())} The ledger shows ${ledger}.")[2]
 
 
+@pytest.mark.parametrize("when", ["in Q2", "from Q3", "in 2027", "by EOM", "in FY27", "in H1", "in the second half"])
+def test_a_credit_planned_for_a_period_is_left_out(when):
+    for ledger, reconciled, gap in (("4,000", True, 0), ("3,700", False, 300)):
+        got, off, unsure, _ = reply(f"Invoice INV-61 is $4,000. The $300 credit is issued {when}. The ledger shows ${ledger}.")
+        assert (got, off, unsure) == (reconciled, gap, True)
+
+
+def test_a_name_in_a_credit_is_a_time_unless_the_text_gives_it_elsewhere():
+    for said, unsure in (("Easter", True), ("Hartwell", False)):
+        text = f"Hartwell billed invoice INV-61 for $4,000. The $300 credit is issued by {said}. The ledger shows $3,700."
+        assert reply(text)[2] is unsure
+
+
 def test_a_credit_that_only_the_ledger_misses_still_counts():
     got, off, unsure, _ = reply("Invoice INV-61 is $4,000. The $300 credit is not in the ledger. The ledger shows $4,000.")
     assert (got, off, unsure) == (False, 300, False)
@@ -368,7 +420,7 @@ def test_a_credit_that_only_the_ledger_misses_still_counts():
 @pytest.mark.parametrize("part", range(4))
 def test_blind_sentences_are_never_wrong_with_full_confidence(part):
     """Written by somebody who had not seen the rules."""
-    assert len(BLIND) > 2900
+    assert len(BLIND) > 3400
     assert wrong_and_sure(BLIND[part::4]) == []
 
 

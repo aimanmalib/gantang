@@ -124,3 +124,19 @@ Extends D12. "The $300 credit comes on Friday" and "the credit note is issued la
 A sentence that only says that the credit is in the ledger now counts with full confidence, when no other sentence speaks of the credit.
 
 Of the 3,011 sentences of D11, 918 are now answered with full confidence and 829 more are right but marked as uncertain (919 and 832 before).
+
+## D14. After a present tense, only what a reduction can be given in or on is certain
+
+Extends D13. "The $300 credit is issued in Q2" and "by EOM" were still counted with full confidence: the list of times had no quarters or half years, and a word in
+capitals passed for a name. A longer list would miss the next wording, so the rule is now turned around:
+
+- quarters, half years, fiscal years, bare years and EOM, EOQ or EOY are times like a day or a month: with the present tense the amount is left out and named;
+- after a present tense of giving, or in a clause without a verb, every other word has to be in one of two short lists in `config/kata.yaml` (`place`, `after_giving`:
+  invoice, ledger, supplier, total, in full ...), or be a sum, an invoice number or a stated purpose ("for damaged goods"). "At the audit", "on renewal" or a date
+  without a preposition lowers the confidence, although the amount stays in the calculation;
+- in such a sentence a word with a capital is a name only when the question gives it elsewhere too. "Issued by Easter" is doubtful, "issued by Hartwell" is not when
+  Hartwell sent the bill.
+
+The past tense is not affected: "was issued in Q2" and "we received a credit at the audit" count as before.
+
+Of the 3,011 sentences of D11, 918 are still answered with full confidence, and so are all 838 sentences of `ujian/ayat-invois.json`.

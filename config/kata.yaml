@@ -44,7 +44,7 @@ reduction: >-
   for freight friday from full gap gave given goods got granted had has have he held her his in includes including invoice invoiced is issued it item items its jan january jul
   july jun june just late later leaves leaving ledger left less line lines lists made mar march matches may me memo minus monday month more net not note notes nov
   november now oct october of off on one only order our out over overpaid paid partial pay payment per please plus po posted price provider qualifies
-  quantity rebate receipt received recorded reduced refund retention right same saturday says sent sep sept september settled she show shows since so
+  quantity rebate receipt received recorded reduced refund retention right same saturday says sent sep sept september settled she show shows since so sst
   stands stated states still subtotal sum sunday supplier supplier's tax that the their them then there these they this those though three thursday to today
   too top total totals tuesday two under units us value vat vendor vendor's was we wednesday week were what which while whole why with withheld
   withholding worth wrong yes yesterday yet
@@ -59,3 +59,14 @@ goods: >-
   repair repairs roofing sand security service services shelves signs sinks software spare stationery steel storage subscription supplies support tables
   taxi tea telephone tiles timber timesheet toner tools training transport travel tyres uniforms utilities valve valves van vegetables vehicle waste
   water window windows work
+
+# What a credit, discount or payment may be given in, on, by or from. Any other word there may be a time ("at the audit") and lowers the confidence.
+place: >-
+  account accounts amount ap balance bank bill bills books card cash cheque client contractor credit credits customer debit debits deposit difference
+  discount discounts entries entry error freight full gl goods gross instalments installments invoice invoices it item items journal ledger ledgers line lines list memo net
+  note notes order orders po price prices provider purchase receivable reference statement subtotal sum supplier suppliers system tax them these total top
+  totals transfer us vat vendor vendors wire you
+
+# What else may follow "is issued", "applies" and the like in the present tense without lowering the confidence.
+after_giving: >-
+  a against all already also an and as both by correctly for from here in is now of off on only our same so still that the their this to whole with

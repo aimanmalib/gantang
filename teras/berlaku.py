@@ -1,7 +1,7 @@
 """Whether a credit, discount or payment in the text took place. One that was refused, asked for, promised or is still to come changes no amount."""
 import re
 
-from teras.kala import not_yet, only_a_time, still_to_come
+from teras.kala import maybe_a_plan, not_yet, only_a_time, still_to_come
 from teras.pasti import says
 from teras.soalan import sentences
 
@@ -42,6 +42,8 @@ ABOUT_IT = (rf"(?:(?:it|this|that|they)|the\s+(?:\w+\s+)?{KINDS}(?:\s+(?:note|me
             rf"(?!{CONFIRMING}\b|not (?:match|agree|tie|reconcile|balance|equal)|n['’]t)\w+")
 SAID_LATER = re.compile(rf"^\W*(?:(?:and|but)\s+)?{ABOUT_IT}", re.I)
 SAID_ALSO = re.compile(rf"(?:[,;]|\b(?:and|but|though|although|because|while))\s+{ABOUT_IT}", re.I)
+# "It is given at the audit.", "At the audit.": what a sentence without an amount must look like to tell when the reduction is given.
+ABOUT_GIVING = re.compile(rf"^\W*(?:(?:and|but|only|just)\s+)*(?:it|this|that|they|(?:the|this|that)\s+(?:\w+\s+)?{KINDS}|in|on|at|by|from|after|before)\b", re.I)
 BARE_NO = re.compile(r"(?:^|[.?!]\s+)no\b[.,!]?(?=\s+[a-z]|\s*$)", re.I)
 REASON = re.compile(r"\b(?:explains?|account(?:s|ed)?|covers?|difference|discrepancy|gap|why|what|match\w*|reconcile\w*|agree|ledger|books|how)\b", re.I)
 # Given back, given to somebody else, or a thing of the past.
@@ -102,6 +104,8 @@ def not_made(books, text):
         if unmade(fact, not any(f.sentence == fact.sentence and f.concept not in (*REDUCTIONS, "unmade") for f in books.facts)):
             books.doubts.append(f"{fact.value.normalize():f}%" if fact.percent else fact.value)
             fact.concept = "unmade"
+        elif maybe_a_plan(fact.said, text, fact.concept == "payment"):
+            books.doubts.append(f"{fact.value.normalize():f}%" if fact.percent else fact.value)
     if not facts:
         return
     if found := BARE_NO.search(text):
@@ -110,5 +114,5 @@ def not_made(books, text):
     for number, (start, end) in enumerate(sentences(text)):
         if number not in told and (found := TAKEN_BACK.search(said := text[start:end].strip()) or SAID_LATER.search(said) or GIVER_DENIED.search(said)):
             books.doubts.append(f'"{found.group().strip()}"')
-        elif number not in told and (still_to_come(said) or only_a_time(said)):
+        elif number not in told and (still_to_come(said) or only_a_time(said) or (ABOUT_GIVING.search(said) and not said.endswith("?") and maybe_a_plan(said, text))):
             books.doubts.append(f'"{said}"')
