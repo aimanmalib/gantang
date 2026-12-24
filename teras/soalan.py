@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import cache
+from functools import cache, lru_cache
 
 from teras.tetapan import currencies
 
@@ -110,6 +110,7 @@ def _repeated(text, found):
     return re.finditer(rf"(?<![\w.,$€£#-])(?:{plain})(?![\w-]|[.,]\d)(?:(?<=[a-z]\d)|(?=\s*(?:[:=($€£]|(?:is|at|for|as|has|was|shows?|of)\b)))|{after_for}", text, re.I)
 
 
+@lru_cache(maxsize=4)  # several readers ask about the same question
 def tokens(text):
     """Every figure in the text, once, in order. Earlier patterns claim their span first, so a date is never read as an amount."""
     taken, found = [False] * len(text), []
@@ -125,7 +126,7 @@ def tokens(text):
                 if not any(taken[match.start():match.end()]):
                     found.append(Token("id", match.group(), match.start(), match.end(), "repeated"))
                     taken[match.start():match.end()] = [True] * (match.end() - match.start())
-    return sorted(found, key=lambda token: token.start)
+    return tuple(sorted(found, key=lambda token: token.start))
 
 
 def sentences(text):

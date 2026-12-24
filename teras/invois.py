@@ -7,6 +7,7 @@ from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 
+from teras.berlaku import CONFIRMED_IN, not_made
 from teras.dokumen import read
 from teras.kata import unknown
 from teras.pasti import (
@@ -99,7 +100,8 @@ class Books:
                 self.doubts.append(f"{fact.value.normalize():f}%" if fact.percent else fact.value)
             elif fact.concept == "credit" and "refund" in (fact.text + fact.tail).lower() and self.find("payment"):
                 self.doubts.append(fact.value)  # a refund of a payment raises the balance, a refund on the invoice lowers it
-        self.doubts += [f'the word "{word}"' for word in unknown(text, {f.said for f in self.facts if f.concept == "payment"})]
+        self.doubts += [f'the word "{word}"' for word in unknown(
+            text, {f.said for f in self.facts if f.concept == "payment"}, {f.said for f in self.facts if f.concept in CONFIRMED_IN})]
         self.doubts += [f'"{match.group()}"' for match in SAME_AGAIN.finditer(text)]
         now = NOW.search(text)
         for fact in self.facts:
@@ -114,6 +116,7 @@ class Books:
         left_out(self, text)
         counts_or_numbers(self, text)
         self._doubt_payments(text)
+        not_made(self, text)
         self._doubt_taxes()
         self._doubt_quantities()
         self.discounted = ZERO  # the discount already taken off the stated invoice total

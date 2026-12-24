@@ -36,6 +36,19 @@ payment: >-
   sunday supplier taken tax that the them then they third this though three thursday to total totals toward towards transfer transferred tuesday two
   upfront us vendor was we we've wednesday week were which whole wire wired with withholding yesterday
 
+# A sentence that gives the amount of a credit, discount or anything else taken off; kept short, because one word decides whether it was really given
+reduction: >-
+  a account accounts added after against all already also altogether amount amounting amounts an and another applied applies apr april are at aug august
+  back balance be because been before bill billed bills both but by came carries comes contractor correct cost credit credited credits customer debit dec
+  december deducted deposit difference discount discrepancy does due each early entered entry equal equals exactly explain explains feb february finance
+  for freight friday from full gap gave given goods got granted had has have he held her his in includes including invoice invoiced is issued it item items its jan january jul
+  july jun june just late later leaves leaving ledger left less line lines lists made mar march matches may me memo minus monday month more net not note notes nov
+  november now oct october of off on one only order our out over overpaid paid partial pay payment per please plus po posted price provider qualifies
+  quantity rebate receipt received recorded reduced refund retention right same saturday says sent sep sept september settled she show shows since so
+  stands stated states still subtotal sum sunday supplier supplier's tax that the their them then there these they this those though three thursday to today
+  too top total totals tuesday two under units us value vat vendor vendor's was we wednesday week were what which while whole why with withheld
+  withholding worth wrong yes yesterday yet
+
 # What was bought; allowed in any sentence
 goods: >-
   advertising assembly audit boxes bricks broadband brushes bulb bulbs cables car cartons catering cement chairs cleaning coffee commissioning

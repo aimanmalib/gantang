@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 WORDINGS = json.loads((HERE / "ayat-invois.json").read_text(encoding="utf-8"))
 STRUCTURE = json.loads((HERE / "ayat-struktur.json").read_text(encoding="utf-8"))
 UNSURE = json.loads((HERE / "ayat-ragu.json").read_text(encoding="utf-8"))
+PARTS = 4  # each file of sentences is checked in parts, so that the workers can share it
 
 
 def wrong(text, reconciled, discrepancy):
@@ -29,16 +30,18 @@ def dollars(value):
     return f"${value:,.2f}"
 
 
-def test_wordings_with_a_known_answer():
+@pytest.mark.parametrize("part", range(PARTS))
+def test_wordings_with_a_known_answer(part):
     assert len(WORDINGS) > 200
-    assert [said for said in (wrong(*row) for row in WORDINGS) if said] == []
+    assert [said for said in (wrong(*row) for row in WORDINGS[part::PARTS]) if said] == []
 
 
-def test_a_wording_the_rules_do_not_cover_is_never_answered_with_full_confidence():
+@pytest.mark.parametrize("part", range(PARTS))
+def test_a_wording_the_rules_do_not_cover_is_never_answered_with_full_confidence(part):
     """These may be read wrongly. What may not happen is a wrong figure with the confidence of a computed one."""
     assert len(UNSURE) > 100
     sure = []
-    for text, reconciled, discrepancy in UNSURE:
+    for text, reconciled, discrepancy in UNSURE[part::PARTS]:
         body = asyncio.run(answer(Ask(text), None))
         right = body.get("reconciled") is reconciled and round(float(body.get("discrepancy", -1)), 2) == round(float(discrepancy), 2)
         if not right and body["confidence_rule"] not in ("unplaced", "none"):
@@ -46,11 +49,12 @@ def test_a_wording_the_rules_do_not_cover_is_never_answered_with_full_confidence
     assert sure == []
 
 
-def test_simple_words_in_an_unusual_order_are_never_wrong_with_full_confidence():
+@pytest.mark.parametrize("part", range(PARTS))
+def test_simple_words_in_an_unusual_order_are_never_wrong_with_full_confidence(part):
     """Written by somebody who had not seen the rules. Every word is an easy one; what varies is which amount belongs to what."""
     assert len(STRUCTURE) > 2000
     wrongly, rightly = [], 0
-    for text, reconciled, discrepancy in STRUCTURE:
+    for text, reconciled, discrepancy in STRUCTURE[part::PARTS]:
         body = asyncio.run(answer(Ask(text), None))
         if body["confidence_rule"] != "computed":
             continue
@@ -58,7 +62,7 @@ def test_simple_words_in_an_unusual_order_are_never_wrong_with_full_confidence()
         rightly += right
         wrongly += [] if right else [f"{text} -> {body['answer']}"]
     assert wrongly == []
-    assert rightly > len(STRUCTURE) / 4  # doubting everything would pass the first check
+    assert rightly > len(STRUCTURE[part::PARTS]) / 4  # doubting everything would pass the first check
 
 
 @pytest.mark.parametrize("text", [

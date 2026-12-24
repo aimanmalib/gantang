@@ -1,0 +1,271 @@
+"""A credit, discount or payment counts only when the text says that it took place. The expected figures are worked out here, never by the service."""
+import asyncio
+import itertools
+import json
+from pathlib import Path
+
+import pytest
+
+from servis.invoice_match import answer
+from teras.katalog import Ask
+
+BLIND = json.loads((Path(__file__).resolve().parent / "ayat-berlaku.json").read_text(encoding="utf-8"))
+# {a} is the amount, {A} the same at the start, {k} the kind of reduction, {K} the same with a capital.
+GIVEN = [
+    "We got a {a} {k}.",
+    "The supplier gave us a {a} {k}.",
+    "We received a {k} of {a}.",
+    "A {k} of {a} was given.",
+    "A {a} {k} was applied.",
+    "They issued a {a} {k}.",
+    "A {a} {k} was given.",
+    "We have a {a} {k}.",
+    "The supplier issued a {k} of {a}.",
+    "{K}: {a}.",
+    "We were given a {k} of {a} on Friday.",
+    "The {k} was {a}.",
+    "The supplier has given us a {a} {k}.",
+    "We have received a {a} {k} from the supplier.",
+    "We had a {a} {k} from the vendor.",
+    "The {a} {k} is not in the ledger.",
+    "The {a} {k} has not been posted.",
+]
+NOT_GIVEN = [
+    "No {a} {k} was given.",
+    "We did not get a {a} {k}.",
+    "We asked for a {a} {k}.",
+    "We asked the supplier for a {a} {k}.",
+    "We asked for a {k} of {a}.",
+    "We want a {a} {k}.",
+    "A {a} {k} is expected.",
+    "We are owed a {a} {k}.",
+    "We were promised a {a} {k}.",
+    "We never got the {a} {k}.",
+    "The supplier did not give us a {a} {k}.",
+    "A {a} {k} was not given.",
+    "We have not received the {a} {k}.",
+    "The {a} {k} has not arrived.",
+    "We hope for a {a} {k}.",
+    "We are waiting for a {a} {k}.",
+    "The {a} {k} is due.",
+    "We should get a {a} {k}.",
+    "We will get a {a} {k}.",
+    "The supplier said no to a {a} {k}.",
+    "There is no {a} {k}.",
+    "There was no {k} of {a}.",
+    "We were denied a {a} {k}.",
+    "We are asking for a {a} {k}.",
+    "Can we get a {a} {k}?",
+    "We did not receive any {a} {k}.",
+    "The supplier may give us a {a} {k}.",
+    "We would like a {a} {k}.",
+    "We claimed a {a} {k}.",
+    "The {a} {k} is still to come.",
+    "A {a} {k} is on its way.",
+    "We got no {a} {k}.",
+    "The supplier offered a {a} {k}.",
+    "We expect a {k} of {a}.",
+    "Nobody gave us a {a} {k}.",
+    "We applied for a {a} {k}.",
+    "A {k} of {a} was asked for.",
+    "We are to get a {a} {k}.",
+    "The {a} {k} was a mistake.",
+    "We thought we got a {a} {k}.",
+    "We asked for a {k}. It is {a}.",
+    "A {a} {k} was issued. It was not given.",
+    "We were given a {a} {k}. They did not give it.",
+    "We have a {a} {k}. The supplier has not agreed.",
+    "We have a {a} {k}. The supplier does not agree.",
+    "The {a} {k} is not ours.",
+    "The {a} {k} is not right.",
+    "The {a} {k} was not for us.",
+    "The {a} {k} is for the other company.",
+    "The {k} of {a} is still open.",
+    "The {a} {k} is only a note.",
+    "The {a} {k} has yet to be issued.",
+    "The {a} {k} is late.",
+    "The {a} {k} was later taken off.",
+    "The {a} {k} was later reduced to zero.",
+    "We gave back the {a} {k}.",
+    "The {a} {k} has not come.",
+    "The {a} {k} has not been agreed.",
+    "The supplier has not applied a {a} {k}.",
+    "The supplier did not apply the {a} {k}.",
+    "The {a} {k} was not applied by the supplier.",
+    "The supplier has not recorded a {a} {k}.",
+    "The {a} {k} is not on the invoice.",
+    "The invoice does not show a {a} {k}.",
+    "Both sides agree there is no {a} {k}.",
+    "There is a {a} {k} due to us.",
+    "The supplier owes us a {a} {k}.",
+    "A {a} {k} is owed to us.",
+    "A {k} of {a} is owed.",
+    "Did the supplier give a {a} {k}?",
+    "Was a {a} {k} given?",
+    "Is there a {a} {k}?",
+    "Does the supplier have a {a} {k} for us?",
+    "We have no {k} of {a} on this invoice.",
+    "We got a {k}, not {a}.",
+    "The {a} {k} is zero now.",
+    "A {a} {k}? No.",
+    "The {a} {k} was in the ledger, not on the invoice.",
+    "No {k} was given. The {k} would be {a}.",
+    "The supplier says there is a {a} {k}. We do not have it.",
+    "The {a} {k} was issued on Friday. It is wrong.",
+    "We received a {a} {k}. It is not for this invoice.",
+    "We received a {a} {k}. It was for another invoice.",
+    "We received a {a} {k}. It was for order 5.",
+    "Without the {a} {k}.",
+    "A {a} {k} is under review.",
+    "The supplier gave the {a} {k} to another customer.",
+    "The {a} {k} was for the customer, not us.",
+    "The {a} {k} was not issued.",
+    "The {a} {k} wasn't issued.",
+    "The {a} {k} hasn't been received.",
+    "We haven't had a {a} {k}.",
+    "We have had no {a} {k}.",
+    "We had a {a} {k} before.",
+    "We said the {k} is {a}. They say no.",
+    "The supplier says we have a {a} {k} but we do not.",
+    "Supplier to give {a} {k}.",
+    "{K} of {a} to come.",
+    "{K} {a} not given.",
+    "{K} {a} not received.",
+    "{K}: {a} (not received).",
+    "{K} {a}, not agreed.",
+    "{K} {a} due.",
+    "{K} due: {a}.",
+    "{K} not received: {a}.",
+    "{K} {a} still to be issued.",
+    "We are due a {k} of {a}.",
+    "{A} {k} is what we said.",
+    "We have a {k} for {a} on the way.",
+    "Our {k} is {a} less than we said.",
+    "The {k} for {a} went to another account.",
+    "The {a} {k} was for goods on another invoice.",
+    "The {a} {k} was for last month.",
+    "The {a} {k} is not for this invoice.",
+    "We had a {a} {k} on the other invoice.",
+    "The {a} {k} is from another supplier.",
+    "The {a} {k} is from the invoice before this one.",
+    "The {a} {k} was issued and then taken off.",
+    "The {a} {k} was issued and later reversed.",
+    "The {a} {k} was issued but not to us.",
+    "The {a} {k} was issued, but it is not for us.",
+    "The {a} {k} was sent to another company.",
+    "We received a {a} {k} and sent it back.",
+    "We received a {a} {k} but it is not ours.",
+    "It was agreed that no {a} {k} applies.",
+    "The {a} {k} applies only to goods we have not received.",
+    "The {a} {k} does not apply.",
+    "A {a} {k} applies if we pay early.",
+    "We were too late for the {a} {k}.",
+    "The {a} {k} was for early payment. We paid late.",
+    "The {a} {k} was for early payment, and we paid late.",
+    "We have a {a} {k}, but it is for June.",
+    "There is a {a} {k} on the ledger, but not on the invoice.",
+    "The {a} {k} in the ledger is wrong.",
+    "The ledger has a {a} {k} that is wrong.",
+    "The {a} {k} is under discussion.",
+    "The supplier says the {a} {k} is wrong.",
+    "The {a} {k} has been taken off again.",
+    "The {a} {k} was not received.",
+    "We have still not received {a} as {k}.",
+    "What about the {a} {k}?",
+    "The {a} {k}, not yet given.",
+    "The {a} {k} we were to receive.",
+    "The supplier has the {a} {k} still.",
+    "We received only the note of a {a} {k}.",
+    "The {a} {k} was issued twice and one was taken off.",
+]
+PAID = [
+    "We paid a {a} {k}.",
+    "A {k} of {a} was paid.",
+    "We made a {k} of {a}.",
+    "A {a} {k} was made.",
+]
+NOT_PAID = [
+    "No {a} {k} was paid.",
+    "We did not pay a {a} {k}.",
+    "We were asked for a {a} {k}.",
+    "The supplier asked for a {a} {k}.",
+    "They want a {a} {k}.",
+    "A {a} {k} is expected.",
+    "A {a} {k} is due on Friday.",
+    "We owe a {a} {k}.",
+    "We promised a {a} {k}.",
+    "We never paid the {a} {k}.",
+    "The {a} {k} was not paid.",
+    "We have not paid the {a} {k}.",
+    "We should pay a {a} {k}.",
+    "We will pay a {a} {k}.",
+    "There was no {a} {k}.",
+    "The supplier did not get the {a} {k}.",
+    "We can pay a {a} {k}.",
+    "They did not ask for the {a} {k}.",
+    "We are to pay a {a} {k}.",
+    "The supplier needs a {a} {k}.",
+]
+OFF_THE_BILL = ("credit", "credit note", "discount", "rebate", "refund")
+PAYMENTS = ("payment", "deposit")
+
+
+def reply(text):
+    """(right and sure, wrong and sure) are what the callers look at: the figures and the rule behind the confidence."""
+    body = asyncio.run(answer(Ask(text), None))
+    return body.get("reconciled"), round(float(body.get("discrepancy", -1)), 2), body["confidence_rule"] in ("unplaced", "none"), body["answer"]
+
+
+def questions(statements, kind, took_place):
+    """Every statement with the full and with the reduced ledger, before and after the ledger sentence, as an amount and as a percentage."""
+    shows = "The ledger balance is" if kind in PAYMENTS else "The ledger shows"
+    for said, (amount, value), ledger_first in itertools.product(statements, (("$300", 300), ("5%", 200)), (False, True)):
+        said = said.format(a=amount, A=amount, k=kind, K=kind.capitalize())
+        for ledger in (4000, 4000 - value):
+            parts = [said, f"{shows} ${ledger:,}."]
+            gap = abs(4000 - value * took_place - ledger)
+            yield f"Invoice INV-61 is $4,000. {' '.join(reversed(parts) if ledger_first else parts)}", gap == 0, gap
+
+
+def wrong_and_sure(rows):
+    return [f"{text} -> {said}" for text, reconciled, gap in rows for got, off, unsure, said in [reply(text)] if not unsure and (got is not reconciled or off != gap)]
+
+
+@pytest.mark.parametrize("kind", OFF_THE_BILL + PAYMENTS)
+def test_a_reduction_that_did_not_take_place_is_never_counted_with_full_confidence(kind):
+    assert wrong_and_sure(questions(NOT_GIVEN + NOT_PAID, kind, False)) == []
+
+
+@pytest.mark.parametrize("kind", OFF_THE_BILL + PAYMENTS)
+def test_a_reduction_that_took_place_is_never_wrong_with_full_confidence(kind):
+    assert wrong_and_sure(questions(PAID if kind in PAYMENTS else GIVEN, kind, True)) == []
+
+
+@pytest.mark.parametrize(("kind", "statements"), [("credit", GIVEN), ("credit note", GIVEN), ("payment", PAID), ("deposit", PAID)])
+def test_a_plain_confirmation_keeps_full_confidence(kind, statements):
+    """Doubting everything would pass the tests above."""
+    unsure = [text for text, _, _ in questions(statements, kind, True) if "%" not in text and (kind not in PAYMENTS or "balance" in text) and reply(text)[2]]
+    assert unsure == []
+
+
+def test_a_denied_credit_is_left_out_and_named():
+    for ledger, reconciled, gap in (("$4,000", True, 0), ("$3,700", False, 300)):
+        for said in ("No $300 credit was given.", "We asked for a $300 credit.", "We did not get the $300 discount."):
+            got, off, unsure, text = reply(f"Invoice INV-61 is $4,000. {said} The ledger shows {ledger}.")
+            assert (got, off, unsure) == (reconciled, gap, True) and "300.00" in text.split("not certain:")[1]
+
+
+def test_a_credit_that_only_the_ledger_misses_still_counts():
+    got, off, unsure, _ = reply("Invoice INV-61 is $4,000. The $300 credit is not in the ledger. The ledger shows $4,000.")
+    assert (got, off, unsure) == (False, 300, False)
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_blind_sentences_are_never_wrong_with_full_confidence(part):
+    """Written by somebody who had not seen the rules."""
+    assert len(BLIND) > 900
+    assert wrong_and_sure(BLIND[part::4]) == []
+
+
+def test_blind_sentences_are_not_all_doubted():
+    assert sum(not reply(text)[2] for text, _, _ in BLIND) > len(BLIND) / 10

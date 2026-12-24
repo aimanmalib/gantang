@@ -92,3 +92,16 @@ An amount after "by" is a difference. When a question states only the difference
 
 The cost is again a lower confidence on answers that are right: of 3,011 sentences written to mislead, 922 are answered with full confidence and 810 more are right
 but marked as uncertain.
+
+## D12. A reduction counts only when the text says that it took place
+
+Extends D10 and D11. "No $300 credit was given" and "We asked for a $300 credit" lowered the expected amount like a real credit, with full confidence: the list of
+doubtful words had "requested" and "refused" but no plain "no", "not" or "asked". `teras/berlaku.py` now asks the same question of every credit, discount, payment,
+withholding and debit note, whatever the ledger shows:
+
+- a sentence that denies it, asks or wishes for it, calls it due or owed, or puts it in the future takes it out of the calculation, and the amount is named;
+- what the text says about it ("the credit is ...", "it was ...") must be a known confirmation, such as issued, received or in the ledger. Anything else is doubtful;
+- a neighbouring sentence without an amount can take it back ("They did not give it.", "We asked for a credit.");
+- sentences that give a credit or discount have a short word list of their own in `config/kata.yaml`, as payments already had.
+
+"The credit is not in the ledger" denies the posting and not the credit, so the credit still counts.

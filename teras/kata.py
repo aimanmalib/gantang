@@ -17,12 +17,13 @@ MOST_NAMED = 3  # unknown words given in the reply
 @cache
 def _known():
     lists = {name: frozenset(text.split()) for name, text in words().items()}
-    return lists["general"] | lists["goods"], lists["payment"] | lists["goods"]
+    return lists["general"] | lists["goods"], lists["payment"] | lists["goods"], lists["reduction"] | lists["goods"]
 
 
-def unknown(text, payments):
-    """Words outside the lists, in order. `payments` are the sentences that give the amount of a payment; they have a list of their own."""
-    general, payment = _known()
+def unknown(text, payments, reductions=frozenset()):
+    """Words outside the lists, in order. `payments` are the sentences that give the amount of a payment; they have a list of their own,
+    and so have `reductions`, the sentences that give a credit or a discount."""
+    general, payment, reduction = _known()
     plain = list(text)
     for token in tokens(text):
         end = token.end
@@ -33,7 +34,7 @@ def unknown(text, payments):
     for start, stop in sentences(text):
         if text[start:stop].rstrip().endswith("?") and not any(char.isdigit() for char in text[start:stop]):
             continue  # "Can you double check?" gives no figure and tells nothing about one
-        known = payment if text[start:stop] in payments else general
+        known = payment if text[start:stop] in payments else reduction if text[start:stop] in reductions else general
         for index, match in enumerate(WORD.finditer(plain, start, stop)):
             word = match.group()
             named = word[0].isupper() and not shouted and (index or NAME_FIRST.match(plain, match.end()) or word.endswith(("'s", "’s")))

@@ -47,3 +47,14 @@
   3 of 260, 6 of 260, 0 of 260, 5 of 260, 2 of 260, 0 of 200. New wordings can still be read wrongly; the last three sets had 7 such answers in 720.
 - `ujian/ayat-struktur.json` holds these sentences without repeats (3,011). None may be wrong with full confidence, and at least a quarter must be right with it. The answers come from
   their writers and were not all checked by hand. `ujian/ayat-invois.json` now holds 838 sentences.
+
+## 24 December 2026: invoice-match counts only what took place
+
+- A review found that a credit the text denies or only asks for ("No $300 credit was given") was taken off with confidence 0.99, 14 wrong answers in 70. The new check is
+  decision D12, in `teras/berlaku.py`.
+- Five new sets (980 sentences) were written by agents that had not seen the code. Each was used once as a fresh measurement, then to correct the rules. Wrong with
+  full confidence on first contact, in order: 0 of 120, 0 of 120, 2 of 280, 2 of 140, 0 of 320. All are in `ujian/ayat-berlaku.json`; the answers were worked out by the
+  generators of their writers and were not all checked by hand.
+- `ujian/test_berlaku.py` crosses statements (given, denied, asked for, promised, expected) with seven kinds of reduction, both ledger amounts, both orders, and
+  amounts as well as percentages. Plain confirmations must keep full confidence.
+- The figures of a question are now read once instead of four times.
