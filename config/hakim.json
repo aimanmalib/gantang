@@ -11,6 +11,7 @@
  "batch": 4,
  "adapter_bytes_max": 67108864,
  "adapters": "/cache/adapters",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
  "cases_min": 10,
  "pass_share": 0.8,
  "cpu": 1,

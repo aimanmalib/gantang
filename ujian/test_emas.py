@@ -2,7 +2,6 @@
 import ast
 import asyncio
 import json
-import math
 from pathlib import Path
 
 import pytest
@@ -10,6 +9,7 @@ import pytest
 from app import run
 from teras import balasan, katalog
 from ukur import laluan_kedua
+from ukur.gerbang import wrong
 from ukur.rakaman import Replay
 
 FOLDER = Path(__file__).resolve().parent / "emas"
@@ -31,18 +31,7 @@ def test_every_live_service_has_golden_cases():
 @pytest.mark.parametrize(("name", "case"), CASES)
 def test_golden_case(name, case):
     body = ask(name, case["params"])
-    assert balasan.problems(body) == []
-    if "verdict" in case:
-        assert body["verdict"] == case["verdict"]
-        return
-    for field, wanted in case["expected"].items():
-        got = len(body["records"]) if field == "count" else body[field]
-        if isinstance(wanted, bool):
-            assert got is wanted, f"{field}: {body['answer']}"
-        else:
-            assert math.isclose(got, wanted, rel_tol=1e-6, abs_tol=1e-6), f"{field}: {got} is not {wanted}; {body['answer']}"
-    if "matches" in case:
-        assert body["matches"] is case["matches"]
+    assert wrong(case, body) == [], body["answer"]
 
 
 @pytest.mark.parametrize(("name", "case"), CASES)

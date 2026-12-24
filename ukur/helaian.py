@@ -2,12 +2,14 @@
 
     uv run python -m ukur.helaian write <sheet.json> <name>...      our answers from the recordings, next to a good and a bad answer
     uv run python -m ukur.helaian read <sheet.json> <scores.json>   the verdict per service; exit 1 when one fails
+    uv run python -m ukur.helaian keep <sheet.json> <scores.json>   the same, and the scores go into today's record in rekod/hakim/
 
 `ukur/hakim/<name>.json` holds, for ten golden cases of a service, the reference answer, a right answer in other words and an answer that is
 nearly right. The node passes an answer that scores at least halfway from the bad one to the good one, and so does `read`.
 """
 import argparse
 import asyncio
+import datetime as dt
 import hashlib
 import json
 import sys
@@ -63,6 +65,27 @@ def verdict(held, cfg):
             "seconds_per_text": held["seconds_per_text"], "ok": count >= cfg["cases_min"] and sum(passed) >= cfg["pass_share"] * count}
 
 
+def answers_sha256(answers):
+    """Ties a judge record to the exact answers it scored."""
+    return hashlib.sha256(json.dumps(answers, ensure_ascii=False).encode()).hexdigest()
+
+
+def keep(sheet, scores, folder, cfg, today=None):
+    """Add the runs to the record of the day. A second run of the same service and judge replaces the first."""
+    found, data = read(sheet, scores, cfg), json.loads(scores.read_text(encoding="utf-8"))
+    ours = {name: answers_sha256([row["ours"] for row in held["rows"]]) for name, held in json.loads(sheet.read_text(encoding="utf-8"))["services"].items()}
+    path = folder / f"{today or dt.datetime.now(dt.UTC):%Y-%m-%d}.json"
+    record = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"date": path.stem, "rule": cfg["rule"], "runs": []}
+    for name, held in data["services"].items():
+        one = {"service": name, "judge": held["judge"], "adapter_hash": held["adapter_hash"], "answers_sha256": ours[name], "load_s": data["load_s"],
+               "seconds_per_text": held["seconds_per_text"], "cases": found[name]["cases"], "passed": found[name]["passed"],
+               "good_above_bad": found[name]["good_above_bad"], "rows": held["rows"]}
+        record["runs"] = [old for old in record["runs"] if (old["service"], old["judge"]) != (name, held["judge"])] + [one]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return found
+
+
 def write(path, names, cfg):
     from teras.yaml_jana import entry
     sheet = {"services": {name: {"adapter": active_adapter(entry(name)["register"], cfg), "rows": rows(name)} for name in names}}
@@ -78,14 +101,15 @@ def read(sheet, scores, cfg):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Prepare the local judge's sheet, or read its scores.")
-    parser.add_argument("action", choices=["write", "read"])
+    parser.add_argument("action", choices=["write", "read", "keep"])
     parser.add_argument("sheet", type=Path)
     parser.add_argument("rest", nargs="+")
     args = parser.parse_args(argv)
     if args.action == "write":
         write(args.sheet, args.rest, config())
         return 0
-    found = read(args.sheet, Path(args.rest[0]), config())
+    scores = Path(args.rest[0])
+    found = keep(args.sheet, scores, ROOT / "rekod" / "hakim", config()) if args.action == "keep" else read(args.sheet, scores, config())
     for name, one in found.items():
         print(name, json.dumps(one))
     return 0 if all(one["ok"] for one in found.values()) else 1

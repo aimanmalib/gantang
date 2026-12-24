@@ -1,0 +1,40 @@
+# Sources and their terms
+
+What each source allows, in its own words, and what we do about it. A source is listed here before a service that reads it is registered; `ukur/gerbang.py` checks
+that the key in `config/sumber.yaml` and every address behind it are named. All pages were read on 25 December 2026. The quotes are short extracts, not the full terms.
+
+`invoice-match` reads no source: it works on the figures in the question.
+
+## Read by a service
+
+| Key | Publisher and address | Terms | What they say | How we keep to it |
+|---|---|---|---|---|
+| `ecb` | European Central Bank, `www.ecb.europa.eu` | [Disclaimer and copyright](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html) | "users of this website may make free use of the information obtained directly from it", with the ECB "cited as the source" and any modification "stated explicitly" | Named in `evidence` with its date. A cross rate is described as computed in `method` |
+| `riksbank` | Sveriges Riksbank, `api.riksbank.se` | [API page](https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/retrieving-interest-rates-and-exchange-rates-via-api/) | "You can use the API free of charge." The number of calls per address is limited, and the rates "should therefore not be used for transactional purposes" | Read at most once an hour, for SEK only. Every answer says it is a mid-market reference, not a price |
+| `bank-of-canada` | Bank of Canada, `www.bankofcanada.ca` | [Terms of use](https://www.bankofcanada.ca/terms/) | "the Bank permits you to freely use, copy, distribute and transmit its website content"; "You must attribute the Bank of Canada as the source" and "indicate if changes were made" | Named in `evidence` with its date; read at most twice an hour |
+| `ethereum` | PublicNode, `ethereum-rpc.publicnode.com`; when it does not answer, dRPC, `eth.drpc.org` | [PublicNode](https://www.publicnode.com/terms), [dRPC](https://drpc.org/terms-of-use) | PublicNode: "You may access the Endpoints by automated means, including scripts, bots, indexers and AI agents"; "You may use it in your own applications and services, including displaying it to your users, but you may not resell access to the Endpoints or such data as a standalone product". dRPC: a right "to access and use the Services"; its public nodes are free with rate limits | A service returns a figure it computed, never a raw RPC reply. One reading serves every question for 60 s |
+| `polygon` | PublicNode, `polygon-bor-rpc.publicnode.com`; then dRPC, `polygon.drpc.org` | As above | As above | As above |
+| `doh-cloudflare` | Cloudflare 1.1.1.1, `cloudflare-dns.com` | [Terms of use](https://developers.cloudflare.com/1.1.1.1/terms-of-use/), [online services](https://www.cloudflare.com/website-terms/) | The resolver is among the services "publicly available without a subscription or a Cloudflare account"; one "may not exceed or circumvent" its limits or "overburden" it | One question per name and type, kept for 30 s |
+| `doh-google` | Google Public DNS, `dns.google` | [Terms](https://developers.google.com/speed/public-dns/terms), [Google APIs terms](https://developers.google.com/terms) | No "cached copies longer than permitted by the cache header"; content is not redistributed "unless expressly permitted by the content owner"; no client that "functions substantially the same as the APIs" | See the note below |
+
+**Chainlink price feeds** are contracts on Ethereum and Polygon, read through the two RPC sources above. The [terms](https://chain.link/terms) grant a licence to use the services "in
+accordance with their intended uses and using their designated public interfaces", and forbid extracting data by means "not provided by us". The
+[documentation](https://docs.chain.link/data-feeds/using-data-feeds) describes reading a feed off chain with a Web3 package through any RPC endpoint; `teras/kadar.py` calls the same function,
+`latestRoundData()`. No Chainlink website or API is read. The feed, its contract and the time of its round are named in `evidence`.
+
+**Google Public DNS.** Our reading of these terms: DNS records are published by the owner of the zone for anyone to look up, so the owner permits showing them. `dns-records` is not another
+resolver: its answer comes from the zone's own name servers, and Google is one of two parties it is compared with. Replies from Google are not kept at all (`cache_s: 0`).
+
+**Authoritative name servers** (`dns-records`) are asked directly, at most two per question, over the public DNS protocol. There are no terms to accept. Addresses that are not public are refused.
+
+## Read only to check our own answers
+
+| Publisher and address | Terms | Used for |
+|---|---|---|
+| Norges Bank, `data.norges-bank.no` | [Copyright and liability](https://www.norges-bank.no/en/disclaimer/): copies "may be made of material on this website, provided that Norges Bank is quoted as the source" | The reference of `ukur/rujukan.py` for the exchange-rate intents, because no service reads it. The rates go through the Norwegian krone, so they are computed by us |
+| Google Public DNS over plain DNS, `8.8.8.8` | As above | The second path of the `dns-records` golden cases (`skrip/rakam.py`), run by hand when cases are recorded |
+
+## Not used
+
+- 1RPC was a second fallback for the two chains. Its free plan is 200 requests a day and it answered every request from our host with "You've reached the usage limit", so it was removed.
+- The free feed of OpenPhish, ERCOT and beaconcha.in: see `docs/SERVICE-CONTRACT.md`.

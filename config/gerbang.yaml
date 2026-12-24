@@ -1,0 +1,20 @@
+# What a service must show before it may be registered (docs/SERVICE-CONTRACT.md, "Before a service is registered").
+golden: {cases_min: 10, edge_min: 3}
+judge_records: rekod/hakim
+sources_doc: docs/SOURCES.md
+output: rekod/gerbang
+# Response time at the public address: `requests` golden questions, `parallel` at a time. sourced = the service reads at least one source.
+timing: {requests: 30, parallel: 3, p95_computed_s: 3, p95_sourced_s: 8}
+# Services that connect to a host the caller names, and one inside address each of them must refuse at the public address.
+guarded:
+  dns-records: {name: 127.0.0.1}
+  tls-cert: {host: 127.0.0.1}
+  endpoint-health: {url: "http://127.0.0.1/"}
+  url-lists: {url: "http://127.0.0.1/"}
+  mail-auth: {domain: 127.0.0.1}
+guard_tests: ujian/test_pagar.py
+# Files that decide an answer. The release at the public address must have the same ones as the commit that is checked.
+answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/sumber.yaml, uv.lock]
+# Reading that no service uses, to check the fields the network scores as numbers.
+reference:
+  norges-bank: "https://data.norges-bank.no/api/data/EXR/B.USD+EUR+CAD+SEK+GBP+JPY.NOK.SP?format=csv&lastNObservations=1"

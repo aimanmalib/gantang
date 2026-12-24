@@ -12,4 +12,4 @@ cp ukur/hakim.py config/hakim.json "$out/sheet.json" "$work/"
 value() { python3 -c 'import json,sys; print(json.load(open("config/hakim.json"))[sys.argv[1]])' "$1"; }
 "${HEAVY:-berat}" --hanya kolam --resepi node-bina --cache "$(value cache)" --cpu "$(value cpu)" --mem-gb "$(value memory_gb)" --rangkaian \
   --dari "$work" --ke "$out/lab" -- "OMP_NUM_THREADS=$(value cpu) HOME=/tmp /cache/venv/bin/python hakim.py sheet.json hakim.json \$KELUAR/scores.json $*"
-uv run --frozen --quiet python -m ukur.helaian read "$out/sheet.json" "$out/lab/scores.json"
+uv run --frozen --quiet python -m ukur.helaian keep "$out/sheet.json" "$out/lab/scores.json"
