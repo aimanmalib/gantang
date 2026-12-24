@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from teras import pantau, pintu, semak_pisah
-from teras.daftar import FAILURES, Records, reason, register, tools
+from teras.daftar import FAILURES, Records, now, reason, register, tools
 from teras.rantai import Refused
 from teras.tetapan import ROOT, registration
 
@@ -74,11 +74,10 @@ def main(argv=None):
             raise Refused("sending needs --wallet-file and --key-file")
         return tools(args.wallet_file, args.key_file)
 
-    try:
-        return cycle(ROOT, make_tools)
-    except Refused as error:
-        print(f"kitar: refused: {error}", file=sys.stderr)
-        return 2
+    code = cycle(ROOT, make_tools)
+    records = Records(ROOT / registration()["records"])
+    print(f"kitar: {now()} round done, exit {code}, {len(records.registered())} registered, {len(queued(ROOT / registration()['queue']))} in the queue file")
+    return code
 
 
 if __name__ == "__main__":

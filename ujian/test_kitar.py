@@ -1,5 +1,6 @@
 """One bad service must not hold up the queue, and the owner's stop switch must hold up everything that sends."""
 import json
+import re
 
 import httpx
 import pytest
@@ -105,3 +106,9 @@ def test_a_key_that_cannot_be_used_still_lets_the_node_be_read(queue):
 
     code, lines, read = run(["fx-midrate"], make_tools=no_tools)
     assert code == 2 and read and len(chain.registers()) == 1
+
+
+def test_every_round_leaves_a_dated_line_in_the_log(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(kitar, "ROOT", tmp_path)
+    assert kitar.main([]) == 0
+    assert re.fullmatch(r"kitar: no gas marker; 0 waiting\nkitar: \d{4}-\d\d-\d\dT\S+ round done, exit 0, 0 registered, 0 in the queue file\n", capsys.readouterr().out)
