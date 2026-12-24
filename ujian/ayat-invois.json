@@ -823,5 +823,18 @@
  ["The invoice shows $2,000 for goods, less a $100 discount, plus $114 tax. The ledger shows $2,014.", true, 0],
  ["The invoice is due in 30 days and is for $4,040. The ledger shows $4,040, dated 12 June.", true, 0],
  ["The invoice is due in 45 days and is for $5,050. The ledger shows $5,500, dated 18 July.", false, 450],
- ["The invoice is $2,800 and the supplier gave us a $280 discount by credit note. The ledger shows $2,520.", true, 0]
+ ["The invoice is $2,800 and the supplier gave us a $280 discount by credit note. The ledger shows $2,520.", true, 0],
+ ["Invoice INV-9 is $5,500 after a $500 credit. The ledger shows $5,500.", true, 0],
+ ["Invoice INV-9 is $5,500 after a credit of $500. The ledger shows $5,500.", true, 0],
+ ["Invoice INV-9 is $5,500 net of a $500 credit. The ledger shows $5,500.", true, 0],
+ ["Invoice INV-9 is $5,500 including a credit of $500. The ledger shows $5,500.", true, 0],
+ ["After a credit of $500, invoice INV-9 is $5,500. The ledger shows $5,500.", true, 0],
+ ["Invoice INV-9 is $5,500 after a $500 credit. The ledger shows $6,000.", false, 500],
+ ["PO 10 desks at $200, received 9, invoice 10 desks at $210.", false, 300],
+ ["PO for 10 desks at $200, received 9, invoice 10 desks at $210.", false, 300],
+ ["PO 10 @ $200, received 9, invoice 10 @ $210.", false, 300],
+ ["Invoice INV-9 is $6,000. A credit note of $500 for INV-8 was received. The ledger shows $6,000.", true, 0],
+ ["Invoice INV-9 is $6,000. We paid $2,000 on invoice INV-8. The ledger shows $6,000.", true, 0],
+ ["Invoice INV-9 is $6,000. Invoice INV-8 got a credit of $500. The ledger shows $6,000.", true, 0],
+ ["Invoice INV-9 is $6,000. The ledger shows $5,500 after a credit of $500.", true, 0]
 ]

@@ -14,6 +14,7 @@ from teras.katalog import Ask
 
 HERE = Path(__file__).resolve().parent
 WORDINGS = json.loads((HERE / "ayat-invois.json").read_text(encoding="utf-8"))
+STRUCTURE = json.loads((HERE / "ayat-struktur.json").read_text(encoding="utf-8"))
 UNSURE = json.loads((HERE / "ayat-ragu.json").read_text(encoding="utf-8"))
 
 
@@ -43,6 +44,44 @@ def test_a_wording_the_rules_do_not_cover_is_never_answered_with_full_confidence
         if not right and body["confidence_rule"] not in ("unplaced", "none"):
             sure.append(f"{text} -> {body['answer']}")
     assert sure == []
+
+
+def test_simple_words_in_an_unusual_order_are_never_wrong_with_full_confidence():
+    """Written by somebody who had not seen the rules. Every word is an easy one; what varies is which amount belongs to what."""
+    assert len(STRUCTURE) > 2000
+    wrongly, rightly = [], 0
+    for text, reconciled, discrepancy in STRUCTURE:
+        body = asyncio.run(answer(Ask(text), None))
+        if body["confidence_rule"] != "computed":
+            continue
+        right = body["reconciled"] is reconciled and abs(float(body["discrepancy"]) - float(discrepancy)) < 0.006
+        rightly += right
+        wrongly += [] if right else [f"{text} -> {body['answer']}"]
+    assert wrongly == []
+    assert rightly > len(STRUCTURE) / 4  # doubting everything would pass the first check
+
+
+@pytest.mark.parametrize("text", [
+    "Invoice INV-9 is $6,000. The ledger does not match by $1,000.",
+    "Invoice INV-9 is $6,000. The ledger is less by $1,000.",
+    "The ledger is $1,000 lower than the invoice. What is the discrepancy?",
+])
+def test_an_amount_after_by_is_a_difference_and_no_balance(text):
+    assert wrong(text, False, 1000) is None
+
+
+@pytest.mark.parametrize(("text", "named"), [
+    ("Invoice INV-9 was $6,000 and was reduced by $500. The ledger shows $5,500.", "500.00"),
+    ("Invoice INV-9 is $6,000. A credit of $500 was issued on INV-9 and INV-8. The ledger shows $5,500.", "500.00"),
+    ("PO total $2,000. Received 9 desks. Invoice 10 desks at $210, total $2,100.", "2,000.00"),
+    ("PO for 10 desks at $200, received 6 on Monday and 4 on Friday, invoice for 10 desks at $200.", "4"),
+    ("PO 10 desks at $200, receipt 10, invoice 10 at $205.", '"invoice 10"'),
+    ("Supplier A gave us a $200 credit. Supplier B's invoice is $3,200 and the ledger shows $3,000.", "200.00"),
+    ("Invoice INV-9 is $6,000. The credit is $500, and the total is with the credit. The ledger shows $6,000.", "500.00"),
+])
+def test_an_amount_whose_part_is_open_is_named(text, named):
+    body = asyncio.run(answer(Ask(text), None))
+    assert body["confidence_rule"] == "unplaced" and named in body["answer"].split("not certain:")[1]
 
 
 @pytest.mark.parametrize(("text", "named"), [

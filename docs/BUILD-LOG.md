@@ -38,3 +38,12 @@
 - `ujian/ayat-invois.json` now holds 825 sentences that must be right with full confidence, `ujian/ayat-ragu.json` 979 that must never be wrong with it. The
   answers of the five new sets come from their writer and were not all checked by hand.
 - Skipped figures no longer lengthen the text searched for the next one: 8,000 characters of "1 has been " take 0.3 s of processor time, down from 1.6 s.
+
+## 24 December 2026: invoice-match checks what each amount belongs to
+
+- A review of 130 new sentences found 19 wrong figures given with confidence 0.99, all in words the rules know. The causes and the new checks are in decision D11.
+- Thirteen sets of sentences (3,020 in all) were written by agents that had not seen the code, to mislead it with easy words. Each set was used once as a fresh
+  measurement, then to correct the rules. Wrong with full confidence on first contact, in order: 6 of 260, 4 of 200, 9 of 200, 7 of 200, 4 of 200, 3 of 200, 6 of 260,
+  3 of 260, 6 of 260, 0 of 260, 5 of 260, 2 of 260, 0 of 200. New wordings can still be read wrongly; the last three sets had 7 such answers in 720.
+- `ujian/ayat-struktur.json` holds these sentences without repeats (3,011). None may be wrong with full confidence, and at least a quarter must be right with it. The answers come from
+  their writers and were not all checked by hand. `ujian/ayat-invois.json` now holds 838 sentences.

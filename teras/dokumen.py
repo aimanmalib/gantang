@@ -37,9 +37,10 @@ CONCEPTS = {
     "other": r"(?:[a-z-]+ )?fees?\b|(?:service|admin\w*|fuel|set-?up|call-?out) charges?|mark-?up\b|interest\b|penalt(?:y|ies)\b",
     "claimed": r"difference|discrepancy|variance|mismatch|gap\b|shortfall|(?:off|out|short|differs?|differ|apart|lower|higher|less|more|exceeds?[\w ]*|wrong|misses|"
                r"(?:over|under)(?:stated|states?|posted|recorded|paid|billed|charged)?(?: it| the \w+)?) by|missing|the other",
-    "subtotal": r"sub-?total|before tax|excluding (?:tax|vat|gst)|pre-tax|net of tax|goods\b(?! (?:receipts?|received|notes?))|merchandise|net\b(?! (?:balance|amount due))",
+    "subtotal": r"sub-?total|(?:before|excluding|net of) (?:tax|vat|gst|sst)\b(?! of\b)|pre-tax|goods\b(?! (?:receipts?|received|notes?))|merchandise|"
+                r"net\b(?! (?:balance|amount due|of\b))",
     "balance": r"balance|outstanding|open item|remaining|owed|owing|unpaid|open\b|due\b(?! (?:on|in|by|date|within))",
-    "total": r"total|amount(?: due)?|gross|including (?:tax|vat|gst)|sum",
+    "total": r"after (?:adding )?(?:the )?(?:tax|vat|gst|sst)\b|total|amount(?: due)?|gross|including (?:tax|vat|gst)|sum",
 }
 PREFIXES = {"inv": "invoice", "invoice": "invoice", "po": "po", "purchase order": "po", "order": "po", "grn": "receipt", "gr": "receipt",
             "goods receipt": "receipt", "receipt": "receipt", "je": "ledger", "gl": "ledger", "ap": "ledger", "journal entry": "ledger",
@@ -71,6 +72,7 @@ LEADS_ON = re.compile(r"\w*(?:[\s:=(]|(?:amounts?|due|value|price|charges?|fee|i
                       r"by|with|is|was|of|for|at|to|comes|a|the)\b)*", re.I)
 LABELLED = re.compile(rf"(?<!\w)(?:{'|'.join(f'(?:{pattern})' for pattern in CONCEPTS.values())})\w*(?:[\s:=(]|(?:of|is|was|for|due)\b)*$", re.I)
 PRICE_BEFORE = re.compile(r"(?:\bat|@|[x×]|\bfor|\b(?:price|rate|cost)(?: of)?|\bpriced at|=|:)\s*$|\b(?:unit|contract|agreed)\w* (?:price|cost|rate)\b", re.I)
+BY = re.compile(r"\bby\s+(?:about\s+|exactly\s+|just\s+|only\s+)?$", re.I)
 FOR_ID = re.compile(r"\s+(?:for|against|on)\s+(?:invoice\s+)?", re.I)
 LISTED = re.compile(rf"[\s,]*(?:\b(?:on|dated|in)\b)?[\s,]*(?:{MONTH}\b)?[\s,]*(?:\band\b|\bplus\b|\bthen\b|&)\s*(?:(?:then|later|another|a (?:second|third|further|"
                     rf"final))\b)?"
@@ -161,6 +163,11 @@ def _item(text, token):
         return (after.group(1) if after else token.extra).lower().rstrip("s")
     after = re.match(r"\s+(?:of\s+)?(?:the\s+)?((?:SKU[- ]?)?[A-Z]*-?\d[\w-]*|(?<=of )[\w-]+)", text[token.end:], re.I)
     return after.group(1).lower().rstrip("s") if after and token.extra else ""
+
+
+def _names_its_own(words):
+    """"What is the difference if the invoice is $900": the document after the label owns the amount. Not so in "the difference between the two is $90"."""
+    return any(pattern.search(words) for pattern in DOC_RE.values()) and not (re.match(r"\s*between\b", words, re.I) and re.search(r"\b(?:is|was|:)\s*$", words))
 
 
 def _name(token):
@@ -269,11 +276,15 @@ def read(text):
             concept = labels[index]
             if concept is None:
                 named = _last(CONCEPT_RE, clause)
-                concept = named[1] if named else None
+                concept = named[1] if named and not (named[1] == "claimed" and own is None and _names_its_own(clause[named[2].end():])) else None
             if concept is None and index in listed and not following and earlier and earlier[0] == doc:
                 concept = earlier[1]  # the second amount of "payments of $1,000 and $1,500"
             if concept is None and rated and re.fullmatch(r"[\s(=:,]*(?:(?:is|of|or|amounts to|comes to)\s*)?", before, re.I):
                 concept = rated  # "sales tax of 7.5% is $150.00"
+            if token.kind != "percent" and BY.search(before) and concept in (None, "total", "balance"):
+                concept = "claimed"  # "the ledger does not match by $1,000": a difference, not a balance
+            if concept == "claimed" and own and labels[index] is None:
+                concept = None  # "no difference between the $3,777 invoice and the ledger"
             rated = concept if token.kind == "percent" else None
             if open_line and open_line.price is None and token.kind != "percent" and concept in (None, "unit_price", "claimed") and PRICE_BEFORE.search(
                     before) and (

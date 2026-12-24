@@ -7,12 +7,14 @@ from decimal import Decimal
 
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
+from teras.struktur import hinges, repeated_goods, unmatched
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, "
           "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price.")
 WHY_DISTINCT = "Recomputes the invoice line by line, values each quantity and price exception, and tests which named item explains the ledger difference."
 EXAMPLE = "Invoice INV-7 is $1,080.00 including 8% tax. The ledger shows $1,000.00. Do they reconcile?"
+UNPOSTED = re.compile(r"\b(?:not|no|only|missing|without|never|nothing)\b|n't\b")  # said of an invoice that has no ledger entry
 
 
 def units(quantity, item):
@@ -35,8 +37,9 @@ def match_lines(books):
         return others[0] if len(others) == len(billed) == 1 else None
 
     findings, over, base, priced = [], Decimal(0), Decimal(0), True
-    for position, line in enumerate(billed):
-        order, receipt = partner(line, ordered, position), partner(line, received, position)
+    pairs = [(partner(line, ordered, position), partner(line, received, position)) for position, line in enumerate(billed)]
+    books.doubts += unmatched(billed, ordered, received, pairs)
+    for line, (order, receipt) in zip(billed, pairs, strict=True):
         name = f" for {line.item}s" if line.item and not any(c.isdigit() for c in line.item) else f" for {line.item.upper()}" if line.item else ""
         price = line.price if line.price is not None else (order.price if order else None)
         agreed = order.price if order and order.price is not None else price
@@ -95,6 +98,8 @@ def many(books):
                 f"Net difference: {money(net, code)}. The other {len(rows) - len(wrong)} match.")
     for fact in amounts:
         fact.placed = True
+    if any(None in (row["invoice_amount"], row["ledger_amount"]) for row in rows) and not UNPOSTED.search(books.text):
+        books.doubts += [row["invoice"] for row in rows if None in (row["invoice_amount"], row["ledger_amount"])]
     books.doubt_differences(net, net, *(row["difference"] for row in rows))
     return finish(text, not wrong, net, books.loose(), code, rows=rows)
 
@@ -127,6 +132,14 @@ async def answer(ask, client):
     if invoice is not None and invoice < lines_worth and not books.discounted and not books.find("discount") and any(line.price is None for line in books.of("invoice")):
         books.doubts.append(invoice)
     order_total = next(iter(books.amounts("total", "po")), None) if not any(line.price for line in books.of("po")) else None
+    if (invoice is None or (ledger is None and not books.lines and order_total is None)) and (told := books.told_difference()):
+        text = f"No. The invoice does not reconcile: the question gives a difference of {money(told, code)} between the invoice and the ledger."
+        return finish(text, False, told, books.loose(invoice), code)
+    ordered = books.of("po")
+    if order_total is None and not books.of("invoice") and ordered and all(line.price is not None and line.quantity for line in ordered):
+        order_total = sum(line.quantity * line.price for line in ordered)  # "PO 5 safes at $600, the invoice total is $3,100"
+        if any(line.quantity not in {o.quantity for o in ordered} for line in books.of("receipt")):
+            books.doubts.append(order_total)
     if invoice is None:
         return missing(["the invoice amount"], EXAMPLE, METHOD)
     if ledger is None and not (books.of("po") or books.of("receipt") or order_total is not None):
@@ -145,6 +158,8 @@ async def answer(ask, client):
         findings.append({"check": "order total", "amount": invoice - order_total,
                          "text": f"invoice total {money(invoice, code)} is above the order total {money(order_total, code)} by {money(invoice - order_total, code)}"})
         over = invoice - order_total
+        if any(line.price is None and line.quantity > 1 for line in books.of("invoice")):
+            books.doubts.append(order_total)  # "the invoice says 65 boxes at $4.20": totals, or prices of one box?
     rate = books.tax_rate() or Decimal(0)
     over_gross = cents(over * (1 + rate)) if books.lines else over
     said, gap, settled, explained = [], Decimal(0), True, False
@@ -185,12 +200,17 @@ async def answer(ask, client):
         books.place("tax", "freight", "other")  # parts of the stated total; a ledger that is higher by just that much leaves it open whether they were in it
     if settled and books.once("payment") == invoice:
         books.place("payment")  # payments that add up to the invoice agree with it, such as "two instalments of $1,200"
-    if order_total is not None:
+    if order_total is not None and (not findings or findings[0]["check"] == "order total"):
         books.place_values("po", order_total)
     if ledger is not None:
         books.doubt_differences(invoice, invoice - ledger, expected - ledger, over, over_gross)
         books.doubt_remainders(ledger, settled)
+    books.doubts += [*hinges(books, text, invoice, None if good else shown), *repeated_goods(books.lines)]
     loose = books.loose(invoice, expected, base, over, over_gross, invoice - over_gross, ledger=ledger)
+    if ledger and shown and abs(shown) > invoice and ledger not in (2 * expected, 10 * expected, 100 * expected):
+        loose = loose or [shown]  # a difference above the whole invoice is more likely a misreading
+    if not good and not shown:
+        loose = loose or [invoice]  # "no" with a difference of nothing contradicts itself
     if expected < 0:
         loose = loose or [invoice]  # nobody asks about an invoice below zero: a figure was read for the wrong thing
     return finish(body, good, shown, loose, code, invoice_total=invoice, expected_amount=expected, ledger_total=ledger,

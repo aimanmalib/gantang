@@ -76,3 +76,19 @@ Checks that do not depend on wording were added too:
   or after "is" or "by";
 - a payment or credit that equals a ledger figure which still does not agree may be what was left, not what was paid;
 - amounts in separate sentences that only happen to add up to the ledger are named; so is a number without a currency next to amounts that have one.
+
+## D11. What an amount belongs to is checked apart from the words
+
+Extends D9 and D10. A question in easy words only could still be read wrongly: "$5,500 after a $500 credit" lost the credit twice, a credit for another invoice was
+counted, "PO 10 desks" was a reference number, "does not match by $1,000" was a ledger balance. `teras/struktur.py` checks how the amounts hang together:
+
+- a credit, discount or payment that the invoice amount already contains is not taken off again; if the text leaves that open, the amount is named as doubtful;
+- a credit or payment for an invoice that was not asked about is set aside; other amounts next to a second invoice, supplier, order or month are named;
+- every count, price and amount in a question about goods must be used by a line or a total, and every order and receipt line must be compared with a billed line;
+- when one credit, discount or tax is the whole difference and the text hints that it may be in the total already, the answer turns on it, so it is named;
+- a difference larger than the invoice, or a "no" with a difference of nothing, is never given with full confidence.
+
+An amount after "by" is a difference. When a question states only the difference and one side, that difference is the answer.
+
+The cost is again a lower confidence on answers that are right: of 3,011 sentences written to mislead, 922 are answered with full confidence and 810 more are right
+but marked as uncertain.

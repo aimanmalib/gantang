@@ -11,10 +11,13 @@ MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 NOT_ITEMS = (r"days?|weeks?|months?|years?|minutes?|seconds?|of|and|or|in|on|at|to|for|the|is|was|were|are|has|have|but|with|from|per|by|as|against|"
              r"while|which|that|less|plus|minus|then|total|net|due|versus|vs|only|between|after|before|including|excluding|each|because|so|if|x|ledger|gl|invoice|"
              r"covers|totals|shows|lists|bills|charges|includes|contains|comes|says|states|asks|reads|equals|matches|needs|tax|vat|gst|freight|shipping|"
+             r"stands|reads|sits|goes|runs|amounts|adds|remains|stays|gives|makes|became|becomes|now|still|already|also|plus|has|had|not|"
              r"discount|payment|credit|balance|subtotal|paid|owed|outstanding")
 WORDS = {word: value for value, word in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"nil": 0, "twenty": 20, "fifty": 50}
 SCALE = {"k": 1000, "thousand": 1000, "m": 10**6, "mn": 10**6, "million": 10**6, "bn": 10**9, "billion": 10**9}
 
+# "PO 10 desks", "PO 10 steel desks at $200", "PO 10 @ $200": the number counts goods and is no reference.
+GOODS_NEXT = (rf"(?:(?:\s+(?!(?:{NOT_ITEMS}|dated)\b)[a-z][a-z-]*){{1,3}}\s+(?:at|@|x|×)\s*[^\w\s]?\s?\d|\s*[@x×]\s*[^\w\s]?\s?\d)")
 MOST_NAMES = 50  # identifiers looked for a second time in one question
 
 
@@ -57,10 +60,11 @@ def _patterns():
         ("term", re.compile(r"\b\d+(?:\.\d+)?/\d+,?\s+net\s+\d+\b|\bnet[- ]\d+\b|\b\d+[- ](?:calendar |business )?days?\b(?!\s+(?:at|@)\s)", re.I)),
         ("percent", re.compile(rf"({NUMBER})\s?(?:%|percent\b|per cent\b)", re.I)),
         ("money", re.compile(rf"(?P<cur>{symbols})\s?(?P<num>{NUMBER}){scale}|\b(?P<cur2>{codes})\s?(?P<num2>{NUMBER}){scale}", re.I)),
-        ("id", re.compile(r"\b(?P<pre>INV|PO|GRN|GR|CN|CM|CR|DN|DM|JE|GL|AP|SO|SKU|PMT|PAY)[-#/_ ]{0,2}(?=[\w/-]*\d)[A-Z0-9][\w/-]*(?![\w.,]*\d|\s+(?:units?|"
-                          r"pcs|pieces)\b)")),
+        ("id", re.compile(rf"\b(?P<pre>INV|PO|GRN|GR|CN|CM|CR|DN|DM|JE|GL|AP|SO|SKU|PMT|PAY)[-#/_ ]{{0,2}}(?=[\w/-]*\d)(?!\d+{GOODS_NEXT})"
+                          rf"(?!\d{{1,3}}\s+(?!(?:{NOT_ITEMS})\b)[a-z]+s\b)[A-Z0-9][\w/-]*(?![\w.,]*\d|\s+(?:units?|pcs|pieces)\b)")),
         ("id", re.compile(r"\b(?P<pre>invoice|purchase order|account|acct|credit (?:note|memo)|journal entry|goods receipt|receipt|order|line|item)s?\.?\s+"
-                          rf"(?:no\.?\s*|number\s+|ref(?:erence)?\s+)?(?:#\s?)?(?!\d+\s+(?!{NOT_ITEMS})[a-z]+s\b)[A-Z]{{0,6}}-?\d[\w/-]*(?![\w]*[.,]?\d)", re.I)),
+                          rf"(?:no\.?\s*|number\s+|ref(?:erence)?\s+)?(?:#\s?)?(?!\d+{GOODS_NEXT})(?!\d+\s+(?!{NOT_ITEMS})[a-z]+s\b)"
+                          r"[A-Z]{0,6}-?\d[\w/-]*(?![\w]*[.,]?\d)", re.I)),
         ("id", re.compile(r"\b(?P<pre>bill)\s+(?:no\.?\s*)?#?\d{3,}\b(?=\s+(?:came|is|was|for|from|of|totals|shows|has)\b|\s*[:=(,])", re.I)),
         ("id", re.compile(r"(?<![\w-])(?P<pre>[A-Z]{1,5})-\d[\w/-]*(?![.,]?\d)")),
         # "A1 $500, A2 at $700" and "1001 $500": a short code directly before an amount.

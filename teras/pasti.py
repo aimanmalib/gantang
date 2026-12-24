@@ -8,7 +8,7 @@ from teras.soalan import MONTH
 GAP_AFTER = re.compile(
     r"\s*(?:(?:is|are|was|were|being)\s+)?(?:"
     r"(?:less|more|lower|higher|greater|smaller|larger)\b(?=\s*(?:than|at|in|on|by)\b|\s*[.,;:?!)]|\s*$)|(?:short|shy|apart|adrift)\b|too (?:high|low|much|little)\b|"
-    r"(?:over|under|above|below|off|out|beyond)\b(?=\s*[.,;:?!)]|\s*$|\s+(?:the |our |its )?(?:invoice|ledger|bill|books|total|amount)\b)|"
+    r"off from\b|(?:over|under|above|below|off|out|beyond)\b(?=\s*[.,;:?!)]|\s*$|\s+(?:the |our |its )?(?:invoice|ledger|bill|books|total|amount)\b)|"
     r"(?:shortfall|shortage|overstatement|understatement|excess|overage|error|gap|mismatch|variance|difference|discrepancy)\b|"
     r"(?:missing|unaccounted|unexplained|unreconciled)\b)", re.I)
 # "We paid $1,500 more": a further payment, unless "than" follows.
@@ -104,6 +104,7 @@ SETTLED = re.compile(r"\b(?:clear(?:s|ed|ing)?|settled|arrived?|landed|reached|p
 PLANNED = re.compile(r"\b(?:approv(?:e|ed|al)|schedul\w*|initiat\w*|authori[sz]\w*|plan(?:ned)?|instruct\w*|arrang\w*|issued|agreed|submitted|set up|prepared|started|"
                      r"will|to be|going to|due)\b", re.I)
 # Somebody on the ledger side did it, which says nothing about the invoice.
+WE_DID = re.compile(r"\bwe (?:then |now |later |have |have now )?(?:added|took|removed|corrected|changed)\b", re.I)
 ACTED = re.compile(r"\bthere\b(?! (?:is|was|were|are|has)\b)|\b(?:clerk|someone|somebody|book-?keeper|accountant|colleague|assistant|intern|by us|our (?:side|"
                    r"team|staff|end)|"
                    r"on top in|by mistake|in error|wrongly|mistakenly|incorrectly)\b|\b(?:in|into|to) (?:the|our) (?:ledger|books|gl)\b", re.I)
