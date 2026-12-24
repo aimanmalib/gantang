@@ -24,7 +24,17 @@
 - Read now: stated differences, equal payments in separate sentences, more names for taxes and charges, deposits and credits given as a percentage, and charges
   written after a priced line ("5 laptops at $1,200 plus $300 setup").
 - Everything the rules cannot place is named and lowers the confidence (decision D9).
-- `ujian/ayat-invois.json` holds 557 sentences that must be answered correctly with full confidence. `ujian/ayat-ragu.json` holds 192 sentences that may be
+- `ujian/ayat-invois.json` held 557 sentences at that point that must be answered correctly with full confidence. `ujian/ayat-ragu.json` held 192 sentences that may be
   read wrongly but must never be wrong with full confidence.
 - The document reader looked back to the start of the question for every sentence, so 8,000 characters of "We paid $5." took over 4 seconds. It now stays inside
   the sentence, and the speed test covers this case.
+
+## 24 December 2026: invoice-match knows which words it can read
+
+- A review of 149 new sentences found 9 wrong figures given with confidence 0.99, six of them because "$1,500 more" was read as a difference and dropped.
+- Fixed by cause, and by the vocabulary of decision D10. Five further sets of sentences (850 in all) were written by an agent that had not seen the code. Each
+  set was used once as a fresh measurement, then to correct the rules. Wrong with confidence 0.99 on first contact: 10 of 150, 7 of 150, 5 of 150, 7 of 200, 0 of 200.
+- The last set opens with 80 everyday questions; after neutral words were added to the vocabulary, 58 of them are answered with full confidence.
+- `ujian/ayat-invois.json` now holds 825 sentences that must be right with full confidence, `ujian/ayat-ragu.json` 979 that must never be wrong with it. The
+  answers of the five new sets come from their writer and were not all checked by hand.
+- Skipped figures no longer lengthen the text searched for the next one: 8,000 characters of "1 has been " take 0.3 s of processor time, down from 1.6 s.

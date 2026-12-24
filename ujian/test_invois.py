@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from servis.invoice_match import answer
+from teras.kata import unknown
 from teras.katalog import Ask
 
 HERE = Path(__file__).resolve().parent
@@ -27,7 +28,7 @@ def dollars(value):
     return f"${value:,.2f}"
 
 
-def test_wordings_worked_out_by_hand():
+def test_wordings_with_a_known_answer():
     assert len(WORDINGS) > 200
     assert [said for said in (wrong(*row) for row in WORDINGS) if said] == []
 
@@ -38,7 +39,7 @@ def test_a_wording_the_rules_do_not_cover_is_never_answered_with_full_confidence
     sure = []
     for text, reconciled, discrepancy in UNSURE:
         body = asyncio.run(answer(Ask(text), None))
-        right = body.get("reconciled") is reconciled and round(float(body["discrepancy"]), 2) == round(float(discrepancy), 2)
+        right = body.get("reconciled") is reconciled and round(float(body.get("discrepancy", -1)), 2) == round(float(discrepancy), 2)
         if not right and body["confidence_rule"] not in ("unplaced", "none"):
             sure.append(f"{text} -> {body['answer']}")
     assert sure == []
@@ -111,3 +112,38 @@ def test_a_payment_the_balance_ignores_is_given_as_the_reason():
     body = asyncio.run(answer(Ask("Invoice totals $5,000. Partial payment of $2,000 made. Ledger shows $5,000 owed."), None))
     assert body["discrepancy"] == 2000
     assert "it equals the payment (USD 2,000.00), which the ledger balance does not reflect" in body["answer"]
+
+
+@pytest.mark.parametrize(("text", "named"), [
+    ("Invoice INV-22 is $6,000. We paid $2,000. Later we handed over $1,500 more. The ledger balance is $2,500.", "1,500.00"),
+    ("Invoice INV-7 is $4,000. We paid $1,000 on 3 May. A payment of $1,000 cleared on 5 May. The ledger balance is $3,000.", "1,000.00"),
+    ("Invoice INV-9 is $6,000. We paid $1,000 less than the invoice. The ledger balance is $1,000.", "1,000.00"),
+    ("Invoice INV-9 is $6,000. The ledger shows $6,480 because 8% tax was added there.", "8%"),
+    ("Invoice INV-9 is $6,000. The ledger shows $6,480. Someone added 8% tax.", "8%"),
+    ("Invoice INV-3 is $9,000. A payment of $3,000 was approved. The ledger balance is $9,000.", '"approved"'),
+    ("Invoice INV-3 is $9,000. We paid $3,000 and the rest in June. The ledger balance is $0.", "the rest"),
+    ("Invoice INV-3 is $9,000. We paid $3,000. We paid the same amount in June. The ledger balance is $3,000.", "same amount"),
+    ("Invoice INV-3 bills 100 units at $12. We paid for 40 of them. The ledger balance is $720.", "40"),
+    ("Invoice INV-3 is $9,000. The credit left $8,000 on it. The ledger shows $8,000.", "8,000.00"),
+    ("Invoice INV-3 is $9,000. The ledger shows $9,400. A $400 bill is in there.", "400.00"),
+    ("Invoice INV-3 is $9,000. The payment of $3,000 was unsigned. The ledger balance is $9,000.", '"unsigned"'),
+])
+def test_the_reason_for_doubt_is_named(text, named):
+    body = asyncio.run(answer(Ask(text), None))
+    assert body["confidence_rule"] == "unplaced" and named in body["answer"].split("not certain:")[1]
+
+
+@pytest.mark.parametrize(("text", "words"), [
+    ("Invoice INV-1 is $900. The ledger shows $900.", []),
+    ("Acme billed us $900 for cleaning. The plumber's ledger entry shows $900. Would you kindly double check?", []),
+    ("Invoice INV-1 bills 4 frobnicators at $80. The ledger shows $320.", []),
+    ("Invoice INV-1 is $900. It evaporated. The ledger shows $900.", ["evaporated"]),
+    ("INVOICE INV-1 IS $900. IT EVAPORATED. THE LEDGER SHOWS $900.", ["evaporated"]),
+])
+def test_words_the_rules_do_not_know(text, words):
+    assert unknown(text, set()) == words
+
+
+def test_a_payment_sentence_has_a_shorter_list_of_words():
+    said = "The payment of $900 was approved."
+    assert unknown(said, set()) == [] and unknown(said, {said}) == ["approved"]

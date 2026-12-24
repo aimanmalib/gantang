@@ -11,8 +11,15 @@ GAP_AFTER = re.compile(
     r"(?:over|under|above|below|off|out|beyond)\b(?=\s*[.,;:?!)]|\s*$|\s+(?:the |our |its )?(?:invoice|ledger|bill|books|total|amount)\b)|"
     r"(?:shortfall|shortage|overstatement|understatement|excess|overage|error|gap|mismatch|variance|difference|discrepancy)\b|"
     r"(?:missing|unaccounted|unexplained|unreconciled)\b)", re.I)
+# "We paid $1,500 more": a further payment, unless "than" follows.
+PAYING = re.compile(r"\b(?:(?:over|under|short)-?(?:pay|paid|payments?)|pay|pays|paid|paying|payments?|remit\w*|sent|wired|transferred|settled|deposit\w*|"
+                    r"instal+ments?|credit\w*|refund\w*)\b", re.I)
+# A bare "$500 more" is a difference only right after another amount, or after "is", "by" and the like.
+PLAIN_GAP = re.compile(r"[\s,(;:–—-]*(?:(?:or|so|i\.e\.,?|that is|that's|which is)\s*)?|.*\b(?:is|are|was|were|by|about|exactly|be)\s*", re.I | re.S)
+MORE = re.compile(r"\s*more\b(?!\s+than\b)", re.I)
 # Words right before an amount that present it as the amount of the document named earlier in the clause.
-LEAD = re.compile(r"(?:\b(?:for|of|at|as|is|was|were|are|be|to|with|has|have|had|holds?|carr(?:y|ies|ied)|shows?|showed|showing|says|reads?|lists?|gives?|an?|the|this|that|"
+LEAD = re.compile(r"(?:\b(?:for|of|at|as|is|was|were|are|be|to|with|has|have|had|holds?|carr(?:y|ies|ied)|shows?|showed|showing|says|reads?|lists?|gives?|an?|"
+                  r"the|this|that|"
                   r"only|just|still|now|currently|also|about|exactly|and|i\.e\.,?|namely|debits?|credits?|dollars?|worth|by)|[:=(@/–—-]|^)\s*$", re.I)
 DOC_WORD = re.compile(r"(?:\b(?:invoice[sd]?|bill(?:s|ed)?|charge[sd]?|ledger|books|gl|ap|po|orders?|ordered|receipts?|entr(?:y|ies)|postings?|posted|booked|recorded|"
                       r"entered|keyed|"
@@ -39,10 +46,46 @@ SPLIT = re.compile(r"[;,()]|\band\b|\bbut\b|\bwhile\b", re.I)
 # The amount is mentioned, but it did not happen, is not settled, or belongs to another time.
 HEDGED = re.compile(r"\b(?:never|cancell?ed|revers(?:ed|al)|void(?:ed)?|bounced|pending|promised|requested|proposed|disputed?|rejected|refused|draft|budget(?:ed)?|"
                     r"estimate[ds]?|quot(?:e|ed|ation)|last (?:week|month|year|quarter)|previous(?:ly)?|originally|should have|instead of|suspense|returned|need(?:s|"
-                    r"ed)?|should (?:i|we)|do (?:i|we)|wrong account|(?:another|different|other) account|elsewhere|by mistake|in error|mis-?posted|replac\w+|"
+                    r"ed)?|should (?:i|we)|do (?:i|we)|wrong account|(?:another|different|other) account|elsewhere|(?:another|different|other|"
+                    r"second) (?:\w+ )?(?:supplier|vendor|company|customer|client|invoice|bill|job|project|branch|entity)|unrelated|"
+                    r"by mistake|in error|mis-?posted|replac\w+|"
                     r"supersed\w+|corrected|updated|amended|revised|re-?issued|removed|deleted|duplicate|changed)\b", re.I)
 UNDONE = re.compile(r"\b(?:never|cancell?ed|reversed|void(?:ed)?|bounced|withdrawn|rejected|refused|returned)\b", re.I)  # also after an "and"
 FRACTION = re.compile(r"\b(?:half|(?:a|one|two|three)[- ](?:thirds?|quarters?|fifths?))\b(?! (?:an? )?(?:hour|day|dozen))", re.I)
+# A payment that has not happened, or not yet.
+NOT_PAID = re.compile(r"\b(?:not|never|\w+n't)\b(?! (?:\w+ ){0,3}?(?:in|on|reflect\w*|show\w*|post\w*|record\w*|book\w*|enter\w*|appl\w*|include\w*|deduct\w*|"
+                      r"match\w*|taken off|"
+                      r"reduce\w*|updat\w*)\b)|\b(?:(?<!left )to pay\b|left (?:\w+ )?\W?\d|yet to|waiting|awaiting|on hold|held|scheduled|planned|tomorrow|"
+                      r"next (?:week|month|year|\w+day)|will|would|"
+                      r"going to|about to|to be paid|"
+                      r"payable in|due in|due to|unpaid|failed|blocked|stopped|stuck|queued?|plan|intend\w*|expect\w*|hope\w*|want\w*|supposed|declined|bounced|"
+                      r"in transit|unreleased|post-?dated|owes?|must)\b", re.I)
+PAID_BARE = re.compile(r"(?<!not )(?<!not been )(?<!n't )(?<!n't been )(?<!never )(?<!never been )\b(?:(?:paid|settled|cleared)\b|after (?:the |our |a |this |"
+                       r"that )?payment\b)", re.I)
+# An amount told through another one.
+SAME_AGAIN = re.compile(r"\bthe (?:last|previous|other|earlier|old|first) (?:one|invoice|bill)\b|"
+                        r"\b(?:the )?same (?:amount|sum|figure|payment|again)\b(?!\s*\?)|\b(?:as much|that much) again\b|\b(?:doubled|halved|tripled?)\b", re.I)
+CONDITION = re.compile(r"\b(?:only|if|unless|until|late|missed|expired|too late|would|could|might|lapsed|lost)\b", re.I)
+WAS = re.compile(r"\b(?:was|were|had|before|until|used to|showed|stood)\b", re.I)
+NOW = re.compile(r"\bnow\b", re.I)
+# The amount after a payment, credit or discount, not the amount of it: "with the credit it is $4,200".
+WHAT_IS_LEFT = re.compile(r"\b(?:left|leaves?|leaving|(?:it|this|that|invoice|which) (?:is|was|comes? to|came to|becomes?|drops to|went to)|(?:makes?|made|"
+                          r"brings?|brought) it(?: down)?"
+                          r"(?: to)?)\b[^,;]*$", re.I)
+CHARGE_WORD = re.compile(r"\b(?:tax|vat|gst|sst|freight|shipping|credit|discount|fee)\b", re.I)
+# The ledger as a whole, as opposed to one posting in it.
+LEDGER_SAYS = re.compile(r"\b(?:ledger|books|gl)\b(?: \w+)? (?:shows?|says?|has|is|stands|holds?|reads?|carries|had|showed)\b|^\s*it also shows", re.I)
+# What makes one amount the sum of the others: "payments total $2,500: $1,000 in March and $1,500 in April".
+SUMS_UP = re.compile(r"\b(?:total\w*|sum|altogether|in all|overall|came to|come to|comes to|add(?:s|ed|ing)? up|combined|together|made up of|consist\w*|being|"
+                     r"split|namely|i\.e)\b|:\s*$", re.I)
+# A payment told without its amount: "two have been paid", "the rest in June", "settled in full".
+UNCOUNTED = re.compile(r"\b(?:(?:one|two|three|four|five|six|both|all|none|some|most|first|second|third|last|final|\d) (?:of (?:them|these|those|"
+                       r"the \w+) )?(?:\w+ )?(?:has|have|was|were|is|"
+                       r"are|went|cleared|paid|made|gone|bounced)\b(?! \S*\d)|(?:the|its|their) (?:rest|remainder|remaining (?:amount|balance|sum|part|half)|"
+                       r"other half|outstanding (?:amount|part))"
+                       r"\b(?! (?:is|was|of|in the ledger|on the ledger|remains|stays)\b)|the balance (?:was|has been|got) (?:paid|settled|cleared)|in full\b|"
+                       r"fully (?:paid|settled)|"
+                       r"(?:paid|settled|cleared) (?:it |them )?(?:all|off|completely|entirely))", re.I)
 # "We paid twice, $1,000 each time": how often an amount was paid is not worked out.
 REPEATED = re.compile(r"\b(?:pay|pays|paid|payments?|credit\w*|refund\w*)\b[^.?!]{0,80}?(\b(?:twice|thrice|(?:\d+|two|three|four|five|six) times|each time|(?:per|a|each|"
                       r"every) (?:week|month|quarter|year)|"
@@ -52,6 +95,21 @@ NOT_RECEIVED = re.compile(r"\b(?:never arrived|(?:did not|didn't|have not|haven'
                           r"back-?ordered|short[- ]shipped|damaged|sent back|(?:was|were|is|are|for) free|free of charge|(?:got|kept|accepted|used|worked) (?:only |"
                           r"just )?\d+)\b", re.I)
 ASKED = re.compile(r"\b(?:is|was|could|would|might|can) (?:it|this|that|the difference)\b", re.I)
+# "The payment of $1,000 cleared on 5 May" tells what became of a payment; it does not make another one.
+SETTLED = re.compile(r"\b(?:clear(?:s|ed|ing)?|settled|arrived?|landed|reached|process(?:ed)?|went through|gone through|go through|show(?:s|ed|n)? up|came through|"
+                     r"confirm(?:s|ed)?|acknowledged?|appear(?:s|ed)?|hit|debited|value date|left (?:the|our) (?:bank|account)|bank (?:statement )?shows?|"
+                     r"receipted|completed?|executed|cashed|banked|finali[sz]ed|"
+                     r"received|posted|recorded|booked|entered|reconciled|credited)\b", re.I)
+# Said of a payment that is still to be made.
+PLANNED = re.compile(r"\b(?:approv(?:e|ed|al)|schedul\w*|initiat\w*|authori[sz]\w*|plan(?:ned)?|instruct\w*|arrang\w*|issued|agreed|submitted|set up|prepared|started|"
+                     r"will|to be|going to|due)\b", re.I)
+# Somebody on the ledger side did it, which says nothing about the invoice.
+ACTED = re.compile(r"\bthere\b(?! (?:is|was|were|are|has)\b)|\b(?:clerk|someone|somebody|book-?keeper|accountant|colleague|assistant|intern|by us|our (?:side|"
+                   r"team|staff|end)|"
+                   r"on top in|by mistake|in error|wrongly|mistakenly|incorrectly)\b|\b(?:in|into|to) (?:the|our) (?:ledger|books|gl)\b", re.I)
+THE_PAYMENT = re.compile(r"\b(?:the|this|that|our|your|their|its|said|same)\s+(?:\w+\s+)?(?:payment|deposit|transfer|remittance|instal+ment|wire|cheque|check|money|sum|"
+                         r"amount|credit(?: note| memo)?|refund)\b|\b(?:the|this|that|same)\s*$", re.I)
+ANOTHER = re.compile(r"\b(?:another|second|third|fourth|further|additional|more|other)\b", re.I)
 AGAIN = re.compile(r"\b(?:another|second|third|fourth|again|later|further|additional|next|then|also|final|more)\b", re.I)
 BACK = re.compile(r"\b(?:the|this|that|its|our|your|same)\b", re.I)
 WHEN = re.compile(rf"\b\d{{1,2}}/\d{{1,2}}/\d{{2,4}}\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b|\b(?:\d{{1,2}}\s+)?{MONTH}\b(?:\s+\d{{1,2}}\b)?|\b(?:mon|tues|wednes|thurs|fri|"
@@ -86,14 +144,36 @@ def hedged(before, after):
     return bool(HEDGED.search(SPLIT.split(before)[-1] + " " + SPLIT.split(after)[0]) or UNDONE.search(after))
 
 
+@lru_cache(maxsize=256)
+def says(pattern, sentence):
+    """Whether the pattern is in the sentence. Kept, because a long sentence is asked about once for every figure in it."""
+    return bool(pattern.search(sentence))
+
+
 @lru_cache(maxsize=64)
 def _signs(sentence):
     """(dates in the sentence, does it speak of another amount)"""
     return frozenset(m.group().lower() for m in WHEN.finditer(sentence)), bool(AGAIN.search(sentence))
 
 
+def follows_up(fact, earlier):
+    """True when a payment or credit seems to be the earlier one again, told at a later stage: "the payment of $1,000 cleared on 5 May"."""
+    here = fact.text + " # " + fact.tail
+    if fact.concept not in ("payment", "credit") or ANOTHER.search(here):
+        return False
+    if SETTLED.search(here) and not SETTLED.search(earlier.text + " # " + earlier.tail):
+        return True
+    if PLANNED.search(earlier.text + " # " + earlier.tail) and not PLANNED.search(here):
+        return True
+    dates, before = _signs(fact.said)[0], _signs(earlier.said)[0]
+    apart = fact.sentence == earlier.sentence or (dates and before and dates.isdisjoint(before))
+    return bool(apart and THE_PAYMENT.search(fact.text) and not THE_PAYMENT.search(earlier.text))
+
+
 def said_again(fact, earlier):
     """An amount seen before in another sentence: True = a new one, False = the same one, None = the text does not tell."""
+    if follows_up(fact, earlier):
+        return False if THE_PAYMENT.search(fact.text) and SETTLED.search(fact.text + " # " + fact.tail) else None
     if fact.sentence == earlier.sentence:
         return None
     (dates, another), (before, _) = _signs(fact.said), _signs(earlier.said)

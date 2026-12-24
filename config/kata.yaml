@@ -1,0 +1,48 @@
+# Words invoice-match can read. A question with any other word is still answered, but not with full confidence (decision D10).
+# Add a word only when it cannot change what an amount means. Names of goods and services are free to add.
+
+# Any sentence.
+general: >-
+  a about account accounting accounts acme actually add added after against agree agreed agreement agrees all allow along already also altogether am
+  amount amounting amounts an and another any anything ap apart applied applies approved apr april are arrived as asked asks at audit auditor aug august
+  back balance balances bank be because been before being between bill billed bills booked bookkeeper bookkeeping books both bought box boxes but by
+  came can carries charge charged charges check checking client close closing colleague comes company compare compared compares confirm confirms
+  contractor correct correctly cost costs could covers credit credited credits currently customer dated day days debit debits dec december deducted did
+  didn't difference differences differs discount discrepancy do does doesn't dollars don't double due duty e each early entered entries entry equal
+  equals euros everything exactly excludes excluding exclusive expected explain explains explanation extended extra false far feb february fee finance
+  find fine firm for freight friday from full gap gave general get getting given gl go good got grand had handling has have having he held hello help
+  her here hers hi high his holds hour hours how hr i i'm i've identical if ignore import in incl include included includes including inclusive instead
+  internal into invoice invoice's invoiced invoices is isn't issued it it's its jan january journal jul july jun june just keyed kg know last late later
+  leaves ledger ledgers left less like line lines listed lists look looked looking looks low lower made manager many mar march markup match matched
+  matches matching may me memo metres mine minus mismatch mismatched missing mistake mistakenly monday month month-end months more much my need net no
+  not note notes nov november now number numbered oct october of off ok okay on one only open or order order's ordered other our out outstanding over
+  overpaid owe owed owing paid payable payables payment per please plus po post postage posted posting pounds price priced properly provider purchase
+  qualifies quantity quarter quite raised rate reads rebate receipt receivable received reconcile reconciled reconciles record recorded records reduced
+  ref reference refund remaining renewal retention review reviewing right sales same saturday say says season seems sent sep sept september setup she
+  shipping short shortfall should show showing shows simply sits so someone stamp stands state stated states status still sub- subledger subtotal sum
+  sunday supplier suppliers system tax tax-free tell than thank thanks that that's the their them there there's these they this those though three
+  thursday tie tied ties to today tolerance too top total totaling totalling totals true tuesday twice two unaccounted under understated unexplained
+  unit units up us value variance vat vendor vendor's vendors versus very vs want was we we're we've wednesday week were what what's when where whether
+  which while who whole whose why will with withheld withholding worth wrong x yes yesterday yet you your yours zero
+
+# A sentence that gives the amount of a payment; kept short, because one word decides whether the money moved
+payment: >-
+  a about additional advance after against agree already also altogether an and another apr april aug august balance bank been before bill billed but
+  buyer by card cash charged check cheque cleared client company correct credited customer debit dec december deducted deposit did discount do does down
+  due each extra far feb february final first for fourth friday from full further gave good had has have he i i'm in installment installments instalment
+  instalments invoice invoiced is it its jan january jul july jun june later leaving ledger left less made mar march match may monday more next not nov
+  november oct october of on one online only open order our outstanding owed owing paid partial partially pay payable payment payments plus prepaid
+  received reconcile recorded remaining remitted right saturday says second sent sep sept september settled she shipping shows since so statement still
+  sunday supplier taken tax that the them then they third this though three thursday to total totals toward towards transfer transferred tuesday two
+  upfront us vendor was we we've wednesday week were which whole wire wired with withholding yesterday
+
+# What was bought; allowed in any sentence
+goods: >-
+  advertising assembly audit boxes bricks broadband brushes bulb bulbs cables car cartons catering cement chairs cleaning coffee commissioning
+  conference consulting consumption courier deliveries delivery design desks disposal electrical electricity equipment fish fitting flour flowers food
+  fuel furniture gas generator glass goods gravel hardware hinge hinges hire hosting hotel installation insurance internet item items job keyboards
+  labor labour lamp lamps landscaping laptops lease legal licence licences license licenses machine machines maintenance marketing materials meat
+  monitors packaging paint pallets paper parts paving pens pest phone phones pipes plastic plumbing printer printing product products pumps rent rental
+  repair repairs roofing sand security service services shelves signs sinks software spare stationery steel storage subscription supplies support tables
+  taxi tea telephone tiles timber timesheet toner tools training transport travel tyres uniforms utilities valve valves van vegetables vehicle waste
+  water window windows work

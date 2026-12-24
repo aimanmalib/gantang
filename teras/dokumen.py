@@ -7,7 +7,7 @@ from bisect import bisect
 from dataclasses import dataclass
 from decimal import Decimal
 
-from teras.pasti import GAP_AFTER, OWN_NOUN, POINTING, hedged, is_charge, tied
+from teras.pasti import GAP_AFTER, MORE, OWN_NOUN, PAYING, POINTING, hedged, is_charge, tied
 from teras.soalan import MONTH, sentences, tokens
 
 DOCUMENTS = {
@@ -44,7 +44,7 @@ CONCEPTS = {
 PREFIXES = {"inv": "invoice", "invoice": "invoice", "po": "po", "purchase order": "po", "order": "po", "grn": "receipt", "gr": "receipt",
             "goods receipt": "receipt", "receipt": "receipt", "je": "ledger", "gl": "ledger", "ap": "ledger", "journal entry": "ledger",
             "account": "ledger", "acct": "ledger"}
-FILLER = (r"(?:\s|\(|\)|,(?= (?:including|excluding))|(?:in|of|for|as|is|was|has|have|had|been|already|a|an|the|early|payment(?= discount)|"
+FILLER = (r"(?:\s|(?<= of )(?:that|it|this|which)\b|\(|\)|,(?= (?:including|excluding))|(?:in|of|for|as|is|was|has|have|had|been|already|a|an|the|early|payment(?= discount)|"
           r"trade|state|still|now|currently|\d+(?:\.\d+)?%)\b)*")
 BREAK = re.compile(r"[;,()+]|\band\b|\bplus\b|\bbut\b|\bwhile\b|\bless\b|\bminus\b|(?<!paid )\bwith\b|\bagainst\b|\bversus\b|\bvs\b", re.I)
 
@@ -83,6 +83,7 @@ PAID_IN = re.compile(r"payment|instal|deposit|remit", re.I)
 INVOICE_OF = re.compile(r"\binvoice\b[^;,]*\b(?:of|for|is|was)\s*$", re.I)
 COUNT_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 FIGURES = ("money", "number", "percent")
+LOOK_BACK = 400  # characters before a figure that can say what it is
 GENERIC = {"", "unit", "item", "piece", "pc", "pcs", "ea", "x", "good", "product"}
 
 
@@ -101,6 +102,7 @@ class Fact:
     paid: bool = False    # "the invoice of $4,000 was paid"
     placed: bool = False  # set once the amount has a part in the answer
     said: str = ""        # the whole sentence
+    tail: str = ""        # from the figure to the next one
     tied: bool = True     # the words around it say whose amount it is
     hedged: bool = False  # "a credit was requested", "last month's bill"
 
@@ -173,7 +175,7 @@ def _labels(text, inside, start, end):
     Figures with nothing but labels between them form a chain. A chain that opens with a label ("tax $80 total $1,080") has its labels in front;
     one that opens with a bare figure and closes with a label ("$1,000 net $80 tax") has them behind.
     """
-    labels, chain = [None] * len(inside), []
+    labels, chain, paying = [None] * len(inside), [], PAYING.search(text, start, end)
     for index, token in enumerate(inside):
         if token.kind not in FIGURES:
             chain = []
@@ -185,7 +187,7 @@ def _labels(text, inside, start, end):
             name = "discount" if re.match(r"\s*off\b(?! by)", after, re.I) else name
             labels[index], chain = None if name in ("total", "subtotal", "balance") else name, []
             continue
-        if GAP_AFTER.match(text, token.end, end):
+        if GAP_AFTER.match(text, token.end, end) and not (MORE.match(text, token.end, end) and paying and paying.start() < token.start):
             labels[index], chain = "claimed", []
             continue
         chain.append((index, name))
@@ -231,6 +233,7 @@ def read(text):
         inside = [t for t in everything if start <= t.start < end]
         sentence = Sentence(text, start, end, carried)
         labels, listed = _labels(text, inside, start, end), _lists(text, inside, start)
+        said = text[start:end]
         ref, edge, open_line, rated, earlier = "", start, None, None, None
         since = start  # end of the last amount that belongs to a document
         for index, token in enumerate(inside):
@@ -242,7 +245,7 @@ def read(text):
                 continue
             stop = inside[index + 1].start if index + 1 < len(inside) else end
             doc = sentence.document(token.start)
-            before = text[edge:token.start]
+            before = text[max(edge, token.start - LOOK_BACK):token.start]
             clause = BREAK.split(before)[-1]
             after = text[token.end:stop]
             following = DOC_AFTER.match(after)
@@ -256,7 +259,7 @@ def read(text):
                 verb = QTY_AFTER.match(after)
                 own = VERBS.get(token.extra) or (VERBS[verb["verb"].lower()] if verb else None)
                 open_line = Line(own or doc or "invoice", "" if token.extra in VERBS else _item(text, token), token.value)
-                if token.kind == "quantity" and lines and lines[-1].doc == "receipt" and OUT_OF.fullmatch(text[edge:token.start]):
+                if token.kind == "quantity" and lines and lines[-1].doc == "receipt" and OUT_OF.fullmatch(before):
                     lines[-1].item, open_line.doc = open_line.item, "po"  # "received 40 of 50 drums"
                 lines.append(open_line)
                 edge = token.end
@@ -301,7 +304,7 @@ def read(text):
                 facts += [Fact(doc or "invoice", concept or ("percent" if token.kind == "percent" else "total"), token.value,
                                token.extra if token.kind == "money" else None, owner, before.strip(), token.kind == "percent", concept is not None,
                                index in listed, number, paid) for _ in range(times)]
-                so_far = text[since:token.start]
+                so_far = text[max(since, token.start - LOOK_BACK):token.start]
                 named_here = bool(following) or any(since <= t.start < token.start for t in inside if t.kind == "id") or any(
                     pattern.search(so_far) for pattern in DOC_RE.values())
                 goods = index and inside[index - 1].kind == "quantity" and inside[index - 1].start >= since
@@ -310,7 +313,7 @@ def read(text):
                         r"\b(?:we|why|other|so)\b", text[inside[index - 1].end:token.start], re.I)) or tied(
                     before, so_far, after, goods, doc, earlier and earlier[0], named_here)
                 for fact in facts[-times:]:
-                    fact.said, fact.tied, fact.hedged = text[start:end], sure, hedged(before, after)
+                    fact.said, fact.tail, fact.tied, fact.hedged = said, after, sure, hedged(before, after)
                 earlier = (doc, concept)
                 since = since if concept == "claimed" else token.end
             behind = AFTER_RE[concept].match(after) if token.kind in ("money", "percent") and concept and concept == labels[index] else None

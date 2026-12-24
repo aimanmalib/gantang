@@ -62,3 +62,17 @@ named in the reply. The same holds for:
 - amounts that did not happen or belong to another time ("a credit was requested", "last month"), fractions in words, and "paid twice".
 
 The cost is that some correct answers carry the confidence 0.4. A wrong figure given as certain is worse than a right one given with a warning.
+
+## D10. Full confidence needs words the rules know
+
+Extends D9. Lists of doubtful phrases always missed the next wording ("we handed over $1,500 more", "the payment was unsigned"). `config/kata.yaml` therefore
+lists the words `invoice-match` can read. A question with any other word is still answered, but with the rule `unplaced`, and the word is named. Sentences that
+give the amount of a payment have a shorter list, because one word decides whether the money moved. Names of suppliers, goods next to a price, and questions
+without a figure are not checked. A word may be added when it cannot change what an amount means; no code changes.
+
+Checks that do not depend on wording were added too:
+
+- a figure read as a difference ("$500 less than") must equal the difference that was found; a bare "$500 more" is a difference only right after another amount
+  or after "is" or "by";
+- a payment or credit that equals a ledger figure which still does not agree may be what was left, not what was paid;
+- amounts in separate sentences that only happen to add up to the ledger are named; so is a number without a currency next to amounts that have one.

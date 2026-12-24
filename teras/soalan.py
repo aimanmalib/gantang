@@ -10,7 +10,8 @@ NUMBER = r"\d{1,3}(?:\.\d{3})+,\d{2}(?!\d)|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.
 MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 NOT_ITEMS = (r"days?|weeks?|months?|years?|minutes?|seconds?|of|and|or|in|on|at|to|for|the|is|was|were|are|has|have|but|with|from|per|by|as|against|"
              r"while|which|that|less|plus|minus|then|total|net|due|versus|vs|only|between|after|before|including|excluding|each|because|so|if|x|ledger|gl|invoice|"
-             r"covers|totals|shows|lists|bills|charges|includes|contains|comes|says|states|asks|reads|equals|matches|needs|tax|vat|gst|freight|shipping|discount|payment|credit|balance|subtotal|paid|owed|outstanding")
+             r"covers|totals|shows|lists|bills|charges|includes|contains|comes|says|states|asks|reads|equals|matches|needs|tax|vat|gst|freight|shipping|"
+             r"discount|payment|credit|balance|subtotal|paid|owed|outstanding")
 WORDS = {word: value for value, word in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"nil": 0, "twenty": 20, "fifty": 50}
 SCALE = {"k": 1000, "thousand": 1000, "m": 10**6, "mn": 10**6, "million": 10**6, "bn": 10**9, "billion": 10**9}
 
@@ -56,7 +57,8 @@ def _patterns():
         ("term", re.compile(r"\b\d+(?:\.\d+)?/\d+,?\s+net\s+\d+\b|\bnet[- ]\d+\b|\b\d+[- ](?:calendar |business )?days?\b(?!\s+(?:at|@)\s)", re.I)),
         ("percent", re.compile(rf"({NUMBER})\s?(?:%|percent\b|per cent\b)", re.I)),
         ("money", re.compile(rf"(?P<cur>{symbols})\s?(?P<num>{NUMBER}){scale}|\b(?P<cur2>{codes})\s?(?P<num2>{NUMBER}){scale}", re.I)),
-        ("id", re.compile(r"\b(?P<pre>INV|PO|GRN|GR|CN|CM|CR|DN|DM|JE|GL|AP|SO|SKU|PMT|PAY)[-#/_ ]{0,2}(?=[\w/-]*\d)[A-Z0-9][\w/-]*(?![\w.,]*\d|\s+(?:units?|pcs|pieces)\b)")),
+        ("id", re.compile(r"\b(?P<pre>INV|PO|GRN|GR|CN|CM|CR|DN|DM|JE|GL|AP|SO|SKU|PMT|PAY)[-#/_ ]{0,2}(?=[\w/-]*\d)[A-Z0-9][\w/-]*(?![\w.,]*\d|\s+(?:units?|"
+                          r"pcs|pieces)\b)")),
         ("id", re.compile(r"\b(?P<pre>invoice|purchase order|account|acct|credit (?:note|memo)|journal entry|goods receipt|receipt|order|line|item)s?\.?\s+"
                           rf"(?:no\.?\s*|number\s+|ref(?:erence)?\s+)?(?:#\s?)?(?!\d+\s+(?!{NOT_ITEMS})[a-z]+s\b)[A-Z]{{0,6}}-?\d[\w/-]*(?![\w]*[.,]?\d)", re.I)),
         ("id", re.compile(r"\b(?P<pre>bill)\s+(?:no\.?\s*)?#?\d{3,}\b(?=\s+(?:came|is|was|for|from|of|totals|shows|has)\b|\s*[:=(,])", re.I)),
@@ -125,7 +127,7 @@ def tokens(text):
 def sentences(text):
     """Spans of sentences. A full stop inside a number or an abbreviation does not end one."""
     spans, start = [], 0
-    for match in re.finditer(r"(?<!\bno)(?<!\bvs)(?<!\bacct)(?<!\bi\.e)(?<!\be\.g)[.?!](?=\s|$)|\n+", text, re.I):
+    for match in re.finditer(r"(?<!\bno)(?<!\bvs)(?<!\bacct)(?<!\bi\.e)(?<!\be\.g)(?<!\bincl)(?<!\bexcl)[.?!](?=\s|$)|\n+", text, re.I):
         if text[start:match.end()].strip():
             spans.append((start, match.end()))
         start = match.end()

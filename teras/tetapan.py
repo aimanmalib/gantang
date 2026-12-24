@@ -18,6 +18,11 @@ def limits():
 
 
 @cache
+def words():
+    return _yaml("kata.yaml")
+
+
+@cache
 def sources():
     return _yaml("sumber.yaml")["sources"]
 

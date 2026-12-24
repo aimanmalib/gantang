@@ -95,6 +95,7 @@ def many(books):
                 f"Net difference: {money(net, code)}. The other {len(rows) - len(wrong)} match.")
     for fact in amounts:
         fact.placed = True
+    books.doubt_differences(net, net, *(row["difference"] for row in rows))
     return finish(text, not wrong, net, books.loose(), code, rows=rows)
 
 
@@ -186,6 +187,9 @@ async def answer(ask, client):
         books.place("payment")  # payments that add up to the invoice agree with it, such as "two instalments of $1,200"
     if order_total is not None:
         books.place_values("po", order_total)
+    if ledger is not None:
+        books.doubt_differences(invoice, invoice - ledger, expected - ledger, over, over_gross)
+        books.doubt_remainders(ledger, settled)
     loose = books.loose(invoice, expected, base, over, over_gross, invoice - over_gross, ledger=ledger)
     if expected < 0:
         loose = loose or [invoice]  # nobody asks about an invoice below zero: a figure was read for the wrong thing
