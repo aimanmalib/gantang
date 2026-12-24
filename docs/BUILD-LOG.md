@@ -88,3 +88,7 @@
   decision D15. Of 39 such statements, 33 were answered with full confidence before the change and none after it.
 - 40 everyday questions were written before the first run, by the author of the rule. None was wrong with full confidence, and 22 were answered with it. They are in
   `ujian/ayat-berlaku.json`, which now holds 3,476 sentences.
+
+## 25 December 2026: the first release
+
+- The API runs at `https://gantang.aimanmalib.com` with the three pilot services. `deploy/deploy.sh` releases, reports and undoes; see decision D16.

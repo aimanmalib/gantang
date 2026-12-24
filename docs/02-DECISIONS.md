@@ -156,3 +156,12 @@ Any other figure lowers the confidence, and the amount is named in the reply. A 
 the same. The past tense is not affected: "was issued 01/03/27" keeps full confidence.
 
 The cost is some doubt about harmless references that the question names only once ("is applied under CN-104").
+
+## D16. One container, released by commit, that waits instead of failing
+
+- An image is built from the commit, never from the working folder, and `.dockerignore` names what may enter it. The wallet and the working state cannot.
+- `/healthz` reports the commit. A release counts only when the public address reports the new commit and the three pilot services answer 200; otherwise the previous
+  image is started again. That image is kept by a stopped container.
+- There is one container, not two behind a switch. The proxy retries for some seconds while it is being replaced, so a question that arrives then waits.
+- `ukur/uji_sumber.py` asks every planned source once. The European Union puts a key in the address of its sanctions list, so the address is read from the
+  open data portal each time and is not stored here.

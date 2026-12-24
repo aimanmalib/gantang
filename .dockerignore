@@ -1,0 +1,15 @@
+# Only what the service needs goes into the image. Anything new stays out until it is named here.
+*
+!app.py
+!pyproject.toml
+!uv.lock
+!.python-version
+!LICENSE
+!teras/
+!servis/
+!config/
+!mesej/
+!laman/
+!rekod/
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,36 @@
+# Route of the API. deploy.sh copies this file into the proxy. Longer paths such as /skor/ belong to another container and win over it.
+http:
+  routers:
+    gantang-api:
+      entryPoints: [https]
+      rule: Host(`gantang.aimanmalib.com`)
+      service: gantang-api
+      middlewares: [gantang-headers, gantang-retry]
+      tls:
+        certResolver: letsencrypt
+    gantang-api-http:
+      entryPoints: [http]
+      rule: Host(`gantang.aimanmalib.com`)
+      service: gantang-api
+      middlewares: [gantang-https]
+  middlewares:
+    gantang-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+    gantang-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        referrerPolicy: no-referrer
+        frameDeny: true
+    # A question that arrives while the container is being replaced waits for the new one.
+    gantang-retry:
+      retry:
+        attempts: 30
+        initialInterval: 500ms
+  services:
+    gantang-api:
+      loadBalancer:
+        servers:
+          - url: http://gantang-api:8080

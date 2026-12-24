@@ -21,6 +21,11 @@ def http():
     return {name: TestClient(create_app(Replay(name)), raise_server_exceptions=False) for name in LIVE}
 
 
+def test_healthz_names_the_running_commit(http, monkeypatch):
+    monkeypatch.setenv("GANTANG_COMMIT", "0123456789ab")
+    assert '"commit":"0123456789ab"' in http[LIVE[0]].get("/healthz").text  # the exact form deploy.sh looks for
+
+
 def test_healthz_lists_the_live_services(http):
     body = http[LIVE[0]].get("/healthz").json()
     assert body["ok"] and body["live"] == LIVE and len(LIVE) + body["pending"] == sum(entry["hidup"] for entry in services())

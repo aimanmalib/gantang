@@ -1,0 +1,243 @@
+# One request per source: does it answer this machine, and does the reply hold what the services need?
+# Run: uv run python -m ukur.uji_sumber      (writes rekod/sumber/<date>.json)
+#
+# source = address taken from sumber.yaml. url = any other address; {day} and {date} become yesterday (20261231, 2026-12-31).
+# page + link = the address is looked up on a public page first, for publishers that put a changing key in it.
+# expect = text the reply must contain. Without it the reply only has to be longer than min_bytes.
+timeout_s: 18
+max_bytes: 3000000
+min_bytes: 200
+parallel: 16
+output: rekod/sumber
+probes:
+  ecb:
+    source: ecb
+    expect: USD
+  riksbank:
+    source: riksbank
+    expect: value
+  bank-of-canada:
+    source: bank-of-canada
+    expect: FXUSDCAD
+  norges-bank:
+    url: https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?format=sdmx-json&lastNObservations=1
+    expect: observations
+  ethereum:
+    source: ethereum
+    expect: result
+    body:
+      jsonrpc: '2.0'
+      id: 1
+      method: eth_call
+      params:
+      - to: '0xb49f677943BC038e9857d61E7d053CaA2C1734C1'
+        data: '0xfeaf968c'
+      - latest
+  polygon:
+    source: polygon
+    expect: result
+    body:
+      jsonrpc: '2.0'
+      id: 1
+      method: eth_blockNumber
+      params: []
+  doh-cloudflare:
+    source: doh-cloudflare
+    query: name=example.com&type=MX
+    expect: Status
+    headers:
+      Accept: application/dns-json
+  doh-google:
+    source: doh-google
+    query: name=example.com&type=A
+    expect: Answer
+  portwatch:
+    url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query?where=1%3D1&outFields=*&resultRecordCount=1&f=json
+    expect: features
+  open-meteo:
+    url: https://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=-0.12&current=temperature_2m
+    expect: temperature_2m
+  met-norway:
+    url: https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=64.14&lon=-21.94
+    expect: timeseries
+  nws:
+    url: https://api.weather.gov/points/40.71,-74.01
+    expect: forecast
+  metar:
+    url: https://aviationweather.gov/api/data/metar?ids=EGLC&format=json
+    expect: EGLC
+  companies-house-bulk:
+    url: http://download.companieshouse.gov.uk/en_output.html
+    expect: BasicCompanyData
+  gleif:
+    url: https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=TESCO%20PLC&page%5Bsize%5D=1
+    expect: TESCO
+  sec-submissions:
+    url: https://data.sec.gov/submissions/CIK0001318605.json
+    expect: Tesla
+  sec-companyfacts:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001318605/us-gaap/Revenues.json
+    expect: Tesla
+  ofac:
+    url: https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV
+  eu-sanctions:
+    page: https://data.europa.eu/api/hub/search/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions
+    link: https://webgate[^"\s]+csvFullSanctionsList_1_1[^"\s]+
+    expect: Entity_LogicalId
+  un-sanctions:
+    url: https://scsanctions.un.org/resources/xml/en/consolidated.xml
+    expect: CONSOLIDATED_LIST
+  uk-sanctions:
+    url: https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv
+  beacon:
+    url: https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators/500000
+    expect: effective_balance
+  ripestat-geo:
+    url: https://stat.ripe.net/data/maxmind-geo-lite/data.json?resource=8.8.8.8
+    expect: located_resources
+  rdap:
+    url: https://rdap.org/domain/example.com
+    expect: events
+  cpsc:
+    url: https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallNumber=24001
+    expect: Recall
+  openfda:
+    url: https://api.fda.gov/food/enforcement.json?limit=1
+    expect: results
+  defillama-tvl:
+    url: https://api.llama.fi/protocol/aave-v3
+    expect: tvl
+  defillama-yield:
+    url: https://yields.llama.fi/pools
+    expect: apyBase
+  cisa-kev:
+    url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    expect: cveID
+  epss:
+    url: https://api.first.org/data/v1/epss?cve=CVE-2021-44228
+    expect: epss
+  nvd:
+    url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228
+    expect: cvssMetricV31
+  osv:
+    url: https://api.osv.dev/v1/query
+    expect: vulns
+    body:
+      version: 2.14.1
+      package:
+        name: org.apache.logging.log4j:log4j-core
+        ecosystem: Maven
+  vies:
+    url: https://ec.europa.eu/taxation_customs/vies/rest-api/ms/IE/vat/6388047V
+    expect: isValid
+  wikidata:
+    url: https://www.wikidata.org/wiki/Special:EntityData/Q478214.json
+    expect: claims
+  crossref:
+    url: https://api.crossref.org/works?query=crispr&rows=1
+    expect: DOI
+  europepmc:
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr&format=json&pageSize=1
+    expect: doi
+  arxiv:
+    url: https://export.arxiv.org/api/query?search_query=all:crispr&max_results=1
+    expect: entry
+  bls:
+    url: https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0
+    expect: REQUEST_SUCCEEDED
+  nyfed:
+    url: https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json
+    expect: targetRateFrom
+  eurostat:
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&geo=EU27_2020&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&lastTimePeriod=1
+    expect: value
+  worldbank:
+    url: https://api.worldbank.org/v2/country/MY/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1
+    expect: value
+  dbnomics:
+    url: https://api.db.nomics.world/v22/providers
+    expect: providers
+  chainlink-reserve-wbtc:
+    url: https://ethereum-rpc.publicnode.com
+    expect: result
+    body:
+      jsonrpc: '2.0'
+      id: 1
+      method: eth_call
+      params:
+      - to: '0xa81FE04086865e63E12dD3776978E49DEEa2ea4e'
+        data: '0xfeaf968c'
+      - latest
+  tether:
+    url: https://app.tether.to/transparency.json
+    expect: totaltokens
+  nager:
+    url: https://date.nager.at/api/v3/PublicHolidays/2027/US
+    expect: date
+  nyiso-dam:
+    url: http://mis.nyiso.com/public/csv/damlbmp/{day}damlbmp_zone.csv
+    expect: LBMP
+  nyiso-rt:
+    url: http://mis.nyiso.com/public/csv/realtime/{day}realtime_zone.csv
+    expect: LBMP
+  miso:
+    url: https://public-api.misoenergy.org/api/MarketPricing/GetLmpConsolidatedTable
+    expect: LMP
+  isone:
+    url: https://www.iso-ne.com/static-transform/csv/histRpts/da-lmp/WW_DALMP_ISO_{day}.csv
+    expect: Locational
+  caiso:
+    url: http://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&startdatetime={day}T08:00-0000&enddatetime={day}T09:00-0000&version=12&market_run_id=DAM&node=TH_NP15_GEN-APND&resultformat=6
+    expect: PK
+  energy-charts:
+    url: https://api.energy-charts.info/price?bzn=FR&start={date}&end={date}
+    expect: price
+  rpc-base:
+    url: https://base-rpc.publicnode.com
+    expect: result
+    body:
+      jsonrpc: '2.0'
+      id: 1
+      method: eth_blockNumber
+      params: []
+  rpc-arbitrum:
+    url: https://arbitrum-one-rpc.publicnode.com
+    expect: result
+    body:
+      jsonrpc: '2.0'
+      id: 1
+      method: eth_blockNumber
+      params: []
+  mempool:
+    url: https://mempool.space/api/v1/mining/hashrate/3d
+    expect: currentDifficulty
+  binlist:
+    url: https://raw.githubusercontent.com/iannuttall/binlist-data/master/binlist-data.csv
+    expect: issuer
+  faa:
+    url: https://nasstatus.faa.gov/api/airport-status-information
+    expect: AIRPORT
+  tfl:
+    url: https://api.tfl.gov.uk/line/mode/tube/status
+    expect: lineStatuses
+  phishing-database:
+    url: https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE1.txt
+  phishing-database-tree:
+    url: https://api.github.com/repos/Phishing-Database/Phishing.Database/contents/phishing-domains-ACTIVE
+    expect: name
+  dns-filter:
+    url: https://security.cloudflare-dns.com/dns-query?name=malware.wicar.org&type=A
+    expect: 0.0.0.0
+    headers:
+      Accept: application/dns-json
+  feodo:
+    url: https://feodotracker.abuse.ch/downloads/ipblocklist.json
+    expect: ip_address
+  spamhaus-drop:
+    url: https://www.spamhaus.org/drop/drop_v4.json
+    expect: cidr
+  tor:
+    url: https://check.torproject.org/torbulkexitlist
+  blocklist-de:
+    url: https://api.blocklist.de/api.php?ip=8.8.8.8&format=json
+    expect: attacks

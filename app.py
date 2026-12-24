@@ -79,7 +79,7 @@ def create_app(client=None):
 
     @app.get("/healthz")
     async def healthz():
-        return {"ok": True, "live": sorted(services), "pending": len(katalog.pending())}
+        return {"ok": True, "commit": os.environ.get("GANTANG_COMMIT", ""), "live": sorted(services), "pending": len(katalog.pending())}
 
     def mount(service):
         async def endpoint(request: Request):

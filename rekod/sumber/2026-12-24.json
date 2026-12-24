@@ -1,0 +1,393 @@
+{
+ "read_at": "2026-12-24T21:56:57Z",
+ "answered": 62,
+ "asked": 64,
+ "results": {
+  "ecb": {
+   "ok": true,
+   "status": 200,
+   "bytes": 1546,
+   "seconds": 3.4
+  },
+  "riksbank": {
+   "ok": true,
+   "status": 200,
+   "bytes": 38,
+   "seconds": 2.0
+  },
+  "bank-of-canada": {
+   "ok": true,
+   "status": 200,
+   "bytes": 15163,
+   "seconds": 0.6
+  },
+  "norges-bank": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3400,
+   "seconds": 1.5
+  },
+  "ethereum": {
+   "ok": true,
+   "status": 200,
+   "bytes": 359,
+   "seconds": 0.8
+  },
+  "polygon": {
+   "ok": true,
+   "status": 200,
+   "bytes": 46,
+   "seconds": 0.6
+  },
+  "doh-cloudflare": {
+   "ok": true,
+   "status": 200,
+   "bytes": 177,
+   "seconds": 0.5
+  },
+  "doh-google": {
+   "ok": true,
+   "status": 200,
+   "bytes": 297,
+   "seconds": 0.5
+  },
+  "portwatch": {
+   "ok": true,
+   "status": 200,
+   "bytes": 4907,
+   "seconds": 1.2
+  },
+  "open-meteo": {
+   "ok": true,
+   "status": 200,
+   "bytes": 325,
+   "seconds": 1.2
+  },
+  "met-norway": {
+   "ok": true,
+   "status": 200,
+   "bytes": 39412,
+   "seconds": 1.6
+  },
+  "nws": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3901,
+   "seconds": 0.9
+  },
+  "metar": {
+   "ok": true,
+   "status": 200,
+   "bytes": 432,
+   "seconds": 0.5
+  },
+  "companies-house-bulk": {
+   "ok": true,
+   "status": 200,
+   "bytes": 7442,
+   "seconds": 2.0
+  },
+  "gleif": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3619,
+   "seconds": 1.8
+  },
+  "sec-submissions": {
+   "ok": true,
+   "status": 200,
+   "bytes": 162192,
+   "seconds": 1.0
+  },
+  "sec-companyfacts": {
+   "ok": true,
+   "status": 200,
+   "bytes": 43084,
+   "seconds": 0.8
+  },
+  "ofac": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 6.3
+  },
+  "eu-sanctions": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 4.9
+  },
+  "un-sanctions": {
+   "ok": true,
+   "status": 200,
+   "bytes": 2186710,
+   "seconds": 5.9
+  },
+  "uk-sanctions": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 3.6
+  },
+  "beacon": {
+   "ok": true,
+   "status": 200,
+   "bytes": 494,
+   "seconds": 1.2
+  },
+  "ripestat-geo": {
+   "ok": true,
+   "status": 200,
+   "bytes": 819,
+   "seconds": 3.0
+  },
+  "rdap": {
+   "ok": true,
+   "status": 200,
+   "bytes": 2440,
+   "seconds": 2.0
+  },
+  "cpsc": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3521,
+   "seconds": 1.8
+  },
+  "openfda": {
+   "ok": true,
+   "status": 200,
+   "bytes": 1698,
+   "seconds": 1.9
+  },
+  "defillama-tvl": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 2.3
+  },
+  "defillama-yield": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 1.6
+  },
+  "cisa-kev": {
+   "ok": true,
+   "status": 200,
+   "bytes": 2012516,
+   "seconds": 1.2
+  },
+  "epss": {
+   "ok": true,
+   "status": 200,
+   "bytes": 203,
+   "seconds": 1.3
+  },
+  "nvd": {
+   "ok": true,
+   "status": 200,
+   "bytes": 87139,
+   "seconds": 1.9
+  },
+  "osv": {
+   "ok": true,
+   "status": 200,
+   "bytes": 56393,
+   "seconds": 1.6
+  },
+  "vies": {
+   "ok": true,
+   "status": 200,
+   "bytes": 551,
+   "seconds": 1.7
+  },
+  "wikidata": {
+   "ok": true,
+   "status": 200,
+   "bytes": 327002,
+   "seconds": 2.1
+  },
+  "crossref": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3124,
+   "seconds": 3.3
+  },
+  "europepmc": {
+   "ok": true,
+   "status": 200,
+   "bytes": 1016,
+   "seconds": 1.7
+  },
+  "arxiv": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3286,
+   "seconds": 1.0
+  },
+  "bls": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3469,
+   "seconds": 1.6
+  },
+  "nyfed": {
+   "ok": true,
+   "status": 200,
+   "bytes": 300,
+   "seconds": 0.9
+  },
+  "eurostat": {
+   "ok": false,
+   "status": 500,
+   "bytes": 69,
+   "reason": "HTTP 500",
+   "seconds": 1.7
+  },
+  "worldbank": {
+   "ok": true,
+   "status": 200,
+   "bytes": 319,
+   "seconds": 0.9
+  },
+  "dbnomics": {
+   "ok": true,
+   "status": 200,
+   "bytes": 22476,
+   "seconds": 1.2
+  },
+  "chainlink-reserve-wbtc": {
+   "ok": true,
+   "status": 200,
+   "bytes": 359,
+   "seconds": 0.6
+  },
+  "tether": {
+   "ok": true,
+   "status": 200,
+   "bytes": 9110,
+   "seconds": 1.0
+  },
+  "nager": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3700,
+   "seconds": 0.6
+  },
+  "nyiso-dam": {
+   "ok": true,
+   "status": 200,
+   "bytes": 17090,
+   "seconds": 1.8
+  },
+  "nyiso-rt": {
+   "ok": true,
+   "status": 200,
+   "bytes": 239190,
+   "seconds": 1.9
+  },
+  "miso": {
+   "ok": true,
+   "status": 200,
+   "bytes": 143322,
+   "seconds": 1.9
+  },
+  "isone": {
+   "ok": true,
+   "status": 200,
+   "bytes": 2455690,
+   "seconds": 3.2
+  },
+  "caiso": {
+   "ok": true,
+   "status": 200,
+   "bytes": 464,
+   "seconds": 2.9
+  },
+  "energy-charts": {
+   "ok": false,
+   "status": 503,
+   "bytes": 107,
+   "reason": "HTTP 503",
+   "seconds": 1.6
+  },
+  "rpc-base": {
+   "ok": true,
+   "status": 200,
+   "bytes": 46,
+   "seconds": 1.6
+  },
+  "rpc-arbitrum": {
+   "ok": true,
+   "status": 200,
+   "bytes": 47,
+   "seconds": 1.4
+  },
+  "mempool": {
+   "ok": true,
+   "status": 200,
+   "bytes": 292,
+   "seconds": 1.4
+  },
+  "binlist": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 3.1
+  },
+  "faa": {
+   "ok": true,
+   "status": 200,
+   "bytes": 2686,
+   "seconds": 1.8
+  },
+  "tfl": {
+   "ok": true,
+   "status": 200,
+   "bytes": 11862,
+   "seconds": 1.9
+  },
+  "phishing-database": {
+   "ok": true,
+   "status": 200,
+   "bytes": 3000000,
+   "seconds": 1.5
+  },
+  "phishing-database-tree": {
+   "ok": true,
+   "status": 200,
+   "bytes": 7058,
+   "seconds": 0.7
+  },
+  "dns-filter": {
+   "ok": true,
+   "status": 200,
+   "bytes": 223,
+   "seconds": 0.4
+  },
+  "feodo": {
+   "ok": true,
+   "status": 200,
+   "bytes": 1763,
+   "seconds": 0.3
+  },
+  "spamhaus-drop": {
+   "ok": true,
+   "status": 200,
+   "bytes": 108086,
+   "seconds": 0.4
+  },
+  "tor": {
+   "ok": true,
+   "status": 200,
+   "bytes": 19181,
+   "seconds": 0.9
+  },
+  "blocklist-de": {
+   "ok": true,
+   "status": 200,
+   "bytes": 25,
+   "seconds": 0.9
+  }
+ }
+}
