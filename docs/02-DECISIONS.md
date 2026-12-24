@@ -188,3 +188,22 @@ The cost is some doubt about harmless references that the question names only on
   other than the queue position changed.
 - `teras/semak_pisah.py` uses the standard library only, so other repositories can run it with `--compare <their copy>`. It checks that no intent or family sits in
   two of M + R, K and A, that every intent is canonical on the node, and with `--address` that no registration of our wallet carries a K or A intent.
+
+## D18. One round every ten minutes, and what may stop it
+
+- `teras/kitar.py` runs every 10 minutes from cron on the host. Whatever goes wrong with one service (the public address does not answer, the YAML is invalid, the
+  name is unknown) is printed, the next service is tried, and the node is read at the end. `teras/daftar.py` with several names does the same.
+- Nothing is sent while the owner's stop file exists (`stop_file` in `config/daftar.yaml`, `teras/pintu.py`). The question is asked before the intent line is
+  written, so a stop leaves no open intent, and the exit code is 5. The node is still read.
+- The account on the hackathon site is opened by `skrip/masuk_anjoman.py`: a headless browser with a wallet that can sign the site's sign-in text and nothing else.
+  The text is compared as a whole, with our address, chain 11155111 and a time no more than five minutes away. No session is kept.
+
+## D19. The local judge uses the model of the network, on another machine
+
+- `ukur/hakim.py` scores texts with the official foundation, through the template and reward of the network's own kit, at a pinned commit. If an adapter is active on
+  the family, its weights are added first, because the node would use it. Package and foundation are not part of this repository or of the service.
+- `ukur/hakim/<name>.json` holds ten golden cases of a service with a reference, a right answer in other words and an answer that is nearly right. A case passes when our
+  answer scores at least halfway from the bad answer to the good one, which is the rule of the node. A service needs 8 of 10.
+- The judge is not always right. The adapters score some short right answers below a wrong one; `ukur/helaian.py` names these cases instead of hiding them. Our own
+  measurement is therefore a rehearsal: the node has other questions and other known answers.
+- `FX_NOW_EUR` is compared by the node as a number, within 0.5 %. The foundation's scores for `fx-midrate` say only that the sentence reads well.

@@ -24,7 +24,7 @@ import httpx
 
 from skrip.semak_gas import Refused as WalletRefused
 from skrip.semak_gas import wallet_address
-from teras import yaml_jana
+from teras import pintu, yaml_jana
 from teras.rantai import REGISTERED, Cast, Refused, intent_array, load_key, numbers, registration_id
 from teras.semak_pisah import leaf_problems
 from teras.tetapan import ROOT, intent_sets, limits, registration
@@ -32,10 +32,15 @@ from teras.tetapan import ROOT, intent_sets, limits, registration
 REGISTER = "registerMiner(string,bytes32,address,uint256,string[])"
 UPDATE = "updateMiner(uint256,string,bytes32,address,uint256,string[])"
 ENDED = ("deregistered", "superseded")
+FAILURES = (Refused, httpx.HTTPError, yaml_jana.Invalid, KeyError, OSError, ValueError)  # one service fails, the others go on
 
 
 def now():
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+
+
+def reason(error):
+    return str(error) if isinstance(error, Refused) else f"{type(error).__name__}: {error}"
 
 
 class Records:
@@ -139,6 +144,7 @@ def ensure_bond(cast, address, new_intents, dry, records):
     for action, signature, *args in steps:
         print(f"bond: {action} {args[-1]} (bond needs {need}, balance {balance}, allowance {allowance}){' (dry run, not sent)' if dry else ''}")
         if not dry:
+            pintu.ask()
             records.add(kind="bond", action=action, amount=args[-1])
             receipt = cast.send(cfg["usdc"], signature, *args, tip=cfg["priority_fee"])
             records.add(kind="bond_done", action=action, tx=receipt.get("transactionHash"))
@@ -173,6 +179,7 @@ def register(name, *, cast, address, records, intents=None, dry=False, fetch=dow
         expected = numbers(cast.call(cfg["diamond"], f"{signature}(uint256)", *args, sender=address))[0]  # cast call first, always
         if dry:
             return f"dry-{action}", expected
+        pintu.ask()
         records.add(kind="intent", service=name, action=action, url=url, sha=sha, intents=intents, expected_id=expected)
         try:
             receipt = cast.send(cfg["diamond"], signature, *args, tip=cfg["priority_fee"])
@@ -216,13 +223,16 @@ def main(argv=None):
         return 2
     records, code = Records(ROOT / registration()["records"]), 0
     for name in args.names:
-        entry = yaml_jana.entry(name)
-        intents = [entry["register"]] + (entry.get("later", []) if args.intents == "all" else [])
         try:
+            entry = yaml_jana.entry(name)
+            intents = [entry["register"]] + (entry.get("later", []) if args.intents == "all" else [])
             action, found = register(name, cast=cast, address=address, records=records, intents=intents, dry=args.dry_run)
             print(f"{name}: {action} id {found}")
-        except Refused as error:
-            print(f"{name}: refused: {error}", file=sys.stderr)
+        except pintu.Stopped as error:
+            print(f"{name}: {error}", file=sys.stderr)
+            return pintu.STOPPED_EXIT
+        except FAILURES as error:
+            print(f"{name}: refused: {reason(error)}", file=sys.stderr)
             code = 1
     return code
 

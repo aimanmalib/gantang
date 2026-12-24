@@ -1,0 +1,62 @@
+[
+ {
+  "case": "null-mx",
+  "reference": "Yes. example.com has one MX record, \"0 .\", a null MX: the domain accepts no mail.",
+  "good": "It does: a single null MX record (priority 0, target \".\"), which means no mail is accepted.",
+  "bad": "No. example.com has no MX record at all."
+ },
+ {
+  "case": "nameservers",
+  "reference": "ns0.wikimedia.org, ns1.wikimedia.org, ns2.wikimedia.org",
+  "good": "wikipedia.org is delegated to ns0.wikimedia.org, ns1.wikimedia.org and ns2.wikimedia.org.",
+  "bad": "wikipedia.org is delegated to ns1.wikipedia.org and ns2.wikipedia.org."
+ },
+ {
+  "case": "dmarc",
+  "reference": "Yes. _dmarc.example.com has the TXT record \"v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s\".",
+  "good": "It does, and the policy is p=reject, published in the TXT record at _dmarc.example.com.",
+  "bad": "It does, and the policy is p=none, published in the TXT record at _dmarc.example.com."
+ },
+ {
+  "case": "alias",
+  "reference": "www.github.com is a CNAME for github.com",
+  "good": "The CNAME target is github.com.",
+  "bad": "The CNAME target is github.github.io."
+ },
+ {
+  "case": "alias-followed",
+  "reference": "www.github.com resolves to 20.6.7.17 through the alias github.com",
+  "good": "It resolves to 20.6.7.17; www.github.com is an alias of github.com.",
+  "bad": "www.github.com has no A record."
+ },
+ {
+  "case": "reverse",
+  "reference": "dns.google",
+  "good": "The PTR record of 8.8.8.8 is dns.google.",
+  "bad": "The PTR record of 8.8.8.8 is resolver1.opendns.com."
+ },
+ {
+  "case": "expected-value",
+  "reference": "Yes. one.one.one.one resolves to 1.1.1.1 and 1.0.0.1.",
+  "good": "It does. Its A records are 1.1.1.1 and 1.0.0.1.",
+  "bad": "It does not. Its only A record is 1.0.0.1."
+ },
+ {
+  "case": "expected-value-wrong",
+  "reference": "No. one.one.one.one resolves to 1.1.1.1 and 1.0.0.1, not to 9.9.9.9.",
+  "good": "It does not; the A records are 1.1.1.1 and 1.0.0.1.",
+  "bad": "It does; 9.9.9.9 is one of its A records."
+ },
+ {
+  "case": "no-such-name",
+  "reference": "No. The name nope-does-not-exist-9921.com does not exist (NXDOMAIN), so it has no CAA record.",
+  "good": "There is none, because the domain itself does not exist.",
+  "bad": "There is one: 0 issue \"letsencrypt.org\"."
+ },
+ {
+  "case": "name-without-type",
+  "reference": "No. example.com has no CNAME record.",
+  "good": "There is no CNAME record at example.com.",
+  "bad": "example.com has a CNAME record that points to www.example.com."
+ }
+]

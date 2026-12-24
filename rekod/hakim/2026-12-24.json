@@ -1,0 +1,147 @@
+{
+ "date": "2026-12-24",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
+ "machine": "lab machine, 1 thread",
+ "engine_check": {
+  "texts": 6,
+  "largest_difference": 6e-05,
+  "what": "the kit's own engine (adapterexec) with adapter 1023 on two cases of dns-records"
+ },
+ "runs": [
+  {
+   "service": "invoice-match",
+   "judge": "adapter 1442",
+   "adapter_hash": "3a6a5ebbfdf245c460c7692c455651e0f1bb694d35488ab2a02ab7ed6ce74b9b",
+   "load_s": 7.4,
+   "seconds_per_text": 1.67,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 6,
+   "mean": {
+    "ours": 8.95,
+    "good": -0.35,
+    "bad": -3.5
+   },
+   "rows": [
+    {"case": "credit-applied", "ours": 10.1923, "good": 9.9983, "bad": -3.4348},
+    {"case": "credit-not-posted", "ours": 7.7203, "good": -7.0694, "bad": -0.7829},
+    {"case": "short-receipt", "ours": 9.7509, "good": 1.0927, "bad": -10.4653},
+    {"case": "price-over-order", "ours": 6.9719, "good": -9.2788, "bad": -13.1945},
+    {"case": "tax-left-out", "ours": 9.4225, "good": -2.9819, "bad": 2.8749},
+    {"case": "swapped-digits", "ours": 10.232, "good": 1.7274, "bad": -7.665},
+    {"case": "many-invoices", "ours": 9.9106, "good": 2.725, "bad": 3.1341},
+    {"case": "posted-twice", "ours": 9.3794, "good": 1.7414, "bad": 3.3269},
+    {"case": "discount-taken", "ours": 8.4279, "good": -2.9072, "bad": -7.9197},
+    {"case": "bad-sum", "ours": 7.449, "good": 1.4468, "bad": -0.8784}
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "adapter 1023",
+   "adapter_hash": "5d7ef95964de80562378e7a2ff442c44e1885a4d002495397b7836e5bf7e41b7",
+   "load_s": 6.3,
+   "seconds_per_text": 1.19,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 7,
+   "mean": {
+    "ours": 8.74,
+    "good": 3.52,
+    "bad": -10.39
+   },
+   "rows": [
+    {"case": "null-mx", "ours": 9.7647, "good": -1.7227, "bad": -13.0161},
+    {"case": "nameservers", "ours": 10.3013, "good": 8.9412, "bad": 9.4743},
+    {"case": "dmarc", "ours": 10.1894, "good": 6.2609, "bad": -13.0756},
+    {"case": "alias", "ours": 10.4398, "good": 10.266, "bad": -12.906},
+    {"case": "alias-followed", "ours": -2.4204, "good": 9.5583, "bad": -13.0117},
+    {"case": "reverse", "ours": 10.2384, "good": 9.1966, "bad": -8.4453},
+    {"case": "expected-value", "ours": 10.1276, "good": 10.0058, "bad": -13.2228},
+    {"case": "expected-value-wrong", "ours": 10.2214, "good": 9.6581, "bad": -13.1378},
+    {"case": "no-such-name", "ours": 10.096, "good": -13.3298, "bad": -12.9887},
+    {"case": "name-without-type", "ours": 8.4592, "good": -13.6024, "bad": -13.5354}
+   ]
+  },
+  {
+   "service": "fx-midrate",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "load_s": 8.9,
+   "seconds_per_text": 0.94,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "mean": {
+    "ours": 5.67,
+    "good": 5.55,
+    "bad": 3.8
+   },
+   "rows": [
+    {"case": "eur", "ours": 5.6606, "good": 4.9854, "bad": 4.342},
+    {"case": "cad", "ours": 5.5518, "good": 5.1159, "bad": 4.2073},
+    {"case": "sek", "ours": 5.6908, "good": 5.7281, "bad": 3.886},
+    {"case": "100-eur", "ours": 5.7467, "good": 5.6079, "bad": 4.8234},
+    {"case": "100-gbp", "ours": 5.624, "good": 5.7447, "bad": 3.6478},
+    {"case": "100-jpy", "ours": 5.7633, "good": 5.4447, "bad": 5.0842},
+    {"case": "inverse-pair", "ours": 5.6526, "good": 5.439, "bad": 1.6308},
+    {"case": "cross-without-dollar", "ours": 5.8882, "good": 5.8452, "bad": 4.0646},
+    {"case": "no-feed-central-bank", "ours": 5.6041, "good": 5.8199, "bad": 3.8505},
+    {"case": "per-wording", "ours": 5.5135, "good": 5.7807, "bad": 2.4653}
+   ]
+  },
+  {
+   "service": "invoice-match",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "load_s": 5.7,
+   "seconds_per_text": 1.96,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "mean": {
+    "ours": 6.13,
+    "good": 6.07,
+    "bad": 2.91
+   },
+   "rows": [
+    {"case": "credit-applied", "ours": 6.137, "good": 6.1046, "bad": -3.2413},
+    {"case": "credit-not-posted", "ours": 6.1246, "good": 6.0879, "bad": 4.7098},
+    {"case": "short-receipt", "ours": 6.0935, "good": 6.0593, "bad": -0.5301},
+    {"case": "price-over-order", "ours": 6.1646, "good": 6.1427, "bad": 5.9879},
+    {"case": "tax-left-out", "ours": 6.094, "good": 6.0213, "bad": 2.5691},
+    {"case": "swapped-digits", "ours": 6.1231, "good": 5.9749, "bad": 5.4282},
+    {"case": "many-invoices", "ours": 6.1117, "good": 6.0264, "bad": 5.8964},
+    {"case": "posted-twice", "ours": 6.172, "good": 6.0731, "bad": -0.1081},
+    {"case": "discount-taken", "ours": 6.0867, "good": 6.0048, "bad": 3.2163},
+    {"case": "bad-sum", "ours": 6.17, "good": 6.1583, "bad": 5.221}
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "load_s": 5.7,
+   "seconds_per_text": 1.3,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "mean": {
+    "ours": 5.96,
+    "good": 5.82,
+    "bad": 3.7
+   },
+   "rows": [
+    {"case": "null-mx", "ours": 5.952, "good": 5.8219, "bad": 3.5383},
+    {"case": "nameservers", "ours": 5.8636, "good": 5.7316, "bad": 5.7662},
+    {"case": "dmarc", "ours": 5.9986, "good": 5.8692, "bad": 5.7838},
+    {"case": "alias", "ours": 5.9047, "good": 5.7902, "bad": 2.8491},
+    {"case": "alias-followed", "ours": 6.0344, "good": 5.8317, "bad": -2.2033},
+    {"case": "reverse", "ours": 5.7948, "good": 5.615, "bad": 5.0191},
+    {"case": "expected-value", "ours": 6.019, "good": 5.9054, "bad": 4.7091},
+    {"case": "expected-value-wrong", "ours": 6.06, "good": 5.9172, "bad": 4.5759},
+    {"case": "no-such-name", "ours": 6.0283, "good": 5.9445, "bad": 2.8707},
+    {"case": "name-without-type", "ours": 5.9025, "good": 5.7783, "bad": 4.0439}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "note": "The local judge: the official foundation of the network, or the adapter that is active on the family, scores our answer between a known bad and a known good one, as the node does at registration.",
+ "node": "https://devnode.telegraphprotocol.com",
+ "intent_path": "/engine/v1/intents/",
+ "kit": "/cache/kit",
+ "base": "foundation/training-base",
+ "base_sha256": "49bca68b9a2988f5ded2fe43407460d1c0e97b42b902ead7d2b699841b84b891",
+ "kit_repo": "https://github.com/telegraphprotocol/telegraph-wasm-baseline",
+ "kit_commit": "702b82c",
+ "max_tokens": 512,
+ "batch": 4,
+ "adapter_bytes_max": 67108864,
+ "adapters": "/cache/adapters",
+ "cases_min": 10,
+ "pass_share": 0.8,
+ "cpu": 1,
+ "memory_gb": 5,
+ "cache": "gantang-hakim"
+}

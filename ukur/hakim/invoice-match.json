@@ -1,0 +1,62 @@
+[
+ {
+  "case": "credit-applied",
+  "reference": "Yes. $12,500.00 less the $500.00 credit memo is $12,000.00, which is what the ledger shows. Discrepancy: $0.",
+  "good": "It reconciles. After credit memo CM-77 the invoice comes to $12,000.00, equal to the ledger, so nothing is left to explain.",
+  "bad": "It does not reconcile. The invoice is $12,500.00 and the ledger $12,000.00, so $500.00 is unexplained."
+ },
+ {
+  "case": "credit-not-posted",
+  "reference": "No. The invoice less the credit memo is $12,000.00, but the ledger shows $12,500.00. Discrepancy: $500.00, the credit that was not posted.",
+  "good": "They differ by $500.00: credit memo CM-4 has not been posted, so the ledger is too high.",
+  "bad": "They match. The invoice is $12,500.00 and the ledger shows $12,500.00, so there is no discrepancy."
+ },
+ {
+  "case": "short-receipt",
+  "reference": "No. Only 115 of 120 units were received. Five units at $45.00 plus 8% tax, $243.00, should not be paid.",
+  "good": "Not in full. 5 units were billed but not received, which is $225.00 plus tax, $243.00 in all.",
+  "bad": "Yes, it is payable in full. Order, invoice and ledger all show 120 units and $5,832.00."
+ },
+ {
+  "case": "price-over-order",
+  "reference": "No. SKU-204 was billed at 8.90 instead of 8.10. The invoice is 5,055.00 and the ledger 4,935.00, a discrepancy of 120.00.",
+  "good": "There is a difference of 120.00, because 150 units of SKU-204 were invoiced at 0.80 more than the order price.",
+  "bad": "There is a difference of 80.00, because SKU-118 was invoiced above the order price."
+ },
+ {
+  "case": "tax-left-out",
+  "reference": "No. The ledger holds the net amount only. The 20% VAT of 1,800 EUR is missing, so the discrepancy is 1,800 EUR.",
+  "good": "It is off by 1,800 EUR: the VAT was never recorded in account 2100.",
+  "bad": "It reconciles: the net amount of 9,000 EUR is in the ledger, so the discrepancy is 0 EUR."
+ },
+ {
+  "case": "swapped-digits",
+  "reference": "No. The invoice is $180.00 higher than the ledger, probably a transposition of digits.",
+  "good": "The two are $180.00 apart; 4,310 was likely keyed as 4,130.",
+  "bad": "The two are $80.00 apart; the ledger is higher than the invoice."
+ },
+ {
+  "case": "many-invoices",
+  "reference": "INV-102 does not match: $750.00 on the invoice, $705.00 in the ledger, a difference of $45.00.",
+  "good": "The odd one is INV-102, which was posted $45.00 too low. The other two agree.",
+  "bad": "The odd one is INV-103, which was posted $45.00 too low. The other two agree."
+ },
+ {
+  "case": "posted-twice",
+  "reference": "The discrepancy is $2,400.00. The ledger shows $4,800.00 for an invoice of $2,400.00.",
+  "good": "The ledger is overstated by $2,400.00 because of the duplicate posting.",
+  "bad": "There is no discrepancy: the ledger entry of $2,400.00 equals the invoice."
+ },
+ {
+  "case": "discount-taken",
+  "reference": "Yes. A 2% discount on $5,000 is $100, so a payment of $4,900 settles the invoice in full.",
+  "good": "It does. The $100 gap is exactly the early payment discount.",
+  "bad": "It does not. The payment is $100 short and the invoice is still open for that amount."
+ },
+ {
+  "case": "bad-sum",
+  "reference": "No. The lines add up to $1,800.00 (10 x $80.00 + 4 x $250.00), so the stated total of $1,900.00 is $100.00 too high.",
+  "good": "The invoice total is wrong: its lines come to $1,800.00, $100.00 less than what was billed and posted.",
+  "bad": "Everything agrees: the invoice total and the ledger are both $1,900.00."
+ }
+]

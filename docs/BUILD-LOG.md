@@ -106,3 +106,13 @@
 - Tested against a fake `cast` and a fake node: a second run does not register again, a send without a recorded result blocks the next one, a family name, an
   evaluator intent, another chain and a YAML whose public bytes differ are all refused before any transaction.
 - `semak_pisah.py` against the node on 24 December 2026 22:39 UTC: the sets are apart (M + R 64, K 18, A 14) and every intent in them is canonical there.
+
+## 24 December 2026: sign-in, the queue on the clock, and a judge of our own
+
+- The project's test wallet signed in to the hackathon site once, through the site's own page. No challenge for humans appeared.
+- `teras/kitar.py` survives a service that fails in any of the expected ways and obeys the owner's stop file (decision D18).
+- The local judge (decision D19) scored ten cases of each pilot on the lab machine with one thread; the scores are in `rekod/hakim/2026-12-24.json`. With the judge the
+  node uses now, our answers passed 10 of 10 (`invoice-match`), 9 of 10 (`dns-records`) and 10 of 10 (`fx-midrate`, foundation).
+- The foundation put the right answer above the wrong one in 29 of 30 cases. The active adapters did so in 6 of 10 (`invoice-match`) and 7 of 10 (`dns-records`): they
+  mark down some short right answers. On average every judge scored the right answers higher.
+- The network kit's own engine gave the same scores as `ukur/hakim.py` for the six texts that were tried; the largest difference is 0.00006.

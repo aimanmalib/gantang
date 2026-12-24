@@ -1,0 +1,62 @@
+[
+ {
+  "case": "eur",
+  "reference": "1 USD = 0.9368 EUR",
+  "good": "One US dollar is worth 0.937 euros at the mid-market rate.",
+  "bad": "One US dollar is worth 1.0675 euros at the mid-market rate."
+ },
+ {
+  "case": "cad",
+  "reference": "1 USD = 1.4369 CAD",
+  "good": "The mid-market rate is 1.437 Canadian dollars per US dollar.",
+  "bad": "The mid-market rate is 1.347 Canadian dollars per US dollar."
+ },
+ {
+  "case": "sek",
+  "reference": "1 USD = 10.514 SEK",
+  "good": "The dollar trades at about 10.51 Swedish kronor.",
+  "bad": "The dollar trades at about 11.51 Swedish kronor."
+ },
+ {
+  "case": "100-eur",
+  "reference": "100 USD = 93.68 EUR",
+  "good": "You would get about 93.68 euros at the mid-market rate.",
+  "bad": "You would get about 106.75 euros at the mid-market rate."
+ },
+ {
+  "case": "100-gbp",
+  "reference": "100 USD = 78.40 GBP",
+  "good": "About 78.40 pounds sterling.",
+  "bad": "About 87.40 pounds sterling."
+ },
+ {
+  "case": "100-jpy",
+  "reference": "100 USD = 16,186 JPY",
+  "good": "Roughly 16,186 yen at the mid-market rate.",
+  "bad": "Roughly 1,618 yen at the mid-market rate."
+ },
+ {
+  "case": "inverse-pair",
+  "reference": "1 EUR = 1.0675 USD",
+  "good": "One euro buys 1.0675 US dollars.",
+  "bad": "One euro buys 0.9368 US dollars."
+ },
+ {
+  "case": "cross-without-dollar",
+  "reference": "250 GBP = 298.72 EUR",
+  "good": "250 pounds is about 298.72 euros.",
+  "bad": "250 pounds is about 209.23 euros."
+ },
+ {
+  "case": "no-feed-central-bank",
+  "reference": "1,500 USD = 6,254.96 MYR",
+  "good": "That is about 6,255 ringgit.",
+  "bad": "That is about 5,625 ringgit."
+ },
+ {
+  "case": "per-wording",
+  "reference": "1 USD = 161.86 JPY",
+  "good": "A dollar is about 161.9 yen.",
+  "bad": "A dollar is about 116.9 yen."
+ }
+]

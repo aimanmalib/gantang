@@ -9,7 +9,7 @@ min_price_usdc: 10000          # 6 decimals: 0.01 test USDC, the network floor
 priority_fee: 0.01gwei         # tip on every transaction
 approve_usdc: 50000000         # allowance given to the Diamond when it is below the next bond (test USDC, 6 decimals)
 mint_usdc: 50000000            # test USDC minted when the balance is below the next bond
-cast: cast                     # Foundry binary
+cast: ~/.foundry/bin/cast    # Foundry binary; cron has no PATH to it
 cast_timeout_s: 180
 download_timeout_s: 20
 
@@ -19,6 +19,7 @@ lock: state/dompet.lock        # one sender at a time for every project that use
 queue: state/sedia-daftar.json # services that passed the local judge (written by a host step, read by kitar)
 status: state/status.jsonl     # one line each time a registration changes state on the node
 gas_marker: state/gas-sepolia.txt
+stop_file: ~/.local/state/peranan/henti   # while it exists, no transaction is sent
 
 # The key file is JSON outside the repository; the first of these fields that holds a 32-byte hex key is used.
 key_fields: [private_key, privateKey, kunci_peribadi, kunci, key]

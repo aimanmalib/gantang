@@ -5,8 +5,8 @@
 1. No gas marker = nothing is sent; the round only reads the node.
 2. `teras/semak_pisah.py` must exit 0, or the round stops before any send.
 3. Each service named in `state/sedia-daftar.json` (written only for services that passed the local judge) and not yet registered is
-   registered with its single `register` intent. A refusal is printed and the next service is tried.
-4. `teras/pantau.py` reads the node for every registration.
+   registered with its single `register` intent. Whatever goes wrong with one service is printed and the next one is tried.
+4. `teras/pantau.py` reads the node for every registration, also after a round in which something failed.
 
 A service that already has an id is never registered again here; repairs go through `teras/daftar.py` by hand.
 """
@@ -16,8 +16,8 @@ import os
 import sys
 from pathlib import Path
 
-from teras import pantau, semak_pisah
-from teras.daftar import Records, register, tools
+from teras import pantau, pintu, semak_pisah
+from teras.daftar import FAILURES, Records, reason, register, tools
 from teras.rantai import Refused
 from teras.tetapan import ROOT, registration
 
@@ -32,14 +32,19 @@ def queued(path):
 
 
 def cycle(root, make_tools, *, check=semak_pisah.main, get=pantau.http_get, send=register, out=print):
-    """Returns the exit code: 0 round done, 1 the sets overlap, 2 the sets could not be checked."""
-    cfg = registration()
+    """Returns the exit code: 0 round done, 1 the sets overlap, 2 the sets could not be checked, 5 stopped by the owner."""
+    cfg, ended = registration(), 0
     records = Records(root / cfg["records"])
     waiting = [name for name in queued(root / cfg["queue"]) if records.state(name)["id"] is None]
     if not (root / cfg["gas_marker"]).is_file():
         out(f"kitar: no gas marker; {len(waiting)} waiting")
     elif waiting:
-        cast, address = make_tools()
+        try:
+            cast, address = make_tools()
+        except Refused as error:
+            out(f"kitar: refused: {error}")
+            pantau.poll(records, root / cfg["status"], get=get, out=out)
+            return 2
         code = check(["--address", address])
         if code != 0:
             out(f"kitar: semak_pisah exit {code}; nothing sent")
@@ -48,10 +53,14 @@ def cycle(root, make_tools, *, check=semak_pisah.main, get=pantau.http_get, send
             try:
                 action, found = send(name, cast=cast, address=address, records=records, lock=root / cfg["lock"])
                 out(f"kitar: {name} {action} id {found}")
-            except Refused as error:
-                out(f"kitar: {name} refused: {error}")
+            except pintu.Stopped as error:
+                out(f"kitar: {error}")
+                ended = pintu.STOPPED_EXIT
+                break
+            except FAILURES as error:
+                out(f"kitar: {name} refused: {reason(error)}")
     pantau.poll(records, root / cfg["status"], get=get, out=out)
-    return 0
+    return ended
 
 
 def main(argv=None):

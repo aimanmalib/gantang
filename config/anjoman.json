@@ -1,0 +1,22 @@
+{
+  "note": "One sign-in to the hackathon site with the project's test wallet. Only the sign-in text below is ever signed; {address}, {nonce} and {issued} are the only parts that vary.",
+  "page": "https://anjoman.ai/auth?next=%2Fdashboard%2Fsubmit",
+  "button": "Connect a wallet",
+  "me": "/api/auth/me",
+  "nonce_path": "/api/auth/nonce",
+  "marker": "state/anjoman.json",
+  "wait_s": 30,
+  "issued_within_s": 300,
+  "message": [
+    "integrate.telegraphprotocol.com wants you to sign in with your Ethereum account:",
+    "{address}",
+    "",
+    "Sign in to Telegraph.",
+    "",
+    "URI: https://integrate.telegraphprotocol.com",
+    "Version: 1",
+    "Chain ID: 11155111",
+    "Nonce: {nonce}",
+    "Issued At: {issued}"
+  ]
+}

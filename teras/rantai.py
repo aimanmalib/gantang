@@ -1,9 +1,10 @@
-"""Talk to Ethereum Sepolia through Foundry's `cast`. Nothing here reads or prints a key except `Cast.send`.
+"""Talk to Ethereum Sepolia through Foundry's `cast`. Nothing here reads or prints a key except where `signed=True`.
 
 `cast` takes a raw key only as `--private-key`; there is no environment variable for it. The key therefore stays in this process's
 memory and in the argument list of the one `cast` child that signs, and every message that leaves this module has it blanked out.
 """
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -39,7 +40,7 @@ def intent_array(intents):
 
 class Cast:
     def __init__(self, rpc, binary="cast", timeout=180, key=None, run=subprocess.run):
-        self.rpc, self.binary, self.timeout, self._key, self._run = rpc, binary, timeout, key, run
+        self.rpc, self.binary, self.timeout, self._key, self._run = rpc, os.path.expanduser(binary), timeout, key, run
 
     def blank(self, text):
         if self._key:
@@ -75,6 +76,10 @@ class Cast:
 
     def signer(self):
         return self.run("wallet", "address", signed=True, network=False).strip()
+
+    def sign_message(self, text):
+        """personal_sign (EIP-191) of a text the caller has checked."""
+        return self.run("wallet", "sign", text, signed=True, network=False).strip()
 
     def send(self, to, signature, *args, tip):
         receipt = json.loads(self.run("send", to, signature, *args, "--priority-gas-price", tip, "--json", signed=True))
