@@ -276,6 +276,25 @@ STILL_TO_COME = [
     "There is a {a} {k}. At the audit.",
     "There is a {a} {k} at Christmas.",
     "{K} of {a} Easter.",
+    # A figure in any notation that is no sum, share, document number or count of goods (D15).
+    "The {a} {k} is issued 01/03/27.",
+    "The {a} {k} is issued in 06/27.",
+    "The {a} {k} applies 01/03/27.",
+    "The {a} {k} is granted 1.3.2027.",
+    "The {a} {k} is issued in 01.03.27.",
+    "The {a} {k} is issued by T+30.",
+    "The {a} {k} agreed last week is issued 01/03/27.",
+    "The {a} {k} is issued in W09.",
+    "There is a {a} {k}. It is issued 01/03/27.",
+    "There is a {a} {k}. 01/03/27.",
+    "01/03/27: {k} of {a}.",
+    "{K} of {a} 01/03/27.",
+    "{K} of {a}, 01/03/27.",
+    "{K} of {a} 30 days.",
+    "{K} of {a} 1/6.",
+    "{K} of {a} '27.",
+    "{K} of {a} net 30.",
+    "{K} of {a} D+5.",
 ]
 # The same times with a past tense, and plain statements without a time.
 GIVEN_WITH_A_TIME = [
@@ -306,6 +325,11 @@ GIVEN_WITH_A_TIME = [
     "The {a} {k} is deducted from the total.",
     "A {k} of {a} is applied on invoice INV-61.",
     "A {a} {k} is applied in full.",
+    "The {a} {k} was issued 01/03/27.",
+    "The {a} {k} was issued in 06/27.",
+    "The {a} {k} was granted 1.3.2027.",
+    "We received a {a} {k} 01/03/27.",
+    "The {a} {k} is applied to the invoice.",
 ]
 PAID = [
     "We paid a {a} {k}.",
@@ -412,6 +436,18 @@ def test_a_name_in_a_credit_is_a_time_unless_the_text_gives_it_elsewhere():
         assert reply(text)[2] is unsure
 
 
+def test_a_figure_next_to_a_planned_credit_is_a_date_unless_it_is_known():
+    """The number of an invoice, a reference that the question gives elsewhere and a count of goods are known; the same date given twice is still a date."""
+    for bill, said, unsure in (("Invoice INV-61 is $4,000.", "The $300 credit is applied to invoice INV-61.", False),
+                               ("Acme billed INV-61 for $4,000.", "The $300 credit is applied on INV-61.", False),
+                               ("Invoice INV-61 is $4,000.", "Credit of $300 for 3 laptops.", False),
+                               ("Invoice INV-61 is $4,000.", "Credit of $300 for 3 days.", True),
+                               ("Invoice INV-61 dated 01/03/27 is $4,000.", "The $300 credit is issued 01/03/27.", True)):
+        got, off, doubted, text = reply(f"{bill} {said} The ledger shows $3,700.")
+        assert doubted is unsure, said
+        assert ("300.00 could not be placed" in text) is unsure
+
+
 def test_a_credit_that_only_the_ledger_misses_still_counts():
     got, off, unsure, _ = reply("Invoice INV-61 is $4,000. The $300 credit is not in the ledger. The ledger shows $4,000.")
     assert (got, off, unsure) == (False, 300, False)
@@ -420,7 +456,7 @@ def test_a_credit_that_only_the_ledger_misses_still_counts():
 @pytest.mark.parametrize("part", range(4))
 def test_blind_sentences_are_never_wrong_with_full_confidence(part):
     """Written by somebody who had not seen the rules."""
-    assert len(BLIND) > 3400
+    assert len(BLIND) > 3450
     assert wrong_and_sure(BLIND[part::4]) == []
 
 

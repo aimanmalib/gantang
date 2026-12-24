@@ -140,3 +140,19 @@ capitals passed for a name. A longer list would miss the next wording, so the ru
 The past tense is not affected: "was issued in Q2" and "we received a credit at the audit" count as before.
 
 Of the 3,011 sentences of D11, 918 are still answered with full confidence, and so are all 838 sentences of `ujian/ayat-invois.json`.
+
+## D15. A figure next to a credit is a date unless it is known to be something else
+
+Extends D14. "The $300 credit is issued 01/03/27", "in 06/27" and "by T+30" were still counted with full confidence, because any longer word with a digit passed for a
+document number. Dates have too many notations to list, so the figure itself now has to be known. In a clause about a credit, discount or payment that is not in the past
+tense, every figure must be one of these:
+
+- a sum of money or a percentage;
+- a number that follows "invoice", "bill", "order", "PO", "note", "ref", "no." and the like;
+- a reference in the form of "INV-61" that the question also gives elsewhere. A date that is given twice is still a date;
+- a count of goods ("3 laptops", "200 bolts at $1.50").
+
+Any other figure lowers the confidence, and the amount is named in the reply. A sentence that holds nothing but such a figure ("There is a $300 credit. 01/03/27.") does
+the same. The past tense is not affected: "was issued 01/03/27" keeps full confidence.
+
+The cost is some doubt about harmless references that the question names only once ("is applied under CN-104").

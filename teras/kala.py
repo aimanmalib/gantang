@@ -163,6 +163,31 @@ def _unclear(after, others):
     return False
 
 
+# Decision D15: a figure next to a giving that is not in the past has to be one of these, or it may be a date.
+FIGURE = re.compile(r"[^\s,;:()?!]*\d(?:[^\s;()?!,]|,(?=\d))*")
+SHARE_OR_MONEY = re.compile(r"[\d.,]+%|(?:[A-Z]{1,3})?[$€£¥][\d.,]+[kKmM]?")
+CURRENCY_BEFORE = re.compile(r"(?:\b(?:usd|eur|gbp|myr|rm|sgd|aud|cad|chf|jpy|inr)|[$€£¥])\s*$", re.I)
+UNIT_AFTER = re.compile(r"\s*(?:%|percent\b|(?:usd|eur|gbp|myr|sgd|aud|cad|chf|jpy|inr|dollars?|euros?|pounds?)\b)", re.I)
+NAMED_BEFORE = re.compile(r"\b(?:invoice|bill|order|po|note|memo|ref(?:erence)?|no|number|receipt|account|contract)\b\.?\s*(?:(?:no|number)\b\.?\s*)?#?\s*$", re.I)
+REFERENCE = re.compile(r"[A-Za-z]{2,}[-/#]?\d[\w-]*")  # "INV-61", known only when the question gives it elsewhere
+COUNTED = re.compile(r"\s+([a-z]+)\b(\s+(?:at|@)\s+[$€£¥])?")  # "3 laptops", "200 bolts at $1.50"
+
+
+def _loose_figure(clause, others):
+    """A figure that is no sum, share, number of a document or count of goods, so it may be a date in any notation."""
+    for match in FIGURE.finditer(clause):
+        name, before, after = match.group().strip(".'’\"*"), clause[:match.start()], clause[match.end():]
+        if SHARE_OR_MONEY.fullmatch(name) or CURRENCY_BEFORE.search(before) or UNIT_AFTER.match(after) or NAMED_BEFORE.search(before):
+            continue
+        if REFERENCE.fullmatch(name) and re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", others):
+            continue
+        counted = COUNTED.match(after)
+        if name.isdigit() and counted and not TIME_WORD.match(counted[1]) and (counted[2] or counted[1] in words()["goods"].split()):
+            continue
+        return True
+    return False
+
+
 @lru_cache(maxsize=256)
 def maybe_a_plan(said, text, payment=False):
     """The present tense, or no verb, next to something that may be a time. `text` is the question: a name that it gives elsewhere is no time."""
@@ -172,9 +197,9 @@ def maybe_a_plan(said, text, payment=False):
     if len(clauses) > 1 and OPENING.match(clauses[0]) and _happened(clauses[1]):
         clauses = clauses[1:]  # "On Friday, the supplier issued a credit"
     for clause in clauses:
-        if not listed and not _happened(clause) and (_strange(clause, others) or CLOCK.search(clause)):
+        if not listed and not _happened(clause) and (_strange(clause, others) or CLOCK.search(clause) or _loose_figure(clause, others)):
             return True
         for after in GIVES.split(clause)[1:]:  # from one verb to the next, so that a long question is read once
-            if not _happened(after) and (_strange(after, others, given=True) or _unclear(after, others)):
+            if not _happened(after) and (_strange(after, others, given=True) or _unclear(after, others) or _loose_figure(after, others)):
                 return True
     return False

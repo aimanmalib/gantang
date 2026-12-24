@@ -43,7 +43,8 @@ ABOUT_IT = (rf"(?:(?:it|this|that|they)|the\s+(?:\w+\s+)?{KINDS}(?:\s+(?:note|me
 SAID_LATER = re.compile(rf"^\W*(?:(?:and|but)\s+)?{ABOUT_IT}", re.I)
 SAID_ALSO = re.compile(rf"(?:[,;]|\b(?:and|but|though|although|because|while))\s+{ABOUT_IT}", re.I)
 # "It is given at the audit.", "At the audit.": what a sentence without an amount must look like to tell when the reduction is given.
-ABOUT_GIVING = re.compile(rf"^\W*(?:(?:and|but|only|just)\s+)*(?:it|this|that|they|(?:the|this|that)\s+(?:\w+\s+)?{KINDS}|in|on|at|by|from|after|before)\b", re.I)
+ABOUT_GIVING = re.compile(rf"^\W*(?:(?:and|but|only|just)\s+)*(?:it|this|that|they|(?:the|this|that)\s+(?:\w+\s+)?{KINDS}|in|on|at|by|from|after|before)\b|"
+                          r"^\W*\S*\d\S*(?:\s+[a-z]+)?\W*$", re.I)  # or a bare "01/03/27.", "30 days."
 BARE_NO = re.compile(r"(?:^|[.?!]\s+)no\b[.,!]?(?=\s+[a-z]|\s*$)", re.I)
 REASON = re.compile(r"\b(?:explains?|account(?:s|ed)?|covers?|difference|discrepancy|gap|why|what|match\w*|reconcile\w*|agree|ledger|books|how)\b", re.I)
 # Given back, given to somebody else, or a thing of the past.

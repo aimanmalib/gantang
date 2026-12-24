@@ -81,3 +81,10 @@
 - `ujian/ayat-berlaku.json` now holds 3,436 sentences, 460 of them from this set. The answers come from its writer and were not all checked by hand.
 - 8,000 characters of "the $5 credit applies" took 3.3 s of processor time before this change, over the limit of 1.5 s of the speed test. The times of a clause are now found once, and the speed
   test covers three such questions.
+
+## 25 December 2026: invoice-match doubts a credit next to an unknown figure
+
+- A review found that a planned credit with a numeric date ("is issued 01/03/27", "is issued by T+30") was still taken off with confidence 0.99. The new rule is
+  decision D15. Of 39 such statements, 33 were answered with full confidence before the change and none after it.
+- 40 everyday questions were written before the first run, by the author of the rule. None was wrong with full confidence, and 22 were answered with it. They are in
+  `ujian/ayat-berlaku.json`, which now holds 3,476 sentences.
