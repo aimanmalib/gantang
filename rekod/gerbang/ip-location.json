@@ -1,9 +1,9 @@
 {
  "service": "ip-location",
  "passed": true,
- "checked_at": "2026-12-25T19:03:22Z",
- "release": "493ed5401fc4",
- "version": "1.0.0",
+ "checked_at": "2026-12-25T21:07:57Z",
+ "release": "34fca80f7769",
+ "version": "1.0.1",
  "register": "IP_GEOLOCATION_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/ip-location-v1.yaml",
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.29,
-  "max_s": 1.51,
+  "p95_s": 1.1,
+  "max_s": 1.19,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

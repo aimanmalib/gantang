@@ -74,7 +74,7 @@
   "patch": "required checks on GitHub: build success, docs-preview skipped, license-scan neutral",
   "verdict": "passed",
   "confidence": 0.99,
-  "starts": "Yes, the checks passed: build succeeded; docs-preview skipped; license-scan did not succeed but does not count"
+  "starts": "The checks passed: build succeeded; docs-preview skipped; license-scan did not succeed but does not count"
  },
  {
   "question": "Matrix results for commit 3e9d1aa:\npython 3.11: success\npython 3.12: success\npython 3.13: success\npython 3.15-dev: failure (continue-on-error: true)\nThere are no other jobs in the GitHub Actions workflow and continue-on-error is set at job level. What will the workflow run conclusion be?",

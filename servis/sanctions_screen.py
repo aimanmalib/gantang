@@ -6,7 +6,7 @@ from teras import sekatan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "

@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
-from teras import balasan, katalog
+from teras import arah, balasan, katalog
 from teras.klien import Client, SourceDown
 from teras.pagar import Blocked
 from teras.tetapan import ROOT, limits
@@ -54,7 +54,7 @@ async def run(service, params, client):
         ask = katalog.Ask(question, clean, service.entry.get("options", {}))
         try:
             async with asyncio.timeout(service.entry.get("timeout_s", limits()["request_timeout_s"])):
-                body = await service.module.answer(ask, client)
+                body = arah.facing(await service.module.answer(ask, client), question, service.entry.get("asks_opposite"))
         except Blocked as reason:
             body = balasan.refused(str(reason), method)
         except SourceDown as reason:

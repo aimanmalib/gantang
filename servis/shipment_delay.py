@@ -9,7 +9,7 @@ from teras.klien import SourceDown
 from teras.soalan import WORDS
 from teras.tarikh import dates
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
           "factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, "
           "peak season, ...), a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit "
@@ -136,6 +136,8 @@ async def answer(ask, client):
     buffer = found.get("buffer")
     if buffer is None and "eta" in found and "deadline" in found:
         buffer = (found["deadline"] - found["eta"]).days
+    elif buffer is not None and "eta" in found and "deadline" in found and found["eta"] > found["deadline"]:
+        buffer -= (found["eta"] - found["deadline"]).days  # "due 3 May, now 9 May, 4 days of buffer": the slip has used the buffer up
     if buffer is not None and found.get("already_late"):
         buffer -= found["already_late"]
     if buffer is None:
@@ -151,7 +153,7 @@ async def answer(ask, client):
     if buffer is None:
         reasons.append("no deadline or buffer given, so this is the chance of any delay")
     elif buffer < 0:
-        reasons.append(f"the expected arrival is {days(-buffer)} after the deadline")
+        reasons.append(f"the expected arrival is {days(-buffer)} after the deadline{' and its buffer' if 'buffer' in found else ''}")
     else:
         reasons.append(f"{days(buffer)} of buffer against a mean delay of {days(opts['mean_delay_days'][mode])} when late")
     what = "a delay" if buffer is None else "missing the deadline"

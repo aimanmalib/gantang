@@ -149,79 +149,6 @@
    ]
   },
   {
-   "service": "tls-cert",
-   "judge": "foundation",
-   "adapter_hash": null,
-   "answers_sha256": "7a93db17a35856ab44488f03793e84f97bd1cc382baf232eb89265765212b39b",
-   "load_s": 3.9,
-   "seconds_per_text": 1.06,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "google",
-     "ours": 5.8671,
-     "good": 5.8829,
-     "bad": 0.3234
-    },
-    {
-     "case": "github-question",
-     "ours": 6.0322,
-     "good": 5.9932,
-     "bad": -2.5525
-    },
-    {
-     "case": "expired",
-     "ours": 5.8866,
-     "good": 5.8895,
-     "bad": 2.7573
-    },
-    {
-     "case": "self-signed-question",
-     "ours": 5.9831,
-     "good": 5.9797,
-     "bad": -5.9563
-    },
-    {
-     "case": "wrong-host",
-     "ours": 6.0293,
-     "good": 5.887,
-     "bad": 2.9651
-    },
-    {
-     "case": "untrusted-root",
-     "ours": 6.0208,
-     "good": 6.0079,
-     "bad": -4.3347
-    },
-    {
-     "case": "url-with-path",
-     "ours": 5.9258,
-     "good": 5.9805,
-     "bad": 0.1364
-    },
-    {
-     "case": "example-com",
-     "ours": 5.9804,
-     "good": 5.9569,
-     "bad": 0.2036
-    },
-    {
-     "case": "cloudflare-expiry-window",
-     "ours": 5.8564,
-     "good": 5.9933,
-     "bad": 3.6048
-    },
-    {
-     "case": "tls-v1-2-host",
-     "ours": 5.9946,
-     "good": 5.9372,
-     "bad": 1.983
-    }
-   ]
-  },
-  {
    "service": "company-register",
    "judge": "adapter 1434",
    "adapter_hash": "ac2752d69e8e6c939501a20b4d732ee582f6146c5685e2e00b637d19f6382b22",
@@ -2189,6 +2116,79 @@
      "ours": 0.9798,
      "good": -6.6783,
      "bad": -7.7212
+    }
+   ]
+  },
+  {
+   "service": "tls-cert",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "dc8f69e5b45e058af6e649a9bd322a760588f48c3e466a800e21bfe6e8c10a46",
+   "load_s": 4.5,
+   "seconds_per_text": 1.12,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "google",
+     "ours": 5.8671,
+     "good": 5.8829,
+     "bad": 0.3234
+    },
+    {
+     "case": "github-question",
+     "ours": 6.0322,
+     "good": 5.9932,
+     "bad": -2.5525
+    },
+    {
+     "case": "expired",
+     "ours": 5.8866,
+     "good": 5.8895,
+     "bad": 2.7573
+    },
+    {
+     "case": "self-signed-question",
+     "ours": 5.9831,
+     "good": 5.9797,
+     "bad": -5.9563
+    },
+    {
+     "case": "wrong-host",
+     "ours": 6.0293,
+     "good": 5.887,
+     "bad": 2.9651
+    },
+    {
+     "case": "untrusted-root",
+     "ours": 6.0208,
+     "good": 6.0079,
+     "bad": -4.3347
+    },
+    {
+     "case": "url-with-path",
+     "ours": 5.9258,
+     "good": 5.9805,
+     "bad": 0.1364
+    },
+    {
+     "case": "example-com",
+     "ours": 5.9804,
+     "good": 5.9569,
+     "bad": 0.2036
+    },
+    {
+     "case": "cloudflare-expiry-window",
+     "ours": 5.7961,
+     "good": 5.9933,
+     "bad": 3.6048
+    },
+    {
+     "case": "tls-v1-2-host",
+     "ours": 5.9946,
+     "good": 5.9372,
+     "bad": 1.983
     }
    ]
   }

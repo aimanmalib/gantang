@@ -7,7 +7,7 @@ from teras import syarikat
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "The company is looked up in Wikidata by name (for a web domain, by the name in the domain, and the item must list that domain as its official "
     "website, P856). Only items that read as organisations (employees P1128, industry P452, headquarters P159 or website P856) are taken, and those that hold "
@@ -147,11 +147,14 @@ async def answer(ask, client):
         "name": "",
         "closest": f" No item is labelled exactly {name}; this is Wikidata's closest organisation.",
     }[how]
+    other = re.findall("|".join(rule["not_given"]), ask.question or "", re.I)
+    if other:
+        limits = [f"Asked for but not given by this service: {', '.join(dict.fromkeys(word.lower() for word in other))}.", *limits]
     return reply(
         "; ".join(parts) + f", by Wikidata ({item['id']})." + note,
         verdict="found" if how != "closest" else "closest_match",
         method=METHOD,
-        confidence="single" if how != "closest" else "partial",
+        confidence="single" if how != "closest" and not other else "partial",
         fields={"company": label, "domain": site, "employee_count": count, "industry": industry, "headquarters": headquarters},
         employee_count_date=year,
         wikidata_id=item["id"],

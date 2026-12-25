@@ -51,6 +51,11 @@ PLACE = re.compile(
     r"|(?-i:\b(?:[A-Z][a-z]+\s+){1,2})(?:warehouse|depot|DC|distribution cent(?:er|re))\b",
     re.I,
 )
+HOUSE = r"(?:warehouse|depot|DC|distribution cent(?:er|re)|store)"
+TWO_HOUSES = re.compile(  # "40 units of X in the east warehouse and 25 in the west"
+    rf"\b({NUM})\s+(?:units?\s+|pcs\s+|pieces\s+)?((?:of\s+)?(?:SKU\s+)?[\w-]{{0,20}}?)\s*\b(?:in|at)\s+(?:the\s+|our\s+)?([a-z]+)\s+{HOUSE}s?\s*,?\s+and\s+"
+    rf"({NUM})\s+(?:units?\s+|pcs\s+|pieces\s+)?(?:in|at)\s+(?:the\s+|our\s+)?([a-z]+)\b(?:\s+{HOUSE})?", re.I
+)
 SPLIT = re.compile(r";|\n|[()]|,(?!\d{3}(?!\d))|[.?!](?=\s|$)|\b(?:and|but|with|while|less|minus|plus|of which|then|after|against|versus|vs|if)\b", re.I)
 
 
@@ -90,6 +95,7 @@ def tidy(place):
 def read(text, today_dates=()):
     """Everything the text states about the stock."""
     out = Read({})
+    text = TWO_HOUSES.sub(lambda m: f"{m[2]}. Warehouse {m[3].title()}: {m[1]} on hand; Warehouse {m[5].title()}: {m[4]} on hand", text)
     if match := SKU.search(text):
         out.sku = match.group(1) or match.group(2)
     blank = list(re.sub(r"(?<=[A-Za-z])_(?=[A-Za-z])", " ", text))  # on_hand=18

@@ -1,0 +1,44 @@
+{
+ "service": "weather",
+ "passed": true,
+ "checked_at": "2026-12-25T21:12:18Z",
+ "release": "34fca80f7769",
+ "version": "1.0.1",
+ "register": "WEATHER_FORECAST_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/weather-v1.yaml",
+  "sha256": "0x366b588fe30edb391617c8ca85ddb6782eb7cc28b9a1bc4377d037501ec440e9"
+ },
+ "golden": {
+  "cases": 12,
+  "edge": 6,
+  "correct": 12
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 980",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "met-norway",
+  "metar",
+  "metar-station",
+  "nws",
+  "open-meteo",
+  "open-meteo-places"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.7,
+  "max_s": 0.79,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

@@ -1,8 +1,8 @@
 {
  "service": "macro-print",
  "passed": true,
- "checked_at": "2026-12-25T19:03:26Z",
- "release": "493ed5401fc4",
+ "checked_at": "2026-12-25T21:08:08Z",
+ "release": "34fca80f7769",
  "version": "1.0.0",
  "register": "MACRO_ECONOMIC_INDICATOR_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.72,
-  "max_s": 2.23,
+  "p95_s": 1.69,
+  "max_s": 1.69,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -6,7 +6,7 @@ import pytest
 
 from app import run
 from servis import ip_location, paper_search, sanctions_screen, vendor_check
-from teras import kerentanan, pakej
+from teras import arah, katalog, kerentanan, pakej
 from teras.katalog import Ask, live
 from ukur.rakaman import Replay
 
@@ -316,3 +316,55 @@ def test_triage_begins_with_the_score():
 def test_an_it_load_is_not_given_as_the_total():
     body = ask("datacenter-pue", "We know the IT load of the Oslo site is 850 kW and that the outside air is 4 °C. What total power does the site take?")
     assert body["confidence"] <= 0.5 and body["answer"].startswith("The total power cannot be determined: 850 kW")
+
+
+@pytest.mark.parametrize(
+    "service, question, start",
+    [
+        ("patch-check", "All 20 tests passed. Is the patch broken?", "The checks passed"),
+        ("patch-check", "The build failed. Is the patch broken?", "The checks did not pass"),
+        ("patch-check", "All 20 tests passed. Did CI pass?", "Yes, the checks passed"),
+        ("fare-rules", "The fare is non-refundable. Is the ticket non-refundable?", "The fare is non-refundable"),
+        ("product-code", "Is 4006381333932 an invalid EAN?", "This product is likely counterfeit"),
+        ("document-seal", "The signing certificate expired on 2025-03-01 and the document was signed on 2025-06-10. Is the document forged?", "Not valid as it stands"),
+        ("text-overlap", 'Are these texts independent? Text A: "the cat sat on the mat all day long" Text B: "a dog stood by the door in winter snow"', "No significant word"),
+    ],
+)
+def test_the_opening_word_faces_the_question(service, question, start):
+    """ "Is the patch broken?" was answered "Yes, the checks passed"."""
+    assert ask(service, question)["answer"].startswith(start)
+
+
+@pytest.mark.parametrize(
+    "answer, question, words, left",
+    [
+        ("Yes. Sberbank matches 6 entries.", "Can we do business with Sberbank?", ["(?:can|may) we", "safe"], "Sberbank matches 6 entries."),
+        ("No. X does not match.", "We may pay X. Is X sanctioned?", ["(?:can|may) we", "safe"], "No. X does not match."),
+        ("Yes. The certificate is valid.", "Has it expired?", [r"expir\w*"], "The certificate is valid."),
+        ("Not enough input.", "Has it expired?", [r"expir\w*"], "Not enough input."),
+    ],
+)
+def test_words_that_turn_a_question_round(answer, question, words, left):
+    body = arah.facing({"answer": answer, "summary": answer, "verdict": "v"}, question, words)
+    assert (body["answer"], body["summary"], body["verdict"]) == (left, left, "v")
+
+
+def test_every_service_that_opens_with_yes_or_no_lists_the_words_that_turn_it_round():
+    listed = {entry["name"] for entry in katalog.services() if entry.get("asks_opposite")}
+    assert {"sanctions-screen", "patch-check", "tls-cert", "company-register", "dns-records", "chain-proof", "fare-rules"} <= listed
+
+
+def test_a_slip_uses_up_the_buffer():
+    body = ask("shipment-delay", "Vessel was due 3 May, now ETA 9 May. Our buffer is 4 days. Will production be affected?")
+    assert (body["delay_probability"], body["buffer_days"]) == (1.0, -2)
+    assert ask("shipment-delay", "Vessel was due 9 May, now ETA 5 May. Our buffer is 4 days. Will production be affected?")["buffer_days"] == 4
+
+
+def test_two_warehouses_in_one_clause():
+    body = ask("bin-stock", "We have 40 units of SKU A-1 in the east warehouse and 25 in the west. An order needs 70. Can we fill it?")
+    assert body["quantity"] == 65 and "5 short" in body["answer"]
+
+
+@pytest.mark.parametrize("asked, start", [("above", "Yes, the PUE of the facility is 1.45"), ("below", "No, the PUE of the facility is 1.45")])
+def test_a_pue_compared_with_a_limit(asked, start):
+    assert ask("datacenter-pue", f"Total facility power is 1,450 kW and the IT load is 1,000 kW. Is the PUE {asked} 1.4?")["answer"].startswith(start)

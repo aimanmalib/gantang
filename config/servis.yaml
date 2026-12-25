@@ -28,6 +28,7 @@ servis:
     hidup: true
     register: DNS_RECORD_LOOKUP_GENERAL
     later: []
+    asks_opposite: ['no', missing, without, 'lack\w*', 'not', '\w+n''t']
     options: {max_names: 3, nameservers_asked: 2, zone_labels_max: 6}
     compute: "records from the zone's own name servers compared with two public resolvers; differences are shown"
     sources: "authoritative name servers, Cloudflare and Google public resolvers"
@@ -59,6 +60,7 @@ servis:
     hidup: true
     register: CODE_PATCH_VERIFY_GENERAL
     later: []
+    asks_opposite: [broken, 'breaks?', '(?:did|has|have|was|were|is|are|do|does) (?:[\w-]+ ){1,5}?(?<!pass or )(?<!passed or )(?<!pass or a )fail\w*', 'bugs?', 'bugg?y', wrong, 'errors?', 'regress\w*', still, 'not', '\w+n''t', 'block\w*']
     options: {keep_spacing: true, apply_fuzz_lines: 3}  # diffs keep their indentation; a hunk may sit 3 lines from where its header says
     compute: "The recorded CI result of a public run, commit or pull request, or the results in the question combined failure-first; a diff's hunks, fit and syntax; no code is run"
     sources: "GitHub REST API, GitLab.com REST API, or results and diff written in the question"
@@ -69,6 +71,7 @@ servis:
     hidup: true
     register: REGRESSION_VERIFY_GENERAL
     later: []
+    asks_opposite: [safe, ship, 'pass(?:ed|es|ing)?', ok, okay, fine, 'improv\w*', still, 'not', '\w+n''t', clean, merge]
     options:  # the first side takes the text written before any marker
       sides:
         after: [after, afterwards, with the change, the change, this change, the patch, the pr, pull request, the branch, feature branch, on feature, on the pr,
@@ -170,6 +173,7 @@ servis:
     hidup: true
     register: SSL_VERIFICATION_CERT
     later: []
+    asks_opposite: ['expir\w*', invalid, untrusted, self-signed, insecure, broken, 'not', '\w+n''t']
     options: {warn_days: 14}    # a valid certificate with fewer days left is mentioned
     compute: "direct TLS handshake on port 443 after the address guard: chain against the Mozilla roots, dates, host name; dates and names read from the certificate"
     sources: "direct connection to the host"
@@ -180,6 +184,7 @@ servis:
     hidup: true
     register: CORPORATE_REGISTRY_LOOKUP_GENERAL
     later: []
+    asks_opposite: [dissolved, inactive, closed, struck off, 'liquidat\w+', 'bankrupt\w*', insolvent, fake, 'not', '\w+n''t']
     compute: "legal name, registry number, status, incorporation date and address from the LEI record found by LEI, number or name with the country; UK status from Companies House when mounted"
     sources: "GLEIF LEI records API; Companies House bulk data summary (dated, optional)"
   - name: token-supply
@@ -198,6 +203,7 @@ servis:
     hidup: true
     register: SANCTIONS_SCREENING_MATCH_GENERAL
     later: []
+    asks_opposite: ['(?:can|may|could|should|shall) (?:we|i|our|the)', safe, ok, okay, fine, allowed, 'legal(?:ly)?', permitted, 'clear(?:ed)?', clean, free, 'not', '\w+n''t']
     options:
       match_at: 0.92           # a score at or above this is a match
       possible_at: 0.78        # below that and at or above this: a similar name, shown but not a match
@@ -208,7 +214,7 @@ servis:
       file_max_age_days: 7     # older list copies lower the confidence
       particles: [al, el, bin, ibn, de, da, la, of, and, the, van, von, der]  # neither matched nor missed
       no_one: [this, that, he, she, they, it, him, her, them, someone, anyone, person, people, entity, company, name, my, our, a, the, customer, client, supplier, vendor, following]
-      not_names: [Counterparty, Customer, Client, Supplier, Vendor, Due, Diligence, Screening, Match, Lists, Vessel, Ship, Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
+      not_names: ['not', Counterparty, Customer, Client, Supplier, Vendor, Due, Diligence, Screening, Match, Lists, Vessel, Ship, Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
                   OFAC, SDN, EU, UN, UK, US, USA, HMT, OFSI, FCDO, HM, Treasury, Sanctions, Sanction, List, Lists, Consolidated, European, Union, United, Nations, Kingdom, States,
                   Security, Council, Specially, Designated, Nationals, Office, Foreign, Assets, Control, DOB, Born, Name, Person, Entity, Company, Individual, January, February,
                   March, April, May, June, July, August, September, October, November, December, Give, Return, Yes, No, AML, KYC, PEP,
@@ -251,6 +257,7 @@ servis:
     hidup: true
     register: DOCUMENT_AUTHENTICITY_GENERAL
     later: []
+    asks_opposite: ['forged?', forgery, 'fake\w*', 'tamper\w*', 'alter\w*', expired, invalid, suspicious, 'fraud\w*', 'not', '\w+n''t']
     options:
       keep_spacing: true       # one changed space changes a hash
       stated:  # findings the question itself reports; read only when nothing can be computed
@@ -269,6 +276,7 @@ servis:
     hidup: true
     register: CROSS_CHAIN_STATE_VERIFY_GENERAL
     later: []
+    asks_opposite: ['differ\w*', 'mismatch\w*', 'inconsisten\w+', 'diverge\w*', 'fail\w*', missing, stuck, 'not', '\w+n''t', plain account, EOA]
     options:
       proof_blocks: 8          # an RPC proves its latest state; the block that has it is looked for among this many of the newest
       proof_tries: 2           # and the proof is asked for once more when none of them has it
@@ -290,6 +298,7 @@ servis:
     hidup: true
     register: PRODUCT_AUTHENTICITY_GENERAL
     later: []
+    asks_opposite: [fake, counterfeit, invalid, 'recall\w*', wrong, 'not', '\w+n''t']
     compute: "check digit of a GTIN, ISBN, IMEI or VIN, the GS1 office behind the prefix, recall notices by number and by name, and the signs the question reports"
     sources: "US CPSC recalls, openFDA enforcement reports, GS1 prefix table"
   - name: defi-yield
@@ -318,6 +327,7 @@ servis:
     hidup: true
     register: PLAGIARISM_DETECTION_GENERAL
     later: []
+    asks_opposite: ['original(?!:)', 'independent(?:ly)?', unique, different, distinct]
     options:
       run_words: 4             # shared words in a row that count as copied
       min_words: 5             # shorter texts are not judged
@@ -337,6 +347,7 @@ servis:
     hidup: true
     register: FARE_RULE_VERIFY_GENERAL
     later: []
+    asks_opposite: ['non-?refundable', 'forfeit\w*', lose, lost, 'fees?', '(?<!without )penalt\w+', 'charged?', 'not', '\w+n''t']
     options:
       free_cancel_hours: 24    # 14 CFR 259.5(b)(4): held or cancelled without penalty for at least this long
       free_cancel_days: 7      # when the booking is made at least this many days before departure
@@ -468,6 +479,7 @@ servis:
     options:
       candidates: 5          # Wikidata search results read in full
       max_industries: 3
+      not_given: ['found(?:er|ers|ed)\b', revenue, turnover, '\bCEO\b', chief executive, funding, valuation, owner, phone number, 'e-?mail']
       not_names: [how, many, employees, employee, staff, people, work, works, working, at, for, does, do, did, is, are, the, a, an, company, what, which, who, where, has, have, size, of, in, headcount, industry, headquarters, headquartered, based, tell, me, about, profile, enrich, info, information, on, and, its]
     compute: "the Wikidata item of a company name or web domain (a domain must be the item's official website): employees with the date of the count, industry, headquarters; unknown fields stay empty"
     sources: "Wikidata"

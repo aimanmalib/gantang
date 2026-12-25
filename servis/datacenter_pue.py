@@ -2,13 +2,13 @@
 import re
 from decimal import Decimal
 
-from teras import deret, label_kuasa, pusatdata, rumus, soalkuasa, telemetri
+from teras import arah, deret, label_kuasa, pusatdata, rumus, soalkuasa, telemetri
 from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
 from teras.tetapan import telemetry
 from teras.ukuran import agree, num, pue_stated, question, yes_no
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 METHOD = ("Tables, CSV, JSON, logs and lists in the question are read as rows (device, time, metric) and the latest, average, highest, first over a limit, count "
           "or energy between two counter readings is taken from them. Figures in prose go to the formula they fit: PUE = total / IT power or energy, "
           "V × A × power factor (× √3 for three phases), kVA × power factor, BTU/h / 3,412, 1 / DCiE, energy / hours, load against a rating or limit. "
@@ -164,7 +164,8 @@ async def answer(ask, client):
     if body and body["verdict"] != "undetermined":
         return body
     found, doubts = readings(text, opts)
-    reported = [num(m[1]) for m in PUE.finditer(text)] or [num(m[1] or m[2]) for m in soalkuasa.PUE.finditer(text)]
+    reported = [num(m[1]) for m in PUE.finditer(text)] or [
+        num(m[1] or m[2]) for m in soalkuasa.PUE.finditer(text) if not (arah.OVER.search(m.group()) and m.group() in arah.asked(text))]
     bands = [m.span() for m in pusatdata.SPAN.finditer(text)]  # "18 to 27 °C" is a range, not a reading
     temps = [(Decimal(m[1]) if m[2][0].upper() == "C" else (Decimal(m[1]) - 32) * 5 / 9, m.start()) for m in TEMP.finditer(text)
              if not any(a <= m.start() < b for a, b in bands)]
@@ -264,6 +265,8 @@ async def answer(ask, client):
         judged = "out_of_range" if parts[0].startswith("No") else "in_range"
     else:
         judged = None
+    if (than := arah.compared(asked, pue)) and re.search(r"\bPUE\b", asked, re.I) and parts and parts[0].startswith("The PUE of"):
+        parts[0] = f"{than}, t{parts[0][1:]}"
     if impossible and yes_no(text) or re.search(r"\bplausib|\bpossible|\brealistic", asked, re.I) and pue is not None:
         lead = f"{'No, that is not possible' if impossible else 'Yes, that is possible'}: "
         parts[0] = lead + parts[0][0].lower() + parts[0][1:]

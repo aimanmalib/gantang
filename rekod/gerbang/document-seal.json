@@ -1,9 +1,9 @@
 {
  "service": "document-seal",
  "passed": true,
- "checked_at": "2026-12-25T19:03:29Z",
- "release": "493ed5401fc4",
- "version": "1.0.0",
+ "checked_at": "2026-12-25T21:08:05Z",
+ "release": "34fca80f7769",
+ "version": "1.0.1",
  "register": "DOCUMENT_AUTHENTICITY_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/document-seal-v1.yaml",
@@ -32,8 +32,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.51,
-  "max_s": 0.51,
+  "p95_s": 0.82,
+  "max_s": 0.92,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

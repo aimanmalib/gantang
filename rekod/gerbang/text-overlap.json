@@ -1,9 +1,9 @@
 {
  "service": "text-overlap",
  "passed": true,
- "checked_at": "2026-12-25T19:03:38Z",
- "release": "493ed5401fc4",
- "version": "1.0.0",
+ "checked_at": "2026-12-25T21:08:04Z",
+ "release": "34fca80f7769",
+ "version": "1.0.1",
  "register": "PLAGIARISM_DETECTION_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/text-overlap-v1.yaml",
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.8,
-  "max_s": 0.89,
+  "p95_s": 0.9,
+  "max_s": 0.9,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

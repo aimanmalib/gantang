@@ -1,9 +1,9 @@
 {
  "service": "shipment-delay",
  "passed": true,
- "checked_at": "2026-12-25T05:22:01Z",
- "release": "7cf236a6f641",
- "version": "1.0.0",
+ "checked_at": "2026-12-25T21:07:44Z",
+ "release": "34fca80f7769",
+ "version": "1.0.1",
  "register": "SHIPMENT_DELAY_RISK_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/shipment-delay-v1.yaml",
@@ -33,8 +33,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.65,
-  "max_s": 3.04,
+  "p95_s": 3.11,
+  "max_s": 4.73,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

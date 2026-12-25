@@ -565,3 +565,15 @@ The network refused `vuln-triage` (0 good answers of 3) and `datacenter-pue` a t
   A reader of `answer` alone does not see the doubt; the confidence and `limits` are part of every reply.
 - "Is this normal?" about an inlet temperature gets a yes or a no against the range.
 - `datacenter-pue` gets one more repair although it was refused three times, because the cause is measured for the first time. Refused again, it is withdrawn and a reserve service takes its place.
+
+## D53. Yes and no face the question
+
+A fourth set of plain questions (31), put to the released services, showed a kind that the earlier sets had missed. "Can we do business with Sberbank?" was answered "Yes. Sberbank matches 6 entries", and
+"Is the patch broken?" was answered "Yes, the checks passed". The finding was right and the opening word said the opposite, at full confidence.
+
+- A service opens with yes or no for the question it is made for. `asks_opposite` in `config/servis.yaml` lists, for eleven services, the words that turn that question round. With one of them in the question
+  sentence the opening word is dropped and the finding stands alone (`teras/arah.py`). It is not replaced by the other word: a question that asks both ways has no single yes or no.
+- The list cannot be complete. A word that is missing leaves the old fault; a word too many only costs the opening word.
+- `invoice-match` has the same fault ("Is there a mismatch?" gets "Yes. The invoice reconciles") and is not changed here: its next revision is planned as one piece.
+- Also repaired from this set: a slip past the due date uses up the buffer (`shipment-delay`); two warehouses in one clause are both counted (`bin-stock`); "is the PUE above 1.4?" is a comparison, not
+  a reported PUE (`datacenter-pue`); what is asked for and not covered, such as the founder, is named at half confidence (`company-enrich`).
