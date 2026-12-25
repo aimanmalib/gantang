@@ -9,7 +9,7 @@ import yaml
 from teras import katalog
 from teras.kitar import queued
 from teras.tetapan import ROOT, intent_specs
-from ukur import gerbang, helaian, rujukan
+from ukur import gerbang, helaian, rujukan, sijil_openssl
 from ukur.gerbang import Failed
 
 CONF = gerbang.settings()
@@ -198,3 +198,19 @@ def test_the_count_is_read_from_a_real_run():
 
 def test_the_guard_tests_name_a_file_that_exists():
     assert (ROOT / CONF["guard_tests"]).is_file()
+
+
+@pytest.mark.parametrize(("said", "valid"), [
+    ("Verify return code: 0 (ok)\nsubject=CN = a\ncrl: not revoked (u, serial 1)", True),
+    ("Verify return code: 0 (ok)\nsubject=CN = a\ncrl: none", True),
+    ("Verify return code: 0 (ok)\nsubject=CN = a\ncrl: revoked (u, serial 1)", False),
+    ("Verify return code: 10 (certificate has expired)\nsubject=CN = a\ncrl: none", False),
+])
+def test_the_certificate_reference_reads_openssl(monkeypatch, said, valid):
+    monkeypatch.setattr(sijil_openssl, "openssl", lambda host: said)
+    assert sijil_openssl.valid("a.example") is valid
+    monkeypatch.setitem(rujukan.REFERENCES, "SSL_VERIFICATION_CERT", lambda _: dict.fromkeys(intent_specs()["SSL_VERIFICATION_CERT"]["penilai"]["question_keys"], valid))
+    found = gerbang.scored_fields(["SSL_VERIFICATION_CERT"], lambda params: {"certificate_valid": valid}, CONF)
+    assert found and all(row["reference"] is valid for row in found)
+    with pytest.raises(gerbang.Failed):
+        gerbang.scored_fields(["SSL_VERIFICATION_CERT"], lambda params: {"certificate_valid": not valid}, CONF)

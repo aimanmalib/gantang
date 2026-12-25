@@ -323,3 +323,20 @@ named back with lower confidence.
   the first commit ("1.5k from M to N" read as "M to N: 1.5"), now a regression test. For certificates it runs `openssl s_client`, then `openssl x509` and
   `openssl crl` on the list the certificate names. An `openssl` reading from a reset handshake prints "Verify return code: 0" without a certificate;
   `skrip/rakam.py` keeps only readings that show one, and stops when a host's certificate is missing from the recording.
+
+## D28. The Companies House summary is mounted, and names decide only when they are written the same
+
+The snapshot of 24 December 2026 (5,691,195 live companies, one ZIP of 493 MB) was turned into a 921 MB SQLite file on a lab machine and is mounted read only at
+`/data/ch.sqlite`. Its reuse statement is quoted in `docs/SOURCES.md`. It is not in the image or the repository.
+
+- To stay under 1 GB the summary has no company category, keeps the status as a number, and is indexed by a 64-bit hash of the comparable name.
+- "X Ltd" and "X Holdings Ltd" have the same comparable name (D27 drops legal suffixes). A name search now prefers the companies written the same way apart from case,
+  punctuation and Ltd / Limited. When there is none, the first of the others answers at half confidence and the rest are listed.
+- A UK LEI record may carry the number of another register: Monzo Bank's has 730427. When the number cannot be a Companies House number, the exact name is looked up instead
+  and the answer says so. When it could be one and the snapshot does not hold it, the answer says that, at half confidence.
+- GLEIF does not match "Siemens AG" with "Siemens Aktiengesellschaft". A name search without a match is repeated once with the suffix written the other way
+  (`long_forms` in `config/syarikat.yaml`).
+
+`wash-trading` reads a party of up to four capitalised words, whole or not at all: when the words around a name show that it goes on, the trade is not counted and the
+sentence is quoted. Two names that may be one party ("Acme" and "Acme Capital") are named, at half confidence. `token-supply` and `wash-trading` no longer answer for
+Ethereum when the question says "on Solana": a name after "on" that is no chain in the list is named back.

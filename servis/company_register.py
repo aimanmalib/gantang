@@ -140,6 +140,12 @@ async def answer(ask, client):
         if ties:
             confidence = "partial"
             notes.append("Other records match as well: " + "; ".join(f"{t['attributes']['entity']['legalName']['name']} ({t['id']})" for t in ties[:3]) + ".")
+    own = re.fullmatch(syarikat.settings()["companies_house_number"], number or "")
+    if house == [] and record and kind == "name" and not own:  # GLEIF may hold the number of another UK register (Monzo Bank: the FCA's), so the name decides
+        same = [row for row in syarikat.companies_house(name=value) if syarikat.written(row["name"]) == syarikat.written(value)]
+        if len(same) == 1:
+            house = same
+            notes.append(f"GLEIF gives the number {number}, which is not a Companies House number.")
     if house == [] and record:
         confidence = "partial"
         notes.append(f"Registration {number} is not in the Companies House snapshot of live UK companies." if number

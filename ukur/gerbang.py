@@ -150,7 +150,8 @@ def scored_fields(intents, ask, conf):
                 got = ask(params).get(field)
                 if not close(got, wanted[key], evaluator):
                     raise Failed(f"{intent} {params}: {field} {got}, the reference says {wanted[key]}")
-                found.append({"intent": intent, "asked": params, "field": field, "got": got, "reference": round(wanted[key], 6)})
+                expected = wanted[key] if isinstance(wanted[key], bool) else round(wanted[key], 6)
+                found.append({"intent": intent, "asked": params, "field": field, "got": got, "reference": expected})
     return found
 
 

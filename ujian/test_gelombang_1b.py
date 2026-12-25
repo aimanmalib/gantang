@@ -261,6 +261,10 @@ def test_companies_house_names_what_it_does_not_hold_and_what_it_cannot_tell_apa
     assert exact["registration_id"] == "00000001" and exact["confidence_rule"] == "single"
     gone = ask("company-register", {"company": "Old Mill Ltd", "jurisdiction": "UK"}, register([record("OLD MILL LTD", "00000009", "GB")]))
     assert gone["confidence_rule"] == "partial" and "not in the Companies House snapshot" in gone["answer"]
+    other = ask("company-register", {"company": "Zed Ltd", "jurisdiction": "UK"}, register([record("ZED LTD", "730427", "GB")]))
+    assert other["registration_id"] == "00000001" and "730427, which is not a Companies House number" in other["answer"]  # as for Monzo Bank, whose LEI has the FCA's number
+    reused = ask("company-register", {"company": "Zed Ltd", "jurisdiction": "UK"}, register([record("ZED LTD", "00000009", "GB", "INACTIVE")]))
+    assert reused["registration_id"] == "00000009" and reused["active"] is False  # an earlier company of the same name is not mixed with the new one
     none = ask("company-register", {"company": "Nowhere Ltd", "jurisdiction": "UK"}, register([]))
     assert none["verdict"] == "not_found" and "Companies House snapshot of live UK companies has no match" in none["answer"]
 
