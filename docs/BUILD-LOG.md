@@ -208,3 +208,5 @@
   | `tls-cert` | 14 of 14 | 10 of 10 (foundation) | 0.10 s | 7151 |
   | `company-register` | 14 of 14 | 10 of 10 (adapter 1434) | 0.95 s | 7150 |
   | `token-supply` | 13 of 13 | 10 of 10 (adapter 1070) | 0.83 s | 7149 |
+
+- By 05:47 UTC the node had read all nine: each `pending` with its intent queued, none rejected. The three pilots are `active` with their intents approved.
