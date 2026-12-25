@@ -19,6 +19,7 @@ class FakeChain:
     """Answers the `cast` sub-commands daftar uses, and remembers every send."""
 
     def __init__(self, chain=SEPOLIA, balance=0, allowance=0, held=0, covered=0, broken_send=None):
+        self.base_fee = "1239"  # wei, as Sepolia had on 25 December 2026
         self.chain, self.balance, self.allowance, self.held, self.covered = chain, balance, allowance, held, covered
         self.sends, self.next_id, self.broken_send, self.on_send = [], 500, broken_send, None
 
@@ -27,6 +28,8 @@ class FakeChain:
         if "--private-key" in args:
             args = args[:args.index("--private-key")]
         verb = args[0]
+        if verb == "base-fee":
+            return self.ok(self.base_fee) if self.base_fee else self.ok("", 1, "the RPC did not answer")
         if verb == "chain-id":
             return self.ok(str(self.chain))
         if verb == "keccak":
@@ -59,6 +62,9 @@ class FakeChain:
         raise AssertionError(signature)
 
     def send(self, command, signature, args):
+        tip, highest = (int(command[command.index(flag) + 1]) for flag in ("--priority-gas-price", "--gas-price"))
+        if tip > highest:
+            return self.ok("", 1, f"max priority fee per gas ({tip}) cannot exceed max fee per gas ({highest})")
         self.sends.append((signature, args, command))
         if self.on_send:
             self.on_send(signature)
@@ -208,7 +214,25 @@ def test_every_transaction_carries_the_tip(world):
     chain.balance = 0
     go()
     for *_, command in chain.sends:
-        assert command[command.index("--priority-gas-price") + 1] == CFG["priority_fee"]
+        assert command[command.index("--priority-gas-price") + 1] == str(CFG["priority_fee_wei"])
+
+
+@pytest.mark.parametrize("base_fee", ["1239", "30000000000"])
+def test_the_highest_fee_covers_the_tip_and_a_doubled_base_fee(world, base_fee):
+    chain, _, go = world
+    chain.base_fee = base_fee
+    go()
+    command = chain.sends[-1][-1]
+    assert int(command[command.index("--gas-price") + 1]) >= 2 * int(base_fee) + CFG["priority_fee_wei"]
+
+
+def test_an_unread_base_fee_leaves_no_open_intent(world):
+    chain, records, go = world
+    chain.balance = chain.allowance = 10**9
+    chain.base_fee = None
+    with pytest.raises(Refused, match="base-fee"):
+        go()
+    assert chain.sends == [] and records.lines() == []
 
 
 def test_the_key_never_leaves_in_a_message_or_a_record(world):

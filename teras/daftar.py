@@ -145,8 +145,9 @@ def ensure_bond(cast, address, new_intents, dry, records):
         print(f"bond: {action} {args[-1]} (bond needs {need}, balance {balance}, allowance {allowance}){' (dry run, not sent)' if dry else ''}")
         if not dry:
             pintu.ask()
+            fees = cast.fees(cfg["priority_fee_wei"], cfg["fee_margin_wei"])
             records.add(kind="bond", action=action, amount=args[-1])
-            receipt = cast.send(cfg["usdc"], signature, *args, tip=cfg["priority_fee"])
+            receipt = cast.send(cfg["usdc"], signature, *args, fees=fees)
             records.add(kind="bond_done", action=action, tx=receipt.get("transactionHash"))
     return steps
 
@@ -180,9 +181,10 @@ def register(name, *, cast, address, records, intents=None, dry=False, fetch=dow
         if dry:
             return f"dry-{action}", expected
         pintu.ask()
+        fees = cast.fees(cfg["priority_fee_wei"], cfg["fee_margin_wei"])  # read before the intent line: a failure here sent nothing
         records.add(kind="intent", service=name, action=action, url=url, sha=sha, intents=intents, expected_id=expected)
         try:
-            receipt = cast.send(cfg["diamond"], signature, *args, tip=cfg["priority_fee"])
+            receipt = cast.send(cfg["diamond"], signature, *args, fees=fees)
         except Refused as error:
             if "revert" in str(error).lower():  # refused while estimating: nothing was broadcast
                 records.add(kind="failed", service=name, action=action, reason=str(error))

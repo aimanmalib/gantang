@@ -81,8 +81,12 @@ class Cast:
         """personal_sign (EIP-191) of a text the caller has checked."""
         return self.run("wallet", "sign", text, signed=True, network=False).strip()
 
-    def send(self, to, signature, *args, tip):
-        receipt = json.loads(self.run("send", to, signature, *args, "--priority-gas-price", tip, "--json", signed=True))
+    def fees(self, tip, margin):
+        """(tip, highest fee) in wei. `cast` alone offers about twice the base fee; on a quiet chain that is less than the tip, and it refuses."""
+        return tip, 2 * int(self.run("base-fee").split()[0]) + max(tip, margin)
+
+    def send(self, to, signature, *args, fees):
+        receipt = json.loads(self.run("send", to, signature, *args, "--priority-gas-price", fees[0], "--gas-price", fees[1], "--json", signed=True))
         if str(receipt.get("status")) not in ("0x1", "1"):
             raise Refused(f"transaction {receipt.get('transactionHash')} reverted")
         return receipt

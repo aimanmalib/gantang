@@ -6,7 +6,8 @@ node: https://devnode.telegraphprotocol.com
 public_base: https://gantang.aimanmalib.com   # base_url in every YAML and the host the YAML is downloaded from
 
 min_price_usdc: 10000          # 6 decimals: 0.01 test USDC, the network floor
-priority_fee: 0.01gwei         # tip on every transaction
+priority_fee_wei: 10000000     # tip on every transaction: 0.01 gwei
+fee_margin_wei: 1000000000     # highest fee offered = 2 x base fee + this; only base fee + tip is paid
 approve_usdc: 50000000         # allowance given to the Diamond when it is below the next bond (test USDC, 6 decimals)
 mint_usdc: 50000000            # test USDC minted when the balance is below the next bond
 cast: ~/.foundry/bin/cast    # Foundry binary; cron has no PATH to it
