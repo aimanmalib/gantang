@@ -6,7 +6,7 @@ from teras import sekatan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
@@ -20,6 +20,9 @@ FRAME = re.compile(r"\b(?:is|are|does|has|screen|check(?: if| whether)?|whether|
                    r"(?:the\s+)?(?:person|entity|company|individual|name|vessel|ship|organi[sz]ation)?\s*(.{2,120}?)\s*,?\s+"
                    r"(?:is\s+|are\s+|been\s+|currently\s+|appears?\s+|listed\s+|named\s+)*"
                    r"(?:on|under|sanctioned|subject|against|appear|appears|match|matches|listed|in|a\s+sanctioned|for)\b", re.I)
+ASIDE = re.compile(r"\s*\(|\s+(?:from|based in|living in|located in|resident of)\s+|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", re.I)
+NOBODY = re.compile(r"(?:this|that|these|those|the|our|my|your|an?|following)(?:\s+[a-z]+)+$")  # "this counterparty" is no name
+WALLET = re.compile(r"\b(?:0x[0-9a-fA-F]{40}|bc1[0-9a-z]{25,60}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|T[1-9A-HJ-NP-Za-km-z]{33})\b")
 PLURAL = re.compile(r"\b(?:are|were|both|have|these|either|each|names)\b", re.I)
 ALSO = re.compile(r"\s*(?:and\s+)?(?:what|how)\s+about\s+|\s*and\s+(?=[A-Z])", re.I)  # "Is Rosneft sanctioned? What about Lukoil?"
 SUFFIX = re.compile(r",\s+(?=(?:Ltd|Limited|Inc|LLC|Corp|S\.A|GmbH)\b)")  # "Huawei Technologies Co., Ltd" is one name
@@ -49,8 +52,8 @@ def names_in(text, drop, no_one):
     parts = parts_of(BIRTH.sub(" ", text), drop)
     for part in parts:
         for frame in FRAME.finditer(part):
-            found = own_words(re.split(r"\s*\(|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", frame.group(1), maxsplit=1, flags=re.I)[0], drop)
-            if found and not set(found.lower().split()) <= no_one:
+            found = own_words(ASIDE.split(frame.group(1), maxsplit=1)[0], drop)
+            if found and not set(found.lower().split()) <= no_one and not NOBODY.match(found):
                 others = [trimmed(match.group(), drop) for other in parts if ALSO.match(other) for match in RUN.finditer(ALSO.sub("", other))]
                 return list(dict.fromkeys([found, *filter(None, others)]))
     runs = [trimmed(match.group(), drop) for part in parts for match in RUN.finditer(SUFFIX.sub(" ", part))]
@@ -152,8 +155,9 @@ def several(name, rule, plural):
 async def answer(ask, client):
     rule, given = ask.options, ask.get("name")
     names = [name for name in ([given] if given else names_in(ask.question, set(rule["not_names"]), set(rule["no_one"]))) if usable(name, rule)]
-    if not names:
-        return missing(["the name of the person or entity"], EXAMPLE, METHOD)
+    if not names or all(WALLET.fullmatch(name) for name in names):
+        wallet = ", not a wallet address: only names are compared" if names else ""
+        return missing([f"the name of the person or entity{wallet}"], EXAMPLE, METHOD)
     birth = BIRTH.search(ask.question)
     born = year(birth.group(1)) if birth else None
     results = [await screened(client, names[0], born, rule)]

@@ -7,14 +7,21 @@ from decimal import Decimal
 from teras import bukti, evm, silang
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
+from teras.soalan import number
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("For an address: each chain's RPC gives a Merkle-Patricia proof of the account; the proof is checked against the state root of a block whose hash is "
           "recomputed from its header, and the proven code hashes are compared. For a transaction: its receipt is read on the chains named, and the token that left the "
           "sender is looked for on the destination chain, same token, same address, amount less a small fee. For a header or proof written in the question: "
           "the hashes are recomputed without any network access.")
 WHY_DISTINCT = "Checks the state proof and the block hash itself, so the RPC that supplies them does not have to be trusted."
 EXAMPLE = "Is contract 0x000000000022D473030F116dDEE9F6B43aC78BA3 the same on Ethereum and Base?"
+FIGURE = r"(?<![\d.,])\d[\d,]{0,30}(?:\.\d{1,20})?(?!\d)"
+LEFT, CAME = (
+    re.compile(rf"\b(?:{words})\s{{1,3}}(?P<a>{FIGURE})(?:\s{{1,3}}(?-i:(?P<token>[A-Z][A-Za-z]{{1,9}})))?"
+               rf"|(?P<b>{FIGURE})(?:\s{{1,3}}[A-Za-z]{{2,10}})?\s{{1,3}}(?:(?:is|are|was|were)\s{{1,3}})?(?:{words})\b", re.I)
+    for words in ("locked|burned|burnt|deposited", "minted|released|received|credited")
+)
 OTHER_HASH = re.compile(r"\b(?:root|message|block hash|proof|leaf)\b", re.I)  # words for a 64-digit value that is no transaction
 EMBEDDED = re.compile(r"\{.*\}", re.S)
 
@@ -202,6 +209,27 @@ async def transfer_check(ask, client, hashes, chains):
                "source succeeded, destination not confirmed", None)
 
 
+def told_transfer(text):
+    """An answer from the two amounts the question itself gives ("locked 500 USDC on Ethereum, minted 550 on Polygon"), or None."""
+    sides = []
+    for form in (LEFT, CAME):
+        found = [(number((m["a"] or m["b"]).rstrip(",")), m["token"]) for m in form.finditer(text)]
+        if len(found) != 1:
+            return None
+        sides.append(found[0])
+    (out, token), (came, _) = sides
+    chains = silang.chains_in(text)
+    if len(chains) < 2:
+        return None
+    even, unit = out == came, f" {token}" if token else ""
+    head = (f"{'Yes, consistent' if even else 'No, not consistent'}: {out:,f}{unit} left {title(chains[0])} and {came:,f}{unit} arrived on {title(chains[1])}"
+            + ("." if even else f", {abs(came - out):,f}{unit} {'more' if came > out else 'less'} than was locked."))
+    return reply(head, verdict="consistent" if even else "inconsistent", method=METHOD, confidence="partial",
+                 fields={"address": None, "chains": chains, "status": "amounts equal" if even else "amounts differ", "consistent": even, "summary": head},
+                 limitations=["Only the two amounts in the question were compared; no transaction or contract was given to read on either chain.",
+                              "A bridge fee can explain a smaller amount on arrival."])
+
+
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("reference"), ask.get("chains"), ask.question) if part)
     data = embedded(text)
@@ -209,6 +237,8 @@ async def answer(ask, client):
         return body
     hashes = list(dict.fromkeys(h.lower() for h in silang.HASH.findall(text)))[:ask.options["max_hashes"]]
     address = evm.ADDRESS.search(text)
+    if not hashes and not address and (body := told_transfer(text)):
+        return body
     if not hashes and not address:
         return missing(["the reference (a 0x address or a transaction hash)"], EXAMPLE, METHOD)
     chains = silang.chains_in(ask.get("chains") or text)

@@ -531,12 +531,12 @@ An independent review of the services built on 25 December 2026 found four kinds
 
 ## D51. What everyday questions showed before the second wave was read by the network
 
-About 85 plain questions, written without looking at the code, were put to the released services. The kinds that failed were repaired as kinds; `ujian/test_soalan_biasa.py` holds them.
+Two sets of plain questions (about 85 and 105), written without looking at the code, were put to the released services. The kinds that failed were repaired as kinds; `ujian/test_soalan_biasa.py` holds them.
 
 - Figures that the question itself gives are enough where the rule is ours to compute: a CVSS vector without a CVE id (`cve-score`), a score and an exploit probability without a CVE id (`vuln-triage`).
   The answer says that nothing was looked up.
-- `dependency-cve` compares pasted code with eight patterns (`code_patterns` in `config/servis.yaml`: SQL joined from strings, shell commands, evaluated input, reentrancy, `tx.origin`, unsafe
-  deserialisation, HTML from input, a certificate check turned off). A hit has half confidence. No hit is no verdict: the code is not called secure.
+- `dependency-cve` compares pasted code with ten patterns (`code_patterns` in `config/servis.yaml`: SQL joined from strings, shell commands, evaluated input, reentrancy, `tx.origin`, unsafe
+  deserialisation, HTML from input, a contract anyone can destroy, an unbounded copy, a certificate check turned off). A hit has half confidence. No hit is no verdict: the code is not called secure.
 - `document-seal` takes signs that the question reports, and compares the date a commission or certificate ended with the date of the document. "Was it edited in Photoshop?" reports nothing.
 - `text-overlap`: a high overlap whose source is cited is `cited_overlap`, not plagiarism.
 - `fare-rules`: a no-show fee is its own amount and replaces the cancellation penalty only when the passenger did not show up.
@@ -544,3 +544,10 @@ About 85 plain questions, written without looking at the code, were put to the r
 - `paper-search`: a title in quotation marks is the query, and "since 2020" is a limit on the year, not a search word.
 - `weather`: wind, humidity and storms are named as not given, at half confidence. `WEATHER_CHECK_TEMPERATURE` is not claimed: the reading of the station at Karachi airport (15 °C) and the reference
   (17.1 °C) were more than 2 °C apart.
+- `dependency-cve`: "Is log4j-core 2.14.1 vulnerable?" was answered *Secure*, because npm and PyPI do not know the name. Twelve Java libraries are known by their short name now, and with a guessed
+  registry "no advisory" is `Inconclusive`, never `Secure`. The advised upgrade is later than the version in use (0.2.4 was advised for minimist 1.2.0).
+- `sanctions-screen`: "Check this counterparty for sanctions: Bank Melli Iran" screened the words "this counterparty". Words without a capital after "this", "our" or "the" are no name. "from Ohio" is not
+  part of a name, and a wallet address is refused: only names are compared.
+- `vuln-triage`, `cve-score`: a widely known name (Heartbleed, Log4Shell) stands for its CVE id when no id is written (`config/nama-cve.yaml`).
+- `chain-proof`: "locked 500 on Ethereum, minted 550 on Polygon" is compared as told, at half confidence.
+- `ip-location` names the further addresses it did not look up, and reads a refreshed place file without a restart.

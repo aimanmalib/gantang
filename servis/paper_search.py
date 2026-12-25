@@ -53,6 +53,8 @@ async def read(client, index, text, rule):
     if doi and not number:
         return None
     asked = {"id_list": number} if number else {"search_query": arxiv_query(text, rule["arxiv_words"])}
+    if not number and rule.get("title"):
+        asked = {"search_query": f'ti:"{" ".join(re.findall(r"[\w-]+", text))}"'}
     held = await client.fetch("arxiv", params=asked | {"max_results": size})
     try:
         return held, makalah.arxiv(held.body.decode("utf-8", "replace"))
@@ -72,6 +74,8 @@ def brief_of(papers, most):
 async def answer(ask, client):
     rule = ask.options
     text = query_of(ask, rule)
+    title = not ask.get("query") and bool(TITLE.search(ask.question))
+    rule = rule | {"title": title}
     if not makalah.doi_of(text) and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
         return missing(["the topic to search for"], EXAMPLE, METHOD)
     results = await asyncio.gather(*(read(client, index, text, rule) for index in INDEXES), return_exceptions=True)
@@ -86,6 +90,8 @@ async def answer(ask, client):
     if since := SINCE.search(ask.question):
         papers = [paper for paper in papers if paper.year and int(paper.year) >= int(since[1])]
     total = max(result[1][1] for result in done.values())
+    if title:  # the paper of that name comes first
+        papers.sort(key=lambda paper: makalah.title_key(paper.title) != makalah.title_key(text))
     papers = papers[: rule["shown"]]
     brief = brief_of(papers, rule["brief_chars"])
     listing = " ".join(

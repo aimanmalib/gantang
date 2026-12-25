@@ -127,14 +127,14 @@ special:
 signals:
   bad: [misspelled, misspelling, spelling mistake, spelling mistakes, typo on, typos, uneven stitching, crooked stitching, blurry logo, crooked logo, wrong font, no serial number,
         missing serial number, serial number is missing, serial number does not match, serial numbers do not match, serial number is not found, not in the manufacturer's database,
-        no hologram, missing hologram, seal is broken, broken seal, no box or papers, no receipt, no paperwork, too good to be true, refuses to provide, refuses to show, replica,
+        no hologram, missing hologram, hologram is missing,  seal is broken, broken seal, no box or papers, no receipt, no paperwork, too good to be true, refuses to provide, refuses to show, replica,
         manufacturer says it is fake, glue stains, spelling error, spelling errors, crooked label, label is crooked, blurry label, label is blurry, blurry printing, street market, negative reviews, failed authentication, invalid serial number, serial number is invalid, duplicate serial number]
   ok: [authorized dealer, authorised dealer, authorized retailer, authorised retailer, authorized reseller, bought from the manufacturer, purchased from the manufacturer,
        manufacturer confirmed, confirmed by the manufacturer, verified by the manufacturer, serial number matches, serial numbers match, passed authentication, original receipt]
 cheap_below: 0.5         # an asking price under this share of the retail price the question gives counts as a bad sign
 name_words_max: 5
 recalls_shown: 3
-not_names: [Is, Are, Was, Does, Do, Has, Have, Can, Could, Check, Verify, Confirm, Please, What, Which, Who, How, Whether, If, The, This, That, These, My, Our, I, It, A, An, And, Or, Of,
+not_names: [Authenticate, Is, Are, Was, Does, Do, Has, Have, Can, Could, Check, Verify, Confirm, Please, What, Which, Who, How, Whether, If, The, This, That, These, My, Our, I, It, A, An, And, Or, Of,
             For, With, UPC, UPC-A, EAN, EAN-13, EAN-8, GTIN, GTIN-13, GTIN-14, GTIN-12, GTIN-8, ISBN, ISBN-10, ISBN-13, IMEI, VIN, JAN, SN, S/N, SKU, Serial, Number, Barcode, Code, Product,
             Authentic, Genuine, Real, Fake, Counterfeit, Recalled, Recall, Recalls, CPSC, FDA, US, USA, USD, Listing, Seller, Amazon, eBay, Etsy, Alibaba, AliExpress, Walmart, Given, Based,
             Retail, Price, It's, There, Any, Was, Were, Tell, Give, Look, Find, On, In, At, To, From]

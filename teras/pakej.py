@@ -46,7 +46,10 @@ def packages(text, rule):
     for match in PLAIN.finditer(text):
         if any(start <= match.start() < end for start, end in taken) or match[1].lower() in rule["not_packages"]:
             continue
-        found.append((match.start(), package(match, named)))
+        item = package(match, named)
+        if full := rule["known_names"].get(item.name.lower()) if named in (None, "Maven") else None:
+            item = Package(full, item.version, "Maven", item.written)
+        found.append((match.start(), item))
     unique = list({(item.name.lower(), item.version, item.ecosystem): item for _, item in sorted(found, key=lambda pair: pair[0])}.values())
     return unique[: rule["max_packages"]], unique[rule["max_packages"] :]
 
@@ -63,6 +66,11 @@ def secrets(text, patterns):
 def numbers(version):
     parts = re.findall(r"\d+", version.split("-")[0].split("+")[0])
     return tuple(int(part) for part in parts)
+
+
+def next_fix(fixes, version):
+    """The first fixing version after the one in use: 1.2.6 for 1.2.0, where the older line was fixed in 0.2.4."""
+    return next((fix for fix in fixes if numbers(fix) > numbers(version)), None)
 
 
 def fixed_in(vuln, package):

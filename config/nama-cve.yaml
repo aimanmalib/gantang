@@ -1,0 +1,27 @@
+# Names under which a vulnerability is widely known, in lower case, and its CVE id. Only names that stand for one CVE; a family (ProxyShell, Ripple20) is left out.
+badlock: CVE-2016-2118
+baron samedit: CVE-2021-3156
+bluekeep: CVE-2019-0708
+citrix bleed: CVE-2023-4966
+citrixbleed: CVE-2023-4966
+dirty cow: CVE-2016-5195
+dirty pipe: CVE-2022-0847
+drupalgeddon2: CVE-2018-7600
+eternalblue: CVE-2017-0144
+follina: CVE-2022-30190
+ghostcat: CVE-2020-1938
+heartbleed: CVE-2014-0160
+log4shell: CVE-2021-44228
+looney tunables: CVE-2023-4911
+poodle: CVE-2014-3566
+printnightmare: CVE-2021-34527
+proxylogon: CVE-2021-26855
+pwnkit: CVE-2021-4034
+react2shell: CVE-2025-55182
+regresshion: CVE-2024-6387
+shellshock: CVE-2014-6271
+smbghost: CVE-2020-0796
+spring4shell: CVE-2022-22965
+text4shell: CVE-2022-42889
+xz backdoor: CVE-2024-3094
+zerologon: CVE-2020-1472

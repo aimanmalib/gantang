@@ -76,10 +76,11 @@ async def answer(ask, client):
         return f"{value:g} °C" + (f" ({fahrenheit(value)} °F)" if in_f else "")
 
     now_text, forecast_text, fields = "", "", {"location": place.name, "when": None, "temp_max_c": None, "temp_min_c": None, "precipitation_probability_pct": None,
-                                               "condition": None, "temperature_c": None}
+                                               "condition": None}
+    measured = None
     if observed:
         seen, reading = observed
-        fields["temperature_c"] = seen["temperature"]
+        measured = seen["temperature"]
         evidence.append(reading.evidence(station=seen["id"], observed_at=seen["observed"].strftime("%Y-%m-%dT%H:%M:%SZ")))
         now_text = (f"The air temperature in {place.name} is {show(seen['temperature'])}, measured at {seen['observed']:%H:%M} UTC on {seen['observed'].day} "
                     f"{seen['observed']:%B} by the station {seen['name']} ({seen['id']}), {seen['distance_km']} km away.")
@@ -110,7 +111,7 @@ async def answer(ask, client):
             forecast_text = f"No forecast covers {place.name} {window.label}; forecasts run from now to 16 days ahead."
             notes.append("The period asked is in the past or too far ahead.")
     if main and not observed and asks(text, "now_words") and (held := this_hour([main, *others], client.now())):
-        fields["temperature_c"] = held[0]
+        measured = held[0]
         now_text = (f"The air temperature in {place.name} is about {show(held[0])}: the forecast value for this hour from "
                     f"{' and '.join(held[1])}, because no station near it could be read.")
     current = bool(now_text) and asks(text, "now_words") and not asks(text, "rain_words")
@@ -121,7 +122,7 @@ async def answer(ask, client):
         parts, confidence = [now_text, forecast_text] if current else [forecast_text, now_text], "partial"
     return reply(" ".join(part for part in parts if part), method=METHOD, confidence=confidence,
                  verdict="observed" if current and observed else "forecast" if agencies else "partly_answered", fields=fields,
-                 latitude=place.lat, longitude=place.lon, station=observed[0] if observed else None, evidence=evidence,
+                 temperature_c=measured, latitude=place.lat, longitude=place.lon, station=observed[0] if observed else None, evidence=evidence,
                  agencies=[{"agency": series.agency, "temp_max_c": round(held[0], 1), "temp_min_c": round(held[1], 1), "precipitation_probability_pct": held[2]}
                            for series, held in agencies],
                  limitations=[*notes, "Hourly values are used, so a brief peak between two hours is not seen.",

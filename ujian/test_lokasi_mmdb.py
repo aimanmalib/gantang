@@ -1,9 +1,13 @@
 """The monthly refresh of the location file: a bad download never replaces a good file. No network."""
 import gzip
+import os
+import pathlib
+import types
 
 import httpx
 import pytest
 
+from servis import ip_location
 from skrip import lokasi_mmdb
 
 RULE = {"url": "https://x/{month}.gz", "bytes_min": 100, "probe": "8.8.8.8", "timeout_s": 1}
@@ -47,3 +51,23 @@ def test_a_file_of_this_month_is_not_fetched_again(tmp_path, served, monkeypatch
     asked = served(200)
     monkeypatch.setattr(lokasi_mmdb, "month_of", lambda path: "2027-01")
     assert lokasi_mmdb.refresh(tmp_path / "geo.mmdb", RULE, "2027-01")[1] == 0 and asked == []
+
+
+def test_a_refreshed_file_is_read_without_a_restart(tmp_path, monkeypatch):
+    class Book:
+        def __init__(self, path):
+            self.city = pathlib.Path(path).read_text()
+
+        def get_with_prefix_len(self, address):
+            return {"city": {"names": {"en": self.city}}}, 24
+
+        def metadata(self):
+            return types.SimpleNamespace(build_epoch=0)
+
+    file = tmp_path / "x.mmdb"
+    monkeypatch.setattr(ip_location.maxminddb, "open_database", Book)
+    monkeypatch.setenv(ip_location.DB_ENV, str(file))
+    for at, city in enumerate(("Lyon", "Turin"), 1):
+        file.write_text(city)
+        os.utime(file, (at, at))
+        assert ip_location.place("81.2.69.142")["city"] == city

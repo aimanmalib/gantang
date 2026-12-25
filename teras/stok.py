@@ -96,6 +96,7 @@ def read(text, today_dates=()):
     for start, end in [(m.start(), m.end()) for pattern in (SKU, DATE) for m in pattern.finditer(text)] + [(a, b) for a, b, _ in places]:
         blank[start:end] = " " * (end - start)
     plain = "".join(blank)
+    plain = re.sub(r"\b(?:started|start|began|begin) with\b", lambda m: "opening".ljust(len(m.group())), plain, flags=re.I)
     plain = CASES.sub(lambda m: str(number(m.group(1)) * number(m.group(2))).ljust(len(m.group())), plain)
     plain = re.sub(r"\b\d{1,2}:\d{2}\b", lambda m: " " * len(m.group()), plain)
     last_question = max((m.start() for m in re.finditer(r"(?:^|[.!\n])[^.!?\n]*\?", text)), default=None)

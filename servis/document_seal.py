@@ -18,6 +18,8 @@ EXAMPLE = 'Is the document "hello" authentic? Its SHA-256 is 2cf24dba5fb0a30e26e
 LINK = re.compile(r"https?://[^\s\"'<>`]+", re.I)
 LAPSED = re.compile(r"\b(commission|certificate|licen[cs]e|seal|authori[sz]ation|appointment)\s+(?:had\s+|has\s+)?(?:expired|ended|lapsed)\s+(?:on\s+)?", re.I)
 DATED = re.compile(r"\b(?:dated|signed on|notari[sz]ed on|issued on)\s+", re.I)
+LAPSED_YEAR = re.compile(r"\b(commission|certificate|licen[cs]e)\s+(?:had\s+|has\s+)?expired\s+in\s+(\d{4})\b", re.I)
+SIGNED_YEAR = re.compile(r"\b(?:signed|dated|notari[sz]ed|issued)\s+in\s+(\d{4})\b", re.I)
 REPORTS = re.compile(r"\b(?:if|when|because|since|given|although|though|where|whose|that|with|but)\b")
 WORDS = re.compile(r"[^\W\d_]{2,}")
 
@@ -37,7 +39,9 @@ def lapsed(text, today):
     """'the commission expired on 2024-01-31, before the document date 2024-03-15', when the question gives both dates in that order; else None."""
     end, made = LAPSED.search(text), DATED.search(text)
     if not end or not made:
-        return None
+        years = LAPSED_YEAR.search(text), SIGNED_YEAR.search(text)
+        late = all(years) and int(years[0][2]) < int(years[1][1])
+        return f"the {years[0][1].lower()} expired in {years[0][2]}, before the document was signed in {years[1][1]}" if late else None
     days = dict(tarikh.dates(text, today))
     ends, dated = days.get(end.end()), days.get(made.end())
     return f"the {end[1].lower()} expired on {ends}, before the document date {dated}" if ends and dated and ends < dated else None

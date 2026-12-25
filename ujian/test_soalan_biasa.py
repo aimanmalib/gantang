@@ -5,7 +5,8 @@ import asyncio
 import pytest
 
 from app import run
-from servis import paper_search, vendor_check
+from servis import ip_location, paper_search, sanctions_screen, vendor_check
+from teras import kerentanan, pakej
 from teras.katalog import Ask, live
 from ukur.rakaman import Replay
 
@@ -23,10 +24,11 @@ QUOTE = "It was the best of times, it was the worst of times."
         ("Check originality: a student's essay matches 82% with a published article.", "plagiarism_likely", 82),
         ("The essay overlaps 8% with older work. Is that plagiarism?", "no_significant_overlap", 8),
         ("How much is copied? 1) The cat sat on the mat by the door. 2) The cat sat on the mat and slept.", "plagiarism_likely", 75),
+        ("Reference: The quick brown fox jumps over the lazy dog. Candidate: A slow red fox walked past a sleeping dog. Plagiarized?", "no_significant_overlap", 0),
         (f'Original source: "{QUOTE}" Student essay: "{QUOTE[:-1]}, wrote Dickens in 1859." The student cites Dickens. Is this plagiarism?', "cited_overlap", 75),
         (f'Original source: "{QUOTE}" Student essay: "{QUOTE[:-1]}, wrote Dickens in 1859." The student never cites Dickens.', "plagiarism_likely", 75),
     ],
-    ids=["matches", "overlaps", "numbered", "cited", "not-cited"],
+    ids=["matches", "overlaps", "numbered", "reference", "cited", "not-cited"],
 )
 def test_text_overlap(question, verdict, share):
     body = ask("text-overlap", question)
@@ -55,6 +57,10 @@ def test_stock_with_underscores():
     assert "cannot be supplied" in body["answer"]
 
 
+def test_an_opening_count():
+    assert ask("bin-stock", "Started with 80 pallets, received 20, shipped 35. How many pallets remain?")["quantity"] == 65
+
+
 @pytest.mark.parametrize("written, confidence", [("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 0.99), ("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 0.5)])
 def test_a_vector_without_a_cve_is_scored(written, confidence):
     body = ask("cve-score", f"What is the CVSS base score for the vector {written}?")
@@ -73,6 +79,8 @@ def test_half_a_vector_is_not_scored():
         ("A flaw has a CVSS score of 7.5 and EPSS of 64%. How urgent is it?", "P1"),
         ("A flaw with CVSS 5.4 is actively exploited. How urgent is it?", "P1"),
         ("A flaw with CVSS 5.4 is not actively exploited. How urgent is it?", "P4"),
+        ("A flaw with CVSS 6.5 on a public web server with a public exploit available. Priority?", "P2"),
+        ("A flaw with CVSS 6.5 and no public exploit. Priority?", "P4"),
         ("A flaw has CVSS v3.1 base score 7.2 and EPSS 0.3%. How urgent is it?", "P3"),
     ],
 )
@@ -97,6 +105,8 @@ UNSAFE = [
     ("require(tx.origin == owner);", "CWE-477"),
     ("el.innerHTML = params.name;", "CWE-79"),
     ("requests.get(url, verify=False)", "CWE-295"),
+    ("function kill() public { selfdestruct(msg.sender); }", "CWE-284"),
+    ("char buf[10]; strcpy(buf, argv[1]);", "CWE-120"),
 ]
 SAFE = [
     'cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))',
@@ -104,6 +114,7 @@ SAFE = [
     'function withdraw() { uint a = balances[msg.sender]; balances[msg.sender] = 0; msg.sender.call{value: a}(""); }',
     "config = yaml.load(text, Loader=yaml.SafeLoader)",
     'el.innerHTML = "";',
+    "function kill() public { require(msg.sender == owner); selfdestruct(owner); }",
     "Please select a package from the list and update it",
 ]
 
@@ -127,6 +138,9 @@ def test_code_without_a_known_weakness_is_not_called_secure(code):
         ("A bank statement shows a font change in the balance column and the running total does not add up. Is it forged?", False),
         ("Is the notarized deed genuine if the notary's commission expired on 2024-01-31 and the deed is dated 2024-03-15?", False),
         ("Is the notarized deed genuine if the notary's commission expired on 2024-04-30 and the deed is dated 2024-03-15?", None),
+        ("The signer's certificate expired in 2022 but the contract was signed in 2023. Is it valid?", False),
+        ("The signer's certificate expired in 2024 and the contract was signed in 2023. Is it valid?", None),
+        ("Is this diploma authentic? The registrar has no record of the graduate.", False),
         ("Was this bank statement edited in Photoshop?", None),
         ("Is the invoice genuine? Its metadata says it was edited in Photoshop.", False),
         ("Is the invoice genuine if it was edited in Photoshop?", False),
@@ -153,6 +167,8 @@ def test_a_hash_that_is_no_transaction_is_not_denied():
         ('Who wrote "Attention Is All You Need" and when was it published?', "Attention Is All You Need"),
         ("Find peer-reviewed studies on the effect of mindfulness on anxiety published since 2020.", "the effect of mindfulness on anxiety"),
         ("Is there evidence that vitamin D reduces COVID-19 severity?", "vitamin D reduces COVID-19 severity"),
+        ("What are the most cited papers on graphene?", "graphene"),
+        ("Is there a systematic review of intermittent fasting for weight loss?", "intermittent fasting for weight loss"),
         ("Papers by Geoffrey Hinton on capsule networks", "Geoffrey Hinton on capsule networks"),
     ],
 )
@@ -161,9 +177,82 @@ def test_the_query_is_the_topic(question, query):
     assert paper_search.query_of(Ask(question, {}, rule), rule) == query
 
 
-def test_vendor_before_the_country():
-    asked = Ask("Vendor verification: SAP SE, Germany, VAT DE143454214. Is it registered?", {}, live()["vendor-check"].entry["options"])
-    assert vendor_check.vendor_of(asked) == "SAP SE"
+@pytest.mark.parametrize(
+    "question, vendor",
+    [
+        ("Vendor verification: SAP SE, Germany, VAT DE143454214. Is it registered?", "SAP SE"),
+        ("Can we onboard Booking.com B.V., VAT NL805734958B01?", "Booking.com B.V."),
+        ('Verify the vendor "Siemens AG" VAT number DE129273398', "Siemens AG"),
+        ("Is Nokia Oyj (VAT FI01120389) registered?", "Nokia Oyj"),
+        ("Is VAT number FR40303265045 active and who owns it?", ""),
+    ],
+)
+def test_the_vendor_beside_the_number(question, vendor):
+    assert vendor_check.vendor_of(Ask(question, {}, live()["vendor-check"].entry["options"])) == vendor
+
+
+@pytest.mark.parametrize(
+    "question, name",
+    [
+        ("Check this counterparty for sanctions: Bank Melli Iran, Tehran", "Bank Melli Iran"),
+        ("Is John Smith from Ohio sanctioned?", "John Smith"),
+        ("Please screen the following supplier against sanctions lists: Rosoboronexport", "Rosoboronexport"),
+        ("Match name: Nicolas Maduro Moros. Lists: OFAC SDN.", "Nicolas Maduro Moros"),
+        ("is ali khamenei sanctioned", "ali khamenei"),
+    ],
+)
+def test_the_name_to_screen(question, name):
+    rule = live()["sanctions-screen"].entry["options"]
+    assert sanctions_screen.names_in(question, set(rule["not_names"]), set(rule["no_one"]))[0] == name
+
+
+def test_a_wallet_address_is_no_name():
+    body = ask("sanctions-screen", "Screen wallet 0x8589427373D6D84E98730D7795D8f6f8731FDA16 for sanctions")
+    assert body["verdict"] == "insufficient_input"
+
+
+def test_known_names_of_vulnerabilities():
+    assert kerentanan.named("How bad is Heartbleed?") == ["CVE-2014-0160"]
+    assert kerentanan.named("Is CVE-2021-44228 (Log4Shell) worse than Heartbleed?") == ["CVE-2021-44228"]
+    assert kerentanan.named("The poodles are barking") == []
+    assert all(kerentanan.CVE.fullmatch(cve) and name == name.lower() for name, cve in kerentanan.known_names().items())
+
+
+def test_a_java_library_without_its_group():
+    rule = live()["dependency-cve"].entry["options"]
+    assert [(p.name, p.ecosystem) for p in pakej.packages("Is log4j-core 2.14.1 vulnerable?", rule)[0]] == [("org.apache.logging.log4j:log4j-core", "Maven")]
+    assert [(p.name, p.ecosystem) for p in pakej.packages("Is fastjson 1.0.2 from npm safe?", rule)[0]] == [("fastjson", "npm")]
+
+
+def test_the_fix_is_later_than_the_version_in_use():
+    assert pakej.next_fix(["0.2.4", "1.2.6"], "1.2.0") == "1.2.6"
+    assert pakej.next_fix(["0.2.4"], "1.2.0") is None
+
+
+def test_a_guessed_registry_without_advisories_is_not_secure():
+    class Nothing(Replay):
+        async def _http(self, method, url, headers, body):
+            return 200, b"{}"
+
+    assert ask("dependency-cve", "Is somelibrary 1.2.3 safe?", Nothing())["verdict"] == "Inconclusive"
+    assert ask("dependency-cve", "Is somelibrary@1.2.3 safe?", Nothing())["verdict"] == "Secure"
+
+
+@pytest.mark.parametrize(
+    "question, consistent",
+    [
+        ("A bridge locked 500 USDC on Ethereum but minted 550 USDC on Polygon. Is the state consistent?", False),
+        ("Token supply on Ethereum is 1,000,000 locked and on Base 1,000,000 minted. Consistent?", True),
+    ],
+)
+def test_two_amounts_told(question, consistent):
+    body = ask("chain-proof", question)
+    assert body["consistent"] is consistent and body["confidence"] <= 0.5
+
+
+def test_a_second_address_is_named():
+    assert ip_location.others("Geolocate 1.1.1.1 and 9.9.9.9", ip_location.address_of("1.1.1.1")[0]) == ["9.9.9.9"]
+    assert ip_location.others("Where is 1.1.1.1?", ip_location.address_of("1.1.1.1")[0]) == []
 
 
 @pytest.mark.parametrize("sign", ["with glue stains on the sole", "and the box has spelling errors", "and the label is crooked"])

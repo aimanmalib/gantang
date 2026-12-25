@@ -5,7 +5,10 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+import yaml
+
 from teras.klien import SourceDown
+from teras.tetapan import ROOT
 
 CVE = re.compile(r"\bCVE[-\s–](\d{4})[-\s–](\d{4,})\b", re.I)
 SETS = [("cvssMetricV31", "3.1"), ("cvssMetricV30", "3.0"), ("cvssMetricV40", "4.0"), ("cvssMetricV2", "2.0")]
@@ -30,7 +33,16 @@ class Finding:
     readings: list = field(default_factory=list)
 
 
+@lru_cache
+def known_names():
+    return yaml.safe_load((ROOT / "config/nama-cve.yaml").read_text())
+
+
 def named(text):
+    """The CVE ids of a text. A widely known name ("Heartbleed") counts as its id when the text writes no id."""
+    if not CVE.search(text):
+        low = " ".join(text.lower().split())
+        return list(dict.fromkeys(cve for name, cve in known_names().items() if re.search(rf"\b{re.escape(name)}\b", low)))
     return list(dict.fromkeys(f"CVE-{year}-{number}" for year, number in CVE.findall(text)))
 
 

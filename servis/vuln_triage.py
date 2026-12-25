@@ -21,6 +21,8 @@ GIVEN_SCORE = re.compile(r"\bCVSS(?:\s*v?[234]\.[01])?(?:\s+(?:base|score|of|is|
 GIVEN_EPSS = re.compile(r"\bEPSS(?:\s+(?:score|probability|of|is))*\s*[:=]?\s*(\d{1,3}(?:\.\d+)?|\.\d+)\s*(%|percent)?", re.I)
 EXPLOITED = re.compile(r"\b(?:actively|being|known(?:\s+to\s+be)?|widely)\s+exploited\b|\b(?:in|on)\s+(?:the\s+)?(?:CISA\s+)?KEV\b|\bexploited\s+in\s+the\s+wild\b", re.I)
 UNEXPLOITED = re.compile(r"\b(?:not|no|never|isn't|without)\b[^.;,]{0,25}\b(?:exploit\w*|KEV)\b", re.I)
+PUBLIC_EXPLOIT = re.compile(r"(?<!no )(?<!without )(?<!without a )\b(?:(?:public|published|working)\s+(?:exploit|poc|proof)"
+                            r"|exploit(?:\s+code)?\s+(?:is\s+)?(?:publicly\s+)?(?:available|public))\b", re.I)
 MEANING = {"P1": "fix now", "P2": "fix next", "P3": "fix in the normal patch cycle", "P4": "low priority"}
 
 
@@ -96,6 +98,8 @@ def as_given(text, rule):
     move, words = asset(text, rule)
     found = kerentanan.Finding("the vulnerability", score=score, epss=chance)
     base, why = (0, "the question says it is being exploited") if known else step(found, rule)
+    if base and base > 1 and PUBLIC_EXPLOIT.search(text):
+        base, why = base - 1, "the question says an exploit is public, which puts it one step higher"
     priority = STEPS[min(max(base + move, 0), 3)]
     note = f", moved {'up' if move < 0 else 'down'} for the asset ({words})" if move and priority != STEPS[base] else ""
     used = ", ".join(filter(None, [f"CVSS {score:g} ({severity(score)})" if score is not None else "", f"EPSS {chance:.2%}" if chance is not None else ""]))

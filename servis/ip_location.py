@@ -11,13 +11,19 @@ import maxminddb
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The place comes from the DB-IP City Lite file of the month named in the evidence. The prefix, network number (ASN), registry and country of registration come from "
           "Team Cymru's IP to ASN mapping, which reads the global routing table. When the two countries differ, both are given.")
 WHY_DISTINCT = "Gives the place and the routing facts from two unrelated sources and says so when the country of use and the country of registration differ."
 EXAMPLE = "Where is the IP address 8.8.8.8 located?"
 DB_ENV = "GANTANG_GEO_DB"     # environment variable with the path of the DB-IP file; unset or missing = no place, only the routing facts
 CANDIDATE = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?:\d{1,3}(?:\.\d{1,3}){3})?)(?![\w:]|\.\d)", re.I)
+
+
+def others(text, address):
+    """Further addresses of the question, which are not looked up."""
+    found = [match.group() for match in CANDIDATE.finditer(text) if address_of(match.group())[0]]
+    return [item for item in dict.fromkeys(found) if address_of(item)[0] != address]
 
 
 def address_of(text):
@@ -34,7 +40,8 @@ def address_of(text):
 
 
 @cache
-def opened(path):
+def opened(path, written):
+    """One open file for each version of it: a refreshed file is read without a restart."""
     return maxminddb.open_database(path)
 
 
@@ -43,7 +50,7 @@ def place(address):
     path = os.environ.get(DB_ENV, "")
     if not path or not os.path.isfile(path):
         raise SourceDown("the DB-IP file is not mounted")
-    book = opened(path)
+    book = opened(path, os.stat(path).st_mtime_ns)
     row, length = book.get_with_prefix_len(address)
     row, spot = row or {}, (row or {}).get("location", {})
     regions = row.get("subdivisions") or [{}]
@@ -135,6 +142,9 @@ async def answer(ask, client):
     if spot.get("built") and (client.now().date() - dt.date.fromisoformat(spot["built"])).days > ask.options["file_max_age_days"]:
         confidence = "partial"
         notes.append(f"The place file is from {spot['built']}.")
+    if left := others(ask.question, address):
+        confidence = "partial"
+        text += f" Only the first address was looked up; not looked up: {', '.join(left)}."
     return reply(text, verdict="located" if where else "registered_only", method=METHOD, confidence=confidence, evidence=evidence,
                  fields={"ip": str(address), "country": country, "city": spot.get("city"), "latitude": spot.get("latitude"), "longitude": spot.get("longitude"),
                          "isp": net.get("operator")}, country_code=spot.get("country_code"), region=spot.get("region"), asn=net.get("asn"),

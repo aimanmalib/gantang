@@ -256,7 +256,8 @@ servis:
       stated:  # findings the question itself reports; read only when nothing can be computed
         bad: [hash does not match, hashes do not match, hash mismatch, checksum does not match, checksum mismatch, invalid signature, signature is invalid, signature is not valid,
               signature does not verify, signature verification failed, signature failed, seal is broken, was altered after signing, was modified after signing, edited in photoshop, font change,
-              does not add up, do not add up, commission had expired, commission expired before]
+              does not add up, do not add up, commission had expired, commission expired before, has no record of, have no record of,
+              reported as invalid, shown as invalid]
         ok: [hash matches, hashes match, checksum matches, signature is valid, valid signature, signature verifies, signature verified]
     compute: "hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains checked link by link"
     sources: "data in the question; the linked file when a link is given"
@@ -373,7 +374,7 @@ servis:
       cvss_critical: 9.0
       cvss_high: 7.0
       due_days: {P1: 3, P2: 14, P3: 30, P4: 90}   # time to fix by priority
-      exposed: [internet-facing, internet facing, public-facing, public facing, externally facing, exposed to the internet, internet-exposed, production, business-critical, business critical, critical asset, critical server, critical system, payment, domain controller, vpn gateway, edge device]
+      exposed: [internet-facing, internet facing, public-facing, public facing, externally facing, exposed to the internet, public web server, public server, internet-exposed, production, business-critical, business critical, critical asset, critical server, critical system, payment, domain controller, vpn gateway, edge device]
       shielded: [no internet exposure, internal server, air-gapped, air gapped, isolated, internal only, internal-only, test server, test environment, dev environment, development server, staging, lab machine, sandbox, not exposed, not internet-facing, offline]
     compute: "priority from known exploitation, exploit probability, CVSS and the exposure of the asset named, by a fixed table; several CVEs in the order to fix them"
     sources: "CISA KEV, EPSS (FIRST), NVD, CVE records"
@@ -406,6 +407,19 @@ servis:
         RubyGems: [gem, rubygems, ruby, gemfile]
         NuGet: [nuget, .net, dotnet, c#]
         Packagist: [composer, packagist, php]
+      known_names:                 # Java libraries that people name without their group
+        log4j: org.apache.logging.log4j:log4j-core
+        log4j-core: org.apache.logging.log4j:log4j-core
+        log4j2: org.apache.logging.log4j:log4j-core
+        jackson-databind: com.fasterxml.jackson.core:jackson-databind
+        spring-core: org.springframework:spring-core
+        spring-beans: org.springframework:spring-beans
+        spring-webmvc: org.springframework:spring-webmvc
+        struts2-core: org.apache.struts:struts2-core
+        commons-text: org.apache.commons:commons-text
+        commons-collections: commons-collections:commons-collections
+        fastjson: com.alibaba:fastjson
+        snakeyaml: org.yaml:snakeyaml
       not_packages: [version, release, from, to, upgrade, update, since, before, after, and, or, of, on, in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than]
       code_patterns:               # weakness -> CWE, severity and pattern, read only when the text holds code
         SQL built by joining strings: {cwe: CWE-89, severity: high, fix: "use bound parameters", pattern: "(?i)[\"'](?:select|insert|update|delete)\\b[^\"'\\n]*(?:=|\\(|like|values)\\s*'?[\"']\\s*(?:\\+|%|\\.\\s*\\$)|f[\"'](?:select|insert|update|delete)\\b[^\"\\n]*\\{|`(?:select|insert|update|delete)\\b[^`]*\\$\\{"}
@@ -415,6 +429,8 @@ servis:
         tx.origin used to authorise: {cwe: CWE-477, severity: high, fix: "use msg.sender", pattern: "\\btx\\.origin\\s*==|==\\s*tx\\.origin"}
         unsafe deserialisation: {cwe: CWE-502, severity: high, fix: "use a safe format or yaml.safe_load", pattern: "\\bpickle\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*Safe)|\\bunserialize\\s*\\(\\s*\\$_"}
         HTML written from input: {cwe: CWE-79, severity: medium, fix: "write it as text or escape it", pattern: "\\.innerHTML\\s*\\+?=(?!\\s*[\"'`][^\"'`+$]*[\"'`]\\s*(?:;|$))|\\becho\\s+\\$_(?:GET|POST|REQUEST)"}
+        contract that anyone can destroy: {cwe: CWE-284, severity: high, fix: "let only the owner call it", pattern: "function\\s+\\w+\\s*\\([^)]*\\)\\s*(?:public|external)\\s*\\{(?![^}]*(?:require|owner))[^}]*\\bselfdestruct\\s*\\("}
+        copy without a length check: {cwe: CWE-120, severity: high, fix: "use a bounded copy and check the length", pattern: "\\b(?:strcpy|strcat|gets)\\s*\\("}
         certificate check turned off: {cwe: CWE-295, severity: medium, fix: "leave the check on", pattern: "\\bverify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|InsecureSkipVerify\\s*:\\s*true"}
       secret_patterns:             # kind -> pattern; a match is named by its first four characters only
         AWS access key id: "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"
@@ -437,6 +453,7 @@ servis:
     options:
       vies_states: [AT, BE, BG, CY, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, XI]
       prefix_alias: {GR: EL}     # Greek numbers are written GR but VIES knows them as EL
+      not_names: [Is, Are, Can, Could, Should, Does, Do, Has, Check, Verify, Validate, Confirm, Please, Vendor, Supplier, Company, Our, The, A, We, EU]
       not_in_vies: {GB: "Great Britain (since 2021)", "NO": Norway, CH: Switzerland, US: the United States}
     compute: "VAT number validity from VIES, the registered name compared with the vendor, and the vendor screened against the sanctions lists; three results, one verdict"
     sources: "VIES (European Commission); the sanctions lists of sanctions-screen"
@@ -469,7 +486,7 @@ servis:
       brief_chars: 80        # the intent's limit for brief
       skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
       request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
-      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer-reviewed) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "who wrote", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer-reviewed) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "who wrote", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "is there (?:a |any )?(?:systematic review|meta-analysis|review|study|research|paper) (?:of|on|about)", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
     compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
     sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print
