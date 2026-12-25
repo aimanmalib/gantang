@@ -79,8 +79,49 @@ def slim_registers(http, cases):
         held["body"] = json.dumps(body, separators=(",", ":"))
 
 
-PAUSE_S = {"vuln-triage": 6.5}  # the NVD allows five requests in 30 seconds without a key
-SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers}
+CLAIMS = ("P1128", "P452", "P159", "P856", "P31")
+
+
+def slim_items(http, cases):
+    """A Wikidata item is 30-70 kB of statements: kept are the label and the statements the service reads."""
+    for key, held in http.items():
+        if "wbgetentities" in key and "claims" in key and held["status"] == 200:
+            body = json.loads(held["body"])
+            for item in body.get("entities", {}).values():
+                item["claims"] = {name: [{"rank": row["rank"], "mainsnak": {"datavalue": row["mainsnak"]["datavalue"]}}
+                                         | ({"qualifiers": {"P585": row["qualifiers"]["P585"]}} if "P585" in row.get("qualifiers", {}) else {})
+                                         for row in rows if "datavalue" in row["mainsnak"]] for name, rows in item.get("claims", {}).items() if name in CLAIMS}
+            held["body"] = json.dumps(body, separators=(",", ":"))
+
+
+def slim_advisories(http, cases):
+    """An OSV advisory carries its full text and every reference: kept are the ids, severities, summary and the fixed versions."""
+    for held in http.values():
+        body = json.loads(held["body"])
+        for vuln in body.get("vulns", []):
+            for name in [name for name in vuln if name not in ("id", "aliases", "severity", "database_specific", "summary", "affected", "withdrawn")]:
+                del vuln[name]
+            vuln["database_specific"] = {"severity": vuln.get("database_specific", {}).get("severity")}
+            vuln["affected"] = [{"package": row.get("package", {}), "ranges": [{"events": span.get("events", [])} for span in row.get("ranges", [])]}
+                                for row in vuln.get("affected", [])]
+        held["body"] = json.dumps(body, separators=(",", ":"))
+
+
+def slim_scores(http, cases):
+    """The NVD entries as for vuln-triage; a CVE record keeps who scored it, the scores and the English description."""
+    slim_registers(http, cases)
+    for key, held in http.items():
+        if "cveawg" in key and held["status"] == 200:
+            containers = json.loads(held["body"]).get("containers", {})
+            keep = [containers.get("cna", {})] + containers.get("adp", [])
+            parts = [{"providerMetadata": {"shortName": part.get("providerMetadata", {}).get("shortName")}, "metrics": part.get("metrics", []),
+                      "descriptions": [text for text in part.get("descriptions", []) if text.get("lang", "").startswith("en")]} for part in keep]
+            held["body"] = json.dumps({"containers": {"cna": parts[0], "adp": parts[1:]}}, separators=(",", ":"))
+
+
+# The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
+PAUSE_S = {"vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
+SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories}
 
 
 async def record(name):

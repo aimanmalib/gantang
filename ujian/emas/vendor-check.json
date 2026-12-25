@@ -1,0 +1,13 @@
+[
+ {"id": "google-ireland", "params": {"question": "Is IE6388047V a valid VAT number for Google Ireland Limited?"}, "vat": "IE/6388047V", "expected": {"valid": true}},
+ {"id": "siemens-spaced", "params": {"vendor": "Siemens AG", "vat_number": "DE 811 569 869"}, "vat": "DE/811569869", "expected": {"valid": true}},
+ {"id": "sodimas", "params": {"vendor": "Sodimas", "vat_number": "FR40303265045"}, "vat": "FR/40303265045", "expected": {"valid": true}},
+ {"id": "tim", "params": {"vendor": "TIM S.p.A.", "vat_number": "IT00488410010"}, "vat": "IT/00488410010", "expected": {"valid": true}},
+ {"id": "amazon-luxembourg", "params": {"question": "Verify supplier Amazon Europe Core with VAT number LU26375245"}, "vat": "LU/26375245", "expected": {"valid": true}},
+ {"id": "red-bull", "params": {"vendor": "Red Bull GmbH", "vat_number": "ATU33864707"}, "vat": "AT/U33864707", "expected": {"valid": true}},
+ {"id": "not-registered", "params": {"question": "Check VAT NL859048313B01"}, "vat": "NL/859048313B01", "expected": {"valid": false}},
+ {"id": "name-differs", "edge": true, "params": {"vendor": "Apple", "vat_number": "IE6388047V"}, "vat": "IE/6388047V", "expected": {"valid": true}},
+ {"id": "great-britain", "edge": true, "params": {"question": "Is GB123456789 valid for Acme Ltd?"}, "verdict": "not_checked"},
+ {"id": "name-not-shared", "edge": true, "params": {"vendor": "Telefonica SA", "vat_number": "ESA28015865"}, "vat": "ES/A28015865", "expected": {"valid": true}},
+ {"id": "no-number", "edge": true, "params": {"question": "Is Siemens a real vendor?"}, "verdict": "insufficient_input"}
+]

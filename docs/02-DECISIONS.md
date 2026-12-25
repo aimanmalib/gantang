@@ -415,3 +415,44 @@ answer names that as its condition and the confidence is half. A fare basis code
 - A vulnerability on the CISA list comes first whatever its score, and never falls below P2. The thresholds and the days to fix are ours, in the configuration.
 - The NVD allows five requests in 30 seconds without a key and took up to 10 s on 25 December 2026. The CVE record is the fallback; what did not answer is named, and a silent CISA list is never reported
   as "not exploited".
+
+## D40. cve-score reports the NVD's own v3 score, and recomputes every score from its vector
+
+The network asks for "the CVSS v3 base score" and checks it within 3 %. The NVD's primary score is reported, v3.1 before v3.0; without one, the CNA's score from the CVE record, then CISA's
+(ADP). Every v3 score is recomputed from its vector string with the FIRST formulas (`teras/cvss.py`), so a published figure that its vector does not give is named. Fortinet puts the temporal
+score of its vector (9.6 for CVE-2024-21762, base 9.8) in the base score field: when the published figure equals the vector's temporal score, the base score of the vector is used and the
+answer says so. v4.0 and v2.0 scores are shown beside the answer and never reported as the v3 score. The gate's reference for this intent reads the vector from OSV, or from CIRCL's
+Vulnerability-Lookup for a CVE that OSV does not hold; the service reads neither.
+
+## D41. dependency-cve counts known advisories of the versions named, and secrets by fixed patterns
+
+The intent's target can be "code, package, contract or site". The service reads only package versions in the written forms of `teras/pakej.py` and leaked secrets by the patterns in
+`config/servis.yaml` (KG12): anything else is a request for a package or code, not a guess. Advisories that share an id or alias count once. Severity is the CVSS v3 score recomputed from
+the advisory's vector, else its own label; one high or critical advisory, or one secret, makes the verdict Insecure. A secret is named by its first four characters only. With no ecosystem
+named, npm and PyPI are both asked and the answer says the ecosystem was guessed, at half confidence. "Secure" means no known advisory; a framework split into packages (Rails) is checked
+only under the name given.
+
+## D42. vendor-check keeps three results apart
+
+`valid` is VIES's answer for the number and nothing else, as the intent describes it. The name comparison (same, shares part, different) and the sanctions screening (the same file, score
+and threshold as sanctions-screen) are separate results that set the verdict. A VIES state that is busy or down is no answer; a malformed number is invalid. Numbers of Great Britain,
+Norway, Switzerland and the United States are named as outside VIES, with `valid` empty. Germany and Spain do not share the registered name, so their answers stay at half confidence.
+
+## D43. macro-print follows the intent: World Bank indicators, and a missing year stays missing
+
+The node's specification fixes the indicator to World Bank series (unemployment, SL.UEM.TOTL.ZS), so the brief's BLS, New York Fed and Eurostat sources are not used. Indicators and country
+names live in the configuration. A question that names no listed indicator is asked for one; only parameters without a question get the intent's default. A year the World Bank has not
+published gets no figure, with the latest year named beside it.
+
+## D44. company-enrich reads Wikidata as an unidentified client
+
+The Wikimedia policy asks for contact details in the User-Agent; this project sends `gantang/0.1` and nothing more (house rule), which puts it in the limit of 10 requests a minute. Each
+question takes at most three requests, one after the other, kept for a day; a refusal (HTTP 429, or 200 with an "error" member) is reported as no answer. Items that hold employees, industry
+or headquarters come before items with a website only: a product (Sora) lists its company's website too. A web domain must be the item's official website. The newest dated employee count
+is reported with its date. GLEIF and RDAP were in the brief: neither holds employees or industry, so they add nothing to the scored field.
+
+## D45. paper-search merges three indexes by reciprocal rank fusion
+
+Crossref, Europe PMC and arXiv are asked at once. The same DOI or the same normalised title is one paper, and a journal DOI is kept over an arXiv one. A paper scores 1 / (60 + its place) in
+every index that lists it. A DOI as the query is looked up directly (arXiv cannot search by DOI). Crossref's public pool took 2.6 to 10.7 s on 25 December 2026, so it has its own limit of
+11 s (`timeout_s` in `config/sumber.yaml`, read by `teras/klien.py`) and the answer goes on without it. Supplementary files and reviews with their own DOI are not papers.

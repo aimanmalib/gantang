@@ -110,3 +110,36 @@ sources:
     label: CVE record (CVE Program)
     url: https://cveawg.mitre.org/api/cve
     cache_s: 21600
+  osv:
+    label: OSV, open source vulnerability database (Google)
+    url: https://api.osv.dev/v1/query
+    cache_s: 21600
+  vies:
+    label: VIES VAT number validation (European Commission)
+    url: https://ec.europa.eu/taxation_customs/vies/rest-api/ms
+    cache_s: 3600
+  wikidata:
+    label: Wikidata (Wikimedia Foundation)
+    url: https://www.wikidata.org/w/api.php
+    cache_s: 86400
+  crossref:
+    label: Crossref REST API
+    url: https://api.crossref.org/works
+    cache_s: 86400
+    timeout_s: 11      # the public pool (no e-mail sent) took 2.6-10.7 s on 25 Dec 2026
+  europepmc:
+    label: Europe PMC (EMBL-EBI)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search
+    cache_s: 86400
+  arxiv:
+    label: arXiv API (Cornell University)
+    url: https://export.arxiv.org/api/query
+    cache_s: 86400
+  worldbank:
+    label: World Bank Indicators API
+    url: https://api.worldbank.org/v2/country
+    cache_s: 86400
+  worldbank-countries:
+    label: World Bank country list
+    url: https://api.worldbank.org/v2/country
+    cache_s: 604800

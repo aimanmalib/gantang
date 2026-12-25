@@ -25,7 +25,11 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "validator-duty": {"effective_balance"}, "ip-location": {"ip", "country", "city", "latitude", "longitude", "isp"},
                "document-seal": {"document", "authentic", "verdict", "evidence"}, "chain-proof": {"address", "status", "chains", "consistent", "summary"},
                "product-code": {"product", "verdict", "authentic", "evidence"}, "defi-yield": {"supply_apy"}, "text-overlap": set(),
-               "fare-rules": {"fare", "refundable", "change_fee", "rules"}, "bin-stock": {"sku", "warehouse", "quantity", "as_of"}, "vuln-triage": {"cvss_base_score"}}
+               "fare-rules": {"fare", "refundable", "change_fee", "rules"}, "bin-stock": {"sku", "warehouse", "quantity", "as_of"}, "vuln-triage": {"cvss_base_score"},
+               "cve-score": {"cvss_score"}, "dependency-cve": {"verdict", "vulnerability_count", "issues", "summary"},
+               "vendor-check": {"vendor", "vat_number", "valid", "registered_name", "registered_address"},
+               "company-enrich": {"company", "domain", "employee_count", "industry", "headquarters"},
+               "paper-search": {"answer", "paper_titles", "dois", "total_matches", "brief"}, "macro-print": {"rate_pct"}}
 
 
 @pytest.fixture(scope="module")

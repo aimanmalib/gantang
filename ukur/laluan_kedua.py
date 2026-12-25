@@ -470,11 +470,107 @@ def triage(recording, case):
     return {"priority": f"P{level}", "cvss_base_score": -score}
 
 
+def bodies(recording):
+    return {key: value["body"] for key, value in recording["http"].items() if value["status"] in (200, 404)}
+
+
+def published_score(recording, case):
+    """The NVD's own v3.1 (then v3.0) score from the raw reply; without one, the first v3 score in the CVE record, the CNA's before CISA's."""
+    held, cve = bodies(recording), case["cve"]
+    nvd = next((json.loads(body) for key, body in held.items() if key.endswith(f"cveId={cve}")), {"vulnerabilities": []})
+    metrics = nvd["vulnerabilities"][0]["cve"]["metrics"] if nvd["vulnerabilities"] else {}
+    for name in ("cvssMetricV31", "cvssMetricV30"):
+        for row in metrics.get(name, []):
+            if row["source"] == "nvd@nist.gov":
+                return {"cvss_score": float(row["cvssData"]["baseScore"])}
+    record = next(body for key, body in held.items() if key.endswith(f"/cve/{cve}"))
+    containers = json.loads(record)["containers"]
+    for part in [containers["cna"], *containers.get("adp", [])]:
+        for metric in part.get("metrics", []):
+            for name in ("cvssV3_1", "cvssV3_0"):
+                if name in metric:
+                    return {"cvss_score": float(metric[name]["baseScore"])}
+    raise ValueError(f"{cve}: no v3 score recorded")
+
+
+def world_bank(recording, case):
+    """The value of the year asked, else the first year with a value, in the series reply of the country and code typed into the case."""
+    country, code = case["series"]
+    body = next(json.loads(body) for key, body in bodies(recording).items() if f"/country/{country}/indicator/{code}?" in key)
+    rows = [row for row in body[1] if row["value"] is not None]
+    row = next(row for row in rows if row["date"] == case["year"]) if "year" in case else rows[0]
+    return {"rate_pct": row["value"]}
+
+
+def advisories(recording, case):
+    """Advisories joined through shared ids and aliases (union of sets until nothing changes); verdict from the database's own severity words."""
+    held, found = bodies(recording), []
+    for name, version, ecosystems in case["packages"]:
+        lists = []
+        for ecosystem in ecosystems if isinstance(ecosystems, list) else [ecosystems]:
+            sent = json.dumps({"package": {"ecosystem": ecosystem, "name": name}, "version": version}, sort_keys=True)
+            lists.append([vuln for vuln in json.loads(next(body for key, body in held.items() if key.endswith(sent))).get("vulns", []) if not vuln.get("withdrawn")])
+        found += next((vulns for vulns in lists if vulns), lists[0])
+    groups = [({vuln["id"], *vuln.get("aliases", [])}, {str(vuln.get("database_specific", {}).get("severity", "")).upper()}) for vuln in found]
+    joined = True
+    while joined:
+        joined = False
+        for first in range(len(groups)):
+            for second in range(first + 1, len(groups)):
+                if groups[first][0] & groups[second][0]:
+                    groups[first] = (groups[first][0] | groups[second][0], groups[first][1] | groups[second][1])
+                    del groups[second]
+                    joined = True
+                    break
+            if joined:
+                break
+    serious = any(words & {"HIGH", "CRITICAL"} for _, words in groups)
+    return {"vulnerability_count": len(groups), "verdict": "Insecure" if serious else "Needs changes" if groups else "Secure"}
+
+
+def vat_register(recording, case):
+    country, number = case["vat"].split("/")
+    body = next(json.loads(body) for key, body in bodies(recording).items() if key.endswith(f"/ms/{country}/vat/{number}"))
+    return {"valid": body["isValid"] is True}
+
+
+def staff(recording, case):
+    """The English label and the employee count of the item typed into the case: preferred statement, else the latest point in time, else the first."""
+    item = next(json.loads(body)["entities"][case["qid"]] for key, body in bodies(recording).items() if "wbgetentities" in key and "claims" in key
+                and case["qid"] in json.loads(body).get("entities", {}))
+    out = {"company": item["labels"]["en"]["value"]}
+    claims = [claim for claim in item["claims"].get("P1128", []) if claim["rank"] != "deprecated"]
+    if claims:
+        def dated(claim):
+            times = [row["datavalue"]["value"]["time"] for row in claim.get("qualifiers", {}).get("P585", [])]
+            return times[0] if times else ""
+        preferred = [claim for claim in claims if claim["rank"] == "preferred"]
+        pick = preferred[0] if preferred else max(claims, key=dated) if any(dated(claim) for claim in claims) else claims[0]
+        out["employee_count"] = int(Fraction(pick["mainsnak"]["datavalue"]["value"]["amount"]))
+    return out
+
+
+def search_totals(recording, case):
+    """The largest of the three counts, read from the raw replies of this case's query."""
+    query = case["params"].get("query") or case["params"]["question"]
+    asking = {"find", "recent", "research", "papers", "about", "what", "does", "studies"}
+    words = [word for word in re.findall(r"[a-z]{5,}", query.lower()) if word not in asking][:2]
+    totals = []
+    for key, body in bodies(recording).items():
+        if not all(word in key.lower() for word in words):
+            continue
+        found = re.search(r'"total-results":(\d+)|"hitCount":(\d+)|<opensearch:totalResults>(\d+)<', body)
+        if found:
+            totals.append(int(next(group for group in found.groups() if group)))
+    return {"total_matches": max(totals)}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
-         "bin-stock": stock, "vuln-triage": triage}
+         "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
+         "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals}
 
 
 def expected(service, recording, case):

@@ -166,7 +166,7 @@ probes:
     path: /CVE-2024-3094
     expect: containers
   osv:
-    url: https://api.osv.dev/v1/query
+    source: osv
     expect: vulns
     body:
       version: 2.14.1
@@ -174,19 +174,24 @@ probes:
         name: org.apache.logging.log4j:log4j-core
         ecosystem: Maven
   vies:
-    url: https://ec.europa.eu/taxation_customs/vies/rest-api/ms/IE/vat/6388047V
+    source: vies
+    path: /IE/vat/6388047V
     expect: isValid
   wikidata:
-    url: https://www.wikidata.org/wiki/Special:EntityData/Q478214.json
+    source: wikidata
+    query: action=wbgetentities&ids=Q478214&props=claims&format=json
     expect: claims
   crossref:
-    url: https://api.crossref.org/works?query=crispr&rows=1
+    source: crossref
+    query: query.bibliographic=crispr&rows=1
     expect: DOI
   europepmc:
-    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr&format=json&pageSize=1
+    source: europepmc
+    query: query=crispr&format=json&pageSize=1
     expect: doi
   arxiv:
-    url: https://export.arxiv.org/api/query?search_query=all:crispr&max_results=1
+    source: arxiv
+    query: search_query=all:crispr&max_results=1
     expect: entry
   bls:
     url: https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0
@@ -198,8 +203,14 @@ probes:
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&geo=EU27_2020&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&lastTimePeriod=1
     expect: value
   worldbank:
-    url: https://api.worldbank.org/v2/country/MY/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1
+    source: worldbank
+    path: /MY/indicator/SL.UEM.TOTL.ZS
+    query: format=json&per_page=1
     expect: value
+  worldbank-countries:
+    source: worldbank-countries
+    query: format=json&per_page=400
+    expect: iso2Code
   dbnomics:
     url: https://api.db.nomics.world/v22/providers
     expect: providers

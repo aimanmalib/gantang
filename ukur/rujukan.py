@@ -6,10 +6,12 @@ cannot pass the gate.
 import csv
 import datetime as dt
 import io
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
+from teras import cvss
 from teras.tetapan import intent_specs, limits
 from ukur import sijil_openssl
 
@@ -60,5 +62,20 @@ def certificates(_):
         return dict(zip(hosts, pool.map(sijil_openssl.valid, hosts), strict=True))
 
 
+def vector_scores(urls):
+    """{CVE: CVSS v3 base score} for the CVEs the network asks about, computed here from a v3 vector read from OSV, or from CIRCL's Vulnerability-Lookup
+    for a CVE that OSV does not hold (one outside open source packages). cve-score reads neither."""
+    keys = intent_specs()["CVE_LOOKUP_CVSS"]["penilai"]["question_keys"]
+    with httpx.Client(headers={"User-Agent": limits()["user_agent"]}, timeout=20) as client:
+        def score(key):
+            reply = client.get(urls["osv-vulns"].replace("{key}", key))
+            if reply.status_code == 200:
+                vectors = [row["score"] for row in reply.json().get("severity", []) if row["type"] == "CVSS_V3"]
+            else:
+                vectors = re.findall(r"CVSS:3\.[01]/[A-Z:/]+", client.get(urls["circl-vulns"].replace("{key}", key)).raise_for_status().text)
+            return max(cvss.base_score(vector) for vector in vectors)
+        return {key: score(key) for key in keys}
+
+
 REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars,
-              "WEATHER_CHECK_TEMPERATURE": thermometers}
+              "WEATHER_CHECK_TEMPERATURE": thermometers, "CVE_LOOKUP_CVSS": vector_scores}

@@ -1,0 +1,131 @@
+version: '1'
+kind: miner
+slug: gantang-macro-print
+name: Gantang macro-print
+description: 'The World Bank''s value of an indicator for a country and year, or the newest year with a value, with the date of the release; a missing year stays missing. Reports the year and release date with the figure, names the World Bank code and its estimate method, and never fills in a missing year. Sources: World Bank Indicators API. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/macro-print
+  external_path: /m/macro-print
+  method: GET
+  description: The country is found in the World Bank's own country list (name, ISO code, or a common name listed in the configuration); the indicator by its World Bank code or a listed name; the series is read from the World Bank Indicators API. Without a year the newest year that has a value is reported. rate_pct is the World Bank's figure as published, in percent; nothing is estimated or filled in.
+  intents:
+  - MACRO_ECONOMIC_INDICATOR_GENERAL
+  params:
+    query:
+      required:
+      - name: indicator
+        type: string
+        intents:
+        - '*'
+        description: 'The indicator: unemployment rate, % of the total labour force (World Bank SL.UEM.TOTL.ZS)'
+      - name: country
+        type: string
+        intents:
+        - '*'
+        description: Country
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+      - name: year
+        type: integer
+        intents:
+        - '*'
+        description: Year; absent for the latest
+input_schema:
+  type: object
+  required:
+  - indicator
+  - country
+  properties:
+    indicator:
+      type: string
+      description: 'The indicator: unemployment rate, % of the total labour force (World Bank SL.UEM.TOTL.ZS)'
+    country:
+      type: string
+      description: Country
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+    year:
+      type: integer
+      description: Year; absent for the latest
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    rate_pct:
+      type: number
+      description: Unemployment rate (% of total labour force, World Bank indicator {indicator}) for {country_name} ({country}) in {year}, in percent
+intent_mapping:
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: /m/macro-print
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      indicator:
+        from: indicator
+      country:
+        from: country
+      year:
+        from: year
+    output:
+      rate_pct:
+        path: rate_pct
+semantics:
+  supported_intents:
+  - MACRO_ECONOMIC_INDICATOR_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

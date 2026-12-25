@@ -231,3 +231,15 @@
   right after a warehouse name that was not read. Days of cover and a reorder point without a stock figure are answered now.
 - Twenty-four deliberate breakages, each in a temporary copy, were caught by a test (one only after its test was made stricter). Another changed nothing, because the line it removed could never act; the line is gone.
 - The NVD timed out once while the cases were recorded (CVE-2022-25883). The recording keeps that, so one golden case goes through the CVE record.
+
+## 25 December 2026: wave 2, last six services (code only, nothing released)
+
+- `cve-score`, `dependency-cve`, `vendor-check`, `company-enrich`, `paper-search` and `macro-print`, with 64 golden cases, 21 of them edge cases (decisions D40 to D45). The descriptors are
+  written (`rekod/yaml/`). The CVSS calculator is shared (`teras/cvss.py`); the gate has a reference for `CVE_LOOKUP_CVSS` that agrees on the four keys the network asks (10.0, 10.0, 7.5, 8.8).
+- The second path reads the raw replies another way: the NVD's primary score, then the record; the World Bank series row of the year; OSV advisories joined by a union of id sets with the
+  databases' own severity words; VIES `isValid`; the Wikidata item's statements; and the three indexes' own match counts.
+- 89 plain questions were asked against the live sources (some again after a fix; five went unanswered while Wikidata was refusing requests). They found faults the golden cases did not, now regression tests: Fortinet's temporal score was called a mismatch; `openai.com`
+  matched the product Sora, which lists the same website; "Spotify" matched the streaming service; "Grab Holdings" lost its last letter; "does it have" was searched as the company "it";
+  "Is IE…" read "IS" as a VAT prefix; a DOI as the query found unrelated titles; a supplementary file came first; "&amp;" was shown as written; "trade balance" got the unemployment rate.
+- Twenty-five deliberate breakages, each in a temporary copy, were caught by a test (one only after its test was made stricter); the unchanged copy stays green.
+- Wikidata refused requests (HTTP 429) after a burst of test questions: the limit for a client without contact details is 10 a minute. Recording paces it (20 s per case).

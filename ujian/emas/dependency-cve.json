@@ -1,0 +1,13 @@
+[
+ {"id": "lodash-and-requests", "params": {"question": "Review lodash@4.17.15 and requests==2.19.0"}, "packages": [["lodash", "4.17.15", "npm"], ["requests", "2.19.0", "PyPI"]], "expected": {"vulnerability_count": 10, "verdict": "Insecure"}},
+ {"id": "log4j-parameter", "params": {"target": "org.apache.logging.log4j:log4j-core:2.14.1"}, "packages": [["org.apache.logging.log4j:log4j-core", "2.14.1", "Maven"]], "expected": {"vulnerability_count": 8, "verdict": "Insecure"}},
+ {"id": "express-node", "params": {"question": "Is express 4.17.1 safe to use in our node app?"}, "packages": [["express", "4.17.1", "npm"]], "expected": {"vulnerability_count": 2, "verdict": "Needs changes"}},
+ {"id": "gin-go", "params": {"target": "github.com/gin-gonic/gin v1.6.0"}, "packages": [["github.com/gin-gonic/gin", "v1.6.0", "Go"]], "expected": {"vulnerability_count": 3, "verdict": "Insecure"}},
+ {"id": "django-pip", "params": {"question": "Security review of Django==3.2.1 in requirements.txt"}, "packages": [["Django", "3.2.1", "PyPI"]], "expected": {"vulnerability_count": 43, "verdict": "Insecure"}},
+ {"id": "minimist", "params": {"question": "npm audit for minimist@0.0.8"}, "packages": [["minimist", "0.0.8", "npm"]], "expected": {"vulnerability_count": 2, "verdict": "Insecure"}},
+ {"id": "scoped-package", "params": {"target": "@angular/core@11.0.0"}, "packages": [["@angular/core", "11.0.0", "npm"]], "expected": {"vulnerability_count": 8, "verdict": "Insecure"}},
+ {"id": "no-advisory", "edge": true, "params": {"question": "Is react@18.2.0 secure?"}, "packages": [["react", "18.2.0", "npm"]], "expected": {"vulnerability_count": 0, "verdict": "Secure"}},
+ {"id": "package-json", "edge": true, "params": {"target": "{\"dependencies\": {\"axios\": \"^0.21.0\", \"jquery\": \"3.4.1\"}}"}, "packages": [["axios", "0.21.0", "npm"], ["jquery", "3.4.1", "npm"]], "expected": {"vulnerability_count": 28, "verdict": "Insecure"}},
+ {"id": "ecosystem-guessed", "edge": true, "params": {"question": "Check urllib3 1.24.1"}, "packages": [["urllib3", "1.24.1", ["npm", "PyPI"]]], "expected": {"vulnerability_count": 13, "verdict": "Insecure"}},
+ {"id": "a-website", "edge": true, "params": {"target": "https://example.com"}, "verdict": "insufficient_input"}
+]

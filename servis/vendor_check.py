@@ -1,0 +1,129 @@
+"""Vendor check: is the VAT number valid in VIES, does the registered name match the vendor, and is the vendor on a sanctions list."""
+
+import re
+
+from teras import sekatan, syarikat
+from teras.balasan import missing, reply
+from teras.klien import SourceDown
+from teras.tetapan import services
+
+VERSION = "1.0.0"
+METHOD = (
+    "valid is the answer of VIES, the European Commission's VAT number validation, for the member state in the number's prefix (EU states and Northern "
+    "Ireland, XI). The vendor name is compared with the registered name after case, punctuation and legal forms are set aside. The vendor name is also "
+    "screened against the sanctions lists of sanctions-screen (same score and threshold). valid says only whether the number is registered; the "
+    "verdict adds the name comparison and the screening."
+)
+WHY_DISTINCT = "Separates the three checks a buyer needs, says which member states do not share the registered name, and never treats a sanctions match as an invalid number."
+EXAMPLE = "Is IE6388047V a valid VAT number for Google Ireland Limited?"
+NUMBER = re.compile(r"(?<![A-Za-z0-9])(?=([A-Z]{2})[\s.-]?([0-9A-Z](?:[0-9A-Z]|[\s.-](?=\d)){1,14})(?![0-9A-Za-z]))")  # overlapping: "IS IE63..." finds IE
+FOR = re.compile(r"\b(?:for|vendor|supplier|company|of)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
+
+
+def vat_of(text, rule):
+    """(country, number) for the first VAT number with a known prefix and at least two digits; ('GB', number) style for prefixes VIES does not hold."""
+    for country, rest in NUMBER.findall(text):
+        number = re.sub(r"[\s.-]", "", rest)
+        country = rule["prefix_alias"].get(country, country)
+        if sum(c.isdigit() for c in number) >= 2 and (country in rule["vies_states"] or country in rule["not_in_vies"]):
+            return country, number
+    return None
+
+
+def vendor_of(ask):
+    if ask.get("vendor"):
+        return ask.get("vendor")
+    found = FOR.search(ask.question)
+    return found[1].rstrip(".,?") if found and not vat_of(found[1], ask.options) else ""
+
+
+def compared(vendor, registered):
+    """'same', 'similar' (every word of the shorter name is in the longer one), 'different', or None when there is nothing to compare."""
+    if not vendor or not registered or registered.strip("- ") == "":
+        return None
+    ours, theirs = syarikat.key(vendor).split(), syarikat.key(registered).split()
+    if ours == theirs:
+        return "same"
+    short, long = sorted((set(ours), set(theirs)), key=len)
+    return "similar" if short and (short <= long or ours[0] == theirs[0]) else "different"  # "Amazon EU" and "Amazon Europe Core" start alike
+
+
+async def screened(client, vendor):
+    """(matches, lists read) or (None, reason) when the list file is not there."""
+    rule = next(entry["options"] for entry in services() if entry["name"] == "sanctions-screen")
+    try:
+        held = await client.local("sanctions", vendor.lower(), lambda: sekatan.search(vendor, rule))
+    except SourceDown as reason:
+        return None, str(reason)
+    return [hit for hit in held["hits"] if hit["score"] >= rule["match_at"]], held["lists"]
+
+
+async def answer(ask, client):
+    rule = ask.options
+    found = vat_of(f"{ask.get('vat_number').upper()} {ask.question}", rule)
+    vendor = vendor_of(ask)
+    if not found:
+        return missing(["the VAT number with its country prefix (such as IE6388047V)"], EXAMPLE, METHOD)
+    country, number = found
+    vat = f"{country}{number}"
+    limits = ["VIES confirms registration for intra-EU trade only; it does not say the vendor is trustworthy.", "Some member states do not share the name or address."]
+    if country in rule["not_in_vies"]:
+        return reply(
+            f"{vat} was not checked: VIES holds EU member states and Northern Ireland (XI) only, not {rule['not_in_vies'][country]}. valid is left empty.",
+            verdict="not_checked",
+            method=METHOD,
+            confidence="none",
+            fields={"vendor": vendor or None, "vat_number": vat, "valid": None, "registered_name": None, "registered_address": None},
+            limitations=limits,
+        )
+    held = await client.fetch("vies", path=f"/{country}/vat/{number}")
+    body = held.json()
+    state = body.get("userError", "")
+    if state not in ("VALID", "INVALID", "INVALID_INPUT"):
+        raise SourceDown(f"VIES did not give an answer for {country} ({state or 'no status'})")
+    valid = bool(body.get("isValid"))
+    name = None if str(body.get("name", "")).strip("- ") == "" else " ".join(body["name"].split())
+    address = None if str(body.get("address", "")).strip("- ") == "" else ", ".join(line.strip() for line in body["address"].splitlines() if line.strip())
+    evidence = [held.evidence(request_date=body.get("requestDate"))]
+    if not valid:
+        return reply(
+            f"{vat} is not a valid VAT number: VIES ({country}) has no active registration for it on {str(body.get('requestDate', ''))[:10]}.",
+            verdict="invalid",
+            method=METHOD,
+            confidence="single",
+            fields={"vendor": vendor or None, "vat_number": vat, "valid": False, "registered_name": None, "registered_address": None},
+            evidence=evidence,
+            limitations=limits,
+        )
+    same = compared(vendor, name)
+    hits, lists = await screened(client, vendor) if vendor else (None, "no vendor name was given")
+    parts = [
+        f"{vat} is a valid VAT number in VIES ({country})" + (f", registered to {name.rstrip('.')}" if name else ", but this member state does not share the registered name")
+    ]
+    if same == "same":
+        parts.append(f"the name matches {vendor}")
+    elif same == "similar":
+        parts.append(f"the registered name shares part of {vendor} but is not the same: check it is the same company")
+    elif same == "different":
+        parts.append(f"the registered name does not match {vendor}")
+    elif not vendor:
+        parts.append("no vendor name was given to compare")
+    if hits:
+        parts.append(f"{vendor} matches a sanctions entry: {hits[0]['matched_name']} ({hits[0]['list']}, {hits[0]['reference']}, score {hits[0]['score']:.2f})")
+    elif hits is not None:
+        parts.append(f"{vendor} is not on the {len(lists)} sanctions lists screened")
+    else:
+        parts.append(f"sanctions were not screened ({lists})")
+    verdict = "sanctions_match" if hits else "name_differs" if same == "different" else "verified" if same == "same" and hits is not None else "valid"
+    confidence = "single" if verdict in ("verified", "sanctions_match", "name_differs") else "partial"
+    return reply(
+        ". ".join(part[0].upper() + part[1:] for part in parts) + ".",
+        verdict=verdict,
+        method=METHOD,
+        confidence=confidence,
+        fields={"vendor": vendor or None, "vat_number": vat, "valid": True, "registered_name": name, "registered_address": address},
+        name_check=same,
+        sanctions_matches=[{key: hit.get(key) for key in ("matched_name", "name", "score", "list", "reference")} for hit in hits or []],
+        evidence=evidence,
+        limitations=limits,
+    )

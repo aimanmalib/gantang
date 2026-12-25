@@ -1,0 +1,13 @@
+[
+ {"id": "malaysia-2023", "params": {"question": "What was the unemployment rate in Malaysia in 2023?"}, "series": ["MYS", "SL.UEM.TOTL.ZS"], "year": "2023", "expected": {"rate_pct": 3.858}},
+ {"id": "united-states-latest", "params": {"indicator": "unemployment rate", "country": "US"}, "series": ["USA", "SL.UEM.TOTL.ZS"], "expected": {"rate_pct": 4.198}},
+ {"id": "germany-2020-code", "params": {"indicator": "SL.UEM.TOTL.ZS", "country": "Germany", "year": "2020"}, "series": ["DEU", "SL.UEM.TOTL.ZS"], "year": "2020", "expected": {"rate_pct": 3.881}},
+ {"id": "turkey-inflation", "params": {"question": "What is the latest inflation rate in Turkey?"}, "series": ["TUR", "FP.CPI.TOTL.ZG"], "expected": {"rate_pct": 34.8811700293777}},
+ {"id": "uk-2019", "params": {"question": "UK unemployment rate in 2019"}, "series": ["GBR", "SL.UEM.TOTL.ZS"], "year": "2019", "expected": {"rate_pct": 3.657}},
+ {"id": "vietnam-iso", "params": {"indicator": "unemployment rate", "country": "vn", "year": "2022"}, "series": ["VNM", "SL.UEM.TOTL.ZS"], "year": "2022", "expected": {"rate_pct": 1.57}},
+ {"id": "india-gdp-growth", "params": {"question": "GDP growth of India in 2022"}, "series": ["IND", "NY.GDP.MKTP.KD.ZG"], "year": "2022", "expected": {"rate_pct": 7.85399867475213}},
+ {"id": "south-korea-jobless", "edge": true, "params": {"question": "jobless rate in South Korea, not North Korea"}, "series": ["KOR", "SL.UEM.TOTL.ZS"], "expected": {"rate_pct": 2.683}},
+ {"id": "year-not-published", "edge": true, "params": {"indicator": "unemployment rate", "country": "Japan", "year": "2030"}, "verdict": "no_data"},
+ {"id": "unknown-country", "edge": true, "params": {"question": "Unemployment rate in Wakanda?"}, "verdict": "insufficient_input"},
+ {"id": "unknown-indicator", "edge": true, "params": {"question": "What is the trade balance of Malaysia?"}, "verdict": "insufficient_input"}
+]

@@ -27,3 +27,5 @@ reference:
   jma-map: "https://www.jma.go.jp/bosai/amedas/data/map/{time}.json"
   jma-tokyo: "44132"     # AMeDAS station number of Tokyo
   karachi: "https://api.open-meteo.com/v1/forecast?latitude=24.861&longitude=67.01&current=temperature_2m"
+  osv-vulns: "https://api.osv.dev/v1/vulns/{key}"   # the CVSS v3 vector of each CVE asked, scored by teras/cvss.py; cve-score reads the NVD and the CVE record instead
+  circl-vulns: "https://vulnerability.circl.lu/api/vulnerability/{key}"   # for a CVE that OSV does not hold

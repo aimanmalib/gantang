@@ -1,0 +1,130 @@
+version: '1'
+kind: miner
+slug: gantang-company-enrich
+name: Gantang company-enrich
+description: 'The Wikidata item of a company name or web domain (a domain must be the item''s official website): employees with the date of the count, industry, headquarters; unknown fields stay empty. Gives the date of every employee count, proves a domain against the item''s official website, and leaves unknown fields empty instead of guessing. Sources: Wikidata. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/company-enrich
+  external_path: /m/company-enrich
+  method: GET
+  description: 'The company is looked up in Wikidata by name (for a web domain, by the name in the domain, and the item must list that domain as its official website, P856). Only items that read as organisations (employees P1128, industry P452, headquarters P159 or website P856) are taken, and those that hold employees, industry or headquarters come before those with a website only (a product lists one too); an item whose label is the name asked comes first, then Wikidata''s own order. employee_count is the statement of preferred rank, else the one with the latest ''point in time'' (P585), and that date is given. Nothing is estimated: a field Wikidata does not hold is left empty.'
+  intents:
+  - B2B_IDENTITY_ENRICHMENT_GENERAL
+  params:
+    query:
+      required:
+      - name: company
+        type: string
+        intents:
+        - '*'
+        description: Company name or web domain
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - company
+  properties:
+    company:
+      type: string
+      description: Company name or web domain
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    company:
+      type: string
+      description: Company name
+    domain:
+      type: string
+      description: Company web domain
+    employee_count:
+      type: number
+      description: Number of employees
+    industry:
+      type: string
+      description: Industry
+    headquarters:
+      type: string
+      description: Headquarters location
+intent_mapping:
+  B2B_IDENTITY_ENRICHMENT_GENERAL:
+    endpoint: /m/company-enrich
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      company:
+        from: company
+    output:
+      company:
+        path: company
+      domain:
+        path: domain
+      employee_count:
+        path: employee_count
+      industry:
+        path: industry
+      headquarters:
+        path: headquarters
+semantics:
+  supported_intents:
+  - B2B_IDENTITY_ENRICHMENT_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

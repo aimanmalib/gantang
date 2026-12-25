@@ -45,6 +45,11 @@ class Reading:
         return {"source": self.label, "url": self.url, "retrieved_at": self.retrieved_at, **extra}
 
 
+def slow_sources():
+    """{host: seconds} for the sources that set their own `timeout_s` in config/sumber.yaml."""
+    return {entry["url"].split("/")[2]: entry["timeout_s"] for entry in sources().values() if "timeout_s" in entry}
+
+
 def stamp(moment):
     return moment.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -66,7 +71,8 @@ class Client:
     async def _http(self, method, url, headers, body):
         if self._pool is None:
             self._pool = httpx.AsyncClient(trust_env=False, headers={"User-Agent": limits()["user_agent"]})
-        reply = await self._pool.request(method, url, headers=headers, content=body, timeout=limits()["upstream_timeout_s"])
+        seconds = slow_sources().get(url.split("?")[0].split("/")[2], limits()["upstream_timeout_s"])
+        reply = await self._pool.request(method, url, headers=headers, content=body, timeout=seconds)
         return reply.status_code, reply.content
 
     async def _udp(self, address, query):

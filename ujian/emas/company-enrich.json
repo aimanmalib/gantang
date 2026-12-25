@@ -1,0 +1,12 @@
+[
+ {"id": "stripe", "params": {"question": "How many employees does Stripe have?"}, "qid": "Q7624104", "expected": {"company": "Stripe", "employee_count": 8000}},
+ {"id": "stripe-domain", "params": {"company": "stripe.com"}, "qid": "Q7624104", "expected": {"company": "Stripe", "employee_count": 8000}},
+ {"id": "siemens", "params": {"company": "Siemens"}, "qid": "Q81230", "expected": {"company": "Siemens", "employee_count": 320000}},
+ {"id": "shopify", "params": {"question": "Where is Shopify headquartered and how big is it?"}, "qid": "Q7501150", "expected": {"company": "Shopify", "employee_count": 8300}},
+ {"id": "petronas", "params": {"company": "Petronas"}, "qid": "Q221692", "expected": {"company": "Petronas", "employee_count": 33944}},
+ {"id": "apple", "params": {"company": "Apple"}, "qid": "Q312", "expected": {"company": "Apple Inc.", "employee_count": 167000}},
+ {"id": "airbnb-url", "params": {"company": "https://www.airbnb.com/"}, "qid": "Q63327", "expected": {"company": "Airbnb", "employee_count": 5597}},
+ {"id": "closest-name", "edge": true, "params": {"question": "Tell me about Grab Holdings"}, "qid": "Q20873932", "expected": {"company": "Grab"}},
+ {"id": "unknown-domain", "edge": true, "params": {"company": "zzqqxx-not-a-firm.com"}, "verdict": "not_found"},
+ {"id": "no-company", "edge": true, "params": {"question": "How many employees does it have?"}, "verdict": "insufficient_input"}
+]

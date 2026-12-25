@@ -380,8 +380,8 @@ servis:
     hidup: true
     register: CVE_LOOKUP_CVSS
     later: []
-    compute: "skor + vektor + versi, kedua-dua penerbit bila berbeza"
-    sources: "NVD"
+    compute: "CVSS v3 base score with vector and version from every publisher, each one recomputed from its vector; the NVD's own score is reported, the CNA's when the NVD has none"
+    sources: "NVD, CVE records (CVE Program)"
   - name: dependency-cve
     module: dependency_cve
     slug: gantang-dependency-cve
@@ -389,8 +389,31 @@ servis:
     hidup: true
     register: SECURITY_REVIEW_GENERAL
     later: []
-    compute: "pakej + versi lawan nasihat; corak rahsia bocor"
-    sources: "OSV"
+    options:
+      max_packages: 10
+      insecure_from: high          # an advisory of this severity or worse makes the verdict Insecure
+      guess_ecosystems: [npm, PyPI]  # asked when the question names no ecosystem and the form does not show one
+      ecosystem_words:             # a word in the question that names the ecosystem of every package in it
+        npm: [npm, node, nodejs, node.js, javascript, typescript, yarn, pnpm, package.json]
+        PyPI: [pypi, pip, python, requirements.txt, poetry]
+        Maven: [maven, java, gradle, pom.xml]
+        Go: [go module, golang, go.mod]
+        crates.io: [cargo, crate, crates.io, rust]
+        RubyGems: [gem, rubygems, ruby, gemfile]
+        NuGet: [nuget, .net, dotnet, c#]
+        Packagist: [composer, packagist, php]
+      not_packages: [version, release, from, to, upgrade, update, since, before, after, and, or, of, on, in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than]
+      secret_patterns:             # kind -> pattern; a match is named by its first four characters only
+        AWS access key id: "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"
+        GitHub token: "\\bgh[pousr]_[A-Za-z0-9]{36}\\b"
+        GitHub fine-grained token: "\\bgithub_pat_[A-Za-z0-9_]{60,90}\\b"
+        Slack token: "\\bxox[abprs]-[A-Za-z0-9-]{10,}\\b"
+        Stripe live secret key: "\\b[sr]k_live_[0-9A-Za-z]{20,}\\b"
+        Google API key: "\\bAIza[0-9A-Za-z_-]{35}\\b"
+        private key: "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
+        password in code: "(?i)\\b(?:password|passwd|pwd|secret)\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]"
+    compute: "known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets by fixed patterns"
+    sources: "OSV (GitHub Advisory Database, PyPA, Go, RustSec and the other databases it collects)"
   - name: vendor-check
     module: vendor_check
     slug: gantang-vendor-check
@@ -398,8 +421,12 @@ servis:
     hidup: true
     register: VENDOR_VERIFY_GENERAL
     later: []
-    compute: "cukai, daftar, domain, sekatan → satu keputusan"
-    sources: "VIES, GLEIF, RDAP, senarai sekatan"
+    options:
+      vies_states: [AT, BE, BG, CY, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, XI]
+      prefix_alias: {GR: EL}     # Greek numbers are written GR but VIES knows them as EL
+      not_in_vies: {GB: "Great Britain (since 2021)", "NO": Norway, CH: Switzerland, US: the United States}
+    compute: "VAT number validity from VIES, the registered name compared with the vendor, and the vendor screened against the sanctions lists; three results, one verdict"
+    sources: "VIES (European Commission); the sanctions lists of sanctions-screen"
   - name: company-enrich
     module: company_enrich
     slug: gantang-company-enrich
@@ -407,8 +434,12 @@ servis:
     hidup: true
     register: B2B_IDENTITY_ENRICHMENT_GENERAL
     later: []
-    compute: "domain → entiti, ibu pejabat, industri, bilangan pekerja + tarikhnya; medan tak diketahui dibiar kosong"
-    sources: "Wikidata, GLEIF, RDAP, SEC EDGAR"
+    options:
+      candidates: 5          # Wikidata search results read in full
+      max_industries: 3
+      not_names: [how, many, employees, employee, staff, people, work, works, working, at, for, does, do, did, is, are, the, a, an, company, what, which, who, where, has, have, size, of, in, headcount, industry, headquarters, headquartered, based, tell, me, about, profile, enrich, info, information, on, and, its]
+    compute: "the Wikidata item of a company name or web domain (a domain must be the item's official website): employees with the date of the count, industry, headquarters; unknown fields stay empty"
+    sources: "Wikidata"
   - name: paper-search
     module: paper_search
     slug: gantang-paper-search
@@ -416,8 +447,18 @@ servis:
     hidup: true
     register: ACADEMIC_SEARCH_GENERAL
     later: []
-    compute: "carian tiga indeks, nyahpendua ikut DOI"
-    sources: "Crossref, Europe PMC, arXiv"
+    timeout_s: 14          # Crossref's public pool takes 2-11 s (its own limit in sumber.yaml); the other two answer in about 1 s
+    options:
+      per_index: 5           # records read from each index
+      shown: 5               # papers in the answer
+      fusion_smoothing: 60   # reciprocal rank fusion: 1 / (60 + place)
+      arxiv_words: 6         # arXiv requires every word, so long questions are cut to the first words
+      brief_chars: 80        # the intent's limit for brief
+      skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
+      request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
+      lead_words: ["find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+    compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
+    sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print
     module: macro_print
     slug: gantang-macro-print
@@ -425,8 +466,57 @@ servis:
     hidup: true
     register: MACRO_ECONOMIC_INDICATOR_GENERAL
     later: []
-    compute: "nilai terkini + tempoh + tarikh terbit; julat sasaran Fed"
-    sources: "BLS, New York Fed, Eurostat, World Bank, DBnomics"
+    options:
+      default_indicator: unemployment rate     # the intent names this one; a question that names no indicator gets it
+      indicators:                              # name -> World Bank code
+        unemployment rate: SL.UEM.TOTL.ZS
+        inflation rate: FP.CPI.TOTL.ZG
+        GDP growth: NY.GDP.MKTP.KD.ZG
+        youth unemployment rate: SL.UEM.1524.ZS
+        labour force participation rate: SL.TLF.CACT.ZS
+      indicator_words:                         # words that name an indicator; the earliest in the question wins
+        youth unemployment rate: [youth unemployment]
+        unemployment rate: [unemployment, jobless, unemployed]
+        inflation rate: [inflation, cpi, consumer prices, consumer price]
+        GDP growth: [gdp growth, economic growth, growth of gdp, gdp]
+        labour force participation rate: [labour force participation, labor force participation, participation rate]
+      country_aliases:                         # common name -> name in the World Bank country list
+        usa: United States
+        u.s.: United States
+        america: United States
+        united states of america: United States
+        uk: United Kingdom
+        britain: United Kingdom
+        great britain: United Kingdom
+        south korea: Korea, Rep.
+        korea: Korea, Rep.
+        north korea: "Korea, Dem. People's Rep."
+        russia: Russian Federation
+        turkey: Turkiye
+        vietnam: Viet Nam
+        iran: Iran, Islamic Rep.
+        egypt: Egypt, Arab Rep.
+        venezuela: Venezuela, RB
+        hong kong: Hong Kong SAR, China
+        macau: Macao SAR, China
+        laos: Lao PDR
+        syria: Syrian Arab Republic
+        yemen: Yemen, Rep.
+        slovakia: Slovak Republic
+        czech republic: Czechia
+        kyrgyzstan: Kyrgyz Republic
+        gambia: Gambia, The
+        bahamas: Bahamas, The
+        congo: Congo, Rep.
+        dr congo: Congo, Dem. Rep.
+        democratic republic of the congo: Congo, Dem. Rep.
+        ivory coast: Cote d'Ivoire
+        eu: European Union
+        euro zone: Euro area
+        eurozone: Euro area
+      with_the: [United States, United Kingdom, Philippines, Netherlands, Euro area, European Union, Maldives, Seychelles, Solomon Islands, Marshall Islands, Comoros, United Arab Emirates, Central African Republic, Dominican Republic, Kyrgyz Republic, Slovak Republic, Russian Federation, Syrian Arab Republic, Lao PDR]
+    compute: "the World Bank's value of an indicator for a country and year, or the newest year with a value, with the date of the release; a missing year stays missing"
+    sources: "World Bank Indicators API"
   - name: reserve-ratio
     module: reserve_ratio
     slug: gantang-reserve-ratio

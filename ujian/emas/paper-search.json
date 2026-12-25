@@ -1,0 +1,12 @@
+[
+ {"id": "crispr-sickle-cell", "params": {"question": "Find papers on CRISPR gene editing in sickle cell disease"}, "expected": {"total_matches": 6117585}},
+ {"id": "attention", "params": {"query": "attention is all you need transformer"}, "expected": {"total_matches": 1376170}},
+ {"id": "graph-molecules", "params": {"question": "graph neural networks for molecules"}, "expected": {"total_matches": 2435639}},
+ {"id": "malaria-vaccine", "params": {"query": "malaria vaccine efficacy children Africa"}, "expected": {"total_matches": 2704745}},
+ {"id": "sea-level", "params": {"question": "What does the research say about sea level rise projections?"}, "expected": {"total_matches": 1452092}},
+ {"id": "microplastics", "params": {"query": "microplastics in drinking water"}, "expected": {"total_matches": 1912443}},
+ {"id": "zero-knowledge", "params": {"question": "papers on zero-knowledge proofs for blockchain scalability"}, "expected": {"total_matches": 1214613}},
+ {"id": "long-question", "edge": true, "params": {"question": "Find recent research on the effect of intermittent fasting on insulin sensitivity in adults with type 2 diabetes and obesity"}, "expected": {"total_matches": 6154846}},
+ {"id": "one-word", "edge": true, "params": {"query": "photosynthesis"}, "expected": {"total_matches": 180376}},
+ {"id": "no-topic", "edge": true, "params": {"question": "papers?"}, "verdict": "insufficient_input"}
+]
