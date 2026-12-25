@@ -8,7 +8,7 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import services
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "valid is the answer of VIES, the European Commission's VAT number validation, for the member state in the number's prefix (EU states and Northern "
     "Ireland, XI). The vendor name is compared with the registered name after case, punctuation and legal forms are set aside. The vendor name is also "
@@ -20,6 +20,7 @@ EXAMPLE = "Is IE6388047V a valid VAT number for Google Ireland Limited?"
 NUMBER = re.compile(r"(?<![A-Za-z0-9])(?=([A-Z]{2})[\s.-]?([0-9A-Z](?:[0-9A-Z]|[\s.-](?=\d)){1,14})(?![0-9A-Za-z]))")  # overlapping: "IS IE63..." finds IE
 DUTCH = re.compile(r"(?<![A-Za-z0-9])NL[\s.-]?((?:\d[\s.-]?){9}B[\s.-]?\d{2})(?![0-9A-Za-z])")  # written with dots or spaces, also before the B: NL 8590.48.313.B01
 FOR = re.compile(r"\b(?:for|vendor|supplier|company|of)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
+LISTED = re.compile(r":\s+([A-Z0-9][\w&'. -]{1,60}?)\s*,[^:?]*\b(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b")  # "Vendor verification: SAP SE, Germany, VAT DE..."
 NUMBER_LABEL = re.compile(r"(?:^|[\s,;]+)(?:EU\s+)?(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b.*", re.S)  # "Acme Ltd, VAT IE...": the name ends before the label
 
 
@@ -41,7 +42,8 @@ def vendor_of(ask):
         name = " ".join(itertools.takewhile(lambda word: not vat_of(word, ask.options), words)).rstrip(".,?")
         if name and not vat_of(name, ask.options):
             return name
-    return ""
+    listed = LISTED.search(ask.question)
+    return listed[1] if listed and not vat_of(listed[1], ask.options) else ""
 
 
 def compared(vendor, registered):

@@ -7,7 +7,7 @@ from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR "
     "259.5(b)(4), a booking "
@@ -113,6 +113,9 @@ async def answer(ask, client):
     amounts, currency = found["amounts"], found["currency"]
     if "cancel_fee" not in amounts and "fare" in amounts and (share := tambang.penalty_share(text)) is not None:
         amounts["cancel_fee"] = amounts["fare"] * share / 100
+    gone = "no_show_fee" in amounts and tambang.NO_SHOW.search(text)
+    if gone:  # after a no-show the penalty for cancelling before departure no longer applies
+        amounts["cancel_fee"] = amounts["no_show_fee"]
     basis = tambang.BASIS.search(text)
     fee = 0 if tambang.FREE_CHANGE.search(text) else amounts.get("change_fee")
     fixed = bool(tambang.NO_CHANGE.search(text))
@@ -135,7 +138,7 @@ async def answer(ask, client):
     fare, cancel = amounts.get("fare"), amounts.get("cancel_fee")
     if refundable and not regulation and fare is not None and cancel is not None:
         left = max(fare - cancel, 0)
-        extra.append(f"Refund after the cancellation fee: {money(fare, currency)} − {money(cancel, currency)} = {money(left, currency)}")
+        extra.append(f"Refund after the {'no-show' if gone else 'cancellation'} fee: {money(fare, currency)} − {money(cancel, currency)} = {money(left, currency)}")
     if fixed:
         extra.append("No changes are permitted under these conditions")
     elif fee is not None:

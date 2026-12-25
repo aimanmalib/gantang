@@ -208,7 +208,7 @@ servis:
       file_max_age_days: 7     # older list copies lower the confidence
       particles: [al, el, bin, ibn, de, da, la, of, and, the, van, von, der]  # neither matched nor missed
       no_one: [this, that, he, she, they, it, him, her, them, someone, anyone, person, people, entity, company, name, my, our, a, the, customer, client, supplier, vendor, following]
-      not_names: [Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
+      not_names: [Match, Lists, Vessel, Ship, Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
                   OFAC, SDN, EU, UN, UK, US, USA, HMT, OFSI, FCDO, HM, Treasury, Sanctions, Sanction, List, Lists, Consolidated, European, Union, United, Nations, Kingdom, States,
                   Security, Council, Specially, Designated, Nationals, Office, Foreign, Assets, Control, DOB, Born, Name, Person, Entity, Company, Individual, January, February,
                   March, April, May, June, July, August, September, October, November, December, Give, Return, Yes, No, AML, KYC, PEP,
@@ -222,7 +222,7 @@ servis:
     wave: 2
     hidup: true
     register: WEATHER_FORECAST_GENERAL
-    later: [WEATHER_CHECK_TEMPERATURE]
+    later: []   # WEATHER_CHECK_TEMPERATURE is not claimed: the station reading and the reference differed by 2.1 °C in Karachi (limit 2)
     compute: "high, low and rain chance of the period asked, from the hourly forecasts of two or three agencies side by side; current temperature = nearest station reading"
     sources: "Open-Meteo, MET Norway, US National Weather Service, METAR station reports"
   - name: validator-duty
@@ -255,7 +255,8 @@ servis:
       keep_spacing: true       # one changed space changes a hash
       stated:  # findings the question itself reports; read only when nothing can be computed
         bad: [hash does not match, hashes do not match, hash mismatch, checksum does not match, checksum mismatch, invalid signature, signature is invalid, signature is not valid,
-              signature does not verify, signature verification failed, signature failed, seal is broken, was altered after signing, was modified after signing]
+              signature does not verify, signature verification failed, signature failed, seal is broken, was altered after signing, was modified after signing, edited in photoshop, font change,
+              does not add up, do not add up, commission had expired, commission expired before]
         ok: [hash matches, hashes match, checksum matches, signature is valid, valid signature, signature verifies, signature verified]
     compute: "hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains checked link by link"
     sources: "data in the question; the linked file when a link is given"
@@ -373,7 +374,7 @@ servis:
       cvss_high: 7.0
       due_days: {P1: 3, P2: 14, P3: 30, P4: 90}   # time to fix by priority
       exposed: [internet-facing, internet facing, public-facing, public facing, externally facing, exposed to the internet, internet-exposed, production, business-critical, business critical, critical asset, critical server, critical system, payment, domain controller, vpn gateway, edge device]
-      shielded: [air-gapped, air gapped, isolated, internal only, internal-only, test server, test environment, dev environment, development server, staging, lab machine, sandbox, not exposed, not internet-facing, offline]
+      shielded: [no internet exposure, internal server, air-gapped, air gapped, isolated, internal only, internal-only, test server, test environment, dev environment, development server, staging, lab machine, sandbox, not exposed, not internet-facing, offline]
     compute: "priority from known exploitation, exploit probability, CVSS and the exposure of the asset named, by a fixed table; several CVEs in the order to fix them"
     sources: "CISA KEV, EPSS (FIRST), NVD, CVE records"
   - name: cve-score
@@ -406,6 +407,15 @@ servis:
         NuGet: [nuget, .net, dotnet, c#]
         Packagist: [composer, packagist, php]
       not_packages: [version, release, from, to, upgrade, update, since, before, after, and, or, of, on, in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than]
+      code_patterns:               # weakness -> CWE, severity and pattern, read only when the text holds code
+        SQL built by joining strings: {cwe: CWE-89, severity: high, fix: "use bound parameters", pattern: "(?i)[\"'](?:select|insert|update|delete)\\b[^\"'\\n]*(?:=|\\(|like|values)\\s*'?[\"']\\s*(?:\\+|%|\\.\\s*\\$)|f[\"'](?:select|insert|update|delete)\\b[^\"\\n]*\\{|`(?:select|insert|update|delete)\\b[^`]*\\$\\{"}
+        shell command built from input: {cwe: CWE-78, severity: high, fix: "pass a list of arguments without a shell", pattern: "\\b(?:os\\.(?:system|popen)|child_process\\.exec|exec(?:Sync)?|shell_exec|passthru|system)\\s*\\(\\s*(?:f[\"'][^\"'\\n]*\\{|[\"'`][^\"'`\\n]*(?:[\"']\\s*[+.]|\\$\\{))|subprocess\\.\\w+\\([^)\\n]*shell\\s*=\\s*True"}
+        evaluated input: {cwe: CWE-95, severity: high, fix: "parse the input instead of running it", pattern: "\\beval\\s*\\(\\s*(?:request|req\\.|input\\(|user|\\$_|params|data)"}
+        external call before the balance is updated (reentrancy): {cwe: CWE-841, severity: high, fix: "update the balance before the call, or add a reentrancy guard", pattern: "(?s)\\.call(?:\\.value\\s*\\(|\\s*\\{\\s*value\\s*:).{0,300}?\\bbalances?\\w*\\[[^\\]]+\\]\\s*(?:-=|=\\s*(?:0|balance))"}
+        tx.origin used to authorise: {cwe: CWE-477, severity: high, fix: "use msg.sender", pattern: "\\btx\\.origin\\s*==|==\\s*tx\\.origin"}
+        unsafe deserialisation: {cwe: CWE-502, severity: high, fix: "use a safe format or yaml.safe_load", pattern: "\\bpickle\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*Safe)|\\bunserialize\\s*\\(\\s*\\$_"}
+        HTML written from input: {cwe: CWE-79, severity: medium, fix: "write it as text or escape it", pattern: "\\.innerHTML\\s*\\+?=(?!\\s*[\"'`][^\"'`+$]*[\"'`]\\s*(?:;|$))|\\becho\\s+\\$_(?:GET|POST|REQUEST)"}
+        certificate check turned off: {cwe: CWE-295, severity: medium, fix: "leave the check on", pattern: "\\bverify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|InsecureSkipVerify\\s*:\\s*true"}
       secret_patterns:             # kind -> pattern; a match is named by its first four characters only
         AWS access key id: "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"
         GitHub token: "\\bgh[pousr]_[A-Za-z0-9]{36}\\b"
@@ -415,7 +425,7 @@ servis:
         Google API key: "\\bAIza[0-9A-Za-z_-]{35}\\b"
         private key: "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
         password in code: "(?i)(?:password|passwd|pwd|secret(?:_?key)?)['\"]?\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]"
-    compute: "known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets by fixed patterns"
+    compute: "known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets and a few known weaknesses in pasted code by fixed patterns"
     sources: "OSV (GitHub Advisory Database, PyPA, Go, RustSec and the other databases it collects)"
   - name: vendor-check
     module: vendor_check
@@ -459,7 +469,7 @@ servis:
       brief_chars: 80        # the intent's limit for brief
       skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
       request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
-      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer-reviewed) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer-reviewed) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "who wrote", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
     compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
     sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print

@@ -24,14 +24,16 @@ FREE_CHANGE = re.compile(
     re.I,
 )
 KINDS = {
+    "no_show_fee": r"no[- ]?show\s+(?:fee|penalty|charge)s?",
     "change_fee": r"(?:change|changes|rebooking|reissue|exchange|modification)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to"
-    r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change",
+    r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
     "cancel_fee": r"(?:cancel\w*|refund)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to|per)\s+(?:a\s+)?(?:cancel\w*|refund\w*)"
-    r"|cancell?ations?\s+costs?|to\s+cancel",
+    r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",
     "difference": r"more|extra|fare\s+difference|difference\s+in\s+fare|price\s+difference",
     "new_fare": r"new\s+(?:fare|flight|ticket)",
     "fare": r"fare|ticket|paid|price|booked|bought|purchased|costs?",
 }
+NO_SHOW = re.compile(r"\b(?:is|was|were|am|are)\s+a\s+no[- ]?show\b|\b(?:did\s+not|didn't)\s+(?:show\s+up|board)\b|\bmissed\s+(?:the|my|their)\s+flight\b", re.I)
 PRICED = re.compile(r"\s*(?:(?:(?:non[- ]?)?refundable|economy|saver)\s+)?(?:ticket|fare)\b(?!\s+difference)", re.I)  # "to cancel my $500 ticket"
 COUNT = rf"(\d{{1,4}}(?:\.\d+)?|(?i:{'|'.join(sorted(WORDS, key=len, reverse=True))}|an?))"
 UNIT_H = {"minute": 1 / 60, "hour": 1, "day": 24, "week": 168, "month": 720}
@@ -71,8 +73,9 @@ def hours(match):
 def penalty_share(text):
     """40 from "40% cancellation penalty" or "a cancellation fee of 40 %"."""
     kind = r"(?:cancel\w*|refund)\s+(?:fee|penalty|charge)"
-    match = re.search(rf"(\d{{1,3}}(?:\.\d+)?)\s?(?:%|percent)\s+{kind}|{kind}\s+(?:of\s+|is\s+)?(\d{{1,3}}(?:\.\d+)?)\s?(?:%|percent)", text, re.I)
-    share = Decimal(match.group(1) or match.group(2)) if match else None
+    match = re.search(rf"(\d{{1,3}}(?:\.\d+)?)\s?(?:%|percent)\s+{kind}|{kind}\s+(?:of\s+|is\s+)?(\d{{1,3}}(?:\.\d+)?)\s?(?:%|percent)"
+        r"|cancel\w*\s+(?:[a-z]+\s+){0,3}(\d{1,3}(?:\.\d+)?)\s?(?:%|percent)\s+of\s+(?:the\s+)?(?:fare|ticket|price)", text, re.I)
+    share = Decimal(next(filter(None, match.groups()))) if match else None
     return share if share is not None and share <= 100 else None
 
 

@@ -15,6 +15,7 @@ METHOD = ("For an address: each chain's RPC gives a Merkle-Patricia proof of the
           "the hashes are recomputed without any network access.")
 WHY_DISTINCT = "Checks the state proof and the block hash itself, so the RPC that supplies them does not have to be trusted."
 EXAMPLE = "Is contract 0x000000000022D473030F116dDEE9F6B43aC78BA3 the same on Ethereum and Base?"
+OTHER_HASH = re.compile(r"\b(?:root|message|block hash|proof|leaf)\b", re.I)  # words for a 64-digit value that is no transaction
 EMBEDDED = re.compile(r"\{.*\}", re.S)
 
 
@@ -166,6 +167,9 @@ async def transfer_check(ask, client, hashes, chains):
     if not found:
         if down:
             raise SourceDown(f"{listed(down)} did not answer")
+        if OTHER_HASH.search(ask.question):
+            return say(f"Inconclusive. {hashes[0]} is not a transaction on {listed(chains)}. The question calls it a root, message or proof; this service reads "
+                       "transactions and accounts, so send the hash of the transaction that carried it.", "not a transaction", None)
         return say(f"No. Transaction {hashes[0]} does not exist on {listed(chains)}, so no transfer can be confirmed.", "not found", False, "agreed")
     first = min(found, key=lambda r: r.time)
     seen = " ".join(f"{r.tx_hash} {'succeeded' if r.ok else 'failed'} on {title(r.chain)} in block {r.block:,}." for r in found)

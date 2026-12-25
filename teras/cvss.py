@@ -11,6 +11,7 @@ WEIGHTS = {
 }
 PRIVILEGES = {"U": {"N": 0.85, "L": 0.62, "H": 0.27}, "C": {"N": 0.85, "L": 0.68, "H": 0.5}}
 VECTOR = re.compile(r"^CVSS:(3\.[01])/(.+)$")
+WRITTEN = re.compile(r"(CVSS:3\.[01]/)?(AV:[NALP](?:/[A-Z]{1,3}:[A-Z])+)", re.I)  # inside a sentence
 NEEDED = ("AV", "AC", "PR", "UI", "S", "C", "I", "A")
 
 

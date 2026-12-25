@@ -528,3 +528,19 @@ An independent review of the services built on 25 December 2026 found four kinds
 - `patch-check`: a count after the change replaces the count before it ("3 failures before the patch and none after"), and "after the fix was pushed" starts a new state (D49 is worded accordingly).
 - `config/ci-ayat.yaml` holds rules that decide answers, so the gate compares it with the release as well.
 - The location file is refreshed monthly by `skrip/lokasi_mmdb.py`, the sanctions lists daily by `skrip/sekatan_sqlite.py`. Both keep the old file when the new one is refused.
+
+## D51. What everyday questions showed before the second wave was read by the network
+
+About 85 plain questions, written without looking at the code, were put to the released services. The kinds that failed were repaired as kinds; `ujian/test_soalan_biasa.py` holds them.
+
+- Figures that the question itself gives are enough where the rule is ours to compute: a CVSS vector without a CVE id (`cve-score`), a score and an exploit probability without a CVE id (`vuln-triage`).
+  The answer says that nothing was looked up.
+- `dependency-cve` compares pasted code with eight patterns (`code_patterns` in `config/servis.yaml`: SQL joined from strings, shell commands, evaluated input, reentrancy, `tx.origin`, unsafe
+  deserialisation, HTML from input, a certificate check turned off). A hit has half confidence. No hit is no verdict: the code is not called secure.
+- `document-seal` takes signs that the question reports, and compares the date a commission or certificate ended with the date of the document. "Was it edited in Photoshop?" reports nothing.
+- `text-overlap`: a high overlap whose source is cited is `cited_overlap`, not plagiarism.
+- `fare-rules`: a no-show fee is its own amount and replaces the cancellation penalty only when the passenger did not show up.
+- `chain-proof`: a root or message id that is no transaction is inconclusive. It was answered with a confident no.
+- `paper-search`: a title in quotation marks is the query, and "since 2020" is a limit on the year, not a search word.
+- `weather`: wind, humidity and storms are named as not given, at half confidence. `WEATHER_CHECK_TEMPERATURE` is not claimed: the reading of the station at Karachi airport (15 °C) and the reference
+  (17.1 °C) were more than 2 °C apart.

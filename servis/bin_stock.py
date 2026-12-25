@@ -7,7 +7,7 @@ from teras import stok
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "

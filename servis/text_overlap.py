@@ -5,7 +5,7 @@ import re
 from teras import tindih
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "Both texts are cut into words without case and punctuation. Overlap = share of the checked text's words that lie in runs of at least four words standing in the same "
     "order in the other text. Winnowing fingerprints (hashes of 12-letter pieces) are compared as a second measure. From 50 % overlap plagiarism is "
@@ -23,14 +23,15 @@ QUOTED = re.compile(r"\"([^\"]+)\"|“([^”]+)”|(?<![\w])'((?:[^']|'(?=\w))+)
 FROM = re.compile(r"\b(?:original|source)", re.I)
 REPORT = re.compile(
     r"(\d{1,3}(?:\.\d+)?)\s?(?:%|percent)\s+(?:similar\w*|match\w*|overlap\w*|plagiari\w*|identical|copied)"
-    r"|\b(?:similarity|overlap|match|plagiarism)\s+(?:score|index|rate|report)?\s*(?:of|is|was|shows|at|:)?\s*(\d{1,3}(?:\.\d+)?)\s?(?:%|percent)",
+    r"|\b(?:similarity|overlap(?:s|ped)?|match(?:es|ed)?|plagiarism)\s+(?:score|index|rate|report)?\s*(?:of|is|was|shows|at|:)?\s*(\d{1,3}(?:\.\d+)?)\s?(?:%|percent)",
     re.I,
 )
 CITED = re.compile(
-    r"(?<!without )(?<!no )(?<!not )\b(?:properly cited|with (?:a )?citations?|is cited|are cited|with attribution|in quotation marks and cited|cites the source"
-    r"|credits the source)\b",
+    r"(?<!without )(?<!no )(?<!not )(?<!never )\b(?:properly cited|with (?:a )?citations?|is cited|are cited|with attribution|in quotation marks and cited|cites the source"
+    r"|(?:cites|credits) (?:the (?:source|author|original)|(?-i:[A-Z])\w+))\b",
     re.I,
 )
+NUMBERED = re.compile(r"(?:^|\s)\(?1[).]\s+(.+?)\s+\(?2[).]\s+(.+)$", re.S)
 
 
 def pair(text):
@@ -43,7 +44,8 @@ def pair(text):
     quotes = [next(group for group in match.groups() if group) for match in QUOTED.finditer(text)]
     quotes = [quote for quote in quotes if len(tindih.words(quote)) > 2]
     if len(quotes) < 2:
-        return None
+        listed = NUMBERED.search(text)
+        return tuple(unquoted(part) for part in listed.groups()) if listed else None
     between = text[text.index(quotes[0]) + len(quotes[0]) : text.index(quotes[1])]
     swapped = re.search(
         r"\b(?:copied|taken|plagiari[sz]ed|lifted|derived|paraphrased)\s+(?:\w+\s+){0,3}(?:from|of)\b|\bplagiari[sz]es\b|\b(?:original|source)(?:\s+\w+)?\W*$", between, re.I
@@ -111,6 +113,10 @@ async def answer(ask, client):
         "partial_overlap": "Partly: some passages are copied",
         "no_significant_overlap": "No, no significant word-for-word copying was found",
     }[verdict]
+    cited = CITED.search(ask.question)
+    if cited and verdict == "plagiarism_likely":
+        verdict = "cited_overlap"
+        lead = "Not by itself plagiarism, because the question says the source is cited; the overlap is high"
     if reworded:
         verdict = "possible_paraphrase"
         lead = "Possibly: the text looks like a close rewording"
@@ -119,7 +125,7 @@ async def answer(ask, client):
         shown = passages[: rule["passages_shown"]]
         text += " Longest shared " + ("passage: " if len(shown) == 1 else "passages: ") + "; ".join(f'"{p if len(p) < 160 else p[:157] + "..."}"' for p in shown) + "."
     text += f" Fingerprints in common: {common:g} %; content words in common: {vocabulary:g} %."
-    if cited := CITED.search(ask.question):
+    if cited:
         text += f' The question says "{cited.group()}": a passage in quotation marks with its source is a quotation, not plagiarism.'
     return reply(
         text,

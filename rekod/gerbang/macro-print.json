@@ -1,0 +1,40 @@
+{
+ "service": "macro-print",
+ "passed": true,
+ "checked_at": "2026-12-25T19:03:26Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/macro-print-v1.yaml",
+  "sha256": "0xd67a4e8d668a5d646e69a8e928d761bc0711c6fbb71a31c0e9cb9a24fe862e5d"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1585",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "worldbank",
+  "worldbank-countries"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.72,
+  "max_s": 2.23,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

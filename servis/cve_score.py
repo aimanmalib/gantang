@@ -6,7 +6,7 @@ from teras import cvss, kerentanan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "cvss_score is the CVSS v3 base score that the NVD gives as its own (primary) score, v3.1 before v3.0; when the NVD has not scored the CVE, the score of the CVE "
     "Numbering Authority (CNA) that published it, then that of CISA's enrichment (ADP). Scores are read from the NVD API and from the CVE record, and every "
@@ -104,10 +104,26 @@ def same_reading(nvd_rows, record_rows):
     return [row for row in nvd_rows if row["publisher"] == "NVD" or not record_rows] + record_rows
 
 
+def from_vector(text):
+    """The base score of a vector string given without a CVE id; None when there is none that can be read."""
+    found = cvss.WRITTEN.search(text)
+    vector = found and (found[1] or "CVSS:3.1/").upper() + found[2].upper()
+    score = cvss.base_score(vector)
+    if score is None:
+        return None
+    version = vector[5:8]
+    return reply(f"The CVSS v{version} base score of the vector {vector} is {score:.1f} ({cvss.severity(score)}), computed with the formulas of the FIRST specification.",
+                 verdict=cvss.severity(score), method=METHOD, confidence="computed" if found[1] else "partial", fields={"cvss_score": score}, cve_id=None,
+                 cvss_version=version, vector=vector, limitations=["The vector is taken as given; no CVE was named, so no published score was compared.",
+                                                                  *([] if found[1] else ["No version was written before the vector; it was read as v3.1."])])
+
+
 async def answer(ask, client):
     named = kerentanan.named(ask.text())
+    if not named and (scored := from_vector(ask.text())):
+        return scored
     if not named:
-        return missing(["the CVE id (such as CVE-2021-44228)"], EXAMPLE, METHOD)
+        return missing(["the CVE id (such as CVE-2021-44228) or a CVSS v3 vector"], EXAMPLE, METHOD)
     cve = named[0]
     (nvd_held, entry), (record_held, containers) = await asyncio.gather(nvd(client, cve), record(client, cve))
     if not nvd_held and not record_held:

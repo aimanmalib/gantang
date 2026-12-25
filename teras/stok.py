@@ -91,7 +91,7 @@ def read(text, today_dates=()):
     out = Read({})
     if match := SKU.search(text):
         out.sku = match.group(1) or match.group(2)
-    blank = list(text)
+    blank = list(re.sub(r"(?<=[A-Za-z])_(?=[A-Za-z])", " ", text))  # on_hand=18
     places = [(m.start(), m.end(), tidy(m.group())) for m in PLACE.finditer(text) if m.group().split()[0].lower() not in ("the", "our", "is", "does", "which", "total")]
     for start, end in [(m.start(), m.end()) for pattern in (SKU, DATE) for m in pattern.finditer(text)] + [(a, b) for a, b, _ in places]:
         blank[start:end] = " " * (end - start)

@@ -1,0 +1,39 @@
+{
+ "service": "validator-duty",
+ "passed": true,
+ "checked_at": "2026-12-25T19:03:22Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/validator-duty-v1.yaml",
+  "sha256": "0x5a5cf47bd65a83b2a540eae3d46fdeeaa2f134c5e367a88c4aa82f5a18d03df4"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1089",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "beacon"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 2.63,
+  "max_s": 2.78,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

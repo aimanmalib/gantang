@@ -1,18 +1,19 @@
 """Security review of package versions against the OSV database, and of pasted code for leaked secrets."""
 
 import asyncio
+import re
 
 from teras import cvss, pakej
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = (
     'Packages are read from the forms name@version (npm), name==version (PyPI), group:artifact:version (Maven), module vX (Go), "name": "version" '
     "(package.json) and 'name 1.2.3' with the ecosystem named in the question (else npm and PyPI are both asked, and that is said). Each version is looked "
     "up in OSV; advisories that are aliases of each other count once. Severity is the CVSS v3 base score recomputed from the advisory's vector, else the "
-    "advisory's own label. Secrets are found by fixed patterns (CWE-798). Verdict: Insecure = a leaked secret or a high or critical advisory; Needs "
-    "changes = any other advisory; Secure = every package read and no advisory found."
+    "advisory's own label. Secrets (CWE-798) and a few well-known weaknesses in pasted code (such as CWE-89, CWE-78 and CWE-841) are found by fixed patterns. Verdict: "
+    "Insecure = a leaked secret, or a weakness or advisory of high or critical severity; Needs changes = any other finding; Secure = every package read and no finding."
 )
 WHY_DISTINCT = "Counts advisories once across their aliases, recomputes each CVSS score from its vector, names the version that fixes each one, and never repeats a secret."
 EXAMPLE = "Review lodash@4.17.15 and requests==2.19.0"
@@ -81,6 +82,11 @@ def merged(rows):
     return sorted(out, key=lambda row: (-RANK.get(row["severity"], 0), -(row["cvss_v3"] or 0), row["id"]))
 
 
+def weaknesses(text, rule):
+    """[{"weakness", "cwe", "severity", "fix"}] for each code pattern of the configuration that the text shows."""
+    return [{"weakness": name, **{key: held[key] for key in ("cwe", "severity", "fix")}} for name, held in rule["code_patterns"].items() if re.search(held["pattern"], text)]
+
+
 def verdict_of(found, leaks, rule):
     if leaks or any(RANK.get(row["severity"], 0) >= RANK[rule["insecure_from"]] for row in found):
         return "Insecure"
@@ -92,14 +98,15 @@ async def answer(ask, client):
     text = f"{ask.get('target')} {ask.question}".strip()
     wanted, left_out = pakej.packages(text, rule)
     leaks = pakej.secrets(text, rule["secret_patterns"])
-    if not wanted and not leaks:
-        return missing(["a package with its version (such as lodash@4.17.15 or requests==2.19.0), or code to check for leaked secrets"], EXAMPLE, METHOD)
+    weak = weaknesses(text, rule)
+    if not wanted and not leaks and not weak:
+        return missing(["a package with its version (such as lodash@4.17.15 or requests==2.19.0), or code with a weakness this service knows"], EXAMPLE, METHOD)
     reviews = await asyncio.gather(*(review(client, package, rule["guess_ecosystems"]) for package in wanted))
     if wanted and all(held is None for _, held, _, _ in reviews):
         raise SourceDown("OSV did not answer")
     found = merged([(package, vuln) for package, (_, _, vulns, _) in zip(wanted, reviews, strict=True) for vuln in vulns])
-    verdict = verdict_of(found, leaks, rule)
-    issues = [f"{kind} (CWE-798)" for kind, _ in leaks] + [row["id"] for row in found]
+    verdict = verdict_of(found + weak, leaks, rule)
+    issues = [f"{kind} (CWE-798)" for kind, _ in leaks] + [f"{row['weakness']} ({row['cwe']})" for row in weak] + [row["id"] for row in found]
     lines = []
     for package, (ecosystem, held, _, tried) in zip(wanted, reviews, strict=True):
         where = f"{package.name} {package.version} ({ecosystem}{', ecosystem guessed: ' + ' and '.join(tried) + ' asked' if not package.ecosystem else ''})"
@@ -110,7 +117,7 @@ async def answer(ask, client):
         fixes = [row["fixed_in"][0] for row in mine if row["fixed_in"]]
         upgrade = f"; upgrade to {max(fixes, key=pakej.numbers)} or later" if fixes and len(fixes) == len(mine) else ""
         lines.append(f"{where}: {len(mine)} known {'vulnerability' if len(mine) == 1 else 'vulnerabilities'}{upgrade}" if mine else f"{where}: none known")
-    count = len(found) + len(leaks)
+    count = len(found) + len(leaks) + len(weak)
     first = f"{verdict}: {count} known {'vulnerability or weakness' if count == 1 else 'vulnerabilities or weaknesses'} found"
     summary = f"{first}{', most serious ' + found[0]['id'] + ' (' + found[0]['severity'] + ')' if found else ''}."
     body = f"{summary} {'; '.join(lines)}." if lines else summary
@@ -118,6 +125,8 @@ async def answer(ask, client):
         body += (
             " Leaked secrets: " + ", ".join(f"{kind} starting {start}..." for kind, start in leaks) + ". Revoke and replace them; removing them from the code is not enough."
         )
+    if weak:
+        body += " In the code: " + "; ".join(f"{row['weakness']} ({row['cwe']}, {row['severity']}), {row['fix']}" for row in weak) + "."
     if left_out:
         body += f" Not looked up: {', '.join(package.written for package in left_out)}; at most {rule['max_packages']} packages are read at once."
     unsure = any(held is None or not package.ecosystem for package, (_, held, _, _) in zip(wanted, reviews, strict=True)) or left_out
@@ -126,7 +135,7 @@ async def answer(ask, client):
         body,
         verdict=verdict,
         method=METHOD,
-        confidence="partial" if unsure else "single" if wanted else "computed",
+        confidence="partial" if unsure or weak else "single" if wanted else "computed",
         fields={"vulnerability_count": count, "issues": issues, "summary": summary},
         packages=[
             {
@@ -138,10 +147,12 @@ async def answer(ask, client):
             for package, (ecosystem, _, _, _) in zip(wanted, reviews, strict=True)
         ],
         vulnerabilities=found,
+        weaknesses=weak,
         secrets=[{"kind": kind, "starts_with": start} for kind, start in leaks],
         evidence=evidence,
         limitations=[
-            "Only known, published vulnerabilities of the versions named are counted; the code itself is not analysed beyond the secret patterns.",
+            "Only known, published vulnerabilities of the versions named are counted; "
+            "pasted code is matched against a few patterns, not analysed; other weaknesses in it are not seen.",
             "Secure means no known advisory for the versions read, not that the software is safe.",
             "A framework split into several packages (Rails, Spring) is checked only under the names given.",
             "Advisory data comes from the databases that OSV collects, each under its own licence.",

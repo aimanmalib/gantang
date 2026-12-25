@@ -1,0 +1,40 @@
+{
+ "service": "product-code",
+ "passed": true,
+ "checked_at": "2026-12-25T19:03:27Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.1",
+ "register": "PRODUCT_AUTHENTICITY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/product-code-v1.yaml",
+  "sha256": "0x90e086844d9ac9c19524559b51ed2f42de035ea3ca08dd2b8cab67411b12adb4"
+ },
+ "golden": {
+  "cases": 15,
+  "edge": 4,
+  "correct": 15
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1049",
+    "cases": 10,
+    "passed": 8
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "cpsc",
+  "openfda"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 3.1,
+  "max_s": 3.9,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

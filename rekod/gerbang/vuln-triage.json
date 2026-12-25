@@ -1,0 +1,42 @@
+{
+ "service": "vuln-triage",
+ "passed": true,
+ "checked_at": "2026-12-25T19:05:02Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "VULNERABILITY_TRIAGE_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/vuln-triage-v1.yaml",
+  "sha256": "0x0d36c7f26ab95f4ac81c030f1fe543c0d56738019153879da93cdae093b2956f"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 5,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1439",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "cisa-kev",
+  "cve-record",
+  "epss",
+  "nvd"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.44,
+  "max_s": 1.6,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

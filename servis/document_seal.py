@@ -5,17 +5,20 @@ import re
 
 import httpx
 
-from teras import meterai
+from teras import meterai, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key "
           "given (RSA, ECDSA, Ed25519, or a signed token), and each certificate with the one that issued it, its dates and the Mozilla root store. One failed check = not "
           "authentic. Nothing is judged from wording or looks.")
 WHY_DISTINCT = "Recomputes the hash or signature and shows the value, so the verdict can be repeated with openssl; it says inconclusive when there is nothing to compute."
 EXAMPLE = 'Is the document "hello" authentic? Its SHA-256 is 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
 LINK = re.compile(r"https?://[^\s\"'<>`]+", re.I)
+LAPSED = re.compile(r"\b(commission|certificate|licen[cs]e|seal|authori[sz]ation|appointment)\s+(?:had\s+|has\s+)?(?:expired|ended|lapsed)\s+(?:on\s+)?", re.I)
+DATED = re.compile(r"\b(?:dated|signed on|notari[sz]ed on|issued on)\s+", re.I)
+REPORTS = re.compile(r"\b(?:if|when|because|since|given|although|though|where|whose|that|with|but)\b")
 WORDS = re.compile(r"[^\W\d_]{2,}")
 
 
@@ -30,12 +33,30 @@ async def linked(client, url):
     return base64.b64decode(held["body"]), {"source": "linked document", "url": held["url"], "retrieved_at": held["read_at"]}
 
 
+def lapsed(text, today):
+    """'the commission expired on 2024-01-31, before the document date 2024-03-15', when the question gives both dates in that order; else None."""
+    end, made = LAPSED.search(text), DATED.search(text)
+    if not end or not made:
+        return None
+    days = dict(tarikh.dates(text, today))
+    ends, dated = days.get(end.end()), days.get(made.end())
+    return f"the {end[1].lower()} expired on {ends}, before the document date {dated}" if ends and dated and ends < dated else None
+
+
+def only_asked(low, at):
+    """True for "was it edited in photoshop?": the phrase is what the question asks, not what it reports."""
+    start = max(low.rfind(mark, 0, at) for mark in (". ", "? ", "! ", "\n")) + 1
+    rest = re.split(r"[.!](?:\s|$)", low[at:])[0]
+    return "?" in rest and bool(re.match(r"\W*(?:is|was|were|are|has|have|does|do|did|can|could)\b", low[start:])) and not REPORTS.search(low[start:at])
+
+
 def stated(text, rule):
     """(finding, True | False) that the question itself reports, or None. Bad news counts first."""
     low = " ".join(text.lower().split())
     for words, good in ((rule["bad"], False), (rule["ok"], True)):
         for phrase in words:
-            if re.search(rf"(?<!not )(?<!no )(?<!in)\b{re.escape(phrase)}\b", low):
+            hit = re.search(rf"(?<!not )(?<!no )(?<!in)\b{re.escape(phrase)}\b", low)
+            if hit and not only_asked(low, hit.start()):
                 return phrase, good
     return None
 
@@ -95,6 +116,10 @@ async def answer(ask, client):
         answer_text = (f"Inconclusive. The SHA-256 hash of {subject} is {digest}. Compare it with the hash its issuer published; no hash, signature or certificate was given "
                        "to check it against.")
         checks.append(meterai.Check("SHA-256 hash", None, f"computed: {digest}"))
+    elif late := lapsed(text, client.now().date()):
+        authentic, verdict = False, "Likely forged"
+        answer_text = f"No, not valid as it stands and likely forged: {late}. This rests on the dates in the question."
+        checks.append(meterai.Check("dates", False, late))
     elif report := stated(text, ask.options["stated"]):
         phrase, authentic = report
         verdict = "Likely authentic" if authentic else "Likely forged"

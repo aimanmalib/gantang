@@ -1,0 +1,40 @@
+{
+ "service": "document-seal",
+ "passed": true,
+ "checked_at": "2026-12-25T19:03:29Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "DOCUMENT_AUTHENTICITY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/document-seal-v1.yaml",
+  "sha256": "0x3ada6dce4a042fad921cb3183d9d179752e79abb5e38b46101e9e22bc97e4600"
+ },
+ "golden": {
+  "cases": 14,
+  "edge": 5,
+  "correct": 14
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1528",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [],
+ "ssrf": {
+  "tests_passed": 62,
+  "inside_address": "refused"
+ },
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.51,
+  "max_s": 0.51,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

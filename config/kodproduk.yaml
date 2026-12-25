@@ -128,7 +128,7 @@ signals:
   bad: [misspelled, misspelling, spelling mistake, spelling mistakes, typo on, typos, uneven stitching, crooked stitching, blurry logo, crooked logo, wrong font, no serial number,
         missing serial number, serial number is missing, serial number does not match, serial numbers do not match, serial number is not found, not in the manufacturer's database,
         no hologram, missing hologram, seal is broken, broken seal, no box or papers, no receipt, no paperwork, too good to be true, refuses to provide, refuses to show, replica,
-        manufacturer says it is fake, failed authentication, invalid serial number, serial number is invalid, duplicate serial number]
+        manufacturer says it is fake, glue stains, spelling error, spelling errors, crooked label, label is crooked, blurry label, label is blurry, blurry printing, street market, negative reviews, failed authentication, invalid serial number, serial number is invalid, duplicate serial number]
   ok: [authorized dealer, authorised dealer, authorized retailer, authorised retailer, authorized reseller, bought from the manufacturer, purchased from the manufacturer,
        manufacturer confirmed, confirmed by the manufacturer, verified by the manufacturer, serial number matches, serial numbers match, passed authentication, original receipt]
 cheap_below: 0.5         # an asking price under this share of the retail price the question gives counts as a bad sign

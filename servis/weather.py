@@ -7,7 +7,7 @@ from teras import cuaca
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The place is looked up in GeoNames through Open-Meteo. High and low are the highest and lowest hourly temperature in the period asked, in local time, taken from "
           "each agency's own forecast; the figure given is the mean of the agencies and each one is shown. The current temperature is not a forecast: it is the latest METAR "
           "reading of the nearest reporting station.")
@@ -34,7 +34,7 @@ def condition(series, start, end, chance):
 
 def asks(text, words):
     padded = f" {''.join(c if c.isalnum() else ' ' for c in text.lower())} "
-    return any(f" {word} " in padded for word in cuaca.settings()[words])
+    return next((word for word in cuaca.settings()[words] if f" {word} " in padded), "")
 
 
 def mean(numbers):
@@ -116,6 +116,9 @@ async def answer(ask, client):
     current = bool(now_text) and asks(text, "now_words") and not asks(text, "rain_words")
     parts = [now_text, forecast_text] if current else [forecast_text, now_text]
     confidence = ("partial" if current and not observed else "single" if current else "agreed" if len(agencies) > 1 else "single" if agencies else "partial")
+    if apart := asks(text, "not_given_words"):
+        forecast_text += f" No figure for {apart} is given by this service."
+        parts, confidence = [now_text, forecast_text] if current else [forecast_text, now_text], "partial"
     return reply(" ".join(part for part in parts if part), method=METHOD, confidence=confidence,
                  verdict="observed" if current and observed else "forecast" if agencies else "partly_answered", fields=fields,
                  latitude=place.lat, longitude=place.lon, station=observed[0] if observed else None, evidence=evidence,

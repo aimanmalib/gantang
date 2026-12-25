@@ -6,7 +6,7 @@ from teras import kerentanan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "cvss_base_score is the NVD's own CVSS v3.1 base score (v3.0, v4.0 or v2.0 only when there is no v3.1; the CVE record when the NVD has none). Priority: P1 = in the CISA "
     "catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; "
@@ -17,6 +17,10 @@ WHY_DISTINCT = "Ranks by evidence of exploitation first and score second, shows 
 EXAMPLE = "How urgent is CVE-2021-44228 on an internet-facing server?"
 SCORE = re.compile(r"\b(?:what|which|give|tell|get|find|show)\b[^.?!]{0,40}\b(?:cvss|base score|severity score|score)\b", re.I)
 STEPS = ["P1", "P2", "P3", "P4"]
+GIVEN_SCORE = re.compile(r"\bCVSS(?:\s*v?[234]\.[01])?(?:\s+(?:base|score|of|is|rating))*\s*[:=]?\s*(\d{1,2}(?:\.\d)?)(?![\d.]|\s*%)", re.I)
+GIVEN_EPSS = re.compile(r"\bEPSS(?:\s+(?:score|probability|of|is))*\s*[:=]?\s*(\d{1,3}(?:\.\d+)?|\.\d+)\s*(%|percent)?", re.I)
+EXPLOITED = re.compile(r"\b(?:actively|being|known(?:\s+to\s+be)?|widely)\s+exploited\b|\b(?:in|on)\s+(?:the\s+)?(?:CISA\s+)?KEV\b|\bexploited\s+in\s+the\s+wild\b", re.I)
+UNEXPLOITED = re.compile(r"\b(?:not|no|never|isn't|without)\b[^.;,]{0,25}\b(?:exploit\w*|KEV)\b", re.I)
 MEANING = {"P1": "fix now", "P2": "fix next", "P3": "fix in the normal patch cycle", "P4": "low priority"}
 
 
@@ -81,6 +85,25 @@ def facts(found):
     return ", ".join(parts)
 
 
+def as_given(text, rule):
+    """An answer by the same table from figures the question gives without a CVE id; None when it gives neither a score nor an exploit probability."""
+    score, chance = GIVEN_SCORE.search(text), GIVEN_EPSS.search(text)
+    score = float(score[1]) if score else None
+    chance = float(chance[1]) / (100 if chance[2] or float(chance[1]) > 1 else 1) if chance else None
+    if score is None and chance is None or score is not None and score > 10 or chance is not None and chance > 1:
+        return None
+    known = EXPLOITED.search(text) and not UNEXPLOITED.search(text)
+    move, words = asset(text, rule)
+    found = kerentanan.Finding("the vulnerability", score=score, epss=chance)
+    base, why = (0, "the question says it is being exploited") if known else step(found, rule)
+    priority = STEPS[min(max(base + move, 0), 3)]
+    note = f", moved {'up' if move < 0 else 'down'} for the asset ({words})" if move and priority != STEPS[base] else ""
+    used = ", ".join(filter(None, [f"CVSS {score:g} ({severity(score)})" if score is not None else "", f"EPSS {chance:.2%}" if chance is not None else ""]))
+    return reply(f"{priority}, {MEANING[priority]} (within {rule['due_days'][priority]} days), because {why}{note}. Figures used, as given in the question: {used}.",
+                 verdict=priority, method=METHOD, confidence="single" if score is not None and chance is not None else "partial", fields={"cvss_base_score": score},
+                 priority=priority, limitations=["No CVE id was given, so the score, the exploit probability and the CISA list were not looked up."])
+
+
 def order(row):
     found, priority, _ = row
     return STEPS.index(priority) if priority else 9, -(found.epss or 0), -(found.score or 0), found.cve
@@ -94,6 +117,8 @@ def about(found):
 async def answer(ask, client):
     rule, text = ask.options, f"{ask.get('cve_id')} {ask.question}"
     cves = kerentanan.named(text)
+    if not cves and (body := as_given(ask.question, rule)):
+        return body
     if not cves:
         return missing(["the cve_id (such as CVE-2021-44228)"], EXAMPLE, METHOD)
     cves, left_out = cves[: rule["max_cves"]], cves[rule["max_cves"] :]

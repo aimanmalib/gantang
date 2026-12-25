@@ -1,0 +1,41 @@
+{
+ "service": "paper-search",
+ "passed": true,
+ "checked_at": "2026-12-25T19:04:50Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "ACADEMIC_SEARCH_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/paper-search-v2.yaml",
+  "sha256": "0xd259e9538d2f4573e2597f5a34ea59007077680d8adeecf3f6dd7a4d0efc9528"
+ },
+ "golden": {
+  "cases": 10,
+  "edge": 3,
+  "correct": 10
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1197",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "arxiv",
+  "crossref",
+  "europepmc"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 7.8,
+  "max_s": 8.61,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

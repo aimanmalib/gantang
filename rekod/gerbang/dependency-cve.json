@@ -1,0 +1,39 @@
+{
+ "service": "dependency-cve",
+ "passed": true,
+ "checked_at": "2026-12-25T19:03:24Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "SECURITY_REVIEW_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/dependency-cve-v1.yaml",
+  "sha256": "0x68ed19317987a797a36c6d24d0663ac13fe3a609d18bb88ceed9dfffb1d844ee"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1059",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "osv"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.78,
+  "max_s": 1.98,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

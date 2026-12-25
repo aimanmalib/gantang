@@ -8,7 +8,7 @@ from teras import makalah
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and "
     "Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; "
@@ -17,11 +17,16 @@ METHOD = (
 )
 WHY_DISTINCT = "Searches three open indexes at once, removes duplicates by DOI and title, and shows which index found each paper and at what place."
 EXAMPLE = "Find papers on CRISPR gene editing in sickle cell disease"
+TITLE = re.compile(r"[\"“]([^\"”]*\w+(?:\s+[^\"”\s]+){2,})[\"”]")  # a title in quotation marks is the query
+SINCE = re.compile(r",?\s*\b(?:that (?:were|are) )?(?:published |from |written )?(?:since|after) (\d{4})\b", re.I)
 INDEXES = {"crossref": "Crossref", "europepmc": "Europe PMC", "arxiv": "arXiv"}
 
 
 def query_of(ask, rule):
     text = ask.get("query") or ask.question
+    if title := TITLE.search(text):
+        return title[1].strip(" ?.!")
+    text = SINCE.sub("", text)
     for lead in rule["lead_words"]:
         text = re.sub(rf"^\s*{lead}\b[\s:,-]*", "", text, flags=re.I)
     return text.strip(" ?.!\"'")
@@ -77,8 +82,11 @@ async def answer(ask, client):
     if not done:
         raise SourceDown("none of Crossref, Europe PMC and arXiv answered")
     down = [INDEXES[index] for index, result in zip(INDEXES, results, strict=True) if isinstance(result, BaseException)]
-    papers = makalah.merged({index: result[1][0] for index, result in done.items()}, rule["fusion_smoothing"])[: rule["shown"]]
+    papers = makalah.merged({index: result[1][0] for index, result in done.items()}, rule["fusion_smoothing"])
+    if since := SINCE.search(ask.question):
+        papers = [paper for paper in papers if paper.year and int(paper.year) >= int(since[1])]
     total = max(result[1][1] for result in done.values())
+    papers = papers[: rule["shown"]]
     brief = brief_of(papers, rule["brief_chars"])
     listing = " ".join(
         f"{place}. {paper.title}{' (' + ', '.join(about) + ')' if (about := list(filter(None, [paper.first_author, paper.venue, paper.year]))) else ''}"

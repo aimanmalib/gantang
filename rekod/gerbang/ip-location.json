@@ -1,0 +1,39 @@
+{
+ "service": "ip-location",
+ "passed": true,
+ "checked_at": "2026-12-25T19:03:22Z",
+ "release": "493ed5401fc4",
+ "version": "1.0.0",
+ "register": "IP_GEOLOCATION_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/ip-location-v1.yaml",
+  "sha256": "0x5d938a3ab785f7742d1d68689ffe62805255da3199baceece389546f76c5f40a"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 5,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1883",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "doh-cloudflare"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.29,
+  "max_s": 1.51,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

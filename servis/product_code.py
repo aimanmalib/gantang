@@ -10,7 +10,7 @@ from teras.klien import SourceDown
 from teras.soalan import tokens
 from teras.tetapan import product_codes
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "The check digit of every GTIN / UPC / EAN, ISBN, IMEI or VIN in the question is computed again. A number that fails cannot be one its issuer gave out. The first three "
     "digits of a GTIN name the GS1 office that licensed it. Recall notices are searched by that number and by the product name (CPSC; FDA food, drug and device "
@@ -54,6 +54,9 @@ def product_name(ask, spans, rule):
     return " ".join(best[: rule["name_words_max"]])
 
 
+REPORTED = re.compile(r"\b(?:with|has|have|had|but|because|and (?:the|its|there))\b[^.?,]*$")  # "is it real with glue stains?" reports the stains
+
+
 def found_signs(text, rule):
     """([bad], [ok]) phrases reported in the question. "Not a replica" or "is it a replica?" reports nothing."""
     low, out = text.lower().replace("’", "'"), []
@@ -63,6 +66,7 @@ def found_signs(text, rule):
             for match in re.finditer(rf"(?<![\w-]){re.escape(phrase)}(?![\w-])", low):
                 before = low[max(0, match.start() - 30) : match.start()]
                 asked = "?" in low[match.end() : match.end() + 60].split(".")[0] and re.search(r"\b(?:is|was|are|if|whether|or)\b[^.]*$", before)
+                asked = asked and not REPORTED.search(before)
                 if not asked and not re.search(r"\b(?:not|never|isn't|wasn't|without|no)\s+(?:\w+\s+){0,2}$", before):
                     hits.append(phrase)
                     break
