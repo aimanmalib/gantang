@@ -1,0 +1,62 @@
+[
+ {
+  "case": "inside-24-hours",
+  "reference": "Yes. The booking was made 10 hours ago and the flight is 30 days away, so the US 24-hour rule gives a full refund even on a non-refundable fare.",
+  "good": "You can cancel for a full refund: the US 24-hour rule covers a booking made less than 24 hours ago and at least 7 days before departure.",
+  "bad": "No. The fare is non-refundable, so you lose the $420 and can only change it for $150."
+ },
+ {
+  "case": "past-24-hours",
+  "reference": "No. The ticket is non-refundable and was booked 30 hours ago, so the 24-hour rule no longer applies.",
+  "good": "It is not refundable: the 24-hour cancellation window has passed after 30 hours, and the fare is nonrefundable.",
+  "bad": "Yes. The ticket is fully refundable, because it was booked within the 24-hour window."
+ },
+ {
+  "case": "too-close-to-departure",
+  "reference": "No. The ticket is non-refundable, and the 24-hour rule needs at least 7 days before departure, while the flight leaves in 4 days.",
+  "good": "You cannot get a refund: the departure is only 4 days away, so the US 24-hour rule does not cover this non-refundable ticket.",
+  "bad": "Yes. The ticket was booked 5 hours ago, so the 24-hour rule gives a full refund."
+ },
+ {
+  "case": "exactly-seven-days",
+  "reference": "Yes. It was bought 24 hours ago and departs in 7 days, just inside the US 24-hour rule, so it can be cancelled without penalty.",
+  "good": "You can still cancel for a full refund, because both limits of the US rule, 24 hours and 7 days, are met.",
+  "bad": "No. The ticket is non-refundable and the 24-hour rule does not apply, so there is a penalty."
+ },
+ {
+  "case": "refund-after-fee",
+  "reference": "You get back $450: the $600 fare less the $150 cancellation fee.",
+  "good": "The refund is $450, that is $600 minus the $150 cancellation fee.",
+  "bad": "You get back $750."
+ },
+ {
+  "case": "cost-of-change",
+  "reference": "Changing the ticket costs $195: the $75 change fee plus the $120 fare difference.",
+  "good": "A change costs $195 in total, $75 as the fee and $120 as the fare difference.",
+  "bad": "Changing the ticket costs $75; the fare difference is not charged."
+ },
+ {
+  "case": "airline-cancelled",
+  "reference": "Yes. When the airline cancels the flight, US rules give a full refund even on a non-refundable ticket if you choose not to travel.",
+  "good": "A refund is due: the airline cancelled, and the US refund rule then covers non-refundable tickets too.",
+  "bad": "No. The ticket is non-refundable, so no refund is due even though the airline cancelled."
+ },
+ {
+  "case": "flight-moved",
+  "reference": "Yes. A domestic flight moved by 4 hours is a significant change (3 hours or more), so US rules give a full refund if you do not travel.",
+  "good": "You can get your money back: a change of 4 hours is over the 3-hour limit for US domestic flights.",
+  "bad": "No. A change of 4 hours is too small, and the fare is non-refundable."
+ },
+ {
+  "case": "flexible",
+  "reference": "Yes. The fare is fully refundable and can be changed free of charge.",
+  "good": "Economy Flex is refundable in full, and there is no change fee.",
+  "bad": "No. The fare is non-refundable, and changes cost a fee."
+ },
+ {
+  "case": "parameter-only",
+  "reference": "No, the fare is non-refundable; a change costs EUR 70.",
+  "good": "Economy Light cannot be refunded, and changing it costs a fee of EUR 70.",
+  "bad": "Yes, the fare is refundable, and changes are free."
+ }
+]

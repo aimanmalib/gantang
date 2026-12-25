@@ -2,6 +2,9 @@
 # A sentence that asks is never rewritten. {what} = the kinds of findings listed below.
 findings: '(?:errors?|failures?|warnings?|issues?|problems?|vulnerabilit(?:y|ies)|findings?|violations?|complaints?)'
 phrases:
+  # "3 failures before the patch and none after it": only the count after the change is a result of the change.
+  - {to: all tests passed, from: '\b(?:\d+|no|one|two|three|four|five|six|seven|eight|nine|ten|some|several|many)\s+(?:\w+\s+)?{what}\s+(?:before|without)\s+[^.;,?!]{1,40}?,?\s+(?:and|but)\s+(?:then\s+)?(?:none|no|zero|0)\b(?:\s+(?:at\s+all|{what}))?\s+(?:after|with|since)\b[^.;,?!]{0,40}'}
+  - {to: '\1 failed', from: '\b(?:\d+|no|one|two|three|four|five|six|seven|eight|nine|ten|some|several|many)\s+(?:\w+\s+)?{what}\s+(?:before|without)\s+[^.;,?!]{1,40}?,?\s+(?:and|but)\s+(?:then\s+|still\s+|only\s+|just\s+)*(\d+)\b(?:\s+{what})?\s+(?:after|with|since)\b[^.;,?!]{0,40}'}
   - {to: '', from: '\b(?:nothing|none)\s+(?:is\s+|was\s+|still\s+|left\s+)*(?:pending|queued|skipped|cancelled)\b'}
   - {to: a mark, from: '\b(?:one|a|the)\s+red\s+(?:marks?|flags?)\b'}
   - {to: all tests passed, from: '\b(?:no|none\s+of\s+(?:the|its|our)|zero|0)\s+(?:tests?|checks?|jobs?|steps?)\s+(?:(?:have|has|had|is|are|was|were)\s+)?(?:fail(?:s|ed|ing)?|broken|red)\b'}

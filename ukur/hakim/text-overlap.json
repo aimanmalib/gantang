@@ -1,0 +1,62 @@
+[
+ {
+  "case": "fox-nearly-whole",
+  "reference": "Yes. Text B is almost entirely copied from text A: \"quick brown fox jumps over the lazy dog\" is word for word the same.",
+  "good": "Text B copies text A: 8 of its 9 words, \"quick brown fox jumps over the lazy dog\", stand there in the same order.",
+  "bad": "No. Text B is original and shares no passage with text A."
+ },
+ {
+  "case": "same-text",
+  "reference": "Yes. The two texts are identical, word for word.",
+  "good": "Text B is a full copy: all 9 words match text A.",
+  "bad": "No. The two texts have nothing in common."
+ },
+ {
+  "case": "half-copied",
+  "reference": "Partly. Text B copies \"Photosynthesis converts light energy into chemical energy\" from text A; the rest is its own.",
+  "good": "One passage of text B, about a third of it, is taken word for word from text A: \"Photosynthesis converts light energy into chemical energy\".",
+  "bad": "No. Nothing in text B is copied from text A."
+ },
+ {
+  "case": "unrelated",
+  "reference": "No. Text B is not copied from text A; they share no passage.",
+  "good": "The texts are unrelated: no words of text B are taken from text A, so there is no plagiarism.",
+  "bad": "Yes. Text B is copied from text A almost word for word."
+ },
+ {
+  "case": "labels-swapped",
+  "reference": "Yes. The submission copies \"The treaty was signed in Paris by nine powers\" from the original; about 75 % of it matches.",
+  "good": "Plagiarism is likely, because 9 of the submission's 12 words are taken in one run from the original.",
+  "bad": "No. The submission is original and shares no passage with the original text."
+ },
+ {
+  "case": "quoted-from",
+  "reference": "Yes. It is taken from \"To be, or not to be: that is the question\", with only a few words added.",
+  "good": "The sentence copies the Hamlet line \"to be or not to be, that is the question\" and adds \"we all ask\".",
+  "bad": "No. The sentence is original and does not resemble the other text."
+ },
+ {
+  "case": "three-word-runs-do-not-count",
+  "reference": "Possibly. The texts share most of their words and three-word runs, with a few words replaced, so B looks like a close rewording of A.",
+  "good": "Text B is probably a reworked copy: 9 of its 11 words are those of text A in the same order, and only the Greek letters differ.",
+  "bad": "No. The two texts have no words in common."
+ },
+ {
+  "case": "reworded",
+  "reference": "Possibly. The submission is a close paraphrase of the original: the same statement and the same words in another order.",
+  "good": "It looks like a paraphrase of the original, since nearly all content words are the same although no long passage is copied.",
+  "bad": "No. The submission deals with another subject and shares no words with the original."
+ },
+ {
+  "case": "two-passages",
+  "reference": "Yes. Text B copies two passages of text A: \"The museum opened in 1901 to large crowds\" and \"it closed during the war and reopened ten years later with a\".",
+  "good": "Plagiarism is likely: about two thirds of text B, in two long runs, stands word for word in text A.",
+  "bad": "No. Text B shares no passage with text A."
+ },
+ {
+  "case": "similarity-reported",
+  "reference": "It may be, but a 45 % similarity score is not proof: quotations and references count towards it, so the matched passages must be checked.",
+  "good": "Not necessarily. 45 % overlap is worth checking, because quoted or cited passages can be part of that figure.",
+  "bad": "No. A 45 % similarity score proves that the essay is fully original."
+ }
+]

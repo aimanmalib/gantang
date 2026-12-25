@@ -2,45 +2,343 @@
  "dns": {},
  "http": {
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/AT/vat/U33864707": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:33.824Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"Red Bull GmbH\",\n  \"address\" : \"Am Brunnen 1\\nAT-5330 Fuschl/See\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"U33864707\",\n  \"vatNumber\" : \"U33864707\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:33Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:41.237Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"Red Bull GmbH\",\n  \"address\" : \"Am Brunnen 1\\nAT-5330 Fuschl/See\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"U33864707\",\n  \"vatNumber\" : \"U33864707\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:41Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DE/vat/811569869": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:32.676Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"---\",\n  \"address\" : \"---\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"811569869\",\n  \"vatNumber\" : \"811569869\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:32Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:38.887Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"---\",\n  \"address\" : \"---\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"811569869\",\n  \"vatNumber\" : \"811569869\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:38Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/ES/vat/A28015865": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:34.248Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"---\",\n  \"address\" : \"---\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"A28015865\",\n  \"vatNumber\" : \"A28015865\",\n  \"viesApproximate\" : {\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:34Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:41.948Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"---\",\n  \"address\" : \"---\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"A28015865\",\n  \"vatNumber\" : \"A28015865\",\n  \"viesApproximate\" : {\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:42Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FR/vat/40303265045": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:32.940Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"SA SODIMAS\",\n  \"address\" : \"11 RUE AMPERE\\n26600 PONT DE L ISERE\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"40303265045\",\n  \"vatNumber\" : \"40303265045\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:33Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:40.315Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"SA SODIMAS\",\n  \"address\" : \"11 RUE AMPERE\\n26600 PONT DE L ISERE\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"40303265045\",\n  \"vatNumber\" : \"40303265045\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:40Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/IE/vat/6388047V": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:32.456Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"GOOGLE IRELAND LIMITED\",\n  \"address\" : \"3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"6388047V\",\n  \"vatNumber\" : \"6388047V\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:32Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:38.421Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"GOOGLE IRELAND LIMITED\",\n  \"address\" : \"3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"6388047V\",\n  \"vatNumber\" : \"6388047V\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:38Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/IT/vat/00488410010": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:33.375Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"TIM S.P.A.\",\n  \"address\" : \"VIA GAETANO NEGRI 1 \\n20123 MILANO MI\\n\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"00488410010\",\n  \"vatNumber\" : \"00488410010\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:33Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:40.675Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"TIM S.P.A.\",\n  \"address\" : \"VIA GAETANO NEGRI 1 \\n20123 MILANO MI\\n\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"00488410010\",\n  \"vatNumber\" : \"00488410010\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:40Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/LU/vat/26375245": {
-   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T08:37:33.603Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"AMAZON EUROPE CORE S.A R.L.\",\n  \"address\" : \"38, AVENUE JOHN F. KENNEDY\\nL-1855  LUXEMBOURG\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"26375245\",\n  \"vatNumber\" : \"26375245\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:33Z",
+   "body": "{\n  \"isValid\" : true,\n  \"requestDate\" : \"2026-12-25T18:19:40.958Z\",\n  \"userError\" : \"VALID\",\n  \"name\" : \"AMAZON EUROPE CORE S.A R.L.\",\n  \"address\" : \"38, AVENUE JOHN F. KENNEDY\\nL-1855  LUXEMBOURG\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"26375245\",\n  \"vatNumber\" : \"26375245\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:41Z",
    "status": 200
   },
   "GET https://ec.europa.eu/taxation_customs/vies/rest-api/ms/NL/vat/859048313B01": {
-   "body": "{\n  \"isValid\" : false,\n  \"requestDate\" : \"2026-12-25T08:37:33.951Z\",\n  \"userError\" : \"INVALID\",\n  \"name\" : \"---\",\n  \"address\" : \"---\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"859048313B01\",\n  \"vatNumber\" : \"859048313B01\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
-   "read_at": "2026-12-25T08:37:34Z",
+   "body": "{\n  \"isValid\" : false,\n  \"requestDate\" : \"2026-12-25T18:19:41.444Z\",\n  \"userError\" : \"INVALID\",\n  \"name\" : \"---\",\n  \"address\" : \"---\",\n  \"requestIdentifier\" : \"\",\n  \"originalVatNumber\" : \"859048313B01\",\n  \"vatNumber\" : \"859048313B01\",\n  \"viesApproximate\" : {\n    \"name\" : \"---\",\n    \"street\" : \"---\",\n    \"postalCode\" : \"---\",\n    \"city\" : \"---\",\n    \"companyType\" : \"---\",\n    \"matchName\" : 3,\n    \"matchStreet\" : 3,\n    \"matchPostalCode\" : 3,\n    \"matchCity\" : 3,\n    \"matchCompanyType\" : 3\n  }\n}",
+   "read_at": "2026-12-25T18:19:41Z",
    "status": 200
   }
  },
- "recorded_at": "2026-12-25T08:37:31Z"
+ "local": {
+  "sanctions amazon europe core": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions apple": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions google ireland limited": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions red bull gmbh": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions siemens ag": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions sodimas": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions telefonica sa": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions tim s.p.a.": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  }
+ },
+ "recorded_at": "2026-12-25T18:19:37Z"
 }

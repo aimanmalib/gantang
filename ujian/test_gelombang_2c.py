@@ -284,6 +284,14 @@ def test_a_number_alone_names_no_vendor():
     assert "No vendor name was given" in body["answer"]
 
 
+@pytest.mark.parametrize("written", ["NL 8590.48.313.B01", "NL859048313 B01", "NL.8590.48.313.B.01", "NL859048313B01"])
+def test_a_dutch_number_is_asked_whole(written):
+    """Regression: a dot or a space before the B cut the number to 859048313."""
+    client = Source({"/NL/vat/859048313B01": vies(True, "ACME BV")})
+    body = ask("vendor-check", f"Is {written} a valid VAT number?", client)
+    assert body["vat_number"] == "NL859048313B01" and body["evidence"][0]["url"].endswith("/NL/vat/859048313B01")
+
+
 def test_greek_numbers_are_asked_as_el():
     client = Source({"/EL/vat/094014201": vies(True, "ACME AE")})
     assert ask("vendor-check", None, client, vendor="Acme", vat_number="GR094014201")["valid"] is True

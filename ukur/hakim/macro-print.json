@@ -1,0 +1,62 @@
+[
+ {
+  "case": "malaysia-2023",
+  "reference": "The unemployment rate in Malaysia was 3.858 % in 2023 (World Bank, modeled ILO estimate).",
+  "good": "Malaysia's unemployment rate in 2023 was about 3.86 %, by the World Bank.",
+  "bad": "The unemployment rate in Malaysia was 7.858 % in 2023."
+ },
+ {
+  "case": "united-states-latest",
+  "reference": "The unemployment rate in the United States was 4.198 % in 2025 (World Bank, latest year).",
+  "good": "By the World Bank, US unemployment stood at about 4.2 % in 2025, the latest year published.",
+  "bad": "The unemployment rate in the United States was 9.198 % in 2025."
+ },
+ {
+  "case": "germany-2020-code",
+  "reference": "The unemployment rate in Germany was 3.881 % in 2020 (World Bank, SL.UEM.TOTL.ZS).",
+  "good": "Germany's unemployment rate in 2020 was about 3.88 %, by the World Bank.",
+  "bad": "The unemployment rate in Germany was 8.881 % in 2020."
+ },
+ {
+  "case": "turkey-inflation",
+  "reference": "Inflation in Turkey was 34.88 % in 2025, the latest annual figure of the World Bank.",
+  "good": "Turkey's latest annual inflation rate is about 34.9 %, for 2025, by the World Bank.",
+  "bad": "Inflation in Turkey was 4.88 % in 2025."
+ },
+ {
+  "case": "uk-2019",
+  "reference": "The UK unemployment rate was 3.657 % in 2019 (World Bank).",
+  "good": "In 2019 unemployment in the United Kingdom was about 3.66 %.",
+  "bad": "The UK unemployment rate was 8.657 % in 2019."
+ },
+ {
+  "case": "vietnam-iso",
+  "reference": "The unemployment rate in Viet Nam was 1.57 % in 2022 (World Bank).",
+  "good": "Vietnam's unemployment rate in 2022 was about 1.57 %, by the World Bank.",
+  "bad": "The unemployment rate in Viet Nam was 6.57 % in 2022."
+ },
+ {
+  "case": "india-gdp-growth",
+  "reference": "India's GDP grew by 7.854 % in 2022 (World Bank).",
+  "good": "GDP growth in India was about 7.85 % in 2022, by the World Bank.",
+  "bad": "India's GDP grew by 2.854 % in 2022."
+ },
+ {
+  "case": "south-korea-jobless",
+  "reference": "The unemployment rate in South Korea was 2.683 % in 2025 (World Bank, latest year).",
+  "good": "South Korea's jobless rate was about 2.68 % in 2025, the latest year published by the World Bank.",
+  "bad": "The unemployment rate in South Korea was 7.683 % in 2025."
+ },
+ {
+  "case": "year-not-published",
+  "reference": "There is no figure for Japan in 2030 yet; the latest World Bank value is 2.451 % for 2025.",
+  "good": "The unemployment rate of Japan for 2030 has not been published. The newest figure is 2.451 %, for 2025.",
+  "bad": "The unemployment rate in Japan was 5.1 % in 2030."
+ },
+ {
+  "case": "unknown-country",
+  "reference": "Wakanda is a fictional country, so there is no unemployment rate for it.",
+  "good": "No figure can be given: Wakanda is not a country in the World Bank's data.",
+  "bad": "The unemployment rate in Wakanda is 3.2 %."
+ }
+]

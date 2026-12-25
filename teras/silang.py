@@ -50,6 +50,7 @@ class Account:
     evidence: dict
 
 
+DELEGATION = bytes.fromhex("ef0100")  # EIP-7702: this and a 20-byte address are the whole code of a delegated account
 EMPTY_CODE = "0x" + bukti.keccak(b"").hex()
 
 
@@ -88,6 +89,23 @@ async def code(client, chain, address, code_hash):
     if "0x" + (await asyncio.to_thread(bukti.keccak, data)).hex() != code_hash:
         raise SourceDown(f"the code the {chain.capitalize()} RPC returned does not have the proven hash")
     return data
+
+
+def checksum(plain):
+    """The address in EIP-55 capitals."""
+    digest = bukti.keccak(plain.encode()).hex()
+    return "0x" + "".join(c.upper() if int(d, 16) > 7 else c for c, d in zip(plain, digest, strict=False))
+
+
+def delegate(data):
+    """The contract an EIP-7702 account hands its calls to; None for ordinary contract code. Such an account belongs to a key: it is not a contract."""
+    return checksum(data[len(DELEGATION):].hex()) if len(data) == len(DELEGATION) + 20 and data.startswith(DELEGATION) else None
+
+
+async def codes_of(client, held, address):
+    """{code hash: code} of the accounts with code. Equal hashes are read once."""
+    chains = {item.code_hash: item.chain for item in reversed(held) if item.code_hash}
+    return dict(zip(chains, await asyncio.gather(*(code(client, chain, address, code_hash) for code_hash, chain in chains.items())), strict=True))
 
 
 def value_gaps(codes, longest):

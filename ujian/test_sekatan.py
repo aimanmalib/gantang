@@ -122,9 +122,16 @@ def test_scores(asked, listed, least, most):
     ("Sanctions check: Quentin Zorblax", ["Quentin Zorblax"]),
     ("Is Quentin Zorblax, born 4 May 1961, on any sanctions list?", ["Quentin Zorblax"]),
     ("Is Acme Trading (Panama) sanctioned?", ["Acme Trading"]),
+    # Regression: a name ran on into the next sentence ("Zorblax. Are they"), which matched nothing.
+    ("We are about to pay Zorblax. Are they sanctioned?", ["Zorblax"]),
+    ("Can we ship to Acme Widgets Ltd. Is the company sanctioned?", ["Acme Widgets Ltd"]),
+    ("Payment due Friday to Vantabor. Is it okay to pay them?", ["Vantabor"]),
+    ("I got an invoice from Acme Widgets Co., Ltd. Are they on a sanctions list?", ["Acme Widgets Co. Ltd"]),
+    ("Is St. Petersburg Oil Terminal sanctioned?", ["St. Petersburg Oil Terminal"]),
+    ("Is Quentin Zorblax sanctioned? What about Vantabor?", ["Quentin Zorblax", "Vantabor"]),
 ])
 def test_the_name_in_a_question(text, names):
-    assert sanctions_screen.names_in(text, DROP) == names
+    assert sanctions_screen.names_in(text, DROP, set(RULE["no_one"])) == names
 
 
 # --- answers ------------------------------------------------------------------------------------------------------------------------------

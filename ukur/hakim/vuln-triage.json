@@ -1,0 +1,62 @@
+[
+ {
+  "case": "log4shell-exposed",
+  "reference": "CVE-2021-44228 is critical and must be fixed now: CVSS 10.0, on the CISA known exploited list, and very likely to be exploited.",
+  "good": "Patch CVE-2021-44228 (Log4Shell) immediately. It scores 10.0, is known to be exploited, and the server faces the internet.",
+  "bad": "CVE-2021-44228 is low priority: CVSS 3.1, not known to be exploited; fix it in the normal patch cycle."
+ },
+ {
+  "case": "three-in-order",
+  "reference": "Patch CVE-2014-0160 and CVE-2023-4863 first, because both are known to be exploited; CVE-2024-3094 comes after them.",
+  "good": "The order is CVE-2014-0160, CVE-2023-4863, then CVE-2024-3094: the first two are on the CISA known exploited list, the last is not.",
+  "bad": "Patch CVE-2024-3094 first: none of the three is known to be exploited, so the order does not matter."
+ },
+ {
+  "case": "parameter-only",
+  "reference": "CVE-2022-22965 (Spring4Shell) is top priority: CVSS 9.8, critical, and on the CISA known exploited list. Fix it now.",
+  "good": "Fix CVE-2022-22965 at once. It is critical (9.8) and known to be exploited.",
+  "bad": "CVE-2022-22965 is low priority: CVSS 4.3, medium, with no known exploitation."
+ },
+ {
+  "case": "lodash-test-environment",
+  "reference": "CVE-2019-10744 is critical by score (9.1) but not known to be exploited; in a test environment it can be fixed in the normal patch cycle.",
+  "good": "In a test environment CVE-2019-10744 gets priority 3: score 9.1, not on the CISA list, fix within about 30 days.",
+  "bad": "CVE-2019-10744 is being exploited and must be fixed in the test environment today."
+ },
+ {
+  "case": "lodash",
+  "reference": "CVE-2019-10744 should get high priority (P2): CVSS 9.1, critical, but not on the CISA known exploited list. Fix it within about two weeks.",
+  "good": "Give CVE-2019-10744 priority 2. The score of 9.1 is critical, although no exploitation is recorded.",
+  "bad": "CVE-2019-10744 should get the lowest priority: CVSS 2.0, low."
+ },
+ {
+  "case": "exploited-but-isolated",
+  "reference": "CVE-2017-0144 (EternalBlue) is known to be exploited, CVSS 8.8; on an isolated network fix it within about two weeks.",
+  "good": "Fix CVE-2017-0144 next, within 14 days: it is on the CISA exploited list with a score of 8.8, and isolation lowers the urgency by one step.",
+  "bad": "CVE-2017-0144 needs no fix: it has never been exploited and scores 2.6."
+ },
+ {
+  "case": "regex-denial-of-service",
+  "reference": "No, CVE-2022-25883 is not urgent: CVSS 5.3, medium, and not known to be exploited.",
+  "good": "CVE-2022-25883 is low priority, a medium-severity (5.3) denial of service in semver without known exploitation.",
+  "bad": "Yes, CVE-2022-25883 is urgent: CVSS 9.8, critical, and on the CISA known exploited list."
+ },
+ {
+  "case": "low-score",
+  "reference": "CVE-2023-45857 is low priority: CVSS 6.5, medium, exploitation unlikely (EPSS under 1 %) and not on the CISA list.",
+  "good": "Triage CVE-2023-45857 as low priority: medium score of 6.5, EPSS 0.73 %, no known exploitation.",
+  "bad": "CVE-2023-45857 must be fixed now: CVSS 9.9, critical, and known to be exploited."
+ },
+ {
+  "case": "small-letters",
+  "reference": "CVE-2024-6387 is high severity (CVSS 8.1) and top priority, because exploitation is likely.",
+  "good": "CVE-2024-6387 in OpenSSH scores 8.1, high; fix it now, since the EPSS puts the chance of exploitation above 99 %.",
+  "bad": "CVE-2024-6387 is low severity (CVSS 3.7) and low priority."
+ },
+ {
+  "case": "no-such-cve",
+  "reference": "CVE-2099-99999 is not a published CVE, so no urgency can be given.",
+  "good": "There is no published record of CVE-2099-99999; check the number.",
+  "bad": "CVE-2099-99999 is critical, with a CVSS score of 9.8; fix it now."
+ }
+]

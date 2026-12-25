@@ -1,0 +1,62 @@
+[
+ {
+  "case": "aave-usdc-ethereum",
+  "reference": "The current supply APY of the aave-v3 USDC pool on Ethereum is about 351 basis points (3.51 %).",
+  "good": "Supplying USDC to Aave v3 on Ethereum currently earns 351.11 basis points, that is 3.51 % a year.",
+  "bad": "The current supply APY of the aave-v3 USDC pool on Ethereum is about 35 basis points (0.35 %)."
+ },
+ {
+  "case": "compound-usdc-base-params",
+  "reference": "The supply APY of the compound-v3 USDC pool on Base is about 275 basis points (2.75 %).",
+  "good": "Compound v3 on Base pays suppliers of USDC 2.75 % a year, or 274.78 basis points.",
+  "bad": "The supply APY of the compound-v3 USDC pool on Base is about 920 basis points (9.20 %)."
+ },
+ {
+  "case": "aave-usdt-polygon",
+  "reference": "The supply rate for USDT on Aave v3 on Polygon is about 2.04 % APY (204 basis points).",
+  "good": "USDT (USDT0) supplied to Aave v3 on Polygon earns 203.97 basis points, 2.04 % a year.",
+  "bad": "The supply rate for USDT on Aave v3 on Polygon is about 7.9 % APY (790 basis points)."
+ },
+ {
+  "case": "lido-steth",
+  "reference": "Lido stETH pays about 2.21 % APY (221 basis points).",
+  "good": "The yield of Lido's stETH is currently 2.21 % a year, that is 220.69 basis points.",
+  "bad": "Lido stETH pays about 6.8 % APY (680 basis points)."
+ },
+ {
+  "case": "aave-eth-arbitrum",
+  "reference": "Supplying ETH (WETH) on aave-v3 on Arbitrum earns about 0.90 % APY (90 basis points).",
+  "good": "The aave-v3 WETH pool on Arbitrum pays suppliers 90.36 basis points, 0.90 % a year.",
+  "bad": "Supplying ETH on aave-v3 on Arbitrum earns about 5.40 % APY (540 basis points)."
+ },
+ {
+  "case": "spark-usds",
+  "reference": "Spark pays about 3.18 % APY (318 basis points) on USDS on Ethereum.",
+  "good": "USDS supplied to SparkLend on Ethereum earns 317.85 basis points, 3.18 % a year.",
+  "bad": "Spark pays about 9.75 % APY (975 basis points) on USDS on Ethereum."
+ },
+ {
+  "case": "sky-susds",
+  "reference": "The Sky sUSDS rate on Ethereum is 3.80 % APY (380 basis points).",
+  "good": "sUSDS on Ethereum currently pays 380 basis points, that is 3.80 % a year.",
+  "bad": "The Sky sUSDS rate on Ethereum is 12.50 % APY (1,250 basis points)."
+ },
+ {
+  "case": "aave-dai-ethereum",
+  "reference": "The supply APY of the aave-v3 DAI pool on Ethereum is about 2.20 % (220 basis points).",
+  "good": "DAI supplied to Aave v3 on Ethereum earns 220.34 basis points, 2.20 % a year.",
+  "bad": "The supply APY of the aave-v3 DAI pool on Ethereum is about 8.60 % (860 basis points)."
+ },
+ {
+  "case": "aave-usdc-optimism",
+  "reference": "The supply APY of the aave-v3 USDC pool on Optimism is about 2.47 % (247 basis points).",
+  "good": "USDC supplied to Aave v3 on Optimism (OP Mainnet) earns 247.07 basis points, 2.47 % a year.",
+  "bad": "The supply APY of the aave-v3 USDC pool on Optimism is about 0.02 % (2 basis points)."
+ },
+ {
+  "case": "aave-weth-base",
+  "reference": "The supply APY of the WETH pool of aave-v3 on Base is about 1.42 % (142 basis points).",
+  "good": "WETH supplied to Aave v3 on Base earns 142.45 basis points, 1.42 % a year.",
+  "bad": "The supply APY of the WETH pool of aave-v3 on Base is about 14.2 % (1,420 basis points)."
+ }
+]

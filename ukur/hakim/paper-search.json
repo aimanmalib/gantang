@@ -1,0 +1,62 @@
+[
+ {
+  "case": "crispr-sickle-cell",
+  "reference": "Papers on CRISPR gene editing in sickle cell disease include \"Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment\" (Li, 2026) and \"CRISPR Cas9 Gene Editing for Sickle Cell Disease\" (Domm, 2026).",
+  "good": "Relevant papers: \"CRISPR Cas9 Gene Editing for Sickle Cell Disease\" (Domm, 2026) and \"Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment\" (Li, 2026).",
+  "bad": "No papers on CRISPR gene editing in sickle cell disease were found; the closest results are about wheat breeding."
+ },
+ {
+  "case": "attention",
+  "reference": "Papers matching \"attention is all you need transformer\" include studies of transformer attention such as \"Attention via Synaptic Plasticity is All You Need: A Biologically Inspired Spiking Neuromorphic Transformer\" (Kumar, 2026).",
+  "good": "Found: \"Attention is All You Need... Unless You Are a CISO\" (Canale, 2026) and \"Attention via Synaptic Plasticity is All You Need\" (Kumar, 2026), both on transformer attention.",
+  "bad": "The only results are about electrical transformers in power stations, such as \"Oil cooling of substations\" (1974)."
+ },
+ {
+  "case": "graph-molecules",
+  "reference": "Papers on graph neural networks for molecules include \"AweGNN: Auto-parametrized weighted element-specific graph neural networks for molecules\" (Szocinski, 2021).",
+  "good": "One relevant paper is AweGNN (Szocinski, Computers in Biology and Medicine, 2021), on element-specific graph neural networks for molecules.",
+  "bad": "No papers were found on graph neural networks for molecules."
+ },
+ {
+  "case": "malaria-vaccine",
+  "reference": "Papers on malaria vaccine efficacy in African children include \"Efficacy of the GMZ2 malaria vaccine in African children\" (Milligan, Vaccine, 2017) and a review of RTS,S/AS01 in Nigerian children (2026).",
+  "good": "Relevant work: Milligan 2017 on the GMZ2 vaccine in African children, and Akilimali 2026 on RTS,S/AS01 in Nigerian children.",
+  "bad": "No studies exist on malaria vaccines in children in Africa."
+ },
+ {
+  "case": "sea-level",
+  "reference": "Research on sea level rise projections includes \"Sea-level rise projections tailored for spatial adaptation planning in the U.S\" (Konfirst, 2026) and \"Allowances for evolving coastal flood risk under uncertain local sea-level rise\" (Buchanan, 2015).",
+  "good": "Papers address projections for planning (Konfirst 2026), flood risk under uncertain local rise (Buchanan 2015) and the part of Thwaites Glacier (Ehrenfeucht 2026).",
+  "bad": "There is no research on sea level rise projections; the results are about river fishing."
+ },
+ {
+  "case": "microplastics",
+  "reference": "Papers on microplastics in drinking water include \"From analysis to occurrence: What shapes our understanding of microplastics in drinking water?\" (Ouyang, 2026) and \"Regulating Microplastics in Drinking Water\" (Iskander, 2026).",
+  "good": "Relevant papers: Iskander 2026 on regulating microplastics in drinking water, and Ouyang 2026 on their occurrence.",
+  "bad": "No papers on microplastics in drinking water were found."
+ },
+ {
+  "case": "zero-knowledge",
+  "reference": "Papers on zero-knowledge proofs for blockchain include \"Zero-Knowledge Proofs For Privacy-Preserving Systems: A Survey Across Blockchain, Identity, And Beyond\" (2025).",
+  "good": "One relevant paper is the 2025 survey \"Zero-Knowledge Proofs For Privacy-Preserving Systems\", which covers blockchain and identity.",
+  "bad": "No papers on zero-knowledge proofs were found; the results are about mathematics teaching."
+ },
+ {
+  "case": "long-question",
+  "reference": "Papers on intermittent fasting in type 2 diabetes include \"Safety and Efficacy of Intermittent Fasting in Type II Diabetes Mellitus Patients on Insulin Therapy\" (2023).",
+  "good": "A relevant paper is the 2023 study of the safety and efficacy of intermittent fasting in type 2 diabetes patients on insulin.",
+  "bad": "No research exists on intermittent fasting and diabetes."
+ },
+ {
+  "case": "one-word",
+  "reference": "Papers on photosynthesis include \"Photosynthesis: An Overview\" and \"Energy conversion in Purple Bacteria Photosynthesis\" (Caycedo-Soler, 2011).",
+  "good": "Relevant papers: \"Photosynthesis: An Overview\" and Caycedo-Soler's 2011 paper on energy conversion in purple bacteria.",
+  "bad": "No papers on photosynthesis were found."
+ },
+ {
+  "case": "no-topic",
+  "reference": "No topic was given, so no papers can be searched for.",
+  "good": "The question names no subject; a topic is needed to search for papers.",
+  "bad": "Here are five papers: they are all about cooking."
+ }
+]

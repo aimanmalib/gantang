@@ -10,7 +10,7 @@ from teras.klien import SourceDown
 from teras.soalan import tokens
 from teras.tetapan import product_codes
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "The check digit of every GTIN / UPC / EAN, ISBN, IMEI or VIN in the question is computed again. A number that fails cannot be one its issuer gave out. The first three "
     "digits of a GTIN name the GS1 office that licensed it. Recall notices are searched by that number and by the product name (CPSC; FDA food, drug and device "
@@ -169,7 +169,7 @@ def recall_text(notices, down, name, codes, most):
 def code_text(code):
     if code.ok is False:
         return f"the {code.kind} {code.text} is not valid: {code.detail}"
-    text = f"the {code.kind} {code.text}: {code.detail}"
+    text = f"the {code.kind} {code.text}{' is valid' if code.ok else ''}: {code.detail}"
     if place := kodproduk.prefix(code):
         digits, office, special = place
         text += f", prefix {digits} = {special}" if special else f", prefix {digits} issued by GS1 {office}" if office else f", but prefix {digits} is not assigned by GS1"

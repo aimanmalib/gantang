@@ -8,7 +8,7 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import services
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = (
     "valid is the answer of VIES, the European Commission's VAT number validation, for the member state in the number's prefix (EU states and Northern "
     "Ireland, XI). The vendor name is compared with the registered name after case, punctuation and legal forms are set aside. The vendor name is also "
@@ -18,13 +18,14 @@ METHOD = (
 WHY_DISTINCT = "Separates the three checks a buyer needs, says which member states do not share the registered name, and never treats a sanctions match as an invalid number."
 EXAMPLE = "Is IE6388047V a valid VAT number for Google Ireland Limited?"
 NUMBER = re.compile(r"(?<![A-Za-z0-9])(?=([A-Z]{2})[\s.-]?([0-9A-Z](?:[0-9A-Z]|[\s.-](?=\d)){1,14})(?![0-9A-Za-z]))")  # overlapping: "IS IE63..." finds IE
+DUTCH = re.compile(r"(?<![A-Za-z0-9])NL[\s.-]?((?:\d[\s.-]?){9}B[\s.-]?\d{2})(?![0-9A-Za-z])")  # written with dots or spaces, also before the B: NL 8590.48.313.B01
 FOR = re.compile(r"\b(?:for|vendor|supplier|company|of)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
 NUMBER_LABEL = re.compile(r"(?:^|[\s,;]+)(?:EU\s+)?(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b.*", re.S)  # "Acme Ltd, VAT IE...": the name ends before the label
 
 
 def vat_of(text, rule):
     """(country, number) for the first VAT number with a known prefix and at least two digits; ('GB', number) style for prefixes VIES does not hold."""
-    for country, rest in NUMBER.findall(text):
+    for country, rest in [*(("NL", number) for number in DUTCH.findall(text)), *NUMBER.findall(text)]:
         number = re.sub(r"[\s.-]", "", rest)
         country = rule["prefix_alias"].get(country, country)
         if sum(c.isdigit() for c in number) >= 2 and (country in rule["vies_states"] or country in rule["not_in_vies"]):

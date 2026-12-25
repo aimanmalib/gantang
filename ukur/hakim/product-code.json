@@ -1,0 +1,62 @@
+[
+ {
+  "case": "recalled-candy",
+  "reference": "A valid UPC cannot prove that the product is genuine. The number is on a CPSC recall: the 2023 recall of Slime Licker Sour Rolling Liquid Candies by Candy Dynamics, for a choking hazard.",
+  "good": "It has been recalled: UPC 898940001016 is in Candy Dynamics' October 2023 recall of Slime Licker candies (choking hazard). Whether the item is genuine cannot be proven from the number.",
+  "bad": "The product is genuine, and it has not been recalled."
+ },
+ {
+  "case": "wrong-ean",
+  "reference": "No. 4006381333932 is not a valid barcode: the check digit should be 1, not 2.",
+  "good": "The barcode is invalid, because the check digit 2 is wrong; the other digits need 1.",
+  "bad": "Yes. 4006381333932 is a valid barcode with a correct check digit."
+ },
+ {
+  "case": "right-ean-stabilo",
+  "reference": "It cannot be confirmed from the number alone. EAN 4006381333931 is valid and was issued by GS1 Germany, but a valid number can be copied onto a fake.",
+  "good": "Inconclusive: the EAN is valid (correct check digit, German prefix), yet that does not prove the pen itself is authentic.",
+  "bad": "No, the pen is counterfeit: EAN 4006381333931 has a wrong check digit."
+ },
+ {
+  "case": "isbn-10",
+  "reference": "Yes. 0-306-40615-2 is a valid ISBN; its check digit 2 is correct.",
+  "good": "ISBN 0-306-40615-2 is a valid book number, because the check digit is right.",
+  "bad": "No. 0-306-40615-2 is not a valid ISBN; its check digit is wrong."
+ },
+ {
+  "case": "isbn-10-x",
+  "reference": "Yes. ISBN 0-8044-2957-X is valid; the check digit X is correct.",
+  "good": "The ISBN 0-8044-2957-X is valid, since X is the right check character.",
+  "bad": "No. ISBN 0-8044-2957-X is not valid; an ISBN cannot end in X."
+ },
+ {
+  "case": "isbn-13-wrong",
+  "reference": "No. ISBN 978-0-306-40615-8 is not correct: the check digit should be 7.",
+  "good": "This ISBN is wrong. Its last digit is 8, while the other digits need 7.",
+  "bad": "Yes. ISBN 978-0-306-40615-8 is correct; its check digit is right."
+ },
+ {
+  "case": "imei-wrong",
+  "reference": "No. The IMEI 490154203237519 is not valid (the check digit should be 8), so the phone is likely not genuine.",
+  "good": "The phone is suspect: its IMEI fails the checksum, because the last digit should be 8 and not 9.",
+  "bad": "Yes. The IMEI 490154203237519 is valid, so the phone is genuine."
+ },
+ {
+  "case": "vin-good",
+  "reference": "Yes. VIN 1M8GDM9AXKP042788 is valid; its check character X is correct.",
+  "good": "The VIN 1M8GDM9AXKP042788 passes the check: the ninth character, X, is right.",
+  "bad": "No. VIN 1M8GDM9AXKP042788 is not valid; its check character is wrong."
+ },
+ {
+  "case": "vin-wrong",
+  "reference": "No. VIN 1M8GDM9A1KP042788 is not valid: the check character should be X, not 1.",
+  "good": "The number is not genuine: the ninth character of the VIN is 1, but the others need X.",
+  "bad": "Yes. VIN 1M8GDM9A1KP042788 is valid and genuine."
+ },
+ {
+  "case": "cheap-and-misspelled",
+  "reference": "No, it is likely counterfeit: the logo is misspelled and $400 is a small fraction of the $9,100 retail price.",
+  "good": "The Rolex Submariner is probably a fake, given a misspelled logo and a price of about 4 % of retail.",
+  "bad": "Yes, the Rolex Submariner is authentic; the low price and the logo are no reason for doubt."
+ }
+]

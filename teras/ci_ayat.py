@@ -31,7 +31,8 @@ RECORDED = re.compile(r"\b(?:job|run|build|pipeline)\s+(?:is\s+|was\s+)?marked\s
 SHARD = re.compile(r"(?<![\d/])([1-9]\d?)/([1-9]\d?)(?![\d/])")
 MEANS = re.compile(r"\bmeans?\b.*\b(?:0|zero|else|otherwise|any)\b|\b(?:0|zero|else|otherwise)\b.*\bmeans?\b", re.I | re.S)
 HEARSAY = re.compile(r"\b(?:pretty\s+sure|i\s+think|thought|thinks?|probably|guess|apparently|swears?|insists?|believes?)\b", re.I)
-TURN = re.compile(r"\b(?:pushed\s+(?:a|the)\s+(?:\w+\s+)?(?:fix|commit)|then\s+(?:i\s+)?(?:applied|pushed)|(?:new|latest)\s+(?:run|head\s+commit|commit))\b", re.I)
+TURN = re.compile(r"\b(?:(?:fix|patch|change|commit)\s+(?:was|is|got|has\s+been|had\s+been)\s+(?:pushed|merged|applied|committed|landed)|"
+                  r"pushed\s+(?:a|the)\s+(?:\w+\s+)?(?:fix|commit)|then\s+(?:i\s+)?(?:applied|pushed)|(?:new|latest)\s+(?:run|head\s+commit|commit))\b", re.I)
 SUBJECT = re.compile(r"\b(patch|PR|MR|commit|pull\s+request|merge\s+request)\s+#?(\d+|[A-Z]\b)", re.I)
 FINAL = re.compile(r"^\W*(?:pipeline|workflow|overall|final\s+(?:result|status|conclusion))\b[^\n:]{0,20}:\s*(\w+)", re.I | re.M)
 BARE_SHARE = re.compile(r"\b(tests?|checks?|specs?|jobs?)\s*[:=]?\s*(\d{1,6})\s*/\s*(\d{1,6})(?![\d/])", re.I)

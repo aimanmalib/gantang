@@ -1,0 +1,62 @@
+[
+ {
+  "case": "google-dns",
+  "reference": "8.8.8.8 is located in Mountain View, California, United States, and belongs to Google LLC (AS15169).",
+  "good": "The address 8.8.8.8 is Google's (AS15169) and is placed in Mountain View, California, in the United States.",
+  "bad": "8.8.8.8 is located in Frankfurt, Germany, and belongs to Cloudflare, Inc. (AS13335)."
+ },
+ {
+  "case": "question-cloudflare",
+  "reference": "1.1.1.1 is located in Sydney, Australia, and belongs to Cloudflare (AS13335).",
+  "good": "The IP address 1.1.1.1 is Cloudflare's (AS13335) and is placed in Sydney, New South Wales, Australia.",
+  "bad": "1.1.1.1 is located in Sao Paulo, Brazil, and belongs to Google LLC (AS15169)."
+ },
+ {
+  "case": "malaysia",
+  "reference": "175.139.142.25 is located in Ampang, Kuala Lumpur, Malaysia, on the TM network (AS4788).",
+  "good": "This address is in Malaysia, in Ampang near Kuala Lumpur, and is announced by TM Technology Services (AS4788).",
+  "bad": "175.139.142.25 is located in Jakarta, Indonesia, on the Telkom Indonesia network (AS7713)."
+ },
+ {
+  "case": "question-germany",
+  "reference": "185.220.101.4 is in Germany (Berlin).",
+  "good": "The IP address 185.220.101.4 is located in Germany, in the city of Berlin.",
+  "bad": "185.220.101.4 is in the United States (Dallas, Texas)."
+ },
+ {
+  "case": "quad9",
+  "reference": "9.9.9.9 is located in Berkeley, California, United States, and belongs to Quad9 (AS19281).",
+  "good": "The address 9.9.9.9 is run by Quad9 (AS19281) and is placed in Berkeley, California, United States.",
+  "bad": "9.9.9.9 is located in Tokyo, Japan, and belongs to NTT (AS2914)."
+ },
+ {
+  "case": "ripe-ncc",
+  "reference": "193.0.6.139 is located in Amsterdam, the Netherlands, and belongs to the RIPE NCC (AS3333).",
+  "good": "The address 193.0.6.139 is the RIPE NCC's (AS3333), in Amsterdam, North Holland, the Netherlands.",
+  "bad": "193.0.6.139 is located in Madrid, Spain, and belongs to Telefonica (AS3352)."
+ },
+ {
+  "case": "ipv6-two-countries",
+  "reference": "2001:4860:4860::8888 belongs to Google LLC (AS15169) and is placed in Montreal, Canada; the block is registered in the United States.",
+  "good": "This IPv6 address is Google's (AS15169), placed in Montreal, Quebec, Canada, while its block is registered in the US.",
+  "bad": "2001:4860:4860::8888 is located in Paris, France, and belongs to OVH (AS16276)."
+ },
+ {
+  "case": "sentence-end",
+  "reference": "210.187.51.1 is in Kangar, Perlis, Malaysia.",
+  "good": "The city for 210.187.51.1 is Kangar (Arau), in Perlis, Malaysia.",
+  "bad": "210.187.51.1 is in Manila, Philippines."
+ },
+ {
+  "case": "private-range",
+  "reference": "192.168.1.1 has no location: it is a private address used inside local networks.",
+  "good": "192.168.1.1 cannot be located, because it is a private address that is not reachable on the public internet.",
+  "bad": "192.168.1.1 is located in Los Angeles, California, United States."
+ },
+ {
+  "case": "documentation-range",
+  "reference": "203.0.113.7 has no location: it is a reserved address, not reachable on the public internet.",
+  "good": "203.0.113.7 cannot be located; the range is set aside and is not used on the public internet.",
+  "bad": "203.0.113.7 is located in Brisbane, Queensland, Australia."
+ }
+]

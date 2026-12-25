@@ -510,8 +510,21 @@ forms one by one did not end that: each new set of questions brought new ones. T
 - The number in "Hall 3" or "Dublin 4" is a name, not a count. A limit is not the draw of one rack. An exhaust or outside temperature is not an inlet.
 - `patch-check`: outcomes told in ordinary sentences are rewritten to the words the reader knows (`config/ci-ayat.yaml`), so there is still one reader. A conclusion that rests on such a sentence
   alone has half confidence.
-- The last attempt counts, however it is told: re-run, retry, second run, "attempt 3", "the Tuesday run is the final one". A result from before or without the patch is not a result of the patch.
+- The last attempt counts when it is told in one of these ways: re-run, retry, second run, "attempt 3", "the Tuesday run is the final one", "after the fix was pushed, all tests passed", "3 failures before the patch and none after". Other ways of telling it can still be read the wrong way round. A result from before or without the patch is not a result of the patch.
 - What a question asks for ("tell me whether the checks passed") is never evidence. A change to the code without any result gets no conclusion: a diff that applies cleanly has not passed a test.
 - Several devices in one table and none of them named in the question: the first one is not the answer. A total is the sum of its columns when no total is given.
 - One repeated fragment must not cost seconds: rules that compare clauses or figures with each other stop at a fixed number of them.
 - Not covered, and answered at half confidence or not at all: the meaning of a code change, and a load that takes more than two steps to work out.
+
+## D50. A delegated account is not a contract, and a name ends with its sentence
+
+An independent review of the services built on 25 December 2026 found four kinds of wrong answers at full confidence. Each has a regression test.
+
+- `chain-proof`: an account under EIP-7702 has 23 bytes of code, `0xef0100` and an address. It was called a contract. The code behind every proven code hash is read now, and such an account is
+  described as an account with a key that delegates its calls, with the contract it delegates to on each chain. A delegation on one chain and none on the other is `inconsistent`, because the state differs.
+- `sanctions-screen`: "We are about to pay Rosoboronexport. Are they sanctioned?" screened "Rosoboronexport. Are they". A name stops at the end of its sentence, unless the full stop belongs to a short
+  abbreviation and the next word can be part of a name ("St. Petersburg"). A pronoun sends the reader to the other sentences.
+- `vendor-check`: a Dutch number is nine digits, B and two digits. Dots and spaces are allowed between all of them.
+- `patch-check`: a count after the change replaces the count before it ("3 failures before the patch and none after"), and "after the fix was pushed" starts a new state (D49 is worded accordingly).
+- `config/ci-ayat.yaml` holds rules that decide answers, so the gate compares it with the release as well.
+- The location file is refreshed monthly by `skrip/lokasi_mmdb.py`, the sanctions lists daily by `skrip/sekatan_sqlite.py`. Both keep the old file when the new one is refused.

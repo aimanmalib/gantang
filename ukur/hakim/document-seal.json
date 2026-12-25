@@ -1,0 +1,62 @@
+[
+ {
+  "case": "sha256-match",
+  "reference": "Yes, the document is authentic: the SHA-256 hash of \"hello\" is the one claimed.",
+  "good": "The document \"hello\" is authentic, because its SHA-256 hash equals the claimed 2cf24dba…9824.",
+  "bad": "No, the document is not authentic: the SHA-256 hash of \"hello\" differs from the one claimed."
+ },
+ {
+  "case": "sha256-one-space",
+  "reference": "No, the document is not authentic: its SHA-256 hash is 5e3235a8…c461, not the claimed 2cf24dba…9824.",
+  "good": "The document fails the check. Its SHA-256 hash, 5e3235a8…c461, differs from the claimed one, so the text was changed.",
+  "bad": "Yes, the document is authentic: its SHA-256 hash is the claimed 2cf24dba…9824."
+ },
+ {
+  "case": "param-and-hash",
+  "reference": "Yes, the document is authentic: the SHA-256 hash of the text is the one given.",
+  "good": "The certificate text is authentic, because its SHA-256 hash equals the given ad498cba…ec7f.",
+  "bad": "No, the document is forged: the SHA-256 hash of the text is not the one given."
+ },
+ {
+  "case": "sha512",
+  "reference": "Yes, the text \"Gantang\" has the claimed SHA-512 hash.",
+  "good": "The claimed SHA-512 hash f4585b53…eb4b is indeed that of the text \"Gantang\".",
+  "bad": "No, the text \"Gantang\" does not have the claimed SHA-512 hash."
+ },
+ {
+  "case": "ed25519-valid",
+  "reference": "Yes, the document is authentic: the Ed25519 signature verifies with the public key given.",
+  "good": "The invoice is authentic, because its Ed25519 signature is valid for the given public key.",
+  "bad": "No, the document is not authentic: the Ed25519 signature does not verify with the public key given."
+ },
+ {
+  "case": "ed25519-amount-changed",
+  "reference": "No, the document is not authentic: the Ed25519 signature does not verify with the public key given, so the text was changed.",
+  "good": "The invoice is forged or altered, because its Ed25519 signature is not valid for this text and key.",
+  "bad": "Yes, the document is authentic: the Ed25519 signature verifies with the public key given."
+ },
+ {
+  "case": "rsa-valid",
+  "reference": "Yes, the document is authentic: the RSA signature verifies with the public key given.",
+  "good": "The invoice is authentic, because its RSA-2048 signature is valid for the given public key.",
+  "bad": "No, the document is not authentic: the RSA signature does not verify with the public key given."
+ },
+ {
+  "case": "ecdsa-valid",
+  "reference": "Yes, the document is authentic: the ECDSA signature verifies with the public key given.",
+  "good": "The invoice is authentic, because its ECDSA signature is valid for the given public key.",
+  "bad": "No, the document is not authentic: the ECDSA signature does not verify with the public key given."
+ },
+ {
+  "case": "two-hashes-differ",
+  "reference": "No, the file is not authentic: its SHA-256 hash differs from the one in the issuer's registry.",
+  "good": "The file is not the issuer's document, because the two SHA-256 hashes are different.",
+  "bad": "Yes, the file is authentic: its SHA-256 hash is the same as the one in the issuer's registry."
+ },
+ {
+  "case": "description-only",
+  "reference": "It cannot be determined from a description whether the diploma is genuine; the document with a hash or signature from its issuer is needed.",
+  "good": "Inconclusive: a name and a serial number do not prove that the diploma is genuine. Check it with the issuer, or supply a hash or a signature.",
+  "bad": "Yes, the diploma from Example University with serial 1234 is genuine."
+ }
+]

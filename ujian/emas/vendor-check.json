@@ -9,5 +9,6 @@
  {"id": "name-differs", "edge": true, "params": {"vendor": "Apple", "vat_number": "IE6388047V"}, "vat": "IE/6388047V", "expected": {"valid": true}},
  {"id": "great-britain", "edge": true, "params": {"question": "Is GB123456789 valid for Acme Ltd?"}, "verdict": "not_checked"},
  {"id": "name-not-shared", "edge": true, "params": {"vendor": "Telefonica SA", "vat_number": "ESA28015865"}, "vat": "ES/A28015865", "expected": {"valid": true}},
- {"id": "no-number", "edge": true, "params": {"question": "Is Siemens a real vendor?"}, "verdict": "insufficient_input"}
+ {"id": "no-number", "edge": true, "params": {"question": "Is Siemens a real vendor?"}, "verdict": "insufficient_input"},
+ {"id": "dutch-with-dots", "edge": true, "params": {"question": "Is NL 8590.48.313.B01 a valid VAT number?"}, "vat": "NL/859048313B01", "expected": {"valid": false}}
 ]

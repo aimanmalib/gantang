@@ -1,0 +1,62 @@
+[
+ {
+  "case": "stripe",
+  "reference": "Stripe has about 8,000 employees (2022).",
+  "good": "Around 8,000 people work at Stripe, by the 2022 count.",
+  "bad": "Stripe has about 800 employees."
+ },
+ {
+  "case": "stripe-domain",
+  "reference": "stripe.com belongs to Stripe, a financial services and payments company based in San Francisco with about 8,000 employees.",
+  "good": "Stripe (stripe.com) is a payments company in the San Francisco area, with some 8,000 employees in 2022.",
+  "bad": "stripe.com belongs to Striped Shirts Ltd, a clothing company based in London with 40 employees."
+ },
+ {
+  "case": "siemens",
+  "reference": "Siemens is a technology and electrical engineering company based in Munich, with about 320,000 employees.",
+  "good": "Siemens (siemens.com), headquartered in Munich, works in electrical engineering and has some 320,000 employees.",
+  "bad": "Siemens is a food company based in Hamburg, with about 3,200 employees."
+ },
+ {
+  "case": "shopify",
+  "reference": "Shopify is headquartered in Ottawa, Canada, and has about 8,300 employees.",
+  "good": "Shopify's head office is in Ottawa; it had some 8,300 employees in 2023.",
+  "bad": "Shopify is headquartered in New York and has about 900 employees."
+ },
+ {
+  "case": "petronas",
+  "reference": "Petronas is a petroleum company based in Kuala Lumpur, Malaysia, with about 34,000 employees.",
+  "good": "Petronas (petronas.com) is Malaysia's oil and gas company, headquartered in Kuala Lumpur, with 33,944 employees.",
+  "bad": "Petronas is an airline based in Jakarta, with about 2,000 employees."
+ },
+ {
+  "case": "apple",
+  "reference": "Apple Inc. is a consumer electronics and software company based in Cupertino, California, with about 167,000 employees.",
+  "good": "Apple (apple.com), headquartered in Cupertino, makes consumer electronics and software and has some 167,000 employees.",
+  "bad": "Apple is a fruit trading company based in Seattle, with about 1,600 employees."
+ },
+ {
+  "case": "airbnb-url",
+  "reference": "Airbnb is a tourism and lodging company based in San Francisco, with about 5,600 employees (2020).",
+  "good": "airbnb.com is Airbnb's website; the company, based in San Francisco, works in tourism and had 5,597 employees in 2020.",
+  "bad": "Airbnb is a bank based in Berlin, with about 120,000 employees."
+ },
+ {
+  "case": "closest-name",
+  "reference": "Grab is a ride-hailing, transport and technology company headquartered in Singapore.",
+  "good": "Grab (grab.com), based in Singapore, provides ridesharing and other transport and technology services.",
+  "bad": "Grab Holdings is a mining company headquartered in Sydney."
+ },
+ {
+  "case": "unknown-domain",
+  "reference": "No company was found for zzqqxx-not-a-firm.com.",
+  "good": "zzqqxx-not-a-firm.com is not the website of any known organisation, so nothing can be filled in.",
+  "bad": "zzqqxx-not-a-firm.com belongs to a software company in Boston with 250 employees."
+ },
+ {
+  "case": "no-company",
+  "reference": "The question names no company, so the number of employees cannot be given.",
+  "good": "It cannot be answered: the company name or web domain is missing.",
+  "bad": "It has about 12,000 employees."
+ }
+]

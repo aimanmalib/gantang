@@ -1,0 +1,62 @@
+[
+ {
+  "case": "available-and-position",
+  "reference": "380 units are available (500 on hand less 120 allocated). No reorder is needed: the stock position of 580 is above the reorder point of 400.",
+  "good": "Available stock is 380 units, and with 200 on order the position is 580, above 400, so do not reorder yet.",
+  "bad": "500 units are available, and you should reorder now because the stock is below the reorder point."
+ },
+ {
+  "case": "movements",
+  "reference": "There are 1,050 units of SKU-778 in Warehouse A: 1,200 + 300 - 450.",
+  "good": "Warehouse A holds 1,050 units of SKU-778 after receiving 300 and shipping 450.",
+  "bad": "There are 1,350 units of SKU-778 in Warehouse A."
+ },
+ {
+  "case": "two-warehouses",
+  "reference": "The total stock of SKU X100 is 200 units: 120 in Warehouse A and 80 in Warehouse B.",
+  "good": "Together the two warehouses hold 200 units of X100 (120 + 80).",
+  "bad": "The total stock of SKU X100 is 120 units."
+ },
+ {
+  "case": "one-of-two-warehouses",
+  "reference": "There are 80 units of SKU X100 in Warehouse B.",
+  "good": "Warehouse B holds 80 units of X100.",
+  "bad": "There are 120 units of SKU X100 in Warehouse B."
+ },
+ {
+  "case": "cases",
+  "reference": "258 units are available: 12 cases of 24 is 288, less 30 reserved.",
+  "good": "Bin A-12 holds 288 units, of which 258 are available after the 30 reserved ones.",
+  "bad": "12 units are available in Bin A-12."
+ },
+ {
+  "case": "count-against-system",
+  "reference": "The variance is -40 units: the count of 910 is 40 below the system figure of 950, about 4.2 %.",
+  "good": "The physical count falls 40 units short of the system (910 against 950), a variance of 4.2 %.",
+  "bad": "There is no variance: the count and the system agree at 950 units."
+ },
+ {
+  "case": "lead-time-demand",
+  "reference": "Yes, reorder now: the reorder point is 40 x 7 + 50 = 330 units and the stock is 300.",
+  "good": "You need to reorder, because 300 units in stock is below the reorder point of 330.",
+  "bad": "No reorder is needed: the stock of 300 is above the reorder point of 280."
+ },
+ {
+  "case": "damaged-and-dated",
+  "reference": "The Chicago warehouse has 640 pcs of PN-55 on hand, of which 600 are usable after 40 damaged.",
+  "good": "Of the 640 pcs of PN-55 in Chicago, 600 are available because 40 are damaged.",
+  "bad": "The Chicago warehouse has 680 usable pcs of PN-55."
+ },
+ {
+  "case": "oversold",
+  "reference": "None are available: 130 are allocated against 90 in stock, so the item is oversold by 40 units.",
+  "good": "Available stock is -40: more units are allocated (130) than exist (90).",
+  "bad": "90 units are available."
+ },
+ {
+  "case": "lead-time-in-weeks",
+  "reference": "Yes, reorder now: the reorder point is 25 x 14 + 100 = 450 units and there are 380 on hand.",
+  "good": "You should reorder, because 380 on hand is below the reorder point of 450.",
+  "bad": "No reorder is needed: 380 on hand is above the reorder point of 150."
+ }
+]

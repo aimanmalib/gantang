@@ -8,7 +8,7 @@ from teras import bukti, evm, silang
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("For an address: each chain's RPC gives a Merkle-Patricia proof of the account; the proof is checked against the state root of a block whose hash is "
           "recomputed from its header, and the proven code hashes are compared. For a transaction: its receipt is read on the chains named, and the token that left the "
           "sender is looked for on the destination chain, same token, same address, amount less a small fee. For a header or proof written in the question: "
@@ -68,6 +68,19 @@ def given_data(data, text):
                  fields={"address": claimed, "chains": [], "status": "hash matches" if same else "hash differs", "consistent": same, "summary": head}, **common)
 
 
+def account_text(address, held, delegated, same):
+    """(status, sentence) when the address is an account with a key that delegates its calls (EIP-7702) on at least one chain."""
+    to = "; ".join(f"on {title(chain)} it delegates to the contract {target}" for chain, target in delegated.items())
+    contracts = [item.chain for item in held if item.code_hash and item.chain not in delegated]
+    bare = [item.chain for item in held if not item.code_hash]
+    if contracts:
+        return "contract on some chains only", f"No. {address} is a contract on {listed(contracts)}, but an account with a delegation (EIP-7702) elsewhere: {to}."
+    kind = f"{address} is not a contract on {listed([item.chain for item in held])}: it is an account controlled by a key"
+    if same:
+        return "same delegated account", f"Yes, consistent: {kind}, with the same EIP-7702 delegation on each of them ({to})."
+    return "delegation differs", f"No, the state is not the same. {kind}, and its EIP-7702 delegation differs: {to}" + (f"; on {listed(bare)} it has none." if bare else ".")
+
+
 async def address_check(ask, client, address, chains):
     done = await asyncio.gather(*(silang.account(client, chain, address, ask.options["proof_blocks"], ask.options["proof_tries"]) for chain in chains), return_exceptions=True)
     down = []
@@ -79,18 +92,23 @@ async def address_check(ask, client, address, chains):
     held = [item for item in done if isinstance(item, silang.Account)]
     if not held:
         raise SourceDown("; ".join(down))
+    try:
+        read = await silang.codes_of(client, held, address)
+    except SourceDown as reason:
+        read = {}
+        down.append(str(reason))
     codes = {item.code_hash for item in held}
+    delegated = {item.chain: target for item in held if (target := silang.delegate(read.get(item.code_hash, b"")))}
     with_code = [item.chain for item in held if item.code_hash]
     complete = not down and len(held) > 1
     same, places = len(codes) == 1 if complete else None, None
-    if same is False and None not in codes:
-        try:
-            places = silang.value_gaps(await asyncio.gather(*(silang.code(client, i.chain, address, i.code_hash) for i in held)), ask.options["value_bytes"])
-        except SourceDown as reason:
-            down.append(str(reason))
+    if same is False and None not in codes and not delegated:
+        places = silang.value_gaps(list(read.values()), ask.options["value_bytes"])
         same = places is not None and places <= ask.options["value_places_max"]
     if not complete:
         status, head = "incomplete", f"Only partly answered: {listed([i.chain for i in held])} was read, not every chain. {'; '.join(down)}."
+    elif delegated:
+        status, head = account_text(address, held, delegated, same)
     elif same and places:
         status = "same contract code apart from embedded values"
         head = (f"Yes. {address} holds the same contract on {listed(chains)}: the code has the same length and differs only in {places} "

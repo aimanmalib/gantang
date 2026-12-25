@@ -1,0 +1,62 @@
+[
+ {
+  "case": "lodash-and-requests",
+  "reference": "Insecure: lodash 4.17.15 and requests 2.19.0 each have 5 known vulnerabilities, 10 in total. Upgrade both.",
+  "good": "Both packages need an upgrade: 10 known vulnerabilities, five in lodash 4.17.15 and five in requests 2.19.0.",
+  "bad": "Secure: lodash 4.17.15 and requests 2.19.0 have no known vulnerabilities."
+ },
+ {
+  "case": "log4j-parameter",
+  "reference": "Insecure: log4j-core 2.14.1 has 8 known vulnerabilities, the worst being CVE-2021-44228 (critical). Upgrade it.",
+  "good": "log4j-core 2.14.1 is not safe. It has 8 known vulnerabilities, among them the critical CVE-2021-44228.",
+  "bad": "Secure: log4j-core 2.14.1 has no known vulnerabilities."
+ },
+ {
+  "case": "express-node",
+  "reference": "express 4.17.1 has 2 known vulnerabilities of medium severity, such as CVE-2024-29041; upgrade to 4.20.0 or later.",
+  "good": "It needs an upgrade: express 4.17.1 has two known medium vulnerabilities, fixed by 4.20.0.",
+  "bad": "Yes, express 4.17.1 is safe to use; it has no known vulnerabilities."
+ },
+ {
+  "case": "gin-go",
+  "reference": "Insecure: gin v1.6.0 has 3 known vulnerabilities, the worst being CVE-2020-28483 (high). Upgrade to 1.9.1 or later.",
+  "good": "gin v1.6.0 has three known vulnerabilities, one of them high (CVE-2020-28483); version 1.9.1 fixes them.",
+  "bad": "Secure: gin v1.6.0 has no known vulnerabilities."
+ },
+ {
+  "case": "django-pip",
+  "reference": "Insecure: Django 3.2.1 has 43 known vulnerabilities, including the critical CVE-2021-35042. Upgrade to a supported release.",
+  "good": "Django 3.2.1 should not be used: 43 vulnerabilities are known, the worst critical (CVE-2021-35042).",
+  "bad": "Secure: Django 3.2.1 has no known vulnerabilities, so no change is needed."
+ },
+ {
+  "case": "minimist",
+  "reference": "Insecure: minimist 0.0.8 has 2 known vulnerabilities, the worst being CVE-2021-44906 (critical). Upgrade to 0.2.4 or later.",
+  "good": "npm audit would flag minimist 0.0.8 for two vulnerabilities, one critical (CVE-2021-44906); upgrade it.",
+  "bad": "found 0 vulnerabilities: minimist 0.0.8 is secure."
+ },
+ {
+  "case": "scoped-package",
+  "reference": "Insecure: @angular/core 11.0.0 has 8 known vulnerabilities, the worst of high severity. Upgrade it.",
+  "good": "@angular/core 11.0.0 needs an upgrade: 8 vulnerabilities are known, the most serious being high.",
+  "bad": "Secure: @angular/core 11.0.0 has no known vulnerabilities."
+ },
+ {
+  "case": "no-advisory",
+  "reference": "Yes, react 18.2.0 has no known vulnerabilities.",
+  "good": "react 18.2.0 is secure as far as published advisories go: none is known.",
+  "bad": "No, react 18.2.0 is insecure: it has 12 known vulnerabilities, several of them critical."
+ },
+ {
+  "case": "package-json",
+  "reference": "Insecure: axios 0.21.0 has 26 known vulnerabilities and jquery 3.4.1 has 2. Upgrade both.",
+  "good": "Both dependencies need an upgrade: 28 known vulnerabilities, 26 in axios 0.21.0 and 2 in jquery 3.4.1.",
+  "bad": "Secure: axios 0.21.0 and jquery 3.4.1 have no known vulnerabilities."
+ },
+ {
+  "case": "ecosystem-guessed",
+  "reference": "Insecure: urllib3 1.24.1 has 13 known vulnerabilities, the worst of high severity. Upgrade it.",
+  "good": "urllib3 1.24.1 is out of date and has 13 known vulnerabilities, among them CVE-2023-43804 (high).",
+  "bad": "Secure: urllib3 1.24.1 has no known vulnerabilities."
+ }
+]

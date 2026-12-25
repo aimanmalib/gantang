@@ -6,7 +6,7 @@ from teras import sekatan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
@@ -21,21 +21,39 @@ FRAME = re.compile(r"\b(?:is|are|does|has|screen|check(?: if| whether)?|whether|
                    r"(?:is\s+|are\s+|been\s+|currently\s+|appears?\s+|listed\s+|named\s+)*"
                    r"(?:on|under|sanctioned|subject|against|appear|appears|match|matches|listed|in|a\s+sanctioned|for)\b", re.I)
 PLURAL = re.compile(r"\b(?:are|were|both|have|these|either|each|names)\b", re.I)
+ALSO = re.compile(r"\s*(?:and\s+)?(?:what|how)\s+about\s+|\s*and\s+(?=[A-Z])", re.I)  # "Is Rosneft sanctioned? What about Lukoil?"
+SUFFIX = re.compile(r",\s+(?=(?:Ltd|Limited|Inc|LLC|Corp|S\.A|GmbH)\b)")  # "Huawei Technologies Co., Ltd" is one name
+SHORT = 4  # letters of an abbreviation inside a name: St, Inc, Corp
 BIRTH = re.compile(r"\b(?:born|dob|date of birth|birth date|d\.o\.b\.?|year of birth)\b\D{0,15}"
                    r"((?:\d{1,2}(?:st|nd|rd|th)?[\s/.-]+)?(?:[a-z]{3,9}\.?\s+)?(?:\d{1,2}(?:st|nd|rd|th)?,?[\s/.-]+)?\d{4}(?:-\d{2}-\d{2})?)", re.I)
 
 
-def names_in(text, drop):
-    """The names a question asks about, in order: quoted ones; the words between "is" and "on the list"; else runs of capitalised words."""
+def parts_of(text, drop):
+    """The sentences of a question. A stop ends one unless it can belong to a name: "St. Petersburg", "J. Smith", "Acme Inc. Holdings"."""
+    out, at = [], 0
+    for stop in re.finditer(r"[.?!]+[\"”')]*\s+|\n+", text):
+        before, after = text[at:stop.start()].split()[-1:], text[stop.end():].split()[:1]
+        short = stop.group()[0] == "." and before and len(before[0].strip("(\"“'")) <= SHORT and before[0][:1].isupper()
+        if not (short and after and after[0].strip(".,?()") not in drop):
+            out.append(text[at:stop.end()])
+            at = stop.end()
+    return [part for part in [*out, text[at:]] if part.strip()]
+
+
+def names_in(text, drop, no_one):
+    """The names a question asks about, in order: quoted ones; the words between "is" and "on the list"; else runs of capitalised words. No name crosses
+    the end of a sentence, and a pronoun ("Are they sanctioned?") stands for a name in another one."""
     quoted = [a or b for a, b in QUOTED.findall(text)]
     if quoted:
         return quoted
-    frame = FRAME.search(BIRTH.sub(" ", text))
-    if frame:
-        found = own_words(re.split(r"\s*\(|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", frame.group(1), maxsplit=1, flags=re.I)[0], drop)
-        if found:
-            return [found]
-    runs = [trimmed(match.group(), drop) for match in RUN.finditer(BIRTH.sub(" ", text))]
+    parts = parts_of(BIRTH.sub(" ", text), drop)
+    for part in parts:
+        for frame in FRAME.finditer(part):
+            found = own_words(re.split(r"\s*\(|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", frame.group(1), maxsplit=1, flags=re.I)[0], drop)
+            if found and not set(found.lower().split()) <= no_one:
+                others = [trimmed(match.group(), drop) for other in parts if ALSO.match(other) for match in RUN.finditer(ALSO.sub("", other))]
+                return list(dict.fromkeys([found, *filter(None, others)]))
+    runs = [trimmed(match.group(), drop) for part in parts for match in RUN.finditer(SUFFIX.sub(" ", part))]
     return list(dict.fromkeys(run for run in runs if run))
 
 
@@ -133,7 +151,7 @@ def several(name, rule, plural):
 
 async def answer(ask, client):
     rule, given = ask.options, ask.get("name")
-    names = [name for name in ([given] if given else names_in(ask.question, set(rule["not_names"]))) if usable(name, rule)]
+    names = [name for name in ([given] if given else names_in(ask.question, set(rule["not_names"]), set(rule["no_one"]))) if usable(name, rule)]
     if not names:
         return missing(["the name of the person or entity"], EXAMPLE, METHOD)
     birth = BIRTH.search(ask.question)

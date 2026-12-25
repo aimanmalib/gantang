@@ -12,5 +12,6 @@
  {"id": "cyrillic", "edge": true, "params": {"name": "владимир владимирович путин"}, "grep": ["путин"], "expected": {"matched": true}},
  {"id": "company-suffix-other-way", "edge": true, "params": {"name": "Huawei Technologies Company Limited"}, "grep": ["Huawei", "Technologies"], "expected": {"matched": true}},
  {"id": "joint-stock-prefix", "edge": true, "params": {"name": "Gazprombank"}, "grep": ["Gazprombank"], "expected": {"matched": true}},
- {"id": "no-name", "edge": true, "params": {"question": "Is this person on a sanctions list?"}, "verdict": "insufficient_input"}
+ {"id": "no-name", "edge": true, "params": {"question": "Is this person on a sanctions list?"}, "verdict": "insufficient_input"},
+ {"id": "name-in-the-sentence-before", "edge": true, "params": {"question": "We are about to pay Rosoboronexport. Are they sanctioned?"}, "grep": ["Rosoboronexport"], "expected": {"matched": true}}
 ]

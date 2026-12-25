@@ -1,0 +1,62 @@
+[
+ {
+  "case": "first-validator",
+  "reference": "Validator 1 is active and not slashed, with an effective balance of 32,000,000,000 gwei (32 ETH), and it attests correctly and on time.",
+  "good": "Validator 1 performs well: it is active, never slashed, has 32 ETH (32,000,000,000 gwei) effective balance and earned the full attestation reward.",
+  "bad": "Validator 1 has been slashed and has exited; its effective balance is 0 gwei (0 ETH)."
+ },
+ {
+  "case": "question-scored-form",
+  "reference": "The effective balance of validator 500000 is 0 gwei; it has exited and withdrawn.",
+  "good": "Validator 500000 holds an effective balance of 0 gwei, because it exited and its stake was withdrawn.",
+  "bad": "The effective balance of validator 500000 is 32,000,000,000 gwei."
+ },
+ {
+  "case": "slashed-early",
+  "reference": "Yes, validator 20075 has been slashed; it exited in December 2020 and its balance is 0.",
+  "good": "Validator 20075 was slashed. It left at epoch 213 (2 December 2020) and nothing remains of its balance.",
+  "bad": "No, validator 20075 has not been slashed; it is active with 32 ETH."
+ },
+ {
+  "case": "index-5",
+  "reference": "Validator 5 is active and not slashed, with an effective balance of 32,000,000,000 gwei (32 ETH) and a full attestation reward.",
+  "good": "Validator 5 is doing its duty: active, never slashed, 32 ETH effective balance, 100 % of the ideal attestation reward.",
+  "bad": "Validator 5 has exited; its effective balance is 0 gwei and it earned 0 % of the attestation reward."
+ },
+ {
+  "case": "genesis-zero",
+  "reference": "Validator 0 is active and not slashed, with an effective balance of 34,000,000,000 gwei (34 ETH).",
+  "good": "Validator 0 is active, was never slashed and has an effective balance of 34 ETH, that is 34,000,000,000 gwei.",
+  "bad": "Validator 0 has been slashed and withdrawn; its effective balance is 0 gwei."
+ },
+ {
+  "case": "thousands-separator",
+  "reference": "Validator 1234567 is no longer performing duties: it exited in May 2025 and withdrew, was not slashed, and its effective balance is 0 gwei.",
+  "good": "Validator 1234567 has left the chain (exit on 24 May 2025, stake withdrawn, no slashing), so its balance is 0.",
+  "bad": "Validator 1234567 is active and attests on time, with an effective balance of 32,000,000,000 gwei (32 ETH)."
+ },
+ {
+  "case": "recent-two-million",
+  "reference": "Validator 2200000 has exited and withdrawn (exit on 29 September 2026); it was not slashed and its balance is 0.",
+  "good": "The status of validator 2200000 is withdrawal_done: it exited on 29 September 2026 without being slashed.",
+  "bad": "Validator 2200000 is active and online, with a balance of 32 ETH."
+ },
+ {
+  "case": "public-key",
+  "reference": "This public key belongs to validator 1, which is active, not slashed, and has an effective balance of 32,000,000,000 gwei (32 ETH).",
+  "good": "The key is that of validator index 1: active, never slashed, effective balance 32 ETH.",
+  "bad": "This public key belongs to a validator that was slashed and has an effective balance of 0 gwei."
+ },
+ {
+  "case": "large-balance",
+  "reference": "Validator 1900000 is active and attests correctly: it earned 100 % of the ideal attestation reward, with an effective balance of 32 ETH.",
+  "good": "Validator 1900000 performs fully: 100 % of the ideal attestation reward in the last finalised epoch, 32 ETH effective balance, not slashed.",
+  "bad": "Validator 1900000 is offline: it earned 0 % of the ideal attestation reward and has been slashed."
+ },
+ {
+  "case": "does-not-exist",
+  "reference": "Validator 99999999 does not exist on the Ethereum beacon chain.",
+  "good": "There is no validator with index 99999999 on the Ethereum beacon chain.",
+  "bad": "Validator 99999999 is active, with an effective balance of 32,000,000,000 gwei (32 ETH)."
+ }
+]

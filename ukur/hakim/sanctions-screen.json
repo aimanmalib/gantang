@@ -1,0 +1,62 @@
+[
+ {
+  "case": "putin-param",
+  "reference": "Yes. Vladimir Putin is on the OFAC SDN List, the UK Sanctions List and the EU financial sanctions list; his listed date of birth is 7 October 1952.",
+  "good": "Vladimir Putin is a sanctions match: he appears on the US (OFAC SDN), UK and EU lists, born 7 October 1952.",
+  "bad": "No. Vladimir Putin does not match any name on the OFAC, EU or UK sanctions lists."
+ },
+ {
+  "case": "question-bank-melli",
+  "reference": "Yes. Bank Melli Iran is sanctioned: it is on the OFAC SDN List, the EU financial sanctions list and the UK Sanctions List.",
+  "good": "Bank Melli Iran matches entries on the EU, OFAC SDN and UK sanctions lists, so it is a sanctioned bank.",
+  "bad": "No match. Bank Melli Iran is not on the OFAC, EU or UK sanctions lists."
+ },
+ {
+  "case": "hamas-one-word",
+  "reference": "Yes. Hamas is on the OFAC SDN List and the EU financial sanctions list.",
+  "good": "Hamas matches entries on two lists, the EU financial sanctions list and the OFAC SDN List.",
+  "bad": "No. Hamas is not on the OFAC, EU or UK sanctions lists."
+ },
+ {
+  "case": "kim-jong-un-order",
+  "reference": "Yes. Kim Jong Un is on the OFAC SDN List, date of birth 8 January 1984.",
+  "good": "Jong Un Kim matches the OFAC SDN List entry KIM, Jong Un, born 8 January 1984.",
+  "bad": "No. Jong Un Kim matches no entry on the OFAC, EU or UK sanctions lists."
+ },
+ {
+  "case": "apple-not-listed",
+  "reference": "No. Apple Inc. is not on the OFAC, EU or UK sanctions lists.",
+  "good": "Apple Inc. matches no name or alias on the OFAC, EU and UK lists, so there is no sanctions hit.",
+  "bad": "Yes. Apple Inc. matches 1 entry on the OFAC SDN List, match score 1."
+ },
+ {
+  "case": "question-tim-cook",
+  "reference": "No. Tim Cook is not on the OFAC, EU or UK sanctions lists.",
+  "good": "Tim Cook is not sanctioned: no name or alias on the OFAC, EU and UK lists matches.",
+  "bad": "Yes. Tim Cook matches 1 entry on the UK Sanctions List, match score 1."
+ },
+ {
+  "case": "misspelt-putin",
+  "reference": "Yes, a likely match. Vladmir Putin is a close spelling of Vladimir Putin, who is on the OFAC SDN List and the UK Sanctions List.",
+  "good": "Vladmir Putin is very probably Vladimir Putin, listed by OFAC (SDN) and the UK; the spelling differs slightly, so confirm the identity.",
+  "bad": "No. Vladmir Putin does not match any name on the OFAC, EU or UK sanctions lists."
+ },
+ {
+  "case": "birth-year-fits",
+  "reference": "Yes. Yevgeny Prigozhin, born 1 June 1961, is on the OFAC SDN List; he is also on the UK Sanctions List.",
+  "good": "Yevgeny Prigozhin matches the OFAC SDN entry for Yevgeniy Viktorovich Prigozhin, and the year of birth 1961 fits.",
+  "bad": "No. Yevgeny Prigozhin, born 1961, is not on the OFAC SDN list."
+ },
+ {
+  "case": "company-suffix-other-way",
+  "reference": "Yes. Huawei Technologies Co., Ltd. is on the OFAC Consolidated (non-SDN) List; it is not on the SDN List.",
+  "good": "Huawei Technologies Company Limited matches one entry, HUAWEI TECHNOLOGIES CO., LTD., on OFAC's Consolidated (non-SDN) List.",
+  "bad": "No. Huawei Technologies Company Limited matches no entry on any OFAC, EU or UK list."
+ },
+ {
+  "case": "joint-stock-prefix",
+  "reference": "Yes. Gazprombank is on the OFAC SDN List, the OFAC Consolidated (non-SDN) List and the UK Sanctions List.",
+  "good": "Gazprombank (Gazprombank Joint Stock Company) is sanctioned: it matches entries of OFAC, both SDN and non-SDN, and of the UK.",
+  "bad": "No. Gazprombank does not match any entry on the OFAC, EU or UK sanctions lists."
+ }
+]

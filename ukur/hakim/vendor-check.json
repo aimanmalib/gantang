@@ -1,0 +1,62 @@
+[
+ {
+  "case": "google-ireland",
+  "reference": "Yes. IE6388047V is a valid VAT number, registered to Google Ireland Limited.",
+  "good": "The number IE6388047V is valid in VIES and belongs to Google Ireland Limited.",
+  "bad": "No. IE6388047V is not a valid VAT number for Google Ireland Limited."
+ },
+ {
+  "case": "siemens-spaced",
+  "reference": "DE811569869 is a valid VAT number in VIES. Germany does not share the registered name, so the name Siemens AG could not be confirmed there.",
+  "good": "The German VAT number DE811569869 is valid; VIES does not show whose it is.",
+  "bad": "DE811569869 is not a valid VAT number in VIES."
+ },
+ {
+  "case": "sodimas",
+  "reference": "FR40303265045 is a valid VAT number, registered to SA SODIMAS, which matches the vendor Sodimas.",
+  "good": "The vendor checks out: VIES lists FR40303265045 as valid for SA SODIMAS.",
+  "bad": "FR40303265045 is not a valid VAT number, and Sodimas could not be verified."
+ },
+ {
+  "case": "tim",
+  "reference": "IT00488410010 is a valid VAT number, registered to TIM S.p.A., which matches the vendor.",
+  "good": "The vendor is verified: VIES gives TIM S.P.A. as the holder of the valid number IT00488410010.",
+  "bad": "IT00488410010 is not a valid VAT number; TIM S.p.A. is not registered under it."
+ },
+ {
+  "case": "amazon-luxembourg",
+  "reference": "LU26375245 is a valid VAT number, registered to Amazon Europe Core S.à r.l.",
+  "good": "The supplier's number LU26375245 is valid in VIES; its holder is AMAZON EUROPE CORE S.A R.L.",
+  "bad": "LU26375245 is not a valid VAT number, so the supplier Amazon Europe Core cannot be verified."
+ },
+ {
+  "case": "red-bull",
+  "reference": "ATU33864707 is a valid VAT number, registered to Red Bull GmbH, which matches the vendor.",
+  "good": "The vendor is verified: VIES lists Red Bull GmbH as the holder of the valid number ATU33864707.",
+  "bad": "ATU33864707 is not a valid VAT number; it is not registered to Red Bull GmbH."
+ },
+ {
+  "case": "not-registered",
+  "reference": "NL859048313B01 is not a valid VAT number: VIES has no active registration for it.",
+  "good": "The VAT number NL859048313B01 is invalid according to VIES.",
+  "bad": "NL859048313B01 is a valid VAT number with an active registration in VIES."
+ },
+ {
+  "case": "name-differs",
+  "reference": "IE6388047V is a valid VAT number, but it is registered to Google Ireland Limited, not to Apple.",
+  "good": "The number is valid, yet the vendor does not match: VIES gives Google Ireland Limited as the holder, not Apple.",
+  "bad": "IE6388047V is a valid VAT number registered to Apple, so the vendor is verified."
+ },
+ {
+  "case": "great-britain",
+  "reference": "GB123456789 cannot be checked in VIES, which no longer covers Great Britain; whether it is valid for Acme Ltd is not known.",
+  "good": "It could not be verified: British numbers have not been in VIES since 2021.",
+  "bad": "Yes. GB123456789 is a valid VAT number registered to Acme Ltd."
+ },
+ {
+  "case": "name-not-shared",
+  "reference": "ESA28015865 is a valid VAT number in VIES. Spain does not share the registered name, so the name Telefonica SA could not be confirmed there.",
+  "good": "The Spanish number ESA28015865 is valid; VIES does not show the holder's name.",
+  "bad": "ESA28015865 is not a valid VAT number in VIES."
+ }
+]

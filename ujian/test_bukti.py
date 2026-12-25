@@ -7,6 +7,7 @@ import json
 import pytest
 
 from app import run
+from servis import chain_proof
 from teras import bukti, katalog, silang
 from ukur.rakaman import Replay
 
@@ -104,6 +105,27 @@ def test_code_that_does_not_have_the_proven_hash_is_not_compared():
     assert ask("chain-proof", question)["consistent"] is True
     body = ask("chain-proof", question, changed(lambda method, params, result: flip(result) if method == "eth_getCode" else result))
     assert body.get("consistent") is not True
+
+
+def test_an_account_with_a_delegation_is_not_a_contract():
+    """Regression: the 23 bytes of an EIP-7702 delegation were called "a contract on Ethereum"."""
+    body = ask("chain-proof", {"question": "Is 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 the same contract on Ethereum and Polygon?"})
+    assert "is not a contract on Ethereum and Polygon" in body["answer"] and "is a contract" not in body["answer"]
+    assert body["status"] == "delegation differs" and body["consistent"] is False
+
+
+def test_what_a_delegation_looks_like():
+    target = "5A7FC11397E9a8AD41BF10bf13F22B0a63f96f6d"
+    code = bytes.fromhex("ef0100" + target)
+    assert silang.delegate(code) == f"0x{target}"
+    assert [silang.delegate(other) for other in (b"", code + b"\x00", code[:-1], b"\x60" + code[1:])] == [None] * 4
+
+
+@pytest.mark.parametrize(("codes", "status"), [(("d", "d"), "same delegated account"), (("d", "c"), "contract on some chains only"), (("d", "e"), "delegation differs")])
+def test_delegations_side_by_side(codes, status):
+    held = [silang.Account(chain, 1, "0x1", 1, 0, code, {}) for chain, code in zip(("ethereum", "base"), codes, strict=True)]
+    delegated = {item.chain: item.code_hash for item in held if item.code_hash != "c"}
+    assert chain_proof.account_text(MULTICALL, held, delegated, codes[0] == codes[1])[0] == status
 
 
 def test_what_the_rpc_says_beside_its_proof_is_not_used():

@@ -73,6 +73,14 @@
    "sdn.csv": 0,
    "uk.csv": 0
   },
+  "Rosoboronexport": {
+   "consolidated-alias.csv": 2,
+   "consolidated.csv": 0,
+   "eu.csv": 2,
+   "sdn-alias.csv": 2,
+   "sdn.csv": 0,
+   "uk.csv": 1
+  },
   "Sayf Adl": {
    "consolidated-alias.csv": 0,
    "consolidated.csv": 0,
@@ -1072,6 +1080,83 @@
     }
    ]
   },
+  "sanctions rosoboronexport": {
+   "hits": [
+    {
+     "births": [],
+     "id": "cons:18782",
+     "kind": "entity",
+     "list": "OFAC Consolidated (non-SDN) List",
+     "listed": "",
+     "matched_name": "ROSOBORONEXPORT JSC",
+     "name": "ROSOBORONEKSPORT OAO",
+     "program": "UKRAINE-EO13662] [IRAN-CON-ARMS-EO] [RUSSIA-EO14024",
+     "reference": "18782",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:137718",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2022-03-15",
+     "matched_name": "JSC ROSOBORONEXPORT",
+     "name": "JSC ROSOBORONEXPORT",
+     "program": "UKR",
+     "reference": "EU.7808.66",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:18782",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "ROSOBORONEXPORT JSC",
+     "name": "ROSOBORONEKSPORT OAO",
+     "program": "UKRAINE-EO13662] [IRAN-CON-ARMS-EO] [RUSSIA-EO14024",
+     "reference": "18782",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
   "sanctions sayf al-adl": {
    "hits": [
     {
@@ -1926,5 +2011,5 @@
    ]
   }
  },
- "recorded_at": "2026-12-25T06:23:59Z"
+ "recorded_at": "2026-12-25T18:19:37Z"
 }

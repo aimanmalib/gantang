@@ -109,6 +109,17 @@ def test_machine_written_summaries(question, conclusion):
     assert ask("patch-check", question)["conclusion"] == conclusion
 
 
+@pytest.mark.parametrize(("question", "verdict"), [
+    ("On Monday the tests failed. After the fix was pushed on Tuesday, all tests passed. What is the current state of CI?", "passed"),
+    ("The nightly run had 3 failures before the patch and none after the patch. Does the patch fix the failures?", "passed"),
+    ("There were 5 failures before the fix and 2 after the fix. Did the fix work?", "failure"),
+    ("All tests passed on Monday. After the refactor was pushed on Tuesday, the tests failed. What is the current state of CI?", "failure"),
+])
+def test_only_the_result_after_the_change_counts(question, verdict):
+    """Regression: the failures from before the fix were reported as the state of CI, at full confidence."""
+    assert ask("patch-check", question)["verdict"] == verdict
+
+
 @pytest.mark.parametrize(("question", "start"), [
     ("A site advertises a PUE under 1.2. It used 910,000 kWh in total and the IT equipment 780,000 kWh. Does it live up to the advert?", "Yes"),
     ("PDU-3A. 3-phase, 400 V line-to-line, 32 A per phase, pf 0.9. kW?", "PDU-3A draws 19.95 kW"),

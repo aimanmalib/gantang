@@ -1,0 +1,62 @@
+[
+ {
+  "case": "london-default-window",
+  "reference": "London over the next 24 hours: high about 14 °C, low about 11.5 °C, overcast, with rain unlikely.",
+  "good": "In London expect an overcast day and no rain, with temperatures between roughly 11.5 °C and 14 °C.",
+  "bad": "London over the next 24 hours: high about 4 °C, low about -2 °C, heavy rain likely."
+ },
+ {
+  "case": "tokyo-now",
+  "reference": "The current air temperature in Tokyo is 7 °C.",
+  "good": "It is 7 °C in Tokyo at the moment, measured at Tokyo Heliport.",
+  "bad": "The current air temperature in Tokyo is 17 °C."
+ },
+ {
+  "case": "karachi-now",
+  "reference": "The current air temperature in Karachi is 22 °C.",
+  "good": "It is 22 °C in Karachi right now, measured at Jinnah International airport.",
+  "bad": "The current air temperature in Karachi is 34 °C."
+ },
+ {
+  "case": "kuala-lumpur-tomorrow",
+  "reference": "Yes, rain is likely in Kuala Lumpur tomorrow, with a chance of about 93 %.",
+  "good": "Rain can be expected in Kuala Lumpur tomorrow: the peak chance is 93 %, with a high of 29.5 °C.",
+  "bad": "No, rain is unlikely in Kuala Lumpur tomorrow; the chance is about 5 %."
+ },
+ {
+  "case": "new-york-48-hours",
+  "reference": "New York over the next 48 hours: high about 11.8 °C (53 °F), low about 0.8 °C (33 °F), rain or snow likely.",
+  "good": "Over the coming two days New York reaches about 53 °F and falls to about 33 °F, and precipitation is likely.",
+  "bad": "New York over the next 48 hours: high about 27 °C (81 °F), low about 19 °C (66 °F), dry and sunny."
+ },
+ {
+  "case": "paris-texas",
+  "reference": "Paris, Texas tomorrow: high about 18 °C (64 °F), low about 5.8 °C (42 °F), clear sky, rain unlikely.",
+  "good": "Tomorrow in Paris, Texas will be clear and dry, with a high of 64 °F and a low of 42 °F.",
+  "bad": "Paris, France tomorrow: high about 6 °C (43 °F), low about 2 °C (36 °F), rain likely."
+ },
+ {
+  "case": "coordinates",
+  "reference": "At -33.8678, 151.2073 (Sydney) the next 12 hours bring a high of about 18 °C, a low of about 15.3 °C, and rain with thunderstorms likely.",
+  "good": "Sydney's next 12 hours: thunderstorms and rain, 15.3 °C to 18 °C.",
+  "bad": "At -33.8678, 151.2073 the next 12 hours bring a high of about 35 °C and clear, dry skies."
+ },
+ {
+  "case": "accent-reykjavik",
+  "reference": "Reykjavik tomorrow: high about -1.3 °C, low about -6.2 °C, overcast, rain or snow possible.",
+  "good": "Tomorrow Reykjavik stays below freezing, -1.3 °C at most and -6.2 °C at night, overcast with possible snow.",
+  "bad": "Reykjavik tomorrow: high about 13 °C, low about 9 °C, clear sky, rain unlikely."
+ },
+ {
+  "case": "lower-case",
+  "reference": "Yes, bring an umbrella: rain is likely in Singapore tomorrow, with a chance near 100 %.",
+  "good": "You should take an umbrella in Singapore tomorrow; the peak rain chance is 100 % and the high is 28.2 °C.",
+  "bad": "No umbrella is needed: rain is unlikely in Singapore tomorrow, with a chance near 5 %."
+ },
+ {
+  "case": "far-ahead-one-agency",
+  "reference": "Madrid over the next 7 days: high about 14 °C, low about 0.5 °C, mainly clear, rain unlikely.",
+  "good": "The week in Madrid is mainly clear and dry, between about 0.5 °C and 14 °C.",
+  "bad": "Madrid over the next 7 days: high about 31 °C, low about 18 °C, with heavy rain likely."
+ }
+]

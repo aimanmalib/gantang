@@ -1,0 +1,5 @@
+# skrip/lokasi_mmdb.py: the monthly DB-IP City Lite file that ip-location reads (CC BY 4.0, see docs/SOURCES.md). {month} = 2027-01.
+url: "https://download.db-ip.com/free/dbip-city-lite-{month}.mmdb.gz"
+bytes_min: 80000000     # a smaller file is truncated, and the old one is kept
+probe: 8.8.8.8          # an address the new file must know before it replaces the old one
+timeout_s: 120
