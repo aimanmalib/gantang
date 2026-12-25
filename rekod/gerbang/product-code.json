@@ -1,8 +1,8 @@
 {
  "service": "product-code",
  "passed": true,
- "checked_at": "2026-12-25T21:38:36Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:48:13Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.2",
  "register": "PRODUCT_AUTHENTICITY_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.42,
-  "max_s": 1.52,
+  "p95_s": 2.78,
+  "max_s": 2.99,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

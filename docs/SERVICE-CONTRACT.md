@@ -50,6 +50,9 @@ The three steps are one command on the host, after the release that holds the se
 
 If step 2 fails, fix the `answer` sentence first (direct answer, unit, date), then the logic.
 
+Three rules for that sentence (decisions D52 and D53): it begins with the value the intent is scored on; what the service is unsure about goes into `limits` and lowers `confidence`, not into the
+sentence; and a service that opens with yes or no lists the words that turn its question round in `asks_opposite` (`config/servis.yaml`).
+
 ## Registration and repair
 
 - The YAML is generated from the module, checked against the node schema kept in this repository, and served from an address that never changes:

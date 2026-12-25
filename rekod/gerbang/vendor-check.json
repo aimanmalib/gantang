@@ -1,8 +1,8 @@
 {
  "service": "vendor-check",
  "passed": true,
- "checked_at": "2026-12-25T21:38:24Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:47:43Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.2",
  "register": "VENDOR_VERIFY_GENERAL",
  "yaml": {
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.19,
-  "max_s": 1.29,
+  "p95_s": 2.7,
+  "max_s": 3.3,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

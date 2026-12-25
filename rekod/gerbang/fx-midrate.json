@@ -1,8 +1,8 @@
 {
  "service": "fx-midrate",
  "passed": true,
- "checked_at": "2026-12-25T21:39:00Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:50:01Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.0",
  "register": "FX_NOW_EUR",
  "yaml": {
@@ -31,7 +31,7 @@
     "question": "What is the current USD/EUR mid-market exchange rate?"
    },
    "field": "rate",
-   "got": 0.93351941,
+   "got": 0.93365887,
    "reference": 0.936508
   },
   {
@@ -40,7 +40,7 @@
     "currency": "EUR"
    },
    "field": "rate",
-   "got": 0.93351941,
+   "got": 0.93365887,
    "reference": 0.936508
   },
   {
@@ -49,7 +49,7 @@
     "question": "What is the current USD/CAD mid-market exchange rate?"
    },
    "field": "rate",
-   "got": 1.43486967,
+   "got": 1.4348357,
    "reference": 1.438106
   },
   {
@@ -58,7 +58,7 @@
     "currency": "CAD"
    },
    "field": "rate",
-   "got": 1.43486967,
+   "got": 1.4348357,
    "reference": 1.438106
   },
   {
@@ -85,7 +85,7 @@
     "question": "How much is 100 US dollars in EUR right now?"
    },
    "field": "converted_amount",
-   "got": 93.351941,
+   "got": 93.365887,
    "reference": 93.650824
   },
   {
@@ -94,7 +94,7 @@
     "question": "How much is 100 US dollars in GBP right now?"
    },
    "field": "converted_amount",
-   "got": 78.138735,
+   "got": 78.140262,
    "reference": 78.357627
   },
   {
@@ -117,8 +117,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.3,
-  "max_s": 0.37,
+  "p95_s": 3.2,
+  "max_s": 3.2,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

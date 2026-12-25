@@ -1,8 +1,8 @@
 {
  "service": "token-supply",
  "passed": true,
- "checked_at": "2026-12-25T21:39:10Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:50:02Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.1",
  "register": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
  "yaml": {
@@ -34,8 +34,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.32,
-  "max_s": 2.58,
+  "p95_s": 3.29,
+  "max_s": 3.3,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1,8 +1,8 @@
 {
  "service": "document-seal",
  "passed": true,
- "checked_at": "2026-12-25T21:38:32Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:48:10Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.1",
  "register": "DOCUMENT_AUTHENTICITY_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.3,
-  "max_s": 0.32,
+  "p95_s": 1.21,
+  "max_s": 1.51,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

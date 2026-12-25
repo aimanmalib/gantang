@@ -1,8 +1,8 @@
 {
  "service": "tls-cert",
  "passed": true,
- "checked_at": "2026-12-25T21:38:37Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:48:14Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.1",
  "register": "SSL_VERIFICATION_CERT",
  "yaml": {
@@ -105,8 +105,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.79,
-  "max_s": 2.89,
+  "p95_s": 2.01,
+  "max_s": 2.41,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

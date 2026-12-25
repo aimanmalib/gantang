@@ -1,8 +1,8 @@
 {
  "service": "defi-yield",
  "passed": true,
- "checked_at": "2026-12-25T21:39:00Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:49:25Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.0",
  "register": "CRYPTO_YIELD_RATE_GENERAL",
  "yaml": {
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.59,
-  "max_s": 3.69,
+  "p95_s": 3.9,
+  "max_s": 3.9,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

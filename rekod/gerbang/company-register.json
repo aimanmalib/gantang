@@ -1,8 +1,8 @@
 {
  "service": "company-register",
  "passed": true,
- "checked_at": "2026-12-25T21:39:15Z",
- "release": "94e2d0794f1f",
+ "checked_at": "2026-12-25T21:50:22Z",
+ "release": "dbdabcf13f32",
  "version": "1.0.1",
  "register": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
  "yaml": {
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.3,
-  "max_s": 1.51,
+  "p95_s": 2.2,
+  "max_s": 2.89,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
