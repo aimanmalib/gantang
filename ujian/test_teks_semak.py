@@ -223,3 +223,12 @@ def test_a_marker_after_its_words_takes_them():
     assert sides == {"after": "and fails after it.", "before": "test_x failed before the patch"}
     assert larian.pronoun("test_search failed before and it still fails") == "test_search failed before and test_search still fails"
     assert larian.pronoun("test_a and test_b passed but fails") == "test_a and test_b passed but fails"
+
+
+def test_a_head_noun_is_no_label_and_two_kinds_in_one_phrase_are_named():
+    body = ask("datacenter-pue", "IT load: 750 kW. Facility load: 1,050 kW.")
+    assert (body["total_power_kw"], body["it_power_kw"], body["pue"]) == (1050, 750, 1.4)
+    mixed = ask("datacenter-pue", "Total IT load is 800 kW.")
+    assert mixed["confidence"] < 0.9 and "both it and total words" in mixed["answer"]
+    rated = ask("datacenter-pue", "Rack R12 has 20 servers at 450 W each. The rack is rated 10 kW.")
+    assert rated["power_kw"] == 9 and rated["confidence"] == 0.99 and {r["label"] for r in rated["readings"]} == {"it", "rating"}

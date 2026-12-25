@@ -154,4 +154,6 @@
   three PUE questions whose labels were read from the wrong figure, and a rail shipment read as ocean because of the word "container". Two more were wrong at
   half confidence. The four, and the half-confidence test_search question, are golden cases in the review's words; "one day of margin" is one in our own
   sentence, because the review quoted only that phrase. All give the right answer (decision D26).
+- After those fixes, 18 more questions in new wordings were written down and then tried. One was wrong at full confidence: "Facility load: 1,050 kW" was read as IT
+  because "load" was an IT label. It is fixed and tested; the other 17 were right, two of them at half confidence.
 

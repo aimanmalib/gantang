@@ -272,6 +272,8 @@ An outside review on 25 December 2026 found four sentences answered wrongly at f
   label "total" and added them. A label is now looked for back to the last break after the previous figure (a comma, a full stop, or a joining word in
   `label_breaks` such as "and", "against", "of which") and forward to the end of the figure's clause. When the nearest word before and the nearest word after name
   different things, the nearer one is used and the clash is named, with confidence `partial`.
+- "load" and "equipment" are no longer IT labels: they name nothing alone ("facility load", "cooling equipment"). Words of two kinds before one figure ("total IT
+  load") are named, with confidence `partial`; a rating word ("rated", "capacity") decides on its own.
 - Two different totals are no longer added. The first is used and both are named. A PUE that was asked for and cannot be worked out is named and the confidence is
   `partial`.
 - In `shipment-delay`, a mode named outright ("rail", "truck", "air") beats a word that only suggests one: "container", "TEU" and "FEU" are now `mode_hints`, read only

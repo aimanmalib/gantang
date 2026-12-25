@@ -81,8 +81,13 @@ def place(text, spans, opts):
         high = clause_end(text, end, opts["label_reach_after"], cut)  # the clause stops at a digit, so never at the next figure
         before = [(at - stop, kind) for _, kind, stop in words(text[low:at], labels, low)]
         after = [(begin - end, kind) for begin, kind, _ in words(text[end:high], labels, end)]
+        if any(kind == "rating" for _, kind in before):  # "the rack is rated 10 kW": the qualifier decides
+            before = [(gap, kind) for gap, kind in before if kind == "rating"]
         b, a = min(before, default=None), min(after, default=None)
-        if b and a and b[1] != a[1]:
+        mixed = sorted({kind for _, kind in before})
+        if len(mixed) > 1:
+            out.append((b[1], f"{text[at:end]} has both {' and '.join(mixed)} words before it; read as {b[1]}"))
+        elif b and a and b[1] != a[1]:
             pick = b if b[0] <= a[0] else a
             out.append((pick[1], f"{text[at:end]} has '{b[1]}' before it and '{a[1]}' after it; read as {pick[1]}"))
         else:
