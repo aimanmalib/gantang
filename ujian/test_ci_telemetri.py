@@ -205,6 +205,8 @@ def star(name, stars=9000):
     ("Did the patch for issue #1234 in o/r pass?", None),
     ("Is this a pass/fail check?", None),
     ("Does the api in src/app pass its tests?", None),
+    ("Did the client/server split pass its tests?", None),
+    ("Did the read/write test pass?", None),
 ])
 def test_more_ways_to_name_a_result(question, ref):
     assert ci.find(question)[0] == ref

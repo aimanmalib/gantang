@@ -489,7 +489,7 @@ question with a figure instead of yes or no.
 ## D48. A project without its owner, and a claim that is not evidence
 
 The second validation of `patch-check` asked five questions, and three still got `insufficient_input`. The questions themselves are not logged (D7), so ordinary ways to name a result were tried
-instead: 13 of 23 were not looked up.
+instead: 16 of 23 were not looked up.
 
 - "The last run of owner/name", a branch, a version tag, the counter of a run (#5120) and "PR: 12" are read now. A pair such as "pass/fail" or "src/app" is not a repository.
 - "kubernetes PR 145056" names no owner. GitHub's public search gives the most starred repository of exactly that name, if it has at least 500 stars (`config/ci.yaml`), and the answer says which one
