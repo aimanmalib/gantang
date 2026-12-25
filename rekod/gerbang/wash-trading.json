@@ -1,0 +1,40 @@
+{
+ "service": "wash-trading",
+ "passed": true,
+ "checked_at": "2026-12-25T05:14:30Z",
+ "release": "582d6e277310",
+ "version": "1.0.1",
+ "register": "WASH_TRADING_DETECTION_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/wash-trading-v1.yaml",
+  "sha256": "0x5e762dfff9efb4103c5823549623847852950b9dbba6112e88588ab4e5cd0a30"
+ },
+ "golden": {
+  "cases": 16,
+  "edge": 6,
+  "correct": 16
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 981",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "base",
+  "ethereum"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.28,
+  "max_s": 1.31,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

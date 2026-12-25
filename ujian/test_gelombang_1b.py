@@ -4,6 +4,7 @@ import base64
 import json
 import ssl
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,7 +12,7 @@ from app import run
 from skrip import ch_sqlite
 from teras import evm, katalog, pertukaran, pindahan, sijil, syarikat
 from teras.klien import Client, SourceDown
-from teras.tetapan import services
+from teras.tetapan import limits, services
 from ukur.rakaman import Replay
 
 
@@ -179,6 +180,34 @@ def test_short_country_codes_count_only_in_capitals():
     assert syarikat.place("registered in the US")[0] == "US"
     assert syarikat.place("a Delaware corporation")[1] == "US-DE"
     assert syarikat.place("England and Wales")[0] == "GB"
+
+
+def test_a_handshake_left_hanging_is_tried_again_and_a_dead_host_ends_in_time(monkeypatch):
+    """Regression: one connection that badssl.com left hanging for 8 s gave no answer at all."""
+    clock, waits = [0.0], []
+
+    def hang(addresses, port, seconds):
+        waits.append(seconds)
+        clock[0] += seconds
+        raise TimeoutError
+
+    monkeypatch.setattr("teras.klien.time", SimpleNamespace(monotonic=lambda: clock[0], sleep=lambda s: clock.__setitem__(0, clock[0] + s)))
+    monkeypatch.setattr(Client, "_connect", staticmethod(hang))
+    with pytest.raises(SourceDown):
+        Client()._handshake_now(["93.184.215.14"], "x.example", 443)
+    guard = limits()["guard"]
+    assert len(waits) > 2 and max(waits) <= guard["tls_try_s"] and sum(waits) <= guard["tls_total_s"] < limits()["request_timeout_s"]
+
+
+def test_a_late_connection_is_told_from_a_refused_one(monkeypatch):
+    def connect(address, timeout):
+        raise {"192.0.2.1": TimeoutError(), "192.0.2.2": ConnectionRefusedError()}[address[0]]
+
+    monkeypatch.setattr("socket.create_connection", connect)
+    with pytest.raises(TimeoutError):
+        Client._connect(["192.0.2.1", "192.0.2.2"], 443, 1)
+    with pytest.raises(OSError, match="no address accepted"):
+        Client._connect(["192.0.2.2"], 443, 1)
 
 
 CSV = ("CompanyName, CompanyNumber,RegAddress.CareOf,RegAddress.POBox,RegAddress.AddressLine1, RegAddress.AddressLine2,RegAddress.PostTown,RegAddress.County,"

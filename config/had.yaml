@@ -11,7 +11,9 @@ guard:
   ports: [80, 443]
   max_redirects: 3
   max_body_bytes: 1048576
-  tls_attempts: 6           # a handshake reset by the server is tried this many times (badssl.com resets about half, 25 Dec 2026)
+  tls_attempts: 8           # a handshake that the server resets or leaves hanging is tried this many times (badssl.com does so with up to half, 25 Dec 2026)
+  tls_try_s: 3              # one connection and handshake may take this long
+  tls_total_s: 14           # all tries together, inside request_timeout_s
   tls_cache_s: 300          # one handshake result per host is reused for this long
   crl_cache_s: 3600         # a certificate revocation list is reused for this long
 

@@ -734,84 +734,11 @@
   },
   {
    "service": "test-regression",
-   "judge": "adapter 1429",
-   "adapter_hash": "30d62aa32c3a59019dc210db9649be8c6716e1c87904253f55b123b8f2a50d07",
-   "answers_sha256": "2bc376adf810dd3eae91fbeb964c7246632910bff2909ae03d47ec8424cb87ff",
-   "load_s": 4.3,
-   "seconds_per_text": 1.09,
-   "cases": 10,
-   "passed": 7,
-   "good_above_bad": 8,
-   "rows": [
-    {
-     "case": "pass-to-fail",
-     "ours": -8.4986,
-     "good": -8.2809,
-     "bad": -5.3343
-    },
-    {
-     "case": "all-pass-baseline",
-     "ours": -0.8939,
-     "good": 0.9566,
-     "bad": -5.1971
-    },
-    {
-     "case": "counts-only",
-     "ours": -0.9876,
-     "good": 7.5187,
-     "bad": -4.2403
-    },
-    {
-     "case": "already-failing",
-     "ours": -1.957,
-     "good": -3.119,
-     "bad": -12.8396
-    },
-    {
-     "case": "fixed-only",
-     "ours": 2.1399,
-     "good": 2.0077,
-     "bad": -11.2194
-    },
-    {
-     "case": "param-change",
-     "ours": -1.136,
-     "good": -1.4841,
-     "bad": -3.425
-    },
-    {
-     "case": "test-vanished",
-     "ours": 5.7955,
-     "good": 5.8014,
-     "bad": -12.686
-    },
-    {
-     "case": "errored-against-green",
-     "ours": -1.0289,
-     "good": -0.5177,
-     "bad": -0.5554
-    },
-    {
-     "case": "same-results",
-     "ours": -1.947,
-     "good": 2.7223,
-     "bad": -8.2645
-    },
-    {
-     "case": "timeout-counts",
-     "ours": 0.3426,
-     "good": -4.2255,
-     "bad": -1.3659
-    }
-   ]
-  },
-  {
-   "service": "test-regression",
    "judge": "foundation",
    "adapter_hash": null,
-   "answers_sha256": "2bc376adf810dd3eae91fbeb964c7246632910bff2909ae03d47ec8424cb87ff",
-   "load_s": 4.5,
-   "seconds_per_text": 1.17,
+   "answers_sha256": "43df3bce4083d5a1cd1f53b835e6121da769e60e0a0416aa2aa426c276221d40",
+   "load_s": 4.1,
+   "seconds_per_text": 1.05,
    "cases": 10,
    "passed": 9,
    "good_above_bad": 10,
@@ -830,7 +757,7 @@
     },
     {
      "case": "counts-only",
-     "ours": 5.7882,
+     "ours": 5.8612,
      "good": 5.846,
      "bad": 0.9871
     },
@@ -875,6 +802,79 @@
      "ours": 5.5272,
      "good": 5.8379,
      "bad": 5.6282
+    }
+   ]
+  },
+  {
+   "service": "test-regression",
+   "judge": "adapter 1429",
+   "adapter_hash": "30d62aa32c3a59019dc210db9649be8c6716e1c87904253f55b123b8f2a50d07",
+   "answers_sha256": "43df3bce4083d5a1cd1f53b835e6121da769e60e0a0416aa2aa426c276221d40",
+   "load_s": 3.9,
+   "seconds_per_text": 1.04,
+   "cases": 10,
+   "passed": 8,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "pass-to-fail",
+     "ours": -8.4986,
+     "good": -8.2809,
+     "bad": -5.3343
+    },
+    {
+     "case": "all-pass-baseline",
+     "ours": -0.8939,
+     "good": 0.9566,
+     "bad": -5.1971
+    },
+    {
+     "case": "counts-only",
+     "ours": 3.95,
+     "good": 7.5187,
+     "bad": -4.2403
+    },
+    {
+     "case": "already-failing",
+     "ours": -1.957,
+     "good": -3.119,
+     "bad": -12.8396
+    },
+    {
+     "case": "fixed-only",
+     "ours": 2.1399,
+     "good": 2.0077,
+     "bad": -11.2194
+    },
+    {
+     "case": "param-change",
+     "ours": -1.136,
+     "good": -1.4841,
+     "bad": -3.425
+    },
+    {
+     "case": "test-vanished",
+     "ours": 5.7955,
+     "good": 5.8014,
+     "bad": -12.686
+    },
+    {
+     "case": "errored-against-green",
+     "ours": -1.0289,
+     "good": -0.5177,
+     "bad": -0.5554
+    },
+    {
+     "case": "same-results",
+     "ours": -1.947,
+     "good": 2.7223,
+     "bad": -8.2645
+    },
+    {
+     "case": "timeout-counts",
+     "ours": 0.3426,
+     "good": -4.2255,
+     "bad": -1.3659
     }
    ]
   }

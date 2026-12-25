@@ -138,23 +138,29 @@ class Client:
 
     @staticmethod
     def _connect(addresses, port, seconds):
+        late = False
         for address in addresses:  # the guard checked every one of them
             try:
                 return socket.create_connection((address, port), timeout=seconds)
+            except TimeoutError:
+                late = True
             except OSError:
                 continue
-        raise OSError("no address accepted the connection")
+        raise TimeoutError if late else OSError("no address accepted the connection")
 
     def _handshake_now(self, addresses, host, port):
         """Two TLS handshakes at most: one that verifies the chain and the name, and, when that fails, one that only reads the certificate.
         Blocking sockets in a thread: asyncio reports a failed verification as a reset connection, which hides the reason."""
-        seconds = limits()["upstream_timeout_s"]
+        guard, deadline = limits()["guard"], time.monotonic() + limits()["guard"]["tls_total_s"]
         verified = ssl.create_default_context(cafile=certifi.where())
         loose = ssl.create_default_context()
         loose.check_hostname, loose.verify_mode = False, ssl.CERT_NONE
         outcome = {"verified": True, "code": 0, "message": "ok", "read_at": stamp(self.now())}
         for context in (verified, loose):
-            for attempt in range(limits()["guard"]["tls_attempts"]):
+            for attempt in range(guard["tls_attempts"]):
+                seconds = min(guard["tls_try_s"], deadline - time.monotonic())
+                if seconds <= 0:
+                    continue
                 try:
                     with self._connect(addresses, port, seconds) as raw, context.wrap_socket(raw, server_hostname=host) as tls:
                         return outcome | {"der": base64.b64encode(tls.getpeercert(binary_form=True) or b"").decode(), "protocol": tls.version()}
@@ -163,14 +169,14 @@ class Client:
                     break
                 except ssl.SSLError as error:
                     return outcome | {"verified": False, "code": -1, "message": f"TLS handshake failed ({error.reason or 'no reason given'})", "der": ""}
-                except ConnectionResetError:  # some servers drop a handshake now and then; another try usually completes
+                except (ConnectionResetError, TimeoutError):  # some servers drop a handshake or leave it hanging now and then; another try usually completes
                     time.sleep(0.2 * (attempt + 1))
                 except OSError:
                     break
             else:
                 if not outcome["verified"]:
                     return outcome | {"der": ""}  # the verdict is known; only the certificate's details are missing
-                raise SourceDown(f"{host} reset the connection {limits()['guard']['tls_attempts']} times")
+                raise SourceDown(f"{host} completed no TLS handshake in {guard['tls_attempts']} tries or {guard['tls_total_s']} s")
             if outcome["verified"]:
                 raise SourceDown(f"{host} did not accept a connection on port {port}")
         return outcome | {"der": ""}

@@ -1,0 +1,42 @@
+{
+ "service": "token-supply",
+ "passed": true,
+ "checked_at": "2026-12-25T05:14:32Z",
+ "release": "582d6e277310",
+ "version": "1.0.1",
+ "register": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/token-supply-v1.yaml",
+  "sha256": "0xa8c0a5fb277499a680c2ca18d95bbb922e15fd83e719b617b3e879d35b7fccf9"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 6,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1070",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "arbitrum",
+  "base",
+  "ethereum",
+  "polygon"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.64,
+  "max_s": 0.64,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

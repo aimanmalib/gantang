@@ -11,7 +11,7 @@ from teras.balasan import missing, refused, reply
 from teras.klien import SourceDown
 from teras.pagar import Blocked
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("A TLS handshake is made directly with the host on port 443, using Server Name Indication, after every address of the host is checked to be public. "
           "certificate_valid is true when the chain verifies against the Mozilla root store (certifi), the certificate is inside its dates, and it names the host. "
           "A certificate that passes is then looked up in the revocation list (CRL) it names, read through the same address guard. When verification fails, a "

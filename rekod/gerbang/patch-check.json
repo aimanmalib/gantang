@@ -1,0 +1,42 @@
+{
+ "service": "patch-check",
+ "passed": true,
+ "checked_at": "2026-12-25T05:14:29Z",
+ "release": "582d6e277310",
+ "version": "1.0.0",
+ "register": "CODE_PATCH_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/patch-check-v1.yaml",
+  "sha256": "0x5be30d6ccdb3f1f384e25f0b87baef4df33c006e3339113060dba911300922ff"
+ },
+ "golden": {
+  "cases": 12,
+  "edge": 5,
+  "correct": 12
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "adapter 1557",
+    "cases": 10,
+    "passed": 8
+   },
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.05,
+  "max_s": 0.08,
+  "limit_s": 3
+ },
+ "intent_sets": "apart, checked against the node"
+}
