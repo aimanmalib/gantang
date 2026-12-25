@@ -1,13 +1,13 @@
 {
  "service": "dns-records",
  "passed": true,
- "checked_at": "2026-12-25T00:13:33Z",
- "release": "659f5a75956a",
+ "checked_at": "2026-12-25T00:32:28Z",
+ "release": "0372bc605a45",
  "version": "1.0.0",
  "register": "DNS_RECORD_LOOKUP_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/dns-records-v1.yaml",
-  "sha256": "0x54e96a215c513e2ed11a5be263f5185e0774146b2aa988a3035bdab94bbb1a22"
+  "url": "https://gantang.aimanmalib.com/yaml/dns-records-v2.yaml",
+  "sha256": "0xf7c81a54418e76b8c3cb56080514bb8f8e1ee8584b5858993f7de34ca10a2571"
  },
  "golden": {
   "cases": 14,
@@ -40,8 +40,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.68,
-  "max_s": 0.8,
+  "p95_s": 0.5,
+  "max_s": 0.59,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

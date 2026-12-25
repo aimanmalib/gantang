@@ -1,13 +1,13 @@
 {
  "service": "fx-midrate",
  "passed": true,
- "checked_at": "2026-12-25T00:13:33Z",
- "release": "659f5a75956a",
+ "checked_at": "2026-12-25T00:32:27Z",
+ "release": "0372bc605a45",
  "version": "1.0.0",
  "register": "FX_NOW_EUR",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v1.yaml",
-  "sha256": "0xec859b3feb5538dccdc4125cf48a2a22c1d5cd64f0673306b898b4800b8e56fa"
+  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v2.yaml",
+  "sha256": "0x3ce7cec644870fb9c43b3be8fe8e639c9a200fe74be21a4ffef09b7776781c38"
  },
  "golden": {
   "cases": 12,
@@ -31,7 +31,7 @@
     "question": "What is the current USD/EUR mid-market exchange rate?"
    },
    "field": "rate",
-   "got": 0.93418656,
+   "got": 0.93405567,
    "reference": 0.936508
   },
   {
@@ -40,7 +40,7 @@
     "currency": "EUR"
    },
    "field": "rate",
-   "got": 0.93418656,
+   "got": 0.93405567,
    "reference": 0.936508
   },
   {
@@ -85,7 +85,7 @@
     "question": "How much is 100 US dollars in EUR right now?"
    },
    "field": "converted_amount",
-   "got": 93.418656,
+   "got": 93.405567,
    "reference": 93.650824
   },
   {
@@ -117,8 +117,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.61,
-  "max_s": 0.62,
+  "p95_s": 0.39,
+  "max_s": 0.49,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
