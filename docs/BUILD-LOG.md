@@ -355,3 +355,23 @@
 - Known gaps: `invoice-match` still opens with the wrong yes or no when asked for a mismatch; "the hall draws 1,450 kW with 1,000 kW IT load" is not read as a total (half confidence); `weather` does not
   claim `WEATHER_CHECK_TEMPERATURE`.
 - `scripts/gate.sh` runs four test workers instead of two, and one test stops counting once its share is reached: on the loaded host the full gate had passed 15 minutes. No test was dropped.
+
+## 26 December 2026: three refusals, not one; the answer says the finding only
+
+- Correction to the section above: by 23:04 UTC the node had refused two services, not one. The last reading of every service in `rekod/status.jsonl` (23:04:08 UTC): 30 registered,
+  10 intents approved, 2 refused, 18 queued. The refusals:
+
+  | Service | Id | Intent | Decided (UTC) | Good answers |
+  |---|---|---|---|---|
+  | `datacenter-pue` | 7146 | `DATACENTER_TELEMETRY_VERIFY_GENERAL` | 22:53:03 | 1 of 5 (fourth refusal, D54) |
+  | `dependency-cve` | 7184 | `SECURITY_REVIEW_GENERAL` | 22:58:50 | 1 of 5 (first) |
+  | `sanctions-screen` | 7169 | `SANCTIONS_SCREENING_MATCH_GENERAL` | 23:18:09 | 0 of 5 (first) |
+
+  The third came after that reading; it is from the review's node reading at 23:21 UTC and is not yet in `rekod/status.jsonl`.
+- Cause, measured with the network's own grading model on a lab machine (decision D55): every claim of an answer that the reference does not hold sinks its score. Both services now answer
+  with the finding alone, and the rest stands in `limits` and the fields. `sanctions-screen` 1.1.0: 4 of 12 before, 12 of 12 after; a second set written before it was run, 7 and 10 of 10.
+  `dependency-cve` 1.2.0: 6 and 10 of 12; second set 8 and 8 of 10. These references were written by us; the network's are unknown.
+- `dependency-cve` also missed a secret in `AWS_SECRET_ACCESS_KEY = "..."`; the pattern of hard-coded secrets now takes any name holding password, secret, api key, access key or auth token.
+- Three of the new rules were broken in a temporary copy (a date of birth back in the answer, the old secret pattern, an extra claim after the count): a test failed each time, and the
+  untouched copy passed.
+- Not done here (a lab machine has no wallet and no host): release, the gate of the two services, and `updateMiner` on 7184 and 7169. That is the next step on the host, before P4b.

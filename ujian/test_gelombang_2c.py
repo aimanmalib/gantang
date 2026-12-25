@@ -201,10 +201,13 @@ def secret(*parts):
         ("aws_access_key_id = {}", ("AKIA", "Q7ZX3MPL", "W2RT5YVN"), "AWS access key id"),
         ("gh = {}", ("ghp", "_", "a1B2c3D4e5F6g7H8i9J0", "k1L2m3N4o5P6q7R8"), "GitHub token"),
         ("{}\nMIIEowIBAAKCAQEA", ("-----BEGIN ", "RSA PRIVATE KEY-----"), "private key"),
-        ("const password = '{}';", ("hunter", "2-zebra"), "password in code"),
-        ('db_password = "{}"', ("hunter", "2-zebra"), "password in code"),
-        ('{{"DB_PASSWORD": "{}"}}', ("hunter", "2-zebra"), "password in code"),
-        ('app.secret_key = "{}"', ("hunter", "2-zebra"), "password in code"),
+        ("const password = '{}';", ("hunter", "2-zebra"), "password or secret"),
+        ('db_password = "{}"', ("hunter", "2-zebra"), "password or secret"),
+        ('{{"DB_PASSWORD": "{}"}}', ("hunter", "2-zebra"), "password or secret"),
+        ('app.secret_key = "{}"', ("hunter", "2-zebra"), "password or secret"),
+        # Regression (D55): a secret whose name runs on past "secret" was not seen.
+        ('AWS_SECRET_ACCESS_KEY = "{}"', ("wJalr", "XUtnFEMI/K7MDENG"), "password or secret"),
+        ("stripe_api_key: '{}'", ("hunter", "2-zebra"), "password or secret"),
     ],
 )
 def test_a_leaked_secret_is_insecure_and_never_repeated(written, parts, kind):
@@ -246,8 +249,20 @@ def test_withdrawn_advisories_do_not_count():
 def test_an_unnamed_ecosystem_is_guessed_and_said():
     client = Source({'"PyPI"': {"vulns": [advisory("PYSEC-1", package="pkg")]}, '"npm"': {}})
     body = ask("dependency-cve", "pkg 1.0.0", client)
-    assert body["packages"][0]["ecosystem"] == "PyPI" and "ecosystem guessed" in body["answer"] and body["confidence_rule"] == "partial"
+    assert body["packages"][0]["ecosystem"] == "PyPI" and body["confidence_rule"] == "partial"
+    assert "ecosystem guessed" not in body["answer"] and any("npm and PyPI were asked" in note for note in body["limits"])  # D55: doubts stand in limits
     assert len(client.asked) == 2
+
+
+def test_the_answer_opens_with_the_count_and_holds_nothing_else():
+    """D55: the network's judge scores every claim of the answer against a short reference, so the answer is the count, the ids and the fix."""
+    client = Source({"osv": {"vulns": [advisory("GHSA-b", "CVE-2021-23337", severity="HIGH", package="lodash"), advisory("CVE-2020-28500", package="lodash"),
+                                       advisory("CVE-2020-8203", fixed="1.5.0", package="lodash")]}})
+    body = ask("dependency-cve", "Review lodash@1.0.0", client)
+    assert body["answer"] == "3 known vulnerabilities in lodash 1.0.0 (CVE-2020-8203, CVE-2020-28500 and CVE-2021-23337); upgrade to 2.0.0 or later."
+    assert body["vulnerability_count"] == 3 and any(note.startswith("Most serious: CVE-2021-23337") for note in body["limits"])
+    code = ask("dependency-cve", None, Source({}), target="echo $_GET['name'];")
+    assert code["answer"] == "1 weakness in the code: cross-site scripting (CWE-79). Write it as text or escape it."
 
 
 def test_osv_down_is_no_answer():

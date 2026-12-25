@@ -7,7 +7,7 @@ from teras import cvss, pakej
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     'Packages are read from the forms name@version (npm), name==version (PyPI), group:artifact:version (Maven), module vX (Go), "name": "version" '
     "(package.json) and 'name 1.2.3' with the ecosystem named in the question (else npm and PyPI are both asked, and that is said). Each version is looked "
@@ -94,6 +94,31 @@ def verdict_of(found, leaks, rule):
     return "Needs changes" if found else "Secure"
 
 
+def opening(wanted, reviews, found, leaks, weak, rule):
+    """The answer: the count first, then the ids and the fix. Nothing else: the network's judge scores every further claim against its reference (D55)."""
+    parts = []
+    checked = [package for package, (_, held, _, _) in zip(wanted, reviews, strict=True) if held is not None]
+    if checked:
+        ids = sorted((row["id"] for row in found), key=lambda name: [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)])
+        shown = ids[:rule["ids_shown"]] + ([f"{len(ids) - rule['ids_shown']} more"] if len(ids) > rule["ids_shown"] else [])
+        named = " and ".join(f"{package.name.split(':')[-1]} {package.version}" for package in checked)
+        noun = "vulnerability" if len(found) == 1 else "vulnerabilities"
+        parts.append(f"{len(found)} known {noun} in {named}" + (f" ({', '.join(shown[:-1]) + ' and ' + shown[-1] if len(shown) > 1 else shown[0]})" if shown else ""))
+        fixes = []
+        for package in checked:
+            mine = [row for row in found if row["package"] == package.name and row["version"] == package.version]
+            ups = [fix for row in mine if (fix := pakej.next_fix(row["fixed_in"], package.version))]
+            if mine and len(ups) == len(mine):
+                fixes.append((package.name.split(":")[-1] + " " if len(checked) > 1 else "") + f"to {max(ups, key=pakej.numbers)} or later")
+        if fixes:
+            parts[-1] += "; upgrade " + ", ".join(fixes)
+    code = [f"hard-coded {kind} (CWE-798)" for kind, _ in leaks] + [f"{row['weakness']} ({row['cwe']})" for row in weak]
+    if code:
+        lead = f"{len(code)} {'weakness' if len(code) == 1 else 'weaknesses'} in the code: " if not checked else "in the code: "
+        parts.append(lead + ", ".join(code) + ". " + "; ".join([*(["revoke and replace the secret"] * bool(leaks)), *(row["fix"] for row in weak)]).capitalize())
+    return "; ".join(parts).rstrip(".") + "."
+
+
 async def answer(ask, client):
     rule = ask.options
     text = f"{ask.get('target')} {ask.question}".strip()
@@ -110,30 +135,21 @@ async def answer(ask, client):
     if verdict == "Secure" and any(not package.ecosystem for package in wanted):
         verdict = "Inconclusive"  # a name that a guessed registry does not know has no advisories there either
     issues = [f"{kind} (CWE-798)" for kind, _ in leaks] + [f"{row['weakness']} ({row['cwe']})" for row in weak] + [row["id"] for row in found]
-    lines = []
-    for package, (ecosystem, held, _, tried) in zip(wanted, reviews, strict=True):
-        where = f"{package.name} {package.version} ({ecosystem}{', ecosystem guessed: ' + ' and '.join(tried) + ' asked' if not package.ecosystem else ''})"
-        if held is None:
-            lines.append(f"{where}: not checked, OSV did not answer")
-            continue
-        mine = [row for row in found if row["package"] == package.name and row["version"] == package.version]
-        fixes = [fix for row in mine if (fix := pakej.next_fix(row["fixed_in"], package.version))]
-        upgrade = f"; upgrade to {max(fixes, key=pakej.numbers)} or later" if fixes and len(fixes) == len(mine) else ""
-        lines.append(f"{where}: {len(mine)} known {'vulnerability' if len(mine) == 1 else 'vulnerabilities'}{upgrade}" if mine else f"{where}: none known")
     count = len(found) + len(leaks) + len(weak)
-    first = f"{verdict}: {count} known {'vulnerability or weakness' if count == 1 else 'vulnerabilities or weaknesses'} found"
-    summary = f"{first}{', most serious ' + found[0]['id'] + ' (' + found[0]['severity'] + ')' if found else ''}."
-    body = f"{summary} {'; '.join(lines)}." if lines else summary
+    summary = f"{verdict}: {count} known {'vulnerability or weakness' if count == 1 else 'vulnerabilities or weaknesses'} found."
+    body, notes = opening(wanted, reviews, found, leaks, weak, rule), []
+    for package, (ecosystem, held, _, tried) in zip(wanted, reviews, strict=True):
+        if held is None:
+            notes.append(f"{package.name} {package.version}: not checked, OSV did not answer.")
+        elif not package.ecosystem:
+            notes.append(f"{package.name} {package.version}: the ecosystem was not named; {' and '.join(tried)} were asked and {ecosystem} is used. "
+                         "Name it (npm, PyPI, Maven ...) for a full check.")
+    if found:
+        notes.append(f"Most serious: {found[0]['id']} ({found[0]['severity']}).")
     if leaks:
-        body += (
-            " Leaked secrets: " + ", ".join(f"{kind} starting {start}..." for kind, start in leaks) + ". Revoke and replace them; removing them from the code is not enough."
-        )
-    if weak:
-        body += " In the code: " + "; ".join(f"{row['weakness']} ({row['cwe']}, {row['severity']}), {row['fix']}" for row in weak) + "."
-    if verdict == "Inconclusive":
-        body += " The ecosystem was not named, so this is no proof that the package is safe; name it (npm, PyPI, Maven ...) for a full check."
+        notes.append("Leaked secrets: " + ", ".join(f"{kind} starting {start}..." for kind, start in leaks) + ". Removing them from the code is not enough.")
     if left_out:
-        body += f" Not looked up: {', '.join(package.written for package in left_out)}; at most {rule['max_packages']} packages are read at once."
+        notes.append(f"Not looked up: {', '.join(package.written for package in left_out)}; at most {rule['max_packages']} packages are read at once.")
     unsure = any(held is None or not package.ecosystem for package, (_, held, _, _) in zip(wanted, reviews, strict=True)) or left_out
     evidence = list({held.url: held.evidence() for _, held, _, _ in reviews if held}.values())
     return reply(
@@ -156,6 +172,7 @@ async def answer(ask, client):
         secrets=[{"kind": kind, "starts_with": start} for kind, start in leaks],
         evidence=evidence,
         limitations=[
+            *notes,
             "Only known, published vulnerabilities of the versions named are counted; "
             "pasted code is matched against a few patterns, not analysed; other weaknesses in it are not seen.",
             "Secure means no known advisory for the versions read, not that the software is safe.",

@@ -139,7 +139,9 @@ def test_the_name_in_a_question(text, names):
 def test_match_on_two_lists_and_no_match(screen):
     body = screen("Is Quentin Zorblax on a sanctions list?")
     assert body["matched"] is True and body["match_score"] == 1 and {"OFAC SDN List", "EU financial sanctions"} <= set(body["lists"])
-    assert "1961" in body["answer"] and body["confidence_rule"] == "agreed"
+    # D55: the answer states the finding only; the date of birth stands in the limits and the fields.
+    assert body["answer"] == "Yes. Quentin Zorblax is sanctioned: the name matches entries on the sanctions lists."
+    assert any("1961" in note for note in body["limits"]) and body["confidence_rule"] == "agreed"
     body = screen("Is Hortensia Quibble on a sanctions list?", rebuild=False)
     assert body["matched"] is False and body["answer"].startswith("No.") and len(body["evidence"]) == 4
 
@@ -148,14 +150,14 @@ def test_match_on_two_lists_and_no_match(screen):
 def test_year_of_birth_decides_between_namesakes(screen, born, matched):
     body = screen(f"Is Quentin Obadiah Zorblax, born {born}, sanctioned?")
     assert body["matched"] is matched
-    assert matched or ("The same name is listed" in body["answer"] and body["confidence"] < 0.85)
+    assert matched or ("another date of birth" in body["answer"] and any("The same name is listed" in note for note in body["limits"]) and body["confidence"] < 0.85)
 
 
 def test_two_names_joined_by_and_are_both_screened(screen):
     """Regression: "Are X and Y sanctioned?" was screened as one long name, which matched nothing."""
     for text in ("Are Vantabor and Meridian Quill Bank sanctioned?", "Are Hortensia Quibble and Vantabor sanctioned?"):
         body = screen(text)
-        assert body["matched"] is True and "Vantabor matches" in body["answer"] and ";" in body["name"]
+        assert body["matched"] is True and "Vantabor is sanctioned" in body["answer"] and ";" in body["name"]
     assert "No. Hortensia Quibble does not match" in body["answer"]
 
 
@@ -180,13 +182,14 @@ def test_names_past_the_limit_are_named_not_dropped(screen):
 
 def test_a_low_quality_alias_alone_lowers_the_confidence(screen):
     body = screen("Is Dread Falcon sanctioned?")
-    assert body["matched"] is True and body["confidence_rule"] == "partial" and "low-quality alias" in body["answer"]
+    assert body["matched"] is True and body["confidence_rule"] == "partial"
+    assert "low-quality alias" not in body["answer"] and any("low-quality alias" in note for note in body["limits"])
 
 
 def test_an_old_copy_says_so(screen, files):
     dated(files, dt.datetime.now(dt.UTC) - dt.timedelta(days=RULE["file_max_age_days"] + 2))
     body = screen("Is Hortensia Quibble sanctioned?")
-    assert "days old" in body["answer"] and body["confidence_rule"] == "partial"
+    assert any("days old" in note for note in body["limits"]) and body["confidence_rule"] == "partial"
 
 
 def test_a_question_without_a_name_and_a_missing_file(screen, monkeypatch):

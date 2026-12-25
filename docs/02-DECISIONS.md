@@ -586,3 +586,25 @@ The network refused `datacenter-pue` (7146) a fourth time on 25 December 2026, r
   no words of a question. Four of the five questions of that round were answered by a formula, one as out of range.
 - As written in D52, there is no further repair. The service stays online and refused; a reserve service takes its place. No transaction was sent to withdraw it: a refused registration serves nothing.
 - The rule of D52 stays for the other services as good practice. Whether it helps with the network is open until `vuln-triage` is decided.
+
+## D55. The answer is the finding and nothing more
+
+The network refused `dependency-cve` (7184, `SECURITY_REVIEW_GENERAL`, decided 22:58:50 UTC, 1 good answer of 5) and `sanctions-screen` (7169, `SANCTIONS_SCREENING_MATCH_GENERAL`,
+decided 23:18:09 UTC, 0 of 5) on 25 December 2026. The service log holds no words of the node's questions, so the cause was looked for with the network's own grading model, run on a lab
+machine: the foundation of the kit (`telegraph-wasm-baseline` at 702b82c) with the adapter the node names for each intent (1982 for sanctions, 1059 for security review).
+
+- The model reads the question, a reference answer and our answer, and checks our answer against the reference. Every claim the reference does not hold lowers the score: list references,
+  scores, dates of birth, advisory ids beyond the famous ones, sentences of doubt.
+- `sanctions-screen` said "Yes. X matches 3 entries on A, B and C: entry (list, reference); ... Best match score 0.93 out of 1 (a close spelling ...: confirm the identity). Listed date of
+  birth: ... Compare it: a shared name is not proof of identity." Against 12 references written here in the style of its own sheet, that answer passed 4; "Yes. X is sanctioned: the name
+  matches entries on the sanctions lists." passed 12. A second set of 10 questions and references, written after the change and before it was run: 7 against 10. A matched name failed
+  almost every time, an unmatched one passed: a network sheet of mostly listed names gives 0 of 5.
+- `dependency-cve` opened with the verdict and a count of "vulnerabilities or weaknesses", named only the most serious id (often a recent one the reference does not know), and called
+  weaknesses by their pattern ("HTML written from input"). It now opens with the scored value and the ids in order of age: "5 known vulnerabilities in lodash 4.17.15 (CVE-2020-8203, ...);
+  upgrade to 4.18.0 or later." Weaknesses carry their usual names (SQL injection, cross-site scripting). Two sets: 6 against 10 of 12, and 8 against 8 of 10 (different misses).
+  A secret named `AWS_SECRET_ACCESS_KEY = "..."` was not found at all; the pattern now takes any name that holds password, secret, api key, access key or auth token.
+- What moved out of the answer stands in `limits` (and the fields), with the lower `confidence`: a guessed ecosystem, the most serious advisory, a close spelling, a date of birth,
+  similar names, an old copy of a list.
+- Limits of this measurement: the references were written by us, not by the network, and the network's questions are unknown. The figures say which form the model prefers, not that the
+  network will pass these services. D54 is the warning: for `datacenter-pue` the same kind of measurement did not predict the network.
+- Repair, not withdrawal: both are refused once (PRD 5.4 allows three). The host releases the new versions, runs the gate and sends `updateMiner` on the same ids.

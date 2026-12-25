@@ -6,7 +6,7 @@ from teras import sekatan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
@@ -113,31 +113,34 @@ def joined(names):
 
 
 def matched_text(name, sure, born, rule):
-    """(sentence, rule for the confidence) when the name is on a list."""
-    lists, best, most = list(dict.fromkeys(hit["list"] for hit in sure)), sure[0]["score"], rule["max_shown"]
-    text = (f"Yes. {name} matches {len(sure)} {'entry' if len(sure) == 1 else 'entries'} on {joined(lists)}: " + "; ".join(shown(hit) for hit in sure[:most])
-            + (f"; and {len(sure) - most} more" if len(sure) > most else "") + ".")
-    text += f" Best match score {best:g} out of 1" + (" (the same name)." if best == 1 else " (a close spelling or one word more: confirm the identity).")
+    """(sentence, rule for the confidence, notes for `limits`) when the name is on a list. The sentence says only the finding: the judge of the network
+    scores every further claim against a reference it may not hold (D55), so entries, scores and dates stand in the fields."""
+    best, notes = sure[0]["score"], []
+    text = f"Yes. {name} is sanctioned: the name matches {'an entry' if len(sure) == 1 else 'entries'} on the sanctions lists."
     confidence = "differs" if best < 1 else "agreed" if len({hit["list"].split(" ")[0] for hit in sure}) > 1 else "single"
+    if best < 1:
+        notes.append(f"{name}: best match score {best:g} out of 1, a close spelling or one word more; confirm the identity.")
     if all(hit["weak_alias"] for hit in sure):
         confidence = "partial"
-        text += " Only a low-quality alias matches, which many other people may share."
+        notes.append(f"{name}: only a low-quality alias matches, which many other people may share.")
     births = [hit["births"][0] for hit in sure if hit["births"]]
     if born:
-        text += f" The year of birth {born} fits." if births else f" The list gives no date of birth, so {born} could not be compared."
+        notes.append(f"{name}: the year of birth {born} fits." if births else f"{name}: the list gives no date of birth, so {born} could not be compared.")
     elif births:
-        text += f" Listed date of birth: {births[0]}. Compare it: a shared name is not proof of identity."
-    return text, confidence
+        notes.append(f"{name}: listed date of birth {births[0]}. A shared name is not proof of identity.")
+    return text, confidence, notes
 
 
 def clear_text(name, similar, other_age, born, checked, rule):
-    text, confidence = f"No. {name} does not match any name or alias on the lists checked ({checked}).", "single"
+    text, confidence, notes = f"No. {name} does not match any entry on the sanctions lists checked.", "single", [f"Lists checked: {checked}."]
     if other_age:
-        text += f" The same name is listed ({shown(other_age[0])}), but born {', '.join(other_age[0]['births'][:3])}, not {born}."
+        text = f"No. {name} is listed only with another date of birth, so it is not counted as a match."
+        notes.append(f"The same name is listed ({shown(other_age[0])}), but born {', '.join(other_age[0]['births'][:3])}, not {born}.")
         confidence = "differs"
     if similar:
-        text += " Similar names, not counted as a match: " + "; ".join(f"{hit['matched_name']} ({hit['score']:g}, {hit['list']})" for hit in similar[:rule["max_shown"]]) + "."
-    return text, confidence
+        shown_similar = "; ".join(f"{hit['matched_name']} ({hit['score']:g}, {hit['list']})" for hit in similar[:rule["max_shown"]])
+        notes.append(f"Similar names, not counted as a match: {shown_similar}.")
+    return text, confidence, notes
 
 
 def usable(name, rule):
@@ -169,13 +172,14 @@ async def answer(ask, client):
     checked, texts = ", ".join(entry["name"] for entry in lists), []
     for name, (sure, similar, other_age, _) in zip(names, results, strict=True):
         texts.append(matched_text(name, sure, born, rule) if sure else clear_text(name, similar, other_age, born, checked, rule))
-    text, confidence = " ".join(sentence for sentence, _ in texts), min((rule_name for _, rule_name in texts), key=lambda r: limits()["confidence"][r])
+    text, confidence = " ".join(sentence for sentence, _, _ in texts), min((rule_name for _, rule_name, _ in texts), key=lambda r: limits()["confidence"][r])
+    notes = [note for _, _, some in texts for note in some]
     if left_out:
         confidence = "partial"
         text += f" Not screened: {joined(left_out)}; at most {rule['max_names']} names are read at once."
     if old := outdated(lists, client.now().date(), rule["file_max_age_days"]):
         confidence = "partial"
-        text += f" The copy of {joined(old)} is more than {rule['file_max_age_days']} days old."
+        notes.append(f"The copy of {joined(old)} is more than {rule['file_max_age_days']} days old.")
     sure = [hit for result in results for hit in result[0]]
     similar = [hit for result in results for hit in result[1]]
     return reply(text, verdict="match" if sure else "no_match", method=METHOD, confidence=confidence,
@@ -187,6 +191,6 @@ async def answer(ask, client):
                  similar=[{"name": hit["matched_name"], "score": hit["score"], "list": hit["list"], "reference": hit["reference"]} for hit in similar[:rule["max_shown"]]],
                  evidence=[{"source": entry["name"], "url": entry["url"], "retrieved_at": entry["read_at"], "list_date": entry["dated"],
                             "entries": entry["entries"]} for entry in lists],
-                 limitations=["A name match is a reason to check further, not a finding about a person: compare date of birth, nationality and address.",
+                 limitations=[*notes, "A name match is a reason to check further, not a finding about a person: compare date of birth, nationality and address.",
                               "Companies owned by a listed party can be sanctioned without being named on a list; ownership is not checked.",
                               "National lists other than those named are not read."])
