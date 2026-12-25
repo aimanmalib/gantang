@@ -1,0 +1,113 @@
+{
+ "service": "tls-cert",
+ "passed": true,
+ "checked_at": "2026-12-25T05:27:46Z",
+ "release": "e07837912616",
+ "version": "1.0.1",
+ "register": "SSL_VERIFICATION_CERT",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/tls-cert-v1.yaml",
+  "sha256": "0x8741fcd38ffc88740bdbd5ed9abd6b4ff4436525304eec0f6c8499d7ed8f32e7"
+ },
+ "golden": {
+  "cases": 14,
+  "edge": 8,
+  "correct": 14
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "question": "Is the TLS certificate of google.com currently valid and trusted?"
+   },
+   "field": "certificate_valid",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "host": "google.com"
+   },
+   "field": "certificate_valid",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "question": "Is the TLS certificate of github.com currently valid and trusted?"
+   },
+   "field": "certificate_valid",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "host": "github.com"
+   },
+   "field": "certificate_valid",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "question": "Is the TLS certificate of expired.badssl.com currently valid and trusted?"
+   },
+   "field": "certificate_valid",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "host": "expired.badssl.com"
+   },
+   "field": "certificate_valid",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "question": "Is the TLS certificate of self-signed.badssl.com currently valid and trusted?"
+   },
+   "field": "certificate_valid",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "asked": {
+    "host": "self-signed.badssl.com"
+   },
+   "field": "certificate_valid",
+   "got": false,
+   "reference": false
+  }
+ ],
+ "sources": [],
+ "ssrf": {
+  "tests_passed": 56,
+  "inside_address": "refused"
+ },
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.1,
+  "max_s": 0.1,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

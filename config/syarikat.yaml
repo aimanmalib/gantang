@@ -1,5 +1,5 @@
 # company-register. A jurisdiction is understood only when it is one of these names; anything else is named back.
-# Companies House: a SQLite summary of the official bulk file, built by skrip/ch_sqlite.py on the host and mounted read only.
+# Companies House: a SQLite summary of the official bulk file, built by skrip/ch_sqlite.py on a lab machine and mounted read only.
 companies_house_db_env: GANTANG_CH_DB          # environment variable with the path; unset or missing file = GLEIF only
 companies_house_number: "[A-Z]{2}\\d{6}|\\d{8}"   # any other number in a UK LEI record belongs to another register
 max_candidates: 20                             # rows read per name search, GLEIF and Companies House alike

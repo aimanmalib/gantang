@@ -203,8 +203,13 @@ async def timed(name, conf):
         return await asyncio.gather(*map(one, range(conf["timing"]["requests"])))
 
 
-def timing(name, sourced, conf):
-    seconds, limit = asyncio.run(timed(name, conf)), conf["timing"]["p95_sourced_s" if sourced else "p95_computed_s"]
+def sourced(name, used, conf):
+    """Whether the service waits for someone else: a configured source, or the host the caller names."""
+    return bool(used) or name in conf["guarded"]
+
+
+def timing(name, waits, conf):
+    seconds, limit = asyncio.run(timed(name, conf)), conf["timing"]["p95_sourced_s" if waits else "p95_computed_s"]
     if p95(seconds) > limit:
         raise Failed(f"p95 is {p95(seconds):.2f} s, the limit is {limit} s")
     return {"requests": len(seconds), "p95_s": round(p95(seconds), 2), "max_s": round(max(seconds), 2), "limit_s": limit}
@@ -225,7 +230,7 @@ def check(name, conf, commit):
     return {"service": name, "passed": True, "checked_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "release": commit,
             "version": katalog.live()[name].module.VERSION, "register": entry["register"], "yaml": {"url": url, "sha256": sha}, "golden": correct,
             "judge": judge, "scored_fields": scored_fields([entry["register"], *entry.get("later", [])], ask, conf), "sources": used,
-            "ssrf": guarded(name, ask, conf), "timing": timing(name, bool(used), conf), "intent_sets": "apart, checked against the node"}
+            "ssrf": guarded(name, ask, conf), "timing": timing(name, sourced(name, used, conf), conf), "intent_sets": "apart, checked against the node"}
 
 
 def released(conf, git=subprocess.run):

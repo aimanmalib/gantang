@@ -182,11 +182,15 @@
 
 ## 25 December 2026: wave 1 on the host
 
-- The nine services of wave 1 were scored by the local judge, each with the adapter that is active on its intent. Eight passed the first time. `test-regression` passed
-  only 3 of 10 with adapter 1429, though 10 of 10 with the foundation.
+- The nine services of wave 1 were scored by the local judge, each with the adapter that is active on its intent, or the foundation when there is none. Eight passed the first
+  time. `test-regression` passed 3 of 10 with adapter 1429. Six wordings of the same facts were tried against that adapter; the plainest that passed was kept ("Yes: test_login
+  passed before the change and fails after it."). It passes 8 of 10 with the adapter and 9 of 10 with the foundation. The adapter also scores two of our ten known good answers
+  below the known bad ones, so its margin on this service is thin.
 - `tls-cert` could not pass the gate at first because the intent is scored on a field and had no reference. The reference is now `openssl` with the revocation list, run by the gate
   on the four hosts the network asks about (`ukur/sijil_openssl.py`).
 - Two conditions of the last review are met: a party of several words is read whole ("Acme Capital sold 10,000 units to Birch Fund, ..." gives 100 % and `wash_trading`), and
   amounts written "m" and "million" are tested. Both are golden cases.
 - The Companies House summary is mounted (decision D28). Trying it live showed a wrong registration number for Monzo Bank, whose LEI record carries the number of another
   register; that is fixed and tested.
+- `tls-cert` failed the gate twice more: once because a handshake with badssl.com hung, once with a p95 of 8.64 s against a 3-second limit that did not fit it (decision D29). In the
+  run that passed, every host was still in the five-minute cache, so its 0.1 s says nothing about a first reading.

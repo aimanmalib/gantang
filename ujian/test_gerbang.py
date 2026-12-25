@@ -214,3 +214,8 @@ def test_the_certificate_reference_reads_openssl(monkeypatch, said, valid):
     assert found and all(row["reference"] is valid for row in found)
     with pytest.raises(gerbang.Failed):
         gerbang.scored_fields(["SSL_VERIFICATION_CERT"], lambda params: {"certificate_valid": not valid}, CONF)
+
+
+def test_a_service_that_waits_for_the_named_host_has_the_limit_of_a_sourced_one():
+    assert gerbang.sourced("tls-cert", [], CONF) and gerbang.sourced("fx-midrate", ["ecb"], CONF)
+    assert not gerbang.sourced("po-check", [], CONF)

@@ -4,7 +4,8 @@ golden: {cases_min: 10, edge_min: 3}
 judge_records: rekod/hakim
 sources_doc: docs/SOURCES.md
 output: rekod/gerbang
-# Response time at the public address: `requests` golden questions, `parallel` at a time. sourced = the service reads at least one source.
+# Response time at the public address: `requests` golden questions, `parallel` at a time. sourced = the service reads at least one source,
+# or connects to a host the caller names (a handshake with that host is a reading too).
 timing: {requests: 30, parallel: 3, p95_computed_s: 3, p95_sourced_s: 8}
 # Services that connect to a host the caller names, and one inside address each of them must refuse at the public address.
 guarded:

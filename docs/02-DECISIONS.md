@@ -340,3 +340,11 @@ The snapshot of 24 December 2026 (5,691,195 live companies, one ZIP of 493 MB) w
 `wash-trading` reads a party of up to four capitalised words, whole or not at all: when the words around a name show that it goes on, the trade is not counted and the
 sentence is quoted. Two names that may be one party ("Acme" and "Acme Capital") are named, at half confidence. `token-supply` and `wash-trading` no longer answer for
 Ethereum when the question says "on Solana": a name after "on" that is no chain in the list is named back.
+
+## D29. A slow host gets more time, a known verdict does not wait, and tls-cert is timed as a service that waits for someone else
+
+- badssl.com, which the network asks about, took from 0.3 to 4.4 seconds for a handshake from two machines on 25 December 2026, and at times never finished one. One try now lasts at
+  most 6 seconds, all tries together 16. Once the verification has failed, at most 5 more seconds go to reading the certificate's dates and names.
+- The gate gave `tls-cert` the 3-second limit of a pure calculation because no entry of `config/sumber.yaml` was asked. A handshake with the named host is a reading, so services that
+  connect to such a host have the 8-second limit (`sourced` in `ukur/gerbang.py`).
+- `certificate_valid` is compared with `openssl` and its reading of the revocation list, not with another publisher: a certificate has no other publisher.
