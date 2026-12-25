@@ -9,7 +9,7 @@ from teras.klien import SourceDown
 from teras.soalan import WORDS
 from teras.tarikh import dates
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
           "factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, "
           "peak season, ...), a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit "
@@ -158,14 +158,15 @@ async def answer(ask, client):
     summary = f"{level.capitalize()} delay risk: about {probability:.0%} chance of {what}. Factors: " + "; ".join(reasons) + "."
     if notes:
         summary += " Checked: " + "; ".join(notes) + "."
+    aside = []
     if found["unread"]:
-        summary += f" Dates not tied to an ETA or a deadline: {', '.join(found['unread'][:3])}."
+        aside.append(f"Dates not tied to an ETA or a deadline: {', '.join(found['unread'][:3])}.")
     if down:
         summary += " Not checked because a source did not answer: " + "; ".join(down) + "."
     if clash := found.get("mode_clash"):
-        summary += f" Not certain: more than one transport mode is named ({', '.join(clash)}); the figures use {mode}, the first named."
+        aside.append(f"Not certain: more than one transport mode is named ({', '.join(clash)}); the figures use {mode}, the first named.")
     sure = buffer is not None and not found["unread"] and not down and not clash
-    limitations = ["The probability comes from a stated model with configured inputs, not from the history of this shipment or carrier.",
+    limitations = [*aside, "The probability comes from a stated model with configured inputs, not from the history of this shipment or carrier.",
                    "Only the factors listed in the method are counted; a risk described in other words is not."]
     if "on_time" not in found:
         limitations.append(f"No on-time rate was given; the default for {mode} is a configured assumption.")

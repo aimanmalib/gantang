@@ -328,7 +328,7 @@ def test_reorder_at_the_point(position, now):
 
 def test_a_number_without_a_label_is_named_and_costs_confidence():
     body = ask("bin-stock", "SKU A-1: 300 units on hand, 17 blue.")
-    assert body["quantity"] == 300 and "Not used" in body["answer"] and "17" in body["answer"] and body["confidence"] <= 0.5
+    assert body["quantity"] == 300 and body["limits"][0].startswith("Not used") and "17" in body["limits"][0] and body["confidence"] <= 0.5
 
 
 def test_two_figures_for_the_same_stock_are_not_silently_chosen():

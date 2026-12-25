@@ -14,7 +14,7 @@ METHOD = (
 WHY_DISTINCT = "Shows the copied passages themselves and computes the share from them, with a second measure beside it, instead of giving a bare similarity score."
 EXAMPLE = 'Is text B copied from text A? Text A: "The quick brown fox jumps over the lazy dog near the river." Text B: "A quick brown fox jumps over the lazy dog."'
 LABEL = re.compile(
-    r"(?:^|(?<=[\s.;?!\"”(]))(?:the\s+)?(?P<name>(?:text|passage|document|essay|paragraph|sentence|version|excerpt|sample|article|abstract|doc)\s*(?P<which>[A-B1-2]|one|two)"
+    r"(?:^|(?<=[\s.;?!\"”(]))(?:the\s+)?(?P<name>(?:text|passage|document|essay|paragraph|sentence|version|excerpt|sample|article|abstract|doc|post|file|answer|response|student)\s*(?P<which>[A-B1-2]|one|two)"
     r"|reference(?:\s+(?:text|passage))?|candidate(?:\s+(?:text|passage))?|paragraph|passage"
     r"|original(?:\s+(?:text|passage|source|work|article))?|source(?:\s+(?:text|passage))?|submission|submitted(?:\s+(?:text|essay|work))?|suspect(?:ed)?(?:\s+(?:text|passage))?"
     r"|student(?:'s)?(?:\s+(?:text|essay|paper|work|version))?|copy|rewrite|rewritten)\s*(?:\([^)\n]{0,40}\))?\s*(?:is|reads|says)?\s*[:=]\s*",

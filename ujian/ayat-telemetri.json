@@ -144,7 +144,7 @@
   "facility": "srv-ox-19",
   "verdict": "in_range",
   "confidence": 0.5,
-  "starts": "Yes, srv-ox-19 reads 33.5 °C, inside the 10–35 °C range. Not certain: not used: 18, 27 °C."
+  "starts": "Yes, srv-ox-19 reads 33.5 °C, inside the 10–35 °C range."
  },
  {
   "question": "UPS module M3: input 318 kW, output 300 kW, batteries on float (negligible charging). Efficiency and losses?",
@@ -515,7 +515,7 @@
   "facility": "Rack E5",
   "verdict": "over_limit",
   "confidence": 0.5,
-  "starts": "The difference is 9 °C (31.5 °C and 22.5 °C). 31.5 °C is above the 30 °C limit; the other is not. Not certain:"
+  "starts": "The difference is 9 °C (31.5 °C and 22.5 °C). 31.5 °C is above the 30 °C limit; the other is not."
  },
  {
   "question": "timestamp,facility,pue\n2026-11-01,HEL-1,1.18\n2026-11-02,HEL-1,1.19\n2026-11-03,HEL-1,1.22\n2026-11-04,HEL-1,1.17\n2026-11-05,HEL-1,1.21\n\nTarget is PUE 1.20 or lower. How many days missed the target?",
@@ -571,7 +571,7 @@
   "facility": "Denver data center",
   "verdict": "computed",
   "confidence": 0.5,
-  "starts": "The difference is 12 °C (35 °C and 23 °C). Not certain: not used: 900 kW, 18 to, 27°C."
+  "starts": "The difference is 12 °C (35 °C and 23 °C)."
  },
  {
   "question": "Rack G7 at our Chicago colo has 3.8 kW of load and a 6 kW allocation. Can we add a server that needs 2.5 kW without going over?",
@@ -914,7 +914,7 @@
   "facility": "Lyon campus",
   "verdict": "in_range",
   "confidence": 0.5,
-  "starts": "Lyon campus draws 5,200 kW in total. Not certain: the PUE was asked for but cannot be worked out: IT power cou"
+  "starts": "The PUE of Lyon campus cannot be calculated: the IT power is missing; Lyon campus draws 5,200 kW in total."
  },
  {
   "question": "Our contract promises 99.982% power availability per calendar month. In June (30 days) we had one outage of 45 minutes. Did the provider breach the SLA?",

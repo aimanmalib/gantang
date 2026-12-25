@@ -298,7 +298,7 @@ def test_numbers_of_places_claims_and_decimals(question, start):
 
 def test_a_figure_that_was_not_used_lowers_the_confidence():
     body = ask("datacenter-pue", "The hall draws 640 kW and has 55 fans. What does it draw?")
-    assert body["confidence"] == 0.5 and "not used: 55 fans" in body["answer"]
+    assert body["confidence"] == 0.5 and any("not used: 55 fans" in line for line in body["limits"]) and "55" not in body["answer"]
 
 
 @pytest.mark.parametrize(("question", "conclusion"), [
@@ -338,7 +338,7 @@ def test_a_figure_the_formula_did_not_use_takes_the_certainty_away():
     assert left_out("Rack 14 reads 82 °F.", "Rack 14 reads 27.8 °C.", PLACE) == []
     assert left_out("From 520 MWh and 400 MWh to 600 MWh and 400 MWh.", "The PUE rose by 0.2, from 1.3 to 1.5.", PLACE) == []
     body = ask("datacenter-pue", "A UPS of 500 kVA has a power factor of 0.95 and 12 battery strings. What can it deliver in kW?")
-    assert body["power_kw"] == 475 and body["confidence"] < 0.9 and "not used: 12" in body["answer"]
+    assert body["power_kw"] == 475 and body["confidence"] < 0.9 and any("not used: 12" in line for line in body["limits"])
 
 
 def test_the_part_that_is_asked_is_the_part_that_is_given():

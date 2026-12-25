@@ -32,7 +32,7 @@
   "patch": "pytest: 140 passed, 3 skipped, 2 xfailed in 21.40s, exit code 0",
   "verdict": "passed",
   "confidence": 0.5,
-  "starts": "Yes, the checks passed: 140 passed; others were skipped, so the conclusion is success. Not read (negated, two "
+  "starts": "Yes, the checks passed: 140 passed; others were skipped, so the conclusion is success."
  },
  {
   "question": "Interpret this check run object:\n{\"name\":\"system-tests\",\"head_sha\":\"c0ffee1234\",\"status\":\"completed\",\"conclusion\":\"timed_out\",\"started_at\":\"2026-05-04T08:00:00Z\",\"completed_at\":\"2026-05-04T09:30:00Z\"}\nDid the check pass and how long did it run?",

@@ -20,7 +20,7 @@ NO_CHANGE = re.compile(
     re.I,
 )
 FREE_CHANGE = re.compile(
-    r"\b(?:no|zero|without\s+a?)\s*change\s+fees?\b|\bfree\s+(?:of\s+charge\s+)?changes?\b|\bchanges?\s+(?:are\s+)?free\b|\bfreely\s+changeable\b|\bchange\s+fees?\s+(?:(?:is|are)\s+)?waived\b",
+    r"\b(?:no|zero|without\s+a?)\s*change\s+fees?\b|\bfree\s+(?:of\s+charge\s+)?changes?\b|\bchanges?\s+(?:are\s+)?(?:(?:allowed|permitted)\s+)?free\b|\bfreely\s+changeable\b|\bchange\s+fees?\s+(?:(?:is|are)\s+)?waived\b",
     re.I,
 )
 KINDS = {
@@ -28,7 +28,7 @@ KINDS = {
     "change_fee": r"(?:change|changes|rebooking|reissue|exchange|modification)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to"
     r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
     "cancel_fee": r"(?:cancel\w*|refund)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to|per)\s+(?:a\s+)?(?:cancel\w*|refund\w*)"
-    r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",
+    r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refunds?\s+(?:is\s+|are\s+)?(?:allowed|permitted|possible)\s+(?:less|minus|with|for|at)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",
     "difference": r"more|extra|fare\s+difference|difference\s+in\s+fare|price\s+difference",
     "new_fare": r"new\s+(?:fare|flight|ticket)",
     "fare": r"fare|ticket|paid|price|booked|bought|purchased|costs?",

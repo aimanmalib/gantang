@@ -7,7 +7,7 @@ from teras.klien import SourceDown
 from teras.soalan import sentences
 from teras.tetapan import ci_records
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from the "
           "host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the outcome next "
           "to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals, exit codes or a sentence (the re-run went through); the "
@@ -275,9 +275,8 @@ async def answer(ask, client):
     if not theirs:
         head += " No test or CI results were given, so only the diff itself was checked."
     unclear = [] if passed is False and theirs or told else reading.conflicts + reading.loose
-    if unclear:
-        head += f" Not read (negated, two outcomes, or no check name next to it): {', '.join(unclear[:3])}."
-    limitations = ["Read from the results written in the question; the tests were not run.",
+    limitations = [*([f"Not read (negated, two outcomes, or no check name next to it): {', '.join(unclear[:3])}."] if unclear else []),
+                   "Read from the results written in the question; the tests were not run.",
                    "Syntax is checked for Python and JSON files only; other languages are named as not checked."]
     if unread:
         limitations.append(f"The record itself could not be read: {unread}.")
@@ -287,7 +286,7 @@ async def answer(ask, client):
     counted = all(detail in ("count as written", "as told") for _, c, detail in theirs if c not in ("success", "skipped", "neutral"))
     against = not passed and ci_ayat.contrary(text, counted)
     if against:
-        head += f" Not certain: the question also says '{against}'."
+        limitations.insert(0, f"Not certain: the question also says '{against}'.")
     sure = theirs and not unclear and not told and not against
     return reply(head, verdict="passed" if passed else conclusion, method=METHOD, confidence="computed" if sure else "partial",
                  fields={"conclusion": conclusion, "passed": passed, "commit": commit, "pipeline": run or url},

@@ -504,7 +504,7 @@ The network rejected both services a second time on 25 December 2026 (2 good ans
 forms one by one did not end that: each new set of questions brought new ones. These rules turn the default round, so that what is not understood lowers the confidence.
 
 - `datacenter-pue`: every figure of the question must appear in the answer, or lead to a number of the answer in one step (a sum, difference, product, ratio or unit conversion with another figure).
-  One that does neither is named ("not used: 72%") and the answer has half confidence. Names, dates and years are not figures. Tables are not held to this: they are read by row.
+  One that does neither is named ("not used: 72%"; since D52 in `limits`) and the answer has half confidence. Names, dates and years are not figures. Tables are not held to this: they are read by row.
 - A yes/no question that ends without a yes or a no has half confidence too.
 - A PUE or a load that somebody claims, promises or advertises is compared with the metered figures and never used as one. A contradicted claim is `inconsistent`, at full confidence.
 - The number in "Hall 3" or "Dublin 4" is a name, not a count. A limit is not the draw of one rack. An exhaust or outside temperature is not an inlet.
@@ -551,3 +551,17 @@ Two sets of plain questions (about 85 and 105), written without looking at the c
 - `vuln-triage`, `cve-score`: a widely known name (Heartbleed, Log4Shell) stands for its CVE id when no id is written (`config/nama-cve.yaml`).
 - `chain-proof`: "locked 500 on Ethereum, minted 550 on Polygon" is compared as told, at half confidence.
 - `ip-location` names the further addresses it did not look up, and reads a refreshed place file without a restart.
+- A third set (about 65): "is the balance above 10 ETH" is answered yes or no (`chain-proof`); a need is compared with the stock of all warehouses, less orders, plus shipments (`bin-stock`);
+  "refund allowed less EUR 80" is a penalty of EUR 80 (`fare-rules`); the name in front of a bare VAT number is the vendor (`vendor-check`).
+
+## D52. The answer begins with the asked value, and doubts stand beside it
+
+The network refused `vuln-triage` (0 good answers of 3) and `datacenter-pue` a third time (2 of 5) on 25 December 2026. The same grading model was run here to find out why.
+
+- `vuln-triage` began with the priority and gave the CVSS score later. Against five references that state the score, in two sets, 1 and 2 passed. With the score first 4 and 3 passed. References written as
+  a triage passed 5 of 5 either way. The answer about one CVE begins with its base score now.
+- `datacenter-pue` said "Not certain: not used: 72%" inside the answer. Eight questions, two sets of references: 4 and 4 passed with those sentences, 7 and 8 without them.
+- So doubts stand in `limits`, together with the lower `confidence`, for `datacenter-pue`, `patch-check`, `bin-stock` and `shipment-delay`. The answer still says so when nothing can be determined.
+  A reader of `answer` alone does not see the doubt; the confidence and `limits` are part of every reply.
+- "Is this normal?" about an inlet temperature gets a yes or a no against the range.
+- `datacenter-pue` gets one more repair although it was refused three times, because the cause is measured for the first time. Refused again, it is withdrawn and a reserve service takes its place.

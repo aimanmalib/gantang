@@ -22,8 +22,8 @@ DUTCH = re.compile(r"(?<![A-Za-z0-9])NL[\s.-]?((?:\d[\s.-]?){9}B[\s.-]?\d{2})(?!
 FOR = re.compile(r"\b(?:for|vendor|supplier|company|of)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
 LABELLED = r"(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b"
 BESIDE = re.compile(r"(?<![\w&'.-])([A-Z0-9][\w&'.-]{0,40}(?:\s{1,3}(?:[A-Z&][\w&'.-]{0,40}|de|der|la|of|and|und|et)){0,6})[\"”]?\s{0,3},?\s{0,3}"
-                    rf"\(?(?:with\s{{1,3}}|has\s{{1,3}})?(?:the\s{{1,3}})?(?:EU\s{{1,3}})?{LABELLED}")
-LISTED = re.compile(rf":\s{{1,3}}([A-Z0-9][\w&'. -]{{1,60}}?)\s{{0,3}},[^:?]{{0,80}}\b{LABELLED}")  # "Vendor verification: SAP SE, Germany, VAT DE..."
+                    rf"\(?(?:(?:with\s{{1,3}}|has\s{{1,3}})?(?:the\s{{1,3}})?(?:EU\s{{1,3}})?{LABELLED}|[A-Z]{{2}}\d{{8}})")
+LISTED = re.compile(rf":\s{{1,3}}([A-Z0-9][\w&'. -]{{1,60}}?)\s{{0,3}},[^:?]{{0,80}}\b(?:{LABELLED}|[A-Z]{{2}}\d{{8}})")  # "Vendor verification: SAP SE, Germany, VAT DE..."
 NUMBER_LABEL = re.compile(r"(?:^|[\s,;]+)(?:EU\s+)?(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b.*", re.S)  # "Acme Ltd, VAT IE...": the name ends before the label
 
 

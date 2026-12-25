@@ -25,10 +25,11 @@ QUOTE = "It was the best of times, it was the worst of times."
         ("The essay overlaps 8% with older work. Is that plagiarism?", "no_significant_overlap", 8),
         ("How much is copied? 1) The cat sat on the mat by the door. 2) The cat sat on the mat and slept.", "plagiarism_likely", 75),
         ("Reference: The quick brown fox jumps over the lazy dog. Candidate: A slow red fox walked past a sleeping dog. Plagiarized?", "no_significant_overlap", 0),
+        ("Post A: Coffee is the most traded commodity after oil today. Post B: After oil coffee is the most traded commodity.", "plagiarism_likely", 75),
         (f'Original source: "{QUOTE}" Student essay: "{QUOTE[:-1]}, wrote Dickens in 1859." The student cites Dickens. Is this plagiarism?', "cited_overlap", 75),
         (f'Original source: "{QUOTE}" Student essay: "{QUOTE[:-1]}, wrote Dickens in 1859." The student never cites Dickens.', "plagiarism_likely", 75),
     ],
-    ids=["matches", "overlaps", "numbered", "reference", "cited", "not-cited"],
+    ids=["matches", "overlaps", "numbered", "reference", "posts", "cited", "not-cited"],
 )
 def test_text_overlap(question, verdict, share):
     body = ask("text-overlap", question)
@@ -40,10 +41,11 @@ def test_text_overlap(question, verdict, share):
     [
         ("CANCELLATIONS ANY TIME CHARGE EUR 150 FOR CANCEL/REFUND. Is the ticket refundable and at what cost?", None, 150),
         ("Fare GBP 320. Rules: changes permitted for GBP 60 plus fare difference; cancellation before departure 50% of the fare. What do I get back?", 160, 160),
+        ("Ticket valid 12 months, changes allowed free of charge, refund allowed less EUR 80. Ticket price EUR 400. What is refunded?", 320, 80),
         ("Rules: no-show fee USD 200, refundable before departure with USD 100 penalty. Ticket price USD 750. What do I get back?", 650, 100),
         ("Passenger is a no-show. Rules: no-show fee USD 200, refundable before departure with USD 100 penalty. Ticket price USD 750. What is the refund?", 550, 200),
     ],
-    ids=["charge-for-cancel", "half-the-fare", "before-departure", "no-show"],
+    ids=["charge-for-cancel", "half-the-fare", "refund-less", "before-departure", "no-show"],
 )
 def test_fare_rules(question, refund, fee):
     body = ask("fare-rules", question)
@@ -59,6 +61,15 @@ def test_stock_with_underscores():
 
 def test_an_opening_count():
     assert ask("bin-stock", "Started with 80 pallets, received 20, shipped 35. How many pallets remain?")["quantity"] == 65
+
+
+def test_an_order_against_stock():
+    several = ask("bin-stock", "Warehouse A has 100 units and Warehouse B has 40 units of SKU X1. Can we fulfil an order of 120 units from a single warehouse?")
+    assert "can be supplied" in several["answer"] and "Warehouse A alone has 100, not enough" in several["answer"]
+    orders = ask("bin-stock", "Is there enough stock of item Z9 for 3 orders of 25 units if we hold 70?")
+    assert orders["quantity"] == 70 and "75 units needed cannot be supplied in full: 5 short" in orders["answer"]
+    moved = ask("bin-stock", "SKU 9001: beginning inventory 1,000; receipts 250; shipments 600; damaged 15. What is the ending inventory?")
+    assert (moved["quantity"], moved["available"]) == (650, 635)
 
 
 @pytest.mark.parametrize("written, confidence", [("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 0.99), ("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 0.5)])
@@ -105,6 +116,7 @@ UNSAFE = [
     ("require(tx.origin == owner);", "CWE-477"),
     ("el.innerHTML = params.name;", "CWE-79"),
     ("requests.get(url, verify=False)", "CWE-295"),
+    ("app.get('/u', (req, res) => res.send('<h1>' + req.query.name + '</h1>'))", "CWE-79"),
     ("function kill() public { selfdestruct(msg.sender); }", "CWE-284"),
     ("char buf[10]; strcpy(buf, argv[1]);", "CWE-120"),
 ]
@@ -169,6 +181,7 @@ def test_a_hash_that_is_no_transaction_is_not_denied():
         ("Is there evidence that vitamin D reduces COVID-19 severity?", "vitamin D reduces COVID-19 severity"),
         ("What are the most cited papers on graphene?", "graphene"),
         ("Is there a systematic review of intermittent fasting for weight loss?", "intermittent fasting for weight loss"),
+        ("Give me 3 peer reviewed articles about microplastics in human blood", "microplastics in human blood"),
         ("Papers by Geoffrey Hinton on capsule networks", "Geoffrey Hinton on capsule networks"),
     ],
 )
@@ -183,6 +196,10 @@ def test_the_query_is_the_topic(question, query):
         ("Vendor verification: SAP SE, Germany, VAT DE143454214. Is it registered?", "SAP SE"),
         ("Can we onboard Booking.com B.V., VAT NL805734958B01?", "Booking.com B.V."),
         ('Verify the vendor "Siemens AG" VAT number DE129273398', "Siemens AG"),
+        ("Validate supplier: Spotify AB, Sweden, SE556703748501", "Spotify AB"),
+        ("Verify that ACME GmbH (DE999999999) is a real registered vendor.", "ACME GmbH"),
+        ("Check DE811569869", ""),
+        ("Is VAT DE811569869 valid?", ""),
         ("Is Nokia Oyj (VAT FI01120389) registered?", "Nokia Oyj"),
         ("Is VAT number FR40303265045 active and who owns it?", ""),
     ],
@@ -198,6 +215,8 @@ def test_the_vendor_beside_the_number(question, vendor):
         ("Is John Smith from Ohio sanctioned?", "John Smith"),
         ("Please screen the following supplier against sanctions lists: Rosoboronexport", "Rosoboronexport"),
         ("Match name: Nicolas Maduro Moros. Lists: OFAC SDN.", "Nicolas Maduro Moros"),
+        ("Are any of these sanctioned: Gazprombank, Deutsche Bank, Alfa-Bank?", "Gazprombank"),
+        ("Counterparty due diligence: name=Mohammed Ali, dob=1975-03-02", "Mohammed Ali"),
         ("is ali khamenei sanctioned", "ali khamenei"),
     ],
 )
@@ -250,6 +269,16 @@ def test_two_amounts_told(question, consistent):
     assert body["consistent"] is consistent and body["confidence"] <= 0.5
 
 
+@pytest.mark.parametrize("text", ["Is openssl 1.1.1k vulnerable?", "Is nginx 1.18.0 safe?"])
+def test_system_software_is_no_registry_package(text):
+    assert ask("dependency-cve", text)["verdict"] == "insufficient_input"
+
+
+def test_a_question_about_balances_compares_balances():
+    body = ask("chain-proof", "Is the balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 the same on Ethereum and Polygon?")
+    assert body["status"] == "balances differ" and body["consistent"] is False
+
+
 def test_a_second_address_is_named():
     assert ip_location.others("Geolocate 1.1.1.1 and 9.9.9.9", ip_location.address_of("1.1.1.1")[0]) == ["9.9.9.9"]
     assert ip_location.others("Where is 1.1.1.1?", ip_location.address_of("1.1.1.1")[0]) == []
@@ -259,3 +288,31 @@ def test_a_second_address_is_named():
 def test_signs_on_a_product(sign):
     body = ask("product-code", f"Is a pair of Air Jordan 1 sneakers {sign} authentic?")
     assert body["authentic"] is not True and body["verdict"] != "Inconclusive"
+
+
+@pytest.mark.parametrize(
+    "question, start",
+    [
+        ("Rack B12 in facility DC-East reports 8.4 kW power draw and an inlet temperature of 24.1 C. Is this within normal range?",
+         "Yes, the inlet temperature of 24.1 °C is inside"),
+        ("Is a rack inlet temperature of 34 C at 12 kW acceptable for dc-sg-3?", "No, the inlet temperature 34 °C is outside"),
+    ],
+)
+def test_a_normal_inlet(question, start):
+    body = ask("datacenter-pue", question)
+    assert body["answer"].startswith(start) and body["confidence"] >= 0.9
+
+
+def test_a_hot_aisle_is_no_inlet():
+    body = ask("datacenter-pue", "Is 40 C normal for a hot aisle?")
+    assert not body["answer"].startswith("No") and body["confidence"] <= 0.5
+
+
+def test_triage_begins_with_the_score():
+    answer = ask("vuln-triage", "How urgent is CVE-2021-44228 on an internet-facing server?")["answer"]
+    assert answer.startswith("The CVSS v3.1 base score of CVE-2021-44228 is 10.0 (critical). ")
+
+
+def test_an_it_load_is_not_given_as_the_total():
+    body = ask("datacenter-pue", "We know the IT load of the Oslo site is 850 kW and that the outside air is 4 °C. What total power does the site take?")
+    assert body["confidence"] <= 0.5 and body["answer"].startswith("The total power cannot be determined: 850 kW")

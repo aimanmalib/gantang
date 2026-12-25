@@ -28,7 +28,7 @@ LABELS = [
         ("needed", r"order (?:for|of)|customer (?:wants|needs|orders)|need(?:s|ed)?|require[sd]?|requested|fulfil+|ship an order"),
         ("received", r"received|receipts?|arrived|delivered|put away|added|restocked|replenished"),
         ("returned", r"returned|returns?"),
-        ("shipped", r"shipped|dispatched|picked|sold|issued|consumed|used|removed|transferred out|sent out|moved out"),
+        ("shipped", r"shipped|shipments?|dispatched|picked|sold|issued|consumed|used|removed|transferred out|sent out|moved out"),
         (
             "on_hand",
             r"on[- ]hand|in stock|in (?:the )?(?:warehouse|bin|inventory)|stock(?:ed)?(?: level)?|opening(?: stock| balance)?|started with|had|has|have|holds?"
@@ -42,6 +42,7 @@ CASES = re.compile(
     rf"|pcs|pieces|each))*",
     re.I,
 )
+ORDERS = re.compile(rf"\b({NUM})\s+(?:customer\s+|sales\s+)?orders\s+of\s+({NUM})", re.I)  # "3 orders of 25 units" is one need of 75
 SKU = re.compile(
     r"\b(?:SKU|item|part|product|article)\s*(?:number|no\.?|code|#|:)?\s*[:#]?\s*((?=[\w./-]*\d)[A-Za-z0-9][\w./-]*[A-Za-z0-9])|(?<![\w-])([A-Z]{2,}[A-Z0-9]*-[A-Z0-9][A-Z0-9-]*|[A-Z]{2,6}\d{2,8})(?![\w-])"
 )
@@ -97,6 +98,7 @@ def read(text, today_dates=()):
         blank[start:end] = " " * (end - start)
     plain = "".join(blank)
     plain = re.sub(r"\b(?:started|start|began|begin) with\b", lambda m: "opening".ljust(len(m.group())), plain, flags=re.I)
+    plain = ORDERS.sub(lambda m: f"; need {number(m.group(1)) * number(m.group(2))}".ljust(len(m.group())), plain)
     plain = CASES.sub(lambda m: str(number(m.group(1)) * number(m.group(2))).ljust(len(m.group())), plain)
     plain = re.sub(r"\b\d{1,2}:\d{2}\b", lambda m: " " * len(m.group()), plain)
     last_question = max((m.start() for m in re.finditer(r"(?:^|[.!\n])[^.!?\n]*\?", text)), default=None)

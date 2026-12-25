@@ -7,7 +7,7 @@ from teras import stok
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
@@ -160,6 +160,11 @@ async def answer(ask, client):
             + "."
             + (f" Available in total: {plain(total['available'])}." if total["available"] != total["quantity"] else "")
         )
+        want = next((stock.figures["needed"] for stock in read.places.values() if "needed" in stock.figures), None)
+        if want is not None:
+            most = max(known, key=lambda name: known[name]["available"])
+            alone = f"{most} alone has {plain(known[most]['available'])}, {'enough' if known[most]['available'] >= want else 'not enough'}"
+            body += needed({"needed": want}, total) + f" {alone}."
     negative = any(found["quantity"] < 0 for found in known.values())
     if negative:
         body += " More units are said to have left than were there, so a figure is missing or was misread."
@@ -167,8 +172,9 @@ async def answer(ask, client):
         body += f" More units are promised than exist: {plain(-total['available'])} short."
     if absent:
         body += f" The question gives no figure for {place}; the figures are for {', '.join(names)}."
+    left = []
     if unsure:
-        body += f" Not used, because the label is missing or repeated: {', '.join(plain(u) if not isinstance(u, str) else u.replace('_', ' ') for u in unsure[:4])}."
+        left.append(f"Not used, because the label is missing or repeated: {', '.join(plain(u) if not isinstance(u, str) else u.replace('_', ' ') for u in unsure[:4])}.")
     day = next((day for _, day in dates(text, client.now().date())), None)
     return reply(
         body,
@@ -184,5 +190,9 @@ async def answer(ask, client):
         order_quantity=plan[3] if plan else None,
         by_warehouse={name or "not named": {"on_hand": found["quantity"], "available": found["available"]} for name, found in known.items()},
         read={name or "not named": stock.figures for name, stock in read.places.items()},
-        limitations=["The figures are those in the question; no warehouse system is read.", "Movements (received, shipped) are taken as not yet part of the stated stock."],
+        limitations=[
+            *left,
+            "The figures are those in the question; no warehouse system is read.",
+            "Movements (received, shipped) are taken as not yet part of the stated stock.",
+        ],
     )

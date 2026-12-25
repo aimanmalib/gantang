@@ -21,7 +21,7 @@ FRAME = re.compile(r"\b(?:is|are|does|has|screen|check(?: if| whether)?|whether|
                    r"(?:is\s+|are\s+|been\s+|currently\s+|appears?\s+|listed\s+|named\s+)*"
                    r"(?:on|under|sanctioned|subject|against|appear|appears|match|matches|listed|in|a\s+sanctioned|for)\b", re.I)
 ASIDE = re.compile(r"\s*\(|\s+(?:from|based in|living in|located in|resident of)\s+|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", re.I)
-NOBODY = re.compile(r"(?:this|that|these|those|the|our|my|your|an?|following)(?:\s+[a-z]+)+$")  # "this counterparty" is no name
+NOBODY = re.compile(r"(?:this|that|these|those|the|our|my|your|an?|following|any|all|some|each|both|either|which|one)(?:\s+[a-z]+)+$")  # "any of these" is no name
 WALLET = re.compile(r"\b(?:0x[0-9a-fA-F]{40}|bc1[0-9a-z]{25,60}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|T[1-9A-HJ-NP-Za-km-z]{33})\b")
 PLURAL = re.compile(r"\b(?:are|were|both|have|these|either|each|names)\b", re.I)
 ALSO = re.compile(r"\s*(?:and\s+)?(?:what|how)\s+about\s+|\s*and\s+(?=[A-Z])", re.I)  # "Is Rosneft sanctioned? What about Lukoil?"

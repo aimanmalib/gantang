@@ -199,23 +199,23 @@ def test_a_label_is_not_read_past_another_figure():
     body = ask("datacenter-pue", "Site Dublin-4 measured 3.3 MW at the utility meter against 2.2 MW of critical load.")
     assert (body["total_power_kw"], body["it_power_kw"], body["confidence"]) == (3300, 2200, 0.99)
     clash = ask("datacenter-pue", "The facility draws 5 MW overall 4 MW to IT.")
-    assert clash["confidence"] < 0.9 and "has 'total' before it and 'it' after it" in clash["answer"]
+    assert clash["confidence"] < 0.9 and "has 'total' before it and 'it' after it" in clash["limits"][0]
 
 
 def test_two_different_totals_are_named_not_added():
     body = ask("datacenter-pue", "The meter read 2 MW on Monday and the utility meter read 2.4 MW on Tuesday; IT is 1.6 MW.")
-    assert body["total_power_kw"] == 2000 and body["confidence"] < 0.9 and "two different total readings" in body["answer"]
+    assert body["total_power_kw"] == 2000 and body["confidence"] < 0.9 and "two different total readings" in body["limits"][0]
 
 
 def test_a_pue_asked_for_and_not_computed_is_not_certain():
     body = ask("datacenter-pue", "Hall 3 has 900 kW of IT load. What is the PUE?")
-    assert body["pue"] is None and body["confidence"] < 0.9 and "cannot be worked out" in body["answer"]
+    assert body["pue"] is None and body["confidence"] < 0.9 and "cannot be worked out" in body["limits"][0]
 
 
 def test_a_named_mode_beats_container_and_two_modes_are_not_certain():
     assert ask("shipment-delay", "Rail container shipment, 3 days of slack.")["mode"] == "rail"
     both = ask("shipment-delay", "Containers go by rail then truck, 2 days of buffer.")
-    assert both["mode"] == "rail" and both["confidence"] < 0.9 and "more than one transport mode" in both["answer"]
+    assert both["mode"] == "rail" and both["confidence"] < 0.9 and "more than one transport mode" in both["limits"][0]
 
 
 def test_a_marker_after_its_words_takes_them():

@@ -8,13 +8,14 @@ from teras.soalan import sentences, tokens
 from teras.tetapan import telemetry
 from teras.ukuran import agree, num, pue_stated, question, yes_no
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("Tables, CSV, JSON, logs and lists in the question are read as rows (device, time, metric) and the latest, average, highest, first over a limit, count "
           "or energy between two counter readings is taken from them. Figures in prose go to the formula they fit: PUE = total / IT power or energy, "
           "V × A × power factor (× √3 for three phases), kVA × power factor, BTU/h / 3,412, 1 / DCiE, energy / hours, load against a rating or limit. "
           "A yes/no question is answered yes or no first. Otherwise power figures are labelled by the nearest word (total, IT, cooling) and a clash is "
           "named. Inlet temperatures are compared with the range in the question, else with the recommended range of the configuration (ASHRAE A1). "
-          "A claimed PUE is compared with the readings, not used as one. A figure of the question that the formula did not use is named and lowers the confidence. "
+          "A claimed PUE is compared with the readings, not used as one. A figure of the question that the formula did not use is named in `limits` and lowers the "
+          "confidence. "
           "When a figure that is needed is missing, the answer says that it cannot be determined.")
 WHY_DISTINCT = "Reads whole telemetry tables and logs as well as prose, works each figure out by a named formula, and says when the data cannot settle the question."
 EXAMPLE = "Facility DC-1 draws 1.5 MW in total and the IT load is 1.2 MW. What is the PUE?"
@@ -30,6 +31,10 @@ FACILITY = re.compile(r"\b(?i:rack|hall|room|pod|row|cage|site|facility|data\s?c
                       r"|\b[A-Z][a-z]+\s+[A-Z]{2,3}\d{1,2}\b|\b(?:PDU|UPS|RPP|CRAC|CRAH|ATS|GEN)[- ]?(?=\w*\d|[A-Z]\b)[A-Z0-9][\w-]*")
 UNIT = {"gw": 10**6, "mw": 1000, "kw": 1, "w": Decimal("0.001"), "megawatt": 1000, "kilowatt": 1, "watt": Decimal("0.001"), "gwh": 10**6, "mwh": 1000,
         "kwh": 1, "wh": Decimal("0.001")}
+
+
+INLET = re.compile(r"\b(?:inlet|intake|supply|cold\s?aisle)\b", re.I)
+NORMAL = re.compile(r"\b(?:normal|acceptable|safe|healthy|within (?:the )?(?:\w+ )?(?:range|limits?|spec\w*)|in range|okay|ok|fine)\b", re.I)
 
 
 def readings(text, opts):
@@ -135,11 +140,9 @@ def direct(ask, text):
     if not result:
         return None
     left = [] if result.verdict == "undetermined" else soalkuasa.left_out(rest if rows else text, result.head, pusatdata.PLACE, len(rows))
-    if left:
-        result.head += f" Not certain: not used: {', '.join(left[:4])}."
     sure = result.sure and not result.notes and not left
     return reply(result.head + in_unit(text, result.power), verdict=result.verdict, method=METHOD, confidence="computed" if sure else "partial", value=result.power,
-                 unit="kW" if result.power is not None else None, limitations=[*result.notes, *LIMITS],
+                 unit="kW" if result.power is not None else None, limitations=[*([f"Not certain: not used: {', '.join(left[:4])}."] if left else []), *result.notes, *LIMITS],
                  fields={"facility": name, "power_kw": result.power, "temperature_c": result.temp, "pue": result.pue, "observed_at": result.at})
 
 
@@ -171,6 +174,8 @@ async def answer(ask, client):
         return no_reading(ask, text)
     used = [m.span() for m in pusatdata.EACH.finditer(text) if pusatdata.multiplied(text, m)]
     used += [m.span() for pattern in (ENERGY, POWER, PUE, TEMP, STAMP, FACILITY, soalkuasa.PUE) for m in pattern.finditer(text)]
+    if len(found) == 1:  # one reading cannot be mistaken for another, but IT load can still be mistaken for the total
+        doubts = [doubt for doubt in doubts if "; read as " not in doubt or ({"it", "total"} <= set(re.findall(r"\w+", doubt)) and not (temps and NORMAL.search(text)))]
     if left := soalkuasa.unused(text, used, pusatdata.PLACE):
         doubts.append(f"not used: {', '.join(left[:4])}")
     total, it, pue, how = work(found, reported[0] if reported else None)
@@ -183,8 +188,12 @@ async def answer(ask, client):
     no_period = [read for kind, _, read in found if kind == "energy_without_period" or (kind.startswith("energy_") and not paired)]
     single = [kw for kind, kw, _ in found if kind == "unlabelled"]
     asked = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
+    question = asked
     asked = "" if POWER.search(asked) or ENERGY.search(asked) else asked  # a question that carries its own readings names them, not what it asks for
     wants_it = it is not None and label_kuasa.label(asked, {k: opts["labels"][k] for k in ("it", "total")}) == "it"
+    if len(found) == 1 and pue is None and any("; read as total" in doubt for doubt in doubts) and label_kuasa.label(asked, opts["labels"]) == "total":
+        return reply(f"The total power cannot be determined: {show(total)} kW is the only power reading and the question calls it IT load as well.",
+                     verdict="undetermined", method=METHOD, confidence="partial", fields={"facility": named(ask, text), "power_kw": None}, limitations=LIMITS)
     power = it if wants_it or total is None else total
     if power is None and len(single) == 1 and len(found) == 1:
         power, loose = single[0], []  # one reading and nothing else: it is the draw asked about
@@ -236,8 +245,10 @@ async def answer(ask, client):
             parts.append(f"PUE {show(pue)}" + (f" ({split})" if split else ""))
     elif pue is not None:
         parts.append(f"The PUE of {who} is {show(pue)}")
-    if pue is None and total is None and re.search(r"\bPUE\b|effectiveness", asked, re.I):
-        parts.insert(0, f"The PUE of {who} cannot be calculated: the total facility power is missing")
+    if pue is None and (total is None or it is None) and re.search(r"\bPUE\b|effectiveness", asked, re.I):
+        parts.insert(0, f"The PUE of {who} cannot be calculated: the {'total facility' if total is None else 'IT'} power is missing")
+    elif any(doubt.startswith("the IT power was asked for") for doubt in doubts):
+        parts.insert(0, f"The IT power of {who} cannot be worked out: neither the PUE nor the overhead was given")
     if inlet is not None:
         parts.append(f"inlet {show(inlet, 1)} °C" if parts else f"The inlet temperature of {who} is {show(inlet, 1)} °C")
     named_inlet = len(temps) == 1 or re.search(r"\b(?:inlet|intake|supply|cold\s?aisle)\b", text, re.I) and re.search(r"\breturn|\bexhaust|\boutlet|\bhot\s?aisle", text, re.I)
@@ -246,6 +257,13 @@ async def answer(ask, client):
         parts[0] = f"{'Yes' if good else 'No'}, the inlet temperature of {who} is {show(inlet, 1)} °C, {'inside' if good else 'outside'} the recommended {low}–{high} °C"
         flags = []
     impossible = [f for f in flags if "cannot" in f]
+    if not impossible and not body and inlet is not None and parts and yes_no(text) and NORMAL.search(question) and not re.match(r"(?:Yes|No)\b", parts[0]) \
+            and (INLET.search(text) or not pusatdata.ELSEWHERE.search(text)):
+        reason = "; ".join(flags) or f"the inlet temperature of {show(inlet, 1)} °C is inside the recommended {low}–{high} °C"
+        parts[0], flags = f"{'No' if flags else 'Yes'}, {reason}. {parts[0][0].upper()}{parts[0][1:]}", []
+        judged = "out_of_range" if parts[0].startswith("No") else "in_range"
+    else:
+        judged = None
     if impossible and yes_no(text) or re.search(r"\bplausib|\bpossible|\brealistic", asked, re.I) and pue is not None:
         lead = f"{'No, that is not possible' if impossible else 'Yes, that is possible'}: "
         parts[0] = lead + parts[0][0].lower() + parts[0][1:]
@@ -253,18 +271,19 @@ async def answer(ask, client):
     head += (" Check: " + "; ".join(flags) + ".") if flags else ""
     if yes_no(text) and not re.match(r"(?:Yes|No)\b", head):
         doubts.append("the yes or no that was asked for could not be decided")
+    unsure = []  # told beside the answer (`limits`) and by the confidence, not inside the answer
     if loose:
-        head += f" Not placed (no total / IT / cooling label next to it): {', '.join(loose[:3])}."
+        unsure.append(f"Not placed (no total / IT / cooling label next to it): {', '.join(loose[:3])}.")
     if doubts:
-        head += " Not certain: " + "; ".join(doubts) + "."
+        unsure.append("Not certain: " + "; ".join(doubts) + ".")
     if no_period:
         head += f" Energy without a period, so no power can be worked out from it: {', '.join(no_period[:3])}."
         loose = loose + no_period
     contradicted = said is not None and kind == "claim" and bool(parts) and parts[0].startswith("No,")
-    verdict = ("inconsistent" if contradicted or any("cannot" in f or "differs" in f for f in flags) else "out_of_range" if flags else
+    verdict = judged or ("inconsistent" if contradicted or any("cannot" in f or "differs" in f for f in flags) else "out_of_range" if flags else
                "in_range" if parts else "not_computed")
     head += in_unit(text, power)
-    limitations = ["Computed from the readings written in the question; no meter or DCIM system is read.",
+    limitations = [*unsure, "Computed from the readings written in the question; no meter or DCIM system is read.",
                    "Energy over a period becomes an average power; a month counts as the configured number of hours."]
     sure = power is not None and not loose and not doubts and (contradicted or verdict != "inconsistent")
     return reply(head, verdict=verdict, method=METHOD, confidence="computed" if sure else "partial", value=power, unit="kW",

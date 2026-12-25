@@ -208,7 +208,7 @@ servis:
       file_max_age_days: 7     # older list copies lower the confidence
       particles: [al, el, bin, ibn, de, da, la, of, and, the, van, von, der]  # neither matched nor missed
       no_one: [this, that, he, she, they, it, him, her, them, someone, anyone, person, people, entity, company, name, my, our, a, the, customer, client, supplier, vendor, following]
-      not_names: [Match, Lists, Vessel, Ship, Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
+      not_names: [Counterparty, Customer, Client, Supplier, Vendor, Due, Diligence, Screening, Match, Lists, Vessel, Ship, Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
                   OFAC, SDN, EU, UN, UK, US, USA, HMT, OFSI, FCDO, HM, Treasury, Sanctions, Sanction, List, Lists, Consolidated, European, Union, United, Nations, Kingdom, States,
                   Security, Council, Specially, Designated, Nationals, Office, Foreign, Assets, Control, DOB, Born, Name, Person, Entity, Company, Individual, January, February,
                   March, April, May, June, July, August, September, October, November, December, Give, Return, Yes, No, AML, KYC, PEP,
@@ -257,7 +257,8 @@ servis:
         bad: [hash does not match, hashes do not match, hash mismatch, checksum does not match, checksum mismatch, invalid signature, signature is invalid, signature is not valid,
               signature does not verify, signature verification failed, signature failed, seal is broken, was altered after signing, was modified after signing, edited in photoshop, font change,
               does not add up, do not add up, commission had expired, commission expired before, has no record of, have no record of,
-              reported as invalid, shown as invalid]
+              reported as invalid, shown as invalid, mismatched fonts, inconsistent fonts, different fonts, no watermark, missing watermark,
+              does not appear in the, do not appear in the, is self-signed]
         ok: [hash matches, hashes match, checksum matches, signature is valid, valid signature, signature verifies, signature verified]
     compute: "hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains checked link by link"
     sources: "data in the question; the linked file when a link is given"
@@ -420,7 +421,7 @@ servis:
         commons-collections: commons-collections:commons-collections
         fastjson: com.alibaba:fastjson
         snakeyaml: org.yaml:snakeyaml
-      not_packages: [version, release, from, to, upgrade, update, since, before, after, and, or, of, on, in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than]
+      not_packages: [openssl, openssh, nginx, apache, tomcat, linux, windows, ubuntu, debian, macos, android, ios, mysql, postgresql, curl, chrome, firefox, wordpress, version, release, from, to, upgrade, update, since, before, after, and, or, of, on, in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than]
       code_patterns:               # weakness -> CWE, severity and pattern, read only when the text holds code
         SQL built by joining strings: {cwe: CWE-89, severity: high, fix: "use bound parameters", pattern: "(?i)[\"'](?:select|insert|update|delete)\\b[^\"'\\n]*(?:=|\\(|like|values)\\s*'?[\"']\\s*(?:\\+|%|\\.\\s*\\$)|f[\"'](?:select|insert|update|delete)\\b[^\"\\n]*\\{|`(?:select|insert|update|delete)\\b[^`]*\\$\\{"}
         shell command built from input: {cwe: CWE-78, severity: high, fix: "pass a list of arguments without a shell", pattern: "\\b(?:os\\.(?:system|popen)|child_process\\.exec|exec(?:Sync)?|shell_exec|passthru|system)\\s*\\(\\s*(?:f[\"'][^\"'\\n]*\\{|[\"'`][^\"'`\\n]*(?:[\"']\\s*[+.]|\\$\\{))|subprocess\\.\\w+\\([^)\\n]*shell\\s*=\\s*True"}
@@ -428,7 +429,7 @@ servis:
         external call before the balance is updated (reentrancy): {cwe: CWE-841, severity: high, fix: "update the balance before the call, or add a reentrancy guard", pattern: "(?s)\\.call(?:\\.value\\s*\\(|\\s*\\{\\s*value\\s*:).{0,300}?\\bbalances?\\w*\\[[^\\]]+\\]\\s*(?:-=|=\\s*(?:0|balance))"}
         tx.origin used to authorise: {cwe: CWE-477, severity: high, fix: "use msg.sender", pattern: "\\btx\\.origin\\s*==|==\\s*tx\\.origin"}
         unsafe deserialisation: {cwe: CWE-502, severity: high, fix: "use a safe format or yaml.safe_load", pattern: "\\bpickle\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*Safe)|\\bunserialize\\s*\\(\\s*\\$_"}
-        HTML written from input: {cwe: CWE-79, severity: medium, fix: "write it as text or escape it", pattern: "\\.innerHTML\\s*\\+?=(?!\\s*[\"'`][^\"'`+$]*[\"'`]\\s*(?:;|$))|\\becho\\s+\\$_(?:GET|POST|REQUEST)"}
+        HTML written from input: {cwe: CWE-79, severity: medium, fix: "write it as text or escape it", pattern: "\\.innerHTML\\s*\\+?=(?!\\s*[\"'`][^\"'`+$]*[\"'`]\\s*(?:;|$))|\\becho\\s+\\$_(?:GET|POST|REQUEST)|\\bres\\.(?:send|write|end)\\s*\\([^;\\n]*(?:\\+\\s*|\\$\\{\\s*)req\\."}
         contract that anyone can destroy: {cwe: CWE-284, severity: high, fix: "let only the owner call it", pattern: "function\\s+\\w+\\s*\\([^)]*\\)\\s*(?:public|external)\\s*\\{(?![^}]*(?:require|owner))[^}]*\\bselfdestruct\\s*\\("}
         copy without a length check: {cwe: CWE-120, severity: high, fix: "use a bounded copy and check the length", pattern: "\\b(?:strcpy|strcat|gets)\\s*\\("}
         certificate check turned off: {cwe: CWE-295, severity: medium, fix: "leave the check on", pattern: "\\bverify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|InsecureSkipVerify\\s*:\\s*true"}
@@ -453,7 +454,7 @@ servis:
     options:
       vies_states: [AT, BE, BG, CY, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, XI]
       prefix_alias: {GR: EL}     # Greek numbers are written GR but VIES knows them as EL
-      not_names: [Is, Are, Can, Could, Should, Does, Do, Has, Check, Verify, Validate, Confirm, Please, Vendor, Supplier, Company, Our, The, A, We, EU]
+      not_names: [Is, Are, Can, Could, Should, Does, Do, Has, Check, Verify, Validate, Confirm, Please, Vendor, Supplier, Company, Our, The, A, We, EU, VAT, TVA, BTW, MwSt, Tax, ID, Number, Registration]
       not_in_vies: {GB: "Great Britain (since 2021)", "NO": Norway, CH: Switzerland, US: the United States}
     compute: "VAT number validity from VIES, the registered name compared with the vendor, and the vendor screened against the sanctions lists; three results, one verdict"
     sources: "VIES (European Commission); the sanctions lists of sanctions-screen"
@@ -486,7 +487,7 @@ servis:
       brief_chars: 80        # the intent's limit for brief
       skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
       request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
-      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer-reviewed) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "who wrote", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "is there (?:a |any )?(?:systematic review|meta-analysis|review|study|research|paper) (?:of|on|about)", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer[- ]reviewed|\\d+) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "who wrote", "who (?:are|is|were|was) the authors? of (?:the )?(?:paper )?", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "is there (?:a |any )?(?:systematic review|meta-analysis|review|study|research|paper) (?:of|on|about)", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
     compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
     sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print

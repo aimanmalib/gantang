@@ -6,16 +6,16 @@ from teras import kerentanan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = (
     "cvss_base_score is the NVD's own CVSS v3.1 base score (v3.0, v4.0 or v2.0 only when there is no v3.1; the CVE record when the NVD has none). Priority: P1 = in the CISA "
     "catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; "
     "P3 = CVSS of 7 or more, or EPSS of 0.1 or more; P4 = the rest. An exposed or critical asset named in the question moves it one step up, an isolated or test one step "
-    "down (a known exploited one never below P2). Several CVEs are ordered by priority, then EPSS, then CVSS."
+    "down (a known exploited one never below P2). Several CVEs are ordered by priority, then EPSS, then CVSS. The "
+    "answer gives the base score first, then the priority. Without a CVE id the same table is applied to the figures in the question."
 )
 WHY_DISTINCT = "Ranks by evidence of exploitation first and score second, shows each of the four inputs, and adjusts for the asset the question names."
 EXAMPLE = "How urgent is CVE-2021-44228 on an internet-facing server?"
-SCORE = re.compile(r"\b(?:what|which|give|tell|get|find|show)\b[^.?!]{0,40}\b(?:cvss|base score|severity score|score)\b", re.I)
 STEPS = ["P1", "P2", "P3", "P4"]
 GIVEN_SCORE = re.compile(r"\bCVSS(?:\s*v?[234]\.[01])?(?:\s+(?:base|score|of|is|rating))*\s*[:=]?\s*(\d{1,2}(?:\.\d)?)(?![\d.]|\s*%)", re.I)
 GIVEN_EPSS = re.compile(r"\bEPSS(?:\s+(?:score|probability|of|is))*\s*[:=]?\s*(\d{1,3}(?:\.\d+)?|\.\d+)\s*(%|percent)?", re.I)
@@ -147,7 +147,7 @@ async def answer(ask, client):
     note = f", moved {'up' if move < 0 else 'down'} for the asset ({words})" if move and (len(rows) > 1 or priority != STEPS[base or 0]) else ""
     if len(rows) == 1:
         lead = f"{top.cve}: {priority}, {MEANING[priority]} (within {rule['due_days'][priority]} days)" if priority else f"{top.cve} cannot be ranked yet"
-        first = f"The CVSS v{top.version} base score of {top.cve} is {top.score:g} ({severity(top.score)}). " if top.score is not None and SCORE.search(ask.question) else ""
+        first = f"The CVSS v{top.version} base score of {top.cve} is {top.score:.1f} ({severity(top.score)}). " if top.score is not None else ""
         body = f"{first}{lead}, because {why}{note}. {facts(top)[0].upper()}{facts(top)[1:]}.{about(top)}"
     else:
         body = f"Fix in this order: {', '.join(found.cve for found, _, _ in rows)}. " + " ".join(

@@ -1,0 +1,110 @@
+version: '1'
+kind: miner
+slug: gantang-vuln-triage
+name: Gantang vuln-triage
+description: 'Priority from known exploitation, exploit probability, CVSS and the exposure of the asset named, by a fixed table; several CVEs in the order to fix them. Ranks by evidence of exploitation first and score second, shows each of the four inputs, and adjusts for the asset the question names. Sources: CISA KEV, EPSS (FIRST), NVD, CVE records. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/vuln-triage
+  external_path: /m/vuln-triage
+  method: GET
+  description: 'cvss_base_score is the NVD''s own CVSS v3.1 base score (v3.0, v4.0 or v2.0 only when there is no v3.1; the CVE record when the NVD has none). Priority: P1 = in the CISA catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; P3 = CVSS of 7 or more, or EPSS of 0.1 or more; P4 = the rest. An exposed or critical asset named in the question moves it one step up, an isolated or test one step down (a known exploited one never below P2). Several CVEs are ordered by priority, then EPSS, then CVSS. The answer gives the base score first, then the priority. Without a CVE id the same table is applied to the figures in the question.'
+  intents:
+  - VULNERABILITY_TRIAGE_GENERAL
+  params:
+    query:
+      required:
+      - name: cve_id
+        type: string
+        intents:
+        - '*'
+        description: CVE identifier
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - cve_id
+  properties:
+    cve_id:
+      type: string
+      description: CVE identifier
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    cvss_base_score:
+      type: number
+      description: CVSS v3.1 base score (0.0 to 10.0) of vulnerability {key}, the NVD primary score (not an EPSS probability or percentile)
+intent_mapping:
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: /m/vuln-triage
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      cve_id:
+        from: cve_id
+    output:
+      cvss_base_score:
+        path: cvss_base_score
+semantics:
+  supported_intents:
+  - VULNERABILITY_TRIAGE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

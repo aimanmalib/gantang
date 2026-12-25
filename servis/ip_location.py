@@ -130,7 +130,7 @@ async def answer(ask, client):
     if net:
         text += f" It belongs to {net['operator'] or 'an unnamed network'} (AS{net['asn']}), announced as {net['prefix']}."
     elif reading:
-        text += " No network announces it at the moment."
+        text += " The routing data read (Team Cymru) has no entry for it."
     confidence = "single"
     if spot.get("country_code") and net.get("country"):
         agree = spot["country_code"] == net["country"]

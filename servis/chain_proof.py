@@ -22,6 +22,7 @@ LEFT, CAME = (
                rf"|(?P<b>{FIGURE})(?:\s{{1,3}}[A-Za-z]{{2,10}})?\s{{1,3}}(?:(?:is|are|was|were)\s{{1,3}})?(?:{words})\b", re.I)
     for words in ("locked|burned|burnt|deposited", "minted|released|received|credited")
 )
+STATE_WORD = re.compile(r"\b(balance|nonce)s?\b", re.I)  # the figure a question compares instead of the code
 OTHER_HASH = re.compile(r"\b(?:root|message|block hash|proof|leaf)\b", re.I)  # words for a 64-digit value that is no transaction
 EMBEDDED = re.compile(r"\{.*\}", re.S)
 
@@ -130,6 +131,11 @@ async def address_check(ask, client, address, chains):
         status, head = "deployed on some chains only", f"No. {address} is a contract on {listed(with_code)} but has no code on {listed(bare)}."
     else:
         status, head = "different contract code", f"No. {address} is a contract on {listed(chains)}, but the code is not the same."
+    if complete and (asked := STATE_WORD.search(ask.question)):
+        word = asked[1].lower()
+        same = len({getattr(item, word) for item in held}) == 1
+        status = f"{word}s {'equal' if same else 'differ'}"
+        head = f"{'Yes' if same else 'No'}. The {word}s of {address} on {listed(chains)} are {'equal' if same else 'not equal'}."
     details = " ".join(f"{title(i.chain)} block {i.block:,}: nonce {i.nonce}, balance {amount(i.balance, 18)} {evm.settings()['chains'][i.chain]['native']}." for i in held)
     return reply(f"{head} {details} Each account was checked with a Merkle proof against the block's state root.",
                  verdict="incomplete" if same is None else "consistent" if same else "inconsistent", method=METHOD, confidence="agreed" if complete else "partial",
