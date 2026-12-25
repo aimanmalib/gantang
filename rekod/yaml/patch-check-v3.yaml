@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-patch-check
+name: Gantang patch-check
+description: 'The recorded CI result of a public run, commit or pull request, or the results in the question combined failure-first; a diff''s hunks, fit and syntax; no code is run. Reads the recorded result of every check of a commit, and checks a diff itself (hunk counts, applies to the original, syntax); never runs the code. Sources: GitHub REST API, GitLab.com REST API, or results and diff written in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/patch-check
+  external_path: /m/patch-check
+  method: GET
+  description: 'A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from the host''s public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the outcome next to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals and exit codes; the last attempt counts, and a check marked as not required does not. A diff in the question is parsed: every hunk must hold the number of lines its header says, it must apply to an original file when one is given, and new or patched Python and JSON files must parse. Results are combined with failure first: success only when nothing failed, timed out, was cancelled or is pending. A project named without its owner is taken as the most starred repository of that name, and the answer says so. No code is run.'
+  intents:
+  - CODE_PATCH_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: patch
+        type: string
+        intents:
+        - '*'
+        description: Repository and commit, pull request or CI run to check
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - patch
+  properties:
+    patch:
+      type: string
+      description: Repository and commit, pull request or CI run to check
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    conclusion:
+      type: string
+      description: Result of the CI run or check for the patch
+    passed:
+      type: boolean
+      description: Whether the patch's checks / tests passed
+    commit:
+      type: string
+      description: Commit SHA or ref checked
+    pipeline:
+      type: string
+      description: Name or URL of the CI run or pipeline
+intent_mapping:
+  CODE_PATCH_VERIFY_GENERAL:
+    endpoint: /m/patch-check
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      patch:
+        from: patch
+    output:
+      conclusion:
+        path: conclusion
+      passed:
+        path: passed
+      commit:
+        path: commit
+      pipeline:
+        path: pipeline
+semantics:
+  supported_intents:
+  - CODE_PATCH_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

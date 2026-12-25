@@ -1,23 +1,26 @@
 """Patch check: the CI result recorded for a run, commit or pull request, or the results written in the question; a diff is checked without running any code."""
 import re
 
-from teras import ci, larian, ringkasan_ci, tampalan
+from teras import ci, ci_nama, larian, ringkasan_ci, tampalan
 from teras.balasan import missing, reply, unavailable
 from teras.klien import SourceDown
 from teras.soalan import sentences
 from teras.tetapan import ci_records
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from "
           "the host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the "
           "outcome next to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals and exit codes; the last attempt "
           "counts, and a check marked as not required does not. A diff in the question is parsed: every hunk must hold the number of lines its header "
           "says, it must apply to an original file when one is given, and new or patched Python and JSON files must parse. Results are combined with "
-          "failure first: success only when nothing failed, timed out, was cancelled or is pending. No code is run.")
+          "failure first: success only when nothing failed, timed out, was cancelled or is pending. A project named without its owner is taken as the "
+          "most starred repository of that name, and the answer says so. No code is run.")
 WHY_DISTINCT = "Reads the recorded result of every check of a commit, and checks a diff itself (hunk counts, applies to the original, syntax); never runs the code."
 EXAMPLE = "Did the checks pass for https://github.com/psf/requests/actions/runs/51690874457?"
 SHA = re.compile(r"(?<![\w/])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w/])", re.I)
 URL = re.compile(r"https?://[^\s)>\]\"']+")
+HOSTS = {"github": "GitHub", "gitlab": "GitLab"}
+KINDS = {"pull": "pull request", "check": "check run", "number": "run (among the newest 100) with number"}
 RUN = re.compile(r"\b(?:(?:ci|workflow|pipeline|build|job|actions?)\s+run|pipeline|workflow|build|job|run)\s+#?\d{1,12}\b", re.I)
 
 
@@ -86,6 +89,17 @@ def ci_checks(text, raw):
 def claimed(reading):
     """A single outcome without counts ("run 123 passed", "all checks are green") is a claim about the record, not a list of results."""
     return len(reading.outcomes) <= 1 and not reading.counts
+
+
+ASKING = re.compile(r"\W*(?:please\s+|can you\s+|could you\s+|i need (?:you )?to\s+)*(?:verify|confirm|check|validate|determine|find out|tell me|(?:is it|it is) true)\b",
+                    re.I)
+QUERY = re.compile(r"\W*(?:did|does|do|is|are|was|were|has|have|had|can|could|should|will|would)\b[^\n]*\?\s*$", re.I)
+
+
+def without_asked(text):
+    """The text without the sentences that ask or that hand over a claim to verify: what they say is not evidence."""
+    parts = [text[a:b] for a, b in sentences(text)]
+    return " ".join(part for part in parts if not ASKING.match(part) and not QUERY.match(part))
 
 
 def asked_check(text, checks):
@@ -161,18 +175,28 @@ async def answer(ask, client):
             text = f"{ask.get('patch')}\n{text}"
             ours, files = diff_checks(text, ask.options["apply_fuzz_lines"])
             theirs, reading, seen, note = ci_checks(ci.find(tampalan.without_code(text))[1], text)
-    unread = None
+    if len(theirs) == 1 and theirs[0][2] == "as written" and claimed(reading) and larian.read(without_asked(rest), checks=True).empty():
+        theirs = []  # "Verify that PR 12 passed all tests" is the claim, not a result
+    unread = how = None
+    if not ref and not ours and not theirs and claimed(reading) and (loose := ci_nama.find(rest) or ci_nama.find(tampalan.without_code(ask.get("patch")))):
+        try:
+            ref, how = await ci_nama.resolve(client, loose)
+        except SourceDown as reason:
+            return unavailable(str(reason), METHOD)
     if ref and not ours and claimed(reading):
         try:
             record = await ci.look_up(client, ref)
         except SourceDown as reason:
             record, unread = None, str(reason)
+        if record and how:
+            record.notes.insert(0, how)
         if record and (record.conclusion or not theirs):
             return from_record(record, rest, ci_records()["shown"])
         if not theirs:
             if unread:
                 return unavailable(unread, METHOD)
-            return reply(f"{ref.host.capitalize()} holds no public {ref.kind} {ref.ident} of {ref.repo}, so no check result can be read for it.", verdict="not_found",
+            return reply(f"{HOSTS[ref.host]} holds no public {KINDS.get(ref.kind, ref.kind)} {ref.ident} of {ref.repo}, "
+                         "so no check result can be read for it.", verdict="not_found",
                          method=METHOD, confidence="partial", fields={"conclusion": None, "passed": None, "commit": None, "pipeline": None},
                          limitations=["A private repository looks the same as one that does not exist."])
     if ours and theirs and ours[0][:2] == ("diff format", "failure") and larian.combined(c for _, c, _ in theirs) == "success" \
@@ -180,7 +204,13 @@ async def answer(ask, client):
         ours = [("diff format", "neutral", ours[0][2] + "; the tests that were run count, not the header of the pasted diff")]
     every = theirs + ours
     if not every:
-        return missing(["the run, commit or pull request to look up (with its repository), the CI check results, or the diff"], EXAMPLE, METHOD)
+        point = next((m for pattern in (ci.PULL, ci.RUN, ci.COMMIT) if (m := pattern.search(rest))), None)
+        body = missing(["the run, commit or pull request to look up (with its repository), the CI check results, or the diff"], EXAMPLE, METHOD)
+        if point:
+            body["answer"] = (f"It cannot be verified whether the checks passed: the question names {point.group().strip()} but not its repository, "
+                              "and it holds no check results. "
+                              f"Name the repository as owner/name, or paste the results. Example: {EXAMPLE}")
+        return body
     conclusion = larian.combined(c for _, c, _ in every)
     passed = conclusion == "success"
     commit = seen or next(iter(SHA.findall(tampalan.without_code(text))), None)

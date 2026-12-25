@@ -31,5 +31,13 @@ conclusions:
   scheduled: pending
   manual: pending
 
+# A project named without its owner (teras/ci_nama.py): the repository of exactly that name with the most stars, if it has at least this many.
+min_stars: 500
+not_projects: [a, an, the, this, that, these, those, my, our, your, his, her, their, its, it, any, all, each, some, every, new, last, latest, next, same, first, whole, github, gitlab, git,
+  ci, cd, pr, mr, main, master, develop, trunk, head, branch, repo, repository, project, commit, commits, build, builds, run, runs, job, jobs, test, tests, check, checks, lint, unit,
+  pull, request, merge, patch, workflow, pipeline, actions, production, staging, release, status, result, results, success, failure, failed, passed, pass, green, red, merged, open, closed,
+  which, what, whether, when, why, how, is, was, are, were, did, does, do, has, have, had, for, of, in, "on", to, from, at, and, "or", "not", we, i, you, they, there, monday, tuesday, wednesday,
+  thursday, friday, saturday, sunday, today, yesterday, order, time, me, us, them, review, code, file, change, changes, fix, bug, issue, python, javascript, java, linux, windows, macos, ubuntu, node, "yes", "no", "true", "false", fail, app, src, lib, docs, api, web, frontend, backend]
+
 # "src/app" is a path, not a repository: a bare owner/name with one of these endings is not looked up.
 file_endings: [py, ts, tsx, jsx, go, rs, java, rb, c, h, cpp, cs, php, json, yml, yaml, toml, md, txt, sh, lock, cfg, ini, html, css, sql]

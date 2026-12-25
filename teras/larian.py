@@ -52,7 +52,8 @@ def _vocabulary():
     success = "|".join(re.escape(w) for w in runs()["outcomes"]["success"] if w.isalpha())
     every = re.compile(rf"(?<!not )(?<!n't )\b(?:all(?:\s+(?:of\s+(?:the|them)\s+)?\d+)?(?:\s+(?:the\s+)?(?:tests?|checks?|jobs?|specs?))?|everything(?:\s+else)?)\s+"
                        rf"(?:(?:have|has|are|is|were|was)\s+)?(?:{success})\b", re.I)
-    count = re.compile(rf"\b(\d{{1,6}}|{'|'.join(NUMBER_WORDS)})\s+(?:(?:tests?|checks?|jobs?|specs?)\s+)?(?:(?:also|all|have|had|were|are|now|still)\s+)?"
+    count = re.compile(r"(?<!build )(?<!run )(?<!job )(?<!pipeline )(?<!workflow )(?<!PR )(?<!request )(?<!number )(?<!#)"  # "build 88 passed" counts nothing
+                       rf"\b(\d{{1,6}}|{'|'.join(NUMBER_WORDS)})\s+(?:(?:tests?|checks?|jobs?|specs?)\s+)?(?:(?:also|all|have|had|were|are|now|still)\s+)?"
                        rf"({alternation})(?![\w-])", re.I)
     return words, outcome, every, count
 

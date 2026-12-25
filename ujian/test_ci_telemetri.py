@@ -189,3 +189,53 @@ def test_the_header_of_a_pasted_diff_does_not_outweigh_tests_that_ran():
     diff = "--- a/p.py\n+++ b/p.py\n@@ -10,3 +10,3 @@\n def f():\n-    return 1\n+    return 2\n"
     assert ask("patch-check", diff + "\n$ python -m unittest\n.....\nRan 5 tests in 0.003s\n\nOK\nDid it pass?")["conclusion"] == "success"
     assert ask("patch-check", diff + "Is the patch valid?")["conclusion"] == "failure"
+
+
+def star(name, stars=9000):
+    return {"full_name": name, "name": name.split("/")[1], "stargazers_count": stars, "repository": {"full_name": name, "fork": False}}
+
+
+@pytest.mark.parametrize(("question", "ref"), [
+    ("Repository: o/r PR: 12", ci.Ref("github", "pull", "o/r", "12")),
+    ("Did the last CI run of o/r succeed?", ci.Ref("github", "commit", "o/r", "HEAD")),
+    ("Did the latest commit on main of o/r pass CI?", ci.Ref("github", "commit", "o/r", "main")),
+    ("Did v2.32.3 of o/r pass its checks?", ci.Ref("github", "commit", "o/r", "v2.32.3")),
+    ("status of actions/runs/36454554828 in o/r", ci.Ref("github", "run", "o/r", "36454554828")),
+    ("Did run #5120 of o/r succeed?", ci.Ref("github", "number", "o/r", "5120")),
+    ("Did the patch for issue #1234 in o/r pass?", None),
+    ("Is this a pass/fail check?", None),
+    ("Does the api in src/app pass its tests?", None),
+])
+def test_more_ways_to_name_a_result(question, ref):
+    assert ci.find(question)[0] == ref
+
+
+@pytest.mark.parametrize("question", ["Did CI pass for tool PR 12?", "Verify that PR 12 in the tool repository passed all tests.", "Did pull request #12 of Tool go green?"])
+def test_a_project_without_its_owner_is_the_most_starred_one(question):
+    pages = commit(("unit", "failure"))
+    pages = {path.replace("o/r", "big/tool"): page for path, page in pages.items()}
+    pages |= {"search/repositories": {"items": [star("other/tool-kit", 99999), star("big/tool"), star("small/tool", 600)]},
+              "repos/big/tool/pulls/12": {"head": {"sha": SHA}, "html_url": "https://github.com/big/tool/pull/12", "state": "closed", "merged": True}}
+    body = ask("patch-check", question, Host(pages))
+    assert body["passed"] is False and any("big/tool, the most starred repository" in line for line in body["limits"])
+
+
+def test_a_little_known_repository_is_not_guessed():
+    pages = {"search/repositories": {"items": [star("small/tool", 3)]}, "search/commits": {"items": [star("copy/tool", 3)]}}
+    for question in ("Did CI pass for tool PR 12?", f"Is commit {SHA} green?"):
+        body = ask("patch-check", question, Host(pages))
+        assert body["verdict"] == "insufficient_input" and "cannot be verified" in body["answer"]
+
+
+@pytest.mark.parametrize("question", ["Verify that commit a1b2c3d passed all tests.", "Please confirm that build 88 succeeded.", "Is it true that the lint job passed?",
+                                      "Can you check that PR 7 passed?"])
+def test_a_claim_to_verify_is_not_its_own_evidence(question):
+    body = ask("patch-check", question, Host({}))
+    assert body.get("passed") is None and body["confidence"] < 0.6
+
+
+def test_the_log_line_holds_an_outline_and_no_words():
+    from app import outline
+    service = katalog.live()["patch-check"]
+    line = outline(service, {"question": "Did secretword/tool PR 12 pass? https://github.com/x/y", "patch": "secretword", "other-secret": "1"})
+    assert line == "given=question+patch size=000 has=url+github+slug+digits+asks" and "secret" not in line

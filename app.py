@@ -3,7 +3,7 @@
     uv run python app.py            # listens on 0.0.0.0:8080 (HOST and PORT override it)
 
 Questions are never written anywhere. The server access log is off because it would contain them; one line per request records the
-service, the status and the time taken.
+service, the verdict, the time taken and an outline (size, which parameters, does it hold a URL, a table ...).
 """
 import asyncio
 import logging
@@ -23,6 +23,17 @@ from teras.tetapan import ROOT, limits
 SPACES = re.compile(r"[^\S\n]+")
 YAML_FILE = re.compile(r"[a-z0-9-]+-v[0-9]+\.yaml")
 log = logging.getLogger("gantang")
+OUTLINE = {
+    "url": r"https?://", "github": r"github", "gitlab": r"gitlab", "slug": r"(?<![\w-])[\w-]{1,40}/[\w.-]", "hash": r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b",
+    "digits": r"\d", "json": r"[{\[]\s*[\"{]", "table": r"\|.*\|", "lines": r"\n[^\n]+\n", "diff": r"(?m)^@@ ", "asks": r"\?",
+}
+
+
+def outline(service, params):
+    """What a question looked like, in words from the fixed list above: enough to see why a service asked for more input, nothing of what was said."""
+    known = [name for name in ("question", *(param["name"] for param in service.params())) if params.get(name, "").strip()]
+    text = "\n".join(params[name] for name in known)[:limits()["max_question_chars"]]
+    return f"given={'+'.join(known) or '-'} size={len(text) // 100}00 has={'+'.join(n for n, pattern in OUTLINE.items() if re.search(pattern, text, re.I)) or '-'}"
 
 
 async def run(service, params, client):
@@ -85,8 +96,9 @@ def create_app(client=None):
     def mount(service):
         async def endpoint(request: Request):
             started = time.monotonic()
-            body = await run(service, dict(request.query_params), source_client)
-            log.info("service=%s verdict=%s ms=%d", service.name, body.get("verdict", "value"), (time.monotonic() - started) * 1000)
+            asked = dict(request.query_params)
+            body = await run(service, asked, source_client)
+            log.info("service=%s verdict=%s ms=%d %s", service.name, body.get("verdict", "value"), (time.monotonic() - started) * 1000, outline(service, asked))
             return JSONResponse(body, headers={"Cache-Control": "no-store"})
 
         app.get(f"/m/{service.name}", name=service.name, summary=service.entry["compute"], openapi_extra={"parameters": openapi_params(service)})(endpoint)

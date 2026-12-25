@@ -39,7 +39,8 @@ recompute both sides from the recording.
 
 ## D7. Questions are not stored
 
-The server access log is switched off in code because it would contain the question. One line per request keeps the service name, the verdict and the time. An
+The server access log is switched off in code because it would contain the question. One line per request keeps the service name, the verdict, the time and an outline:
+the size to the nearest hundred characters, which documented parameters were filled, and which of eleven fixed marks the text holds (a URL, a table, JSON, a commit hash ...). An
 internal error logs its type and position only.
 
 ## D8. An amount without a place lowers the confidence
@@ -484,3 +485,15 @@ question with a figure instead of yes or no.
 - "It cannot be determined" is an answer with its reason: a PUE without the IT power, one average for many racks, two sources that conflict, a time without a reading.
 - A reading that no sensor can mean (−127 °C) is named and left out of averages.
 - Still no language model. What the rules do not cover gets a partial answer at half confidence, or a request for the readings.
+
+## D48. A project without its owner, and a claim that is not evidence
+
+The second validation of `patch-check` asked five questions, and three still got `insufficient_input`. The questions themselves are not logged (D7), so ordinary ways to name a result were tried
+instead: 13 of 23 were not looked up.
+
+- "The last run of owner/name", a branch, a version tag, the counter of a run (#5120) and "PR: 12" are read now. A pair such as "pass/fail" or "src/app" is not a repository.
+- "kubernetes PR 145056" names no owner. GitHub's public search gives the most starred repository of exactly that name, if it has at least 500 stars (`config/ci.yaml`), and the answer says which one
+  was read. A full commit id alone is searched the same way; copies of a project hold the same commits, so a little-known one is not accepted.
+- "Verify that PR 12 passed all tests" was answered yes, because the sentence says so. A sentence that asks, or that hands over a claim to verify, no longer counts as a result.
+- "Build 88 succeeded" was read as 88 passed tests. A number after build, run, job, PR or # is its name.
+- The log line got an outline of the question (D7), so that the next refusal can be explained without storing a question.

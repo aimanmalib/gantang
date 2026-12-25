@@ -24,12 +24,16 @@ LAB_URL = re.compile(rf"{LAB}(pipelines|jobs|commit|merge_requests)/(\w{{1,40}})
 AT = re.compile(rf"(?<![\w./@-])({SLUG})\s?@\s?([\w./-]{{1,100}})")
 HASH = re.compile(rf"(?<![\w./@-])({SLUG})\s?#(\d{{1,8}})\b")
 BARE = re.compile(rf"(?<![\w./@:-])({SLUG})(?![\w/])")
-PULL = re.compile(r"\b(?:PR|pull(?:\s+request)?|MR|merge\s+request)\s*(?:number\s+|no\.?\s*)?[#!]?(\d{1,8})\b", re.I)
-RUN = re.compile(r"\b(?:run|workflow|action)s?\s+(?:run\s+)?(?:id\s*)?[:=#]?\s*(\d{6,14})\b", re.I)
+PULL = re.compile(r"\b(?:PR|pull(?:\s+request)?|MR|merge\s+request)\s*[:=]?\s*(?:number\s+|no\.?\s*)?[#!]?(\d{1,8})\b", re.I)
+RUN = re.compile(r"\bactions/runs/(\d{6,14})\b|\b(?:run|workflow|action)s?\s+(?:run\s+)?(?:id\s*)?[:=#]?\s*(\d{6,14})\b", re.I)
 JOB = re.compile(r"\bjob\s+(?:id\s*)?[:=#]?\s*(\d{6,14})\b", re.I)
 PIPELINE = re.compile(r"\bpipeline\s+(?:id\s*)?[:=#]?\s*(\d{5,14})\b", re.I)
 COMMIT = re.compile(rf"(?<![\w/.#-])({SHA})", re.I)
-BRANCH = re.compile(r"\b(?:branch|tag|release)\s+[`'\"]?([\w./-]{1,100})|(?:\bon|\bof)\s+(?:the\s+)?[`'\"]?([\w./-]{1,100})[`'\"]?\s+branch\b", re.I)
+NUMBER = re.compile(r"\b(?:run|build)\s*(?:number\s+|no\.?\s*)?#(\d{1,6})\b", re.I)   # the counter of a workflow, not an id
+TAG = re.compile(r"(?<![\w./-])(v\d+(?:\.\d+){0,3}(?:[.-]?(?:rc|beta|alpha|b|a)\.?\d+)?)(?![\w/]|\.\d)")
+CHECKED = re.compile(r"\b(?:CI|checks?|builds?|tests?|pass\w*|green|workflows?|pipelines?|status|fail\w*|broken)\b", re.I)
+BRANCH = re.compile(r"\b(?:branch|tag|release)\s+[`'\"]?([\w./-]{1,100})|(?:\bon|\bof)\s+(?:the\s+)?[`'\"]?([\w./-]{1,100})[`'\"]?\s+branch\b"
+                    r"|\bon\s+(main|master|develop|trunk)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -62,6 +66,12 @@ def usable(repo):
     return name.strip(".") and name.rsplit(".", 1)[-1].lower() not in ci_records()["file_endings"]
 
 
+def _meant(m, text):
+    """A bare owner/name with no commit, run or pull request beside it: "CI of psf/requests" means its newest commit, "pass/fail" and "and/or" mean nothing."""
+    lead = re.search(r"(?:\b(?:of|in|on|for|at|from|repo(?:sitory)?|project)[:\s`'\"]+(?:the\s+)?|^\W*(?:is|does|has|did|are)\s+)$", text[:m.start()], re.I)
+    return bool(lead) and not re.search(r"#\d", text) and not {part.lower() for part in m[1].split("/")} & {w.lower() for w in ci_records()["not_projects"]}
+
+
 def find(text):
     """(Ref or None, the text without the words that name it)."""
     def out(ref, *spans):
@@ -92,11 +102,13 @@ def find(text):
     for pattern, kind in ((JOB, "job"), (RUN, "run"), (PULL, "pull"), (COMMIT, "commit")):
         for m in pattern.finditer(text):
             if not (repo.start() <= m.start() < repo.end()):
-                return out(Ref("github", kind, name, m[1]), repo.span(), m.span())
-    if m := BRANCH.search(text):
-        if clean(m[1] or m[2]):
-            return out(Ref("github", "commit", name, clean(m[1] or m[2])), repo.span(), m.span())
-    return out(Ref("github", "commit", name, "HEAD"), repo.span()) if repo.re is REPO_URL else (None, text)
+                return out(Ref("github", kind, name, next(filter(None, m.groups()))), repo.span(), m.span())
+    if m := NUMBER.search(text):
+        return out(Ref("github", "number", name, m[1]), repo.span(), m.span())
+    for pattern in (BRANCH, TAG):
+        if (m := pattern.search(text)) and clean(next(filter(None, m.groups()))):
+            return out(Ref("github", "commit", name, clean(next(filter(None, m.groups())))), repo.span(), m.span())
+    return out(Ref("github", "commit", name, "HEAD"), repo.span()) if repo.re is REPO_URL or CHECKED.search(text) and _meant(repo, text) else (None, text)
 
 
 def _gitlab_words(text, out):
@@ -155,6 +167,12 @@ async def _github(ref, read, pages):
             return None
         checks = _named([body])
         return Record(f"job \"{body['name']}\" ({ref.ident}) of {ref.repo}", checks[0][1], body["head_sha"], body["html_url"], checks)
+    if ref.kind == "number":  # "run #5120": among the newest runs, the one with that counter
+        body = await read(f"{base}/actions/runs", per_page=100)
+        held = [one for one in (body or {}).get("workflow_runs", []) if str(one["run_number"]) == ref.ident]
+        if len(held) != 1:
+            return None
+        ref = Ref("github", "run", ref.repo, str(held[0]["id"]))
     if ref.kind == "run":
         path = f"{base}/actions/runs/{ref.ident}" + (f"/attempts/{ref.attempt}" if ref.attempt else "")
         body = await read(path)
