@@ -274,3 +274,4 @@
   | `patch-check` | 22 of 22 | 10 of 10 (adapter 1557), 10 of 10 (foundation) | 2.30 s | 7144, 12:00 |
 - The first attempt at the new `patch-check` got three `insufficient_input` answers of five. Version 1.2.0 followed the same hour (decision D48). Eight more breakages of the new parts were tried
   in the same way: seven were caught, and the eighth (any pair of words with a slash taken as a repository) went unnoticed until two cases were added for it.
+- A check of the released service from outside gave "The PUE of facility 1400 is 1.4" for "facility 1400 kW". A number with a unit is a reading, so it is no longer taken as a name.

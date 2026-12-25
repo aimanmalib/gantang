@@ -241,3 +241,13 @@ def test_the_log_line_holds_an_outline_and_no_words():
     service = katalog.live()["patch-check"]
     line = outline(service, {"question": "Did secretword/tool PR 12 pass? https://github.com/x/y", "patch": "secretword", "other-secret": "1"})
     assert line == "given=question+patch size=000 has=url+github+slug+digits+asks" and "secret" not in line
+
+
+@pytest.mark.parametrize(("question", "start"), [
+    ("IT load 1000 kW, facility 1400 kW. What is the PUE?", "The PUE of the facility is 1.4 "),
+    ("Total facility 1.4 MW and IT load 1 MW, PUE?", "It draws 1,400 kW in total; PUE 1.4 "),
+    ("building 1500kW, IT 1000kW. PUE below 1.6?", "The PUE of the facility is 1.5 "),
+    ("Facility 7 draws 1400 kW, IT load 1000 kW. PUE?", "The PUE of Facility 7 is 1.4 "),
+])
+def test_a_reading_is_not_the_name_of_the_facility(question, start):
+    assert ask("datacenter-pue", question)["answer"].startswith(start)

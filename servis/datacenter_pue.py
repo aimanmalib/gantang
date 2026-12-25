@@ -25,7 +25,8 @@ EACH = re.compile(rf"\b({NUM})\s+(?:[\w-]+\s+){{0,2}}?(?:servers?|nodes?|racks?|
 PUE = re.compile(rf"\bPUE\b\s*(?:of|is|=|:|was|at|reported\s+as|reported|stated|says)?\s*(?:of\s+)?({NUM})(?!\s?(?:%|kW|MW|W))", re.I)
 TEMP = re.compile(r"(-?\d+(?:\.\d+)?)\s?(?:°|º|deg(?:rees?)?)?\s?(C|F|Celsius|Fahrenheit)\b")
 STAMP = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?\b")
-FACILITY = re.compile(r"\b(?i:rack|hall|room|pod|row|cage|site|facility|data\s?cent(?:er|re)|DC|campus|building)\s+(?=[\w-]*[A-Z0-9])([A-Z0-9][\w-]*)"
+FACILITY = re.compile(r"\b(?i:rack|hall|room|pod|row|cage|site|facility|data\s?cent(?:er|re)|DC|campus|building)\s+"
+                      r"(?!\d[\d,]*(?:\.\d+|\s?(?:[GMk]?Wh?|°|[CF]\b|%)))(?=[\w-]*[A-Z0-9])([A-Z0-9][\w-]*)"
                       r"|\b(?:PDU|UPS|RPP|CRAC|CRAH|ATS|GEN)[- ]?(?=\w*\d|[A-Z]\b)[A-Z0-9][\w-]*")
 UNIT = {"gw": 10**6, "mw": 1000, "kw": 1, "w": Decimal("0.001"), "megawatt": 1000, "kilowatt": 1, "watt": Decimal("0.001"), "gwh": 10**6, "mwh": 1000,
         "kwh": 1, "wh": Decimal("0.001")}
