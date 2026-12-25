@@ -194,3 +194,17 @@
   register; that is fixed and tested.
 - `tls-cert` failed the gate twice more: once because a handshake with badssl.com hung, once with a p95 of 8.64 s against a 3-second limit that did not fit it (decision D29). In the
   run that passed, every host was still in the five-minute cache, so its 0.1 s says nothing about a first reading.
+- All nine passed the gate at the public address, sent from the host itself; the last release is `e07837912616`. `po-check` was registered first; the node accepted its descriptor, and the
+  other eight followed at 05:34 UTC on Ethereum Sepolia, each with its single first intent:
+
+  | Service | Golden cases | Judge | p95 of 30 requests | Registration |
+  |---|---|---|---|---|
+  | `po-check` | 13 of 13 | 8 of 10 (adapter 1480), 10 of 10 (foundation) | 0.10 s | 7143 |
+  | `patch-check` | 12 of 12 | 8 of 10 (adapter 1557), 10 of 10 (foundation) | 0.10 s | 7144 |
+  | `test-regression` | 14 of 14 | 8 of 10 (adapter 1429), 9 of 10 (foundation) | 0.12 s | 7145 |
+  | `datacenter-pue` | 15 of 15 | 9 of 10 (adapter 1898) | 0.16 s | 7146 |
+  | `shipment-delay` | 13 of 13 | 9 of 10 (adapter 1641) | 2.65 s | 7147 |
+  | `wash-trading` | 16 of 16 | 9 of 10 (adapter 981) | 1.42 s | 7148 |
+  | `tls-cert` | 14 of 14 | 10 of 10 (foundation) | 0.10 s | 7151 |
+  | `company-register` | 14 of 14 | 10 of 10 (adapter 1434) | 0.95 s | 7150 |
+  | `token-supply` | 13 of 13 | 10 of 10 (adapter 1070) | 0.83 s | 7149 |
