@@ -32,7 +32,7 @@ These keys are golden cases. Their answers are computed like any other answer an
 
 ## Services that connect to a host the caller names
 
-`tls-cert`, `dns-records`, `endpoint-health`, `url-lists`, `mail-auth`: public IP addresses only, ports 80 and 443, at most 3 redirects with every hop
+`tls-cert`, `dns-records`, `endpoint-health`, `url-lists`, `mail-auth`, `document-seal`: public IP addresses only, ports 80 and 443, at most 3 redirects with every hop
 checked again, body at most 1 MB. The SSRF tests are a gate.
 
 ## Before a service is registered

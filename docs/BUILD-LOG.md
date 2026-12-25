@@ -210,3 +210,11 @@
   | `token-supply` | 13 of 13 | 10 of 10 (adapter 1070) | 0.83 s | 7149 |
 
 - By 05:47 UTC the node had read all nine: each `pending` with its intent queued, none rejected. The three pilots are `active` with their intents approved.
+
+## 25 December 2026: wave 2, first six services (code only, nothing released)
+
+- `sanctions-screen`, `weather`, `validator-duty`, `ip-location`, `document-seal` and `chain-proof`, with 74 golden cases (decisions D30 to D34).
+- The second path uses other tools: `grep` over the published list files, the DB-IP file in its CSV form, `dig`, `openssl`, `cast`, and its own arithmetic over the recorded replies.
+- Writing the tests found faults that are now regression tests: a newest block number kept for 60 seconds made proofs of later blocks fail; a damaged certificate block ended in an error;
+  "Are X and Y sanctioned?" was screened as one name; a list of names was cut at its first comma; "my supplier" was taken as part of a name; the area search for stations came back empty.
+- Before release: the two data files have to be on the host (`GANTANG_SANCTIONS_DB`, `GANTANG_GEO_DB` in `deploy/compose.yml`) and refreshed on a schedule, and the judge has to score all six.

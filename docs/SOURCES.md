@@ -4,7 +4,7 @@ What each source allows, in its own words, and what we do about it. A source is 
 that the key in `config/sumber.yaml` and every address behind it are named. All pages were read on 25 December 2026. The quotes are short extracts, not the full terms.
 
 `invoice-match`, `po-check`, `patch-check`, `test-regression` and `datacenter-pue` read no source: they work on what the question states. `wash-trading` reads
-none either when the question lists the trades.
+none either when the question lists the trades, and `document-seal` only reads a file the question links to.
 
 ## Read by a service
 
@@ -24,6 +24,15 @@ none either when the question lists the trades.
 | `portwatch-ports` | International Monetary Fund, IMF PortWatch port database, `services9.arcgis.com` (ArcGIS Online for the IMF) | [IMF Copyright and Usage](https://www.imf.org/en/about/copyright-and-terms); dataset citation on [PortWatch](https://portwatch.imf.org/pages/data-and-methodology) | Under the special terms for statistical data, users "may download, extract, copy, create derivative works, publish, distribute, and use Data" with "attribution to the IMF as the source"; a material transformation "must be stated explicitly". The IMF "prohibits bulk download of information by automated technology without explicit permission". Recommended citation: "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org)." | `shipment-delay` asks for one port by name per question (at most two ports), never the whole table, and keeps each reply for a day. `evidence` names IMF PortWatch; `method` says the delay probability is our own model |
 | `portwatch-disruptions` | IMF PortWatch disruption events by port, `services9.arcgis.com` | As above | As above | One query per port found, kept for an hour. On 25 December 2026 the newest event in this layer was dated 14 August 2026, so most answers will say no event was found |
 | `open-meteo` | Open-Meteo, `api.open-meteo.com` | [Terms](https://open-meteo.com/en/terms) | The free API is for "non-commercial purposes", with "Less than 10'000 API calls per day, 5'000 per hour and 600 per minute", and "You accept to the CC-BY 4.0 licence" | One daily gust forecast per destination port and question, kept for an hour; non-commercial entry. Named in `evidence` with the time it was read |
+| `open-meteo-places` | Open-Meteo geocoding, `geocoding-api.open-meteo.com` | As `open-meteo` | As above; the places are those of GeoNames | One search per place name, kept for a day. `method` names GeoNames |
+| `met-norway` | Norwegian Meteorological Institute, `api.met.no` | [Terms of service](https://api.met.no/doc/TermsOfService), [licence](https://api.met.no/doc/License) | Data under CC BY 4.0. The User-Agent must identify the application (contact details "should" be there), coordinates have at most 4 decimals, fewer than 20 requests a second | `gantang/0.1`, 3 decimals, one request per place, kept for an hour. Named in the answer as "MET Norway" |
+| `nws` | US National Weather Service, `api.weather.gov` | [Disclaimer](https://www.weather.gov/disclaimer) | "in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose" | Places in the United States only, two requests per place, kept for an hour |
+| `metar` | Aviation Weather Center (NOAA), `aviationweather.gov` | [Data API](https://aviationweather.gov/data/api/) | "maximum 100 requests per minute"; a custom User-Agent is asked for | Only when no listed station is close or its file is old; at most two searches per place, kept for ten minutes |
+| `metar-station` | US National Weather Service, `tgftp.nws.noaa.gov` | As `nws` | As `nws` | One small file of a listed station, kept for five minutes |
+| `beacon` | PublicNode, `ethereum-beacon-api.publicnode.com` | As `ethereum` | As `ethereum` | Three requests per validator, kept for two minutes |
+| Sanctions lists (a file, no key) | OFAC, `sanctionslistservice.ofac.treas.gov`; European Commission, `data.europa.eu` and `webgate.ec.europa.eu`; UK Foreign, Commonwealth & Development Office, `sanctionslist.fcdo.gov.uk` | [OFAC list service](https://ofac.treasury.gov/sanctions-list-service), [EU data set](https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions), [UK Sanctions List](https://www.gov.uk/government/publications/the-uk-sanctions-list) | OFAC: "Sanctions list data ready for immediate download". EU: the data set names the "European Commission reuse notice" (Decision 2011/833/EU) as its licence. UK: "All content is available under the Open Government Licence v3.0, except where otherwise stated" | `skrip/sekatan_sqlite.py` downloads six files and makes one summary; the service reads only that. Every answer names the lists and their dates. The files are not in the repository |
+| DB-IP City Lite (a file, no key) | DB-IP, `db-ip.com` | [Download page](https://db-ip.com/db/download/ip-to-city-lite) | "licensed under a Creative Commons Attribution 4.0 International License"; a link back to DB-IP.com is asked for | One monthly file read on the host. `evidence` says "IP Geolocation by DB-IP" with the link |
+| Team Cymru IP to ASN mapping (over DNS, through `doh-cloudflare`) | Team Cymru, zones under `asn.cymru.com` | [Service page](https://www.team-cymru.com/ip-asn-mapping) | A "community service" at "$0 Cost to use"; DNS is "the right call for recurring or high-frequency queries". Country codes are registry data, so it "should not be used for IP geolocation" | Used for prefix, network and country of registration. The place comes from DB-IP; without that file the answer says the place is not known |
 
 **Chainlink price feeds** are contracts on Ethereum and Polygon, read through the two RPC sources above. The [terms](https://chain.link/terms) grant a licence to use the services "in
 accordance with their intended uses and using their designated public interfaces", and forbid extracting data by means "not provided by us". The
@@ -38,6 +47,9 @@ resolver: its answer comes from the zone's own name servers, and Google is one o
 shipped in `certifi` (MPL-2.0). A certificate that passes is looked up in the revocation list (CRL) whose address it carries, published by its issuer for
 anyone to read; the address goes through the same guard (public addresses, ports 80 and 443, at most 1 MB) and each list is kept for an hour.
 
+**Files the caller links to** (`document-seal`) are read once, to hash them, through the same guard: public addresses, ports 80 and 443, at most 1 MB and three redirects.
+Nothing of the file is kept but its hash in the answer.
+
 **Authoritative name servers** (`dns-records`) are asked directly, at most two per question, over the public DNS protocol. There are no terms to accept. Addresses that are not public are refused.
 
 ## Read only to check our own answers
@@ -46,9 +58,15 @@ anyone to read; the address goes through the same guard (public addresses, ports
 |---|---|---|
 | Norges Bank, `data.norges-bank.no` | [Copyright and liability](https://www.norges-bank.no/en/disclaimer/): copies "may be made of material on this website, provided that Norges Bank is quoted as the source" | The reference of `ukur/rujukan.py` for the exchange-rate intents, because no service reads it. The rates go through the Norwegian krone, so they are computed by us |
 | Google Public DNS over plain DNS, `8.8.8.8` | As above | The second path of the `dns-records` golden cases (`skrip/rakam.py`), run by hand when cases are recorded |
+| German Weather Service (DWD), `opendata.dwd.de` | [Legal notice](https://www.dwd.de/EN/service/legal_notice/legal_notice_node.html): open data "may be re-used under the Creative Commons licence conditions CC BY 4.0 providing the source is acknowledged" | Hourly reading of London Heathrow, the reference for the current temperature |
+| Japan Meteorological Agency, `www.jma.go.jp` | [Terms of use](https://www.jma.go.jp/jma/en/copyright.html): Public Data License 1.0, "The user must cite the source" | Reading of the Tokyo station, the reference for the current temperature |
+| Open-Meteo, `api.open-meteo.com` | As above | The reference for the current temperature in Karachi. `weather` reads its forecast, but takes that field from station reports |
 
 ## Not used
 
+- RIPEstat. Its terms say "A User may not re-package, compile, re-distribute the RIPEstat Service and any (or all) of the RIPEstat Data", so `ip-location` reads DB-IP and Team Cymru.
+- The United Nations list file. The site allows "personal, non-commercial use, without any right to resell or redistribute them or to compile or create derivative works". The UK
+  list carries the UN designations with their UN reference numbers.
 - 1RPC was a second fallback for the two chains. Its free plan is 200 requests a day and it answered every request from our host with "You've reached the usage limit", so it was removed.
 - The free feed of OpenPhish, ERCOT and beaconcha.in: see `docs/SERVICE-CONTRACT.md`.
 - SEC EDGAR (`data.sec.gov`, `www.sec.gov`). Its fair access policy asks automated clients to declare a company name and a contact e-mail in the User-Agent; this

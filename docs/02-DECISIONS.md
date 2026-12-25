@@ -348,3 +348,39 @@ Ethereum when the question says "on Solana": a name after "on" that is no chain 
 - The gate gave `tls-cert` the 3-second limit of a pure calculation because no entry of `config/sumber.yaml` was asked. A handshake with the named host is a reading, so services that
   connect to such a host have the 8-second limit (`sourced` in `ukur/gerbang.py`).
 - `certificate_valid` is compared with `openssl` and its reading of the revocation list, not with another publisher: a certificate has no other publisher.
+
+## D30. Sanctions names are matched by a written score, against files read once a day
+
+- OFAC (SDN and the other lists), the EU file and the UK list are downloaded and turned into one SQLite summary (`skrip/sekatan_sqlite.py`). A list with fewer entries than
+  `entries_min` stops the script and the old summary stays: half a file must never read as "not sanctioned". Answers from a copy older than seven days say so at half confidence.
+- The UN file is not read (see `docs/SOURCES.md`); the UK list carries the UN designations.
+- Words are compared in any order without case, accents and punctuation. A letter may differ only in words of six letters or more, and one shared word is never the same name.
+  Legal forms are dropped from companies only, at either end: "Se" and "As" are also given names, and "KIM, Se Un" once matched another Kim because of that.
+- A year of birth in the question decides between namesakes. Up to three names in one question are screened one by one; further ones are named as not screened.
+
+## D31. Weather: agencies side by side, and the current temperature from a station
+
+- High and low are the mean over the agencies that cover at least the configured share of the period, and each agency's own figure is shown. An agency that fails costs confidence, not the answer.
+- The current temperature is a METAR reading. The area search of the Aviation Weather Center answered 204 (nothing found) for Karachi for minutes on 25 December 2026 while the station had reported,
+  so the files of listed stations of large cities (`config/cuaca.yaml`) are read first and the area search is for everywhere else. When neither answers, the forecast value
+  for the hour is given, called that, at half confidence.
+- The gate compares the field with the German Weather Service (London) and the Japan Meteorological Agency (Tokyo). No open official feed was found for Karachi; Open-Meteo's analysis is used there.
+
+## D32. chain-proof proves accounts, and says what it cannot prove
+
+- `eth_getProof` is checked against a state root, and the block that has this root must give the hash the RPC names when its header is hashed again (`teras/bukti.py`: Keccak-256, RLP and the
+  trie walk, no new dependency). Plain fields beside the proof are not used. The RPC is still trusted for which chain it follows.
+- Public RPCs prove only their newest state, so the block is looked for after the proof. The number of the newest block must not come from the 60-second cache: Base makes several blocks a second.
+- Contracts such as Permit2 write the chain id into their code. Codes of equal length that differ only in places of at most 32 bytes count as the same contract, and the answer says so.
+- A bridge transfer is matched by token, receiver, time and an amount less a small fee. Arbitrum's public RPCs serve no event search, so an arrival there cannot be looked for.
+
+## D33. IP places from DB-IP, routing from Team Cymru
+
+RIPEstat's terms do not allow showing its data to others. The place comes from the monthly DB-IP file and the prefix, network and country of registration from Team Cymru over DNS. Team Cymru says
+its country codes are not locations, so without the DB-IP file the answer says that the place is not known and gives the registration alone.
+
+## D34. document-seal judges only what can be computed
+
+A hash, a signature, a signed token or a certificate chain, checked with `cryptography` (a new dependency). One failed check outweighs every good one; MD5 and SHA-1 never give more than "likely";
+a token with `alg: none`, or with an algorithm that does not go with the key, fails. A question that only reports a finding is answered at half confidence with that said, and a description alone is
+"inconclusive". A linked file goes through the address guard like every host a caller names.
