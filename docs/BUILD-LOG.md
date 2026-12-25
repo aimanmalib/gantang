@@ -120,16 +120,19 @@
 ## 25 December 2026: the pilots are registered
 
 - `docs/SOURCES.md` quotes the terms of every source the pilots read.
-- The gate (decision D20) passed all three at the public address, release `659f5a75956a`. Records are in `rekod/gerbang/`:
+- The gate (decision D20) passed all three at the public address, last on release `0372bc605a45`. Records are in `rekod/gerbang/`:
 
   | Service | Golden cases | Judge | p95 of 30 requests | Registration |
   |---|---|---|---|---|
-  | `invoice-match` | 24 of 24 | 10 of 10 (adapter 1442), 10 of 10 (foundation) | 0.31 s | 7138 |
-  | `fx-midrate` | 12 of 12 | 10 of 10 (foundation) | 0.61 s | 7139 |
-  | `dns-records` | 14 of 14 | 9 of 10 (adapter 1023), 10 of 10 (foundation) | 0.68 s | 7140 |
+  | `invoice-match` | 24 of 24 | 10 of 10 (adapter 1442), 10 of 10 (foundation) | 0.28 s | 7138 |
+  | `fx-midrate` | 12 of 12 | 10 of 10 (foundation) | 0.39 s | 7139 |
+  | `dns-records` | 14 of 14 | 9 of 10 (adapter 1023), 10 of 10 (foundation) | 0.50 s | 7140 |
 
 - The requests were sent from the host itself through the public address. An earlier run, while test suites kept the host busy, gave 2.3 s and 2.5 s for the first two.
 - `fx-midrate` was inside 0.5 % of Norges Bank for all six keys of its four intents.
 - The first gate run failed `dns-records` by mistake: a second `-q` hid the count of the SSRF tests. A test now reads the count from a real run.
 - The first registration round sent nothing, because `cast` refused the fee (decision D21). The second round minted 50 test USDC, approved the Diamond and registered the
   three services on Ethereum Sepolia, each with its single first intent.
+- The node read them about ten minutes later and rejected all three for blocks its documentation calls optional (decision D22). They were updated on the same ids 17
+  minutes after the registration.
+- At 00:46 UTC the node had read version 2 of all three: `pending`, each intent `queued` for its scoring round. `rekod/status.jsonl` is a copy of the status log.
