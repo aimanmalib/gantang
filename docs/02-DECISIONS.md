@@ -577,3 +577,12 @@ A fourth set of plain questions (31), put to the released services, showed a kin
 - `invoice-match` has the same fault ("Is there a mismatch?" gets "Yes. The invoice reconciles") and is not changed here: its next revision is planned as one piece.
 - Also repaired from this set: a slip past the due date uses up the buffer (`shipment-delay`); two warehouses in one clause are both counted (`bin-stock`); "is the PUE above 1.4?" is a comparison, not
   a reported PUE (`datacenter-pue`); what is asked for and not covered, such as the founder, is named at half confidence (`company-enrich`).
+
+## D54. datacenter-pue is not repaired a fifth time
+
+The network refused `datacenter-pue` (7146) a fourth time on 25 December 2026, read at 22:54 UTC: 1 good answer of 5, 3 needed. It was the version of D52, without sentences of doubt in the answer.
+
+- The local measurement of D52 (7 and 8 of 8 questions) did not predict this. For this service the cause named there is refuted, or at least not the main one. The real cause is not known: the service log holds
+  no words of a question. Four of the five questions of that round were answered by a formula, one as out of range.
+- As written in D52, there is no further repair. The service stays online and refused; a reserve service takes its place. No transaction was sent to withdraw it: a refused registration serves nothing.
+- The rule of D52 stays for the other services as good practice. Whether it helps with the network is open until `vuln-triage` is decided.

@@ -345,7 +345,8 @@
   "partly refundable. Is it non-refundable?" was still answered non-refundable at full confidence, because the question's own word was read as a condition; repaired in the last release.
 - Refused by the network: `vuln-triage` (7182) at 19:43 UTC with 0 good answers of 3, and `datacenter-pue` (7146) at 20:13 UTC with 2 of 5, for the third time. Both causes were reproduced with the
   same grading model: the asked value came too late in the answer, and sentences of doubt inside the answer sink its score. Decision D52 has the figures. Repaired in `vuln-triage` 1.1.0 (descriptor v2)
-  and `datacenter-pue` 1.3.1 (descriptor v4); `updateMiner` on the same ids at 21:18 UTC. At 21:34 UTC the node had read both and queued them. No verdict on these versions yet.
+  and `datacenter-pue` 1.3.1 (descriptor v4); `updateMiner` on the same ids at 21:18 UTC. At 21:34 UTC the node had read both and queued them. `datacenter-pue` was refused again, read at 22:54 UTC, with 1 of 5:
+  the local measurement had not predicted it, and it is not repaired any more (decision D54). `vuln-triage` had no verdict yet at that time. Ten intents were approved.
 - Moving the doubts showed a fault before release: with one power reading called both IT load and total, the answer gave the IT load as the total at full confidence. It says now that the total cannot be
   determined.
 - Twenty-one of the new rules were broken one at a time in a copy: a test failed every time. Two of the first fifteen went unnoticed at first (reopening a refreshed place file, the delegation prefix): one
