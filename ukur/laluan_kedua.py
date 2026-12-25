@@ -104,8 +104,21 @@ def purchase_order(_, case):
 ORDER = ["failure", "timed_out", "cancelled", "pending", "success", "neutral", "skipped"]
 
 
-def patch(_, case):
-    present = set(case["checks"].values())
+def recorded_checks(recording, address):
+    """The outcomes at one address of the recording, read again without the service: a run or pipeline has its own, a commit has those of all its checks."""
+    pages = [json.loads(held["body"]) for key, held in sorted(recording["http"].items()) if f"{address}?" in key or key.endswith(address)]
+    words = {"failed": "failure", "error": "failure", "canceled": "cancelled"}
+    out = []
+    for page in pages:
+        for item in page.get("check_runs", []) + page.get("statuses", []):
+            out.append(item.get("conclusion") or item.get("state") or "pending")
+        if "check_runs" not in page and "statuses" not in page:
+            out.append(page.get("conclusion") or page["status"])
+    return {words.get(word, word) for word in out}
+
+
+def patch(recording, case):
+    present = set().union(*(recorded_checks(recording, address) for address in case["recorded"])) if "recorded" in case else set(case["checks"].values())
     conclusion = next(c for c in ORDER if c in present)
     return {"passed": conclusion == "success", "conclusion": conclusion}
 

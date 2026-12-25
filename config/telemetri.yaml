@@ -1,0 +1,51 @@
+# How telemetry is read (teras/telemetri.py, teras/ukuran.py): column names, units, question words and constants.
+
+# A column or key name is split into words; the first metric with a matching word decides. Order matters.
+metrics:
+  - {kind: energy, words: [kwh, mwh, wh, energy]}
+  - {kind: kva, words: [kva, va, apparent]}
+  - {kind: pf, words: [pf, powerfactor]}
+  - {kind: pue, words: [pue]}
+  - {kind: power, words: [kw, w, mw, watt, watts, kilowatts, power, load, draw]}
+  - {kind: humidity, words: [rh, humidity, hum]}
+  - {kind: temp, words: [temp, temperature, inlet, outlet, supply, return, exhaust, aisle, c, f, celsius, degc, degf]}
+  - {kind: volts, words: [v, volt, volts, voltage]}
+  - {kind: amps, words: [a, amp, amps, current]}
+roles:                     # whose power or energy a column holds
+  it: [it, server, servers, compute, critical]
+  total: [facility, total, utility, mains, site, building, grid]
+  cooling: [cooling, chiller, crac, crah, hvac, mechanical, lighting, losses, ups]
+  limit: [limit, max, maximum, rated, rating, capacity, threshold, budget, cap, breaker, warn, crit, setpoint]
+scale:                     # unit word -> factor to kW, kWh or kVA
+  mw: 1000
+  mwh: 1000
+  w: 0.001
+  wh: 0.001
+  watt: 0.001
+  watts: 0.001
+  va: 0.001
+who: [rack, device, host, server, node, pdu, ups, sensor, id, name, unit, zone, hall, room, row, facility, site, crac, crah, cabinet, collector, source, meter]
+when: [time, timestamp, ts, t, at, observed_at, date, datetime, when, hour, day, month]
+none: ["", "-", "--", "null", none, nan, n/a, na, "missing", "?"]
+
+ops:                       # the first operation whose words stand in the question
+  first: '\bfirst\b|\bwhen did\b[^?]*\b(?:start|begin|go|exceed|cross|pass|breach|rise)'
+  count: '\bhow many\b'
+  latest: '\b(?:latest|most recent|newest|current(?:ly)?|right now|now|last)\b'
+  average: '\b(?:averaged?|mean|avg)\b'
+  highest: '\b(?:peak|max(?:imum)?|highest|hottest|most|largest|greatest|hotter|worst)\b'
+  lowest: '\b(?:min(?:imum)?|lowest|coolest|coldest|least|smallest)\b'
+  spread: '\b(?:difference|spread|gap|disagree\w*|apart|deviat\w*|delta)\b'
+  sum: '\b(?:total|sum|combined|altogether|together|overall|in all)\b'
+over: '\b(?:over|above|exceed\w*|breach\w*|violat\w*|higher than|more than|greater than|hotter than|past|out of|outside|overload\w*|too (?:hot|high|warm))\b'
+under: '\b(?:below|under|within|inside|compl\w+|meets?|met|less than|lower than|stay\w*|ok(?:ay)?|safe\w*|acceptable|fits?|allowed|respect\w*|in range|enough|headroom)\b'
+yes_no: '(?:^|[.?!:;,]\s+|\n|\b(?:so|and|but|or|today|then)\s+)(?:is|are|was|were|does|do|did|has|have|had|can|could|will|would|should)\b[^?]*\?'
+claim: '\b(?:claim\w*|says|said|states?|stated|report(?:s|ed)?|assert\w*|advertis\w*|dashboard shows|disclos\w*|quot\w*)\b'
+limit: '\b(?:limit|threshold|max(?:imum)?|cap|capped|rat(?:ed|ing)|sla|allowable|allowed|budget|contract\w*|ceiling|capacity|nameplate|breaker|alarm|alert|target|recommended|set\s?point|must|should not|no more than|up to|at most|over|above|below|under|exceed\w*|within|than)\b'
+unmetered: "\\b(?:not (?:been )?(?:metered|measured|available|recorded|known)|unmetered|unknown|no (?:reading|meter|data|record)|isn't metered|(?:missing|offline|lost) (?:meter|reading|data))"
+
+constants:
+  temp_real_c: [-40, 150]  # a sensor that reports less or more is broken (-127 is what a DS18B20 sends when it is not connected)
+  btu_per_kwh: 3412.142
+  kw_per_ton: 3.51685      # one ton of refrigeration
+  equal_share: 0.01        # a stated figure within 1 % of the computed one agrees with it

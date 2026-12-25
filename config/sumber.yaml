@@ -143,3 +143,11 @@ sources:
     label: World Bank country list
     url: https://api.worldbank.org/v2/country
     cache_s: 604800
+  github-api:
+    label: GitHub REST API (public repositories)
+    url: https://api.github.com
+    cache_s: 900    # 60 requests an hour without an account; a finished check does not change
+  gitlab-api:
+    label: GitLab.com REST API (public projects)
+    url: https://gitlab.com/api/v4
+    cache_s: 900    # the same allowance as GitHub: 60 an hour from one address without an account

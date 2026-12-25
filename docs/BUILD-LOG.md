@@ -249,3 +249,20 @@
 - Fixed in the same pass: a DOI given by arXiv is read from arXiv by its number; `db_password = "..."` and `"password": "..."` count as a password in code; "I need academic articles on" and
   "Is there any research on" are no longer part of the topic; a vendor name followed by its VAT number is compared.
 - Eight deliberate breakages of these fixes, each in a separate copy, were caught by a test (one only after its test was made stricter); the unchanged copy stays green.
+
+## 25 December 2026: two services rejected by the network, rebuilt
+
+- `patch-check` (id 7144) had 1 good answer of 5 and `datacenter-pue` (id 7146) 0 of 5; 3 are needed. Causes and changes: decisions D46 and D47.
+- Test questions came from four sets written by someone who had not seen the code, each with the writer's own answers. At first contact version 1.1 as it stood at the time got:
+
+  | Set | Service | Right at first contact |
+  |---|---|---|
+  | live CI records | `patch-check` | 27 of 27 read; 3 more were not read because the hourly allowance had run out |
+  | third set, results written in the question | `patch-check` | 9 of 14 |
+  | third set | `datacenter-pue` | 16 of 40 |
+  | fourth set | `datacenter-pue` | 18 of 30 |
+
+  The misses were then fixed by kind, so all four sets are now regression tests (`ujian/ayat-telemetri.json`, `ujian/ayat-ci.json`) and no longer measure anything. Expect new wordings to do about as well as
+  the fourth set did.
+- The local judge accepts 10 of 10 answers of the `patch-check` sheet (adapter 1557; it was 8 until a passing answer named its checks) and 9 of 10 of the `datacenter-pue` sheet (adapter 1898). Sixteen deliberate breakages, each in a temporary copy, were caught by a test; the unchanged copy stays green.
+- Known gaps: a question that needs the meaning of the code in a diff is not judged, and a table with more than one unknown layout falls back to a range and an average.

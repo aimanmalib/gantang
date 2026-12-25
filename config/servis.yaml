@@ -60,8 +60,8 @@ servis:
     register: CODE_PATCH_VERIFY_GENERAL
     later: []
     options: {keep_spacing: true, apply_fuzz_lines: 3}  # diffs keep their indentation; a hunk may sit 3 lines from where its header says
-    compute: "CI results combined failure-first; the diff checked for hunk counts, applying to a given original and Python / JSON syntax; no code is run"
-    sources: "results and diff written in the question"
+    compute: "The recorded CI result of a public run, commit or pull request, or the results in the question combined failure-first; a diff's hunks, fit and syntax; no code is run"
+    sources: "GitHub REST API, GitLab.com REST API, or results and diff written in the question"
   - name: test-regression
     module: test_regression
     slug: gantang-test-regression
@@ -86,6 +86,7 @@ servis:
     register: DATACENTER_TELEMETRY_VERIFY_GENERAL
     later: []
     options:
+      keep_spacing: true  # columns of a pasted table are told apart by their spaces
       labels:  # the nearest of these words before a power figure says what it measures; words in capitals are matched in capitals only
         total: [total, facility, site, utility, incoming, grid, overall, whole, building, campus, meter, metered, data center, data centre, DC]
         it: [IT, servers, server, compute, critical, racks, rack, GPUs, GPU, nodes, cluster]  # 'load' and 'equipment' name nothing alone ('facility load', 'cooling equipment')
@@ -99,7 +100,7 @@ servis:
       pue_unusual_above: 3.0
       pue_agree_share: 0.01        # a reported PUE more than 1 % away from the computed one is flagged
       rated_share: 0.8             # load above 80 % of a rated capacity is flagged
-    compute: "PUE = total facility power / IT power (or derived from the other two); N × W server loads; inlet temperature against the recommended range"
+    compute: "Latest, average, peak or over-limit reading from telemetry rows; PUE, V × A, kVA, BTU/h, energy and load-against-limit formulas; inlet temperature against its range"
     sources: "readings written in the question"
   - name: shipment-delay
     module: shipment_delay

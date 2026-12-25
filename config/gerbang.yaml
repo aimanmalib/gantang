@@ -18,7 +18,8 @@ guarded:
 guard_tests: ujian/test_pagar.py
 # Files that decide an answer. The release at the public address must have the same ones as the commit that is checked.
 answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/sumber.yaml, config/syarikat.yaml,
-                 config/token.yaml, config/cuaca.yaml, config/sekatan.yaml, config/kodproduk.yaml, uv.lock]
+                 config/token.yaml, config/cuaca.yaml, config/sekatan.yaml, config/kodproduk.yaml, config/larian.yaml,
+                 config/ci.yaml, config/telemetri.yaml, uv.lock]
 # Readings that no service uses (one exception, explained in ukur/rujukan.py), to check the fields the network scores as numbers.
 reference:
   norges-bank: "https://data.norges-bank.no/api/data/EXR/B.USD+EUR+CAD+SEK+GBP+JPY.NOK.SP?format=csv&lastNObservations=1"

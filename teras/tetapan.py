@@ -38,6 +38,16 @@ def runs():
 
 
 @cache
+def ci_records():
+    return _yaml("ci.yaml")
+
+
+@cache
+def telemetry():
+    return _yaml("telemetri.yaml")
+
+
+@cache
 def currencies():
     return _yaml("matawang.yaml")
 

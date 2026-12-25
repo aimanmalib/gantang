@@ -173,6 +173,15 @@ probes:
       package:
         name: org.apache.logging.log4j:log4j-core
         ecosystem: Maven
+  github-api:
+    source: github-api
+    path: /repos/psf/requests/commits/76dfda3/check-runs
+    query: per_page=1
+    expect: check_runs
+  gitlab-api:
+    source: gitlab-api
+    path: /projects/inkscape%2Finkscape/pipelines/2948067486
+    expect: web_url
   vies:
     source: vies
     path: /IE/vat/6388047V

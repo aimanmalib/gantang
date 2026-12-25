@@ -2,17 +2,19 @@
 import re
 from decimal import Decimal
 
+from teras import deret, rumus, telemetri
 from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
+from teras.ukuran import agree, pue_stated, yes_no
 
-VERSION = "1.0.0"
-METHOD = ("Power figures (W, kW, MW, or energy in kWh over a stated period) are labelled by the nearest word around them, never read past a "
-          "comma, 'and', 'against' or another figure: total / facility / utility, IT / servers / critical, or cooling / lighting / losses. A word "
-          "before and a different word after are named as a clash; two different totals are named, not added. PUE = total facility power / IT power; "
-          "when one of the three is missing it is derived from the other two, or total = IT + overhead. 'N servers at W each' adds N × W to the IT "
-          "load. Inlet temperatures are compared with the recommended range in the configuration (ASHRAE A1 recommended envelope). power_kw is the "
-          "total facility power when known, else the IT load.")
-WHY_DISTINCT = "Works the PUE out of labelled readings, checks it against a PUE that was reported, and flags readings that cannot all be true."
+VERSION = "1.1.0"
+METHOD = ("Tables, CSV, JSON, logs and lists in the question are read as rows (device, time, metric) and the latest, average, highest, first over a limit, count "
+          "or energy between two counter readings is taken from them. Figures in prose go to the formula they fit: PUE = total / IT power or energy, "
+          "V × A × power factor (× √3 for three phases), kVA × power factor, BTU/h / 3,412, 1 / DCiE, energy / hours, load against a rating or limit. "
+          "A yes/no question is answered yes or no first. Otherwise power figures are labelled by the nearest word (total, IT, cooling) and a clash is "
+          "named. Inlet temperatures are compared with the range in the question, else with the recommended range of the configuration (ASHRAE A1). "
+          "When a figure that is needed is missing, the answer says that it cannot be determined.")
+WHY_DISTINCT = "Reads whole telemetry tables and logs as well as prose, works each figure out by a named formula, and says when the data cannot settle the question."
 EXAMPLE = "Facility DC-1 draws 1.5 MW in total and the IT load is 1.2 MW. What is the PUE?"
 NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 POWER = re.compile(rf"(?<![\w.,])({NUM})\s?(GW|MW|kW|W|megawatts?|kilowatts?|watts?)(?!h|\w)", re.I)
@@ -23,7 +25,8 @@ EACH = re.compile(rf"\b({NUM})\s+(?:[\w-]+\s+){{0,2}}?(?:servers?|nodes?|racks?|
 PUE = re.compile(rf"\bPUE\b\s*(?:of|is|=|:|was|at|reported\s+as|reported|stated|says)?\s*(?:of\s+)?({NUM})(?!\s?(?:%|kW|MW|W))", re.I)
 TEMP = re.compile(r"(-?\d+(?:\.\d+)?)\s?(?:°|º|deg(?:rees?)?)?\s?(C|F|Celsius|Fahrenheit)\b")
 STAMP = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?\b")
-FACILITY = re.compile(r"\b(?i:rack|hall|room|pod|row|cage|site|facility|data\s?cent(?:er|re)|DC|campus|building)\s+(?=[\w-]*[A-Z0-9])([A-Z0-9][\w-]*)")
+FACILITY = re.compile(r"\b(?i:rack|hall|room|pod|row|cage|site|facility|data\s?cent(?:er|re)|DC|campus|building)\s+(?=[\w-]*[A-Z0-9])([A-Z0-9][\w-]*)"
+                      r"|\b(?:PDU|UPS|RPP|CRAC|CRAH|ATS|GEN)[- ]?(?=\w*\d|[A-Z]\b)[A-Z0-9][\w-]*")
 UNIT = {"gw": 10**6, "mw": 1000, "kw": 1, "w": Decimal("0.001"), "megawatt": 1000, "kilowatt": 1, "watt": Decimal("0.001"), "gwh": 10**6, "mwh": 1000,
         "kwh": 1, "wh": Decimal("0.001")}
 
@@ -83,9 +86,14 @@ def place(text, spans, opts):
         after = [(begin - end, kind) for begin, kind, _ in words(text[end:high], labels, end)]
         if any(kind == "rating" for _, kind in before):  # "the rack is rated 10 kW": the qualifier decides
             before = [(gap, kind) for gap, kind in before if kind == "rating"]
+        if len({kind for _, kind in before}) > 1 and (colon := text.rfind(": ", low, at)) >= 0:  # "Data centre in Phoenix: IT load 4 MW"
+            before = [(gap, kind) for gap, kind in before if at - gap > colon] or before
         b, a = min(before, default=None), min(after, default=None)
         mixed = sorted({kind for _, kind in before})
-        if len(mixed) > 1:
+        tied = [kind for gap, kind in before if re.fullmatch(r"\s*(?:load|power|draw|equipment)?\s*(?:is|was|of|at|=|:)\s*", text[at - gap:at], re.I)]
+        if tied and len(mixed) == 1:  # "the IT load is 1,600 kW at DC-3": the words are joined, so what follows cannot contradict them
+            out.append((tied[0], None))
+        elif len(mixed) > 1:
             out.append((b[1], f"{text[at:end]} has both {' and '.join(mixed)} words before it; read as {b[1]}"))
         elif b and a and b[1] != a[1]:
             pick = b if b[0] <= a[0] else a
@@ -159,14 +167,49 @@ def work(found, reported_pue):
     return total, it, pue, how
 
 
+LIMITS = ["Computed from the readings written in the question; no meter or DCIM system is read."]
+
+
+def named(ask, text):
+    """The device or site the question is about."""
+    given = re.split(r"[:;,\n]", ask.get("facility"))[0].strip()
+    return given[:60] or next((m.group() for m in FACILITY.finditer(text)), None)
+
+
+def direct(ask, text):
+    """The answer when the question carries rows of data, or the figures of one of the listed formulas."""
+    rows, rest = telemetri.read(text)
+    name = named(ask, text)
+    rows = [] if rumus.electrical(text) else rows
+    result = (rumus.solve(text, name, first=True) or (deret.answer(rows, rest, name, ask.get("facility")) if rows else None)
+              or rumus.solve(rest if rows else text, name))
+    if not result:
+        return None
+    return reply(result.head, verdict=result.verdict, method=METHOD, confidence="computed" if result.sure and not result.notes else "partial", value=result.power,
+                 unit="kW" if result.power is not None else None, limitations=[*result.notes, *LIMITS],
+                 fields={"facility": name, "power_kw": result.power, "temperature_c": result.temp, "pue": result.pue, "observed_at": result.at})
+
+
+def no_reading(ask, text):
+    """Nothing to compute from: say what is missing, and that a private site's telemetry is not public."""
+    name = named(ask, text)
+    body = missing(["the power or temperature readings"], EXAMPLE, METHOD)
+    if name:
+        body["answer"] = (f"The telemetry of {name} cannot be given or verified: the question contains no reading, and the telemetry of a private data centre is not public. "
+                          f"Ask its operator, or send the readings. Example: {EXAMPLE}")
+    return body
+
+
 async def answer(ask, client):
     opts = ask.options
     text = ask.question or ask.text()
+    if body := direct(ask, text):
+        return body
     found, doubts = readings(text, opts)
     reported = [num(m[1]) for m in PUE.finditer(text)]
     temps = [(Decimal(m[1]) if m[2][0].upper() == "C" else (Decimal(m[1]) - 32) * 5 / 9, m.start()) for m in TEMP.finditer(text)]
     if not found and not reported and not temps:
-        return missing(["the power readings"], EXAMPLE, METHOD)
+        return no_reading(ask, text)
     total, it, pue, how = work(found, reported[0] if reported else None)
     paired = any("energy" in step for step in how)
     loose = [read for kind, _, read in found if kind == "unlabelled"]
@@ -200,17 +243,36 @@ async def answer(ask, client):
         flags.append(f"the inlet temperature {show(inlet, 1)} °C is outside the recommended {low}–{high} °C")
     facility = re.split(r"[:;,]", ask.get("facility"))[0].strip() or next((m.group() for m in FACILITY.finditer(text)), None)
     observed = next(iter(STAMP.findall(text)), None) or next((t.value for t in tokens(text) if t.kind == "date"), None)
-    parts = []
-    if power is not None:
-        parts.append(f"The IT load of {facility or 'the facility'} is {show(power)} kW" if wants_it else
-                     f"{facility or 'It'} draws {show(power)} kW{' in total' if total is not None else ''}")
-    if pue is not None:
-        parts.append(f"PUE {show(pue)}" + (f" (total {show(total)} kW / IT {show(it)} kW; non-IT overhead such as cooling {show(total - it)} kW)"
-                                           if total is not None and it else ""))
+    who, parts = facility or "the facility", []
+    split = f"{show(total)} kW total / {show(it)} kW IT" if total is not None and it else None
+    said, kind = pue_stated(text) if split and reported and pue >= 1 else (None, None)
+    if said is not None and yes_no(text) and not (how and "reported" in how[-1]):
+        over, same = pue > said, agree(said, pue)
+        good = same if kind == "claim" else not over
+        parts.append(f"{'Yes' if good else 'No'}, the PUE of {who} is {show(pue)} ({split}), "
+                     + (("as stated" if same else f"not {said}") if kind == "claim" else f"{'over' if over else 'not over'} {said}"))
+    elif pue is not None and (re.search(r"\bPUE\b|effectiveness", asked, re.I) or power is None):
+        parts.append(f"The PUE of {who} is {show(pue)}" + (f" ({split})" if split else ""))
+    elif power is not None:
+        parts.append(f"The IT load of {who} is {show(power)} kW" if wants_it else f"{facility or 'It'} draws {show(power)} kW{' in total' if total is not None else ''}")
+        if pue is not None:
+            parts.append(f"PUE {show(pue)}" + (f" ({split})" if split else ""))
+    elif pue is not None:
+        parts.append(f"The PUE of {who} is {show(pue)}")
+    if pue is None and total is None and re.search(r"\bPUE\b|effectiveness", asked, re.I):
+        parts.insert(0, f"The PUE of {who} cannot be calculated: the total facility power is missing")
     if inlet is not None:
-        parts.append(f"inlet {show(inlet, 1)} °C")
+        parts.append(f"inlet {show(inlet, 1)} °C" if parts else f"The inlet temperature of {who} is {show(inlet, 1)} °C")
+    if inlet is not None and len(parts) == 1 and len(temps) == 1 and yes_no(text) and re.search(r"ASHRAE|recommended", text, re.I):
+        good = low <= inlet <= high
+        parts[0] = f"{'Yes' if good else 'No'}, the inlet temperature of {who} is {show(inlet, 1)} °C, {'inside' if good else 'outside'} the recommended {low}–{high} °C"
+        flags = []
+    impossible = [f for f in flags if "cannot" in f]
+    if impossible and yes_no(text) or re.search(r"\bplausib|\bpossible|\brealistic", asked, re.I) and pue is not None:
+        lead = f"{'No, that is not possible' if impossible else 'Yes, that is possible'}: "
+        parts[0] = lead + parts[0][0].lower() + parts[0][1:]
     head = ("; ".join(parts) + "." if parts else "No power figure could be read.") + (f" Worked out: {'; '.join(how)}." if how else "")
-    head += (" Check: " + "; ".join(flags) + ".") if flags else (" All readings are consistent and inside the configured ranges." if parts and not doubts else "")
+    head += (" Check: " + "; ".join(flags) + ".") if flags else ""
     if loose:
         head += f" Not placed (no total / IT / cooling label next to it): {', '.join(loose[:3])}."
     if doubts:

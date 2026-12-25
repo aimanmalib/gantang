@@ -1,0 +1,205 @@
+[
+ {
+  "question": "<testsuite name=\"orders\" tests=\"48\" failures=\"0\" errors=\"1\" skipped=\"2\" time=\"12.7\">\n\nOur gate: a suite passes only if failures and errors are both 0. Pass or fail, and how many tests actually passed?",
+  "patch": "testsuite name=\"orders\" tests=\"48\" failures=\"0\" errors=\"1\" skipped=\"2\"; gate: failures and errors must both be 0",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. test suite (failure: 0 failures, 1 errors, 2 skipped, 45 of 48 passed)."
+ },
+ {
+  "question": "Our step is green in the UI but I am suspicious. The step runs in a shell without pipefail:\n\nnpm test | tee test.log\n\ntest.log ends with:\nTests:       2 failed, 118 passed, 120 total\n\nDid the tests pass for this patch, and why is the step green?",
+  "patch": "npm test | tee test.log without pipefail, step green; Tests: 2 failed, 118 passed, 120 total",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. 2 failed (failure)."
+ },
+ {
+  "question": "CI summary for the frontend patch (commit b16b00b):\n\n$ vitest run\n Test Files  31 passed (31)\n      Tests  402 passed (402)\n$ eslint . --max-warnings 0\n✖ 3 problems (0 errors, 3 warnings)\nESLint found too many warnings (maximum: 0).\nProcess completed with exit code 1\n\nDid the CI job pass? Which part is responsible?",
+  "patch": "commit b16b00b: vitest 402 passed; eslint . --max-warnings 0: 3 warnings, too many warnings (maximum: 0), exit code 1",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for b16b00b: failure. process (failure: exit code 1); lint (failure: 0 errors, 3 w"
+ },
+ {
+  "question": "Two pushes to the same branch. Run 311 (commit 1c2d3e4) shows: \"Canceling since a higher priority waiting request for ci-feature-x exists\". Run 312 (commit 5f6a7b8) shows: completed, success. What is the CI conclusion for commit 1c2d3e4 specifically?",
+  "patch": "Run 311 commit 1c2d3e4: Canceling since a higher priority waiting request for ci-feature-x exists; run 312 commit 5f6a7b8 success",
+  "verdict": "cancelled",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for 1c2d3e4: cancelled. run (cancelled: cancelled because a newer run was waiting)"
+ },
+ {
+  "question": "pytest finished with:\n======= 140 passed, 3 skipped, 2 xfailed in 21.40s =======\nexit code 0\nSomeone on the team says the 2 xfailed mean the patch is broken. Is the run a pass or a fail?",
+  "patch": "pytest: 140 passed, 3 skipped, 2 xfailed in 21.40s, exit code 0",
+  "verdict": "passed",
+  "confidence": 0.5,
+  "starts": "Yes, the checks passed: 140 passed; others were skipped, so the conclusion is success. Not read (negated, two "
+ },
+ {
+  "question": "Interpret this check run object:\n{\"name\":\"system-tests\",\"head_sha\":\"c0ffee1234\",\"status\":\"completed\",\"conclusion\":\"timed_out\",\"started_at\":\"2026-05-04T08:00:00Z\",\"completed_at\":\"2026-05-04T09:30:00Z\"}\nDid the check pass and how long did it run?",
+  "patch": "check run system-tests, head_sha c0ffee1234, status completed, conclusion timed_out, 2026-05-04T08:00:00Z to 09:30:00Z",
+  "verdict": "timed_out",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for c0ffee1234: timed out. system-tests (timed out)."
+ },
+ {
+  "question": "Pipeline for commit 90fd3ab:\n  build ........ success\n  test ......... failure (exit code 2)\n  deploy ....... skipped (needs: test)\nMy manager says deploy was skipped so nothing is wrong. Overall pipeline result, and why was deploy skipped?",
+  "patch": "commit 90fd3ab: build success, test failure (exit code 2), deploy skipped (needs: test)",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for 90fd3ab: failure. test (failure); process (failure: exit code 2)."
+ },
+ {
+  "question": "{\"job\":\"backend-tests\",\"tests\":{\"passed\":640,\"failed\":0},\"coverage\":{\"covered_lines\":1176,\"total_lines\":1500,\"fail_under\":80},\"note\":\"job fails if line coverage is below fail_under percent\"}\nWhat should the job's conclusion be?",
+  "patch": "backend-tests: 640 passed, 0 failed; coverage 1176 of 1500 lines, fail_under 80 percent",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. coverage (failure: 78.4% against 80%)."
+ },
+ {
+  "question": "can i merge yet? rule = all 3 required checks must be success\n- typecheck: success\n- unit: success\n- integration: queued (waiting for a runner)\ncommit is 77aa01b",
+  "patch": "commit 77aa01b: typecheck success, unit success, integration queued (waiting for a runner); all 3 required",
+  "verdict": "pending",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for 77aa01b: pending. integration (pending)."
+ },
+ {
+  "question": "Run #5120, commit a77c0de, workflow \"CI\"\nAttempt 1: test (ubuntu) failure - ECONNRESET while downloading a fixture\nAttempt 2 (re-run failed jobs, same commit): test (ubuntu) success\nAll other jobs: success on attempt 1.\nWhat's the final CI result for a77c0de?",
+  "patch": "Run #5120 commit a77c0de: attempt 1 test (ubuntu) failure ECONNRESET, attempt 2 re-run success, all other jobs success",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed for a77c0de: test (ubuntu) succeeded, so the conclusion is success. Of the results list"
+ },
+ {
+  "question": "On GitHub, the required checks for a PR ended like this: build = success, docs-preview = skipped, license-scan = neutral. No other checks. Does GitHub treat the required checks as passing, or is the PR blocked by them?",
+  "patch": "required checks on GitHub: build success, docs-preview skipped, license-scan neutral",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed: build succeeded; docs-preview skipped; license-scan did not succeed but does not count"
+ },
+ {
+  "question": "Matrix results for commit 3e9d1aa:\npython 3.11: success\npython 3.12: success\npython 3.13: success\npython 3.15-dev: failure (continue-on-error: true)\nThere are no other jobs in the GitHub Actions workflow and continue-on-error is set at job level. What will the workflow run conclusion be?",
+  "patch": "commit 3e9d1aa: python 3.11, 3.12, 3.13 success; 3.15-dev failure with job-level continue-on-error: true",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed for 3e9d1aa: python 3.11, python 3.12 and python 3.13 succeeded; python 3.15-dev did no"
+ },
+ {
+  "question": "The author claims \"this patch fixes all the failing parser tests, no regressions\".\nBefore patch: 3 failed (test_nested_quotes, test_empty_field, test_crlf), 97 passed\nAfter patch: 2 failed (test_crlf, test_header_only), 98 passed\nIs the claim true?",
+  "patch": "Before: 3 failed (test_nested_quotes, test_empty_field, test_crlf), 97 passed. After: 2 failed (test_crlf, test_header_only), 98 passed",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. 2 failed (failure). Of the results listed, the results after the patch c"
+ },
+ {
+  "question": "Branch protection on main requires exactly these checks: lint, unit, build. PR 88 at commit 4be19f2 reports:\nlint - success\nunit - success\nbuild - success\ne2e-nightly - failure (not required)\nAre the required checks satisfied?",
+  "patch": "PR 88 commit 4be19f2: lint success, unit success, build success, e2e-nightly failure (not required); required checks: lint, unit, build",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed for 4be19f2: lint, unit and build succeeded; e2e-nightly did not succeed but does not c"
+ },
+ {
+  "question": "Patch: replace sync.Mutex around the session cache with a plain map access \"for speed\". Output of go test -race ./...:\n\nok      example.com/app/api     0.412s\n==================\nWARNING: DATA RACE\nWrite at 0x00c0001a2030 by goroutine 21:\n  example.com/app/cache.(*Store).Put()\n==================\n--- FAIL: TestStoreConcurrent (0.03s)\n    testing.go:1490: race detected during execution of test\nFAIL\nFAIL    example.com/app/cache   0.057s\nFAIL\n\nVerdict on the patch?",
+  "patch": "go test -race: ok example.com/app/api; WARNING: DATA RACE in cache.(*Store).Put(); FAIL TestStoreConcurrent; FAIL example.com/app/cache",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. test (failure); example.com/app/cache (failure); race detector (failure:"
+ },
+ {
+  "question": "The integration job died in our Kubernetes runner. Pod status:\n  Last State: Terminated\n  Reason: OOMKilled\n  Exit Code: 137\nThe log stops at \"Running 57 of 130 tests\". Did the patch pass its tests, and what killed the job?",
+  "patch": "integration job: OOMKilled, Exit Code 137, log stops at Running 57 of 130 tests",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. process (failure: killed for running out of memory (OOMKilled, exit code"
+ },
+ {
+  "question": "Did this build pass?\n\n=========================== short test summary info ============================\nFAILED tests/test_cart.py::test_discount_rounding - AssertionError: assert Decimal('9.99') == Decimal('10.00')\n================== 1 failed, 212 passed, 4 skipped in 38.12s ===================\nError: Process completed with exit code 1.",
+  "patch": "FAILED tests/test_cart.py::test_discount_rounding; 1 failed, 212 passed, 4 skipped in 38.12s; Process completed with exit code 1",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. tests/test_cart.py::test_discount_rounding (failure); process (failure: "
+ },
+ {
+  "question": "Did my patch pass?\n\n============================= test session starts ==============================\ncollected 148 items\ntests/test_api.py ......F....                                            [  7%]\ntests/test_models.py ...                                                 [100%]\nFAILED tests/test_api.py::test_login_redirect - assert 302 == 200\n================== 1 failed, 145 passed, 2 skipped in 12.41s ===================",
+  "patch": "pytest output: 1 failed, 145 passed, 2 skipped; FAILED tests/test_api.py::test_login_redirect",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. tests/test_api.py::test_login_redirect (failure)."
+ },
+ {
+  "question": "PR #412 on our shop app: lint ok, unit tests ok, e2e tests skipped, build ok. Nothing else ran. Can I say CI passed?",
+  "patch": "PR #412: lint success, unit tests success, e2e skipped, build success",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed: lint, unit tests and build succeeded; e2e tests skipped, so the conclusion is success."
+ },
+ {
+  "question": "{\"pipeline\":\"deploy-api\",\"commit\":\"9fe21ac\",\"jobs\":[{\"name\":\"build\",\"conclusion\":\"success\"},{\"name\":\"test\",\"conclusion\":\"success\"},{\"name\":\"migrate\",\"conclusion\":\"timed_out\"}]}\nwhat's the overall result here",
+  "patch": "deploy-api pipeline at commit 9fe21ac: build success, test success, migrate timed_out",
+  "verdict": "timed_out",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for 9fe21ac: timed out. migrate (timed out)."
+ },
+ {
+  "question": "The contributor says this fixes the off-by-one and that tests pass. Do they?\n\n--- a/pager.py\n+++ b/pager.py\n@@ -10,3 +10,3 @@\n def last_page(total, size):\n-    return total // size\n+    return (total + size - 1) // size\n\n$ python -m unittest\n.....\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nOK",
+  "patch": "pager.py diff changing last_page to (total + size - 1) // size; unittest: Ran 5 tests, OK",
+  "verdict": "passed",
+  "confidence": 0.5,
+  "starts": "Yes, the checks passed: tests and unittest succeeded (unittest: 5 tests, OK), so the conclusion is success. Di"
+ },
+ {
+  "question": "GitHub checks for commit 77ab310:\n- build (ubuntu): success\n- build (windows): success\n- build (macos): in progress\n- lint: success\nIs it safe to say it passed?",
+  "patch": "commit 77ab310: build ubuntu success, windows success, macos in progress, lint success",
+  "verdict": "pending",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for 77ab310: pending. build (macos) (pending)."
+ },
+ {
+  "question": "Jest says:\nTest Suites: 2 failed, 31 passed, 33 total\nTests:       3 failed, 1 skipped, 274 passed, 278 total\nSnapshots:   12 passed, 12 total\nHow many tests failed and does this count as passing?",
+  "patch": "Jest: test suites 2 failed, 31 passed, 33 total; tests 3 failed, 1 skipped, 274 passed, 278 total",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. tests (failure)."
+ },
+ {
+  "question": "My pipeline on branch hotfix-tax was stopped by a colleague halfway: build finished ok, tests were cancelled, deploy never started. What's the status of commit 5c0d9e2?",
+  "patch": "branch hotfix-tax commit 5c0d9e2: build success, tests cancelled, deploy not started",
+  "verdict": "cancelled",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass for 5c0d9e2: cancelled. tests (cancelled); deploy (cancelled)."
+ },
+ {
+  "question": "| job | attempt | result |\n|-----|---------|--------|\n| unit | 1 | failure |\n| unit | 2 | success |\n| lint | 1 | success |\n| package | 1 | success |\nSame commit (b81f00d), unit was rerun. Final outcome?",
+  "patch": "commit b81f00d: unit attempt 1 failure, attempt 2 success; lint success; package success",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed for b81f00d: unit, lint and package succeeded, so the conclusion is success."
+ },
+ {
+  "question": "Our bot wrote 'All checks passed ✅' on MR !88 but the job list says: compile passed, unit-test passed, sast failed (allow_failure: false), docs passed. Is the bot right?",
+  "patch": "MR !88: compile passed, unit-test passed, sast failed (allow_failure: false), docs passed",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. sast (failure)."
+ },
+ {
+  "question": "--- FAIL: TestParseDuration (0.00s)\n    duration_test.go:41: ParseDuration(\"1h30\") = 1h0m0s, want error\n--- PASS: TestFormatDuration (0.00s)\n--- PASS: TestRoundDuration (0.00s)\nFAIL\nFAIL\texample.com/timeutil\t0.012s\nok  \texample.com/config\t0.034s\nwhich package failed and which test",
+  "patch": "go test: FAIL example.com/timeutil TestParseDuration (duration_test.go:41); ok example.com/config",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. example.com/timeutil (failure)."
+ },
+ {
+  "question": "2026-11-18T09:12:03Z pipeline=nightly-build commit=e44c7b9 stage=checkout status=success\n2026-11-18T09:14:47Z pipeline=nightly-build commit=e44c7b9 stage=compile status=success\n2026-11-18T09:21:30Z pipeline=nightly-build commit=e44c7b9 stage=test status=success\n2026-11-18T09:22:10Z pipeline=nightly-build commit=e44c7b9 stage=publish status=success\nPlease confirm pipeline, commit and result",
+  "patch": "nightly-build pipeline, commit e44c7b9: checkout, compile, test, publish all success",
+  "verdict": "passed",
+  "confidence": 0.99,
+  "starts": "Yes, the checks passed for e44c7b9: checkout, compile, test and publish succeeded, so the conclusion is succes"
+ },
+ {
+  "question": "Coverage must be at least 80% for our merge gate. The report on PR 57 says 1,164 of 1,500 lines covered, and all 210 tests passed. Does it get through the gate?",
+  "patch": "PR 57: 1,164 of 1,500 lines covered, 210 tests passed, merge gate 80% coverage",
+  "verdict": "failure",
+  "confidence": 0.99,
+  "starts": "No, the checks did not pass: failure. coverage (failure: 77.6% against 80%)."
+ }
+]

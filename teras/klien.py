@@ -99,9 +99,10 @@ class Client:
 
     async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False, path="", fresh=False, empty=None):
         """Read a configured source. Tries its fallback addresses in order. `errors_ok` keeps a JSON reply that carries an "error" member; `path` is
-        added to the configured address. `fresh` reads the source again whatever the cache holds. `empty` is the HTTP status by which this source says that
-        nothing matches; its reply is then a reading like any other."""
+        added to the configured address. `fresh` reads the source again whatever the cache holds. `empty` is the HTTP status (or a tuple of them) by which this source says
+        that nothing matches; its reply is then a reading like any other."""
         entry = sources()[source]
+        usable = (200, *empty) if isinstance(empty, tuple) else (200, empty)
         body = None if payload is None else json.dumps(payload, sort_keys=True).encode()
         sent = dict(headers or {})
         if body is not None:
@@ -114,7 +115,7 @@ class Client:
                     status, content = await self._http("GET" if body is None else "POST", base + query, sent, body)
                 except (httpx.HTTPError, OSError):
                     continue
-                if status in (200, empty) and not (body and not errors_ok and b'"error"' in content[:2000]):
+                if status in usable and not (body and not errors_ok and b'"error"' in content[:2000]):
                     return Reading(source, entry["label"], base + query, content, stamp(self.now()))
             raise SourceDown(f"{entry['label']} did not answer")
 

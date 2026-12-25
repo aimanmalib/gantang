@@ -1,0 +1,35 @@
+# Public CI records (teras/ci.py): GitHub REST API and GitLab REST API, both read without an account.
+sources: {github: github-api, gitlab: gitlab-api}
+page_size: 100
+max_pages: 3              # 300 checks; a commit with more is answered from these, with the rest named
+shown: 5                  # names of failed checks written in the answer
+
+# What each system calls an outcome -> the names of the intent specification.
+conclusions:
+  success: success
+  failure: failure
+  failed: failure
+  error: failure
+  startup_failure: failure
+  neutral: neutral
+  cancelled: cancelled
+  canceled: cancelled
+  canceling: cancelled
+  stale: cancelled         # GitHub gives up on a check that never finished
+  skipped: skipped
+  timed_out: timed_out
+  action_required: pending
+  queued: pending
+  in_progress: pending
+  requested: pending
+  waiting: pending
+  pending: pending
+  created: pending
+  waiting_for_resource: pending
+  preparing: pending
+  running: pending
+  scheduled: pending
+  manual: pending
+
+# "src/app" is a path, not a repository: a bare owner/name with one of these endings is not looked up.
+file_endings: [py, ts, tsx, jsx, go, rs, java, rb, c, h, cpp, cs, php, json, yml, yaml, toml, md, txt, sh, lock, cfg, ini, html, css, sql]

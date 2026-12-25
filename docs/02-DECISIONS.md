@@ -456,3 +456,31 @@ is reported with its date. GLEIF and RDAP were in the brief: neither holds emplo
 Crossref, Europe PMC and arXiv are asked at once. The same DOI or the same normalised title is one paper, and a journal DOI is kept over an arXiv one. A paper scores 1 / (60 + its place) in
 every index that lists it. A DOI in the query is looked up directly in Crossref and Europe PMC, and by its number in arXiv when arXiv gave it (arXiv cannot search for other DOIs). Crossref's public pool took 2.6 to 10.7 s on 25 December 2026, so it has its own limit of
 11 s (`timeout_s` in `config/sumber.yaml`, read by `teras/klien.py`) and the answer goes on without it. Supplementary files and reviews with their own DOI are not papers.
+
+## D46. patch-check looks up the public CI record
+
+The network rejected version 1 on 25 December 2026: 1 of 5 answers was good enough, 3 were needed. The service log of that minute shows why. Four of the five questions got
+`insufficient_input`, because they named a run, a commit or a pull request and the service only read results written in the question. The intent describes its parameter as "Repository and
+commit, pull request or CI run to check", so the lookup is the main case, not an extra.
+
+- A GitHub run, attempt, job, commit, branch or pull request, and a GitLab.com pipeline, job, commit or merge request, are read from the hosts' public APIs without an account. A commit's
+  result combines every check run and every commit status, failure first. A run uses its own recorded conclusion, so a job that may fail does not turn a green run red.
+- Only the two configured hosts are read. The repository and the reference are matched against strict patterns and quoted into the path; an address of any other host is not followed.
+- The recorded result has the confidence of a single source (0.85). A record that does not exist (`not_found`), one without checks (`no_checks`) and a host that did not answer
+  (`source_unavailable`) are three different answers, and none of them says passed or failed.
+- Results written in the question are used when it lists them. A sentence such as "run 123 passed" is a claim about the record: it is compared with the record, not believed.
+- `patch` repeats what the question says. Both used to be joined, which counted every result twice; now `patch` is read only when the question alone holds nothing.
+- The allowance without an account is 60 requests an hour from one address, and a question takes one to three. A reading is kept for 15 minutes. When it runs out the answer says that the source
+  did not answer.
+
+## D47. datacenter-pue reads data and answers the question that was asked
+
+Rejected the same morning, with 0 of 5. Version 1 knew one formula (total / IT power) and one sentence form. It could not read a table, a log or JSON, did not know volts and amps, and began a yes/no
+question with a figure instead of yes or no.
+
+- `teras/telemetri.py` turns CSV and other tables, JSON, key=value logs, metric scrapes and lists into rows of device, time and metric. `teras/deret.py` and `teras/baris.py` answer over the
+  rows; `teras/rumus.py`, `teras/elektrik.py` and `teras/prosa.py` hold the formulas for prose. A formula applies only when every figure it needs is there; otherwise the next one is tried, and the
+  version 1 reader comes last. The words that decide are in `config/telemetri.yaml`.
+- "It cannot be determined" is an answer with its reason: a PUE without the IT power, one average for many racks, two sources that conflict, a time without a reading.
+- A reading that no sensor can mean (−127 °C) is named and left out of averages.
+- Still no language model. What the rules do not cover gets a partial answer at half confidence, or a request for the readings.

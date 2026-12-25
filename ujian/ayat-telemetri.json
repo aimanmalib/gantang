@@ -1,0 +1,1073 @@
+[
+ {
+  "question": "The cooling vendor lists the heat rejected by rack HD-5 as 27,297 BTU/h. Express that as electrical load in kW.",
+  "facility": "HD-5",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "27,297 BTU/h is 8 kW (1 kW = 3,412 BTU/h)."
+ },
+ {
+  "question": "UPS-B, nameplate 625 kVA, output pf 0.9, present real load 430 kW. Percent load relative to kW capacity?",
+  "facility": "UPS-B",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "UPS-B is at 76.4% of its real-power capacity: 430 kW of 562.5 kW (625 kVA × 0.9)."
+ },
+ {
+  "question": "Energy counter on rack-meter-31:\n[{\"t\":\"2026-09-08T00:00Z\",\"kwh\":18234.6},{\"t\":\"2026-09-08T08:00Z\",\"kwh\":18301.8}]\naverage kW over the window?",
+  "facility": "rack-meter-31",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power of rack-meter-31 was 8.4 kW (18,301.8 − 18,234.6 = 67.2 kWh over 8 h)."
+ },
+ {
+  "question": "two collectors report rack sg-114 with different timezone formats, which is the most recent power value?\ncollector1: 2026-10-05T09:15:00+08:00 power_kw=6.4\ncollector2: 2026-10-05T01:40:00Z power_kw=7.1",
+  "facility": "sg-114",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The latest power of sg-114 is 7.1 kW, read at 2026-10-05T01:40:00Z (collector2)."
+ },
+ {
+  "question": "Our rule: a telemetry point is stale if older than 15 min. Is this one stale?\nnow=2026-12-01T14:30:00Z\nlast={\"device\":\"crac-05\",\"supply_c\":16.8,\"observed_at\":\"2026-12-01T13:52:00Z\"}",
+  "facility": "crac-05",
+  "verdict": "stale",
+  "confidence": 0.99,
+  "starts": "Yes, the crac-05 reading is stale: the reading was taken at 2026-12-01T13:52:00Z and is 38 minutes old at 2026"
+ },
+ {
+  "question": "Budgeting question for the Porto edge site: IT load is a steady 120 kW, PUE is 1.5, electricity costs $0.11 per kWh. What would a 30-day month cost, including the overhead?",
+  "facility": "Porto edge site",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The cost is $14,256: 180 kW in total (120 kW × PUE 1.5) × 720 h = 129,600 kWh, at $0.11 per kWh."
+ },
+ {
+  "question": "SNMP walk from pdu-lon3-08, the MIB says temperature is in tenths of a degree C and power is in watts:\nsensorTemp.1 = INTEGER: 243\noutletPowerTotal.0 = Gauge32: 5280\nWhat are the temperature in C and the power in kW?",
+  "facility": "pdu-lon3-08",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The temperature of pdu-lon3-08 is 24.3 °C. The power of pdu-lon3-08 is 5.28 kW."
+ },
+ {
+  "question": "The Vasa facility discloses a DCiE of 62.5% in one document and a PUE of 1.60 in another, both for the same period. Are these two disclosures consistent with each other?",
+  "facility": "Vasa facility",
+  "verdict": "consistent",
+  "confidence": 0.99,
+  "starts": "Yes, they agree: PUE is the reciprocal of DCiE, and 1 / 0.625 = 1.6, the same as the stated PUE of 1.60."
+ },
+ {
+  "question": "Branch meter BM-7 shows 7.5 kVA at a power factor of 0.92. What is the power draw in kW?",
+  "facility": "BM-7",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "BM-7 draws 6.9 kW (7.5 kVA × power factor 0.92)."
+ },
+ {
+  "question": "Here is an export for rack D3. What were the average and the peak power, and at what time was the peak?\n\ntime,power_kw\n09:00,5.2\n10:00,5.9\n11:00,7.4\n12:00,8.1\n13:00,7.8\n14:00,6.4",
+  "facility": "Rack D3",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power is 6.8 kW over 6 readings; the highest power is 8.1 kW (12:00)."
+ },
+ {
+  "question": "The rows below came out of our data lake unsorted. What is the latest temperature and power for device \"stor-88\"?\n\ndevice,observed_at,temp_c,power_kw\nstor-88,2026-11-20 16:00,25.1,3.3\nstor-88,2026-11-21 08:00,23.9,3.0\nstor-87,2026-11-21 12:00,26.7,4.1\nstor-88,2026-11-20 23:30,24.6,3.6\nstor-88,2026-11-21 07:30,24.2,3.1",
+  "facility": "stor-88",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The latest temperature of stor-88 is 23.9 °C, read at 2026-11-21 08:00. The latest power of stor-88 is 3 kW, r"
+ },
+ {
+  "question": "As proof that rack P-03 was below 25 °C at 09:00 on 2 October, the operator supplied a dashboard screenshot. It shows \"P-03 inlet 23.6 °C\" but has no date or time visible anywhere, and no log was attached. Does this evidence prove the claim?",
+  "facility": "Rack P-03",
+  "verdict": "unverified",
+  "confidence": 0.5,
+  "starts": "No, the claim is unverified: the evidence shows 23.6 °C but has no timestamp, so it cannot be tied to the time"
+ },
+ {
+  "question": "When did rack-17 first go over the 32.0 C critical threshold, and at what temperature?\n\n2026-11-03T04:10:00Z rack-17 inlet_c=27.4\n2026-11-03T04:15:00Z rack-17 inlet_c=30.9\n2026-11-03T04:20:00Z rack-17 inlet_c=32.0\n2026-11-03T04:25:00Z rack-17 inlet_c=33.6\n2026-11-03T04:30:00Z rack-17 inlet_c=35.2\n2026-11-03T04:35:00Z rack-17 inlet_c=31.1",
+  "facility": "rack-17",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "rack-17 was first over 32 °C at 2026-11-03T04:25:00Z, reading 33.6 °C."
+ },
+ {
+  "question": "Rack B12: 230 V, 18 A, single phase, PF 0.95. Power in kW?",
+  "facility": "Rack B12",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Rack B12 draws 3.93 kW (230 V × 18 A × 0.95 = 3,933 W)."
+ },
+ {
+  "question": "The plant room serving Hall B contains three identical CRAH units, each able to remove 120 kW of heat, and the hall's heat load has now grown to 260 kW. When the room was commissioned we described the cooling as N+1. Is that description still true today, i.e. could we lose any one unit and still cool the hall?",
+  "facility": "Hall B",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, with 1 unit out the other 2 give 240 kW against a load of 260 kW, 20 kW short, so Hall B is not N+1."
+ },
+ {
+  "question": "Management have asked me for the PUE of our Leeds server room. I know that the IT equipment draws 380 kW and that the CRAC units draw 90 kW. Unfortunately the UPS losses, lighting and the chiller plant on the roof are not metered at all, and we have no reading at the utility incomer. What figure should I give them for the exact PUE?",
+  "facility": "Leeds server room",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "The exact PUE of Leeds server room cannot be determined, because part of the load is not metered. The metered "
+ },
+ {
+  "question": "dc_facility_power_watts{site=\"fra2\"} 842000\ndc_it_power_watts{site=\"fra2\"} 610000\n\nWhat's the PUE for fra2 right now based on this scrape? 2 decimals.",
+  "facility": "fra2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The PUE of fra2 is 1.38 (842 kW / 610 kW)."
+ },
+ {
+  "question": "Average inlet temperature for rack J2 from this data? One value didn't come through.\n\ntime,inlet_c\n00:00,21.8\n04:00,21.6\n08:00,22.9\n12:00,\n16:00,24.5\n20:00,23.2",
+  "facility": "Rack J2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average temperature is 22.8 °C over 5 readings. 1 row has no temperature value (12:00) and was left out."
+ },
+ {
+  "question": "Verify the operator's claim. Claim: \"Northgate DC achieved an annual PUE of 1.25 in 2025.\" Evidence: utility meter 10,512 MWh for the year; IT load meter 7,884 MWh for the year. Is the claim supported?",
+  "facility": "Northgate DC",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, the figures do not support a PUE of 1.25: 10,512 MWh / 7,884 MWh gives 1.33."
+ },
+ {
+  "question": "Zone Q has 24 racks and its zone meter shows 168 kW in total. There are no per-rack meters. Based on this, can we conclude that no single rack is above 10 kW?",
+  "facility": "Zone Q",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "No, that cannot be concluded: 168 kW over 24 racks is an average of 7 kW each, and without a reading per rack "
+ },
+ {
+  "question": "Compliance check. Device: server srv-ox-19, ASHRAE class A2 (allowable dry-bulb inlet 10–35 °C, recommended 18–27 °C). Measured inlet: 33.5 °C. Site altitude is near sea level, so no derating. Is the device within its ALLOWABLE range?",
+  "facility": "srv-ox-19",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Yes, srv-ox-19 reads 33.5 °C, inside the 10–35 °C range."
+ },
+ {
+  "question": "UPS module M3: input 318 kW, output 300 kW, batteries on float (negligible charging). Efficiency and losses?",
+  "facility": "UPS module M3",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "UPS module M3 is 94.3% efficient (300 kW out / 318 kW in), with 18 kW of losses."
+ },
+ {
+  "question": "DC-East: total 1,450 kW, IT 1,000 kW. PUE?",
+  "facility": "DC-East",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "The PUE of DC-East is 1.45 (1,450 kW total / 1,000 kW IT)."
+ },
+ {
+  "question": "A GPU rack (id GX-2) is specified at 11 kW, three-phase 400 V L-L, pf 0.95, balanced. What line current should the ammeter show?",
+  "facility": "GX-2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "GX-2 draws 16.7 A per phase: 11,000 W / (√3 × 400 V × 0.95)."
+ },
+ {
+  "question": "During last night's generator test we transferred the whole of the north room onto UPS-N2, which is rated at 500 kW. The panel showed a steady 412 kW for the duration. Our operating policy says no UPS may be loaded beyond 80% of its kW rating, even temporarily. Did we break the policy?",
+  "facility": "UPS-N2",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, UPS-N2 carries 412 kW, 82.4% of its 500 kW rating, above the 80% limit of 400 kW."
+ },
+ {
+  "question": "Claim to verify: \"By lowering PUE from 1.58 to 1.42, the Tamar data centre cut its total power by 16%.\" IT load was constant at 900 kW before and after. Is the 16% figure right?",
+  "facility": "Tamar data centre",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "No, the total power fell by 10.1% (from 1,422 kW to 1,278 kW, at the same IT load)."
+ },
+ {
+  "question": "Site Kestrel meters: total 460 kW, IT 500 kW, no on-site reuse. PUE 0.92, plausible?",
+  "facility": "Site Kestrel",
+  "verdict": "inconsistent",
+  "confidence": 0.5,
+  "starts": "No, that is not possible: the PUE of Site Kestrel is 0.92 (460 kW total / 500 kW IT). Check: the readings give"
+ },
+ {
+  "question": "Our batch cluster in Pod 9 ran at a constant 10 kW from 00:00 to 06:00 and then at a constant 14 kW from 06:00 to 08:00. What was its average power across the full eight hours?",
+  "facility": "Pod 9",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Pod 9 averaged 11 kW over 8 hours (10 kW × 6 h + 14 kW × 2 h = 88 kWh)."
+ },
+ {
+  "question": "The operator of Halden-1 states that its average IT load in 2025 was 500 kW. The IT energy meter advanced by 4,380,000 kWh between 1 Jan 2025 00:00 and 1 Jan 2026 00:00. Is the stated average consistent with the meter?",
+  "facility": "Halden-1",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, 4,380,000 kWh over 8,760 h is an average of 500 kW, which agrees with the stated 500 kW."
+ },
+ {
+  "question": "Audit query on site Orrin. The operator reports a combined PUE of 1.45 for two months, obtained by averaging January (1.30) and July (1.60). Metered energy: January IT 400 MWh, total 520 MWh; July IT 600 MWh, total 960 MWh. PUE over a period should be total energy divided by IT energy. Is 1.45 the correct combined value?",
+  "facility": "Site Orrin",
+  "verdict": "in_range",
+  "confidence": 0.5,
+  "starts": "The PUE of Site Orrin is 1.48. Worked out: PUE = total energy / IT energy over the same period."
+ },
+ {
+  "question": "Rack C4 averaged 6.2 kW over 24 h. Energy used?",
+  "facility": "Rack C4",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Rack C4 uses 148.8 kWh (6.2 kW × 24 h)."
+ },
+ {
+  "question": "rack R07 inlet 81F. inside ASHRAE recommended 18-27C?",
+  "facility": "Rack R07",
+  "verdict": "out_of_range",
+  "confidence": 0.99,
+  "starts": "No, Rack R07 reads 27.22 °C, 0.22 °C above the 18–27 °C range."
+ },
+ {
+  "question": "What was the inlet temp of node hx-204 at 03:10?\n\n03:00 hx-204 inlet=22.6 status=OK\n03:05 hx-204 inlet=22.9 status=OK\n03:10 hx-204 inlet=NaN status=SENSOR_TIMEOUT\n03:15 hx-204 inlet=23.8 status=OK",
+  "facility": "hx-204",
+  "verdict": "no_reading",
+  "confidence": 0.99,
+  "starts": "There is no valid temperature reading of hx-204 at 03:10. The nearest ones are 22.9 °C at 03:05 and 23.8 °C at"
+ },
+ {
+  "question": "Circuit CB-22 feeds one rack: 30 A breaker, 208 V single-phase, continuous load limited to 80% of breaker rating, unity power factor. Measured continuous load is 5.3 kW. Is it within the continuous limit?",
+  "facility": "CB-22",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, CB-22 is at 5.3 kW, over the 4.99 kW limit, 0.31 kW above it (limit 208 V × 30 A × 80% = 4.99 kW)."
+ },
+ {
+  "question": "Which site has the best PUE, and what is it?\n\nsite; total_kW; IT_kW\nOslo; 660; 550\nMadrid; 1120; 800\nDublin; 975; 750",
+  "facility": "Oslo, Madrid and Dublin sites",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Oslo has the best (lowest) PUE at 1.2; then Dublin 1.3, Madrid 1.4."
+ },
+ {
+  "question": "Battery string BS-1 has 40 kWh usable energy (inverter losses already deducted). Load on the UPS is a constant 160 kW. Ride-through time?",
+  "facility": "BS-1",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "BS-1 can carry the load for 15 minutes (40 kWh / 160 kW)."
+ },
+ {
+  "question": "Row F inlets (C): F1 22.1, F2 23.4, F3 22.8, F4 26.9, F5 23.0. Hottest rack and row average?",
+  "facility": "Row F",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average temperature is 23.64 °C over 5 readings; the highest temperature is 26.9 °C (F4)."
+ },
+ {
+  "question": "Three-phase wye rack PDU \"RPDU-61\", 230 V line-to-neutral, pf = 1.0. Phase currents: L1 = 21 A, L2 = 17 A, L3 = 25 A. Total real power in kW?",
+  "facility": "RPDU-61",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "RPDU-61 draws 14.49 kW (3 × 230 V × 21 A × 1.0 = 14,490 W)."
+ },
+ {
+  "question": "Hall 2. PUE 1.6, IT load 750 kW. Total facility power?",
+  "facility": "Hall 2",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Hall 2 draws 1,200 kW in total; PUE 1.6 (1,200 kW total / 750 kW IT). Worked out: total = IT × reported PUE."
+ },
+ {
+  "question": "PDU-3A. 3-phase, 400 V line-to-line, 32 A per phase, pf 0.9. kW?",
+  "facility": "PDU-3A",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "PDU-3A draws 19.95 kW (√3 × 400 V × 32 A × 0.9 = 19,953 W)."
+ },
+ {
+  "question": "Which racks in this table are above our 8 kW cap?\n\n| rack | kW | inlet °C |\n|---|---|---|\n| E01 | 7.9 | 22.5 |\n| E02 | 8.3 | 23.1 |\n| E03 | 6.0 | 28.4 |\n| E04 | 8.0 | 24.0 |\n| E05 | 9.2 | 23.7 |",
+  "facility": "Racks E01-E05",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "2 of 5 readings are over 8 kW: E02: 8.3 kW; E05: 9.2 kW."
+ },
+ {
+  "question": "Statement under test: \"No reading at Suite 12 exceeded 27.0 °C on 14 August.\" Sampled readings (°C): 00:00 23.9; 04:00 23.7; 08:00 24.8; 12:00 26.1; 16:00 26.8; 20:00 25.2. Do the sampled readings support the statement?",
+  "facility": "Suite 12",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the highest temperature is 26.8 °C (16:00), under the 27 °C limit."
+ },
+ {
+  "question": "{\"rack\":\"ams1-r22\",\"feeds\":[{\"id\":\"A\",\"kw\":4.8,\"limit_kw\":8.6},{\"id\":\"B\",\"kw\":5.1,\"limit_kw\":8.6}],\"ts\":\"2026-10-19T08:00:00Z\"}\n\nif feed A dies and all its load moves to B, does B stay under its limit?",
+  "facility": "ams1-r22",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, one feed would carry 4.8 + 5.1 = 9.9 kW, 1.3 kW over its 8.6 kW limit."
+ },
+ {
+  "question": "Our colocation contract says the supply air to Cage 7 may not stay above 27 °C for more than 30 consecutive minutes. On Tuesday a damper stuck. According to the BMS the supply air rose above 27 °C at 11:05, peaked at 29.3 °C at 11:28, and dropped back below 27 °C at 11:50, never dipping under in between. Was the contract breached?",
+  "facility": "Cage 7",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Cage 7 was past the limit for 45 minutes (11:05 to 11:50), 15 minutes longer than the 30 allowed."
+ },
+ {
+  "question": "Our colo provider says Hall 3 in Ashburn runs at a PUE of 1.25. The meters show total facility power of 1,480 kW and an IT load of 1,100 kW. Is their claim correct?",
+  "facility": "Hall 3, Ashburn",
+  "verdict": "inconsistent",
+  "confidence": 0.5,
+  "starts": "No, the PUE of Hall 3 is 1.345 (1,480 kW total / 1,100 kW IT), not 1.25. Check: the reported PUE 1.25 differs "
+ },
+ {
+  "question": "Verify: operator states data center FRA-2 has PUE 1.30. Total facility power 2,600 kW, IT equipment power 2,000 kW.",
+  "facility": "FRA-2",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Yes, the PUE of FRA-2 is 1.3 (2,600 kW total / 2,000 kW IT), as stated."
+ },
+ {
+  "question": "The operator claims rack A07 never went above 27°C yesterday. Hourly inlet readings from 12:00 to 17:00 were 24.8, 25.6, 26.9, 27.8, 26.4 and 25.1°C. Is that true?",
+  "facility": "Rack A07",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, the highest temperature is 27.8 °C, above 27 °C."
+ },
+ {
+  "question": "Can you check this for me? Vendor report says rack R14 is drawing 8.4 kW. The PDU telemetry at 2026-11-03 09:15 UTC shows feed A at 4.1 kW and feed B at 4.3 kW.",
+  "facility": "Rack R14",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, the combined power is 8.4 kW, as stated."
+ },
+ {
+  "question": "Status page claims \"Cooling normal, supply air 18°C\" for DC Singapore-1. Sensor log:\n\n2026-10-12 02:00 supply_air=18.1C\n2026-10-12 02:10 supply_air=19.7C\n2026-10-12 02:20 supply_air=22.4C\n2026-10-12 02:30 supply_air=24.9C\n\nDoes the latest reading support the claim?",
+  "facility": "DC Singapore-1",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, the latest temperature of DC Singapore-1 is 24.9 °C, read at 2026-10-12 02:30 , over the 18 °C limit. 4 of"
+ },
+ {
+  "question": "A hosting company advertises its Dublin site as having a PUE under 1.2. Last month the site used 910,000 kWh in total and the IT equipment used 780,000 kWh. Does it live up to the advert?",
+  "facility": "Dublin site",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the PUE of Dublin site is 1.17 (910,000 kWh / 780,000 kWh), not over 1.2."
+ },
+ {
+  "question": "{\"facility\":\"LON-4\",\"observed_at\":\"2026-09-18T14:00:00Z\",\"total_kw\":3150,\"it_kw\":2250,\"reported_pue\":1.4}\n\nIs the reported_pue consistent with the power values?",
+  "facility": "LON-4",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, the PUE is 1.4 (3,150 kW / 2,250 kW), as stated."
+ },
+ {
+  "question": "Our facilities manager said the server room averaged 22°C this morning. Readings were 21.5, 22.0, 22.4 and 22.1. Was he right?",
+  "facility": "Server room",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, the average temperature is 22 °C over 4 readings, as stated."
+ },
+ {
+  "question": "The data centre operator invoiced us for 12 kW average draw on cage C5 in October. Our own meter recorded 7,440 kWh over the 31 days (744 hours). Does the invoice match the meter?",
+  "facility": "Cage C5",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, 7,440 kWh over 744 h is an average of 10 kW, not the stated 12 kW."
+ },
+ {
+  "question": "Claim: rack D03 power has dropped 20% since the server consolidation.\nBefore (Aug 1): 10.0 kW\nAfter (Sep 1): 8.5 kW\nTrue or false?",
+  "facility": "Rack D03",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, the figure fell from 10 to 8.5 kW, 15%, not 20%."
+ },
+ {
+  "question": "NOC says CRAC-2 failed at 03:20 and the room was back to normal by 04:00. \"Normal\" is 25C or below. Logs for Data Hall B:\n\n03:10 temp=23.9C power=412kW\n03:20 temp=24.6C power=413kW CRAC-2 FAULT\n03:40 temp=28.3C power=415kW\n04:00 temp=26.7C power=414kW\n04:20 temp=24.4C power=412kW\n\nIs the NOC statement about 04:00 correct?",
+  "facility": "Data Hall B",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, the temperature of Data Hall B at 04:00 was 26.7 °C, 1.7 °C over the 25 °C limit."
+ },
+ {
+  "question": "Supplier says the new UPS in Data Center Oslo is loaded at 60%. It's rated at 500 kW and the output meter reads 300 kW. Can you confirm?",
+  "facility": "UPS, Data Center Oslo",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, 300 kW of 500 kW is a load of 60%, as stated."
+ },
+ {
+  "question": "What is the PUE of a data center that uses 1,800 kW in total, with 1,200 kW going to IT equipment?",
+  "facility": "Data center",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Data center draws 1,800 kW in total; PUE 1.5 (1,800 kW total / 1,200 kW IT)."
+ },
+ {
+  "question": "rack,power_kw,inlet_c\nA01,5.2,22.1\nA02,7.9,24.6\nA03,6.4,23.0\nA04,4.8,21.7\n\nWhich rack is using the most power and how hot is it?",
+  "facility": "Racks A01-A04",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The highest power is 7.9 kW (A02). The highest temperature is 24.6 °C (A02)."
+ },
+ {
+  "question": "What's the total power draw for row F? The racks read F1 6.5 kW, F2 7.2 kW, F3 5.8 kW, F4 8.1 kW.",
+  "facility": "Row F",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The combined power is 27.6 kW (6.5 + 7.2 + 5.8 + 8.1)."
+ },
+ {
+  "question": "2026-11-20T08:00Z rack-22 inlet=23.4C\n2026-11-20T09:00Z rack-22 inlet=24.1C\n2026-11-20T10:00Z rack-22 inlet=26.8C\n2026-11-20T11:00Z rack-22 inlet=25.2C\n\nWhen did rack-22 hit its peak temperature and what was it?",
+  "facility": "rack-22",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The highest temperature is 26.8 °C (2026-11-20T10:00Z)."
+ },
+ {
+  "question": "Average temperature please for server room 2: 21.8, 22.6, 23.1, 24.5",
+  "facility": "Server room 2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average temperature is 23 °C over 4 readings."
+ },
+ {
+  "question": "{\n  \"device\": \"PDU-7B\",\n  \"voltage_v\": 230,\n  \"current_a\": 16,\n  \"power_factor\": 0.95,\n  \"phase\": \"single\",\n  \"timestamp\": \"2026-07-02T06:45:00Z\"\n}\nHow many kW is this PDU delivering?",
+  "facility": "PDU-7B",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The power of PDU-7B is 3.5 kW, read at 2026-07-02T06:45:00Z."
+ },
+ {
+  "question": "Data centre in Phoenix: IT load 4.0 MW, cooling 1.4 MW, lighting and power losses 0.4 MW. What's the PUE?",
+  "facility": "Phoenix data centre",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "The PUE of Phoenix data centre is 1.45 (5,800 kW total / 4,000 kW IT). Worked out: total = IT + overhead."
+ },
+ {
+  "question": "Our hall in Warsaw has a PUE of 1.6 and the IT load is 750 kW. How much power is the whole facility pulling?",
+  "facility": "Warsaw hall",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Warsaw hall draws 1,200 kW in total; PUE 1.6 (1,200 kW total / 750 kW IT). Worked out: total = IT × reported P"
+ },
+ {
+  "question": "Give me the latest reading for cabinet K9.\n\n| time | power kW | temp C |\n|---|---|---|\n| 14:00 | 3.6 | 23.5 |\n| 14:30 | 3.9 | 23.9 |\n| 15:00 | 4.4 | 24.7 |\n| 15:30 | 4.1 | 24.2 |",
+  "facility": "Cabinet K9",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The latest temperature of Cabinet K9 is 24.2 °C, read at 15:30. The latest power of Cabinet K9 is 4.1 kW, read"
+ },
+ {
+  "question": "GPU server gpu-node-05 sits in rack H2. Its BMC reported 3,250 W at 10:05, 3,410 W at 10:10 and 3,390 W at 10:15. What was the average draw in kW?",
+  "facility": "gpu-node-05, rack H2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power is 3.35 kW over 3 readings."
+ },
+ {
+  "question": "The sensor on switch SW-CORE-1 shows 95°F. What is that in Celsius?",
+  "facility": "SW-CORE-1",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "95°F is 35 °C."
+ },
+ {
+  "question": "Monthly energy, Data Center Madrid (kWh)\n\nMonth  Total    IT\nJan    620000   500000\nFeb    580000   464000\nMar    700000   500000\n\nWhich month had the worst PUE?",
+  "facility": "Data Center Madrid",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Mar has the worst (highest) PUE at 1.4; then Feb 1.25, Jan 1.24."
+ },
+ {
+  "question": "I run a small server closet. The power meter went from 15,210 kWh to 15,282 kWh in exactly 24 hours. What was the average power draw?",
+  "facility": "Server closet",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average draw of Server closet was 3 kW (15,282 − 15,210 = 72 kWh over 24 h)."
+ },
+ {
+  "question": "Total building power at Sydney DC1 is 2,205 kW and PUE is 1.47 as of 2026-12-01 16:00 AEDT. What's the IT load?",
+  "facility": "Sydney DC1",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "The IT load of Sydney DC1 is 1,500 kW; PUE 1.47 (2,205 kW total / 1,500 kW IT). Worked out: IT = total / repor"
+ },
+ {
+  "question": "Rack C11 has a power limit of 10 kW. Right now it's pulling 9.2 kW. Is it over 90% of the limit?",
+  "facility": "Rack C11",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Rack C11 carries 9.2 kW, 92% of its 10 kW rating, above the 90% limit of 9 kW."
+ },
+ {
+  "question": "Our SLA requires inlet temperatures between 18 and 27°C. Racks at the Toronto facility read: T1 21.4, T2 26.9, T3 27.6, T4 19.2. Any breaches?",
+  "facility": "Toronto facility",
+  "verdict": "out_of_range",
+  "confidence": 0.99,
+  "starts": "1 of 4 is out of range: T3 (temperature 27.6 °C, above 18–27 °C)."
+ },
+ {
+  "question": "sensor=dc-ams-1 ts=2026-10-30T22:00Z power_kw=880 temp_c=24.2\nsensor=dc-ams-1 ts=2026-10-30T22:05Z power_kw=884 temp_c=24.3\n\nWhat is the PUE for this site?",
+  "facility": "dc-ams-1",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "The PUE of dc-ams-1 cannot be determined from this data: it needs both the total facility power and the IT pow"
+ },
+ {
+  "question": "Two sensors on rack E5 disagree. The top sensor says 31.5°C and the bottom one says 22.5°C, both at 13:00. How big is the difference, and is either above our 30°C alarm level?",
+  "facility": "Rack E5",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "The difference is 9 °C (31.5 °C and 22.5 °C). 31.5 °C is above the 30 °C limit; the other is not."
+ },
+ {
+  "question": "timestamp,facility,pue\n2026-11-01,HEL-1,1.18\n2026-11-02,HEL-1,1.19\n2026-11-03,HEL-1,1.22\n2026-11-04,HEL-1,1.17\n2026-11-05,HEL-1,1.21\n\nTarget is PUE 1.20 or lower. How many days missed the target?",
+  "facility": "HEL-1",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "2 of 5 readings are over 1.2: 2026-11-03: 1.22; 2026-11-05: 1.21."
+ },
+ {
+  "question": "Rack B2 temp was 24°C at 09:00, then no reading at 10:00 (sensor offline), then 25°C at 11:00. What was the temperature at 10:00?",
+  "facility": "Rack B2",
+  "verdict": "no_reading",
+  "confidence": 0.99,
+  "starts": "The reading of Rack B2 at 10:00 is unknown: none was recorded. The nearest ones are 24°C at 09:00 and 25°C at "
+ },
+ {
+  "question": "{\"rack\":\"N-08\",\"readings\":[\n {\"t\":\"12:00\",\"kw\":7.1},\n {\"t\":\"12:15\",\"kw\":7.8},\n {\"t\":\"12:30\",\"kw\":8.3},\n {\"t\":\"12:45\",\"kw\":8.6}],\n \"breaker_limit_kw\":8.0}\n\nDid this rack exceed the breaker limit? If so, when did it first happen?",
+  "facility": "Rack N-08",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Rack N-08 was first over 8 kW at 12:30, reading 8.3 kW."
+ },
+ {
+  "question": "Is a PUE of 0.85 possible for our data centre? The report from the Lisbon site lists total facility power 850 kW and IT power 1,000 kW.",
+  "facility": "Lisbon site",
+  "verdict": "inconsistent",
+  "confidence": 0.5,
+  "starts": "No, that is not possible: the PUE of Lisbon site is 0.85 (850 kW total / 1,000 kW IT). Check: the readings giv"
+ },
+ {
+  "question": "Our contract says the provider must keep PUE at or below 1.35 on a quarterly average at the Atlanta data center. The monthly figures were 1.31, 1.36 and 1.35. Did they meet it?",
+  "facility": "Atlanta data center",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the average PUE is 1.34 over 3 readings, under the 1.35 limit."
+ },
+ {
+  "question": "Hey, quick one. BMS says Hall A is at 310 kW but adding up the rack PDUs gives 279 kW, both at 2026-09-09 10:00 UTC. We allow 5% mismatch against the BMS value. Is this ok?",
+  "facility": "Hall A",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, the two differ by 31 kW, 10% of 310 kW, over the 5% tolerance."
+ },
+ {
+  "question": "ALERT rule: power > 500 kW for 3 consecutive readings.\n\nData Hall 6\n18:00 498 kW\n18:05 507 kW\n18:10 511 kW\n18:15 499 kW\n18:20 503 kW\n\nShould the alert have fired?",
+  "facility": "Data Hall 6",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "No, the longest run above 500 kW was 2 consecutive readings (18:05 to 18:10), and the rule needs 3."
+ },
+ {
+  "question": "Yesterday's maintenance note says the chiller plant at the Denver data center was serving 900 kW with the hot aisle at 35°C and cold aisle at 23°C. What's the temperature rise across the servers, and is the cold aisle inside the 18 to 27°C recommended range?",
+  "facility": "Denver data center",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The difference is 12 °C (35 °C and 23 °C)."
+ },
+ {
+  "question": "Rack G7 at our Chicago colo has 3.8 kW of load and a 6 kW allocation. Can we add a server that needs 2.5 kW without going over?",
+  "facility": "Rack G7, Chicago colo",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, 3.8 kW + 2.5 kW = 6.3 kW, 0.3 kW over the 6 kW limit."
+ },
+ {
+  "question": "Our colo provider says the Leeds hall runs at a PUE of 1.25. Their own meter sheet for yesterday shows 1,260 kW total facility power and 900 kW going to IT. Is the 1.25 right?",
+  "facility": "Leeds hall",
+  "verdict": "inconsistent",
+  "confidence": 0.5,
+  "starts": "No, the PUE of Leeds hall is 1.4 (1,260 kW total / 900 kW IT), not 1.25. Check: the reported PUE 1.25 differs "
+ },
+ {
+  "question": "rack B07 power readings today: 08:00 4.1 kW, 10:00 4.6 kW, 12:00 5.3 kW, 14:00 4.8 kW. what was the average and when did it peak?",
+  "facility": "rack B07",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power is 4.7 kW over 4 readings; the highest power is 5.3 kW (12:00)."
+ },
+ {
+  "question": "Which rack is the hottest?\n\nrack,inlet_c,power_kw\nA01,22.4,6.1\nA02,24.9,7.8\nA03,27.3,5.2\nA04,23.8,8.4",
+  "facility": "racks A01-A04",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The highest temperature is 27.3 °C (A03)."
+ },
+ {
+  "question": "{\"device\":\"crac-02\",\"unit\":\"C\",\"supply_air\":[{\"t\":\"2026-11-03T01:00Z\",\"v\":23.1},{\"t\":\"2026-11-03T02:00Z\",\"v\":24.0},{\"t\":\"2026-11-03T03:00Z\",\"v\":26.2},{\"t\":\"2026-11-03T04:00Z\",\"v\":27.4},{\"t\":\"2026-11-03T05:00Z\",\"v\":26.8}]}\nThe limit in our contract is 27 C. Did crac-02 ever go over it, and when?",
+  "facility": "crac-02",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the highest temperature is 27.4 °C (2026-11-03T04:00Z), over the 27 °C limit."
+ },
+ {
+  "question": "The server room at our school had 21.5 degrees at 7am, 23 at noon and 22.2 at 5pm. The vendor says it must stay between 18 and 27. Are we fine?",
+  "facility": "school server room",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Yes, all 3 readings are inside 18–27 °C."
+ },
+ {
+  "question": "Total building draw is 2.4 MW and the IT load is 1,600 kW at DC Frankfurt-3. What's the PUE?",
+  "facility": "DC Frankfurt-3",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "The PUE of DC Frankfurt-3 is 1.5 (2,400 kW total / 1,600 kW IT)."
+ },
+ {
+  "question": "2026-10-14 02:10:05 pdu-14 power_kw=7.2 temp_c=24.1\n2026-10-14 02:15:05 pdu-14 power_kw=7.4 temp_c=24.3\n2026-10-14 02:20:05 pdu-14 power_kw=9.9 temp_c=25.0\n2026-10-14 02:25:05 pdu-14 power_kw=7.3 temp_c=24.6\nWhat's the latest power and temperature on pdu-14?",
+  "facility": "pdu-14",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The latest power of pdu-14 is 7.3 kW, read at 2026-10-14 02:25:05 . The latest temperature of pdu-14 is 24.6 °"
+ },
+ {
+  "question": "Operator's marketing page says 'annual PUE under 1.3'. The quarterly numbers they sent us for the Dublin site are Q1 1.31, Q2 1.29, Q3 1.34, Q4 1.38. Taking a simple average of the quarters, is the claim true?",
+  "facility": "Dublin site",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, the average PUE is 1.33 over 4 readings, over the 1.3 limit."
+ },
+ {
+  "question": "Can you tell me the PUE of hall C? All I've got is the IT load, 640 kW, and the room temperature, 23 °C.",
+  "facility": "hall C",
+  "verdict": "in_range",
+  "confidence": 0.5,
+  "starts": "The PUE of hall C cannot be calculated: the total facility power is missing; hall C draws 640 kW; inlet 23 °C."
+ },
+ {
+  "question": "| Rack | kW | Rated kW |\n|------|----|----------|\n| R1 | 3.2 | 6 |\n| R2 | 4.7 | 5 |\n| R3 | 6.9 | 8 |\n| R4 | 5.5 | 10 |\nWhich rack is closest to its rated power, and at what percentage?",
+  "facility": "racks R1-R4",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "R2 is closest to its rating, at 94% (4.7 kW of 5 kW); then R3 86.2%, R4 55%, R1 53.3%."
+ },
+ {
+  "question": "ops told me rack 12 never went above 8 kW last night. readings were 7.1, 7.6, 8.3, 7.9, 7.4 kW. true or not?",
+  "facility": "rack 12",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, the highest power is 8.3 kW, over the 8 kW limit."
+ },
+ {
+  "question": "Two sensors on the same rack disagree. At 13:00 the front-door sensor on rack K3 said 24.5 C and the BMS said 31.0 C for the same inlet. What was the inlet temperature at 13:00?",
+  "facility": "rack K3 inlet",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "It cannot be settled from this data: the two sources conflict, 24.5 C against 31.0 C, a difference of 6.5 °C. "
+ },
+ {
+  "question": "ts,facility,inlet_c\n2026-09-01 00:00,NYC-1,23.8\n2026-09-01 06:00,NYC-1,24.1\n2026-09-01 12:00,NYC-1,24.4\n2026-09-01 18:00,NYC-1,27.9\n2026-09-02 00:00,NYC-1,24.2\navg inlet temp please, one or two decimals is ok",
+  "facility": "NYC-1",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average temperature is 24.88 °C over 5 readings."
+ },
+ {
+  "question": "A UPS panel shows 212 kW at 9:00, 218 kW at 9:30, 231 kW at 10:00. By how much did the load rise between 9 and 10, in kW and percent?",
+  "facility": "UPS panel",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The power rose by 19 kW, 9%, from 212 kW at 9:00 to 231 kW at 10:00."
+ },
+ {
+  "question": "Which of our two sites is more efficient? Oslo: 1,430 kW total, 1,100 kW IT. Madrid: 980 kW total, 700 kW IT.",
+  "facility": "Oslo and Madrid data centres",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Oslo is more efficient, with a PUE of 1.3 (1,430 / 1,100 kW) against Madrid 1.4; lower is better."
+ },
+ {
+  "question": "{\"rack\":\"D11\",\"samples\":[{\"at\":\"10:00\",\"kw\":5.0,\"c\":25.1},{\"at\":\"10:10\",\"kw\":null,\"c\":25.3},{\"at\":\"10:20\",\"kw\":5.6,\"c\":25.2},{\"at\":\"10:30\",\"kw\":5.9,\"c\":25.9}]}\naverage power for D11, ignoring the missing sample",
+  "facility": "rack D11",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power is 5.5 kW over 3 readings. 1 row has no power value (10:10) and was left out."
+ },
+ {
+  "question": "SLA says the cold aisle must not be above 27 °C for more than 15 minutes in a row. Pod 4 was at 26.8 at 14:00, 27.6 at 14:05, 28.1 at 14:10, 27.9 at 14:15, 27.5 at 14:20, 27.2 at 14:25 and 26.7 at 14:30. Was the SLA broken?",
+  "facility": "Pod 4 cold aisle",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Pod 4 cold aisle read above 27 °C from 14:05 to 14:25, at least 20 minutes in a row, more than the 15 min"
+ },
+ {
+  "question": "My hosting company claims 'your cabinet used 3 kW on average'. The 6 hourly readings they gave me are 2.7, 2.9, 3.1, 3.3, 3.0, 3.0. Does it add up?",
+  "facility": "hosting cabinet",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, the average power is 3 kW over 6 readings, as stated."
+ },
+ {
+  "question": "[INFO] 03:00 site=SIN2 total_kw=5200 it_kw=4000\n[INFO] 04:00 site=SIN2 total_kw=5180 it_kw=4000\n[WARN] 05:00 site=SIN2 total_kw=5640 it_kw=4000\n[INFO] 06:00 site=SIN2 total_kw=5240 it_kw=4000\nAt what time was PUE worst and what was it?",
+  "facility": "SIN2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "05:00 has the worst (highest) PUE at 1.41; then 06:00 1.31, 03:00 1.3, 04:00 1.3."
+ },
+ {
+  "question": "Sensor on switch sw-core-1 is in Fahrenheit: 80.6 F. Our rule is max 27 C. Is it over?",
+  "facility": "sw-core-1",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "No, sw-core-1 is at 27 °C, exactly at the 27 °C limit."
+ },
+ {
+  "question": "Row 5 has six racks drawing 4.0, 4.4, 3.9, 5.1, 4.8 and 4.2 kW. The breaker budget for the row is 28 kW. How much headroom is left?",
+  "facility": "Row 5",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Row 5 has 1.6 kW of headroom: the 6 loads add up to 26.4 kW against 28 kW."
+ },
+ {
+  "question": "time   | total kW | IT kW\n00:00  | 312      | 240\n08:00  | 351      | 260\n16:00  | 377      | 270\nProvider guarantees PUE <= 1.35 at every reading for the Austin edge site. Met?",
+  "facility": "Austin edge site",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, 1 of 3 readings is above 1.35: 1.4 at 16:00."
+ },
+ {
+  "question": "What was the temperature in the Hamburg data hall at 15:00? I have 22.8 °C at 14:00 and 23.6 °C at 16:00, the 15:00 log entry is blank.",
+  "facility": "Hamburg data hall",
+  "verdict": "no_reading",
+  "confidence": 0.99,
+  "starts": "The reading of Hamburg data hall at 15:00 is unknown: none was recorded. The nearest ones are 22.8 °C at 14:00"
+ },
+ {
+  "question": "gpu-node-07 temp=71C power=0.62kW\ngpu-node-08 temp=84C power=0.69kW\ngpu-node-09 temp=78C power=0.71kW\ngpu-node-10 temp=69C power=0.58kW\nAlert if any node is over 80C. Who alerts?",
+  "facility": "gpu-node-07 to gpu-node-10",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "1 of 4 readings is over 80 °C: gpu-node-08: 84 °C."
+ },
+ {
+  "question": "If a site has a PUE of 1.2 and the IT equipment uses 750 kW, how much power does the whole site pull? They're billing us as if it were 950 kW.",
+  "facility": "site billed at 950 kW",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Site billed at 950 kW draws 900 kW in total (750 kW × PUE 1.2), so 950 kW is 50 kW too high."
+ },
+ {
+  "question": "Status page said the Sydney room was 'back to normal (below 25 C) by 11:30'. Readings: 11:00 27.9, 11:15 26.4, 11:30 25.7, 11:45 24.6, 12:00 23.9. Was that correct?",
+  "facility": "Sydney room",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, at 11:30 it was 25.7 °C, not below 25 °C; the first reading below 25 °C was 24.6 °C at 11:45."
+ },
+ {
+  "question": "device,ts,kw\nchiller-1,2026-08-05T10:00Z,10.2\nchiller-1,2026-08-05T11:00Z,10.8\nchiller-1,2026-08-05T12:00Z,12.0\nchiller-1,2026-08-05T13:00Z,11.4\nchiller-1,2026-08-05T14:00Z,9.6\nNeed min, max and mean kW.",
+  "facility": "chiller-1",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power is 10.8 kW over 5 readings; the highest power is 12 kW (2026-08-05T12:00Z); the lowest power"
+ },
+ {
+  "question": "Two reports for the same day at the Lyon data centre: the operator's says PUE 1.28, the auditor's meter says 1,008 kW total and 720 kW IT. Do they agree?",
+  "facility": "Lyon data centre",
+  "verdict": "inconsistent",
+  "confidence": 0.5,
+  "starts": "No, the PUE of Lyon data centre is 1.4 (1,008 kW total / 720 kW IT), not 1.28. Check: the reported PUE 1.28 di"
+ },
+ {
+  "question": "{\"site\":\"MNL-1\",\"observed_at\":\"2026-12-02T08:30:00+08:00\",\"power_kw\":486.5,\"temperature_c\":24.7,\"pue\":1.46}\nWhen was this taken, in UTC, and what's the PUE?",
+  "facility": "MNL-1",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The PUE of MNL-1 is 1.46, read at 2026-12-02T08:30:00+08:00. In UTC that is 2026-12-02 00:30."
+ },
+ {
+  "question": "Rack Z9 drew a steady 6 kW for the whole day. The invoice lists 160 kWh for that day. Is the invoice right?",
+  "facility": "rack Z9",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, 6 kW for 24 hours is 144 kWh, so 160 kWh is 16 kWh too high."
+ },
+ {
+  "question": "Nov 20 04:12:01 env01 inlet=22.9C hum=44%\nNov 20 04:12:31 env01 inlet=23.0C hum=44%\nNov 20 04:13:01 env01 inlet=-127.0C hum=44%\nNov 20 04:13:31 env01 inlet=23.1C hum=45%\nis the -127 real? what was the actual highest inlet temp?",
+  "facility": "env01",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The highest temperature is 23.1 °C (04:13:31). -127 °C at 04:13:01 is a sensor fault, not a temperature, and w"
+ },
+ {
+  "question": "Our data centre in Quito had 500 kW IT load all of last month and a PUE of 1.5. This month the PUE is 1.4 with the same load. How many kW are we saving?",
+  "facility": "Quito data centre",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Quito data centre saves 50 kW: the total goes from 750 kW to 700 kW at the same 500 kW IT load."
+ },
+ {
+  "question": "zone  temp  humidity\nZ1    22.0  48\nZ2    25.5  61\nZ3    24.1  55\nZ4    28.2  39\nAllowed: 18-27 C and 40-60 % humidity. Which zones are out?",
+  "facility": "zones Z1-Z4",
+  "verdict": "out_of_range",
+  "confidence": 0.99,
+  "starts": "2 of 4 are out of range: Z2 (humidity 61%, above 40–60%); Z4 (temperature 28.2 °C, above 18–27 °C and humidity"
+ },
+ {
+  "question": "How long was rack H2 without power? Its meter showed 5.2 kW at 22:40, 0 kW at 22:45, 0 kW at 22:50, 0 kW at 22:55 and 5.0 kW at 23:00.",
+  "facility": "rack H2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "rack H2 was without power for at least 10 minutes (0 kW from 22:45 to 22:55) and less than 20 minutes (between"
+ },
+ {
+  "question": "The facility manager says cooling is 30% of total power at the Porto site. Breakdown: IT 600 kW, cooling 210 kW, lighting and losses 40 kW. Is he right?",
+  "facility": "Porto site",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, cooling is 24.7% of the total: 210 kW of 850 kW (the parts added up), not 30%."
+ },
+ {
+  "question": "Rack: C3\n07:00 -> 6.4 kW\n07:00 -> 9.1 kW\n08:00 -> 6.6 kW\nOperator says it was 6.4 kW at 7. Can that be confirmed?",
+  "facility": "rack C3",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "No, this cannot be confirmed: there are 2 entries for 07:00 that differ, 6.4 kW and 9.1 kW, and nothing in the"
+ },
+ {
+  "question": "Is a PUE of 0.92 possible? That's what the dashboard for our Tallinn room shows, with 184 kW total and 200 kW IT.",
+  "facility": "Tallinn room",
+  "verdict": "inconsistent",
+  "confidence": 0.5,
+  "starts": "No, that is not possible: the PUE of Tallinn room is 0.92 (184 kW total / 200 kW IT). Check: the readings give"
+ },
+ {
+  "question": "hall,avg_kw,max_temp_c,pue\nNorth,820,25.9,1.33\nSouth,760,26.4,1.27\nEast,905,24.8,1.41\nWest,690,27.2,1.36\nwhich hall has the best pue and which one draws the most power",
+  "facility": "halls North, South, East, West",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The lowest PUE is 1.27 (South). The highest power is 905 kW (East)."
+ },
+ {
+  "question": "A generator test at the Denver facility: 400 kW for the first 2 hours, then 520 kW for 1 hour. What was the average power over the 3 hours?",
+  "facility": "Denver facility generator",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "Denver facility generator averaged 440 kW over 3 hours (400 kW × 2 h + 520 kW × 1 h = 1,320 kWh)."
+ },
+ {
+  "question": "{\"facility\":\"JNB-A\",\"claimed\":{\"power_kw\":1500,\"temperature_c\":24.0,\"pue\":1.30},\"measured\":{\"power_kw\":1545,\"temperature_c\":24.3,\"pue\":1.39}}\nTolerance is 5% on each value. Which claims hold up?",
+  "facility": "JNB-A",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "Power holds (1,545 kW measured against 1,500 kW claimed, +3%); temperature holds (24.3 °C measured against 24 "
+ },
+ {
+  "question": "Our dashboard shows a PUE of 1.42 for yesterday. The utility meter averaged 2,840 kW and the IT load averaged 2,000 kW. Is the dashboard right?",
+  "facility": "Northgate DC1",
+  "verdict": "in_range",
+  "confidence": 0.99,
+  "starts": "Yes, the PUE of Northgate DC1 is 1.42 (2,840 kW total / 2,000 kW IT), as stated."
+ },
+ {
+  "question": "I'm auditing a colo that claims a PUE of 1.25 for November. Their invoices show 1,430 MWh for the whole site and 1,100 MWh delivered to IT equipment. Does the claim hold up?",
+  "facility": "Harbour Colo, Rotterdam",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, the figures do not support a PUE of 1.25: 1,430 MWh / 1,100 MWh gives 1.3."
+ },
+ {
+  "question": "Rack A14 is pulling 6.8 kW and it's rated for 8 kW. Our policy is to stay at or below 80% of rating. Are we OK?",
+  "facility": "Rack A14",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, Rack A14 carries 6.8 kW, 85% of its 8 kW rating, above the 80% limit of 6.4 kW."
+ },
+ {
+  "question": "cold aisle in hall 2 is reading 27.5 C at the server inlets, is that still within the ASHRAE recommended range?",
+  "facility": "Hall 2 cold aisle",
+  "verdict": "in_range",
+  "confidence": 0.5,
+  "starts": "No, the inlet temperature of Hall 2 cold aisle is 27.5 °C, outside the recommended 18–27 °C."
+ },
+ {
+  "question": "The US team sent me an inlet temperature of 78.8 F. What is that in Celsius, and is it under our 27 C limit?",
+  "facility": "Dallas edge site",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Dallas edge site is at 26 °C, under the 27 °C limit, 1 °C below it."
+ },
+ {
+  "question": "We ran a load bank at a steady 350 kW for 72 hours. How much energy is that, and what will it cost at $0.12 per kWh?",
+  "facility": "Suite 4B",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The cost is $3,024: 350 kW × 72 h = 25,200 kWh, at $0.12 per kWh."
+ },
+ {
+  "question": "Rack C07 is dual fed. Feed A carries 4.1 kW and feed B carries 3.6 kW, and each feed can supply 7.4 kW at most. If we lose one feed, will the other one hold the rack?",
+  "facility": "Rack C07",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, one feed would carry 4.1 + 3.6 = 7.7 kW, 0.3 kW over its 7.4 kW limit."
+ },
+ {
+  "question": "The whole Lyon campus is drawing 5.2 MW from the grid right now. What is its PUE?",
+  "facility": "Lyon campus",
+  "verdict": "in_range",
+  "confidence": 0.5,
+  "starts": "Lyon campus draws 5,200 kW in total. Not certain: the PUE was asked for but cannot be worked out: IT power cou"
+ },
+ {
+  "question": "Our contract promises 99.982% power availability per calendar month. In June (30 days) we had one outage of 45 minutes. Did the provider breach the SLA?",
+  "facility": "Tenant cage 12",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the availability was 99.896% (45 minutes down in 720 hours), below the 99.982% promised, which allows 7.8"
+ },
+ {
+  "question": "Three sensors on the inlet of the same rack say 22.1, 22.4 and 31.0 degrees C at the same moment. What temperature should I believe?",
+  "facility": "Rack F22",
+  "verdict": "undetermined",
+  "confidence": 0.99,
+  "starts": "The readings conflict: 2 agree at 22.1–22.4 °C (average 22.25 °C) and 31 °C is 8.6 °C away from them, so it is"
+ },
+ {
+  "question": "UPS-3 output is three phase, 480 V line to line, 310 A per phase, power factor 0.95. The display says 245 kW. Does that look correct?",
+  "facility": "UPS-3",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, UPS-3 is 244.84 kW (√3 × 480 V × 310 A × 0.95), which agrees with the stated 245 kW."
+ },
+ {
+  "question": "Last year we used 18,000 cubic metres of water for cooling and our IT equipment consumed 12,500 MWh. What's our WUE in litres per kWh?",
+  "facility": "Phoenix DC",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The WUE of Phoenix DC is 1.44 L/kWh (18,000,000 L / 12,500,000 kWh of IT energy)."
+ },
+ {
+  "question": "For a class exercise: a data centre has a PUE of 1.6 and an IT load of 750 kW. How much power goes to cooling and everything else that isn't IT?",
+  "facility": "University data centre",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "450 kW goes to cooling and everything else that is not IT: 750 kW × PUE 1.6 = 1,200 kW in total, minus 750 kW "
+ },
+ {
+  "question": "Relative humidity in our vault room hit 62% this morning and the contract says 40 to 60%. Is that a breach?",
+  "facility": "Vault room 1",
+  "verdict": "out_of_range",
+  "confidence": 0.99,
+  "starts": "Yes, Vault room 1 reads 62 %, 2 % above the 40–60 % range."
+ },
+ {
+  "question": "I took five inlet readings along row 9 today: 21.5, 22.0, 23.5, 24.0 and 22.5 °C. My colleague wrote down an average of 23.1. Is he right?",
+  "facility": "Row 9",
+  "verdict": "not_supported",
+  "confidence": 0.99,
+  "starts": "No, the average of the 5 readings is 22.7 °C, not 23.1."
+ },
+ {
+  "question": "We've got 12 kW of servers in a small room and one AC unit rated at 45,000 BTU/h. Is that enough cooling for the servers alone?",
+  "facility": "Server room, 3rd floor",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Server room is at 12 kW, under the 13.19 kW limit, 1.19 kW below it."
+ },
+ {
+  "question": "My rack was 25.2 C at 18:00 and 25.6 C at 08:00 the next morning. Did it go above 27 C at around 02:00?",
+  "facility": "Rack 31, Building C",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "It cannot be determined: there is no reading at 02:00, only 25.2 C at 18:00 and 25.6 C at 08:00, and they do n"
+ },
+ {
+  "question": "We have 9,600 litres of usable diesel and the generators burn 240 litres an hour at our current load. Policy asks for 48 hours of autonomy. Do we meet it?",
+  "facility": "Generator plant G1",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "No, the fuel lasts 40 hours (9,600 / 240 per hour = 40 hours), 8 hours less than the 48 required."
+ },
+ {
+  "question": "What's the latest supply temp for crac-05 and is it below our 20 C alarm?\n\n2026-11-03T08:00:12Z crac-05 supply_temp=17.9C\n2026-11-03T08:05:12Z crac-05 supply_temp=18.4C\n2026-11-03T08:10:13Z crac-05 supply_temp=19.1C\n2026-11-03T08:15:12Z crac-05 supply_temp=19.6C",
+  "facility": "crac-05",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the latest temperature of crac-05 is 19.6 °C, read at 2026-11-03T08:15:12Z, under the 20 °C limit."
+ },
+ {
+  "question": "time,facility_kw,it_kw\n09:00,1310,980\n10:00,1365,1010\n11:00,1498,1070\n12:00,1422,1045\n\nWhich hour had the worst PUE and what was it?",
+  "facility": "Oslo DC2",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "11:00 has the worst (highest) PUE at 1.4; then 12:00 1.36, 10:00 1.35, 09:00 1.34."
+ },
+ {
+  "question": "Is this rack over its limit?\n{\"rack\": \"R-118\", \"power_w\": 11250, \"rated_kw\": 10, \"ts\": \"2026-10-21T14:30:00Z\"}",
+  "facility": "Rack R-118",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, the highest power is 11.25 kW (2026-10-21T14:30:00Z), over the 10 kW limit."
+ },
+ {
+  "question": "Can you work out PUE from these meters?\n\nMeter            kW\nIT load          1200\nCooling           310\nUPS/PDU losses     95\nLighting etc.      15",
+  "facility": "Site Bravo",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The PUE of Site Bravo is 1.35 (1,620 kW added up / 1,200 kW of IT)."
+ },
+ {
+  "question": "Need the average IT load for this window, one sample is missing:\n\ntimestamp,it_kw\n13:00,412\n13:15,418\n13:30,\n13:45,430\n14:00,424",
+  "facility": "Hall 1 IT load",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power is 421 kW over 4 readings. 1 row has no power value (13:30) and was left out."
+ },
+ {
+  "question": "Cumulative energy meter, main incomer:\n2026-12-01 00:00  4,518,200 kWh\n2026-12-02 00:00  4,547,960 kWh\n\nHow much did we use on 1 December and what was the average power?",
+  "facility": "Main incomer M1",
+  "verdict": "computed",
+  "confidence": 0.99,
+  "starts": "The average power of Main incomer M1 was 1,240 kW (4,547,960 − 4,518,200 = 29,760 kWh over 24 h)."
+ },
+ {
+  "question": "{\"rack\":\"D03\",\"feeds\":[{\"id\":\"A\",\"amps\":9.5,\"breaker_a\":32},{\"id\":\"B\",\"amps\":11.2,\"breaker_a\":32}],\"volts\":230}\n\nIf feed A drops, does feed B stay under 80% of its breaker rating?",
+  "facility": "Rack D03",
+  "verdict": "within_limit",
+  "confidence": 0.99,
+  "starts": "Yes, one feed would carry 9.5 + 11.2 = 20.7 A, 4.9 A under its 25.6 A limit, 80% of the 32 A breaker."
+ },
+ {
+  "question": "which of these racks are above 27C?\n\nrack | inlet C\nK01 | 24.8\nK02 | 27.6\nK03 | 26.9\nK04 | 28.3\nK05 | 25.5",
+  "facility": "Row K",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "2 of 5 readings are over 27 °C: K02: 27.6 °C; K04: 28.3 °C."
+ },
+ {
+  "question": "SLA says inlet must not stay above 27 °C for more than 15 minutes. Was it broken here?\n\n[02:00] pod6 inlet 26.4\n[02:05] pod6 inlet 27.3\n[02:10] pod6 inlet 27.9\n[02:15] pod6 inlet 28.1\n[02:20] pod6 inlet 27.8\n[02:25] pod6 inlet 27.4\n[02:30] pod6 inlet 26.7",
+  "facility": "Pod 6",
+  "verdict": "over_limit",
+  "confidence": 0.99,
+  "starts": "Yes, Pod 6 read above 27 °C from 02:05 to 02:25, at least 20 minutes in a row, more than the 15 minutes allowe"
+ },
+ {
+  "question": "Two systems report the same PDU at the same time, which number do I put in my report?\n[{\"source\":\"BMS\",\"pdu\":\"PDU-7\",\"kw\":412,\"ts\":\"2026-09-14T10:00Z\"},{\"source\":\"branch meter\",\"pdu\":\"PDU-7\",\"kw\":455,\"ts\":\"2026-09-14T10:00Z\"}]",
+  "facility": "PDU-7",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "No, this cannot be confirmed: there are 2 entries for 2026-09-14T10:00Z that differ, 412 kW and 455 kW, and no"
+ },
+ {
+  "question": "Provider's quarterly report says PUE 1.34. Monthly figures:\n\nMonth, Total MWh, IT MWh\nJul, 2150, 1600\nAug, 2080, 1580\nSep, 2240, 1640\n\nCan you confirm the quarterly number?",
+  "facility": "Frankfurt FR-3",
+  "verdict": "supported",
+  "confidence": 0.99,
+  "starts": "Yes, the PUE is 1.34 (2,156,666.7 kWh / 1,606,666.7 kWh on average), as stated."
+ },
+ {
+  "question": "What was the PUE at 16:00?\n{\"site\":\"SG-1\",\"samples\":[{\"t\":\"15:00\",\"total_kw\":3300,\"it_kw\":2400},{\"t\":\"16:00\",\"total_kw\":3390,\"it_kw\":null}]}",
+  "facility": "Singapore SG-1",
+  "verdict": "undetermined",
+  "confidence": 0.5,
+  "starts": "The PUE of Singapore SG-1 at 16:00 cannot be determined: the IT power for that time is missing. It was 1.38 at"
+ }
+]

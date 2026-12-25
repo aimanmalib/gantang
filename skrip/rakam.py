@@ -119,9 +119,30 @@ def slim_scores(http, cases):
             held["body"] = json.dumps({"containers": {"cna": parts[0], "adp": parts[1:]}}, separators=(",", ":"))
 
 
+CI_FIELDS = ("id", "name", "status", "conclusion", "head_sha", "html_url", "sha", "state", "context", "merged", "message", "web_url", "allow_failure")
+
+
+def slim_runs(http, cases):
+    """A list of check runs is 200 kB of links and app descriptions: kept are the names, states, commits and addresses the service reads."""
+    def kept(item):
+        return {field: item[field] for field in CI_FIELDS if field in item}
+
+    for key, held in http.items():
+        body = json.loads(held["body"])
+        if isinstance(body, list):
+            body = [kept(item) for item in body]
+        elif "/pulls/" in key and "head" in body:
+            body = kept(body) | {"head": {"sha": body["head"]["sha"]}}
+        else:
+            lists = {name: [kept(item) for item in body[name]] for name in ("jobs", "check_runs", "statuses") if name in body}
+            body = kept(body) | ({"total_count": body["total_count"]} if "total_count" in body else {}) | lists
+        held["body"] = json.dumps(body, separators=(",", ":"))
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
 PAUSE_S = {"vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
-SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories}
+SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
+        "patch-check": slim_runs}
 
 
 async def record(name):
