@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 import httpx
@@ -169,10 +170,11 @@ def guarded(name, ask, conf):
     verdict = ask(conf["guarded"][name]).get("verdict")
     if verdict != "refused":
         raise Failed(f"an inside address got the verdict {verdict}")
-    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", conf["guard_tests"]], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    # No -q here: pyproject.toml already has one, and a second one drops the line with the count.
+    done = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", conf["guard_tests"]], cwd=ROOT, capture_output=True, text=True, timeout=300)
     passed = re.search(r"(\d+) passed", done.stdout)
     if done.returncode or not passed:
-        raise Failed(f"{conf['guard_tests']} failed")
+        raise Failed(f"{conf['guard_tests']} exit {done.returncode}: {(done.stdout or done.stderr).strip()[-300:]}")
     return {"tests_passed": int(passed[1]), "inside_address": "refused"}
 
 
@@ -244,18 +246,23 @@ def enqueue(path, names):
 
 def gate(names, conf, commit, output, look=check, out=print):
     """Names that passed; their records are written, and the record of one that failed is removed."""
-    passed = []
-    for name in names:
-        path = output / f"{name}.json"
+    def one(name):
         try:
-            record = look(name, conf, commit)
+            return look(name, conf, commit), None
         except (Failed, *FAILURES) as error:
-            path.unlink(missing_ok=True)
-            out(f"{name}: failed: {error if isinstance(error, Failed) else reason(error)}")
-            continue
-        write(path, record)
-        passed.append(name)
-        out(f"{name}: passed: {json.dumps({key: record.get(key) for key in ('golden', 'judge', 'timing')})}")
+            return None, str(error) if isinstance(error, Failed) else reason(error)
+
+    passed = []
+    with ThreadPoolExecutor(conf["services_parallel"]) as pool:
+        for name, (record, problem) in zip(names, pool.map(one, names), strict=True):
+            path = output / f"{name}.json"
+            if problem:
+                path.unlink(missing_ok=True)
+                out(f"{name}: failed: {problem}")
+                continue
+            write(path, record)
+            passed.append(name)
+            out(f"{name}: passed: {json.dumps({key: record.get(key) for key in ('golden', 'judge', 'timing')})}")
     return passed
 
 

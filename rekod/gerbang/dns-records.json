@@ -1,0 +1,48 @@
+{
+ "service": "dns-records",
+ "passed": true,
+ "checked_at": "2026-12-25T00:13:33Z",
+ "release": "659f5a75956a",
+ "version": "1.0.0",
+ "register": "DNS_RECORD_LOOKUP_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/dns-records-v1.yaml",
+  "sha256": "0x54e96a215c513e2ed11a5be263f5185e0774146b2aa988a3035bdab94bbb1a22"
+ },
+ "golden": {
+  "cases": 14,
+  "edge": 6,
+  "correct": 14
+ },
+ "judge": {
+  "record": "2026-12-24.json",
+  "runs": [
+   {
+    "judge": "adapter 1023",
+    "cases": 10,
+    "passed": 9
+   },
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "doh-cloudflare",
+  "doh-google"
+ ],
+ "ssrf": {
+  "tests_passed": 41,
+  "inside_address": "refused"
+ },
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.68,
+  "max_s": 0.8,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

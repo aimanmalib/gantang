@@ -191,5 +191,10 @@ def test_scores_are_kept_once_per_service_and_judge(tmp_path):
     assert gerbang.judged("a", tmp_path / "out", OURS)["runs"][0]["passed"] == 10
 
 
+def test_the_count_is_read_from_a_real_run():
+    conf = CONF | {"guard_tests": "ujian/test_uji_sumber.py"}
+    assert gerbang.guarded("dns-records", lambda params: {"verdict": "refused"}, conf)["tests_passed"] > 5
+
+
 def test_the_guard_tests_name_a_file_that_exists():
     assert (ROOT / CONF["guard_tests"]).is_file()

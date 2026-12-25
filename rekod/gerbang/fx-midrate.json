@@ -1,0 +1,125 @@
+{
+ "service": "fx-midrate",
+ "passed": true,
+ "checked_at": "2026-12-25T00:13:33Z",
+ "release": "659f5a75956a",
+ "version": "1.0.0",
+ "register": "FX_NOW_EUR",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v1.yaml",
+  "sha256": "0xec859b3feb5538dccdc4125cf48a2a22c1d5cd64f0673306b898b4800b8e56fa"
+ },
+ "golden": {
+  "cases": 12,
+  "edge": 5,
+  "correct": 12
+ },
+ "judge": {
+  "record": "2026-12-24.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [
+  {
+   "intent": "FX_NOW_EUR",
+   "asked": {
+    "question": "What is the current USD/EUR mid-market exchange rate?"
+   },
+   "field": "rate",
+   "got": 0.93418656,
+   "reference": 0.936508
+  },
+  {
+   "intent": "FX_NOW_EUR",
+   "asked": {
+    "currency": "EUR"
+   },
+   "field": "rate",
+   "got": 0.93418656,
+   "reference": 0.936508
+  },
+  {
+   "intent": "FX_NOW_CAD",
+   "asked": {
+    "question": "What is the current USD/CAD mid-market exchange rate?"
+   },
+   "field": "rate",
+   "got": 1.43444258,
+   "reference": 1.438106
+  },
+  {
+   "intent": "FX_NOW_CAD",
+   "asked": {
+    "currency": "CAD"
+   },
+   "field": "rate",
+   "got": 1.43444258,
+   "reference": 1.438106
+  },
+  {
+   "intent": "FX_NOW_SEK",
+   "asked": {
+    "question": "What is the current USD/SEK mid-market exchange rate?"
+   },
+   "field": "rate",
+   "got": 10.48220007,
+   "reference": 10.510616
+  },
+  {
+   "intent": "FX_NOW_SEK",
+   "asked": {
+    "currency": "SEK"
+   },
+   "field": "rate",
+   "got": 10.48220007,
+   "reference": 10.510616
+  },
+  {
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "asked": {
+    "question": "How much is 100 US dollars in EUR right now?"
+   },
+   "field": "converted_amount",
+   "got": 93.418656,
+   "reference": 93.650824
+  },
+  {
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "asked": {
+    "question": "How much is 100 US dollars in GBP right now?"
+   },
+   "field": "converted_amount",
+   "got": 78.18486,
+   "reference": 78.357627
+  },
+  {
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "asked": {
+    "question": "How much is 100 US dollars in JPY right now?"
+   },
+   "field": "converted_amount",
+   "got": 16193.912384,
+   "reference": 16176.355833
+  }
+ ],
+ "sources": [
+  "bank-of-canada",
+  "ecb",
+  "ethereum",
+  "polygon",
+  "riksbank"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.61,
+  "max_s": 0.62,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

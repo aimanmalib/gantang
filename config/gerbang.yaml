@@ -1,4 +1,5 @@
 # What a service must show before it may be registered (docs/SERVICE-CONTRACT.md, "Before a service is registered").
+services_parallel: 3          # services checked at the same time
 golden: {cases_min: 10, edge_min: 3}
 judge_records: rekod/hakim
 sources_doc: docs/SOURCES.md
