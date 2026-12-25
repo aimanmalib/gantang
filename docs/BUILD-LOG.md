@@ -234,7 +234,7 @@
 
 ## 25 December 2026: wave 2, last six services (code only, nothing released)
 
-- `cve-score`, `dependency-cve`, `vendor-check`, `company-enrich`, `paper-search` and `macro-print`, with 64 golden cases, 21 of them edge cases (decisions D40 to D45). The descriptors are
+- `cve-score`, `dependency-cve`, `vendor-check`, `company-enrich`, `paper-search` and `macro-print`, with 64 golden cases, 22 of them edge cases (decisions D40 to D45). The descriptors are
   written (`rekod/yaml/`). The CVSS calculator is shared (`teras/cvss.py`); the gate has a reference for `CVE_LOOKUP_CVSS` that agrees on the four keys the network asks (10.0, 10.0, 7.5, 8.8).
 - The second path reads the raw replies another way: the NVD's primary score, then the record; the World Bank series row of the year; OSV advisories joined by a union of id sets with the
   databases' own severity words; VIES `isValid`; the Wikidata item's statements; and the three indexes' own match counts.
