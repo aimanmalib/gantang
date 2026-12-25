@@ -147,6 +147,517 @@
      "bad": -2.577
     }
    ]
+  },
+  {
+   "service": "wash-trading",
+   "judge": "adapter 981",
+   "adapter_hash": "079a82ca326244a568b0d3ba9fb6e2bd28c2dc61d8522dd019efed34b2410ee4",
+   "answers_sha256": "b41a0b074970f88758e9c13bd748256ed103d5cf885242cfd516b81e81f9e7ed",
+   "load_s": 5.6,
+   "seconds_per_text": 1.12,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "three-party-cycle",
+     "ours": 4.2238,
+     "good": -1.2106,
+     "bad": -7.3452
+    },
+    {
+     "case": "round-trip-arrows",
+     "ours": 5.5786,
+     "good": -3.2087,
+     "bad": -5.6041
+    },
+    {
+     "case": "organic-flow",
+     "ours": -3.8577,
+     "good": -3.6059,
+     "bad": -4.0512
+    },
+    {
+     "case": "self-trade-hex",
+     "ours": 4.5512,
+     "good": -1.9027,
+     "bad": -5.9449
+    },
+    {
+     "case": "bought-from-form",
+     "ours": 5.8141,
+     "good": 0.1185,
+     "bad": -6.8881
+    },
+    {
+     "case": "likely-band",
+     "ours": 4.1324,
+     "good": -2.7007,
+     "bad": -7.3435
+    },
+    {
+     "case": "one-trade-only",
+     "ours": -2.0264,
+     "good": -4.8569,
+     "bad": -6.545
+    },
+    {
+     "case": "from-to-form",
+     "ours": 3.6227,
+     "good": -0.3389,
+     "bad": -6.9372
+    },
+    {
+     "case": "two-trade-round-trip",
+     "ours": 5.8669,
+     "good": -0.0348,
+     "bad": -7.3676
+    },
+    {
+     "case": "same-amount-back",
+     "ours": 5.4578,
+     "good": -1.1975,
+     "bad": -6.7817
+    }
+   ]
+  },
+  {
+   "service": "shipment-delay",
+   "judge": "adapter 1641",
+   "adapter_hash": "8ab87d6490b0ca483c1851d779094f3fcf1482b1245b9a6dbef113a95996ddb8",
+   "answers_sha256": "4c65d4dff340672371941c1ddcb744ad3fd9f027227bc270463b3b20e3489d73",
+   "load_s": 3.9,
+   "seconds_per_text": 1.2,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "rotterdam-carrier-rate",
+     "ours": 0.9126,
+     "good": -2.8269,
+     "bad": -5.0513
+    },
+    {
+     "case": "air-eta-after-deadline",
+     "ours": 5.1471,
+     "good": 4.9492,
+     "bad": -6.5054
+    },
+    {
+     "case": "truck-customs",
+     "ours": 4.8867,
+     "good": 4.6815,
+     "bad": -5.818
+    },
+    {
+     "case": "los-angeles-peak-season",
+     "ours": 1.5717,
+     "good": 1.8066,
+     "bad": -5.7177
+    },
+    {
+     "case": "no-deadline",
+     "ours": 5.1369,
+     "good": 4.9313,
+     "bad": -6.5135
+    },
+    {
+     "case": "param-only",
+     "ours": 2.8149,
+     "good": 5.5534,
+     "bad": -6.4075
+    },
+    {
+     "case": "already-late",
+     "ours": -4.3477,
+     "good": 0.242,
+     "bad": -6.4425
+    },
+    {
+     "case": "rail-holiday",
+     "ours": 5.4684,
+     "good": 3.7306,
+     "bad": -5.7533
+    },
+    {
+     "case": "negated-factors",
+     "ours": 1.9475,
+     "good": 4.4851,
+     "bad": -6.2508
+    },
+    {
+     "case": "singapore-transshipment",
+     "ours": 3.4837,
+     "good": -2.4484,
+     "bad": -3.9633
+    }
+   ]
+  },
+  {
+   "service": "tls-cert",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "7a93db17a35856ab44488f03793e84f97bd1cc382baf232eb89265765212b39b",
+   "load_s": 3.9,
+   "seconds_per_text": 1.06,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "google",
+     "ours": 5.8671,
+     "good": 5.8829,
+     "bad": 0.3234
+    },
+    {
+     "case": "github-question",
+     "ours": 6.0322,
+     "good": 5.9932,
+     "bad": -2.5525
+    },
+    {
+     "case": "expired",
+     "ours": 5.8866,
+     "good": 5.8895,
+     "bad": 2.7573
+    },
+    {
+     "case": "self-signed-question",
+     "ours": 5.9831,
+     "good": 5.9797,
+     "bad": -5.9563
+    },
+    {
+     "case": "wrong-host",
+     "ours": 6.0293,
+     "good": 5.887,
+     "bad": 2.9651
+    },
+    {
+     "case": "untrusted-root",
+     "ours": 6.0208,
+     "good": 6.0079,
+     "bad": -4.3347
+    },
+    {
+     "case": "url-with-path",
+     "ours": 5.9258,
+     "good": 5.9805,
+     "bad": 0.1364
+    },
+    {
+     "case": "example-com",
+     "ours": 5.9804,
+     "good": 5.9569,
+     "bad": 0.2036
+    },
+    {
+     "case": "cloudflare-expiry-window",
+     "ours": 5.8564,
+     "good": 5.9933,
+     "bad": 3.6048
+    },
+    {
+     "case": "tls-v1-2-host",
+     "ours": 5.9946,
+     "good": 5.9372,
+     "bad": 1.983
+    }
+   ]
+  },
+  {
+   "service": "test-regression",
+   "judge": "adapter 1429",
+   "adapter_hash": "30d62aa32c3a59019dc210db9649be8c6716e1c87904253f55b123b8f2a50d07",
+   "answers_sha256": "dc72b88a7ece57e05d8919310cc227f358540e8d20b55286b0fb644031046cdf",
+   "load_s": 5.5,
+   "seconds_per_text": 1.07,
+   "cases": 10,
+   "passed": 3,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "pass-to-fail",
+     "ours": -8.0028,
+     "good": -8.2809,
+     "bad": -5.3343
+    },
+    {
+     "case": "all-pass-baseline",
+     "ours": -2.1404,
+     "good": 0.9566,
+     "bad": -5.1971
+    },
+    {
+     "case": "counts-only",
+     "ours": -4.2777,
+     "good": 7.5187,
+     "bad": -4.2403
+    },
+    {
+     "case": "already-failing",
+     "ours": -2.8395,
+     "good": -3.119,
+     "bad": -12.8396
+    },
+    {
+     "case": "fixed-only",
+     "ours": 2.1399,
+     "good": 2.0077,
+     "bad": -11.2194
+    },
+    {
+     "case": "param-change",
+     "ours": -9.037,
+     "good": -1.4841,
+     "bad": -3.425
+    },
+    {
+     "case": "test-vanished",
+     "ours": 6.1671,
+     "good": 5.8014,
+     "bad": -12.686
+    },
+    {
+     "case": "errored-against-green",
+     "ours": -0.632,
+     "good": -0.5177,
+     "bad": -0.5554
+    },
+    {
+     "case": "same-results",
+     "ours": -12.8035,
+     "good": 2.7223,
+     "bad": -8.2645
+    },
+    {
+     "case": "timeout-counts",
+     "ours": -6.0762,
+     "good": -4.2255,
+     "bad": -1.3659
+    }
+   ]
+  },
+  {
+   "service": "datacenter-pue",
+   "judge": "adapter 1898",
+   "adapter_hash": "185258605e9335fa5744f2cf69ced8177980a1254f1a748a3e0873318d2390e6",
+   "answers_sha256": "4bd09616465869706de1c46313203aacf13a1cc5590fe5bc61cb5f512a23f004",
+   "load_s": 5.5,
+   "seconds_per_text": 1.22,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "pue-from-total-and-it",
+     "ours": 4.5625,
+     "good": 4.4962,
+     "bad": -4.0107
+    },
+    {
+     "case": "servers-in-rack",
+     "ours": 3.3091,
+     "good": 4.0524,
+     "bad": -4.5835
+    },
+    {
+     "case": "energy-over-a-day",
+     "ours": 2.5586,
+     "good": 0.8676,
+     "bad": 0.922
+    },
+    {
+     "case": "it-plus-overhead",
+     "ours": 3.4246,
+     "good": 4.2345,
+     "bad": -4.3899
+    },
+    {
+     "case": "it-from-reported-pue",
+     "ours": 4.0693,
+     "good": 4.546,
+     "bad": -5.4745
+    },
+    {
+     "case": "single-device",
+     "ours": 4.0731,
+     "good": 3.9561,
+     "bad": -1.1795
+    },
+    {
+     "case": "total-below-it",
+     "ours": 3.1235,
+     "good": 4.2287,
+     "bad": -4.1545
+    },
+    {
+     "case": "total-from-it-and-pue",
+     "ours": 4.3625,
+     "good": 4.6077,
+     "bad": -5.0576
+    },
+    {
+     "case": "fahrenheit-inlet",
+     "ours": -2.1023,
+     "good": -1.4546,
+     "bad": -1.9557
+    },
+    {
+     "case": "weekly-energy",
+     "ours": 4.185,
+     "good": -1.8578,
+     "bad": -5.1771
+    }
+   ]
+  },
+  {
+   "service": "company-register",
+   "judge": "adapter 1434",
+   "adapter_hash": "ac2752d69e8e6c939501a20b4d732ee582f6146c5685e2e00b637d19f6382b22",
+   "answers_sha256": "d973a43697b4fd116978690bd07d9be0d9833ca5126b642435564be94cb8b95f",
+   "load_s": 4.1,
+   "seconds_per_text": 1.08,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "apple-us",
+     "ours": 9.6903,
+     "good": -3.684,
+     "bad": -12.0557
+    },
+    {
+     "case": "bp-uk",
+     "ours": 9.3507,
+     "good": 1.7299,
+     "bad": -9.8248
+    },
+    {
+     "case": "lei-only",
+     "ours": 9.3629,
+     "good": -5.1777,
+     "bad": -12.3032
+    },
+    {
+     "case": "number-gb",
+     "ours": 9.5188,
+     "good": 2.6942,
+     "bad": -9.8968
+    },
+    {
+     "case": "lapsed-delaware-question",
+     "ours": 3.7653,
+     "good": 1.5048,
+     "bad": -7.3131
+    },
+    {
+     "case": "inactive-gb",
+     "ours": 2.1327,
+     "good": -2.9157,
+     "bad": -7.7686
+    },
+    {
+     "case": "previous-name",
+     "ours": 9.5017,
+     "good": -2.2624,
+     "bad": -11.16
+    },
+    {
+     "case": "tesla-texas",
+     "ours": 9.8261,
+     "good": 1.7412,
+     "bad": -12.9033
+    },
+    {
+     "case": "deutsche-bank",
+     "ours": 9.8945,
+     "good": 7.3817,
+     "bad": -4.8314
+    },
+    {
+     "case": "toyota-japan",
+     "ours": 9.6125,
+     "good": 1.8413,
+     "bad": -7.1714
+    }
+   ]
+  },
+  {
+   "service": "token-supply",
+   "judge": "adapter 1070",
+   "adapter_hash": "adc249f8f94ac7493c29a4a1f21b7477d442c6629ea2e3f2bfe3626bf70e24f6",
+   "answers_sha256": "4cb67ba9b5cdb43835f5099e3a97cb096097a65482e54df4f3bf54de39b85f61",
+   "load_s": 4.1,
+   "seconds_per_text": 1.33,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "usdc-ethereum",
+     "ours": -2.3437,
+     "good": -1.8904,
+     "bad": -3.9264
+    },
+    {
+     "case": "question-shib-no-chain",
+     "ours": 0.9402,
+     "good": -4.2793,
+     "bad": -9.6449
+    },
+    {
+     "case": "usdt-polygon",
+     "ours": -0.2078,
+     "good": -3.7674,
+     "bad": -10.7486
+    },
+    {
+     "case": "weth-base",
+     "ours": -0.8868,
+     "good": -2.2499,
+     "bad": -5.5909
+    },
+    {
+     "case": "arb-arbitrum",
+     "ours": -2.1321,
+     "good": -1.8428,
+     "bad": -5.8277
+    },
+    {
+     "case": "address-only",
+     "ours": -0.969,
+     "good": -4.4736,
+     "bad": -7.003
+    },
+    {
+     "case": "bytes32-symbol",
+     "ours": 0.5465,
+     "good": -2.6954,
+     "bad": -8.3869
+    },
+    {
+     "case": "lower-case-steth",
+     "ours": -4.2036,
+     "good": -4.2719,
+     "bad": -8.7976
+    },
+    {
+     "case": "dai-mainnet",
+     "ours": -3.1526,
+     "good": -4.8602,
+     "bad": -6.908
+    },
+    {
+     "case": "usdc-arbitrum-address-and-chain",
+     "ours": -0.8783,
+     "good": -6.1131,
+     "bad": -7.8506
+    }
+   ]
   }
  ]
 }

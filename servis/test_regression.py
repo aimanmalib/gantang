@@ -2,7 +2,7 @@
 from teras import larian, sisi
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The question is split into the run before the change and the run after it, at words such as 'before', 'on main', 'after' or 'with the change'. "
           "Each test's outcome is read from the words next to it. A regression is a test that passed (or was covered by 'all tests pass') before and fails "
           "after, or a test that is new and fails. When only counts are given, more failures after than before is a regression. No code is run.")
@@ -37,6 +37,16 @@ def compare(before, after):
     return {"failing": failing, "regressed": regressed, "fixed": fixed, "still": still, "gone": gone, "f0": f0, "f1": f1, "by_count": by_count}
 
 
+def turned(names, before, after):
+    """What the tests that regressed did in each run. A test covered only by "all tests passed" is not said to have been named there."""
+    late = all(after.named()[name] == "timed_out" for name in names)
+    one = len(names) == 1
+    now = "timed out" if late else "fails" if one else "fail"
+    if all(before.named().get(name) == "success" for name in names):
+        return f"{listed(names)} passed before the change and {now} after it."
+    return f"{'all ' + str(before.counts['success']) if before.counts.get('success') else 'all'} tests passed before the change, and {listed(names)} {now} after it."
+
+
 def listed(names, most=5):
     shown = ", ".join(names[:most])
     return shown + (f" and {len(names) - most} more" if len(names) > most else "")
@@ -63,16 +73,21 @@ async def answer(ask, client):
     else:
         verdict = "pass"
     parts = []
+    kept = [name for name, c in after.named().items() if c == "success" and (before.named().get(name) == "success" or (name not in before.named() and before.all_pass))]
     if found["failing"]:
         if found["regressed"]:
-            parts.append(f"{listed(found['regressed'])} passed before and fail{'s' if len(found['regressed']) == 1 else ''} after the change.")
+            parts.append(turned(found["regressed"], before, after))
         new = [n for n in found["failing"] if n not in found["regressed"]]
         if new:
             parts.append(f"{listed(new)} fail{'s' if len(new) == 1 else ''} after the change"
                          + (" and did not fail before." if baseline else
                             f"; no earlier run was given, so it is not known whether {'it' if len(new) == 1 else 'they'} failed before."))
     elif found["by_count"]:
-        parts.append(f"Failures went from {found['f0']} before the change to {found['f1']} after it; the failing tests are not named.")
+        passed = [side.counts.get("success") for side in (before, after)]
+        parts.append(f"failures went from {found['f0']} before the change to {found['f1']} after it"
+                     + (f" ({passed[0]} passed before, {passed[1]} after)" if None not in passed else "") + "; the failing tests are not named.")
+    if kept and not found["by_count"]:
+        parts.append(f"{listed(kept)} pass{'es' if len(kept) == 1 else ''} before and after the change.")
     if found["fixed"]:
         parts.append(f"Fixed by the change: {listed(found['fixed'])}.")
     if found["still"]:
@@ -81,7 +96,7 @@ async def answer(ask, client):
         parts.append(f"Ran before but not after, so not checked: {listed(found['gone'])}.")
     if pending:
         parts.append(f"Still running: {listed(pending)}.")
-    head = {"fail": "Yes, a regression was found.", "pass": "No regression was found.", "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
+    head = {"fail": "Yes, this is a regression:", "pass": "No regression was found.", "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
     if verdict == "pass" and not parts:
         if after.read_anything() and not found["f1"]:
             parts.append("Every test that was read passes after the change.")
