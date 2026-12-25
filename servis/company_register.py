@@ -5,7 +5,7 @@ from functools import cache
 from teras import syarikat
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared "
           "without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. "
           "active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, "
@@ -102,6 +102,11 @@ async def answer(ask, client):
         return missing([f"a jurisdiction this service knows ({ask.get('jurisdiction')[:40]} is not in its list of countries and US states)"], EXAMPLE, METHOD)
     rows, reading = await gleif(client, kind, value, country)
     record, ties, _ = pick(rows, kind, value, jurisdiction, country)
+    if record is None and kind == "name" and (other := syarikat.other_form(value)):
+        more, again = await gleif(client, kind, other, country)
+        record, ties, _ = pick(more, kind, value, jurisdiction, country)
+        if record:
+            reading = again
     number = value if kind == "number" else (record["attributes"]["entity"].get("registeredAs") if record else None)
     house = (syarikat.companies_house(number=number) if number else syarikat.companies_house(name=value)) if country == "GB" else None
     if record is None and not house:
@@ -109,6 +114,8 @@ async def answer(ask, client):
         close = ", ".join(r["attributes"]["entity"]["legalName"]["name"] for r in rows[:3])
         text = f"Not found: no GLEIF record{where} has the {'legal name' if kind == 'name' else kind} {value.rstrip('.')}."
         text += f" Nearest names returned: {close}." if close else ""
+        if house is not None:
+            text += " The Companies House snapshot of live UK companies has no match either; a dissolved company is not in it."
         return reply(text + " Companies without an LEI are not in GLEIF, so this does not show the company does not exist.", verdict="not_found", method=METHOD,
                      confidence="partial", company=value, jurisdiction=jurisdiction, evidence=[reading.evidence()],
                      limitations=["GLEIF holds only companies that have an LEI.", "Names must match after legal suffixes and punctuation are removed."])
@@ -133,6 +140,10 @@ async def answer(ask, client):
         if ties:
             confidence = "partial"
             notes.append("Other records match as well: " + "; ".join(f"{t['attributes']['entity']['legalName']['name']} ({t['id']})" for t in ties[:3]) + ".")
+    if house == [] and record:
+        confidence = "partial"
+        notes.append(f"Registration {number} is not in the Companies House snapshot of live UK companies." if number
+                     else "The name is not in the Companies House snapshot of live UK companies.")
     if house:
         official = from_companies_house(house[0])
         if found and found["active"] != official["active"]:
@@ -141,6 +152,10 @@ async def answer(ask, client):
         elif found:
             confidence = "agreed" if confidence == "single" else confidence
         found = found | {k: v for k, v in official.items() if v not in (None, "") and k not in ("status", "snapshot")} | {"jurisdiction": found.get("jurisdiction") or "GB"}
+        if len(house) > 1:
+            confidence = "partial"
+            notes.append(f"{len(house)} live UK companies have this name apart from the legal suffix; the others: "
+                         + "; ".join(f"{row['name']} ({row['number']}, {row['status']})" for row in house[1:4]) + ".")
         notes.append(f"Companies House status: {official['status']} (register snapshot {official['snapshot']}).")
     state = "active" if found["active"] else "not active"
     text = (f"{'Yes' if found['active'] else 'No'}. {found['legal_name']} ({found.get('jurisdiction') or 'jurisdiction not recorded'}, "

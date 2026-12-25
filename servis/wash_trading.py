@@ -5,7 +5,7 @@ from decimal import Decimal
 from teras import evm, pertukaran, pindahan
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then "
           "three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool "
           "address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by "
@@ -59,8 +59,11 @@ def from_trades(ask, edges, unread):
         head += " Loops: " + "; ".join(signals) + "."
     if unread:
         head += " Not read (no trade form recognised): " + " | ".join(f"«{s[:80]}»" for s in unread[:3]) + "."
+    alike = pindahan.alike(parties) if len(parties) <= options["max_parties"] else []
+    if alike:
+        head += " Counted as different parties: " + "; ".join(f"{a} and {b}" for a, b in alike[:3]) + ". If they are the same, the share is higher."
     summary = head.split(". Loops:")[0].rstrip(".") + "."
-    return reply(head, method=METHOD, confidence="partial" if unread else "computed", verdict=verdict,
+    return reply(head, method=METHOD, confidence="partial" if unread or alike else "computed", verdict=verdict,
                  fields={"subject": ask.get("subject") or "the trades in the question", "verdict": verdict, "wash_volume_pct": share, "signals": signals,
                          "summary": summary},
                  trades=[{"from": a, "to": b, "amount": v} for a, b, v in edges], circular_volume=found["circular"], total_volume=found["total"],
@@ -148,6 +151,8 @@ async def answer(ask, client):
     if not text.strip():
         return missing(["the subject (trades, or a token or pool address)"], EXAMPLE, METHOD)
     goal = evm.target(text)
+    if goal.other_chain:
+        return missing([f"a chain this service reads ({evm.chains()}); {goal.other_chain} is not one of them"], EXAMPLE, METHOD)
     if goal.address is None:
         named = f"{goal.symbol} is not in the token list" if goal.symbol else "no trades and no token were found"
         return missing([f"the trades (who sold how much to whom) or a token or pool contract address ({named})"], EXAMPLE, METHOD)

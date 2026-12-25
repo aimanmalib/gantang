@@ -11,6 +11,7 @@ from app import run
 from skrip import ch_sqlite
 from teras import evm, katalog, pertukaran, pindahan, sijil, syarikat
 from teras.klien import Client, SourceDown
+from teras.tetapan import services
 from ukur.rakaman import Replay
 
 
@@ -44,6 +45,32 @@ def test_a_sentence_with_a_figure_and_no_trade_form_is_named_not_guessed():
     assert body["confidence_rule"] == "partial" and "40 lots" in body["answer"]
 
 
+@pytest.mark.parametrize(("written", "amount"), [("1.2 million", 1_200_000), ("3m", 3_000_000), ("40k", 40_000), ("5 thousand", 5_000), ("7", 7)])
+def test_amounts_in_words_are_scaled(written, amount):
+    assert pindahan.parse(f"A sold {written} to B.") == ([("A", "B", Decimal(amount))], [])
+
+
+NOT_PARTIES = next(e for e in services() if e["name"] == "wash-trading")["options"]["not_parties"]
+
+
+@pytest.mark.parametrize(("text", "edges"), [
+    ("Dealer One sold 5 to Dealer Two.", [("Dealer One", "Dealer Two", Decimal(5))]),
+    ("Bank of America sold 5 to Wallet X.", [("Bank of America", "X", Decimal(5))]),
+    ("In January A sold 5 to B.", [("A", "B", Decimal(5))]),
+    ("Big Red Dog Capital Partners sold 5 to X.", []),  # longer than a name may be: named back, not cut to its last words
+    ("X sold 5 to Alice O'Neil.", []),
+    ("X sold 5 to Bank of the West.", []),
+])
+def test_a_party_is_read_whole_or_not_at_all(text, edges):
+    assert pindahan.parse(text, NOT_PARTIES) == (edges, [] if edges else [text])
+
+
+def test_two_spellings_of_what_may_be_one_party_are_named():
+    for text in ("ACME Capital sold 5 to B. B sold 5 to Acme Capital.", "Acme Capital sold 5 to B. B sold 5 to Acme."):
+        body = ask("wash-trading", {"question": text})
+        assert body["confidence_rule"] == "partial" and "Counted as different parties" in body["answer"]
+
+
 def test_circular_volume_follows_the_fixed_order():
     found = pindahan.analyse([("A", "A", Decimal(10)), ("A", "B", Decimal(100)), ("B", "A", Decimal(60)), ("B", "C", Decimal(40)), ("C", "A", Decimal(40))])
     # self 10, round trip A<->B 2 x 60, then the cycle A -> B -> C -> A at its smallest remaining leg 40: 3 x 40
@@ -64,6 +91,13 @@ def test_many_parties_skip_three_party_cycles_and_stay_fast():
 
 
 # --- tokens ------------------------------------------------------------------------------------------------------------------------------
+
+def test_a_chain_that_is_not_read_is_named_and_no_other_chain_answers():
+    for name, text in (("token-supply", "What is the total supply of USDC on Solana?"), ("wash-trading", "Is PEPE on BNB Chain wash traded?")):
+        body = ask(name, {"question": text})
+        assert body["verdict"] == "insufficient_input" and ("Solana" in body["answer"] or "BNB Chain" in body["answer"])
+    assert evm.target("USDC supply on Friday").symbol == "USDC" and evm.target("PEPE on Uniswap").symbol == "PEPE"
+
 
 def test_symbols_are_read_only_from_the_list_of_the_named_chain():
     assert evm.target("USDC on Base").address == evm.settings()["tokens"]["base"]["USDC"]
@@ -162,6 +196,13 @@ def test_companies_house_summary_is_built_and_read_only(tmp_path, monkeypatch):
     row = syarikat.companies_house(number="102498")[0]
     assert row["name"] == "BP P.L.C." and row["incorporated"] == "1909-04-14" and row["snapshot"] == "2026-12-24"
     assert syarikat.companies_house(name="cities worldwide ltd")[0]["number"] == "05457830"
+    many = tmp_path / "BasicCompanyDataAsOneFile-2026-12-25.csv"
+    head, line = CSV.splitlines()[0], "{},{},,,1 Road,,Leeds,,,LS1 1AA,Private Limited Company,{},United Kingdom,,20/05/2005"
+    many.write_text("\n".join([head, line.format("ZED HOLDINGS LIMITED", "00000001", "Liquidation"), line.format("ZED LTD.", "00000002", "Active"),
+                               line.format("ZED PLC", "00000003", "Active")]) + "\n", encoding="utf-8")
+    ch_sqlite.build(many, target)
+    assert [row["number"] for row in syarikat.companies_house(name="Zed Limited")] == ["00000002"]  # "Zed Holdings Limited" is another company
+    assert len(syarikat.companies_house(name="Zed")) == 3
     wrong = tmp_path / "missing.sqlite"
     monkeypatch.setenv(syarikat.settings()["companies_house_db_env"], str(wrong))
     assert syarikat.companies_house(number="1") is None and not wrong.exists()
@@ -176,6 +217,52 @@ def test_companies_house_decides_when_it_disagrees_with_gleif(tmp_path, monkeypa
     assert body["active"] is False and body["confidence_rule"] == "differs" and "Liquidation" in body["answer"]
     agreed = ask("company-register", {"company": "Cities Worldwide Limited", "jurisdiction": "UK"})
     assert agreed["confidence_rule"] == "differs" and agreed["active"] is True  # GLEIF says inactive (retired LEI); the register says Active
+
+
+def register(records):
+    """A client that answers a GLEIF search with the records whose legal name holds every word of the search, as the live index does for a phrase."""
+    class Reading:
+        def __init__(self, rows):
+            self.rows = rows
+
+        def json(self):
+            return {"data": self.rows}
+
+        def evidence(self, **_):
+            return {"source": "test", "url": "https://example.invalid/", "retrieved_at": "2026-12-25T00:00:00Z"}
+
+    class Client:
+        async def fetch(self, _, params):
+            return Reading([r for r in records if params.get("filter[entity.names]", "").lower() in r["attributes"]["entity"]["legalName"]["name"].lower()])
+
+    return Client()
+
+
+def record(name, number, country, status="ACTIVE"):
+    return {"id": "LEI" + number, "attributes": {"registration": {"status": "ISSUED"}, "entity": {
+        "legalName": {"name": name}, "registeredAs": number, "status": status, "jurisdiction": country, "legalAddress": {"country": country}}}}
+
+
+def test_a_legal_suffix_written_the_other_way_is_searched_too():
+    client = register([record("Siemens Aktiengesellschaft", "HRB 6684", "DE"), record("Siemens Energy AG", "HRB 1", "DE")])
+    body = ask("company-register", {"company": "Siemens AG", "jurisdiction": "Germany"}, client)
+    assert body["active"] is True and body["registration_id"] == "HRB 6684"
+
+
+def test_companies_house_names_what_it_does_not_hold_and_what_it_cannot_tell_apart(tmp_path, monkeypatch):
+    source = tmp_path / "BasicCompanyData-2026-12-24.csv"
+    line = "{},{},,,1 Road,,Leeds,,,LS1 1AA,Private Limited Company,Active,United Kingdom,,20/05/2005"
+    source.write_text("\n".join([CSV.splitlines()[0], line.format("ZED LIMITED", "00000001"), line.format("ZED PLC", "00000002")]) + "\n", encoding="utf-8")
+    ch_sqlite.build(source, tmp_path / "ch.sqlite")
+    monkeypatch.setenv(syarikat.settings()["companies_house_db_env"], str(tmp_path / "ch.sqlite"))
+    held = ask("company-register", {"company": "Zed", "jurisdiction": "UK"}, register([]))
+    assert held["confidence_rule"] == "partial" and "00000002" in held["answer"]
+    exact = ask("company-register", {"company": "Zed Ltd", "jurisdiction": "UK"}, register([]))
+    assert exact["registration_id"] == "00000001" and exact["confidence_rule"] == "single"
+    gone = ask("company-register", {"company": "Old Mill Ltd", "jurisdiction": "UK"}, register([record("OLD MILL LTD", "00000009", "GB")]))
+    assert gone["confidence_rule"] == "partial" and "not in the Companies House snapshot" in gone["answer"]
+    none = ask("company-register", {"company": "Nowhere Ltd", "jurisdiction": "UK"}, register([]))
+    assert none["verdict"] == "not_found" and "Companies House snapshot of live UK companies has no match" in none["answer"]
 
 
 def test_a_swap_log_alone_never_says_more_than_likely(monkeypatch):

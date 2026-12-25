@@ -1,6 +1,8 @@
 # Chains and tokens read by token-supply and wash-trading. A symbol is only understood when it is listed here for that chain: an unlisted
 # symbol is named in the reply and nothing is guessed. Addresses were checked on 25 December 2026 by reading symbol() at each one.
 default_chain: ethereum
+calendar: [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, mon, tue, wed, thu, fri, sat, sun]  # "on Friday" names no chain
+not_chains: [uniswap, etherscan, coingecko, coinmarketcap, chain, contract, account]  # nor do these after "on"
 chains:
   ethereum: {source: ethereum, aliases: [ethereum, ethereum mainnet, eth mainnet, mainnet, erc20, erc-20, l1], native: ETH, wash_blocks: 300}
   polygon: {source: polygon, aliases: [polygon, polygon pos, matic network, pos chain], native: POL, wash_blocks: 1800}

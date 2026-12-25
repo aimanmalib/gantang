@@ -41,7 +41,6 @@ def rows(name):
     """The judged cases of one service with our own answer, computed from the recorded sources."""
     from app import run
     from teras import katalog
-    from teras.katalog import Ask
     from ukur.rakaman import Replay
 
     golden = {case["id"]: case for case in json.loads((ROOT / "ujian" / "emas" / f"{name}.json").read_text(encoding="utf-8"))}
@@ -49,7 +48,7 @@ def rows(name):
     for row in json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8")):
         params = golden[row["case"]]["params"]
         body = asyncio.run(run(service, params, Replay(name)))
-        question = Ask(params.get("question", ""), {key: value for key, value in params.items() if key != "question"}).text()
+        question = params.get("question") or ", ".join(f"{key.replace('_', ' ')} {value}" for key, value in params.items())
         out.append({**row, "question": question, "ours": body["answer"]})
     return out
 

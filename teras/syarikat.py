@@ -2,6 +2,7 @@
 
 A jurisdiction is a name listed in config/syarikat.yaml. Short codes (US, UK, BVI) count only in capitals, so "tell us" is not the United States.
 """
+import hashlib
 import os
 import re
 import sqlite3
@@ -37,6 +38,24 @@ def key(name):
     drop = set(settings()["suffixes"])
     kept = [w for w in text.split() if w not in drop]
     return " ".join(kept or words)
+
+
+def name_hash(name):
+    """The comparable form as a signed 64-bit number, the size SQLite keeps in its index."""
+    return int.from_bytes(hashlib.blake2b(key(name).encode(), digest_size=8).digest(), "big", signed=True)
+
+
+def written(name):
+    """A name as registers write it: case, punctuation and the usual short forms aside, but with its legal suffix ("X Ltd" is not "X Holdings Ltd")."""
+    words = re.sub(r"[^\w\s]", " ", name.lower().replace("&", " and ").replace(".", "").replace("public limited company", "plc")).split()
+    return " ".join({"limited": "ltd", "company": "co"}.get(word, word) for word in words)
+
+
+def other_form(name):
+    """The name with its legal suffix written the other way ("Siemens AG" = "Siemens Aktiengesellschaft"), or None."""
+    words = name.split()
+    form = settings()["long_forms"].get(words[-1].lower().replace(".", "").strip(",")) if len(words) > 1 else None
+    return " ".join([*words[:-1], form]) if form else None
 
 
 def place(text):
@@ -75,15 +94,20 @@ def companies_house_path():
 
 
 def companies_house(number=None, name=None):
-    """Rows from the Companies House summary, or None when it is not configured. Read only; a wrong path never creates a file."""
+    """Rows from the Companies House summary, or None when it is not configured. Read only; a wrong path never creates a file.
+
+    By name: the companies written exactly that way, or, when there is none, every company whose comparable form is the same (at most max_candidates).
+    """
     path = companies_house_path()
     if path is None:
         return None
+    query = "SELECT number, name, statuses.status, incorporated, address FROM companies JOIN statuses ON statuses.id = companies.status WHERE "
     with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         if number:
-            rows = db.execute("SELECT * FROM companies WHERE number = ?", (number.upper().zfill(8) if number.isdigit() else number.upper(),)).fetchall()
+            rows = db.execute(query + "number = ?", (number.upper().zfill(8) if number.isdigit() else number.upper(),)).fetchall()
         else:
-            rows = db.execute("SELECT * FROM companies WHERE name_key = ? LIMIT 5", (key(name),)).fetchall()
+            rows = [row for row in db.execute(query + "name_hash = ?", (name_hash(name),)) if key(row["name"]) == key(name)]
+            rows = ([row for row in rows if written(row["name"]) == written(name)] or rows)[:settings()["max_candidates"]]
         snapshot = db.execute("SELECT value FROM about WHERE name = 'snapshot'").fetchone()
     return [dict(row) | {"snapshot": snapshot[0] if snapshot else ""} for row in rows]

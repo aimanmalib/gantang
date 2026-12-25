@@ -158,7 +158,8 @@ servis:
       concentration_share: 0.5  # one pair carrying this share of the volume is named as a signal
       max_code_checks: 80       # recipients checked for code in one call
       not_parties: [The, Then, And, Later, After, Next, Finally, Also, First, Second, Third, Is, Was, Does, Do, Did, In, On, At, It, This, That, We, They, He,
-                    She, Trade, Trades, Transfer, Check, Detect]  # capitalised words that open a sentence and are never a party
+                    She, Trade, Trades, Transfer, Check, Detect, When, While, If, Yesterday, Today, January, February, March, April, May, June, July,
+                    August, September, October, November, December, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]  # capitalised words that open a sentence and are never a party
     compute: "circular share of the volume: self-trades, two-party round trips and three-party cycles in the trades given; for a token or pool, round trips by non-contract recipients in Uniswap Swap events over a recent block window"
     sources: "trades written in the question; Uniswap v2 / v3 Swap events through public RPCs (Ethereum, Polygon, Base, Arbitrum)"
   - name: tls-cert

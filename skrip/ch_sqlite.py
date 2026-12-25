@@ -3,8 +3,9 @@
 
     uv run python skrip/ch_sqlite.py BasicCompanyDataAsOneFile-2026-12-24.zip state/ch.sqlite
 
-Keeps number, name, comparable name, status, incorporation date, registered address and category. The file is written next to the target and
-renamed at the end, so a reader never sees half of it. The snapshot date is taken from the file name.
+Keeps number, name, status, incorporation date and registered address, plus a 64-bit hash of the comparable name for the index: the full register has
+more than five million rows, and the file has to stay under 1 GB. The file is written next to the target and renamed at the end, so a reader never
+sees half of it. The snapshot date is taken from the file name.
 """
 import csv
 import io
@@ -18,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from teras.syarikat import key  # noqa: E402
+from teras.syarikat import name_hash  # noqa: E402
 
 ADDRESS = ["RegAddress.CareOf", "RegAddress.POBox", "RegAddress.AddressLine1", "RegAddress.AddressLine2", "RegAddress.PostTown", "RegAddress.County",
            "RegAddress.Country", "RegAddress.PostCode"]
@@ -52,23 +53,26 @@ def build(source, target):
     partial = target.with_name(target.name + ".part")
     partial.unlink(missing_ok=True)
     db = sqlite3.connect(partial)
-    db.executescript("CREATE TABLE companies (number TEXT PRIMARY KEY, name TEXT, name_key TEXT, status TEXT, incorporated TEXT, address TEXT, category TEXT);"
+    db.executescript("CREATE TABLE companies (number TEXT PRIMARY KEY, name TEXT, name_hash INTEGER, status INTEGER, incorporated TEXT, address TEXT) WITHOUT ROWID;"
+                     "CREATE TABLE statuses (id INTEGER PRIMARY KEY, status TEXT);"
                      "CREATE TABLE about (name TEXT PRIMARY KEY, value TEXT);")
     count = 0
-    batch = []
+    batch, statuses = [], {}
     for row in rows(source):
         number = row.get("CompanyNumber", "").strip().upper()
         if not number:
             continue
         address = ", ".join(part.strip() for part in (row.get(name, "") for name in ADDRESS) if part.strip())
-        batch.append((number, row.get("CompanyName", "").strip(), key(row.get("CompanyName", "")), row.get("CompanyStatus", "").strip(),
-                      iso(row.get("IncorporationDate", "")), address, row.get("CompanyCategory", "").strip()))
+        name = row.get("CompanyName", "").strip()
+        status = statuses.setdefault(row.get("CompanyStatus", "").strip(), len(statuses) + 1)
+        batch.append((number, name, name_hash(name), status, iso(row.get("IncorporationDate", "")), address))
         if len(batch) == 50000:
-            db.executemany("INSERT OR REPLACE INTO companies VALUES (?, ?, ?, ?, ?, ?, ?)", batch)
+            db.executemany("INSERT OR REPLACE INTO companies VALUES (?, ?, ?, ?, ?, ?)", batch)
             count, batch = count + len(batch), []
-    db.executemany("INSERT OR REPLACE INTO companies VALUES (?, ?, ?, ?, ?, ?, ?)", batch)
+    db.executemany("INSERT OR REPLACE INTO companies VALUES (?, ?, ?, ?, ?, ?)", batch)
     count += len(batch)
-    db.execute("CREATE INDEX by_name ON companies (name_key)")
+    db.executemany("INSERT INTO statuses VALUES (?, ?)", [(place, status) for status, place in statuses.items()])
+    db.execute("CREATE INDEX by_name ON companies (name_hash)")
     db.execute("INSERT INTO about VALUES ('snapshot', ?), ('source', ?)", (snapshot.group() if snapshot else "", source.name))
     db.commit()
     db.close()

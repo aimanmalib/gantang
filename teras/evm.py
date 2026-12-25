@@ -28,6 +28,7 @@ class Target:
     address: str | None   # None = a symbol that is not listed
     symbol: str | None
     chain_named: bool
+    other_chain: str | None = None   # a place named after "on" that is not a chain in the list
 
 
 def chain_in(text):
@@ -41,6 +42,19 @@ def chain_in(text):
     return min(found)[2] if found else None
 
 
+def chains():
+    return ", ".join(name.capitalize() for name in settings()["chains"])
+
+
+def other_chain(text):
+    """The name in "USDC on Solana" when no listed chain is named: the figure of another chain would answer another question. Days and months are no chains."""
+    for match in re.finditer(r"\bon\s+(?:the\s+)?([A-Z][A-Za-z]+(?:\s+(?:Chain|Smart Chain|Network))?)", text):
+        word = match.group(1).split()[0].lower()
+        if word[:3] not in settings()["calendar"] and word not in settings()["not_chains"]:
+            return match.group(1)
+    return None
+
+
 def listed(chain):
     return {symbol.upper(): address for symbol, address in settings()["tokens"].get(chain, {}).items()}
 
@@ -48,6 +62,8 @@ def listed(chain):
 def target(text):
     """What the text points at: (chain, contract or None, symbol). Unlisted symbols come back with address None."""
     chain = chain_in(text)
+    if chain is None and (other := other_chain(text)):
+        return Target(settings()["default_chain"], None, None, False, other)
     named, chain = chain is not None, chain or settings()["default_chain"]
     address = ADDRESS.search(text)
     if address:

@@ -12,7 +12,10 @@ from itertools import permutations
 from teras.soalan import sentences
 
 ROLE = r"(?i:wallet|account|address|trader|user|desk|entity)"
-PARTY = rf"({ROLE}\s+[A-Za-z0-9][\w-]{{0,30}}|0x[0-9a-fA-F]{{4,40}}|[A-Z][\w-]{{0,30}})"  # a role word may name a party by number ("Account 2")
+MORE = r"(?:\s+(?:(?:of|de|&)\s+)?[A-Z][\w-]{0,30}){0,3}"  # "Acme Capital", "Bank of America"
+PARTY = rf"({ROLE}\s+[A-Za-z0-9][\w-]{{0,30}}{MORE}|0x[0-9a-fA-F]{{4,40}}|[A-Z][\w-]{{0,30}}{MORE})"  # a role word may name a party by number ("Account 2")
+CUT_BEFORE = re.compile(r"(?:(?:^|\s)[A-Z0-9][^\s,;:)]*|&|\bof|\bde|\w[.'’])\s*$")  # the name began earlier than what was read
+CUT_AFTER = re.compile(r"^(?:\s+(?:[A-Z]|&|of\b|de\b)|\.[A-Z]|['’&])")  # the name goes on after what was read
 AMOUNT = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\b"
 UNIT = r"(?:\s+[A-Za-z$][\w.$]{0,11})?"
 FILLER = r"(?:(?:back|the same|another|a further)\s+)?"
@@ -31,9 +34,25 @@ def amount_of(match, at):
     return value * SCALE.get(scale.lower(), 1) if scale else value
 
 
-def party(name):
-    name = re.sub(rf"^{ROLE}\s+", "", name)
+def party(name, skip=()):
+    """The name without opening words that are no name ("Then Acme Capital") and without its role word. Empty = no name was there."""
+    words = name.split()
+    while words and words[0] in skip:
+        words = words[1:]
+    name = re.sub(rf"^{ROLE}\s+", "", " ".join(words))
     return name.lower() if name.lower().startswith("0x") else name
+
+
+def cut(piece, match, group):
+    """True when the words around a name show that only a part of it was read ("J.P. Morgan", "Bank of the West")."""
+    return bool(CUT_BEFORE.search(piece[:match.start(group)]) or CUT_AFTER.search(piece[match.end(group):]))
+
+
+def alike(names):
+    """Pairs that may be one party written in two ways: the same letters in another case, or one name inside the other at either end."""
+    held = [(name, name.lower().split()) for name in sorted(names)]
+    return [(a, b) for i, (a, x) in enumerate(held) for b, y in held[i + 1:]
+            if x == y or (len(x) != len(y) and min(x, y, key=len) in (max(x, y, key=len)[:min(len(x), len(y))], max(x, y, key=len)[-min(len(x), len(y)):]))]
 
 
 def parse(text, not_parties=()):
@@ -46,10 +65,10 @@ def parse(text, not_parties=()):
             for match in pattern.finditer(piece):
                 if any(taken[match.start():match.end()]):
                     continue
-                who, whom = match.group(sender), match.group(receiver)
-                if who in skip or whom in skip:
+                who, whom = party(match.group(sender), skip), party(match.group(receiver), skip)
+                if not who or not whom or cut(piece, match, sender) or cut(piece, match, receiver):
                     continue
-                edges.append((party(who), party(whom), amount_of(match, at)))
+                edges.append((who, whom, amount_of(match, at)))
                 taken[match.start():match.end()] = [True] * (match.end() - match.start())
         rest = "".join(" " if used else char for char, used in zip(piece, taken, strict=True))
         if re.search(r"\d", re.sub(r"0x[0-9a-fA-F]+", "", rest)):

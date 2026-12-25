@@ -1,0 +1,152 @@
+{
+ "date": "2026-12-25",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
+ "runs": [
+  {
+   "service": "po-check",
+   "judge": "adapter 1480",
+   "adapter_hash": "91600426f64f8be97db802259160379029a4c2617af2549af716bb9935ec114c",
+   "answers_sha256": "45d4b24a54bc14b0d18b8ae683a5f8c6f5f724822c7f0249b31f9b34754304d3",
+   "load_s": 10.2,
+   "seconds_per_text": 1.85,
+   "cases": 10,
+   "passed": 8,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "erp-match",
+     "ours": 9.2965,
+     "good": 7.5243,
+     "bad": -5.3639
+    },
+    {
+     "case": "total-differs",
+     "ours": 3.6124,
+     "good": 1.0632,
+     "bad": -2.206
+    },
+    {
+     "case": "no-record",
+     "ours": 0.4264,
+     "good": 2.3466,
+     "bad": -0.9919
+    },
+    {
+     "case": "over-budget",
+     "ours": 3.4333,
+     "good": 2.6275,
+     "bad": -11.6227
+    },
+    {
+     "case": "cancelled",
+     "ours": -6.8399,
+     "good": -12.7235,
+     "bad": -12.5942
+    },
+    {
+     "case": "digits-swapped",
+     "ours": -1.6449,
+     "good": 3.7518,
+     "bad": 3.3137
+    },
+    {
+     "case": "not-approved",
+     "ours": 1.9772,
+     "good": -1.9645,
+     "bad": -10.3509
+    },
+    {
+     "case": "over-limit",
+     "ours": 9.6061,
+     "good": 6.2687,
+     "bad": 1.4329
+    },
+    {
+     "case": "suffix-and-case",
+     "ours": 6.4519,
+     "good": 2.7173,
+     "bad": -1.7294
+    },
+    {
+     "case": "vendor-differs",
+     "ours": 4.8617,
+     "good": 2.6353,
+     "bad": -1.4541
+    }
+   ]
+  },
+  {
+   "service": "patch-check",
+   "judge": "adapter 1557",
+   "adapter_hash": "8f5177c850dc217ccdb4830b6a73b29259e2814ad0e92694201cf283cbb36cc5",
+   "answers_sha256": "aaae570b15c33215b724e238132d6fbd9f937c986852d65486b164e93b672ec1",
+   "load_s": 4.1,
+   "seconds_per_text": 1.32,
+   "cases": 10,
+   "passed": 8,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "one-job-fails",
+     "ours": 10.1492,
+     "good": 4.6359,
+     "bad": -6.5731
+    },
+    {
+     "case": "all-green",
+     "ours": -6.1538,
+     "good": 3.1816,
+     "bad": -6.2645
+    },
+    {
+     "case": "timed-out",
+     "ours": 10.295,
+     "good": 2.8426,
+     "bad": -8.402
+    },
+    {
+     "case": "counts-with-skips",
+     "ours": -4.4875,
+     "good": 2.0049,
+     "bad": -9.7194
+    },
+    {
+     "case": "still-running",
+     "ours": 10.1228,
+     "good": 4.6654,
+     "bad": -1.1023
+    },
+    {
+     "case": "pytest-failed-line",
+     "ours": 9.5859,
+     "good": 0.8704,
+     "bad": -12.6164
+    },
+    {
+     "case": "diff-applies-and-parses",
+     "ours": 8.3494,
+     "good": 0.6321,
+     "bad": -10.982
+    },
+    {
+     "case": "diff-does-not-apply",
+     "ours": 1.3001,
+     "good": 1.4173,
+     "bad": -9.7077
+    },
+    {
+     "case": "new-file-syntax-error",
+     "ours": 3.6951,
+     "good": 10.1327,
+     "bad": -6.7305
+    },
+    {
+     "case": "cancelled-run",
+     "ours": 7.2381,
+     "good": 9.1759,
+     "bad": -2.577
+    }
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-# Started by deploy/deploy.sh, which sets IMAGE_TAG. No published port: the shared proxy reaches the container by name.
+# Started by deploy/deploy.sh, which sets IMAGE_TAG and DATA_DIR. No published port: the shared proxy reaches the container by name.
 name: gantang
 
 services:
@@ -9,6 +9,9 @@ services:
     networks: [coolify]
     environment:
       GANTANG_COMMIT: ${IMAGE_TAG}
+      GANTANG_CH_DB: /data/ch.sqlite   # Companies House summary (skrip/ch_sqlite.py); while the file is missing company-register reads GLEIF alone
+    volumes:
+      - ${DATA_DIR:?set by deploy.sh}:/data:ro
     labels:
       entri: 2027-telegraph-season-ii-hackathon-part-2
     cpus: 2

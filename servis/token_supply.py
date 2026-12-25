@@ -5,7 +5,7 @@ from decimal import Decimal
 from teras import evm
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("total_supply = totalSupply() / 10^decimals(), both read from the token contract at one numbered block through a public RPC. Balances held at "
           "the burn addresses are read at the same block and reported beside it; they are not taken off.")
 WHY_DISTINCT = "Reads totalSupply() and decimals() from the contract itself at a block number it names, so anyone can repeat the call and get the same figure."
@@ -22,6 +22,8 @@ async def answer(ask, client):
     if not text.strip():
         return missing(["the token (symbol or contract address, and its chain)"], EXAMPLE, METHOD)
     goal = evm.target(text)
+    if goal.other_chain:
+        return missing([f"a chain this service reads ({evm.chains()}); {goal.other_chain} is not one of them"], EXAMPLE, METHOD)
     chain_entry = evm.settings()["chains"][goal.chain]
     if goal.address is None:
         if goal.symbol and goal.symbol.upper() == chain_entry["native"] and not evm.listed(goal.chain).get(goal.symbol.upper()):
