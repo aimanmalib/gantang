@@ -371,9 +371,12 @@ OFF_THE_BILL = ("credit", "credit note", "discount", "rebate", "refund")
 PAYMENTS = ("payment", "deposit")
 
 
+LOOP = asyncio.Runner()  # one loop for thousands of sentences
+
+
 def reply(text):
     """(right and sure, wrong and sure) are what the callers look at: the figures and the rule behind the confidence."""
-    body = asyncio.run(answer(Ask(text), None))
+    body = LOOP.run(answer(Ask(text), None))
     return body.get("reconciled"), round(float(body.get("discrepancy", -1)), 2), body["confidence_rule"] in ("unplaced", "none"), body["answer"]
 
 
@@ -461,4 +464,5 @@ def test_blind_sentences_are_never_wrong_with_full_confidence(part):
 
 
 def test_blind_sentences_are_not_all_doubted():
-    assert sum(not reply(text)[2] for text, _, _ in BLIND) > len(BLIND) / 10
+    enough = len(BLIND) // 10 + 1  # the reading stops as soon as the share is reached
+    assert len(list(itertools.islice((text for text, _, _ in BLIND if not reply(text)[2]), enough))) == enough

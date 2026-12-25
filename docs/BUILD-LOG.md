@@ -353,3 +353,4 @@
 - Two scheduled refreshes were added on the host: the sanctions lists every day, and the place file of `ip-location` early in each month. Both were run once by hand.
 - Known gaps: `invoice-match` still opens with the wrong yes or no when asked for a mismatch; "the hall draws 1,450 kW with 1,000 kW IT load" is not read as a total (half confidence); `weather` does not
   claim `WEATHER_CHECK_TEMPERATURE`.
+- `scripts/gate.sh` runs four test workers instead of two, and one test stops counting once its share is reached: on the loaded host the full gate had passed 15 minutes. No test was dropped.

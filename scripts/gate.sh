@@ -20,6 +20,6 @@ done < <(find . -name '*.py' -not -path './.venv/*')
 
 uv run --frozen --quiet ruff check --quiet . &
 lint=$!
-uv run --frozen --quiet pytest -n "${GATE_WORKERS:-2}" || { wait "$lint" || true; fail "tests failed"; }
+uv run --frozen --quiet pytest -n "${GATE_WORKERS:-4}" || { wait "$lint" || true; fail "tests failed"; }
 wait "$lint" || fail "lint failed"
 echo "gate: passed"
