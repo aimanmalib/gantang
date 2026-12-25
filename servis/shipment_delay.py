@@ -6,6 +6,7 @@ import re
 from teras import pelabuhan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
+from teras.soalan import WORDS
 
 VERSION = "1.0.0"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
@@ -18,7 +19,8 @@ EXAMPLE = "Container shipment to Rotterdam, ETA 2027-01-05, must arrive by 2027-
 MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 MON = r"((?i:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))[a-z]*\.?"
 DATE = re.compile(rf"\b(\d{{4}})-(\d{{2}})-(\d{{2}})\b|\b(\d{{1,2}})(?:st|nd|rd|th)?\s+{MON},?(?:\s+(\d{{4}}))?\b|\b{MON}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?")
-DAYS = r"(\d{1,3}(?:\.\d+)?)\s*(?:-\s*)?(?:calendar\s+|business\s+)?days?"
+COUNT = "|".join(sorted(WORDS | {"a": 1, "an": 1}, key=len, reverse=True))
+DAYS = rf"(\d{{1,3}}(?:\.\d+)?|(?i:{COUNT}))\s*(?:-\s*)?(?:calendar\s+|business\s+)?days?"
 BUFFER = re.compile(rf"\b{DAYS}\s+(?:of\s+)?(?:buffer|slack|float|margin|leeway|cushion)|\b(?:buffer|slack|float|margin|leeway|cushion)\s+(?:of\s+|is\s+)?{DAYS}", re.I)
 LATE = re.compile(rf"\b(?:delayed|running|behind|late)\s+(?:by\s+)?{DAYS}|\b{DAYS}\s+(?:late|behind|delayed|of\s+delay)", re.I)
 ON_TIME = re.compile(r"\b(?:on[- ]time(?:\s+(?:rate|performance|record|delivery))?|schedule\s+reliability|reliability)\b[^.%\d]{0,25}?(\d{1,3}(?:\.\d+)?)\s?%"
@@ -55,6 +57,10 @@ def role(text, at):
     return max(marks)[1] if marks else None
 
 
+def days_in(written):
+    return float(WORDS.get(written.lower(), 1) if written.isalpha() else written)
+
+
 def understand(text, today, opts):
     found = {"factors": [], "ports": [], "unread": []}
     for at, day in dates(text, today):
@@ -64,9 +70,9 @@ def understand(text, today, opts):
         else:
             found["unread"].append(day.isoformat())
     if m := BUFFER.search(text):
-        found["buffer"] = float(m[1] or m[2])
+        found["buffer"] = days_in(m[1] or m[2])
     if m := LATE.search(text):
-        found["already_late"] = float(m[1] or m[2])
+        found["already_late"] = days_in(m[1] or m[2])
     if m := ON_TIME.search(text):
         found["on_time"] = min(float(m[1] or m[2]), 100) / 100
     lowered = text.lower()
@@ -76,7 +82,13 @@ def understand(text, today, opts):
             if hit and not re.search(r"\b(?:no|not|without|never|none|zero)\s+(?:\w+\s+)?$", lowered[max(0, hit.start() - 20):hit.start()]):
                 found["factors"].append((name, factor["odds"], word))
                 break
-    found["mode"] = next((mode for mode, words in opts["modes"].items() if any(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", lowered) for w in words)), None)
+    named = sorted((m.start(), mode) for mode, words in opts["modes"].items() for w in words
+                   if (m := re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", lowered)))
+    modes = list(dict.fromkeys(mode for _, mode in named))
+    hinted = [mode for mode, words in opts["mode_hints"].items() if any(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", lowered) for w in words)]
+    found["mode"] = (modes or hinted or [None])[0]  # a mode named outright ('rail') wins over a word that only suggests one ('container')
+    if len(modes) > 1:
+        found["mode_clash"] = modes
     for m in PORT.finditer(text):
         name = re.split(r"\s+(?:on|by|in|at|with|and|for|ETA|ETD)\b", m[2])[0].rstrip(".")
         if name.upper() in opts["not_ports"] or len(name) < 3:
@@ -171,7 +183,9 @@ async def answer(ask, client):
         summary += f" Dates not tied to an ETA or a deadline: {', '.join(found['unread'][:3])}."
     if down:
         summary += " Not checked because a source did not answer: " + "; ".join(down) + "."
-    sure = buffer is not None and not found["unread"] and not down
+    if clash := found.get("mode_clash"):
+        summary += f" Not certain: more than one transport mode is named ({', '.join(clash)}); the figures use {mode}, the first named."
+    sure = buffer is not None and not found["unread"] and not down and not clash
     limitations = ["The probability comes from a stated model with configured inputs, not from the history of this shipment or carrier.",
                    "Only the factors listed in the method are counted; a risk described in other words is not."]
     if "on_time" not in found:

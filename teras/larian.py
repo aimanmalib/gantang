@@ -149,6 +149,17 @@ def read(text, checks=False):
     return found
 
 
+def pronoun(text, checks=False):
+    """'it' / 'this test' right before an outcome word ("it still fails"), or an outcome word with its subject left out after 'and' / 'but', is given
+    the test's name when the question names exactly one test."""
+    names = {name for *_, name in _names(text, [False] * len(text), checks)}
+    if len(names) != 1:
+        return text
+    name, then = next(iter(names)), rf"(?=\s+(?:(?:still|now|also|then|again|only)\s+)?{_vocabulary()[1].pattern})"
+    text = re.sub(rf"\b(?:it|this\s+test|the\s+test|that\s+test)\b{then}", lambda _: name, text, flags=re.I)
+    return re.sub(rf"\b(and|but|yet)\b{then}", lambda m: f"{m[1]} {name}", text, flags=re.I)  # "passed on main but fails on the PR": the subject is left out
+
+
 def combined(conclusions):
     """One conclusion for several: the first in the configured precedence that is present."""
     present = set(conclusions)

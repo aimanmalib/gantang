@@ -23,7 +23,7 @@ endpoints:
 - path: /m/datacenter-pue
   external_path: /m/datacenter-pue
   method: GET
-  description: 'Power figures (W, kW, MW, or energy in kWh over a stated period) are labelled by the nearest word before them: total / facility / utility, IT / servers / critical, or cooling / lighting / losses. PUE = total facility power / IT power; when one of the three is missing it is derived from the other two, or total = IT + overhead. ''N servers at W each'' adds N × W to the IT load. Inlet temperatures are compared with the recommended range in the configuration (ASHRAE A1 recommended envelope). power_kw is the total facility power when known, else the IT load.'
+  description: 'Power figures (W, kW, MW, or energy in kWh over a stated period) are labelled by the nearest word around them, never read past a comma, ''and'', ''against'' or another figure: total / facility / utility, IT / servers / critical, or cooling / lighting / losses. A word before and a different word after are named as a clash; two different totals are named, not added. PUE = total facility power / IT power; when one of the three is missing it is derived from the other two, or total = IT + overhead. ''N servers at W each'' adds N × W to the IT load. Inlet temperatures are compared with the recommended range in the configuration (ASHRAE A1 recommended envelope). power_kw is the total facility power when known, else the IT load.'
   intents:
   - DATACENTER_TELEMETRY_VERIFY_GENERAL
   params:

@@ -6,10 +6,12 @@ from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
 
 VERSION = "1.0.0"
-METHOD = ("Power figures (W, kW, MW, or energy in kWh over a stated period) are labelled by the nearest word before them: total / facility / utility, "
-          "IT / servers / critical, or cooling / lighting / losses. PUE = total facility power / IT power; when one of the three is missing it is "
-          "derived from the other two, or total = IT + overhead. 'N servers at W each' adds N × W to the IT load. Inlet temperatures are compared with "
-          "the recommended range in the configuration (ASHRAE A1 recommended envelope). power_kw is the total facility power when known, else the IT load.")
+METHOD = ("Power figures (W, kW, MW, or energy in kWh over a stated period) are labelled by the nearest word around them, never read past a "
+          "comma, 'and', 'against' or another figure: total / facility / utility, IT / servers / critical, or cooling / lighting / losses. A word "
+          "before and a different word after are named as a clash; two different totals are named, not added. PUE = total facility power / IT power; "
+          "when one of the three is missing it is derived from the other two, or total = IT + overhead. 'N servers at W each' adds N × W to the IT "
+          "load. Inlet temperatures are compared with the recommended range in the configuration (ASHRAE A1 recommended envelope). power_kw is the "
+          "total facility power when known, else the IT load.")
 WHY_DISTINCT = "Works the PUE out of labelled readings, checks it against a PUE that was reported, and flags readings that cannot all be true."
 EXAMPLE = "Facility DC-1 draws 1.5 MW in total and the IT load is 1.2 MW. What is the PUE?"
 NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
@@ -31,59 +33,92 @@ def num(text):
 
 
 def label(before, labels, after=""):
-    """The label whose word stands nearest before the figure, within the same sentence; else the first one right after it ("2 MW data centre")."""
-    best, next_one = None, None
-    for kind, words in labels.items():
-        for word in words:
-            pattern = rf"(?<![\w-]){re.escape(word)}(?![\w-])"
-            for m in re.finditer(pattern, before, 0 if word.isupper() else re.I):
-                if best is None or m.end() > best[0]:
-                    best = (m.end(), kind)
-            m = re.search(pattern, after, 0 if word.isupper() else re.I)
-            if m and (next_one is None or m.start() < next_one[0]):
-                next_one = (m.start(), kind)
-    return best[1] if best else next_one[1] if next_one else None
+    """The label whose word stands nearest before the figure; else the first one right after it. Used for the question sentence."""
+    near = words(before, labels)
+    if near:
+        return max(near)[1]
+    later = words(after, labels)
+    return min(later)[1] if later else None
+
+
+def words(text, labels, offset=0):
+    """[(start, kind, end)] of every label word in text, positions shifted by offset."""
+    out = []
+    for kind, names in labels.items():
+        for word in names:
+            for m in re.finditer(rf"(?<![\w-]){re.escape(word)}(?![\w-])", text, 0 if word.isupper() else re.I):
+                out.append((m.start() + offset, kind, m.end() + offset))
+    return out
+
+
+def breaks(opts):
+    """A full stop, semicolon or comma, a joining word from the configuration ('and', 'against', 'of which' …), or a digit."""
+    joins = "|".join(re.escape(word) for word in opts["label_breaks"])
+    return re.compile(rf"[.;,](?:\s|$)|(?<![\w-])(?:{joins})(?![\w-])|\d", re.I)
+
+
+def clause_end(text, end, limit, cut):
+    """Where the clause after a figure stops."""
+    m = cut.search(text, end, end + limit)
+    return m.start() if m else min(len(text), end + limit)
+
+
+def place(text, spans, opts):
+    """For each figure span, (kind or None, doubt or None). The search never passes another figure.
+
+    Words before a figure count from the last break (comma, 'and', 'against' …) after the previous figure, or from the sentence start; words
+    after it only to the end of its clause.
+    When the nearest word before and the nearest word after name different things, the nearer one is used and the clash is named."""
+    starts = [start for start, _ in sentences(text)] or [0]
+    labels, cut = opts["labels"], breaks(opts)
+    out = []
+    for i, (at, end) in enumerate(spans):
+        prev_end = spans[i - 1][1] if i else 0
+        sentence = max((s for s in starts if s <= at), default=0)
+        low = max(prev_end, sentence, at - opts["label_reach"])
+        if i and prev_end >= sentence:  # another figure earlier in the sentence: look back only to the last break between them
+            low = max([low] + [m.end() for m in cut.finditer(text, low, at)])
+        high = clause_end(text, end, opts["label_reach_after"], cut)  # the clause stops at a digit, so never at the next figure
+        before = [(at - stop, kind) for _, kind, stop in words(text[low:at], labels, low)]
+        after = [(begin - end, kind) for begin, kind, _ in words(text[end:high], labels, end)]
+        b, a = min(before, default=None), min(after, default=None)
+        if b and a and b[1] != a[1]:
+            pick = b if b[0] <= a[0] else a
+            out.append((pick[1], f"{text[at:end]} has '{b[1]}' before it and '{a[1]}' after it; read as {pick[1]}"))
+        else:
+            out.append(((b or a or (0, None))[1], None))
+    return out
 
 
 def readings(text, opts):
-    """[(kind, kW, how it was read)] and the spans used."""
-    out, taken = [], [False] * len(text)
+    """[(kind, kW, how it was read)] and the label clashes named."""
     hours = opts["period_hours"]
-    starts = [start for start, _ in sentences(text)] or [0]
+    found, taken = [], [False] * len(text)
 
-    def before(at):
-        start = max(s for s in starts if s <= at) if any(s <= at for s in starts) else 0
-        return text[max(start, at - opts["label_reach"]):at]
-
-    def after(end):
-        rest = text[end:end + opts["label_reach_after"]]
-        return re.split(r"[.;,]\s|\band\b|\d", rest)[0]
-
-    def mark(m):
+    def free(m):
+        if any(taken[m.start():m.end()]):
+            return False
         taken[m.start():m.end()] = [True] * (m.end() - m.start())
+        return True
 
-    for m in EACH.finditer(text):
-        kw = num(m[1]) * num(m[2]) * UNIT[m[3].lower()]
-        out.append((label(before(m.start()), opts["labels"]) or "it", kw, f"{m[1]} × {m[2]} {m[3]}"))
-        mark(m)
-    for m in ENERGY.finditer(text):
-        if any(taken[m.start():m.end()]):
-            continue
-        unit = m[4].lower().rstrip("s") if m[4] else None
-        unit = {"hr": "hour", "h": "hour"}.get(unit, unit)
-        if unit is None:  # no period: no power, but two such figures over the same span still give a PUE
-            kind = label(before(m.start()), opts["labels"], after(m.end()))
+    found += [("each", m) for m in EACH.finditer(text) if free(m)]
+    found += [("energy", m) for m in ENERGY.finditer(text) if free(m)]
+    found += [("power", m) for m in POWER.finditer(text) if free(m)]
+    found.sort(key=lambda f: f[1].start())
+    kinds = place(text, [m.span() for _, m in found], opts)
+    out, doubts = [], [doubt for _, doubt in kinds if doubt]
+    for (shape, m), (kind, _) in zip(found, kinds, strict=True):
+        if shape == "each":
+            out.append((kind or "it", num(m[1]) * num(m[2]) * UNIT[m[3].lower()], f"{m[1]} × {m[2]} {m[3]}"))
+        elif shape == "energy" and not m[4]:  # no period: no power, but two such figures over the same span still give a PUE
             out.append((f"energy_{kind}" if kind in ("total", "it") else "energy_without_period", num(m[1]) * UNIT[m[2].lower()], m.group()))
+        elif shape == "energy":
+            unit = m[4].lower().rstrip("s")
+            span = (num(m[3]) if m[3] else 1) * Decimal(str(hours[{"hr": "hour", "h": "hour"}.get(unit, unit)]))
+            out.append((kind or "unlabelled", num(m[1]) * UNIT[m[2].lower()] / span, f"{m[1]} {m[2]} over {span} h"))
         else:
-            span = (num(m[3]) if m[3] else 1) * Decimal(str(hours[unit]))
-            out.append((label(before(m.start()), opts["labels"], after(m.end())) or "unlabelled", num(m[1]) * UNIT[m[2].lower()] / span, f"{m[1]} {m[2]} over {span} h"))
-        mark(m)
-    for m in POWER.finditer(text):
-        if any(taken[m.start():m.end()]):
-            continue
-        unit = m[2].lower().rstrip("s")
-        out.append((label(before(m.start()), opts["labels"], after(m.end())) or "unlabelled", num(m[1]) * UNIT[unit], m.group()))
-    return out
+            out.append((kind or "unlabelled", num(m[1]) * UNIT[m[2].lower().rstrip("s")], m.group()))
+    return out, doubts
 
 
 def show(value, places=3):
@@ -92,11 +127,13 @@ def show(value, places=3):
 
 def work(found, reported_pue):
     """(total, it, pue, how) from the labelled readings."""
-    sums = {}
+    sums, how = {}, []
     for kind, kw, _ in found:
         sums[kind] = sums.get(kind, Decimal(0)) + kw
+    totals = list(dict.fromkeys(kw for kind, kw, _ in found if kind == "total"))  # the same total written twice is one reading
+    if totals:
+        sums["total"] = totals[0]
     total, it, over = sums.get("total"), sums.get("it"), sums.get("overhead")
-    how = []
     if total is None and it is not None and over is not None:
         total = it + over
         how.append("total = IT + overhead")
@@ -120,7 +157,7 @@ def work(found, reported_pue):
 async def answer(ask, client):
     opts = ask.options
     text = ask.question or ask.text()
-    found = readings(text, opts)
+    found, doubts = readings(text, opts)
     reported = [num(m[1]) for m in PUE.finditer(text)]
     temps = [(Decimal(m[1]) if m[2][0].upper() == "C" else (Decimal(m[1]) - 32) * 5 / 9, m.start()) for m in TEMP.finditer(text)]
     if not found and not reported and not temps:
@@ -131,10 +168,17 @@ async def answer(ask, client):
     no_period = [read for kind, _, read in found if kind == "energy_without_period" or (kind.startswith("energy_") and not paired)]
     single = [kw for kind, kw, _ in found if kind == "unlabelled"]
     asked = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
+    asked = "" if POWER.search(asked) or ENERGY.search(asked) else asked  # a question that carries its own readings names them, not what it asks for
     wants_it = it is not None and label(asked, {k: opts["labels"][k] for k in ("it", "total")}) == "it"
     power = it if wants_it or total is None else total
     if power is None and len(single) == 1 and len(found) == 1:
         power, loose = single[0], []  # one reading and nothing else: it is the draw asked about
+    totals = list(dict.fromkeys(f"{show(kw)} kW" for kind, kw, _ in found if kind == "total"))
+    if len(totals) > 1:  # two different totals are not added up: one of them is something else, and the question does not say which
+        doubts.append(f"two different total readings ({', '.join(totals)}); the first was used and they were not added")
+    if pue is None and re.search(r"\bPUE\b|power usage effectiveness", asked or text, re.I):
+        need = [name for name, value in (("total facility power", total), ("IT power", it)) if value is None]
+        doubts.append(f"the PUE was asked for but cannot be worked out: {' and '.join(need) or 'a non-zero IT power'} could not be read")
     rated = sum((kw for kind, kw, _ in found if kind == "rating"), Decimal(0)) or None
     flags = []
     if pue is not None and pue < 1:
@@ -161,9 +205,11 @@ async def answer(ask, client):
     if inlet is not None:
         parts.append(f"inlet {show(inlet, 1)} °C")
     head = ("; ".join(parts) + "." if parts else "No power figure could be read.") + (f" Worked out: {'; '.join(how)}." if how else "")
-    head += (" Check: " + "; ".join(flags) + ".") if flags else (" All readings are consistent and inside the configured ranges." if parts else "")
+    head += (" Check: " + "; ".join(flags) + ".") if flags else (" All readings are consistent and inside the configured ranges." if parts and not doubts else "")
     if loose:
         head += f" Not placed (no total / IT / cooling label next to it): {', '.join(loose[:3])}."
+    if doubts:
+        head += " Not certain: " + "; ".join(doubts) + "."
     if no_period:
         head += f" Energy without a period, so no power can be worked out from it: {', '.join(no_period[:3])}."
         loose = loose + no_period
@@ -171,7 +217,7 @@ async def answer(ask, client):
                "in_range" if parts else "not_computed")
     limitations = ["Computed from the readings written in the question; no meter or DCIM system is read.",
                    "Energy over a period becomes an average power; a month counts as the configured number of hours."]
-    sure = power is not None and not loose and verdict != "inconsistent"
+    sure = power is not None and not loose and not doubts and verdict != "inconsistent"
     return reply(head, verdict=verdict, method=METHOD, confidence="computed" if sure else "partial", value=power, unit="kW",
                  fields={"facility": facility, "power_kw": power, "temperature_c": inlet, "pue": pue, "observed_at": observed},
                  it_power_kw=it, total_power_kw=total, checks=flags, readings=[{"label": k, "kw": kw, "as_written": r} for k, kw, r in found],

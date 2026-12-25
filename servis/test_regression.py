@@ -46,7 +46,7 @@ async def answer(ask, client):
     text = ask.question
     if ask.get("change") and ask.get("change") not in text:
         text = f"{ask.get('change')}. {text}".strip(". ")
-    sides = sisi.split(text, ask.options["sides"])
+    sides = sisi.split(larian.pronoun(text), ask.options["sides"], trailing=True)
     after, before = larian.read(sides["after"]), larian.read(sides["before"])
     if after.empty():
         if before.empty():

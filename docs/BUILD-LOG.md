@@ -141,7 +141,7 @@
 
 - Five new services, all built on the lab machine with no network in their tests: `po-check`, `patch-check`, `test-regression`, `datacenter-pue` and `shipment-delay`.
   Only `shipment-delay` reads sources (decision D25); the other four work on what the question states (decision D24).
-- 60 golden cases (13 + 12 + 12 + 12 + 11), 23 of them edge cases. The expected answers come from `ukur/laluan_kedua.py`, which works on the facts each case carries as
+- 67 golden cases (13 + 12 + 14 + 15 + 13), 30 of them edge cases. The expected answers come from `ukur/laluan_kedua.py`, which works on the facts each case carries as
   plain data and never imports a service.
 - Each service has a judge sheet of ten cases in `ukur/hakim/` and a version 1 descriptor in `rekod/yaml/`. None is registered yet: the judge and the gate run on the host
   after the release.
@@ -150,4 +150,8 @@
 - 23 questions in new wordings were then tried by hand. None was answered wrongly at full confidence. They exposed five gaps that are now closed and tested:
   "all checks passed except codeql", "14 tests also failed", "0 failures", a PUE from two energies over one unstated period, and equal failure counts, which are no
   longer reported as certain. A usual route (Suez, Panama) no longer counts as a diversion.
+- An outside review then tried 40 questions written in advance. Four were answered wrongly at full confidence, so the claim above held only for our own 23:
+  three PUE questions whose labels were read from the wrong figure, and a rail shipment read as ocean because of the word "container". Two more were wrong at
+  half confidence. The four, and the half-confidence test_search question, are golden cases in the review's words; "one day of margin" is one in our own
+  sentence, because the review quoted only that phrase. All give the right answer (decision D26).
 

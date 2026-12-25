@@ -191,3 +191,35 @@ def test_two_energies_over_one_unstated_period_give_a_pue_but_no_power():
     assert body["pue"] == 1.5 and body["power_kw"] is None
     alone = ask("datacenter-pue", "The facility used 900 MWh.")
     assert alone["power_kw"] is None and alone["verdict"] == "not_computed" and alone["confidence"] < 0.9
+
+
+def test_a_label_is_not_read_past_another_figure():
+    body = ask("datacenter-pue", "Our data center uses 5 MW overall, of which 4 MW goes to IT equipment. What is the PUE?")
+    assert (body["total_power_kw"], body["it_power_kw"], body["pue"], body["confidence"]) == (5000, 4000, 1.25, 0.99)
+    body = ask("datacenter-pue", "Site Dublin-4 measured 3.3 MW at the utility meter against 2.2 MW of critical load.")
+    assert (body["total_power_kw"], body["it_power_kw"], body["confidence"]) == (3300, 2200, 0.99)
+    clash = ask("datacenter-pue", "The facility draws 5 MW overall 4 MW to IT.")
+    assert clash["confidence"] < 0.9 and "has 'total' before it and 'it' after it" in clash["answer"]
+
+
+def test_two_different_totals_are_named_not_added():
+    body = ask("datacenter-pue", "The meter read 2 MW on Monday and the utility meter read 2.4 MW on Tuesday; IT is 1.6 MW.")
+    assert body["total_power_kw"] == 2000 and body["confidence"] < 0.9 and "two different total readings" in body["answer"]
+
+
+def test_a_pue_asked_for_and_not_computed_is_not_certain():
+    body = ask("datacenter-pue", "Hall 3 has 900 kW of IT load. What is the PUE?")
+    assert body["pue"] is None and body["confidence"] < 0.9 and "cannot be worked out" in body["answer"]
+
+
+def test_a_named_mode_beats_container_and_two_modes_are_not_certain():
+    assert ask("shipment-delay", "Rail container shipment, 3 days of slack.")["mode"] == "rail"
+    both = ask("shipment-delay", "Containers go by rail then truck, 2 days of buffer.")
+    assert both["mode"] == "rail" and both["confidence"] < 0.9 and "more than one transport mode" in both["answer"]
+
+
+def test_a_marker_after_its_words_takes_them():
+    sides = sisi.split("test_x failed before the patch and fails after it.", {"after": ["after"], "before": ["before the patch"]}, trailing=True)
+    assert sides == {"after": "and fails after it.", "before": "test_x failed before the patch"}
+    assert larian.pronoun("test_search failed before and it still fails") == "test_search failed before and test_search still fails"
+    assert larian.pronoun("test_a and test_b passed but fails") == "test_a and test_b passed but fails"

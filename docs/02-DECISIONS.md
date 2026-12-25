@@ -263,3 +263,20 @@ The cost is some doubt about harmless references that the question names only on
 - PortWatch's daily port-calls table was rejected: a query for one port took over 40 s on 25 December 2026, well past the 8 s limit. The disruption layer's newest event
   was dated 14 August 2026 that day, so most answers will report no event.
 - A port name enters the ArcGIS query only as letters, spaces, dots, dashes and doubled quotes. A test checks the query that is sent.
+
+## D26. Readings are tied to the words of their own clause, and a clash is named
+
+An outside review on 25 December 2026 found four sentences answered wrongly at full confidence: three in `datacenter-pue`, one in `shipment-delay`.
+
+- `datacenter-pue` used to search 40 characters back from a figure, past the figure before it, so "5 MW overall, of which 4 MW goes to IT" gave both figures the
+  label "total" and added them. A label is now looked for back to the last break after the previous figure (a comma, a full stop, or a joining word in
+  `label_breaks` such as "and", "against", "of which") and forward to the end of the figure's clause. When the nearest word before and the nearest word after name
+  different things, the nearer one is used and the clash is named, with confidence `partial`.
+- Two different totals are no longer added. The first is used and both are named. A PUE that was asked for and cannot be worked out is named and the confidence is
+  `partial`.
+- In `shipment-delay`, a mode named outright ("rail", "truck", "air") beats a word that only suggests one: "container", "TEU" and "FEU" are now `mode_hints`, read only
+  when no mode is named. Two named modes are reported, with confidence `partial`. Counts of days may be written in words ("one day of margin").
+- `teras/sisi.py` can now read a marker written after its words ("test_search failed before the patch and it still fails after"): in such a sentence each marker
+  takes the words since the previous one. `test-regression` uses it. `teras/larian.py` gives "it" (or a subject left out after "and" / "but") the test's name only when
+  the question names exactly one test.
+- Each of the reviewed sentences is a golden case. The `datacenter-pue` version 1 descriptor was written again; it is not registered yet.

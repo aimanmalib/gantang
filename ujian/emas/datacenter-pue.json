@@ -10,5 +10,8 @@
  {"id": "fahrenheit-inlet", "params": {"question": "Row C: 12 GPUs at 700 W each, cold aisle inlet 80.6 °F."}, "working": {"power_kw": "12 * 700 / 1000", "temperature_c": "(80.6 - 32) * 5 / 9"}, "expected": {"power_kw": 8.4, "temperature_c": 27.0}},
  {"id": "param-facility", "params": {"facility": "Hall B: IT load 800 kW, cooling 200 kW"}, "working": {"power_kw": "800 + 200", "pue": "1000 / 800"}, "expected": {"power_kw": 1000.0, "pue": 1.25}},
  {"id": "weekly-energy", "params": {"question": "The facility metered 201,600 kWh over the past week; servers used 168,000 kWh over the same week."}, "working": {"power_kw": "201600 / 168", "pue": "201600 / 168000"}, "expected": {"power_kw": 1200.0, "pue": 1.2}},
- {"id": "no-readings", "edge": true, "params": {"question": "Is our data centre efficient?"}, "verdict": "insufficient_input"}
+ {"id": "no-readings", "edge": true, "params": {"question": "Is our data centre efficient?"}, "verdict": "insufficient_input"},
+ {"id": "overall-then-of-which-it", "edge": true, "params": {"question": "Our data center uses 5 MW overall, of which 4 MW goes to IT equipment. What is the PUE?"}, "working": {"power_kw": "5 * 1000", "it_power_kw": "4 * 1000", "pue": "5 / 4"}, "expected": {"power_kw": 5000.0, "it_power_kw": 4000.0, "pue": 1.25}},
+ {"id": "meter-against-critical-load", "edge": true, "params": {"question": "Site Dublin-4 measured 3.3 MW at the utility meter against 2.2 MW of critical load."}, "working": {"power_kw": "3.3 * 1000", "it_power_kw": "2.2 * 1000", "pue": "3.3 / 2.2"}, "expected": {"power_kw": 3300.0, "it_power_kw": 2200.0, "pue": 1.5}},
+ {"id": "racks-each-with-cooling-after", "edge": true, "params": {"question": "Our hall runs 40 racks at 12 kW each with 96 kW of cooling overhead. What is the PUE?"}, "working": {"power_kw": "40 * 12 + 96", "it_power_kw": "40 * 12", "pue": "(40 * 12 + 96) / (40 * 12)"}, "expected": {"power_kw": 576.0, "it_power_kw": 480.0, "pue": 1.2}}
 ]

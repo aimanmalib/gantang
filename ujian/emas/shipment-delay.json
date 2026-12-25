@@ -9,5 +9,7 @@
  {"id": "rail-holiday", "params": {"question": "Rail shipment, 5 days of slack, public holiday at the border crossing."}, "model": {"on_time": 0.75, "odds": [1.3], "buffer": 5, "mean_delay": 2}, "expected": {"delay_probability": 0.0248, "risk_level": "low"}},
  {"id": "negated-factors", "edge": true, "params": {"question": "Sea freight with 10 days of buffer, no congestion, without customs inspection."}, "model": {"on_time": 0.55, "buffer": 10, "mean_delay": 5}, "expected": {"delay_probability": 0.0609, "risk_level": "low"}},
  {"id": "singapore-transshipment", "params": {"question": "FCL to Singapore with one transshipment, ETA 2027-01-02, needed by 2027-01-04."}, "model": {"on_time": 0.55, "odds": [1.4], "buffer": 2, "mean_delay": 5}, "ports": ["Singapore"], "eta": "2027-01-02", "expected": {"delay_probability": 0.3579, "risk_level": "moderate"}},
- {"id": "nothing-given", "edge": true, "params": {"question": "What is the delay risk for my parcel?"}, "verdict": "insufficient_input"}
+ {"id": "nothing-given", "edge": true, "params": {"question": "What is the delay risk for my parcel?"}, "verdict": "insufficient_input"},
+ {"id": "rail-container-strike", "edge": true, "params": {"question": "Rail container shipment, 3 days of slack, strike announced on the line."}, "model": {"on_time": 0.75, "odds": [3], "buffer": 3, "mean_delay": 2}, "expected": {"delay_probability": 0.1116, "risk_level": "low"}},
+ {"id": "one-day-of-margin-in-words", "edge": true, "params": {"question": "Ocean shipment with one day of margin before the deadline."}, "model": {"on_time": 0.55, "buffer": 1, "mean_delay": 5}, "expected": {"delay_probability": 0.3684, "risk_level": "moderate"}}
 ]

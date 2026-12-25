@@ -93,6 +93,7 @@ servis:
         rating: [rated, capacity, provisioned, maximum, max, limit, budget, breaker, circuit]
       label_reach: 40              # characters before a figure searched for its label
       label_reach_after: 25        # without one, characters after it ("2 MW data centre", "800 kW of IT load")
+      label_breaks: [and, against, versus, vs, while, whereas, but, with, of which, compared with, compared to, plus]  # a label is not read across these between two figures
       period_hours: {hour: 1, day: 24, week: 168, month: 730, year: 8760}
       inlet_recommended_c: [18, 27]  # ASHRAE TC 9.9 recommended envelope for classes A1 to A4
       pue_unusual_above: 3.0
@@ -114,10 +115,12 @@ servis:
       mean_delay_days: {ocean: 5, air: 1, road: 1, rail: 2}              # mean lateness of a late arrival
       levels: [[low, 0.2], [moderate, 0.45], [high, 0.7]]                # probability below the number = that grade; 0.7 and above = severe
       modes:
-        ocean: [ocean, sea, vessel, container, containers, ship, fcl, lcl, voyage, liner, teu, feu, bill of lading]
+        ocean: [ocean, sea, vessel, ship, fcl, lcl, voyage, liner, bill of lading]
         air: [air, flight, air freight, airfreight, awb, air waybill, cargo plane]
         road: [truck, road, lorry, trucking, ftl, ltl, haulage]
         rail: [rail, train, railway]
+      mode_hints:  # words that suggest a mode only when no mode above is named (containers also travel by rail and truck)
+        ocean: [container, containers, teu, feu]
       factors:  # odds of a late arrival are multiplied by `odds` when one of the words is in the question (not after "no" / "without")
         customs: {odds: 1.8, words: [customs inspection, customs hold, customs exam, held by customs, inspection, x-ray]}
         documents: {odds: 2.0, words: [missing documents, documents missing, incomplete documents, paperwork missing, missing paperwork, missing certificate]}
