@@ -1,18 +1,18 @@
 {
  "service": "patch-check",
  "passed": true,
- "checked_at": "2026-12-25T05:22:00Z",
- "release": "7cf236a6f641",
- "version": "1.0.0",
+ "checked_at": "2026-12-25T11:58:58Z",
+ "release": "3453071031f3",
+ "version": "1.1.0",
  "register": "CODE_PATCH_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/patch-check-v1.yaml",
-  "sha256": "0x5be30d6ccdb3f1f384e25f0b87baef4df33c006e3339113060dba911300922ff"
+  "url": "https://gantang.aimanmalib.com/yaml/patch-check-v2.yaml",
+  "sha256": "0x7abcde6bf7d797b2cecd569d1dff446ad255f9c6f7be95f957a2b03f04a05bdc"
  },
  "golden": {
-  "cases": 12,
-  "edge": 5,
-  "correct": 12
+  "cases": 22,
+  "edge": 10,
+  "correct": 22
  },
  "judge": {
   "record": "2026-12-25.json",
@@ -20,7 +20,7 @@
    {
     "judge": "adapter 1557",
     "cases": 10,
-    "passed": 8
+    "passed": 10
    },
    {
     "judge": "foundation",
@@ -30,13 +30,16 @@
   ]
  },
  "scored_fields": [],
- "sources": [],
+ "sources": [
+  "github-api",
+  "gitlab-api"
+ ],
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.1,
-  "max_s": 0.15,
-  "limit_s": 3
+  "p95_s": 2.3,
+  "max_s": 2.91,
+  "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
 }

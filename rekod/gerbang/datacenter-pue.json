@@ -1,18 +1,18 @@
 {
  "service": "datacenter-pue",
  "passed": true,
- "checked_at": "2026-12-25T05:22:01Z",
- "release": "7cf236a6f641",
- "version": "1.0.0",
+ "checked_at": "2026-12-25T11:42:55Z",
+ "release": "3453071031f3",
+ "version": "1.1.0",
  "register": "DATACENTER_TELEMETRY_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/datacenter-pue-v1.yaml",
-  "sha256": "0x2964ae484c05b6a2ab0a5cb5bb5fec4a4b9a37a35d4c8f5ae9beeb590bc40311"
+  "url": "https://gantang.aimanmalib.com/yaml/datacenter-pue-v2.yaml",
+  "sha256": "0xa742038d0d06e02beccfeaa101b94bebd674dae6b48b52b7f1b9ac7b0684acdd"
  },
  "golden": {
-  "cases": 15,
-  "edge": 7,
-  "correct": 15
+  "cases": 27,
+  "edge": 12,
+  "correct": 27
  },
  "judge": {
   "record": "2026-12-25.json",
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.16,
-  "max_s": 0.16,
+  "p95_s": 0.29,
+  "max_s": 0.33,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

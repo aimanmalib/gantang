@@ -266,3 +266,9 @@
   the fourth set did.
 - The local judge accepts 10 of 10 answers of the `patch-check` sheet (adapter 1557; it was 8 until a passing answer named its checks) and 9 of 10 of the `datacenter-pue` sheet (adapter 1898). Sixteen deliberate breakages, each in a temporary copy, were caught by a test; the unchanged copy stays green.
 - Known gaps: a question that needs the meaning of the code in a diff is not judged, and a table with more than one unknown layout falls back to a range and an average.
+- Released as `gantang-api@3453071031f3` and updated on the same ids with version 2 descriptors:
+
+  | Service | Golden cases | Judge | p95 of 30 requests | Updated (UTC) |
+  |---|---|---|---|---|
+  | `datacenter-pue` | 27 of 27 | 9 of 10 (adapter 1898) | 0.29 s | 7146, 11:43 |
+  | `patch-check` | 22 of 22 | 10 of 10 (adapter 1557), 10 of 10 (foundation) | 2.30 s | 7144, 12:00 |
