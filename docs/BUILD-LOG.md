@@ -243,3 +243,9 @@
   "Is IE…" read "IS" as a VAT prefix; a DOI as the query found unrelated titles; a supplementary file came first; "&amp;" was shown as written; "trade balance" got the unemployment rate.
 - Twenty-five deliberate breakages, each in a temporary copy, were caught by a test (one only after its test was made stricter); the unchanged copy stays green.
 - Wikidata refused requests (HTTP 429) after a burst of test questions: the limit for a client without contact details is 10 a minute. Recording paces it (20 s per case).
+- An independent review then found two faults, now fixed with regression tests. A DOI without a word of three letters (10.1038/s41586-021-03819-2) was answered with "the topic is missing",
+  because the topic check ran before the DOI was looked for. A full stop after a version was read as part of it, so "django 3.2.1." got 58 advisories instead of 43, and "django 4.2." was not
+  read at all. Live, each sentence now gets the same count with and without its full stop: django 3.2.1 43, requests 2.19.0 5, log4j-core 2.14.1 8, gin v1.6.0 3.
+- Fixed in the same pass: a DOI given by arXiv is read from arXiv by its number; `db_password = "..."` and `"password": "..."` count as a password in code; "I need academic articles on" and
+  "Is there any research on" are no longer part of the topic; a vendor name followed by its VAT number is compared.
+- Eight deliberate breakages of these fixes, each in a separate copy, were caught by a test (one only after its test was made stricter); the unchanged copy stays green.

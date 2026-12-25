@@ -411,7 +411,7 @@ servis:
         Stripe live secret key: "\\b[sr]k_live_[0-9A-Za-z]{20,}\\b"
         Google API key: "\\bAIza[0-9A-Za-z_-]{35}\\b"
         private key: "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
-        password in code: "(?i)\\b(?:password|passwd|pwd|secret)\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]"
+        password in code: "(?i)(?:password|passwd|pwd|secret(?:_?key)?)['\"]?\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]"
     compute: "known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets by fixed patterns"
     sources: "OSV (GitHub Advisory Database, PyPA, Go, RustSec and the other databases it collects)"
   - name: vendor-check
@@ -456,7 +456,7 @@ servis:
       brief_chars: 80        # the intent's limit for brief
       skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
       request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
-      lead_words: ["find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer-reviewed) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
     compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
     sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print

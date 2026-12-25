@@ -1,5 +1,6 @@
 """Vendor check: is the VAT number valid in VIES, does the registered name match the vendor, and is the vendor on a sanctions list."""
 
+import itertools
 import re
 
 from teras import sekatan, syarikat
@@ -18,6 +19,7 @@ WHY_DISTINCT = "Separates the three checks a buyer needs, says which member stat
 EXAMPLE = "Is IE6388047V a valid VAT number for Google Ireland Limited?"
 NUMBER = re.compile(r"(?<![A-Za-z0-9])(?=([A-Z]{2})[\s.-]?([0-9A-Z](?:[0-9A-Z]|[\s.-](?=\d)){1,14})(?![0-9A-Za-z]))")  # overlapping: "IS IE63..." finds IE
 FOR = re.compile(r"\b(?:for|vendor|supplier|company|of)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
+NUMBER_LABEL = re.compile(r"(?:^|[\s,;]+)(?:EU\s+)?(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b.*", re.S)  # "Acme Ltd, VAT IE...": the name ends before the label
 
 
 def vat_of(text, rule):
@@ -33,8 +35,12 @@ def vat_of(text, rule):
 def vendor_of(ask):
     if ask.get("vendor"):
         return ask.get("vendor")
-    found = FOR.search(ask.question)
-    return found[1].rstrip(".,?") if found and not vat_of(found[1], ask.options) else ""
+    for found in FOR.finditer(ask.question):
+        words = NUMBER_LABEL.sub("", found[1]).split()
+        name = " ".join(itertools.takewhile(lambda word: not vat_of(word, ask.options), words)).rstrip(".,?")
+        if name and not vat_of(name, ask.options):
+            return name
+    return ""
 
 
 def compared(vendor, registered):

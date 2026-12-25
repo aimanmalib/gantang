@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+from urllib.parse import quote
 
 from teras import makalah
 from teras.balasan import missing, reply
@@ -9,10 +10,10 @@ from teras.klien import SourceDown
 
 VERSION = "1.0.0"
 METHOD = (
-    "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up in Crossref and Europe PMC "
-    "directly. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; a journal DOI is kept over an arXiv "
-    "one. Papers are ranked by reciprocal rank fusion: each index that lists a paper adds 1 / (60 + its place). total_matches is the largest of the "
-    "three indexes' own counts, since their sets overlap."
+    "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and "
+    "Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; "
+    "a journal DOI is kept over an arXiv one. Papers are ranked by reciprocal rank fusion: each index that lists a paper adds 1 / (60 + its place). "
+    "total_matches is the largest of the three indexes' own counts, since their sets overlap."
 )
 WHY_DISTINCT = "Searches three open indexes at once, removes duplicates by DOI and title, and shows which index found each paper and at what place."
 EXAMPLE = "Find papers on CRISPR gene editing in sickle cell disease"
@@ -32,20 +33,22 @@ def arxiv_query(text, most):
 
 
 async def read(client, index, text, rule):
-    """(reading, (papers, total)) of one index; None for arXiv when the query is a DOI, which arXiv cannot search."""
+    """(reading, (papers, total)) of one index; None for arXiv when the query is a DOI that arXiv did not give: it cannot search for one."""
     size, doi = rule["per_index"], makalah.doi_of(text)
     if index == "crossref":
         if doi:
-            held = await client.fetch("crossref", path=f"/{doi}", empty=404)
+            held = await client.fetch("crossref", path="/" + quote(doi, safe="/:;()"), empty=404)
         else:
             held = await client.fetch("crossref", params={"query.bibliographic": text, "rows": size, "select": "DOI,title,issued,container-title,author,type"})
         return held, makalah.crossref(held.json() if held.body.startswith(b"{") else {}, rule["skip_types"])
     if index == "europepmc":
         held = await client.fetch("europepmc", params={"query": f'DOI:"{doi}"' if doi else text, "format": "json", "pageSize": size, "resultType": "lite"})
         return held, makalah.europe_pmc(held.json())
-    if doi:
+    number = makalah.arxiv_number(doi)
+    if doi and not number:
         return None
-    held = await client.fetch("arxiv", params={"search_query": arxiv_query(text, rule["arxiv_words"]), "max_results": size})
+    asked = {"id_list": number} if number else {"search_query": arxiv_query(text, rule["arxiv_words"])}
+    held = await client.fetch("arxiv", params=asked | {"max_results": size})
     try:
         return held, makalah.arxiv(held.body.decode("utf-8", "replace"))
     except makalah.ET.ParseError:
@@ -64,7 +67,7 @@ def brief_of(papers, most):
 async def answer(ask, client):
     rule = ask.options
     text = query_of(ask, rule)
-    if not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
+    if not makalah.doi_of(text) and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
         return missing(["the topic to search for"], EXAMPLE, METHOD)
     results = await asyncio.gather(*(read(client, index, text, rule) for index in INDEXES), return_exceptions=True)
     done = {index: result for index, result in zip(INDEXES, results, strict=True) if result is not None and not isinstance(result, BaseException)}

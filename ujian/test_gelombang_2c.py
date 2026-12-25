@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from urllib.parse import unquote
 
 import pytest
 
@@ -161,6 +162,34 @@ def test_package_forms(text, found):
     assert [(item.name, item.version, item.ecosystem) for item in wanted] == found
 
 
+@pytest.mark.parametrize("mark", [".", "...", "!", "?", ",", ";", ")", ".\n", ". Thanks"])
+@pytest.mark.parametrize(
+    "written",
+    [
+        "lodash@4.17.15",
+        "@angular/core@11.0.0",
+        "requests==2.19.0",
+        "Python django 3.2.1",
+        "Python django 4.2",
+        "org.apache.logging.log4j:log4j-core:2.14.1",
+        "github.com/gin-gonic/gin v1.6.0",
+        "npm lodash version 4.17.15",
+        "numpy==1.21.0rc1",
+        "npm next 14.0.0-canary.1",
+    ],
+)
+def test_the_end_of_a_sentence_is_not_part_of_the_version(written, mark):
+    """"django 3.2.1." was looked up as version "3.2.1." and got 58 advisories instead of 43 (25 Dec 2026)."""
+    plain, _ = pakej.packages(f"Security check for {written}", RULE)
+    assert len(plain) == 1 and pakej.packages(f"Security check for {written}{mark}", RULE)[0] == plain
+
+
+def test_a_question_with_and_without_a_full_stop_asks_osv_the_same():
+    client = Source({'"version": "3.2.1"}': {"vulns": [advisory("PYSEC-1", package="django")]}, "osv": {"vulns": []}})
+    counts = [ask("dependency-cve", f"Security check for Python django 3.2.1{mark}", client)["vulnerability_count"] for mark in ("", ".")]
+    assert counts == [1, 1] and len(set(client.asked)) == 1
+
+
 def secret(*parts):
     """Built here at run time, so that no secret-shaped string is stored in the repository."""
     return "".join(parts)
@@ -173,6 +202,9 @@ def secret(*parts):
         ("gh = {}", ("ghp", "_", "a1B2c3D4e5F6g7H8i9J0", "k1L2m3N4o5P6q7R8"), "GitHub token"),
         ("{}\nMIIEowIBAAKCAQEA", ("-----BEGIN ", "RSA PRIVATE KEY-----"), "private key"),
         ("const password = '{}';", ("hunter", "2-zebra"), "password in code"),
+        ('db_password = "{}"', ("hunter", "2-zebra"), "password in code"),
+        ('{{"DB_PASSWORD": "{}"}}', ("hunter", "2-zebra"), "password in code"),
+        ('app.secret_key = "{}"', ("hunter", "2-zebra"), "password in code"),
     ],
 )
 def test_a_leaked_secret_is_insecure_and_never_repeated(written, parts, kind):
@@ -230,6 +262,26 @@ def vies(valid, name="---", state=None):
 def test_a_prefix_inside_a_word_is_not_a_number():
     client = Source({"/IE/vat/6388047V": vies(True, "GOOGLE IRELAND LIMITED")})
     assert ask("vendor-check", "IS IE6388047V A VALID NUMBER?", client)["vat_number"] == "IE6388047V"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Verify vendor Google Ireland Limited, VAT IE6388047V.",
+        "Check company Google Ireland Limited IE6388047V",
+        "Is the VAT number of IE6388047V right for Google Ireland Limited?",
+        "Vendor check: supplier Google Ireland Limited, EU VAT number IE 6388047V",
+    ],
+)
+def test_a_name_beside_the_number_is_compared(question):
+    """The name was dropped when the VAT number followed it (25 Dec 2026)."""
+    body = ask("vendor-check", question, Source({"/IE/vat/6388047V": vies(True, "GOOGLE IRELAND LIMITED")}))
+    assert body["vendor"] == "Google Ireland Limited" and body["name_check"] == "same"
+
+
+def test_a_number_alone_names_no_vendor():
+    body = ask("vendor-check", "Check the vendor VAT IE6388047V.", Source({"/IE/vat/6388047V": vies(True, "GOOGLE IRELAND LIMITED")}))
+    assert "No vendor name was given" in body["answer"]
 
 
 def test_greek_numbers_are_asked_as_el():
@@ -372,6 +424,64 @@ def test_a_doi_is_looked_up_directly_and_supplementary_files_are_not_papers():
     }
     papers, _ = makalah.crossref(rows, ["component"])
     assert [(paper.doi, paper.title) for paper in papers] == [("10.1000/y", "Fish & plastic")]
+
+
+NOTHING = {"hitCount": 0, "resultList": {"result": []}}
+
+
+@pytest.mark.parametrize(
+    "doi",
+    [
+        "10.1038/s41586-021-03819-2",
+        "10.1038/171737a0",
+        "10.1007/s00134-020-05991-x",
+        "10.3390/e28111173",
+        "10.1016/s0140-6736(20)30183-5",
+        "10.1002/(sici)1097-0258(19980815/30)17:15/16<1661::aid-sim968>3.0.co;2-2",
+    ],
+)
+@pytest.mark.parametrize("written", ["{}", "{}.", "({})", "https://doi.org/{}", "What is {}?", 'doi:"{}"'])
+def test_a_doi_alone_is_a_query_whatever_letters_it_has(doi, written):
+    """10.1038/s41586-021-03819-2 has no word of three letters, so the topic was called missing (25 Dec 2026)."""
+    one = {"message": {"DOI": doi, "title": ["A paper"], "type": "journal-article"}}
+    client = Source({"/works/10.": one, "europepmc": NOTHING})
+    body = ask("paper-search", None, client, query=written.format(doi))
+    assert body["verdict"] == "found" and body["dois"] == [doi]
+    assert [unquote(url).split("/works/")[1] for url in client.asked if "/works/" in url] == [doi]
+    assert any(f'DOI:"{doi}"' in unquote(url) for url in client.asked) and not any("arxiv" in url for url in client.asked)
+
+
+@pytest.mark.parametrize(
+    ("written", "doi"),
+    [("10.1000/j(95)", "10.1000/j(95)"), ("(see 10.1000/j(95)).", "10.1000/j(95)"), ("[10.1000/x]", "10.1000/x"), ("<10.1000/x>;", "10.1000/x"), ("no doi 1.2/3", None)],
+)
+def test_a_closing_bracket_stays_only_when_the_doi_opens_it(written, doi):
+    assert makalah.doi_of(written) == doi
+
+
+def test_a_doi_that_arxiv_gave_is_read_from_arxiv_by_its_number():
+    atom = (
+        '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/"><opensearch:totalResults>1</opensearch:totalResults>'
+        "<entry><id>http://arxiv.org/abs/1706.03762v7</id><title>Attention Is All You Need</title><published>2017-06-12T00:00:00Z</published></entry></feed>"
+    )
+    client = Source({"arxiv.org/api": atom, "crossref": {}, "europepmc": NOTHING})
+    body = ask("paper-search", None, client, query="10.48550/arXiv.1706.03762")
+    assert body["dois"] == ["10.48550/arxiv.1706.03762"] and any("id_list=1706.03762&" in url for url in client.asked)
+
+
+@pytest.mark.parametrize(
+    ("question", "topic"),
+    [
+        ("I need academic articles on coral bleaching", "coral bleaching"),
+        ("Is there any research on microplastics in fish?", "microplastics in fish"),
+        ("Could you please find me some recent papers about sleep?", "sleep"),
+        ("research methods in psychology", "research methods in psychology"),
+        ("the literature of ancient Rome", "the literature of ancient Rome"),
+    ],
+)
+def test_the_request_is_taken_off_the_topic(question, topic):
+    client = Source({"crossref": {}, "europepmc": NOTHING, "arxiv": "<feed/>"})
+    assert ask("paper-search", question, client)["query"] == topic
 
 
 # --- macro-print ----------------------------------------------------------------------------------------------------------------------------

@@ -12,7 +12,8 @@ FORMS = [
     ("npm", re.compile(r"\"(@?[a-z0-9][\w./-]*)\"\s*:\s*\"[\^~=v]?(\d[\w.+-]*)\"")),
 ]
 # "lodash 4.17.15", "django version 3.2.1": the ecosystem comes from a word in the question, else it is guessed.
-PLAIN = re.compile(r"(?<![\w@/.:=-])([A-Za-z][\w.-]{1,60})\s+(?:version\s+|v(?=\d))?(\d+(?:\.\d+){1,3}(?:[-+.][\w.]+)?)(?![\w.])")
+PLAIN = re.compile(r"(?<![\w@/.:=-])([A-Za-z][\w.-]{1,60})\s+(?:version\s+|v(?=\d))?(\d+(?:\.\d+){1,3}(?:[-+.][\w.]+)?)(?!\w|\.\w)")
+SENTENCE_END = ".-+!_"  # a version never ends in one of these: the mark belongs to the sentence
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,10 @@ def ecosystem_named(text, words):
     return min(found)[1] if found else None
 
 
+def package(match, ecosystem):
+    return Package(match[1], match[2].rstrip(SENTENCE_END), ecosystem, match[0].rstrip(SENTENCE_END))
+
+
 def packages(text, rule):
     """Every package with a version, in the order written, without repeats; at most `max_packages`."""
     named, found, taken = ecosystem_named(text, rule["ecosystem_words"]), [], []
@@ -37,11 +42,11 @@ def packages(text, rule):
             if any(start <= match.start() < end for start, end in taken):
                 continue
             taken.append(match.span())
-            found.append((match.start(), Package(match[1], match[2], named or ecosystem, match[0])))
+            found.append((match.start(), package(match, named or ecosystem)))
     for match in PLAIN.finditer(text):
         if any(start <= match.start() < end for start, end in taken) or match[1].lower() in rule["not_packages"]:
             continue
-        found.append((match.start(), Package(match[1], match[2], named, match[0])))
+        found.append((match.start(), package(match, named)))
     unique = list({(item.name.lower(), item.version, item.ecosystem): item for _, item in sorted(found, key=lambda pair: pair[0])}.values())
     return unique[: rule["max_packages"]], unique[rule["max_packages"] :]
 

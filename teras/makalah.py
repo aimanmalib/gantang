@@ -8,6 +8,9 @@ from dataclasses import dataclass, field
 
 ATOM = {"a": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom", "os": "http://a9.com/-/spec/opensearch/1.1/"}
 
+ARXIV_DOI = "10.48550/arxiv."
+BRACKETS = {")": "(", "]": "[", "}": "{", ">": "<"}
+
 
 @dataclass
 class Paper:
@@ -30,8 +33,19 @@ def title_key(title):
 
 
 def doi_of(text):
-    found = re.search(r"10\.\d{4,9}/\S+", text or "")
-    return found[0].rstrip(".,;").lower() if found else None
+    """The first DOI written in the text, without the punctuation of the sentence around it. A closing bracket stays when the DOI opens it."""
+    found = re.search(r"(?<![\d.])10\.\d{4,9}/[^\s\"“”]+", text or "")
+    if not found:
+        return None
+    doi = found[0]
+    while doi[-1] in ".,;:?!'’*`" or (doi[-1] in BRACKETS and doi.count(doi[-1]) > doi.count(BRACKETS[doi[-1]])):
+        doi = doi[:-1]
+    return doi.lower()
+
+
+def arxiv_number(doi):
+    """The arXiv number inside a DOI that arXiv gave (10.48550/arXiv.1706.03762), else None."""
+    return doi.removeprefix(ARXIV_DOI) if doi and doi.startswith(ARXIV_DOI) else None
 
 
 def crossref(body, skip_types=()):
@@ -81,7 +95,7 @@ def arxiv(text):
         if not title or "arxiv.org/abs" not in link:
             continue
         number = re.sub(r"v\d+$", "", link.rsplit("/abs/", 1)[1])
-        doi = doi_of(entry.findtext("arxiv:doi", "", ATOM)) or f"10.48550/arxiv.{number}".lower()
+        doi = doi_of(entry.findtext("arxiv:doi", "", ATOM)) or f"{ARXIV_DOI}{number}".lower()
         author = entry.findtext("a:author/a:name", None, ATOM)
         papers.append(Paper(title, doi, entry.findtext("a:published", "", ATOM)[:4] or None, "arXiv", author.split()[-1] if author else None, links=[link]))
     total = root.findtext("os:totalResults", "0", ATOM)

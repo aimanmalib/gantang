@@ -430,7 +430,7 @@ The intent's target can be "code, package, contract or site". The service reads 
 `config/servis.yaml` (KG12): anything else is a request for a package or code, not a guess. Advisories that share an id or alias count once. Severity is the CVSS v3 score recomputed from
 the advisory's vector, else its own label; one high or critical advisory, or one secret, makes the verdict Insecure. A secret is named by its first four characters only. With no ecosystem
 named, npm and PyPI are both asked and the answer says the ecosystem was guessed, at half confidence. "Secure" means no known advisory; a framework split into packages (Rails) is checked
-only under the name given.
+only under the name given. Punctuation that ends a sentence is never part of a version: "django 3.2.1." is version 3.2.1.
 
 ## D42. vendor-check keeps three results apart
 
@@ -454,5 +454,5 @@ is reported with its date. GLEIF and RDAP were in the brief: neither holds emplo
 ## D45. paper-search merges three indexes by reciprocal rank fusion
 
 Crossref, Europe PMC and arXiv are asked at once. The same DOI or the same normalised title is one paper, and a journal DOI is kept over an arXiv one. A paper scores 1 / (60 + its place) in
-every index that lists it. A DOI as the query is looked up directly (arXiv cannot search by DOI). Crossref's public pool took 2.6 to 10.7 s on 25 December 2026, so it has its own limit of
+every index that lists it. A DOI in the query is looked up directly in Crossref and Europe PMC, and by its number in arXiv when arXiv gave it (arXiv cannot search for other DOIs). Crossref's public pool took 2.6 to 10.7 s on 25 December 2026, so it has its own limit of
 11 s (`timeout_s` in `config/sumber.yaml`, read by `teras/klien.py`) and the answer goes on without it. Supplementary files and reviews with their own DOI are not papers.
