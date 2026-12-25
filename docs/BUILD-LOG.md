@@ -218,3 +218,14 @@
 - Writing the tests found faults that are now regression tests: a newest block number kept for 60 seconds made proofs of later blocks fail; a damaged certificate block ended in an error;
   "Are X and Y sanctioned?" was screened as one name; a list of names was cut at its first comma; "my supplier" was taken as part of a name; the area search for stations came back empty.
 - Before release: the two data files have to be on the host (`GANTANG_SANCTIONS_DB`, `GANTANG_GEO_DB` in `deploy/compose.yml`) and refreshed on a schedule, and the judge has to score all six.
+
+## 25 December 2026: wave 2, second six services (code only, nothing released)
+
+- `product-code`, `defi-yield`, `text-overlap`, `fare-rules`, `bin-stock` and `vuln-triage`, with 79 golden cases (decisions D35 to D39). The descriptors are written (`rekod/yaml/`).
+- The second path uses another route each time: checksums over the whole number and the CPSC's `ProductUPCs` field (the service searches the text), the raw pool rows, a string search of every four
+  words, the two US rules from the figures of the case, written sums, and the raw register replies with the priority table written out again.
+- 41 plain questions were asked against the live sources before committing. They found faults that the golden cases did not, now regression tests: "lead time is 2 weeks" was read as 2 days; a 5-hour delay
+  Chicago to London was called refundable by the domestic limit; "Non-ref" and "cancellation not permitted" were not read; an asset that is not recognised was replaced by the largest pool
+  without a word; USDT on Polygon is listed as USDT0; "I paid $1,200" was not read as an asking price.
+- Fifteen deliberate breakages, each in a temporary copy, were caught by a test. A sixteenth changed nothing, because the line it removed could never act; the line is gone.
+- The NVD timed out once while the cases were recorded (CVE-2022-25883). The recording keeps that, so one golden case goes through the CVE record.

@@ -387,10 +387,94 @@ def cross_chain(recording, case):
     return {"consistent": real["hash"] == case["claimed"] and all(real[field] == value for field, value in case["header"].items())}
 
 
+# --- P2b services --------------------------------------------------------------------------------------------------------------------------
+def number_holds(kind, text):
+    """The whole number goes into its checksum: the sum must divide evenly."""
+    if kind == "GTIN" or (kind == "ISBN" and len(text) == 13):
+        return sum(int(digit) * (3 if place % 2 else 1) for place, digit in enumerate(reversed(text))) % 10 == 0
+    if kind == "ISBN":
+        return sum(place * (10 if digit == "X" else int(digit)) for place, digit in enumerate(reversed(text), 1)) % 11 == 0
+    if kind == "IMEI":
+        return sum(sum(divmod(int(digit) * (1 + place % 2), 10)) for place, digit in enumerate(reversed(text))) % 10 == 0
+    letters = {letter: value for row in ("ABCDEFGH", "JKLMN", "P", "R") for value, letter in enumerate(row, {"P": 7, "R": 9}.get(row, 1))}
+    letters |= {letter: value for value, letter in enumerate("STUVWXYZ", 2)}
+    weighed = sum((int(c) if c.isdigit() else letters[c]) * weight for c, weight in zip(text, [*range(8, 1, -1), 10, 0, *range(9, 1, -1)], strict=True))
+    return "0123456789X"[weighed % 11] == text[8]
+
+
+def product(recording, case):
+    """Checksums over the whole number; a recall from the ProductUPCs field, which the service does not read; the direction of the signs from the case."""
+    if "signs" in case:
+        return {"authentic": case["signs"] > 0}
+    good = number_holds(*case["number"])
+    found = {"number_valid": good} | ({} if good else {"authentic": False})
+    if "recall" in case:
+        rows = [row for key, held in recording["http"].items() if "saferproducts" in key for row in json.loads(held["body"])]
+        found["recalled"] = any(upc["UPC"] == case["recall"] for row in rows for upc in row["ProductUPCs"])
+    return found
+
+
+def pool_rate(recording, case):
+    rows = json.loads(next(held["body"] for key, held in recording["http"].items() if "yields.llama.fi" in key))["data"]
+    fits = [row for row in rows if all(row[name].upper() == value.upper() for name, value in case["pool"].items()) and row["apyBase"] is not None]
+    top = max(fits, key=lambda row: row["tvlUsd"])
+    return {"supply_apy": math.floor(Fraction(str(top["apyBase"])) * 10000 + Fraction(1, 2)) / 100, "tvl_usd": round(top["tvlUsd"])}
+
+
+def copied_share(recording, case):
+    """Every four words of the checked text looked up in the source as a string."""
+    source, checked = (re.sub(r"[^a-z0-9 ]", "", text.lower()).split() for text in case["pair"])
+    whole = f" {' '.join(source)} "
+    held = {at + step for at in range(len(checked) - 3) if f" {' '.join(checked[at:at + 4])} " in whole for step in range(4)}
+    share = Fraction(len(held) * 100, len(checked))
+    return {"overlap_pct": round(float(share), 1), "copied_words": len(held), "checked_words": len(checked)}
+
+
+def ticket(recording, case):
+    """The two US rules and the sums, from the figures written in the case."""
+    model = case["model"]
+    in_time = "hours" in model and model["hours"] <= 24 and model["days"] >= 7
+    due = model.get("airline", False) or model.get("moved", 0) >= model.get("limit", 1)
+    found = {"refundable": model["own"] or in_time or due}
+    found |= {"change_fee": model["change_fee"]} if "change_fee" in model else {}
+    return found | {name: float(arithmetic(model[key])) for key, name in (("refund", "refund_amount"), ("change_cost", "change_cost")) if key in model}
+
+
+def stock(recording, case):
+    return {name: float(arithmetic(text)) for name, text in case["sum"].items()}
+
+
+def triage(recording, case):
+    """Scores, catalogue and probabilities from the raw replies; the priority from the written table."""
+    held = {key: value["body"] for key, value in recording["http"].items() if value["status"] == 200}
+    listed = next(body for key, body in held.items() if "known_exploited" in key)
+    ranked = []
+    for cve in case["cves"]:
+        entry = next((json.loads(body)["vulnerabilities"][0]["cve"] for key, body in held.items() if key.endswith(f"cveId={cve}")), None)
+        if entry:
+            score = next(row["cvssData"]["baseScore"] for row in entry["metrics"]["cvssMetricV31"] if row["source"] == "nvd@nist.gov")
+        else:  # the NVD did not answer when this was recorded: the first version 3.1 score in the CVE record
+            record = next(body for key, body in held.items() if key.endswith(f"/cve/{cve}"))
+            score = json.loads(re.search(r'"cvssV3_1":\s*(\{[^{}]*\})', record).group(1))["baseScore"]
+        chance = next(float(match) for key, body in held.items() if "epss" in key for match in re.findall(rf'"{cve}","epss":"([0-9.]+)"', body))
+        exploited, level = f'"{cve}"' in listed, 4
+        if exploited or (score >= 7 and chance >= 0.5):
+            level = 1
+        elif score >= 9 or (score >= 7 and chance >= 0.1):
+            level = 2
+        elif score >= 7 or chance >= 0.1:
+            level = 3
+        level = min(max(level + case.get("move", 0), 1), 2 if exploited else 4)
+        ranked.append((level, -chance, -score))
+    level, _, score = min(ranked)
+    return {"priority": f"P{level}", "cvss_base_score": -score}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
-         "chain-proof": cross_chain}
+         "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
+         "bin-stock": stock, "vuln-triage": triage}
 
 
 def expected(service, recording, case):

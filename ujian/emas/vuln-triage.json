@@ -1,0 +1,15 @@
+[
+ {"id": "log4shell-exposed", "params": {"question": "How urgent is CVE-2021-44228 on an internet-facing server?"}, "cves": ["CVE-2021-44228"], "move": -1, "expected": {"priority": "P1", "cvss_base_score": 10.0}},
+ {"id": "three-in-order", "params": {"question": "Which should we patch first: CVE-2024-3094, CVE-2014-0160 or CVE-2023-4863?"}, "cves": ["CVE-2024-3094", "CVE-2014-0160", "CVE-2023-4863"], "expected": {"priority": "P1", "cvss_base_score": 7.5}},
+ {"id": "parameter-only", "params": {"cve_id": "CVE-2022-22965"}, "cves": ["CVE-2022-22965"], "expected": {"priority": "P1", "cvss_base_score": 9.8}},
+ {"id": "lodash-test-environment", "params": {"question": "Triage CVE-2019-10744 in a test environment"}, "cves": ["CVE-2019-10744"], "move": 1, "expected": {"priority": "P3", "cvss_base_score": 9.1}},
+ {"id": "lodash", "params": {"question": "What priority should CVE-2019-10744 get?"}, "cves": ["CVE-2019-10744"], "expected": {"priority": "P2", "cvss_base_score": 9.1}},
+ {"id": "exploited-but-isolated", "params": {"question": "CVE-2017-0144 on an isolated lab network: how soon must it be fixed?"}, "cves": ["CVE-2017-0144"], "move": 1, "edge": true, "expected": {"priority": "P2", "cvss_base_score": 8.8}},
+ {"id": "moderate", "params": {"question": "Prioritise CVE-2020-11023 for our intranet wiki."}, "cves": ["CVE-2020-11023"], "expected": {"priority": "P1", "cvss_base_score": 6.1}},
+ {"id": "regex-denial-of-service", "params": {"question": "Is CVE-2022-25883 urgent?"}, "cves": ["CVE-2022-25883"], "expected": {"priority": "P4", "cvss_base_score": 5.3}},
+ {"id": "low-score", "params": {"question": "How should we triage CVE-2023-45857?"}, "cves": ["CVE-2023-45857"], "expected": {"priority": "P4", "cvss_base_score": 6.5}},
+ {"id": "small-letters", "params": {"question": "cve-2024-6387 severity and priority please"}, "cves": ["CVE-2024-6387"], "edge": true, "expected": {"priority": "P1", "cvss_base_score": 8.1}},
+ {"id": "not-exposed", "params": {"question": "CVE-2021-23337 on a server that is not internet-facing: priority?"}, "cves": ["CVE-2021-23337"], "move": 1, "edge": true, "expected": {"priority": "P3", "cvss_base_score": 7.2}},
+ {"id": "no-such-cve", "edge": true, "params": {"question": "How urgent is CVE-2099-99999?"}, "verdict": "not_found"},
+ {"id": "nothing-named", "edge": true, "params": {"question": "Which vulnerability is worst?"}, "verdict": "insufficient_input"}
+]

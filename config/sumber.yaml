@@ -81,3 +81,32 @@ sources:
     label: Ethereum beacon chain, public API (read only)
     url: https://ethereum-beacon-api.publicnode.com/eth/v1/beacon
     cache_s: 120
+  cpsc:
+    label: US Consumer Product Safety Commission recalls
+    url: https://www.saferproducts.gov/RestWebServices/Recall
+    cache_s: 21600
+  openfda:
+    label: openFDA enforcement reports (US Food and Drug Administration)
+    url: https://api.fda.gov
+    cache_s: 21600
+  defillama-yields:
+    label: DefiLlama yields, open API
+    url: https://yields.llama.fi/pools
+    cache_s: 1800
+  cisa-kev:
+    label: CISA Known Exploited Vulnerabilities catalogue
+    url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    fallback: [https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json]
+    cache_s: 3600
+  epss:
+    label: EPSS scores (FIRST)
+    url: https://api.first.org/data/v1/epss
+    cache_s: 21600
+  nvd:
+    label: National Vulnerability Database (NIST)
+    url: https://services.nvd.nist.gov/rest/json/cves/2.0
+    cache_s: 21600
+  cve-record:
+    label: CVE record (CVE Program)
+    url: https://cveawg.mitre.org/api/cve
+    cache_s: 21600

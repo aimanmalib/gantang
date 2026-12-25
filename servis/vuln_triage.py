@@ -1,0 +1,169 @@
+"""Vulnerability triage: how soon a CVE has to be fixed, from known exploitation, exploit probability, CVSS and the asset it sits on."""
+
+import re
+
+from teras import kerentanan
+from teras.balasan import missing, reply
+from teras.klien import SourceDown
+
+VERSION = "1.0.0"
+METHOD = (
+    "cvss_base_score is the NVD's own CVSS v3.1 base score (v3.0, v4.0 or v2.0 only when there is no v3.1; the CVE record when the NVD has none). Priority: P1 = in the CISA "
+    "catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; "
+    "P3 = CVSS of 7 or more, or EPSS of 0.1 or more; P4 = the rest. An exposed or critical asset named in the question moves it one step up, an isolated or test one step "
+    "down (a known exploited one never below P2). Several CVEs are ordered by priority, then EPSS, then CVSS."
+)
+WHY_DISTINCT = "Ranks by evidence of exploitation first and score second, shows each of the four inputs, and adjusts for the asset the question names."
+EXAMPLE = "How urgent is CVE-2021-44228 on an internet-facing server?"
+SCORE = re.compile(r"\b(?:what|which|give|tell|get|find|show)\b[^.?!]{0,40}\b(?:cvss|base score|severity score|score)\b", re.I)
+STEPS = ["P1", "P2", "P3", "P4"]
+MEANING = {"P1": "fix now", "P2": "fix next", "P3": "fix in the normal patch cycle", "P4": "low priority"}
+
+
+def step(found, rule):
+    """Priority before the asset is looked at, and the reason; None when nothing is known to rank by."""
+    score, chance = found.score, found.epss
+    if found.kev:
+        return 0, f"it is on the CISA list of known exploited vulnerabilities since {found.kev['dateAdded']}"
+    if score is None and chance is None:
+        return None, "no score is published"
+    serious, chance = score is not None and score >= rule["cvss_high"], chance or 0
+    if serious and chance >= rule["epss_high"]:
+        return 0, f"exploitation is likely (EPSS {chance:.1%}) and the score is high"
+    if score is not None and score >= rule["cvss_critical"]:
+        return 1, "the score is critical, without a record of exploitation"
+    if serious and chance >= rule["epss_raised"]:
+        return 1, f"the score is high and exploitation is possible (EPSS {chance:.1%})"
+    if serious or chance >= rule["epss_raised"]:
+        return 2, "the score is high, but exploitation is unlikely" if serious else f"the score is moderate, but exploitation is possible (EPSS {chance:.1%})"
+    return 3, "neither the score nor the exploit probability is high"
+
+
+def asset(text, rule):
+    """(-1, words) for an exposed or critical asset, (1, words) for a shielded one, (0, None) when neither or both are named."""
+    low = text.lower()
+    shielded = next((word for word in rule["shielded"] if re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", low)), None)
+    rest = low.replace(shielded, " ") if shielded else low
+    exposed = next(
+        (
+            word
+            for word in rule["exposed"]
+            if (hit := re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", rest)) and not re.search(r"\b(?:not|non|no)[\s-]+(?:\w+\s+)?$", rest[: hit.start()])
+        ),
+        None,
+    )
+    if bool(exposed) == bool(shielded):
+        return 0, None
+    return (-1, exposed) if exposed else (1, shielded)
+
+
+def placed(found, move, rule):
+    base, why = step(found, rule)
+    if base is None:
+        return None, why
+    return STEPS[min(max(base + move, 0), 3)], why  # one step at most, so a known exploited one stays at P2 or above
+
+
+def severity(score):
+    return "none" if score == 0 else "low" if score < 4 else "medium" if score < 7 else "high" if score < 9 else "critical"
+
+
+def facts(found):
+    parts = [f"CVSS v{found.version} base score {found.score:g} ({severity(found.score)}, {found.scorer})" if found.score is not None else "no CVSS score published yet"]
+    if found.epss is not None:
+        parts.append(f"EPSS {found.epss:.2%} chance of exploitation in the next 30 days (percentile {found.percentile * 100:.1f})")
+    elif "EPSS" not in found.down:
+        parts.append("no EPSS score")
+    if found.kev:
+        parts.append("known to be exploited (CISA KEV" + (", used in ransomware campaigns)" if found.kev.get("knownRansomwareCampaignUse") == "Known" else ")"))
+    elif found.kev_read:
+        parts.append("not on the CISA KEV list")
+    return ", ".join(parts)
+
+
+def order(row):
+    found, priority, _ = row
+    return STEPS.index(priority) if priority else 9, -(found.epss or 0), -(found.score or 0), found.cve
+
+
+def about(found):
+    first = re.split(r"(?<=[a-z)]\.)\s", found.about)[0]
+    return f" {first if len(first) <= 220 else first[:217] + '...'}" if first else ""
+
+
+async def answer(ask, client):
+    rule, text = ask.options, f"{ask.get('cve_id')} {ask.question}"
+    cves = kerentanan.named(text)
+    if not cves:
+        return missing(["the cve_id (such as CVE-2021-44228)"], EXAMPLE, METHOD)
+    cves, left_out = cves[: rule["max_cves"]], cves[rule["max_cves"] :]
+    all_found = await kerentanan.look_up(client, cves)
+    if all(found.known is None and not found.kev for found in all_found) and all("NVD" in found.down for found in all_found):
+        raise SourceDown("neither the NVD nor the CVE Program answered")
+    move, words = asset(ask.question, rule)
+    rows = sorted(((found, *placed(found, move, rule)) for found in all_found), key=order)
+    top, priority, why = rows[0]
+    unknown = [found.cve for found in all_found if found.known is False and not found.kev]
+    if len(rows) == 1 and unknown:
+        return reply(
+            f"{top.cve} is not in the NVD or in the CVE list: it is not published, or the number is wrong. No priority is given.",
+            verdict="not_found",
+            method=METHOD,
+            confidence="single",
+            fields={"cvss_base_score": None},
+            evidence=[reading.evidence() for reading in top.readings],
+            limitations=["A reserved CVE number has no public record until its details are published."],
+        )
+    base, _ = step(top, rule)
+    note = f", moved {'up' if move < 0 else 'down'} for the asset ({words})" if move and (len(rows) > 1 or priority != STEPS[base or 0]) else ""
+    if len(rows) == 1:
+        lead = f"{top.cve}: {priority}, {MEANING[priority]} (within {rule['due_days'][priority]} days)" if priority else f"{top.cve} cannot be ranked yet"
+        first = f"The CVSS v{top.version} base score of {top.cve} is {top.score:g} ({severity(top.score)}). " if top.score is not None and SCORE.search(ask.question) else ""
+        body = f"{first}{lead}, because {why}{note}. {facts(top)[0].upper()}{facts(top)[1:]}.{about(top)}"
+    else:
+        body = f"Fix in this order: {', '.join(found.cve for found, _, _ in rows)}. " + " ".join(
+            f"{number}. {found.cve}: {place + ', ' + MEANING[place] if place else 'not ranked'}, because {reason}; {facts(found)}."
+            for number, (found, place, reason) in enumerate(rows, 1)
+        )
+        body += f" Every priority was{note[1:]}." if note else ""
+    if top.kev and top.kev.get("requiredAction"):
+        body += f" CISA's due date for US agencies: {top.kev['dueDate']}."
+    if left_out:
+        body += f" Not looked up: {', '.join(left_out)}; at most {rule['max_cves']} are read at once."
+    down = sorted({name for found in all_found for name in found.down})
+    if down:
+        body += f" Not read, because it did not answer: {', '.join(down)}."
+    if unknown and len(rows) > 1:
+        body += f" Not in the NVD or the CVE list: {', '.join(unknown)}."
+    evidence = {reading.url: reading.evidence() for found in all_found for reading in found.readings}
+    unsure = down or left_out or unknown or priority is None
+    return reply(
+        body,
+        verdict=priority or "not_ranked",
+        method=METHOD,
+        confidence="partial" if unsure else "agreed" if len(evidence) > 2 else "single",
+        fields={"cvss_base_score": top.score},
+        priority=priority,
+        fix_within_days=rule["due_days"].get(priority),
+        asset=words,
+        ranking=[
+            {
+                "cve_id": found.cve,
+                "priority": place,
+                "cvss_base_score": found.score,
+                "cvss_version": found.version,
+                "vector": found.vector,
+                "scored_by": found.scorer,
+                "epss": found.epss,
+                "epss_date": found.epss_day,
+                "known_exploited": bool(found.kev) if found.kev_read else None,
+            }
+            for found, place, _ in rows
+        ],
+        evidence=list(evidence.values()),
+        limitations=[
+            "This product uses the NVD API but is not endorsed or certified by the NVD.",
+            "The days to fix are this service's own table, not a legal deadline.",
+            "Whether your version is affected is not checked.",
+        ],
+    )

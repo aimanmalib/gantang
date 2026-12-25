@@ -136,26 +136,35 @@ probes:
     url: https://rdap.org/domain/example.com
     expect: events
   cpsc:
-    url: https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallNumber=24001
+    source: cpsc
+    query: format=json&RecallNumber=24001
     expect: Recall
   openfda:
-    url: https://api.fda.gov/food/enforcement.json?limit=1
+    source: openfda
+    path: /food/enforcement.json
+    query: limit=1
     expect: results
   defillama-tvl:
     url: https://api.llama.fi/protocol/aave-v3
     expect: tvl
   defillama-yield:
-    url: https://yields.llama.fi/pools
+    source: defillama-yields
     expect: apyBase
   cisa-kev:
-    url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    source: cisa-kev
     expect: cveID
   epss:
-    url: https://api.first.org/data/v1/epss?cve=CVE-2021-44228
+    source: epss
+    query: cve=CVE-2021-44228
     expect: epss
   nvd:
-    url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228
+    source: nvd
+    query: cveId=CVE-2021-44228
     expect: cvssMetricV31
+  cve-record:
+    source: cve-record
+    path: /CVE-2024-3094
+    expect: containers
   osv:
     url: https://api.osv.dev/v1/query
     expect: vulns

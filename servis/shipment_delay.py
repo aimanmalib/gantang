@@ -7,6 +7,7 @@ from teras import pelabuhan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import WORDS
+from teras.tarikh import dates
 
 VERSION = "1.0.0"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
@@ -16,9 +17,6 @@ METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the ques
           "where buffer = deadline − ETA. An ETA after the deadline gives 1. Grades come from fixed thresholds.")
 WHY_DISTINCT = "States the model behind the probability and every factor in it, and checks the destination port against live disruption and gust data."
 EXAMPLE = "Container shipment to Rotterdam, ETA 2027-01-05, must arrive by 2027-01-08. Carrier on-time rate 60 %. What is the delay risk?"
-MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
-MON = r"((?i:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))[a-z]*\.?"
-DATE = re.compile(rf"\b(\d{{4}})-(\d{{2}})-(\d{{2}})\b|\b(\d{{1,2}})(?:st|nd|rd|th)?\s+{MON},?(?:\s+(\d{{4}}))?\b|\b{MON}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?")
 COUNT = "|".join(sorted(WORDS | {"a": 1, "an": 1}, key=len, reverse=True))
 DAYS = rf"(\d{{1,3}}(?:\.\d+)?|(?i:{COUNT}))\s*(?:-\s*)?(?:calendar\s+|business\s+)?days?"
 BUFFER = re.compile(rf"\b{DAYS}\s+(?:of\s+)?(?:buffer|slack|float|margin|leeway|cushion)|\b(?:buffer|slack|float|margin|leeway|cushion)\s+(?:of\s+|is\s+)?{DAYS}", re.I)
@@ -30,25 +28,6 @@ PORT = re.compile(r"\b(?:(to|into|bound\s+for|destined\s+for|destination|arrivin
                   r"([A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+){0,2})")
 ETA_WORDS = r"(?:eta|arriv\w*|expected|lands?|due\s+to\s+arrive|delivery\s+(?:is\s+)?(?:expected|scheduled))"
 DEADLINE_WORDS = r"(?:deadline|due|required|needed|must\s+(?:arrive|be\s+delivered|reach)|delivery\s+date|no\s+later\s+than|by|cut-?off|promised|latest)"
-
-
-def dates(text, today):
-    found = []
-    for m in DATE.finditer(text):
-        try:
-            if m[1]:
-                day = dt.date(int(m[1]), int(m[2]), int(m[3]))
-            else:
-                number, month, year = (m[4], m[5], m[6]) if m[4] else (m[8], m[7], m[9])
-                if month.lower()[:3] not in MONTHS:
-                    continue
-                day = dt.date(int(year) if year else today.year, MONTHS[month.lower()[:3]], int(number))
-                if not year and day < today - dt.timedelta(days=60):
-                    day = day.replace(year=today.year + 1)
-        except ValueError:
-            continue
-        found.append((m.start(), day))
-    return found
 
 
 def role(text, at):

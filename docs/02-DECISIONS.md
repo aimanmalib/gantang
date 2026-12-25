@@ -384,3 +384,34 @@ its country codes are not locations, so without the DB-IP file the answer says t
 A hash, a signature, a signed token or a certificate chain, checked with `cryptography` (a new dependency). One failed check outweighs every good one; MD5 and SHA-1 never give more than "likely";
 a token with `alg: none`, or with an algorithm that does not go with the key, fails. A question that only reports a finding is answered at half confidence with that said, and a description alone is
 "inconclusive". A linked file goes through the address guard like every host a caller names.
+
+## D35. product-code: a valid number is never proof
+
+- A failed check digit gives "likely counterfeit" at 0.85, because it can also be a typing mistake, and the answer says so. A valid one gives "inconclusive": a number can be copied. `authentic` is
+  then null, not true.
+- Signs the question reports (misspelled logo, authorised dealer, an asking price under half of the retail price) move the verdict only at half confidence. They are a list in the configuration.
+- The CPSC search has no filter for the product number (a wrong parameter returns all 10,144 recalls, 28 MB). Notices are searched for the number in their text and for the brand in their title, and the
+  rest of the name is then looked for in the title: "Peloton Tread" does not stand together in "Peloton Recalls Tread Treadmills".
+
+## D36. defi-yield gives the base yield, and rewards beside it
+
+`supply_apy` is what borrowers or the protocol pay. Reward tokens can stop at any time, so they are given apart. Between pools that fit, one with a base yield comes before a pure reward pool, then the
+larger one. "Best" looks only at single-asset pools of 10 million dollars or more. Many projects are called after common words ("current", "base"), so in a question a single word must be written as
+a name to count.
+
+## D37. text-overlap measures, and says what it measures
+
+The figure is the share of the checked text's words that lie in runs of four or more shared words. Winnowing fingerprints and shared content words are shown beside it, and only the first decides the
+verdict. A high share of content words with little copying is called a possible rewording at half confidence. No published work is searched.
+
+## D38. fare-rules applies two US rules on top of the ticket's own words
+
+The 24-hour rule and the refund rule are federal regulations with fixed limits, so they can be computed. When the question does not show that the flight is to, from or within the United States, the
+answer names that as its condition and the confidence is half. A fare basis code is not decoded: its rules are not public.
+
+## D39. bin-stock labels every number, vuln-triage ranks by exploitation first
+
+- Each number takes the label of its own clause. A number without one, or a second figure for the same label, is named and costs confidence.
+- A vulnerability on the CISA list comes first whatever its score, and never falls below P2. The thresholds and the days to fix are ours, in the configuration.
+- The NVD allows five requests in 30 seconds without a key and took up to 10 s on 25 December 2026. The CVE record is the fallback; what did not answer is named, and a silent CISA list is never reported
+  as "not exploited".

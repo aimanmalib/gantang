@@ -1,0 +1,166 @@
+"""Warehouse stock: units on hand from the counts and movements given, what is free to sell, and whether to reorder."""
+
+from decimal import ROUND_CEILING
+
+from teras import stok
+from teras.balasan import missing, reply
+from teras.tarikh import dates
+
+VERSION = "1.0.0"
+METHOD = (
+    "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
+    "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
+    "at or below the reorder point; without one, reorder point = daily demand × lead time + safety stock. Several warehouses are given apart and added."
+)
+WHY_DISTINCT = "Works out on hand, available and stock position step by step and shows the sum, instead of repeating the first number in the record."
+EXAMPLE = "SKU AB-1042 in Warehouse 3: 500 units on hand, 120 allocated, 200 on order, reorder point 400. How many are available and should we reorder?"
+SHOWN = {"received": "+ {} received", "returned": "+ {} returned", "shipped": "− {} shipped"}
+STOCK = ("on_hand", "counted", "system", "received", "returned", "shipped")
+
+
+def plain(value):
+    return f"{value:,.2f}".rstrip("0").rstrip(".") if value != value.to_integral_value() else f"{value:,.0f}"
+
+
+def level(stock):
+    """Units on hand, available and position of one warehouse, with the sum written out."""
+    held = stock.figures
+    base = next((held[key] for key in ("counted", "on_hand", "system") if key in held), None)
+    if base is None:
+        return None
+    moves = [SHOWN[key].format(plain(held[key])) for key in SHOWN if key in held]
+    quantity = base + held.get("received", 0) + held.get("returned", 0) - held.get("shipped", 0)
+    available = quantity - held.get("allocated", 0) - held.get("damaged", 0)
+    return {"quantity": quantity, "available": available, "position": available + held.get("incoming", 0), "sum": f"{plain(base)} {' '.join(moves)}" if moves else ""}
+
+
+def reorder(held, position):
+    """(sentence, reorder now, point, how many) or None when there is nothing to decide with."""
+    point, how = held.get("reorder_point"), "reorder point"
+    if point is None and "demand_day" in held and "lead_days" in held:
+        point = held["demand_day"] * held["lead_days"] + held.get("safety", 0)
+        how = (
+            f"reorder point {plain(held['demand_day'])} a day × {plain(held['lead_days'])} days"
+            + (f" + {plain(held['safety'])} safety stock" if "safety" in held else "")
+            + " ="
+        )
+    elif point is None and "safety" in held:
+        point, how = held["safety"], "safety stock"
+    if point is None:
+        return None
+    now = position <= point
+    many = (held["target"] - position).to_integral_value(ROUND_CEILING) if "target" in held and now else None
+    text = (
+        f"{'Reorder now' if now else 'No reorder needed'}: the stock position of {plain(position)} is "
+        f"{'below' if position < point else 'at' if position == point else 'above'} the "
+        f"{how} {plain(point)}"
+    )
+    return text + (f"; order {plain(many)} to reach the target of {plain(held['target'])}" if many else "") + ".", now, point, many
+
+
+def describe(stock, found):
+    held, parts = stock.figures, []
+    if found["sum"]:
+        parts.append(f"on hand = {found['sum']} = {plain(found['quantity'])}")
+    if "allocated" in held or "damaged" in held:
+        less = "".join(f" − {plain(held[key])} {key}" for key in ("allocated", "damaged") if key in held)
+        parts.append(f"available = {plain(found['quantity'])}{less} = {plain(found['available'])}")
+    if "incoming" in held:
+        parts.append(f"with {plain(held['incoming'])} on order the stock position is {plain(found['position'])}")
+    return parts
+
+
+def needed(held, found):
+    want = held.get("needed")
+    if want is None:
+        return ""
+    short = want - found["available"]
+    if short <= 0:
+        return f" The {plain(want)} units needed can be supplied from available stock ({plain(-short)} left)."
+    return f" The {plain(want)} units needed cannot be supplied in full: {plain(short)} short."
+
+
+def counted(held, rule):
+    if "counted" not in held or not (book := held.get("system", held.get("on_hand"))):
+        return ""
+    gap = held["counted"] - book
+    share = abs(gap) * 100 / book
+    if gap == 0:
+        return " The count agrees with the system."
+    size = "within" if share <= rule["count_gap_pct"] else "more than"
+    return (
+        f" The count is {plain(abs(gap))} {'below' if gap < 0 else 'above'} the system figure of {plain(book)} ({share:.1f} %, {size} the {rule['count_gap_pct']} % allowed)."
+    )
+
+
+async def answer(ask, client):
+    text = ask.question or ". ".join(ask.params.values())
+    read = stok.read(text)
+    sku, place = (ask.get("sku") if ask.question else read.sku or ask.get("sku")) or read.sku, ask.get("warehouse")
+    levels = {name: level(stock) for name, stock in read.places.items()}
+    known = {name: found for name, found in levels.items() if found}
+    if not known:
+        what = f" for {sku}" if sku else ""
+        if not sku and not place:
+            return missing(["the sku", "the stock figures (units on hand)"], EXAMPLE, METHOD)
+        return reply(
+            f"No stock figure{what}{f' in {place}' if place else ''} was given. This service works out stock from the counts in the question; it is not connected to "
+            f"a warehouse system.",
+            verdict="no_record",
+            method=METHOD,
+            confidence="partial",
+            fields={"sku": sku, "warehouse": place or None, "quantity": None, "as_of": None},
+            limitations=["Send the units on hand, and any allocated, damaged or incoming units."],
+        )
+    wanted = (place or read.asked or "").lower()
+    chosen = next((name for name in known if wanted and name and (wanted in name.lower() or name.lower() in wanted)), None)
+    absent = bool(place) and chosen is None and any(known)
+    if chosen is not None:
+        known = {chosen: known[chosen]}
+    general = read.places.get("", stok.Stock()).figures if len(known) == 1 else {}
+    total = {key: sum(found[key] for found in known.values()) for key in ("quantity", "available", "position")}
+    names = [name for name in known if name]
+    where = f" in {place or names[0]}" if len(known) == 1 and (place or names) else f" in {len(known)} warehouses" if len(known) > 1 else ""
+    item = sku or "the item"
+    unsure = [figure for figure in read.unread] or [label for name in known for label in read.places[name].twice]
+    if len(known) == 1:
+        name, found = next(iter(known.items()))
+        held = general | read.places[name].figures
+        parts, plan = describe(read.places[name], found), reorder(held, found["position"])
+        free = found["available"] != found["quantity"]
+        lead = f"{plain(found['quantity'])} units of {item} are on hand{where}" + (f", {plain(found['available'])} of them available" if free else "") + "."
+        body = lead + (f" Worked out: {'; '.join(parts)}." if parts else "") + needed(held, found) + counted(held, ask.options) + (f" {plan[0]}" if plan else "")
+    else:
+        plan, held = None, {}
+        body = (
+            f"{plain(total['quantity'])} units of {item} are on hand{where}: "
+            + "; ".join(
+                f"{name or 'not named'} {plain(found['quantity'])}" + (f" ({plain(found['available'])} available)" if found["available"] != found["quantity"] else "")
+                for name, found in known.items()
+            )
+            + "."
+            + (f" Available in total: {plain(total['available'])}." if total["available"] != total["quantity"] else "")
+        )
+    if total["available"] < 0:
+        body += f" More units are promised than exist: {plain(-total['available'])} short."
+    if absent:
+        body += f" The question gives no figure for {place}; the figures are for {', '.join(names)}."
+    if unsure:
+        body += f" Not used, because the label is missing or repeated: {', '.join(plain(u) if not isinstance(u, str) else u.replace('_', ' ') for u in unsure[:4])}."
+    day = next((day for _, day in dates(text, client.now().date())), None)
+    return reply(
+        body,
+        value=total["quantity"],
+        unit="units",
+        method=METHOD,
+        confidence="partial" if unsure or absent else "computed",
+        fields={"sku": sku, "warehouse": place or ", ".join(names) or None, "quantity": total["quantity"], "as_of": day},
+        available=total["available"],
+        stock_position=total["position"],
+        reorder_now=plan[1] if plan else None,
+        reorder_point=plan[2] if plan else None,
+        order_quantity=plan[3] if plan else None,
+        by_warehouse={name or "not named": {"on_hand": found["quantity"], "available": found["available"]} for name, found in known.items()},
+        read={name or "not named": stock.figures for name, stock in read.places.items()},
+        limitations=["The figures are those in the question; no warehouse system is read.", "Movements (received, shipped) are taken as not yet part of the stated stock."],
+    )

@@ -50,12 +50,46 @@ def slim(http):
             held["body"] = json.dumps(body, separators=(",", ":"))
 
 
+POOL_FIELDS = ("pool", "project", "symbol", "chain", "poolMeta", "tvlUsd", "apyBase", "apyReward", "apy", "apyMean30d", "exposure", "ilRisk")
+
+
+def slim_pools(http, cases):
+    """13 MB of pools: kept are the pools of the projects and assets that the cases name, with the fields the service reads."""
+    projects = {case["pool"]["project"] for case in cases if "pool" in case}
+    symbols = {symbol for case in cases if "pool" in case for symbol in (case["pool"]["symbol"], case.get("asked"))}
+    for held in http.values():
+        body = json.loads(held["body"])
+        rows = [row for row in body["data"] if row["project"] in projects and row["symbol"].upper() in symbols]
+        held["body"] = json.dumps({"data": [{field: row[field] for field in POOL_FIELDS} for row in rows]}, separators=(",", ":"))
+
+
+def slim_registers(http, cases):
+    """The exploited list (2 MB) keeps the rows of the CVEs asked about; an NVD entry loses its product and link lists."""
+    asked = {cve for case in cases for cve in case.get("cves", [])}
+    for key, held in http.items():
+        if held["status"] != 200 or not ("known_exploited" in key or "nvd.nist.gov" in key):
+            continue
+        body = json.loads(held["body"])
+        if "known_exploited" in key:
+            body = {"dateReleased": body["dateReleased"], "vulnerabilities": [row for row in body["vulnerabilities"] if row["cveID"] in asked]}
+        else:
+            for row in body["vulnerabilities"]:
+                row["cve"] = {field: row["cve"][field] for field in ("id", "vulnStatus", "descriptions", "metrics")}
+                row["cve"]["descriptions"] = [text for text in row["cve"]["descriptions"] if text["lang"] == "en"]
+        held["body"] = json.dumps(body, separators=(",", ":"))
+
+
+PAUSE_S = {"vuln-triage": 6.5}  # the NVD allows five requests in 30 seconds without a key
+SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers}
+
+
 async def record(name):
     path = ROOT / "ujian" / "emas" / f"{name}.json"
     cases = json.loads(path.read_text(encoding="utf-8"))
     client, more, service = Recorder(), {}, katalog.live()[name]
     for case in cases:
         await run(service, case["params"], client)
+        await asyncio.sleep(PAUSE_S.get(name, 0))
     await client.close()
     digs = {tuple(case["dig"]) for case in cases if "dig" in case}
     if digs:
@@ -70,6 +104,8 @@ async def record(name):
     more |= witnesses(cases)
     if name == "validator-duty":
         slim(client.http)
+    if name in SLIM:
+        SLIM[name](client.http, cases)
     client.save(name, **more)
     recording = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
     for case in cases:

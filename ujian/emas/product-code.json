@@ -1,0 +1,17 @@
+[
+ {"id": "recalled-candy", "params": {"question": "Is the product with UPC 898940001016 genuine, and has it been recalled?"}, "number": ["GTIN", "898940001016"], "recall": "898940001016", "expected": {"number_valid": true, "recalled": true}},
+ {"id": "wrong-ean", "params": {"question": "Is barcode 4006381333932 a valid product number?"}, "number": ["GTIN", "4006381333932"], "expected": {"number_valid": false, "authentic": false}},
+ {"id": "right-ean-stabilo", "params": {"question": "I have a pen with EAN 4006381333931. Is it an authentic product?"}, "number": ["GTIN", "4006381333931"], "recall": "4006381333931", "expected": {"number_valid": true, "recalled": false}},
+ {"id": "isbn-10", "params": {"question": "Is ISBN 0-306-40615-2 a real book number?"}, "number": ["ISBN", "0306406152"], "expected": {"number_valid": true}},
+ {"id": "isbn-10-x", "edge": true, "params": {"question": "Check ISBN 0-8044-2957-X, is it valid?"}, "number": ["ISBN", "080442957X"], "expected": {"number_valid": true}},
+ {"id": "isbn-13-wrong", "params": {"question": "Is ISBN 978-0-306-40615-8 correct?"}, "number": ["ISBN", "9780306406158"], "expected": {"number_valid": false, "authentic": false}},
+ {"id": "imei-wrong", "params": {"question": "The seller says the phone is genuine, IMEI 490154203237519. Is it?"}, "number": ["IMEI", "490154203237519"], "expected": {"number_valid": false, "authentic": false}},
+ {"id": "vin-good", "params": {"question": "Is VIN 1M8GDM9AXKP042788 valid?"}, "number": ["VIN", "1M8GDM9AXKP042788"], "expected": {"number_valid": true}},
+ {"id": "vin-wrong", "params": {"question": "Does the car with VIN 1M8GDM9A1KP042788 have a genuine number?"}, "number": ["VIN", "1M8GDM9A1KP042788"], "expected": {"number_valid": false, "authentic": false}},
+ {"id": "cheap-and-misspelled", "params": {"question": "Is a Rolex Submariner listed for $400 authentic? It retails for $9,100 and the logo is misspelled."}, "signs": -1, "expected": {"authentic": false}},
+ {"id": "authorized-dealer", "params": {"question": "Is my Omega Seamaster genuine? I bought it from an authorized dealer and the serial number matches the card."}, "signs": 1, "expected": {"authentic": true}},
+ {"id": "signs-both-ways", "edge": true, "params": {"question": "The bag has crooked stitching but came with the original receipt. Is this Chanel bag real?"}, "verdict": "Inconclusive"},
+ {"id": "serial-number-only", "edge": true, "params": {"question": "Is this Louis Vuitton Neverfull with serial number SD1234 authentic?"}, "verdict": "Inconclusive"},
+ {"id": "parameter-only", "params": {"product": "UPC 036000291452"}, "number": ["GTIN", "036000291452"], "recall": "036000291452", "expected": {"number_valid": true, "recalled": false}},
+ {"id": "nothing-named", "edge": true, "params": {"question": "is it real?"}, "verdict": "insufficient_input"}
+]

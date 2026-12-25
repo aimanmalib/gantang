@@ -284,8 +284,8 @@ servis:
     hidup: true
     register: PRODUCT_AUTHENTICITY_GENERAL
     later: []
-    compute: "digit semak GTIN, awalan, notis panggil balik"
-    sources: "CPSC, openFDA"
+    compute: "check digit of a GTIN, ISBN, IMEI or VIN, the GS1 office behind the prefix, recall notices by number and by name, and the signs the question reports"
+    sources: "US CPSC recalls, openFDA enforcement reports, GS1 prefix table"
   - name: defi-yield
     module: defi_yield
     slug: gantang-defi-yield
@@ -293,8 +293,17 @@ servis:
     hidup: true
     register: CRYPTO_YIELD_RATE_GENERAL
     later: []
-    compute: "hasil asas lawan ganjaran, saiz kolam"
-    sources: "DefiLlama"
+    options:
+      best_min_tvl_usd: 10000000   # "best yield" looks only at single-asset pools of at least this size
+      small_tvl_usd: 500000
+      others_shown: 3
+      assets: [USDC, USDT, DAI, USDS, SUSDS, SUSDE, USDE, GHO, ETH, WETH, STETH, WSTETH, WBTC, BTC, CBBTC, SOL, LINK]  # read in any case; other symbols need capitals
+      projects: {spark: [sparklend, spark-savings], sky: [sky-lending], maker: [sky-lending], morpho: [morpho-blue], curve: [curve-dex, curve-llamalend], compound: [compound-v3, compound-v2], uniswap: [uniswap-v2, uniswap-v3, uniswap-v4]}  # everyday name: the ids in the list
+      not_symbols: [APY, APR, TVL, DEFI, DeFi, USD, DEX, API, LP]
+      wrapped: {USDT: USDT0, ETH: WETH, BTC: WBTC, BNB: WBNB, POL: WPOL, AVAX: WAVAX, MATIC: WMATIC}
+      chains: {optimism: OP Mainnet, bnb chain: BSC, binance smart chain: BSC, bnb: BSC, arbitrum one: Arbitrum, mainnet: Ethereum, polygon pos: Polygon}
+    compute: "base yield and reward yield of the pool apart, in basis points, with its size, its 30-day mean and the other pools that fit"
+    sources: "DefiLlama open API"
   - name: text-overlap
     module: text_overlap
     slug: gantang-text-overlap
@@ -302,8 +311,18 @@ servis:
     hidup: true
     register: PLAGIARISM_DETECTION_GENERAL
     later: []
-    compute: "cap jari teks (winnowing) + petikan bertindih"
-    sources: "data soalan"
+    options:
+      run_words: 4             # shared words in a row that count as copied
+      min_words: 5             # shorter texts are not judged
+      gram_chars: 12           # winnowing: length of one fingerprinted piece, in letters
+      window: 6                # and how many pieces one fingerprint stands for
+      high_pct: 50             # share of copied words: from here "plagiarism likely"
+      some_pct: 20             # and from here "partial overlap"
+      reworded_pct: 60         # share of content words in common that points to rewording
+      passages_shown: 3
+      stop: [a, an, the, of, and, or, to, in, on, at, by, for, with, from, as, is, are, was, were, be, been, it, its, this, that, these, those, which, who, has, have, had, not, but, he, she, they, we, i, you, his, her, their, our]
+    compute: "share of the checked text that stands word for word in the other one, winnowing fingerprints in common, and the longest shared passages"
+    sources: "data in the question"
   - name: fare-rules
     module: fare_rules
     slug: gantang-fare-rules
@@ -311,8 +330,19 @@ servis:
     hidup: true
     register: FARE_RULE_VERIFY_GENERAL
     later: []
-    compute: "syarat tiket yang diberi + peraturan 24 jam US DOT"
-    sources: "data soalan"
+    options:
+      free_cancel_hours: 24    # 14 CFR 259.5(b)(4): held or cancelled without penalty for at least this long
+      free_cancel_days: 7      # when the booking is made at least this many days before departure
+      change_domestic_h: 3     # 14 CFR 260.2: a departure or arrival moved by at least this much is a significant change
+      change_international_h: 6
+      rule_url: https://www.ecfr.gov/current/title-14/chapter-II/subchapter-A/part-259/section-259.5
+      refund_url: https://www.ecfr.gov/current/title-14/chapter-II/subchapter-A/part-260
+      usual:                   # what airlines usually sell under a name; used only when no condition is given, and said to be usual, not checked
+        "no": [basic economy, economy light, light fare, saver, super saver, promo fare, promotional fare, blue basic, hand baggage only, wanna get away]
+        "yes": [fully flexible, flex fare, flexible fare, economy flex, business flex, anytime fare, full-fare economy, full fare economy, refundable fare]
+      us_words: [united states, us, u.s., usa, american airlines, delta, united airlines, southwest, jetblue, alaska airlines, spirit, frontier, hawaiian, allegiant, dot, new york, jfk, los angeles, lax, chicago, miami, san francisco, sfo, boston, seattle, atlanta, dallas, denver, houston, washington, newark, orlando, las vegas]
+    compute: "refundability and fees from the ticket conditions given, the US 24-hour rule from booking and departure times, and the amount left after the fee"
+    sources: "conditions in the question; 14 CFR 259.5(b)(4) and part 260 (US DOT)"
   - name: bin-stock
     module: bin_stock
     slug: gantang-bin-stock
@@ -320,8 +350,10 @@ servis:
     hidup: true
     register: WAREHOUSE_INVENTORY_GENERAL
     later: []
-    compute: "ada − diperuntuk + masuk, ambang isi semula"
-    sources: "data soalan"
+    options:
+      count_gap_pct: 2         # a physical count may differ from the system by this share before it is called a mismatch
+    compute: "units on hand from the counts and movements given, less allocated and damaged units, plus stock on order; reorder point against lead-time demand"
+    sources: "data in the question"
   - name: vuln-triage
     module: vuln_triage
     slug: gantang-vuln-triage
@@ -329,8 +361,17 @@ servis:
     hidup: true
     register: VULNERABILITY_TRIAGE_GENERAL
     later: []
-    compute: "tertib ikut KEV, EPSS, CVSS, kritikal aset"
-    sources: "CISA, FIRST, NVD"
+    options:
+      max_cves: 5
+      epss_high: 0.5           # exploit probability in the next 30 days that puts a serious CVE first
+      epss_raised: 0.1
+      cvss_critical: 9.0
+      cvss_high: 7.0
+      due_days: {P1: 3, P2: 14, P3: 30, P4: 90}   # time to fix by priority
+      exposed: [internet-facing, internet facing, public-facing, public facing, externally facing, exposed to the internet, internet-exposed, production, business-critical, business critical, critical asset, critical server, critical system, payment, domain controller, vpn gateway, edge device]
+      shielded: [air-gapped, air gapped, isolated, internal only, internal-only, test server, test environment, dev environment, development server, staging, lab machine, sandbox, not exposed, not internet-facing, offline]
+    compute: "priority from known exploitation, exploit probability, CVSS and the exposure of the asset named, by a fixed table; several CVEs in the order to fix them"
+    sources: "CISA KEV, EPSS (FIRST), NVD, CVE records"
   - name: cve-score
     module: cve_score
     slug: gantang-cve-score

@@ -1,0 +1,132 @@
+version: '1'
+kind: miner
+slug: gantang-defi-yield
+name: Gantang defi-yield
+description: 'Base yield and reward yield of the pool apart, in basis points, with its size, its 30-day mean and the other pools that fit. Separates the base yield from the reward tokens, gives the pool''s size and 30-day mean next to the rate, and names every other pool that fits the question. Sources: DefiLlama open API. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/defi-yield
+  external_path: /m/defi-yield
+  method: GET
+  description: The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY (paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only rewards is given by its rewards, and that is said.
+  intents:
+  - CRYPTO_YIELD_RATE_GENERAL
+  params:
+    query:
+      required:
+      - name: project
+        type: string
+        intents:
+        - '*'
+        description: Lending protocol, e.g. aave-v3
+      - name: symbol
+        type: string
+        intents:
+        - '*'
+        description: Asset of the pool, e.g. USDC
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: Chain of the pool, e.g. Ethereum
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - project
+  - symbol
+  - chain
+  properties:
+    project:
+      type: string
+      description: Lending protocol, e.g. aave-v3
+    symbol:
+      type: string
+      description: Asset of the pool, e.g. USDC
+    chain:
+      type: string
+      description: Chain of the pool, e.g. Ethereum
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    supply_apy:
+      type: number
+      description: Current supply APY of the {project} {symbol} pool on {chain}, in basis points (1% = 100 bps)
+intent_mapping:
+  CRYPTO_YIELD_RATE_GENERAL:
+    endpoint: /m/defi-yield
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      project:
+        from: project
+      symbol:
+        from: symbol
+      chain:
+        from: chain
+    output:
+      supply_apy:
+        path: supply_apy
+semantics:
+  supported_intents:
+  - CRYPTO_YIELD_RATE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

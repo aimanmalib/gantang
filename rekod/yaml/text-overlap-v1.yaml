@@ -1,0 +1,94 @@
+version: '1'
+kind: miner
+slug: gantang-text-overlap
+name: Gantang text-overlap
+description: 'Share of the checked text that stands word for word in the other one, winnowing fingerprints in common, and the longest shared passages. Shows the copied passages themselves and computes the share from them, with a second measure beside it, instead of giving a bare similarity score. Sources: data in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/text-overlap
+  external_path: /m/text-overlap
+  method: GET
+  description: Both texts are cut into words without case and punctuation. Overlap = share of the checked text's words that lie in runs of at least four words standing in the same order in the other text. Winnowing fingerprints (hashes of 12-letter pieces) are compared as a second measure. From 50 % overlap plagiarism is likely, from 20 % the overlap is partial. When few words are copied but most content words are shared, close rewording is named as possible.
+  intents:
+  - PLAGIARISM_DETECTION_GENERAL
+  params:
+    query:
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+    verdict:
+      type: string
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+intent_mapping:
+  PLAGIARISM_DETECTION_GENERAL:
+    endpoint: /m/text-overlap
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+    output:
+      verdict:
+        path: verdict
+      answer:
+        path: answer
+semantics:
+  supported_intents:
+  - PLAGIARISM_DETECTION_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

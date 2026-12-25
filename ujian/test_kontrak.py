@@ -23,7 +23,9 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "sanctions-screen": {"name", "matched", "matches", "lists", "match_score"},
                "weather": {"location", "when", "temp_max_c", "temp_min_c", "precipitation_probability_pct", "condition", "temperature_c"},
                "validator-duty": {"effective_balance"}, "ip-location": {"ip", "country", "city", "latitude", "longitude", "isp"},
-               "document-seal": {"document", "authentic", "verdict", "evidence"}, "chain-proof": {"address", "status", "chains", "consistent", "summary"}}
+               "document-seal": {"document", "authentic", "verdict", "evidence"}, "chain-proof": {"address", "status", "chains", "consistent", "summary"},
+               "product-code": {"product", "verdict", "authentic", "evidence"}, "defi-yield": {"supply_apy"}, "text-overlap": set(),
+               "fare-rules": {"fare", "refundable", "change_fee", "rules"}, "bin-stock": {"sku", "warehouse", "quantity", "as_of"}, "vuln-triage": {"cvss_base_score"}}
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +52,7 @@ def test_a_question_alone_is_enough(http, name):
     assert body["service"] == name and body["version"]
 
 
-@pytest.mark.parametrize("name", LIVE)
+@pytest.mark.parametrize("name", [name for name in LIVE if katalog.live()[name].params()])  # one intent names no parameters
 def test_parameters_alone_are_enough(http, name):
     case = next(c for c in golden(name) if "question" not in c["params"] and "expected" in c)
     reply = http[name].get(f"/m/{name}", params=case["params"])
@@ -100,7 +102,7 @@ def test_parameters_and_fields_match_the_specification(http, name):
         for param in spec["param"]:
             assert described[param["name"]]["description"], param["name"]
     assert described["question"]["description"]
-    assert {field["name"] for spec in specs for field in spec["medan"]} == SPEC_FIELDS[name]
+    assert {field["name"] for spec in specs for field in spec["medan"] or []} == SPEC_FIELDS[name]
     case = next(c for c in golden(name) if "expected" in c)
     assert set(http[name].get(f"/m/{name}", params=case["params"]).json()) >= SPEC_FIELDS[name]
 

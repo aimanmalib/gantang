@@ -1,0 +1,14 @@
+[
+ {"id": "aave-usdc-ethereum", "params": {"question": "What is the current supply APY of the aave-v3 USDC pool on Ethereum, in basis points?"}, "pool": {"project": "aave-v3", "symbol": "USDC", "chain": "Ethereum"}, "expected": {"supply_apy": 351.11, "tvl_usd": 379116173}},
+ {"id": "compound-usdc-base-params", "params": {"project": "compound-v3", "symbol": "USDC", "chain": "Base"}, "pool": {"project": "compound-v3", "symbol": "USDC", "chain": "Base"}, "expected": {"supply_apy": 274.78, "tvl_usd": 1047156}},
+ {"id": "aave-usdt-polygon", "params": {"question": "Current supply rate for USDT on Aave v3 on Polygon?"}, "pool": {"project": "aave-v3", "symbol": "USDT0", "chain": "Polygon"}, "asked": "USDT", "expected": {"supply_apy": 203.97, "tvl_usd": 11939375}},
+ {"id": "lido-steth", "params": {"question": "What yield does Lido stETH pay?"}, "pool": {"project": "lido", "symbol": "STETH", "chain": "Ethereum"}, "expected": {"supply_apy": 220.69, "tvl_usd": 15119341887}},
+ {"id": "aave-eth-arbitrum", "edge": true, "params": {"question": "What is the APY for supplying ETH on aave-v3 on Arbitrum?"}, "pool": {"project": "aave-v3", "symbol": "WETH", "chain": "Arbitrum"}, "expected": {"supply_apy": 90.36, "tvl_usd": 23020905}},
+ {"id": "spark-usds", "edge": true, "params": {"question": "How much does Spark pay on USDS on Ethereum?"}, "pool": {"project": "sparklend", "symbol": "USDS", "chain": "Ethereum"}, "expected": {"supply_apy": 317.85, "tvl_usd": 131541854}},
+ {"id": "sky-susds", "params": {"question": "What is the Sky sUSDS rate on Ethereum right now?"}, "pool": {"project": "sky-lending", "symbol": "SUSDS", "chain": "Ethereum"}, "expected": {"supply_apy": 380.0, "tvl_usd": 3148961007}},
+ {"id": "aave-dai-ethereum", "params": {"question": "aave-v3 DAI Ethereum supply APY"}, "pool": {"project": "aave-v3", "symbol": "DAI", "chain": "Ethereum"}, "expected": {"supply_apy": 220.34, "tvl_usd": 26674186}},
+ {"id": "aave-usdc-optimism", "edge": true, "params": {"project": "aave v3", "symbol": "usdc", "chain": "Optimism"}, "pool": {"project": "aave-v3", "symbol": "USDC", "chain": "OP Mainnet"}, "expected": {"supply_apy": 247.07, "tvl_usd": 1728760}},
+ {"id": "aave-weth-base", "params": {"question": "Supply APY of the WETH pool of aave-v3 on Base?"}, "pool": {"project": "aave-v3", "symbol": "WETH", "chain": "Base"}, "expected": {"supply_apy": 142.45, "tvl_usd": 29186622}},
+ {"id": "no-such-pool", "edge": true, "params": {"project": "lido", "symbol": "USDC", "chain": "Ethereum"}, "verdict": "not_found"},
+ {"id": "nothing-named", "edge": true, "params": {"question": "What is a good yield?"}, "verdict": "insufficient_input"}
+]

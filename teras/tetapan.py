@@ -43,6 +43,11 @@ def currencies():
 
 
 @cache
+def product_codes():
+    return _yaml("kodproduk.yaml")
+
+
+@cache
 def intent_specs():
     """Specifications keyed by the leaf id used for registration (and by the family name when both are the same)."""
     specs = json.loads((ROOT / "teras" / "spek-intent.json").read_text(encoding="utf-8"))

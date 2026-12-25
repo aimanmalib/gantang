@@ -1,0 +1,15 @@
+[
+ {"id": "inside-24-hours", "params": {"question": "Non-refundable fare of $420 with a $150 change fee, booked 10 hours ago on a US airline, departing in 30 days. Can I cancel for a full refund?"}, "model": {"own": false, "hours": 10, "days": 30, "change_fee": 150}, "expected": {"refundable": true, "change_fee": 150}},
+ {"id": "past-24-hours", "params": {"question": "I booked a nonrefundable Delta ticket 30 hours ago for a flight in 3 weeks. Is it refundable?"}, "model": {"own": false, "hours": 30, "days": 21}, "expected": {"refundable": false}},
+ {"id": "too-close-to-departure", "params": {"question": "My non-refundable United Airlines ticket was booked 5 hours ago and the flight leaves in 4 days. Can I get a refund?"}, "model": {"own": false, "hours": 5, "days": 4}, "edge": true, "expected": {"refundable": false}},
+ {"id": "exactly-seven-days", "params": {"question": "Non-refundable ticket on JetBlue, bought 24 hours ago, departing in 7 days. Can I cancel without penalty?"}, "model": {"own": false, "hours": 24, "days": 7}, "edge": true, "expected": {"refundable": true}},
+ {"id": "refund-after-fee", "params": {"question": "My ticket costs $600 and the cancellation fee is $150. How much do I get back?"}, "model": {"own": true, "refund": "600-150"}, "expected": {"refundable": true, "refund_amount": 450.0}},
+ {"id": "cost-of-change", "params": {"question": "The change fee is $75 and the fare difference is $120 on a non-refundable ticket. What does it cost to change?"}, "model": {"own": false, "change_fee": 75, "change_cost": "75+120"}, "expected": {"refundable": false, "change_fee": 75, "change_cost": 195.0}},
+ {"id": "airline-cancelled", "params": {"question": "The airline cancelled my flight from New York to Paris. My ticket is non-refundable. Do I get a refund?"}, "model": {"own": false, "airline": true}, "expected": {"refundable": true}},
+ {"id": "flight-moved", "params": {"question": "My domestic US flight was moved by 4 hours. The fare is non-refundable. Can I get my money back?"}, "model": {"own": false, "moved": 4, "limit": 3}, "expected": {"refundable": true}},
+ {"id": "moved-too-little", "params": {"question": "My domestic US flight was delayed by 2 hours. The fare is non-refundable. Am I entitled to a refund?"}, "model": {"own": false, "moved": 2, "limit": 3}, "edge": true, "expected": {"refundable": false}},
+ {"id": "flexible", "params": {"question": "Is this fare refundable? Economy Flex: fully refundable, free changes."}, "model": {"own": true, "change_fee": 0}, "expected": {"refundable": true, "change_fee": 0}},
+ {"id": "parameter-only", "params": {"fare": "Economy Light, non-refundable, change fee EUR 70"}, "model": {"own": false, "change_fee": 70}, "expected": {"refundable": false, "change_fee": 70}},
+ {"id": "fare-basis-code", "edge": true, "params": {"question": "Is fare basis YLX7NR refundable?"}, "verdict": "unknown"},
+ {"id": "nothing-given", "edge": true, "params": {"question": "Can I get my money back?"}, "verdict": "insufficient_input"}
+]
