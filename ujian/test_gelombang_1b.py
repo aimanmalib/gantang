@@ -199,6 +199,25 @@ def test_a_handshake_left_hanging_is_tried_again_and_a_dead_host_ends_in_time(mo
     assert len(waits) > 2 and max(waits) <= guard["tls_try_s"] and sum(waits) <= guard["tls_total_s"] < limits()["request_timeout_s"]
 
 
+def test_a_known_verdict_does_not_wait_long_for_the_details(monkeypatch):
+    clock, waits = [0.0], []
+
+    def connect(addresses, port, seconds):
+        waits.append(seconds)
+        if len(waits) == 1:
+            error = ssl.SSLCertVerificationError("certificate verify failed")
+            error.verify_code, error.verify_message = 18, "self-signed certificate"
+            raise error
+        clock[0] += seconds
+        raise TimeoutError
+
+    monkeypatch.setattr("teras.klien.time", SimpleNamespace(monotonic=lambda: clock[0], sleep=lambda s: None))
+    monkeypatch.setattr(Client, "_connect", staticmethod(connect))
+    outcome = Client()._handshake_now(["93.184.215.14"], "x.example", 443)
+    assert (outcome["verified"], outcome["code"], outcome["der"]) == (False, 18, "")
+    assert clock[0] <= limits()["guard"]["tls_details_s"]
+
+
 def test_a_late_connection_is_told_from_a_refused_one(monkeypatch):
     def connect(address, timeout):
         raise {"192.0.2.1": TimeoutError(), "192.0.2.2": ConnectionRefusedError()}[address[0]]

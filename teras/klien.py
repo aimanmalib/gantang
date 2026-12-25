@@ -166,6 +166,7 @@ class Client:
                         return outcome | {"der": base64.b64encode(tls.getpeercert(binary_form=True) or b"").decode(), "protocol": tls.version()}
                 except ssl.SSLCertVerificationError as error:
                     outcome |= {"verified": False, "code": error.verify_code, "message": error.verify_message}
+                    deadline = min(deadline, time.monotonic() + guard["tls_details_s"])
                     break
                 except ssl.SSLError as error:
                     return outcome | {"verified": False, "code": -1, "message": f"TLS handshake failed ({error.reason or 'no reason given'})", "der": ""}
