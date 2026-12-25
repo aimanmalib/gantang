@@ -2,6 +2,7 @@
 # Run: uv run python -m ukur.uji_sumber      (writes rekod/sumber/<date>.json)
 #
 # source = address taken from sumber.yaml. url = any other address; {day} and {date} become yesterday (20261231, 2026-12-31).
+# path and query are added to it.
 # page + link = the address is looked up on a public page first, for publishers that put a changing key in it.
 # expect = text the reply must contain. Without it the reply only has to be longer than min_bytes.
 timeout_s: 18
@@ -71,15 +72,33 @@ probes:
     source: open-meteo
     query: latitude=51.922&longitude=4.215&daily=wind_gusts_10m_max&timezone=UTC&forecast_days=16
     expect: wind_gusts_10m_max
+  open-meteo-places:
+    source: open-meteo-places
+    query: name=London&count=1
+    expect: Kingdom
   met-norway:
-    url: https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=64.14&lon=-21.94
+    source: met-norway
+    query: lat=64.14&lon=-21.94
     expect: timeseries
   nws:
-    url: https://api.weather.gov/points/40.71,-74.01
+    source: nws
+    path: /points/40.71,-74.01
     expect: forecast
   metar:
-    url: https://aviationweather.gov/api/data/metar?ids=EGLC&format=json
+    source: metar
+    query: ids=EGLC&format=json
     expect: EGLC
+  metar-station:
+    source: metar-station
+    path: /EGLC.TXT
+    expect: EGLC
+    min_bytes: 40
+  dwd-heathrow:
+    url: https://opendata.dwd.de/weather/weather_reports/poi/03772-BEOB.csv
+    expect: dry_bulb_temperature
+  jma-time:
+    url: https://www.jma.go.jp/bosai/amedas/data/latest_time.txt
+    expect: "+09:00"
   companies-house-bulk:
     url: http://download.companieshouse.gov.uk/en_output.html
     expect: BasicCompanyData
@@ -98,17 +117,21 @@ probes:
     page: https://data.europa.eu/api/hub/search/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions
     link: https://webgate[^"\s]+csvFullSanctionsList_1_1[^"\s]+
     expect: Entity_LogicalId
-  un-sanctions:
-    url: https://scsanctions.un.org/resources/xml/en/consolidated.xml
-    expect: CONSOLIDATED_LIST
   uk-sanctions:
     url: https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv
   beacon:
-    url: https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators/500000
+    source: beacon
+    path: /states/head/validators/500000
     expect: effective_balance
-  ripestat-geo:
-    url: https://stat.ripe.net/data/maxmind-geo-lite/data.json?resource=8.8.8.8
-    expect: located_resources
+  team-cymru:
+    source: doh-cloudflare
+    query: name=8.8.8.8.origin.asn.cymru.com&type=TXT
+    expect: arin
+    headers:
+      Accept: application/dns-json
+  dbip-page:
+    url: https://db-ip.com/db/download/ip-to-city-lite
+    expect: Creative Commons
   rdap:
     url: https://rdap.org/domain/example.com
     expect: events

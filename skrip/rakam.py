@@ -7,6 +7,7 @@ Reads the public sources once per case. The expected values never come from the 
 """
 import asyncio
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,9 +17,37 @@ sys.path.insert(0, str(ROOT))
 
 from app import run  # noqa: E402
 from teras import katalog  # noqa: E402
-from ukur import laluan_kedua  # noqa: E402
+from ukur import laluan_kedua, saksi  # noqa: E402
 from ukur.rakaman import FOLDER, Recorder  # noqa: E402
 from ukur.sijil_openssl import openssl  # noqa: E402
+
+
+def witnesses(cases):
+    """The output of grep, openssl, cast and the CSV file for the cases that name them."""
+    more = {}
+    if any("grep" in case for case in cases):
+        more["grep"] = {" ".join(case["grep"]): saksi.grep(case["grep"]) for case in cases if "grep" in case}
+    if any("seal" in case for case in cases):
+        more["seal"] = {case["id"]: saksi.seal(case["seal"]) for case in cases if "seal" in case}
+    if any("origin" in case for case in cases):
+        more["dbip"] = saksi.dbip([case["ip"] for case in cases if "origin" in case])
+        more["dig"] = {case["origin"]: saksi.dig_txt(case["origin"]) for case in cases if "origin" in case}
+    calls = {(("code", case["code"]), chain) for case in cases if "code" in case for chain in case["on"]}
+    calls |= {(("receipt", tx, "--json"), chain) for case in cases for tx, chain in case.get("receipts", [])}
+    calls |= {(("block", str(case["block"]), "--json"), "ethereum") for case in cases if "block" in case}
+    if calls:
+        more["cast"] = {f"{chain} {' '.join(arguments)}": saksi.cast(arguments, chain) for arguments, chain in sorted(calls)}
+    return more
+
+
+def slim(http):
+    """A rewards reply lists the ideal reward of 2,048 balances (200 kB). Only the rows of the balances in this recording are kept."""
+    balances = {value for key, held in http.items() for value in re.findall(r'"effective_balance":"(\d+)"', held["body"]) if "/validators" in key}
+    for key, held in http.items():
+        if "/rewards/attestations/" in key and held["status"] == 200:
+            body = json.loads(held["body"])
+            body["data"]["ideal_rewards"] = [row for row in body["data"]["ideal_rewards"] if row["effective_balance"] in balances]
+            held["body"] = json.dumps(body, separators=(",", ":"))
 
 
 async def record(name):
@@ -38,6 +67,9 @@ async def record(name):
         raise SystemExit(f"{name}: no certificate recorded for {', '.join(gone)}; run again")
     if hosts:
         more["openssl"] = {host: openssl(host) for host in hosts}
+    more |= witnesses(cases)
+    if name == "validator-duty":
+        slim(client.http)
     client.save(name, **more)
     recording = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
     for case in cases:

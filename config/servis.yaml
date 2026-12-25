@@ -197,8 +197,22 @@ servis:
     hidup: true
     register: SANCTIONS_SCREENING_MATCH_GENERAL
     later: []
-    compute: "padanan nama + alias + tarikh lahir, skor, had"
-    sources: "OFAC, EU, UN, UK"
+    options:
+      match_at: 0.92           # a score at or above this is a match
+      possible_at: 0.78        # below that and at or above this: a similar name, shown but not a match
+      unmatched_cost: 0.07     # taken off for every word that only one of the two names has
+      max_shown: 5
+      max_names: 3             # names screened in one question
+      birth_year_slack: 1      # lists often give an approximate year of birth
+      file_max_age_days: 7     # older list copies lower the confidence
+      particles: [al, el, bin, ibn, de, da, la, of, and, the, van, von, der]  # neither matched nor missed
+      no_one: [this, that, he, she, they, it, him, her, them, someone, anyone, person, people, entity, company, name, my, our, a, the, customer, client, supplier, vendor, following]
+      not_names: [Is, Are, Was, Does, Do, Has, Check, Screen, Verify, Confirm, Whether, If, Please, Can, Tell, What, Which, Who, The, Any, Find, Look, Run, Search, On, For, Against,
+                  OFAC, SDN, EU, UN, UK, US, USA, HMT, OFSI, FCDO, HM, Treasury, Sanctions, Sanction, List, Lists, Consolidated, European, Union, United, Nations, Kingdom, States,
+                  Security, Council, Specially, Designated, Nationals, Office, Foreign, Assets, Control, DOB, Born, Name, Person, Entity, Company, Individual, January, February,
+                  March, April, May, June, July, August, September, October, November, December, Give, Return, Yes, No, AML, KYC, PEP]
+    compute: "name compared word by word with every name and alias on the lists (any order, accents and legal suffixes ignored, small spelling differences scored), then with the date of birth"
+    sources: "OFAC SDN and Consolidated lists, EU financial sanctions file, UK Sanctions List (which carries the UN designations)"
   - name: weather
     module: weather
     slug: gantang-weather
@@ -206,8 +220,8 @@ servis:
     hidup: true
     register: WEATHER_FORECAST_GENERAL
     later: [WEATHER_CHECK_TEMPERATURE]
-    compute: "julat dua atau tiga agensi; suhu semasa = cerapan stesen"
-    sources: "MET Norway, Open-Meteo, NWS, METAR"
+    compute: "high, low and rain chance of the period asked, from the hourly forecasts of two or three agencies side by side; current temperature = nearest station reading"
+    sources: "Open-Meteo, MET Norway, US National Weather Service, METAR station reports"
   - name: validator-duty
     module: validator_duty
     slug: gantang-validator-duty
@@ -215,8 +229,8 @@ servis:
     hidup: true
     register: VALIDATOR_PERFORMANCE_VERIFY_GENERAL
     later: []
-    compute: "status, baki berkesan, pemotongan; kecekapan perakuan bagi epok yang nod awam masih simpan sahaja, dinyatakan"
-    sources: "beacon API awam"
+    compute: "status, balance, effective balance and slashing from the beacon state; attestation efficiency = rewards received / ideal rewards for the newest finalized epoch"
+    sources: "public beacon chain API (Ethereum mainnet)"
   - name: ip-location
     module: ip_location
     slug: gantang-ip-location
@@ -224,8 +238,9 @@ servis:
     hidup: true
     register: IP_GEOLOCATION_GENERAL
     later: []
-    compute: "lokasi, awalan, ASN"
-    sources: "RIPEstat, RDAP"
+    options: {file_max_age_days: 62}   # the place file is published monthly; an older one lowers the confidence
+    compute: "country, city and coordinates of the address, its announced prefix, network number and operator; the country of registration compared with the place"
+    sources: "DB-IP City Lite (monthly file), Team Cymru IP to ASN mapping over DNS"
   - name: document-seal
     module: document_seal
     slug: gantang-document-seal
@@ -233,8 +248,14 @@ servis:
     hidup: true
     register: DOCUMENT_AUTHENTICITY_GENERAL
     later: []
-    compute: "hash, tandatangan, rantai sijil yang diberi"
-    sources: "data soalan"
+    options:
+      keep_spacing: true       # one changed space changes a hash
+      stated:  # findings the question itself reports; read only when nothing can be computed
+        bad: [hash does not match, hashes do not match, hash mismatch, checksum does not match, checksum mismatch, invalid signature, signature is invalid, signature is not valid,
+              signature does not verify, signature verification failed, signature failed, seal is broken, was altered after signing, was modified after signing]
+        ok: [hash matches, hashes match, checksum matches, signature is valid, valid signature, signature verifies, signature verified]
+    compute: "hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains checked link by link"
+    sources: "data in the question; the linked file when a link is given"
   - name: chain-proof
     module: chain_proof
     slug: gantang-chain-proof
@@ -242,8 +263,20 @@ servis:
     hidup: true
     register: CROSS_CHAIN_STATE_VERIFY_GENERAL
     later: []
-    compute: "hash pengepala blok, bukti Merkle-Patricia"
-    sources: "data soalan, RPC awam"
+    options:
+      proof_blocks: 8          # an RPC proves its latest state; the block that has it is looked for among this many of the newest
+      proof_tries: 2           # and the proof is asked for once more when none of them has it
+      value_bytes: 32          # codes that differ only in places this short differ in values set at deployment, such as the chain id
+      value_places_max: 12     # and in no more places than this
+      max_hashes: 2            # a source and a destination transaction
+      fee_max_pct: 3           # the amount that arrives may be smaller than the amount sent by at most this share
+      pace_blocks: 5000        # the average block time is measured over this many blocks
+      clock_slack_s: 60        # the search starts this long before the source transaction
+      search_blocks: {base: 36000, ethereum: 600, polygon: 1800}  # and covers this many blocks: two hours, on Polygon 45 minutes (its RPC refuses more); arbitrum serves no search
+      other_chains: [solana, optimism, op mainnet, bnb chain, bsc, binance smart chain, avalanche, fantom, gnosis, zksync, linea, scroll, tron, bitcoin, sui, aptos,
+                     cosmos, blast, mantle, celo, starknet, ton, near, sepolia]  # named back: nothing is read there
+    compute: "account proven on each chain with a Merkle-Patricia proof against a recomputed block hash, code compared; a token transfer matched on both sides; headers and proofs written in the question"
+    sources: "public RPCs (Ethereum, Polygon, Base, Arbitrum); data in the question"
   - name: product-code
     module: product_code
     slug: gantang-product-code

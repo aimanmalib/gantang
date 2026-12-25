@@ -7,10 +7,12 @@ license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "certifi>=2026.11.20",
+    "cryptography>=46",
     "dnspython>=2.9.2",
     "fastapi>=0.168.4",
     "httpx>=0.29.0",
     "idna>=3.22",
+    "maxminddb>=2.8",
     "pyyaml>=6.0.5",
     "uvicorn>=0.58.0",
 ]

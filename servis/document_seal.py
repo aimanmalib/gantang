@@ -1,0 +1,114 @@
+"""Document authenticity from what can be computed: hashes, signatures and certificate chains."""
+import base64
+import hashlib
+import re
+
+import httpx
+
+from teras import meterai
+from teras.balasan import missing, reply
+from teras.klien import SourceDown
+
+VERSION = "1.0.0"
+METHOD = ("Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key "
+          "given (RSA, ECDSA, Ed25519, or a signed token), and each certificate with the one that issued it, its dates and the Mozilla root store. One failed check = not "
+          "authentic. Nothing is judged from wording or looks.")
+WHY_DISTINCT = "Recomputes the hash or signature and shows the value, so the verdict can be repeated with openssl; it says inconclusive when there is nothing to compute."
+EXAMPLE = 'Is the document "hello" authentic? Its SHA-256 is 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
+LINK = re.compile(r"https?://[^\s\"'<>`]+", re.I)
+WORDS = re.compile(r"[^\W\d_]{2,}")
+
+
+async def linked(client, url):
+    """(bytes, evidence) of a file the caller links to, read through the address guard."""
+    try:
+        held = await client.named(url)
+    except (OSError, httpx.HTTPError):
+        raise SourceDown("the linked document could not be read") from None
+    if held["status"] != 200:
+        raise SourceDown(f"the link answered with HTTP {held['status']}")
+    return base64.b64decode(held["body"]), {"source": "linked document", "url": held["url"], "retrieved_at": held["read_at"]}
+
+
+def stated(text, rule):
+    """(finding, True | False) that the question itself reports, or None. Bad news counts first."""
+    low = " ".join(text.lower().split())
+    for words, good in ((rule["bad"], False), (rule["ok"], True)):
+        for phrase in words:
+            if re.search(rf"(?<!not )(?<!no )(?<!in)\b{re.escape(phrase)}\b", low):
+                return phrase, good
+    return None
+
+
+def summed_up(checks):
+    """(verdict of the specification, authentic, rule for the confidence)."""
+    if any(check.ok is False for check in checks):
+        return "Forged" if any(c.ok is False and c.what in ("signature", "signed token") for c in checks) else "Likely forged", False, "computed"
+    good = [check for check in checks if check.ok]
+    strong = [check for check in good if check.what in ("signature", "signed token") or check.what.endswith("hash")]
+    if strong and not any(check.what.startswith(("MD5", "SHA-1 ")) for check in strong):
+        return "Authentic", True, "computed"
+    if strong or any(check.what in ("certificate chain", "trusted root") for check in good):
+        return "Likely authentic", True, "single"
+    return "Inconclusive", None, "partial"
+
+
+async def answer(ask, client):
+    given, question = ask.get("document"), ask.question
+    text = "\n".join(part for part in (given, question) if part)
+    if not WORDS.search(text):
+        return missing(["the document (its text or a link, with a hash, signature or certificate to check it against)"], EXAMPLE, METHOD)
+    found, evidence, checks, notes = meterai.pems(text), [], [], []
+    key, content, link = meterai.public_key(found, text), meterai.content_of(text), LINK.search(meterai.PEM.sub(" ", text))
+    claimed = meterai.claimed_hashes(text.replace(content, " ") if content else text)
+    signature = meterai.signature_bytes(text)
+    if content is not None:
+        data, subject = content.encode(), f"the quoted text ({len(content.encode())} bytes)"
+    elif link and "BEGIN" not in given and not meterai.JWS.search(text):
+        data, source = await linked(client, link.group().rstrip(".,;)?"))
+        evidence, subject = [source], f"the linked file ({len(data)} bytes)"
+    elif given and question and not found and (claimed or signature) and not meterai.HEX.fullmatch(given) and not meterai.HEX.search(given):
+        data, subject = given.encode(), f"the text in the document parameter ({len(given.encode())} bytes)"
+    else:
+        data, subject = None, "the document"
+    if data is not None:
+        checks += [meterai.hash_check(data, digest, text) for digest in claimed]
+    elif len(claimed) > 1 and len(claimed[0]) == len(claimed[1]):
+        checks.append(meterai.Check("hash", False, f"the two hashes given are different ({claimed[0]} and {claimed[1]}), so they are not of the same file"))
+    elif claimed and len(re.findall(claimed[0], text, re.I)) > 1:
+        checks.append(meterai.Check("stated hash", True, f"the two hashes given are the same ({claimed[0]})"))
+        notes.append("The hashes were compared as given; the file itself was not hashed.")
+    chain = []
+    if "CERTIFICATE" in found:
+        more, chain = meterai.chain_checks(found["CERTIFICATE"], client.now())
+        checks += more
+    if "BROKEN" in found:
+        checks.append(meterai.Check("key or certificate", False, "a PEM block is damaged and cannot be decoded"))
+    checks += [check for check in (meterai.signature_check(text, data, key), meterai.jws_check(text, key)) if check]
+    verdict, authentic, confidence = summed_up(checks)
+    if checks:
+        done = "; ".join(check.detail.rstrip(".") for check in sorted(checks, key=lambda c: (c.ok is not False, c.ok is None)))
+        lead = {True: f"Yes, {subject} is {verdict.lower()}", False: f"No, {subject} is not authentic ({verdict.lower()})", None: f"Inconclusive for {subject}"}[authentic]
+        answer_text = f"{lead}: {done}."
+    elif data is not None:
+        digest = hashlib.sha256(data).hexdigest()
+        answer_text = (f"Inconclusive. The SHA-256 hash of {subject} is {digest}. Compare it with the hash its issuer published; no hash, signature or certificate was given "
+                       "to check it against.")
+        checks.append(meterai.Check("SHA-256 hash", None, f"computed: {digest}"))
+    elif report := stated(text, ask.options["stated"]):
+        phrase, authentic = report
+        verdict = "Likely authentic" if authentic else "Likely forged"
+        lead = "Yes, likely authentic" if authentic else "No, likely forged"
+        answer_text = f'{lead}: the question reports "{phrase}". This rests on that report; nothing was given to recompute it.'
+        checks.append(meterai.Check("reported finding", authentic, f"the question says: {phrase}"))
+    else:
+        answer_text = ("Inconclusive. The document's authenticity cannot be computed from a description. Send its text in quotes or a link, with the hash its issuer "
+                       "published, or a signature with the public key.")
+        if claimed:
+            answer_text = f"Inconclusive. A hash is given ({claimed[0]}), but not the document or a second hash to compare it with."
+    return reply(answer_text, method=METHOD, confidence=confidence, evidence=evidence,
+                 fields={"document": link.group() if link and evidence else subject, "authentic": authentic, "verdict": verdict},
+                 checks=[{"check": check.what, "passed": check.ok, "detail": check.detail} for check in checks],
+                 certificates=[{"subject": meterai.short(c.subject), "issuer": meterai.short(c.issuer), "not_after": c.not_valid_after_utc} for c in chain],
+                 limitations=[*notes, "A matching hash shows the bytes are the ones that were hashed; who published that hash has to be known from elsewhere.",
+                              "Signatures embedded in PDF files, stamps, handwriting and layout are not examined.", "Certificate revocation is not checked."])

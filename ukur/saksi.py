@@ -1,0 +1,82 @@
+"""Outside witnesses for the golden cases: `grep`, `openssl`, `cast` and the CSV edition of DB-IP say what is true. No code of a service is used here.
+
+`skrip/rakam.py` runs them once, when the cases are recorded, and keeps their output in the recording; `ukur/laluan_kedua.py` reads that output.
+"""
+import base64
+import csv
+import gzip
+import io
+import ipaddress
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+import certifi
+
+RPC = {"ethereum": "https://ethereum-rpc.publicnode.com", "polygon": "https://polygon-bor-rpc.publicnode.com", "base": "https://base-rpc.publicnode.com",
+       "arbitrum": "https://arbitrum-one-rpc.publicnode.com"}
+LIST_FILES = ("sdn.csv", "sdn-alias.csv", "consolidated.csv", "consolidated-alias.csv", "eu.csv", "uk.csv")
+
+
+def output(*command, data=None):
+    done = subprocess.run(command, input=data, capture_output=True, timeout=60)
+    return (done.stdout + done.stderr).decode("utf-8", "replace").strip()
+
+
+def grep(words):
+    """{file: number of lines that hold every one of the words, as whole words} in the published sanctions files."""
+    folder, found = Path(os.environ.get("GANTANG_SANCTIONS_FILES", "state/sanctions-files")), {}
+    for name in LIST_FILES:
+        lines = (folder / name).read_bytes()
+        for word in words:
+            lines = subprocess.run(["grep", "-a", "-i", "-w", "-F", word], input=lines, capture_output=True, env={**os.environ, "LC_ALL": "C.UTF-8"}).stdout
+        found[name] = lines.count(b"\n")
+    return found
+
+
+def dbip(addresses):
+    """{address: CSV row} from the CSV edition of the same month (GANTANG_GEO_CSV), read line by line."""
+    wanted, found = {address: ipaddress.ip_address(address) for address in addresses}, {}
+    with gzip.open(os.environ["GANTANG_GEO_CSV"], "rt", encoding="utf-8") as lines:
+        for line in lines:
+            first, last = line.split(",", 2)[:2]
+            low = None
+            for address, value in wanted.items():
+                if (":" in first) != (value.version == 6):
+                    continue
+                low = low or ipaddress.ip_address(first)
+                if low <= value <= ipaddress.ip_address(last):
+                    found[address] = next(csv.reader(io.StringIO(line)))
+    return found
+
+
+def dig_txt(name):
+    return output("dig", "+short", "TXT", name, "@8.8.8.8")
+
+
+def cast(arguments, chain):
+    """`cast` with its arguments, on one chain. The answer is kept word for word."""
+    return output(os.path.expanduser(os.environ.get("CAST", "~/.foundry/bin/cast")), *arguments, "--rpc-url", RPC[chain])
+
+
+def seal(case):
+    """What openssl says about a hash, a signature or a certificate chain described in the case."""
+    kind = case["kind"]
+    if kind in ("sha256", "sha1", "sha512", "md5"):
+        return output("openssl", "dgst", f"-{kind}", "-r", data=case["text"].encode()).split()[0]
+    with tempfile.TemporaryDirectory() as folder:
+        def put(name, data):
+            path = Path(folder) / name
+            path.write_bytes(data)
+            return str(path)
+        if kind == "signature":
+            message, signature, key = put("m", case["text"].encode()), put("s", base64.b64decode(case["signature"])), put("k", case["key"].encode())
+            if case.get("ed25519"):
+                return output("openssl", "pkeyutl", "-verify", "-pubin", "-inkey", key, "-rawin", "-in", message, "-sigfile", signature)
+            return output("openssl", "dgst", "-sha256", "-verify", key, "-signature", signature, message)
+        blocks = re.findall(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----", case["chain"], re.S)
+        leaf, rest = put("leaf", blocks[0].encode()), put("rest", "\n".join(blocks[1:]).encode())
+        own = ["-CAfile", rest, "-no-CApath", "-partial_chain"] if case.get("own_root") else ["-CAfile", certifi.where(), "-untrusted", rest]
+        return output("openssl", "verify", *own, leaf).replace(folder, "")

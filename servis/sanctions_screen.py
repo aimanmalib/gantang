@@ -1,0 +1,170 @@
+"""Sanctions screening: a name compared with every name and alias on the OFAC, EU and UK lists."""
+import datetime as dt
+import re
+
+from teras import sekatan
+from teras.balasan import missing, reply
+from teras.tetapan import limits
+
+VERSION = "1.0.0"
+METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
+          "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
+          "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
+          "birth that fits. UN designations are read from the UK list, which carries them.")
+WHY_DISTINCT = "Screens four published lists at once and shows the listed name, reference and score behind the result, with the date of each list."
+EXAMPLE = "Is Vladimir Putin on the OFAC, EU or UK sanctions lists?"
+UPPER = r"[^\W\d_a-z][\w'’.&-]*"
+RUN = re.compile(rf"{UPPER}(?:\s+(?:(?:bin|ibn|al|el|de|da|la|of|and|the|van|von|der|for|&)\s+){{0,2}}(?:{UPPER}|\d{{1,4}}(?=\s+{UPPER})))*")
+QUOTED = re.compile(r"[\"“]([^\"”]{2,150})[\"”]|(?<!\w)'([^']{2,150})'(?!\w)")
+FRAME = re.compile(r"\b(?:is|are|does|has|screen|check(?: if| whether)?|whether|if)\s+"
+                   r"(?:the\s+)?(?:person|entity|company|individual|name|vessel|ship|organi[sz]ation)?\s*(.{2,120}?)\s*,?\s+"
+                   r"(?:is\s+|are\s+|been\s+|currently\s+|appears?\s+|listed\s+|named\s+)*"
+                   r"(?:on|under|sanctioned|subject|against|appear|appears|match|matches|listed|in|a\s+sanctioned|for)\b", re.I)
+PLURAL = re.compile(r"\b(?:are|were|both|have|these|either|each|names)\b", re.I)
+BIRTH = re.compile(r"\b(?:born|dob|date of birth|birth date|d\.o\.b\.?|year of birth)\b\D{0,15}"
+                   r"((?:\d{1,2}(?:st|nd|rd|th)?[\s/.-]+)?(?:[a-z]{3,9}\.?\s+)?(?:\d{1,2}(?:st|nd|rd|th)?,?[\s/.-]+)?\d{4}(?:-\d{2}-\d{2})?)", re.I)
+
+
+def names_in(text, drop):
+    """The names a question asks about, in order: quoted ones; the words between "is" and "on the list"; else runs of capitalised words."""
+    quoted = [a or b for a, b in QUOTED.findall(text)]
+    if quoted:
+        return quoted
+    frame = FRAME.search(BIRTH.sub(" ", text))
+    if frame:
+        found = own_words(re.split(r"\s*\(|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", frame.group(1), maxsplit=1, flags=re.I)[0], drop)
+        if found:
+            return [found]
+    runs = [trimmed(match.group(), drop) for match in RUN.finditer(BIRTH.sub(" ", text))]
+    return list(dict.fromkeys(run for run in runs if run))
+
+
+def own_words(text, drop):
+    """Without the plain words before a name: "my supplier Acme Ltd" is "Acme Ltd"; "ali khamenei" stays."""
+    parts = text.split()
+    first = next((i for i, part in enumerate(parts) if part[:1].isupper() or part[:1].isdigit()), 0)
+    return trimmed(" ".join(parts[first:]), drop)
+
+
+def trimmed(text, drop):
+    parts = text.split()
+    while parts and parts[0].strip(".,()") in drop:
+        parts.pop(0)
+    while parts and parts[-1].strip(".,()?") in drop:
+        parts.pop()
+    return " ".join(parts).strip(" .,;:?()")
+
+
+def year(text):
+    found = re.findall(r"\b(1[89]\d\d|20\d\d)\b", text)
+    return int(found[-1]) if found else None
+
+
+def fits(hit, born, slack):
+    """True or False when the entry has years of birth, None when it has none."""
+    years = [y for y in map(year, hit["births"]) if y]
+    return any(abs(y - born) <= slack for y in years) if years else None
+
+
+def shown(hit):
+    extra = f", listed as {hit['name']}" if hit["matched_name"] != hit["name"] else ""
+    return f"{hit['matched_name']} ({hit['list']}, {hit['reference']}{extra})"
+
+
+def outdated(lists, today, days):
+    return [entry["name"] for entry in lists if (today - dt.date.fromisoformat(entry["read_at"][:10])).days > days]
+
+
+async def screened(client, name, born, rule):
+    """(matches, similar names, same name with another date of birth, lists read)"""
+    held = await client.local("sanctions", name.lower(), lambda: sekatan.search(name, rule))
+    sure, similar, other_age = [], [], []
+    for hit in held["hits"]:
+        if hit["score"] < rule["match_at"]:
+            similar.append(hit)
+        else:
+            (other_age if born and fits(hit, born, rule["birth_year_slack"]) is False else sure).append(hit)
+    return sure, similar, other_age, held["lists"]
+
+
+def joined(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def matched_text(name, sure, born, rule):
+    """(sentence, rule for the confidence) when the name is on a list."""
+    lists, best, most = list(dict.fromkeys(hit["list"] for hit in sure)), sure[0]["score"], rule["max_shown"]
+    text = (f"Yes. {name} matches {len(sure)} {'entry' if len(sure) == 1 else 'entries'} on {joined(lists)}: " + "; ".join(shown(hit) for hit in sure[:most])
+            + (f"; and {len(sure) - most} more" if len(sure) > most else "") + ".")
+    text += f" Best match score {best:g} out of 1" + (" (the same name)." if best == 1 else " (a close spelling or one word more: confirm the identity).")
+    confidence = "differs" if best < 1 else "agreed" if len({hit["list"].split(" ")[0] for hit in sure}) > 1 else "single"
+    if all(hit["weak_alias"] for hit in sure):
+        confidence = "partial"
+        text += " Only a low-quality alias matches, which many other people may share."
+    births = [hit["births"][0] for hit in sure if hit["births"]]
+    if born:
+        text += f" The year of birth {born} fits." if births else f" The list gives no date of birth, so {born} could not be compared."
+    elif births:
+        text += f" Listed date of birth: {births[0]}. Compare it: a shared name is not proof of identity."
+    return text, confidence
+
+
+def clear_text(name, similar, other_age, born, checked, rule):
+    text, confidence = f"No. {name} does not match any name or alias on the lists checked ({checked}).", "single"
+    if other_age:
+        text += f" The same name is listed ({shown(other_age[0])}), but born {', '.join(other_age[0]['births'][:3])}, not {born}."
+        confidence = "differs"
+    if similar:
+        text += " Similar names, not counted as a match: " + "; ".join(f"{hit['matched_name']} ({hit['score']:g}, {hit['list']})" for hit in similar[:rule["max_shown"]]) + "."
+    return text, confidence
+
+
+def usable(name, rule):
+    return any(len(word) > 1 for word in sekatan.words(name)) and not set(name.lower().split()) <= set(rule["no_one"])
+
+
+def several(name, rule, plural):
+    """The names in "Acme Ltd, Birch Bank" or, when the question is about more than one, "Rosneft and Lukoil"; [] when it reads as one name: "Doe, John",
+    "Is Smith and Wesson ...?"."""
+    parts = [part for part in re.split(r"\s*,?\s+(?:and|or)\s+|\s*[,;]\s*", name) if usable(part, rule)]
+    listed = (plural and re.search(r"\s(?:and|or)\s", name)) or len(parts) > 2 or all(" " in part for part in parts)
+    return parts if len(parts) > 1 and listed and all(part[:1].isupper() for part in parts) else []
+
+
+async def answer(ask, client):
+    rule, given = ask.options, ask.get("name")
+    names = [name for name in ([given] if given else names_in(ask.question, set(rule["not_names"]))) if usable(name, rule)]
+    if not names:
+        return missing(["the name of the person or entity"], EXAMPLE, METHOD)
+    birth = BIRTH.search(ask.question)
+    born = year(birth.group(1)) if birth else None
+    results = [await screened(client, names[0], born, rule)]
+    if len(names) == 1 and not any(hit["score"] == 1 for hit in results[0][0] + results[0][2]) and (parts := several(names[0], rule, bool(PLURAL.search(ask.question)))):
+        names, results = parts, []
+    names, left_out = names[:rule["max_names"]], names[rule["max_names"]:]
+    results += [await screened(client, name, born, rule) for name in names[len(results):]]
+    lists = results[0][3]
+    checked, texts = ", ".join(entry["name"] for entry in lists), []
+    for name, (sure, similar, other_age, _) in zip(names, results, strict=True):
+        texts.append(matched_text(name, sure, born, rule) if sure else clear_text(name, similar, other_age, born, checked, rule))
+    text, confidence = " ".join(sentence for sentence, _ in texts), min((rule_name for _, rule_name in texts), key=lambda r: limits()["confidence"][r])
+    if left_out:
+        confidence = "partial"
+        text += f" Not screened: {joined(left_out)}; at most {rule['max_names']} names are read at once."
+    if old := outdated(lists, client.now().date(), rule["file_max_age_days"]):
+        confidence = "partial"
+        text += f" The copy of {joined(old)} is more than {rule['file_max_age_days']} days old."
+    sure = [hit for result in results for hit in result[0]]
+    similar = [hit for result in results for hit in result[1]]
+    return reply(text, verdict="match" if sure else "no_match", method=METHOD, confidence=confidence,
+                 fields={"name": "; ".join(names), "matched": bool(sure), "match_score": max((hit["score"] for hit in sure or similar), default=0.0),
+                         "lists": list(dict.fromkeys(hit["list"] for hit in sure)) or [entry["name"] for entry in lists],
+                         "matches": [{"name": hit["name"], "matched_name": hit["matched_name"], "score": hit["score"], "list": hit["list"], "reference": hit["reference"],
+                                      "type": hit["kind"],
+                                      "program": hit["program"], "born": hit["births"][:3], "listed": hit["listed"] or None} for hit in sure[:20]]},
+                 similar=[{"name": hit["matched_name"], "score": hit["score"], "list": hit["list"], "reference": hit["reference"]} for hit in similar[:rule["max_shown"]]],
+                 evidence=[{"source": entry["name"], "url": entry["url"], "retrieved_at": entry["read_at"], "list_date": entry["dated"],
+                            "entries": entry["entries"]} for entry in lists],
+                 limitations=["A name match is a reason to check further, not a finding about a person: compare date of birth, nationality and address.",
+                              "Companies owned by a listed party can be sanctioned without being named on a list; ownership is not checked.",
+                              "National lists other than those named are not read."])

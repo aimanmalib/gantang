@@ -1,0 +1,1930 @@
+{
+ "dns": {},
+ "grep": {
+  "Apple Inc": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
+  "Bank Melli Iran": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 17,
+   "sdn-alias.csv": 3,
+   "sdn.csv": 9,
+   "uk.csv": 24
+  },
+  "Gazprombank": {
+   "consolidated-alias.csv": 8,
+   "consolidated.csv": 26,
+   "eu.csv": 2,
+   "sdn-alias.csv": 3,
+   "sdn.csv": 9,
+   "uk.csv": 67
+  },
+  "Hamas": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 46,
+   "eu.csv": 31,
+   "sdn-alias.csv": 2,
+   "sdn.csv": 114,
+   "uk.csv": 111
+  },
+  "Huawei Technologies": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 2,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
+  "Kim Jong Un": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 5,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 1,
+   "uk.csv": 16
+  },
+  "Prigozhin 1961": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 1,
+   "uk.csv": 3
+  },
+  "Putin Vladimir": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 29,
+   "sdn-alias.csv": 1,
+   "sdn.csv": 6,
+   "uk.csv": 123
+  },
+  "Putin Vladimir 1935": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
+  "Sayf Adl": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 1,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 1,
+   "uk.csv": 2
+  },
+  "Tim Cook": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
+  "путин": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 4
+  }
+ },
+ "http": {},
+ "local": {
+  "sanctions apple inc.": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions bank melli iran": {
+   "hits": [
+    {
+     "births": [],
+     "id": "eu:179075",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Bank Melli Iran",
+     "name": "Bank Melli Iran",
+     "program": "IRN",
+     "reference": "EU.13719.21",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:179103",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Bank Melli Iran ZAO",
+     "name": "Mir Business Bank",
+     "program": "IRN",
+     "reference": "EU.13725.91",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25419",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "BANK MELLI IRAN ZAO",
+     "name": "MB BANK",
+     "program": "SDGT] [IFSR] [RUSSIA-EO14024",
+     "reference": "25419",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25578",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "BANK MELLI IRAN",
+     "name": "BANK MELLI IRAN",
+     "program": "IRAN] [SDGT] [IFSR",
+     "reference": "25578",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0300",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "Bank Melli Iran",
+     "name": "Bank Melli",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0300",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:179097",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Bank Melli Iran Investment Company",
+     "name": "Bank Melli Iran Investment Company",
+     "program": "IRN",
+     "reference": "EU.13724.92",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:179127",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Melli Bank plc",
+     "name": "Melli Bank plc",
+     "program": "IRN",
+     "reference": "EU.13729.87",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25420",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "MELLI BANK PLC",
+     "name": "MELLI BANK PLC",
+     "program": "SDGT] [IFSR",
+     "reference": "25420",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25421",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "BANK MELLI IRAN INVESTMENT COMPANY",
+     "name": "TOSE-E MELLI GROUP INVESTMENT COMPANY",
+     "program": "SDGT] [IFSR",
+     "reference": "25421",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0308",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "MELLI BANK PLC",
+     "name": "MELLI BANK PLC",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0308",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:178339",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Central Bank of Iran",
+     "name": "Bank Markazi Jomhouri Islami Iran",
+     "program": "IRN",
+     "reference": "EU.13558.74",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:178584",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Post Bank Iran",
+     "name": "Iranska banka",
+     "program": "IRN",
+     "reference": "EU.13608.44",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:10368",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "BANK SADERAT IRAN",
+     "name": "BANK SADERAT IRAN",
+     "program": "IRAN] [SDGT] [IFSR",
+     "reference": "10368",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:13142",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "IRAN ZAMIN BANK",
+     "name": "IRAN ZAMIN BANK",
+     "program": "IRAN] [IRAN-EO13902",
+     "reference": "13142",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25237",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "HAVAPEYMAYI MELLI IRAN",
+     "name": "IRAN AIR",
+     "program": "IRAN] [IRAN-CON-ARMS-EO] [RUSSIA-EO14024",
+     "reference": "25237",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25618",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "POST BANK OF IRAN",
+     "name": "POST BANK OF IRAN",
+     "program": "IRAN] [NPWMD] [IFSR",
+     "reference": "25618",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:4632",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "BANK MARKAZI IRAN",
+     "name": "BANK MARKAZI JOMHOURI ISLAMI IRAN",
+     "program": "IRAN] [SDGT] [IRGC] [IFSR",
+     "reference": "4632",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:4633",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "HOUSING BANK - OF IRAN",
+     "name": "BANK MASKAN",
+     "program": "IRAN] [IRAN-EO13902",
+     "reference": "4633",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:4639",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "BANK KESHAVARZI IRAN",
+     "name": "BANK KESHAVARZI IRAN",
+     "program": "IRAN] [IRAN-EO13902",
+     "reference": "4639",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0302",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "BANK SADERAT IRAN",
+     "name": "BANK SADERAT IRAN",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0302",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0328",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "Bank Melli Printing Co.",
+     "name": "BANK MELLI PRINTING AND PUBLISHING COMPANY",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0328",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0340",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "Post Bank of Iran",
+     "name": "Post Bank of Iran",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0340",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:IRN0240",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2024-11-18",
+     "matched_name": "HAVAPEYMAYI MELLI IRAN",
+     "name": "Islamic Republic of Iran Airlines",
+     "program": "The Iran (Sanctions) Regulations 2023",
+     "reference": "IRN0240",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:178602",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Export Development Bank of Iran",
+     "name": "Iráni Exportfejlesztési Bank",
+     "program": "IRN",
+     "reference": "EU.13610.21",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:179108",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2025-09-29",
+     "matched_name": "Bank Melli Printing and Publishing Company",
+     "name": "BMPPC",
+     "program": "IRN",
+     "reference": "EU.13726.90",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:13143",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "GHARZOLHASANEH MEHR IRAN BANK",
+     "name": "MEHR IRAN CREDIT UNION BANK",
+     "program": "IRAN] [IRAN-EO13902",
+     "reference": "13143",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:25639",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "EXPORT DEVELOPMENT BANK OF IRAN",
+     "name": "EXPORT DEVELOPMENT BANK OF IRAN",
+     "program": "IRAN] [SDGT] [IFSR",
+     "reference": "25639",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:4635",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "WORKERS' WELFARE BANK - OF IRAN",
+     "name": "BANK REFAH KARGARAN",
+     "program": "IRAN] [IRAN-EO13902",
+     "reference": "4635",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:4642",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "IRAN OVERSEAS INVESTMENT BANK PLC",
+     "name": "BANK SADERAT PLC",
+     "program": "IRAN] [SDGT] [IFSR",
+     "reference": "4642",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0301",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "WORKERS' WELFARE BANK - OF IRAN",
+     "name": "BANK REFAH KARGARAN",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0301",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0306",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "Iran-Europe Commercial Bank",
+     "name": "Europaisch-Iranische Handelsbank AG",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0306",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0307",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "THE EXPORT DEVELOPMENT BANK OF IRAN",
+     "name": "THE EXPORT DEVELOPMENT BANK OF IRAN",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0307",
+     "score": 0.79,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:INU0327",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2025-09-29",
+     "matched_name": "Bank of Industry and Mine (of Iran)",
+     "name": "BANK OF INDUSTRY AND MINE",
+     "program": "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
+     "reference": "INU0327",
+     "score": 0.79,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions gazprombank": {
+   "hits": [
+    {
+     "births": [],
+     "id": "cons:17016",
+     "kind": "entity",
+     "list": "OFAC Consolidated (non-SDN) List",
+     "listed": "",
+     "matched_name": "GAZPROMBANK JOINT STOCK COMPANY",
+     "name": "GAZPROMBANK JOINT STOCK COMPANY",
+     "program": "UKRAINE-EO13662] [RUSSIA-EO14024",
+     "reference": "17016",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:17016",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "GAZPROMBANK JOINT STOCK COMPANY",
+     "name": "GAZPROMBANK JOINT STOCK COMPANY",
+     "program": "UKRAINE-EO13662] [RUSSIA-EO14024",
+     "reference": "17016",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:RUS1072",
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-24",
+     "matched_name": "Gazprombank",
+     "name": "Gazprombank",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1072",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions hamas": {
+   "hits": [
+    {
+     "births": [],
+     "id": "eu:208",
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "listed": "2001-12-28",
+     "matched_name": "Hamas",
+     "name": "Hamas",
+     "program": "TERR",
+     "reference": "EU.3524.75",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "sdn:4695",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "HAMAS",
+     "name": "HAMAS",
+     "program": "FTO] [SDGT",
+     "reference": "4695",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions huawei technologies company limited": {
+   "hits": [
+    {
+     "births": [],
+     "id": "cons:30947",
+     "kind": "entity",
+     "list": "OFAC Consolidated (non-SDN) List",
+     "listed": "",
+     "matched_name": "HUAWEI TECHNOLOGIES CO., LTD.",
+     "name": "HUAWEI TECHNOLOGIES CO., LTD.",
+     "program": "CMIC-EO13959",
+     "reference": "30947",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions jong un kim": {
+   "hits": [
+    {
+     "births": [
+      "08 Jan 1984"
+     ],
+     "id": "sdn:20157",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Jong Un",
+     "name": "KIM, Jong Un",
+     "program": "DPRK3",
+     "reference": "20157",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1966-11-07"
+     ],
+     "id": "eu:107820",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2016-03-02",
+     "matched_name": "Jung Jong Kim",
+     "name": "Jung Jong Kim",
+     "program": "PRK",
+     "reference": "EU.4145.86",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1941-07-20"
+     ],
+     "id": "eu:108637",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2016-05-20",
+     "matched_name": "Jong-gak KIM",
+     "name": "Jong-gak KIM",
+     "program": "PRK",
+     "reference": "EU.4178.81",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:114578",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "",
+     "matched_name": "JONG SIK KIM",
+     "name": "JONG SIK KIM",
+     "program": "PRK",
+     "reference": "EU.4091.72",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1936-11-01"
+     ],
+     "id": "eu:5603",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2009-12-22",
+     "matched_name": "KIM Tong-un",
+     "name": "KIM Tong-un",
+     "program": "PRK",
+     "reference": "EU.4224.84",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "07 Nov 1966"
+     ],
+     "id": "sdn:18558",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Jung Jong",
+     "name": "KIM, Jung Jong",
+     "program": "NPWMD",
+     "reference": "18558",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "26 Sep 1989"
+     ],
+     "id": "sdn:21444",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Yo Jong",
+     "name": "KIM, Yo Jong",
+     "program": "DPRK2",
+     "reference": "21444",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "16 Jul 1956"
+     ],
+     "id": "sdn:22992",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Jong Man",
+     "name": "KIM, Jong Man",
+     "program": "DPRK4",
+     "reference": "22992",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "01 Jan 1967"
+     ],
+     "id": "sdn:23214",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Jong Sik",
+     "name": "KIM, Jong Sik",
+     "program": "DPRK2",
+     "reference": "23214",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "10 May 1978"
+     ],
+     "id": "sdn:43616",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "CHOE, Un Jong",
+     "name": "CHOE, Un Jong",
+     "program": "DPRK4",
+     "reference": "43616",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "25 Mar 1978"
+     ],
+     "id": "sdn:54763",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Se Un",
+     "name": "KIM, Se Un",
+     "program": "NPWMD",
+     "reference": "54763",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:DPR0025",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2020-12-31",
+     "matched_name": "Tong-Un Kim",
+     "name": "Tong-Un Kim",
+     "program": "The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "DPR0025",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "20/07/1941"
+     ],
+     "id": "uk:DPR0041",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2020-12-31",
+     "matched_name": "Jong-Gak Kim",
+     "name": "Jong-Gak Kim",
+     "program": "The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "DPR0041",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "dd/mm/1967",
+      "dd/mm/1968",
+      "dd/mm/1969"
+     ],
+     "id": "uk:DPR0227",
+     "kind": "individual",
+     "list": "UK Sanctions List (UN designation)",
+     "listed": "2017-12-22",
+     "matched_name": "KIM JONG SIK",
+     "name": "KIM JONG SIK",
+     "program": "The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "DPR0227, UN KPi.066",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "07/11/1966"
+     ],
+     "id": "uk:DPR0228",
+     "kind": "individual",
+     "list": "UK Sanctions List (UN designation)",
+     "listed": "2016-03-02",
+     "matched_name": "KIM JUNG JONG",
+     "name": "KIM JUNG JONG",
+     "program": "The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "DPR0228, UN KPi.021",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "25 May 1966"
+     ],
+     "id": "sdn:23505",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "KIM, Man-ch'un",
+     "name": "KIM, Man Chun",
+     "program": "DPRK2",
+     "reference": "23505",
+     "score": 0.79,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions sayf al-adl": {
+   "hits": [
+    {
+     "births": [
+      "1963-04-11",
+      "1960-04-11"
+     ],
+     "id": "eu:750",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2001-01-25",
+     "matched_name": "Sayf-Al Adl",
+     "name": "Sayf-Al Adl",
+     "program": "TAQA",
+     "reference": "EU.3724.5",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1963"
+     ],
+     "id": "sdn:6901",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "AL-ADL, Sayf",
+     "name": "AL-ADL, Sayf",
+     "program": "SDGT",
+     "reference": "6901",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "11/04/1963",
+      "11/04/1960"
+     ],
+     "id": "uk:AQD0312",
+     "kind": "individual",
+     "list": "UK Sanctions List (UN designation)",
+     "listed": "2001-01-25",
+     "matched_name": "Sayf-Al ADL",
+     "name": "MOHAMMED SALAHALDIN ABD EL HALIM ZIDANE",
+     "program": "Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019",
+     "reference": "AQD0312, UN QDi.001",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions tim cook": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions vladimir putin": {
+   "hits": [
+    {
+     "births": [
+      "07 Oct 1952"
+     ],
+     "id": "sdn:35096",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "PUTIN, Vladimir",
+     "name": "PUTIN, Vladimir Vladimirovich",
+     "program": "RUSSIA-EO14024",
+     "reference": "35096",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "07/10/1952"
+     ],
+     "id": "uk:RUS0251",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-02-25",
+     "matched_name": "Vladimir Putin",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0251",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1952-10-07"
+     ],
+     "id": "eu:135909",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-02-25",
+     "matched_name": "Vladimir Vladimirovich PUTIN",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "program": "UKR",
+     "reference": "EU.7510.16",
+     "score": 0.93,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions vladmir putin": {
+   "hits": [
+    {
+     "births": [
+      "07 Oct 1952"
+     ],
+     "id": "sdn:35096",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "PUTIN, Vladimir",
+     "name": "PUTIN, Vladimir Vladimirovich",
+     "program": "RUSSIA-EO14024",
+     "reference": "35096",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "07/10/1952"
+     ],
+     "id": "uk:RUS0251",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-02-25",
+     "matched_name": "Vladimir Putin",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0251",
+     "score": 0.93,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1952-10-07"
+     ],
+     "id": "eu:135909",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-02-25",
+     "matched_name": "Vladimir Vladimirovich PUTIN",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "program": "UKR",
+     "reference": "EU.7510.16",
+     "score": 0.86,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions yevgeny prigozhin": {
+   "hits": [
+    {
+     "births": [
+      "01/06/1961"
+     ],
+     "id": "uk:LIB0071",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2020-12-31",
+     "matched_name": "Yevgeny Prigozhin",
+     "name": "Yevgeniy Viktorovich Prigozhin",
+     "program": "The Libya (Sanctions) (EU Exit) Regulations 2020",
+     "reference": "LIB0071",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "01 Jun 1961"
+     ],
+     "id": "sdn:21171",
+     "kind": "individual",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "PRIGOZHIN, Evgeny",
+     "name": "PRIGOZHIN, Yevgeniy Viktorovich",
+     "program": "UKRAINE-EO13661] [CYBER2] [ELECTION-EO13848] [RUSSIA-EO14024",
+     "reference": "21171",
+     "score": 0.94,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1961-06-01"
+     ],
+     "id": "eu:139815",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-04-21",
+     "matched_name": "Yevgeniy Viktorovich PRIGOZHIN",
+     "name": "Yevgeniy Viktorovich PRIGOZHIN",
+     "program": "UKR",
+     "reference": "EU.8153.35",
+     "score": 0.88,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions владимир владимирович путин": {
+   "hits": [
+    {
+     "births": [
+      "1952-10-07"
+     ],
+     "id": "eu:135909",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-02-25",
+     "matched_name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "program": "UKR",
+     "reference": "EU.7510.16",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "07/10/1952"
+     ],
+     "id": "uk:RUS0251",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-02-25",
+     "matched_name": "владимир владимирович путин",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0251",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1971-11-15"
+     ],
+     "id": "eu:121763",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2020-01-28",
+     "matched_name": "Владимир Владимирович НЕМЦЕВ",
+     "name": "Volodymyr Volodymyrovych NEMTSEV",
+     "program": "UKR",
+     "reference": "EU.5331.56",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1970-02-19"
+     ],
+     "id": "eu:134071",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-02-23",
+     "matched_name": "Владимир Владимирович СИПЯГИН",
+     "name": "Vladimir Vladimirovich SIPYAGIN",
+     "program": "UKR",
+     "reference": "EU.7084.41",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1981-08-18"
+     ],
+     "id": "eu:134628",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-02-23",
+     "matched_name": "Владимир Владимирович БУРМАТОВ",
+     "name": "Vladimir Vladimirovich BURMATOV",
+     "program": "UKR",
+     "reference": "EU.7223.52",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1981-09-19"
+     ],
+     "id": "eu:135696",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-02-25",
+     "matched_name": "Владимир  Владимирович Плякин",
+     "name": "Vladimir Vladimirovich  PLYAKIN",
+     "program": "UKR",
+     "reference": "EU.7458.69",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:136365",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-03-02",
+     "matched_name": "Владимир Владимирович КУЛАЖИН",
+     "name": "Vladimir Vladimirovich KULAZHIN",
+     "program": "UKR",
+     "reference": "EU.7570.24",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1975-05-23"
+     ],
+     "id": "eu:137151",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-03-09",
+     "matched_name": "Владимир Владимирович ПОЛЕТАЕВ",
+     "name": "Vladimir Vladimirovich POLETAYEV",
+     "program": "UKR",
+     "reference": "EU.7765.68",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1965-02-24"
+     ],
+     "id": "eu:138594",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-04-08",
+     "matched_name": "Владимир Владимирович САВЕЛОВ",
+     "name": "Vladimir Vladimirovich SAVELOV",
+     "program": "UKR",
+     "reference": "EU.7968.83",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1984-06-07"
+     ],
+     "id": "eu:139029",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-04-08",
+     "matched_name": "Владимир Владимирович САНКИН",
+     "name": "Vladimir Vladimirovich SANKIN",
+     "program": "UKR",
+     "reference": "EU.8065.90",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1966-03-27"
+     ],
+     "id": "eu:146264",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-12-16",
+     "matched_name": "Владимир Владимирович ГУТЕНЕВ",
+     "name": "Vladimir Vladimirovich GUTENEV",
+     "program": "UKR",
+     "reference": "EU.9162.90",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1981-05-19"
+     ],
+     "id": "eu:146650",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2022-12-16",
+     "matched_name": "Владимир Владимирович ТЮЛИН",
+     "name": "Vladimir Vladimirovich TYULIN",
+     "program": "UKR",
+     "reference": "EU.9254.31",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1963-07-27"
+     ],
+     "id": "eu:154546",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2023-06-23",
+     "matched_name": "Владимир Владимирович ВЛАДИМИРОВ",
+     "name": "Vladimir Vladimirovich VLADIMIROV",
+     "program": "UKR",
+     "reference": "EU.10313.27",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1970-05-16"
+     ],
+     "id": "eu:162757",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2024-02-23",
+     "matched_name": "Владимир Владимирович МИХЕЙЧИК",
+     "name": "Vladimir Vladimirovich MIKHEYCHIK",
+     "program": "UKR",
+     "reference": "EU.11272.15",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1959-06-30"
+     ],
+     "id": "eu:163019",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2024-02-23",
+     "matched_name": "Владимир Владимирович АРТЯКОВ",
+     "name": "Vladimir Vladimirovich ARTYAKOV",
+     "program": "UKR",
+     "reference": "EU.11313.15",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1971-05-23"
+     ],
+     "id": "eu:171213",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2024-12-16",
+     "matched_name": "Владимир Владимирович СЕРГИЕНКО",
+     "name": "Vladimir Vladimirovich SERGIYENKO",
+     "program": "RUSDA",
+     "reference": "EU.12517.17",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "eu:252813",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2026-10-12",
+     "matched_name": "Владимир Владимирович ЛУЧНИКОВ",
+     "name": "Vladimir Vladimirovich LUCHNIKOV",
+     "program": "UKR",
+     "reference": "EU.20799",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "1956-02-07"
+     ],
+     "id": "eu:3413",
+     "kind": "person",
+     "list": "EU financial sanctions",
+     "listed": "2004-09-24",
+     "matched_name": "Владимир Владимирович НАУМОВ",
+     "name": "Vladimir Vladimirovich NAUMOV",
+     "program": "BLR",
+     "reference": "EU.3479.37",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "18/08/1981"
+     ],
+     "id": "uk:RUS0326",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-11",
+     "matched_name": "Бурматов Владимир Владимирович",
+     "name": "Vladimir Vladimirovich BURMATOV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0326",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "19/09/1981"
+     ],
+     "id": "uk:RUS0492",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-11",
+     "matched_name": "Плякин Владимир Владимирович",
+     "name": "Vladimir Vladimirovich PLYAKIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0492",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "19/02/1970"
+     ],
+     "id": "uk:RUS0686",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-15",
+     "matched_name": "Владимир Владимирович Сипягин",
+     "name": "Vladimir Vladimirovich SIPYAGIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0686",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:RUS0745",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-15",
+     "matched_name": "КУЛАЖИН Владимир Владимирович",
+     "name": "Vladimir Vladimirovich KULAZHIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0745",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "23/05/1975"
+     ],
+     "id": "uk:RUS0868",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-15",
+     "matched_name": "Владимир Владимирович Полетаев",
+     "name": "Vladimir Vladimirovich POLETAYEV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS0868",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "14/06/1968"
+     ],
+     "id": "uk:RUS1046",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-03-24",
+     "matched_name": "ЯКУШЕВ Владимир Владимирович",
+     "name": "Vladimir Vladimirovich YAKUSHEV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1046",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "24/02/1965"
+     ],
+     "id": "uk:RUS1205",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-04-13",
+     "matched_name": "САВЕЛОВ Владимир Владимирович",
+     "name": "Vladimir Vladimirovich SAVELOV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1205",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "07/06/1984"
+     ],
+     "id": "uk:RUS1295",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-04-13",
+     "matched_name": "САНКИН Владимир Владимирович",
+     "name": "Vladimir Vladimirovich SANKIN",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1295",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "14/10/1975"
+     ],
+     "id": "uk:RUS1528",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2022-07-26",
+     "matched_name": "Владимир Владимирович Владимиров",
+     "name": "Vladimir Vladimirovich VLADIMIROV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1528",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "30/07/1959"
+     ],
+     "id": "uk:RUS1795",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2023-02-23",
+     "matched_name": "Владимир Владимирович Артяков",
+     "name": "Vladimir Vladmimirovich ARTYAKOV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1795",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "20/06/1987"
+     ],
+     "id": "uk:RUS1967",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2023-09-29",
+     "matched_name": "ЕЖИКОВ Владимир Владимирович",
+     "name": "Vladimir Vladimirovich YEZHIKOV",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS1967",
+     "score": 0.86,
+     "weak_alias": false
+    },
+    {
+     "births": [
+      "15/05/1970"
+     ],
+     "id": "uk:RUS2082",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2024-02-22",
+     "matched_name": "Владимир Владимирович МИХЕЙЧИК",
+     "name": "Vladimir Vladimirovich MIKHEYCHIK",
+     "program": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "RUS2082",
+     "score": 0.86,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-25T06:14:48Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-25T06:14:47Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  }
+ },
+ "recorded_at": "2026-12-25T06:23:59Z"
+}

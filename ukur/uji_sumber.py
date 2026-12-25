@@ -26,6 +26,7 @@ def address(probe, now):
     """The address to read, without the ones that have to be looked up on a page."""
     yesterday = now - dt.timedelta(days=1)
     url = sources()[probe["source"]]["url"] if "source" in probe else probe["url"]
+    url += probe.get("path", "")
     if "query" in probe:
         url += "?" + probe["query"]
     return url.replace("{day}", yesterday.strftime("%Y%m%d")).replace("{date}", yesterday.strftime("%Y-%m-%d"))

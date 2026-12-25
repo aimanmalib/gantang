@@ -14,9 +14,16 @@ guarded:
   endpoint-health: {url: "http://127.0.0.1/"}
   url-lists: {url: "http://127.0.0.1/"}
   mail-auth: {domain: 127.0.0.1}
+  document-seal: {document: "http://127.0.0.1/"}
 guard_tests: ujian/test_pagar.py
 # Files that decide an answer. The release at the public address must have the same ones as the commit that is checked.
-answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/sumber.yaml, uv.lock]
-# Reading that no service uses, to check the fields the network scores as numbers.
+answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/sumber.yaml, config/syarikat.yaml,
+                 config/token.yaml, config/cuaca.yaml, config/sekatan.yaml, uv.lock]
+# Readings that no service uses (one exception, explained in ukur/rujukan.py), to check the fields the network scores as numbers.
 reference:
   norges-bank: "https://data.norges-bank.no/api/data/EXR/B.USD+EUR+CAD+SEK+GBP+JPY.NOK.SP?format=csv&lastNObservations=1"
+  dwd-heathrow: "https://opendata.dwd.de/weather/weather_reports/poi/03772-BEOB.csv"
+  jma-time: "https://www.jma.go.jp/bosai/amedas/data/latest_time.txt"
+  jma-map: "https://www.jma.go.jp/bosai/amedas/data/map/{time}.json"
+  jma-tokyo: "44132"     # AMeDAS station number of Tokyo
+  karachi: "https://api.open-meteo.com/v1/forecast?latitude=24.861&longitude=67.01&current=temperature_2m"

@@ -1,0 +1,81 @@
+{
+ "dns": {},
+ "http": {
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/finality_checkpoints": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":{\"previous_justified\":{\"epoch\":\"498319\",\"root\":\"0x71f7dc05cd01664aba41224a0c06934b1c7f62a0125abaa3358af5e2830be342\"},\"current_justified\":{\"epoch\":\"498320\",\"root\":\"0x467b910a7f370cd1fbdf927ea19260e7b1654cfd518659978858e929ece816d9\"},\"finalized\":{\"epoch\":\"498319\",\"root\":\"0x71f7dc05cd01664aba41224a0c06934b1c7f62a0125abaa3358af5e2830be342\"}}}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=0": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"0\",\"balance\":\"34365762519\",\"status\":\"active_ongoing\",\"validator\":{\"pubkey\":\"0x933ad9491b62059dd065b560d256d8957a8c402cc6e8d8ee7290ae11e8f7329267a8811c397529dac52ae1342ba58c95\",\"withdrawal_credentials\":\"0x0200000000000000000000000d369bb49efa5100fd3b86a9f828c55da04d2d50\",\"effective_balance\":\"34000000000\",\"slashed\":false,\"activation_eligibility_epoch\":\"0\",\"activation_epoch\":\"0\",\"exit_epoch\":\"18446744073709551615\",\"withdrawable_epoch\":\"18446744073709551615\"}}]}",
+   "read_at": "2026-12-25T06:19:45Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=0xa1d1ad0714035353258038e964ae9675dc0252ee22cea896825c01458e1807bfad2f9969338798548d9858a571f7425c": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"1\",\"balance\":\"32198837438\",\"status\":\"active_ongoing\",\"validator\":{\"pubkey\":\"0xa1d1ad0714035353258038e964ae9675dc0252ee22cea896825c01458e1807bfad2f9969338798548d9858a571f7425c\",\"withdrawal_credentials\":\"0x02000000000000000000000015f4b914a0ccd14333d850ff311d6dafbfbaa32b\",\"effective_balance\":\"32000000000\",\"slashed\":false,\"activation_eligibility_epoch\":\"0\",\"activation_epoch\":\"0\",\"exit_epoch\":\"18446744073709551615\",\"withdrawable_epoch\":\"18446744073709551615\"}}]}",
+   "read_at": "2026-12-25T06:19:48Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=1": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"1\",\"balance\":\"32198837438\",\"status\":\"active_ongoing\",\"validator\":{\"pubkey\":\"0xa1d1ad0714035353258038e964ae9675dc0252ee22cea896825c01458e1807bfad2f9969338798548d9858a571f7425c\",\"withdrawal_credentials\":\"0x02000000000000000000000015f4b914a0ccd14333d850ff311d6dafbfbaa32b\",\"effective_balance\":\"32000000000\",\"slashed\":false,\"activation_eligibility_epoch\":\"0\",\"activation_epoch\":\"0\",\"exit_epoch\":\"18446744073709551615\",\"withdrawable_epoch\":\"18446744073709551615\"}}]}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=1234567": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"1234567\",\"balance\":\"0\",\"status\":\"withdrawal_done\",\"validator\":{\"pubkey\":\"0xa2f12ac39b6cc2c9f28d9e61d43a770dde3993f915d0f17f5073d2742751f8a4d0b4339cb14245431ea339a48c46a1a9\",\"withdrawal_credentials\":\"0x010000000000000000000000d4e11c28e04c0c2bf370b7a9989498b7ea02493f\",\"effective_balance\":\"0\",\"slashed\":false,\"activation_eligibility_epoch\":\"264740\",\"activation_epoch\":\"265103\",\"exit_epoch\":\"367974\",\"withdrawable_epoch\":\"368230\"}}]}",
+   "read_at": "2026-12-25T06:19:47Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=1900000": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"1900000\",\"balance\":\"32004592872\",\"status\":\"active_ongoing\",\"validator\":{\"pubkey\":\"0xaa4664aa4e1e40c60b748d96c5d97816a4f1aca8badb7d4ccf46fb63e75585b03db9047b79443b5ccea5c0edc3465e27\",\"withdrawal_credentials\":\"0x0100000000000000000000006be457e04092b28865e0cba84e3b2cfa0f871e67\",\"effective_balance\":\"32000000000\",\"slashed\":false,\"activation_eligibility_epoch\":\"363233\",\"activation_epoch\":\"363241\",\"exit_epoch\":\"18446744073709551615\",\"withdrawable_epoch\":\"18446744073709551615\"}}]}",
+   "read_at": "2026-12-25T06:19:49Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=20075": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"20075\",\"balance\":\"0\",\"status\":\"withdrawal_done\",\"validator\":{\"pubkey\":\"0xb02c42a2cda10f06441597ba87e87a47c187cd70e2b415bef8dc890669efe223f551a2c91c3d63a5779857d3073bf288\",\"withdrawal_credentials\":\"0x0100000000000000000000001f9bb27d0c66feb932f3f8b02620a128d072f3d8\",\"effective_balance\":\"0\",\"slashed\":true,\"activation_eligibility_epoch\":\"0\",\"activation_epoch\":\"0\",\"exit_epoch\":\"213\",\"withdrawable_epoch\":\"8400\"}}]}",
+   "read_at": "2026-12-25T06:19:43Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=2200000": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"2200000\",\"balance\":\"0\",\"status\":\"withdrawal_done\",\"validator\":{\"pubkey\":\"0xa171202c645f0b6262386e88a428c86ca8319a89b96e0201ce8f5b42492f77da134fb10ecb869b4da9b3c079a6a49d57\",\"withdrawal_credentials\":\"0x010000000000000000000000b9d7934878b5fb9610b3fe8a5e441e8fad7e293f\",\"effective_balance\":\"0\",\"slashed\":false,\"activation_eligibility_epoch\":\"424361\",\"activation_epoch\":\"424367\",\"exit_epoch\":\"478850\",\"withdrawable_epoch\":\"479106\"}}]}",
+   "read_at": "2026-12-25T06:19:47Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=5": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"5\",\"balance\":\"39431619395\",\"status\":\"active_ongoing\",\"validator\":{\"pubkey\":\"0xb2ce0f79f90e7b3a113ca5783c65756f96c4b4673c2b5c1eb4efc2228025944106d601211e8866dc5b50dc48a244dd7c\",\"withdrawal_credentials\":\"0x00344b6c73f71b11c56aba0d01b7d8ad83559f209d0a4101a515f6ad54c89771\",\"effective_balance\":\"32000000000\",\"slashed\":false,\"activation_eligibility_epoch\":\"0\",\"activation_epoch\":\"0\",\"exit_epoch\":\"18446744073709551615\",\"withdrawable_epoch\":\"18446744073709551615\"}}]}",
+   "read_at": "2026-12-25T06:19:43Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=500000": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[{\"index\":\"500000\",\"balance\":\"0\",\"status\":\"withdrawal_done\",\"validator\":{\"pubkey\":\"0xa5af18fe20ceee7546d592f2eabecb8d64c3945008e856c510268d37881506a888d00fe89544b025670f1a7ce6a56a7b\",\"withdrawal_credentials\":\"0x01000000000000000000000034e404116a149c24f698f312ba8cf6c41e052c48\",\"effective_balance\":\"0\",\"slashed\":false,\"activation_eligibility_epoch\":\"174435\",\"activation_epoch\":\"174446\",\"exit_epoch\":\"428813\",\"withdrawable_epoch\":\"429069\"}}]}",
+   "read_at": "2026-12-25T06:19:42Z",
+   "status": 200
+  },
+  "GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/validators?id=99999999": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":[]}",
+   "read_at": "2026-12-25T06:19:51Z",
+   "status": 200
+  },
+  "POST https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/rewards/attestations/498319 [\"0\"]": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":{\"ideal_rewards\":[{\"effective_balance\":\"32000000000\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"},{\"effective_balance\":\"34000000000\",\"head\":\"2244\",\"target\":\"4174\",\"source\":\"2247\",\"inactivity\":\"0\"}],\"total_rewards\":[{\"validator_index\":\"0\",\"head\":\"2244\",\"target\":\"4174\",\"source\":\"2247\",\"inactivity\":\"0\"}]}}",
+   "read_at": "2026-12-25T06:19:46Z",
+   "status": 200
+  },
+  "POST https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/rewards/attestations/498319 [\"1\"]": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":{\"ideal_rewards\":[{\"effective_balance\":\"32000000000\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"},{\"effective_balance\":\"34000000000\",\"head\":\"2244\",\"target\":\"4174\",\"source\":\"2247\",\"inactivity\":\"0\"}],\"total_rewards\":[{\"validator_index\":\"1\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"}]}}",
+   "read_at": "2026-12-25T06:19:42Z",
+   "status": 200
+  },
+  "POST https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/rewards/attestations/498319 [\"1900000\"]": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":{\"ideal_rewards\":[{\"effective_balance\":\"32000000000\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"},{\"effective_balance\":\"34000000000\",\"head\":\"2244\",\"target\":\"4174\",\"source\":\"2247\",\"inactivity\":\"0\"}],\"total_rewards\":[{\"validator_index\":\"1900000\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"}]}}",
+   "read_at": "2026-12-25T06:19:50Z",
+   "status": 200
+  },
+  "POST https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/rewards/attestations/498319 [\"5\"]": {
+   "body": "{\"execution_optimistic\":false,\"finalized\":false,\"data\":{\"ideal_rewards\":[{\"effective_balance\":\"32000000000\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"},{\"effective_balance\":\"34000000000\",\"head\":\"2244\",\"target\":\"4174\",\"source\":\"2247\",\"inactivity\":\"0\"}],\"total_rewards\":[{\"validator_index\":\"5\",\"head\":\"2112\",\"target\":\"3928\",\"source\":\"2115\",\"inactivity\":\"0\"}]}}",
+   "read_at": "2026-12-25T06:19:45Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-25T06:19:40Z"
+}

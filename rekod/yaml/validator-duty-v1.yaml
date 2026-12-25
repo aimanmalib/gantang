@@ -1,0 +1,110 @@
+version: '1'
+kind: miner
+slug: gantang-validator-duty
+name: Gantang validator-duty
+description: 'Status, balance, effective balance and slashing from the beacon state; attestation efficiency = rewards received / ideal rewards for the newest finalized epoch. Compares the rewards a validator received with the ideal ones for its balance, for an epoch it names, instead of repeating a score from a website. Sources: public beacon chain API (Ethereum mainnet). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/validator-duty
+  external_path: /m/validator-duty
+  method: GET
+  description: Status, balance, effective balance and slashing are read from the newest beacon state. Attestation efficiency = head + target + source rewards received / the ideal rewards for the same effective balance, both computed by the beacon node, for the newest finalized epoch. Public nodes keep only that epoch's state, so it is one epoch (6.4 minutes), not a history.
+  intents:
+  - VALIDATOR_PERFORMANCE_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: validator_index
+        type: integer
+        intents:
+        - '*'
+        description: Ethereum beacon-chain validator index
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - validator_index
+  properties:
+    validator_index:
+      type: integer
+      description: Ethereum beacon-chain validator index
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    effective_balance:
+      type: number
+      description: Effective balance of Ethereum beacon-chain validator index {index}, in gwei (32 ETH = 32000000000 gwei)
+intent_mapping:
+  VALIDATOR_PERFORMANCE_VERIFY_GENERAL:
+    endpoint: /m/validator-duty
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      validator_index:
+        from: validator_index
+    output:
+      effective_balance:
+        path: effective_balance
+semantics:
+  supported_intents:
+  - VALIDATOR_PERFORMANCE_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

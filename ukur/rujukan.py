@@ -4,6 +4,7 @@ One function per intent: it returns {key of the question: expected value}. An in
 cannot pass the gate.
 """
 import csv
+import datetime as dt
 import io
 from concurrent.futures import ThreadPoolExecutor
 
@@ -33,6 +34,25 @@ def hundred_dollars(urls):
     return {code: 100 * rate for code, rate in rates(urls).items()}
 
 
+def heathrow(text):
+    """Air temperature of the newest hour in the German Weather Service's file of station 03772 (London Heathrow)."""
+    rows = list(csv.reader(io.StringIO(text), delimiter=";"))
+    column = rows[0].index("dry_bulb_temperature_at_2_meter_above_ground")
+    return next(float(row[column].replace(",", ".")) for row in rows[3:] if row[column] != "---")
+
+
+def thermometers(urls):
+    """Air temperature in the three cities the network asks about. London and Tokyo: other weather services' readings of other stations. Karachi has no open
+    official feed, so Open-Meteo's analysis is used: the service reads its forecast, but takes the current temperature from station reports alone."""
+    with httpx.Client(headers={"User-Agent": limits()["user_agent"]}, timeout=20) as client:
+        def read(url):
+            return client.get(url).raise_for_status()
+        moment = dt.datetime.fromisoformat(read(urls["jma-time"]).text.strip())
+        return {"London": heathrow(read(urls["dwd-heathrow"]).content.decode("latin-1")),
+                "Tokyo": read(urls["jma-map"].replace("{time}", f"{moment:%Y%m%d%H%M%S}")).json()[urls["jma-tokyo"]]["temp"][0],
+                "Karachi": read(urls["karachi"]).json()["current"]["temperature_2m"]}
+
+
 def certificates(_):
     """{host: whether openssl accepts its certificate} for the hosts the network asks about."""
     hosts = intent_specs()["SSL_VERIFICATION_CERT"]["penilai"]["question_keys"]
@@ -40,4 +60,5 @@ def certificates(_):
         return dict(zip(hosts, pool.map(sijil_openssl.valid, hosts), strict=True))
 
 
-REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars}
+REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars,
+              "WEATHER_CHECK_TEMPERATURE": thermometers}

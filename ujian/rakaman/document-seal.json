@@ -1,0 +1,19 @@
+{
+ "dns": {},
+ "http": {},
+ "recorded_at": "2026-12-25T06:21:44Z",
+ "seal": {
+  "chain-own-root": "/leaf: OK",
+  "chain-public-root": "/leaf: OK",
+  "chain-wrong-issuer": "CN = Gantang Test Notary\nerror 7 at 0 depth lookup: certificate signature failure\nerror /leaf: verification failed\n4067CC68327A0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../crypto/asn1/a_verify.c:217:",
+  "ecdsa-valid": "Verified OK",
+  "ed25519-amount-changed": "Signature Verification Failure",
+  "ed25519-valid": "Signature Verified Successfully",
+  "param-and-hash": "ad498cbadf52462eecd0138cdf86a244218d6aaac58364ae625e92c44e85ec7f",
+  "rsa-valid": "Verified OK",
+  "sha256-match": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+  "sha256-one-space": "5e3235a8346e5a4585f8c58562f5052b8fe26a3bb122e1e96c76784964dfc461",
+  "sha512": "f4585b53f8f6732bdd62f8e8a11522eb69a6f21203783abc6fd70024390e40f44cf02e07e081413330fc124d8380325c71d66a237cf5f28b5e419e07afc4eb4b",
+  "two-hashes-differ": "7835066a1457504217688c8f5d06909c6591e0ca78c254ccf17450d0d999cab0"
+ }
+}

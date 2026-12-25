@@ -1,0 +1,88 @@
+# weather. Words are matched in lower case; a place or a time outside these forms is named back, never guessed.
+default_hours: 24
+max_hours: 360                 # Open-Meteo reaches 16 days
+coverage_min: 0.9              # an agency counts only when it has this share of the hours asked
+snow_words: [snow, snowing, snowfall, blizzard]
+rain_words: [rain, umbrella, snow, precipitation, shower, showers, wet, drizzle]
+now_words: [current, currently, now, right now, at the moment, at present]
+rain_likely_pct: 50            # at or above: "likely"
+rain_possible_pct: 20          # at or above: "possible"; below: "unlikely"
+fahrenheit_countries: [US, LR, FM, MH, PW, BS, KY, BZ]
+city_weight: 10   # among places of one name, a city counts as if it had this many times its people, against a country or a state
+station: {wait_s: 4, near_km: 30, box_deg: [0.8, 2.5], max_age_min: 100}   # a station listed below within near_km is read first; else any station in the first box, then the second, for at most wait_s seconds
+# Stations of large cities: latitude, longitude, name (Aviation Weather Center, 25 December 2026). The search by area sometimes finds nothing although stations reported.
+stations: {
+  BIRK: [64.129, -21.941, "Reykjavik Arpt"], CYTZ: [43.627, -79.397, "Toronto/Bishop Arpt"], CYUL: [45.468, -73.742, "Montreal/Trudeau Intl"],
+  CYVR: [49.183, -123.168, "Vancouver Intl"], DNMM: [6.577, 3.321, "Lagos/Muhammed Intl"], EBBR: [50.896, 4.526, "Brussels Intl"],
+  EDDB: [52.38068, 13.53064, "Berlin/Brandenburg Intl"], EDDF: [50.045, 8.598, "Frankfurt/Main Arpt"], EDDH: [53.633, 9.988, "Hamburg Arpt"],
+  EDDM: [48.348, 11.813, "Munich Intl"], EFHK: [60.327, 24.957, "Helsinki/Vantaa Arpt"], EGLC: [51.505, 0.055, "London City Arpt"],
+  EGLL: [51.477, -0.461, "London/Heathrow Intl"], EHAM: [52.315, 4.79, "Amsterdam/Schiphol Arpt"], EIDW: [53.422, -6.298, "Dublin Arpt"],
+  EKCH: [55.618, 12.656, "Kobenhavn Intl"], ENGM: [60.201, 11.08, "Oslo/Gardermoen Arpt"], EPWA: [52.163, 20.961, "Warsaw/Chopin Arpt"],
+  ESSB: [59.356, 17.933, "Stockholm/Bromma Arpt"], FACT: [-33.965, 18.602, "Capetown Intl"], FAOR: [-26.139, 28.246, "Johannesburg/Tambo Intl"],
+  GMMC: [33.557, -7.66, "Casablanca/Anfa Arpt"], HECA: [30.133, 31.405, "Cairo Intl"], HKJK: [-1.319, 36.928, "Nairobi/Kenyatta Intl"],
+  HKNW: [-1.322, 36.815, "Nairobi/Wilson Arpt"], KATL: [33.62972, -84.44223, "Atlanta/Hartsfield-Jackson Intl"], KBOS: [42.36057, -71.00974, "Boston/Logan Intl"],
+  KDCA: [38.8472, -77.03453, "Washington/Reagan-National Arpt"], KDEN: [39.84657, -104.65623, "Denver Intl"], KDFW: [32.89744, -97.02195, "Dallas-Ft Worth Intl"],
+  KHOU: [29.64582, -95.28214, "Houston/Hobby Arpt"], KLAS: [36.07188, -115.16343, "Las Vegas/Reid Intl"], KLAX: [33.93817, -118.3866, "Los Angeles Intl"],
+  KLGA: [40.77945, -73.88027, "New York/La Guardia Arpt"], KMIA: [25.78806, -80.31692, "Miami Intl"], KNYC: [40.779, -73.9692, "New York/Central Park"],
+  KORD: [41.96017, -87.93161, "Chicago/O'Hare Intl"], KPHL: [39.87328, -75.22682, "Philadelphia Intl"], KPHX: [33.42779, -112.00366, "Phoenix/Sky Harbor Intl"],
+  KSEA: [47.44467, -122.31442, "Seattle-Tacoma Intl"], KSFO: [37.61961, -122.36561, "San Francisco Intl"], LEBL: [41.293, 2.07, "Barcelona/Prat Arpt"],
+  LEMD: [40.466, -3.555, "Madrid/Barajas Arpt"], LFPB: [48.967, 2.428, "Paris/Le Bourge Arpt"], LFPO: [48.717, 2.384, "Paris/Orly Fld"],
+  LGAV: [37.936, 23.945, "Athens/Venizelos Intl"], LHBP: [47.437, 19.256, "Budapest/Liszt Intl"], LIML: [45.461, 9.263, "Milan/Linate Arpt"],
+  LKPR: [50.101, 14.26, "Prague/Havel Arpt"], LLBG: [32.011, 34.887, "Tel Aviv/Ben Gurion Arpt"], LOWW: [48.117, 16.582, "Vienna Intl"],
+  LPPT: [38.781, -9.136, "Lisbon Arpt"], LROP: [44.572, 26.102, "Bucharest/Coandă Intl"], LSZH: [47.48, 8.536, "Zürich Intl Arpt"],
+  LTAC: [40.128, 32.995, "Ankara/Esenboğa Intl"], LTFM: [41.262, 28.74, "Istanbul Arpt"], MMMX: [19.436, -99.072, "Mexico City Intl"],
+  NZAA: [-37.008, 174.792, "Auckland Intl"], NZWN: [-41.331, 174.806, "Wellington Intl"], OEJN: [21.685, 39.166, "Jeddah/King Abdulaziz Intl"],
+  OERK: [24.945, 46.702, "Riyadh/King Khaled Intl"], OIII: [35.686, 51.304, "Tehran/Mehrabad Intl"], OJAM: [31.973, 35.992, "Amman Arpt"],
+  OMDB: [25.254, 55.366, "Dubai Intl"], OPKC: [24.902, 67.139, "Karachi/Jinnah Intl"], OPLA: [31.522, 74.404, "Lahore/Iqbal Intl"],
+  ORBI: [33.263, 44.235, "Baghdad Intl"], OTHH: [25.273, 51.609, "Doha/Hamad Intl"], PANC: [61.16914, -150.02774, "Anchorage Intl"],
+  PHNL: [21.31505, -157.924, "Honolulu Intl"], RCSS: [25.069, 121.552, "Taipei/Songshan Arpt"], RJOO: [34.784, 135.439, "Osaka Intl"],
+  RJTI: [35.637, 139.839, "Tokyo Heliport"], RJTT: [35.553, 139.781, "Tokyo/Haneda Intl"], RKSS: [37.558, 126.791, "Seoul/Gimpo Intl"],
+  RPLL: [14.507, 121.004, "Manila/Aquino Intl"], SABE: [-34.559, -58.416, "Buenos Aires/Newbery Arpt"], SAEZ: [-34.822, -58.536, "Buenos Aires/Pistarini Arpt"],
+  SBRJ: [-22.91, -43.163, "Rio de Janeiro/Dumont Arpt"], SBSP: [-23.627, -46.655, "Sao Paulo/Congonhas"], SCEL: [-33.393, -70.786, "Santiago/Benítez Intl"],
+  SKBO: [4.706, -74.151, "Bogota/El Dorado Arpt"], SPJC: [-12.024, -77.113, "Lima/Chávez Intl"], UUWW: [55.592, 37.261, "Moscow/Vnukovo Arpt"],
+  VABB: [19.1, 72.859, "Mumbai/Shivaji Intl"], VCBI: [7.181, 79.884, "Katunayake/Bandaranaike Intl"], VECC: [22.651, 88.445, "Kolkata/Bose Intl"],
+  VGHS: [23.846, 90.4, "Dhaka/Shahjalal Intl"], VHHH: [22.309, 113.922, "Hong Kong Intl"], VIDP: [28.567, 77.117, "New Delhi/Gandhi Intl"],
+  VNKT: [27.697, 85.359, "Kathmandu/Tribhuvan Intl"], VOBL: [13.205, 77.704, "Bangaluru Intl"], VOMM: [12.994, 80.18, "Chennai Intl"],
+  VTBD: [13.913, 100.607, "Bangkok Intl"], VTBS: [13.686, 100.767, "Bangkok/Suvarnabhumi Arpt"], VVNB: [21.218, 105.805, "Hanoi/Noi Bai Intl"],
+  VVTS: [10.817, 106.667, "Ho Chi Minh/Nhat Intl"], WIHH: [-6.267, 106.891, "Jakarta/Perdanakusum"], WIII: [-6.125, 106.659, "Jakarta/Hatta Intl"],
+  WMKK: [2.747, 101.714, "Kuala Lumpur Intl"], WMSA: [3.13, 101.552, "Kuala Lumpur/Shah Arpt"], WSSS: [1.368, 103.982, "Singapore/Changi Intl"],
+  YBBN: [-27.391, 153.13, "Brisbane Intl"], YMML: [-37.666, 144.832, "Melbourne Intl"], YPPH: [-31.927, 115.976, "Perth Intl"],
+  YSSY: [-33.946, 151.173, "Sydney Intl"], ZBAA: [40.082, 116.603, "Beijing Intl"], ZGGG: [23.392, 113.307, "Guangzhou/Baiyun Intl"],
+  ZGSZ: [22.639, 113.803, "Shenzhen/Boan Intl"], ZSSS: [31.209, 121.337, "Shanghai/Hongqiao Intl"]}
+night: {start: 18, hours: 12}
+not_places: [What, Will, Is, How, Should, Do, Does, Can, Weather, Forecast, Temperature, The, Today, Tomorrow, Tonight, Weekend, Celsius, Fahrenheit, UTC, GMT, Give, Tell, Show,
+             Current, Please, Next, High, Low, Rain, Snow, C, F, I, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, January, February, March, April, May, June,
+             July, August, September, October, November, December, Christmas, Degrees, Air, Hourly, Daily, Chance, Expected, Predicted, Which, When, Check, Get]
+stop_words: [today, tomorrow, tonight, this, next, "on", in, now, right, at, over, during, and, for, be, will, is, celsius, fahrenheit, degrees, please, currently, the, weekend, a, an,
+             degree, terms, general, detail, monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+dry_snow_above_c: 4            # with a low above this, the answer says "rain" instead of "rain or snow"
+same_place: {washington dc: "Washington, District of Columbia", washington d.c: "Washington, District of Columbia", nyc: New York, sf: San Francisco}
+codes:  # WMO weather interpretation codes, as Open-Meteo documents them
+  0: clear sky
+  1: mainly clear
+  2: partly cloudy
+  3: overcast
+  45: fog
+  48: freezing fog
+  51: light drizzle
+  53: drizzle
+  55: heavy drizzle
+  56: freezing drizzle
+  57: heavy freezing drizzle
+  61: light rain
+  63: rain
+  65: heavy rain
+  66: freezing rain
+  67: heavy freezing rain
+  71: light snow
+  73: snow
+  75: heavy snow
+  77: snow grains
+  80: light showers
+  81: showers
+  82: violent showers
+  85: snow showers
+  86: heavy snow showers
+  95: thunderstorm
+  96: thunderstorm with hail
+  99: thunderstorm with heavy hail

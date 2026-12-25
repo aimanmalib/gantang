@@ -1,0 +1,202 @@
+"""weather and ip-location: places, periods, agencies and address ranges. No network."""
+import asyncio
+import csv
+import datetime as dt
+import io
+import json
+
+import pytest
+
+from app import run
+from servis import ip_location, weather
+from teras import cuaca, katalog
+from teras.klien import SourceDown
+from ukur import rujukan
+from ukur.rakaman import Replay
+
+NOW = dt.datetime(2026, 12, 25, 14, 20)   # a Friday
+
+
+def ask(name, params, client=None):
+    return asyncio.run(run(katalog.live()[name], params, client or Replay(name)))
+
+
+@pytest.mark.parametrize(("text", "place"), [
+    ("What is the weather forecast for London tomorrow?", "London"),
+    ("Will it rain in Kuala Lumpur tomorrow?", "Kuala Lumpur"),
+    ("Weather forecast for Paris, Texas tomorrow", "Paris, Texas"),
+    ("should i bring an umbrella in singapore tomorrow", "singapore"),
+    ("Tokyo weather this weekend", "Tokyo"),
+    ("Is it cold in Rio de Janeiro on Monday?", "Rio de Janeiro"),
+    ("What will the weather be tomorrow?", None),
+])
+def test_the_place_in_a_question(text, place):
+    assert cuaca.place_name(text) == place
+
+
+@pytest.mark.parametrize(("text", "hours", "start", "end"), [
+    ("tomorrow", None, "2026-12-26T00:00", "2026-12-27T00:00"),
+    ("the day after tomorrow", None, "2026-12-27T00:00", "2026-12-28T00:00"),
+    ("today", None, "2026-12-25T14:00", "2026-12-26T00:00"),
+    ("tonight", None, "2026-12-25T18:00", "2026-12-26T06:00"),
+    ("this weekend", None, "2026-12-26T00:00", "2026-12-28T00:00"),
+    ("on Monday", None, "2026-12-28T00:00", "2026-12-29T00:00"),
+    ("over the next 3 days", None, "2026-12-25T14:00", "2026-12-28T14:00"),
+    ("next 48 hours", None, "2026-12-25T14:00", "2026-12-27T14:00"),
+    ("", 6, "2026-12-25T14:00", "2026-12-25T20:00"),
+    ("", None, "2026-12-25T14:00", "2026-12-26T14:00"),
+    ("on 2 January", None, "2027-01-02T00:00", "2027-01-03T00:00"),   # the next one, not the last
+    ("on December 31st", None, "2026-12-31T00:00", "2027-01-01T00:00"),
+    ("on 2026-12-30", None, "2026-12-30T00:00", "2026-12-31T00:00"),
+])
+def test_the_period_in_a_question(text, hours, start, end):
+    found = cuaca.window(text, hours, NOW)
+    assert (found.start.isoformat(timespec="minutes"), found.end.isoformat(timespec="minutes")) == (start, end)
+
+
+def test_an_agency_that_covers_part_of_the_period_is_left_out():
+    start = dt.datetime(2026, 12, 26, tzinfo=dt.UTC)
+    series = cuaca.Series("X", None, {start + dt.timedelta(hours=n): n for n in range(24)})
+    assert series.inside(start, start + dt.timedelta(hours=24)) == (23, 0, None)
+    assert series.inside(start, start + dt.timedelta(hours=48)) is None
+
+
+def test_forecast_survives_the_loss_of_an_agency_and_says_less():
+    params = {"location": "London"}
+    both, one = ask("weather", params), ask("weather", params, Replay("weather", drop=("api.met.no",)))
+    assert len(both["agencies"]) == 2 and both["confidence_rule"] == "agreed"
+    assert len(one["agencies"]) == 1 and one["confidence_rule"] == "single" and one["temp_max_c"] is not None
+
+
+KARACHI = {"question": "What is the current air temperature in Karachi, in degrees Celsius?"}
+
+
+def test_current_temperature_without_a_station_is_a_named_forecast_value():
+    """Regression: the search by area answered 204 for minutes on end and the scored field stayed empty."""
+    body = ask("weather", KARACHI)
+    assert body["station"]["id"] == "OPKC" and "measured at" in body["answer"]
+    body = ask("weather", KARACHI, Replay("weather", drop=("tgftp", "aviationweather")))
+    assert body["station"] is None and isinstance(body["temperature_c"], float) and body["confidence_rule"] == "partial"
+    assert "forecast value for this hour" in body["answer"] and body["verdict"] == "forecast"
+
+
+def test_a_slow_station_search_does_not_hold_the_forecast(monkeypatch):
+    async def slow(client, place):
+        await asyncio.sleep(30)
+    monkeypatch.setattr(cuaca, "station", slow)
+    monkeypatch.setitem(cuaca.settings()["station"], "wait_s", 0.05)
+    assert ask("weather", {"location": "London"})["temp_max_c"] is not None
+
+
+def test_a_question_about_snow_is_answered_about_snow():
+    """Regression: "Will it snow?" got "Yes, rain is likely"."""
+    body = ask("weather", {"question": "Will it snow in Kuala Lumpur tomorrow?"})
+    assert body["answer"].startswith("No, snow is unlikely") and "Yes" not in body["answer"]
+
+
+class Gazetteer(Replay):
+    def __init__(self, rows):
+        super().__init__()
+        self.rows = rows
+
+    async def _http(self, method, url, headers, body):
+        return 200, json.dumps({"results": self.rows}).encode()
+
+
+@pytest.mark.parametrize(("rows", "country"), [
+    ([("PPL", "ID", None), ("ADM1", "MY", 1_740_000)], "MY"),            # regression: Penang was a village in Indonesia
+    ([("PCLI", "SG", 5_600_000), ("PPLC", "SG", 5_600_000)], "SG"),
+    ([("ADM1", "US", 19_000_000), ("PPL", "GB", 8_000_000)], "GB"),
+])
+def test_which_place_of_the_same_name(rows, country):
+    table = [{"name": "Penang", "feature_code": code, "country_code": held, "country": held, "population": people, "latitude": 1.0, "longitude": 2.0}
+             for code, held, people in rows]
+    place, _ = asyncio.run(cuaca.find(Gazetteer(table), "Penang"))
+    assert place.country == country
+
+
+def test_nothing_readable_is_not_an_answer():
+    body = ask("weather", KARACHI, Replay("weather", drop=("tgftp", "aviationweather", "api.met.no", "api.open-meteo.com")))
+    assert body["verdict"] == "source_unavailable" and "temperature_c" not in body
+
+
+@pytest.mark.parametrize(("text", "value"), [("2026/12/25 06:30\nOPKC 250630Z 34004KT 4000 HZ NSC 22/M01 Q1019 NOSIG\n", 22),
+                                             ("2026/12/25 06:30\nBIRK 250630Z 18004KT 9999 M03/M05 Q0990", -3),
+                                             ("2026/12/25 06:30\nXXXX 250630Z AUTO 18004KT 05/ Q0990", 5)])
+def test_a_station_report(text, value):
+    assert cuaca.report(text) == (dt.datetime(2026, 12, 25, 6, 30, tzinfo=dt.UTC), value)
+
+
+@pytest.mark.parametrize("text", ["2026/12/25 06:30\nGMMC 250630Z 34004KT 1/2SM /////", "no date\nOPKC 250630Z 22/M01", ""])
+def test_a_station_report_without_temperature_or_time(text):
+    with pytest.raises(SourceDown):
+        cuaca.report(text)
+
+
+def test_an_old_station_report_is_not_current():
+    replay = Replay("weather", drop=("aviationweather",))
+    for key, held in replay.data["http"].items():
+        if key.endswith("/OPKC.TXT"):
+            held["body"] = "2022/01/12 07:00\nOPKC 120700Z 34004KT 40/M01 Q1019\n"
+    assert ask("weather", KARACHI, replay)["station"] is None
+
+
+def test_the_hour_nearest_to_now():
+    hour = dt.datetime(2026, 12, 25, 7, tzinfo=dt.UTC)
+    series = [cuaca.Series("A", None, {hour: 10.0}), None, cuaca.Series("B", None, {hour: 11.0})]
+    assert weather.this_hour(series, hour - dt.timedelta(minutes=20)) == (10.5, ["A", "B"])
+    assert weather.this_hour(series, hour + dt.timedelta(hours=3)) is None
+
+
+def test_the_temperature_reference_reads_three_publishers(monkeypatch):
+    sheet = io.StringIO()
+    rows = csv.writer(sheet, delimiter=";")
+    rows.writerows([["surface observations", "Parameter", "dry_bulb_temperature_at_2_meter_above_ground"], ["03772", "Unit", "Grad C"], ["Datum", "Uhrzeit", "Temp"],
+                    ["25.12.26", "06:00", "---"], ["25.12.26", "05:00", "12,2"]])
+    pages = {"dwd": sheet.getvalue(), "time": "2026-12-25T15:10:00+09:00", "map/20261225151000": json.dumps({"44132": {"temp": [6.3, 0]}}),
+             "karachi": json.dumps({"current": {"temperature_2m": 21.9}})}
+
+    class Page:
+        def __init__(self, text):
+            self.text, self.content = text, text.encode("latin-1")
+
+        def raise_for_status(self):
+            return self
+
+        def json(self):
+            return json.loads(self.text)
+    monkeypatch.setattr("httpx.Client.get", lambda self, url: Page(pages[url]))
+    urls = {"dwd-heathrow": "dwd", "jma-time": "time", "jma-map": "map/{time}", "jma-tokyo": "44132", "karachi": "karachi"}
+    assert rujukan.thermometers(urls) == {"London": 12.2, "Tokyo": 6.3, "Karachi": 21.9}
+
+
+# --- ip-location --------------------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("address", ["10.0.0.1", "127.0.0.1", "169.254.1.1", "100.64.0.1", "224.0.0.1", "0.0.0.0", "::1", "fe80::1", "fc00::1", "2001:db8::1",
+                                     "::ffff:192.168.0.1"])
+def test_addresses_without_a_place(address):
+    body = ask("ip-location", {"ip": address})
+    assert body["verdict"] == "not_public" and body["country"] is None and body["evidence"] == []
+
+
+@pytest.mark.parametrize(("text", "found"), [("Locate 8.8.8.8.", "8.8.8.8"), ("host 2001:4860:4860::8888, please", "2001:4860:4860::8888"), ("version 1.2.3.4.5", None),
+                                             ("at 12:30:45 today", None), ("300.1.1.1", None)])
+def test_the_address_in_a_question(text, found):
+    assert str(ip_location.address_of(text)[0]) == str(found)
+
+
+def test_two_countries_are_both_given():
+    body = ask("ip-location", {"ip": "2001:4860:4860::8888"})
+    assert body["country_code"] != body["registered_country"] and "registered in" in body["answer"] and body["confidence_rule"] == "differs"
+
+
+def test_the_country_of_registration_is_never_called_the_place():
+    """Team Cymru says its country codes are registry data and not locations."""
+    body = ask("ip-location", {"ip": "175.139.142.25"}, Replay("ip-location", drop=("local:",)))
+    assert body["verdict"] == "registered_only" and body["country"] is None and body["registered_country"] == "MY" and body["confidence_rule"] == "partial"
+    assert "place of 175.139.142.25 is not known" in body["answer"] and "located in" not in body["answer"]
+
+
+def test_the_place_alone_when_routing_cannot_be_read():
+    body = ask("ip-location", {"ip": "175.139.142.25"}, Replay("ip-location", drop=("cloudflare-dns",)))
+    assert body["country_code"] == "MY" and body["isp"] is None and body["confidence_rule"] == "single"

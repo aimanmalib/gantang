@@ -1,0 +1,16 @@
+[
+ {"id": "putin-param", "params": {"name": "Vladimir Putin"}, "grep": ["Putin", "Vladimir"], "expected": {"matched": true}},
+ {"id": "question-bank-melli", "params": {"question": "Screen Bank Melli Iran against sanctions lists"}, "grep": ["Bank", "Melli", "Iran"], "expected": {"matched": true}},
+ {"id": "hamas-one-word", "params": {"name": "Hamas"}, "grep": ["Hamas"], "expected": {"matched": true}},
+ {"id": "kim-jong-un-order", "params": {"name": "Jong Un Kim"}, "grep": ["Kim", "Jong", "Un"], "expected": {"matched": true}},
+ {"id": "apple-not-listed", "params": {"name": "Apple Inc."}, "grep": ["Apple", "Inc"], "expected": {"matched": false}},
+ {"id": "question-tim-cook", "params": {"question": "Is Tim Cook sanctioned?"}, "grep": ["Tim", "Cook"], "expected": {"matched": false}},
+ {"id": "un-designation-via-uk", "params": {"name": "Sayf al-Adl"}, "grep": ["Sayf", "Adl"], "expected": {"matched": true}},
+ {"id": "misspelt-putin", "edge": true, "params": {"name": "Vladmir Putin"}, "grep": ["Putin", "Vladimir"], "expected": {"matched": true}},
+ {"id": "same-name-other-birth-year", "edge": true, "params": {"question": "Does Vladimir Putin, born 1935, match any sanctions entry?"}, "grep": ["Putin", "Vladimir", "1935"], "expected": {"matched": false}},
+ {"id": "birth-year-fits", "edge": true, "params": {"question": "Check whether Yevgeny Prigozhin (DOB 1 June 1961) is on the OFAC SDN list"}, "grep": ["Prigozhin", "1961"], "expected": {"matched": true}},
+ {"id": "cyrillic", "edge": true, "params": {"name": "владимир владимирович путин"}, "grep": ["путин"], "expected": {"matched": true}},
+ {"id": "company-suffix-other-way", "edge": true, "params": {"name": "Huawei Technologies Company Limited"}, "grep": ["Huawei", "Technologies"], "expected": {"matched": true}},
+ {"id": "joint-stock-prefix", "edge": true, "params": {"name": "Gazprombank"}, "grep": ["Gazprombank"], "expected": {"matched": true}},
+ {"id": "no-name", "edge": true, "params": {"question": "Is this person on a sanctions list?"}, "verdict": "insufficient_input"}
+]

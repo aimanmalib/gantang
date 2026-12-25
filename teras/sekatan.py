@@ -1,0 +1,134 @@
+"""Sanctions lists: comparing names, and reading the SQLite summary that skrip/sekatan_sqlite.py builds from the published files."""
+import os
+import re
+import sqlite3
+import unicodedata
+from contextlib import closing
+from functools import cache
+from pathlib import Path
+
+import yaml
+
+from teras import syarikat
+from teras.klien import SourceDown
+from teras.tetapan import ROOT
+
+DB_ENV = "GANTANG_SANCTIONS_DB"   # environment variable with the path of the summary
+
+
+@cache
+def settings():
+    return yaml.safe_load((ROOT / "config" / "sekatan.yaml").read_text(encoding="utf-8"))
+
+
+@cache
+def legal_forms():
+    """Legal forms as lists of words, longest first."""
+    return sorted((form.split() for form in {*settings()["legal_forms"], *syarikat.settings()["suffixes"]}), key=lambda form: (-len(form), form))
+
+
+def words(name, company=False):
+    """The comparable words of a name: lower case, no accents, no punctuation. For a company the legal suffixes at the end are dropped too; "Se" and "As" are also
+    given names, so a person keeps every word."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    found = re.sub(r"[^\w\s]|_", " ", plain.lower().replace("&", " and ").replace(".", "")).split()
+    forms = legal_forms() if company else []
+    while form := next((f for f in forms if len(found) > len(f) and (found[-len(f):] == f or found[:len(f)] == f)), None):  # "Joint Stock Company X", "X PJSC"
+        found = found[:-len(form)] if found[-len(form):] == form else found[len(form):]
+    return found
+
+
+def distance(a, b, most):
+    """Edit distance with neighbouring letters swapped counted once; `most` + 1 when it is larger than `most`."""
+    if abs(len(a) - len(b)) > most:
+        return most + 1
+    older, before, row = None, None, list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        older, before, row = before, row, [i]
+        for j, y in enumerate(b, 1):
+            cost = min(before[j] + 1, row[-1] + 1, before[j - 1] + (x != y))
+            if older and j > 1 and x == b[j - 2] and a[i - 2] == y:
+                cost = min(cost, older[j - 2] + 1)
+            row.append(cost)
+        if min(row) > most and min(before) > most:
+            return most + 1
+    return min(row[-1], most + 1)
+
+
+def allowed(word):
+    """How many letters may differ: none in a short word, where one letter makes another name."""
+    return 0 if len(word) < 6 else 1 if len(word) < 9 else 2
+
+
+def likeness(a, b):
+    if a == b:
+        return 1.0
+    most = min(allowed(a), allowed(b))
+    apart = distance(a, b, most) if most else 1
+    return 1 - apart / max(len(a), len(b)) if apart <= most else 0.0
+
+
+def telling(names, particles):
+    """The words that tell names apart; all of them when there is nothing but particles."""
+    return [w for w in names if w not in particles] or names
+
+
+def score(asked, listed, unmatched_cost, particles):
+    """0 to 1: how alike two names are, whatever the order of their words. A word only one of them has costs `unmatched_cost`."""
+    left, right = telling(asked, particles), telling(listed, particles)
+    if sorted(left) == sorted(right):
+        return 1.0
+    pairs = sorted(((likeness(a, b), i, j) for i, a in enumerate(left) for j, b in enumerate(right)), key=lambda p: (-p[0], p[1], p[2]))
+    used_left, used_right, total, weight = set(), set(), 0.0, 0
+    for value, i, j in pairs:
+        if value and i not in used_left and j not in used_right:
+            used_left.add(i)
+            used_right.add(j)
+            total, weight = total + value * len(left[i]), weight + len(left[i])
+    extra = len(left) + len(right) - 2 * len(used_left)
+    if not used_left or (len(used_left) == 1 and extra):  # one shared word is not the same name
+        return 0.0
+    return max(0.0, total / weight - unmatched_cost * extra)
+
+
+def near(db, word):
+    """Words on the lists that may be the same as `word`. Beyond the exact one, only words that share the first two or the last three letters."""
+    found = {word}
+    if allowed(word):
+        rows = db.execute("SELECT word FROM words WHERE length(word) BETWEEN ? AND ? AND ((word >= ? AND word < ?) OR tail = ?)",
+                          (len(word) - 2, len(word) + 2, word[:2], word[:2] + "\U0010ffff", word[-3:]))
+        found |= {w for (w,) in rows if likeness(word, w)}
+    return sorted(found)
+
+
+def candidates(db, asked):
+    """Rows of `names` that share enough words with the name asked: two, or one when it has only one."""
+    shared = {}
+    for word in asked:
+        for like in near(db, word):
+            for (name,) in db.execute("SELECT name_words.name FROM name_words JOIN words ON words.id = name_words.word WHERE words.word = ?", (like,)):
+                shared.setdefault(name, set()).add(word)
+    wanted = sorted(name for name, seen in shared.items() if len(seen) >= min(2, len(set(asked))))
+    for start in range(0, len(wanted), 500):
+        part = wanted[start:start + 500]
+        yield from db.execute(f"SELECT entry, name, words, weak FROM names WHERE id IN ({','.join('?' * len(part))})", part)
+
+
+def search(name, options):
+    """{"hits": [...], "lists": [...]}: the best name of every entry that scores at or above `possible_at`, best first."""
+    path = os.environ.get(DB_ENV, "")
+    if not path or not Path(path).is_file():
+        raise SourceDown("the sanctions list file is not mounted")
+    forms, particles, best = [words(name), words(name, company=True)], set(options["particles"]), {}
+    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        lists = [dict(row) for row in db.execute("SELECT key, name, url, dated, read_at, entries FROM lists ORDER BY key")]
+        for row in candidates(db, telling(forms[1], particles)):
+            value = round(max(score(form, row["words"].split(), options["unmatched_cost"], particles) for form in forms), 2)
+            if value >= options["possible_at"] and value > best.get(row["entry"], (0,))[0]:
+                best[row["entry"]] = (value, row["name"], bool(row["weak"]))
+        hits = []
+        for entry, (value, matched, weak) in best.items():
+            row = dict(db.execute("SELECT * FROM entries WHERE id = ?", (entry,)).fetchone())
+            hits.append(row | {"score": value, "matched_name": matched, "weak_alias": weak, "births": row["births"].split("|") if row["births"] else []})
+    return {"hits": sorted(hits, key=lambda h: (-h["score"], h["id"]))[:50], "lists": lists}

@@ -91,14 +91,15 @@ class Client:
             if not lock.locked():
                 self._locks.pop(key, None)
 
-    async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False):
-        """Read a configured source. Tries its fallback addresses in order. `errors_ok` keeps a JSON reply that carries an "error" member."""
+    async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False, path="", fresh=False):
+        """Read a configured source. Tries its fallback addresses in order. `errors_ok` keeps a JSON reply that carries an "error" member; `path` is
+        added to the configured address. `fresh` reads the source again whatever the cache holds."""
         entry = sources()[source]
         body = None if payload is None else json.dumps(payload, sort_keys=True).encode()
         sent = dict(headers or {})
         if body is not None:
             sent["Content-Type"] = "application/json"
-        query = ("?" + urlencode(params)) if params else ""
+        query = path + (("?" + urlencode(params)) if params else "")
 
         async def read():
             for base in [entry["url"], *entry.get("fallback", [])]:
@@ -110,7 +111,7 @@ class Client:
                     return Reading(source, entry["label"], base + query, content, stamp(self.now()))
             raise SourceDown(f"{entry['label']} did not answer")
 
-        return await self._once((source, query, body), entry["cache_s"], read)
+        return await self._once((source, query, body), 0 if fresh else entry["cache_s"], read)
 
     async def eth_call(self, chain, address, data):
         payload = {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": address, "data": data}, "latest"]}
@@ -119,9 +120,11 @@ class Client:
         words = [int(result[i:i + 64], 16) for i in range(2, len(result), 64)]
         return words, reading
 
-    async def rpc(self, chain, method, params):
-        """One JSON-RPC call to a configured chain. Returns (result, reading); a call the contract reverts gives result None."""
-        reading = await self.fetch(chain, payload={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, errors_ok=True)
+    async def rpc(self, chain, method, params, mark=None):
+        """One JSON-RPC call to a configured chain. Returns (result, reading); a call the contract reverts gives result None. Calls that must belong to the
+        same moment carry the same `mark` as their id and are never taken from the cache."""
+        payload = {"jsonrpc": "2.0", "id": 1 if mark is None else mark, "method": method, "params": params}
+        reading = await self.fetch(chain, payload=payload, errors_ok=True, fresh=mark is not None)
         body = reading.json()
         error = body.get("error") if isinstance(body, dict) else {"message": "not a JSON-RPC reply"}
         if error:
@@ -129,6 +132,10 @@ class Client:
                 return None, reading
             raise SourceDown(f"{sources()[chain]['label']} refused the call: {str(error.get('message', ''))[:120]}")
         return body.get("result"), reading
+
+    async def local(self, kind, key, read):
+        """Look something up in a file mounted beside the service. `read` runs in a thread and returns plain JSON data."""
+        return await asyncio.to_thread(read)
 
     async def _resolve(self, host, port):
         return await pagar.system_resolver(host, port)
@@ -191,6 +198,10 @@ class Client:
         """GET an address taken from a certificate, through the same guard as an address in a question."""
         final, status, _, body, _ = await pagar.guarded_get(url, resolver=self._resolve)
         return {"url": final, "status": status, "body": base64.b64encode(body).decode(), "read_at": stamp(self.now())}
+
+    async def named(self, url):
+        """GET a link the caller names, through the guard: {url, status, body (base64), read_at}. Kept as long as a TLS outcome."""
+        return await self._once(("named", url), limits()["guard"]["tls_cache_s"], lambda: self._guarded(url))
 
     async def crl(self, url):
         """The revocation list a certificate names: {url, status, body (base64), read_at}. Kept for `crl_cache_s`."""

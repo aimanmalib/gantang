@@ -19,7 +19,11 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "datacenter-pue": {"facility", "power_kw", "temperature_c", "pue", "observed_at"},
                "shipment-delay": {"risk_level", "delay_probability", "factors", "summary"},
                "wash-trading": {"subject", "verdict", "wash_volume_pct", "signals", "summary"}, "tls-cert": {"certificate_valid"},
-               "company-register": {"legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated"}, "token-supply": {"total_supply"}}
+               "company-register": {"legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated"}, "token-supply": {"total_supply"},
+               "sanctions-screen": {"name", "matched", "matches", "lists", "match_score"},
+               "weather": {"location", "when", "temp_max_c", "temp_min_c", "precipitation_probability_pct", "condition", "temperature_c"},
+               "validator-duty": {"effective_balance"}, "ip-location": {"ip", "country", "city", "latitude", "longitude", "isp"},
+               "document-seal": {"document", "authentic", "verdict", "evidence"}, "chain-proof": {"address", "status", "chains", "consistent", "summary"}}
 
 
 @pytest.fixture(scope="module")

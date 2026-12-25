@@ -195,3 +195,14 @@ def test_a_revocation_list_inside_the_network_is_never_read(url, monkeypatch):
     monkeypatch.setattr("httpx.AsyncClient.send", lambda *args, **kwargs: sent.append(args))
     body = asyncio.run(run(katalog.live()["tls-cert"], {"host": "good.example"}, client))
     assert body["certificate_valid"] is True and body["revocation"] == "its revocation list could not be read" and sent == []
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1/", "http://10.0.0.1/deed.pdf", "http://169.254.169.254/latest/meta-data", "https://inside.example/deed.pdf", "http://[::1]/",
+                                 "https://good.example:8443/deed.pdf"])
+def test_document_service_never_reads_a_file_inside_the_network(url, monkeypatch):
+    sent = []
+    monkeypatch.setattr("httpx.AsyncClient.send", lambda *args, **kwargs: sent.append(args))
+    client = Handshakes({"inside.example": ["93.184.215.14", "10.0.0.8"], "good.example": ["93.184.215.14"]})
+    for params in ({"document": url}, {"question": f"Is the document at {url} authentic?"}):
+        body = asyncio.run(run(katalog.live()["document-seal"], params, client))
+        assert body["verdict"] == "refused" and sent == []

@@ -1,0 +1,13 @@
+[
+ {"id": "google-dns", "params": {"ip": "8.8.8.8"}, "ip": "8.8.8.8", "origin": "8.8.8.8.origin.asn.cymru.com", "expected": {"country_code": "US", "city": "Mountain View", "latitude": 37.422, "longitude": -122.085, "prefix": "8.8.8.0/24", "asn": 15169}},
+ {"id": "question-cloudflare", "params": {"question": "Where is the IP address 1.1.1.1 located?"}, "ip": "1.1.1.1", "origin": "1.1.1.1.origin.asn.cymru.com", "expected": {"country_code": "AU", "city": "Sydney", "latitude": -33.8688, "longitude": 151.209, "prefix": "1.1.1.0/24", "asn": 13335}},
+ {"id": "malaysia", "params": {"ip": "175.139.142.25"}, "ip": "175.139.142.25", "origin": "25.142.139.175.origin.asn.cymru.com", "expected": {"country_code": "MY", "city": "Ampang", "latitude": 3.15, "longitude": 101.767, "prefix": "175.139.128.0/18", "asn": 4788}},
+ {"id": "question-germany", "params": {"question": "Which country is 185.220.101.4 in?"}, "ip": "185.220.101.4", "origin": "4.101.220.185.origin.asn.cymru.com", "expected": {"country_code": "DE", "city": "Berlin", "latitude": 52.52, "longitude": 13.405, "prefix": "185.220.101.0/24", "asn": 60729}},
+ {"id": "quad9", "params": {"ip": "9.9.9.9"}, "ip": "9.9.9.9", "origin": "9.9.9.9.origin.asn.cymru.com", "expected": {"country_code": "US", "city": "Berkeley (North Berkeley)", "latitude": 37.8806, "longitude": -122.268, "prefix": "9.9.9.0/24", "asn": 19281}},
+ {"id": "ripe-ncc", "params": {"question": "Geolocate 193.0.6.139"}, "ip": "193.0.6.139", "origin": "139.6.0.193.origin.asn.cymru.com", "expected": {"country_code": "NL", "city": "Amsterdam (Amsterdam-Centrum)", "latitude": 52.3717, "longitude": 4.88519, "prefix": "193.0.0.0/21", "asn": 3333}},
+ {"id": "ipv6-two-countries", "edge": true, "params": {"ip": "2001:4860:4860::8888"}, "ip": "2001:4860:4860::8888", "origin": "0.6.8.4.0.6.8.4.1.0.0.2.origin6.asn.cymru.com", "expected": {"country_code": "CA", "city": "Montreal", "latitude": 45.5019, "longitude": -73.5674, "prefix": "2001:4860::/32", "asn": 15169}},
+ {"id": "sentence-end", "edge": true, "params": {"question": "Tell me the city for 210.187.51.1."}, "ip": "210.187.51.1", "origin": "1.51.187.210.origin.asn.cymru.com", "expected": {"country_code": "MY", "city": "Kangar (Arau)", "latitude": 6.44614, "longitude": 100.245, "prefix": "210.187.0.0/18", "asn": 4788}},
+ {"id": "private-range", "edge": true, "params": {"ip": "192.168.1.1"}, "verdict": "not_public"},
+ {"id": "documentation-range", "edge": true, "params": {"ip": "203.0.113.7"}, "verdict": "not_public"},
+ {"id": "not-an-address", "edge": true, "params": {"ip": "999.1.1.1"}, "verdict": "insufficient_input"}
+]

@@ -1,0 +1,250 @@
+{
+ "dbip": {
+  "1.1.1.1": [
+   "1.1.1.0",
+   "1.1.1.255",
+   "OC",
+   "AU",
+   "New South Wales",
+   "Sydney",
+   "-33.8688",
+   "151.209"
+  ],
+  "175.139.142.25": [
+   "175.139.142.0",
+   "175.139.142.255",
+   "AS",
+   "MY",
+   "Kuala Lumpur",
+   "Ampang",
+   "3.15",
+   "101.767"
+  ],
+  "185.220.101.4": [
+   "185.220.101.0",
+   "185.220.101.255",
+   "EU",
+   "DE",
+   "State of Berlin",
+   "Berlin",
+   "52.52",
+   "13.405"
+  ],
+  "193.0.6.139": [
+   "193.0.0.0",
+   "193.0.7.255",
+   "EU",
+   "NL",
+   "North Holland",
+   "Amsterdam (Amsterdam-Centrum)",
+   "52.3717",
+   "4.88519"
+  ],
+  "2001:4860:4860::8888": [
+   "2001:4860:3100::",
+   "2001:4860:6dff:ffff:ffff:ffff:ffff:ffff",
+   "NA",
+   "CA",
+   "Quebec",
+   "Montreal",
+   "45.5019",
+   "-73.5674"
+  ],
+  "210.187.51.1": [
+   "210.187.51.0",
+   "210.187.51.191",
+   "AS",
+   "MY",
+   "Perlis",
+   "Kangar (Arau)",
+   "6.44614",
+   "100.245"
+  ],
+  "8.8.8.8": [
+   "8.8.8.0",
+   "8.8.8.255",
+   "NA",
+   "US",
+   "California",
+   "Mountain View",
+   "37.422",
+   "-122.085"
+  ],
+  "9.9.9.9": [
+   "9.9.9.0",
+   "9.9.9.255",
+   "NA",
+   "US",
+   "California",
+   "Berkeley (North Berkeley)",
+   "37.8806",
+   "-122.268"
+  ]
+ },
+ "dig": {
+  "0.6.8.4.0.6.8.4.1.0.0.2.origin6.asn.cymru.com": "\"15169 | 2001:4860::/32 | US | arin | 2005-03-14\"",
+  "1.1.1.1.origin.asn.cymru.com": "\"13335 | 1.1.1.0/24 | AU | apnic | 2011-08-11\"",
+  "1.51.187.210.origin.asn.cymru.com": "\"4788 | 210.187.0.0/17 | MY | apnic | 2001-05-29\"\n\"4788 | 210.187.0.0/18 | MY | apnic | 2001-05-29\"",
+  "139.6.0.193.origin.asn.cymru.com": "\"3333 | 193.0.0.0/21 | NL | ripencc | 1993-09-01\"",
+  "25.142.139.175.origin.asn.cymru.com": "\"4788 | 175.139.128.0/17 | MY | apnic | 2010-01-08\"\n\"4788 | 175.139.128.0/18 | MY | apnic | 2010-01-08\"",
+  "4.101.220.185.origin.asn.cymru.com": "\"60729 | 185.220.101.0/24 | DE | ripencc | 2017-09-12\"",
+  "8.8.8.8.origin.asn.cymru.com": "\"15169 | 8.8.8.0/24 | US | arin | 2023-12-28\"",
+  "9.9.9.9.origin.asn.cymru.com": "\"19281 | 9.9.9.0/24 | US | arin | 2017-09-13\""
+ },
+ "dns": {},
+ "http": {
+  "GET https://cloudflare-dns.com/dns-query?name=1.1.1.1.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"1.1.1.1.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"1.1.1.1.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"13335 | 1.1.1.0/24 | AU | apnic | 2011-08-11\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=1.51.187.210.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"1.51.187.210.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"1.51.187.210.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"4788 | 210.187.0.0/18 | MY | apnic | 2001-05-29\\\"\"},{\"name\":\"1.51.187.210.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"4788 | 210.187.0.0/17 | MY | apnic | 2001-05-29\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:43Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=139.6.0.193.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"139.6.0.193.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"139.6.0.193.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"3333 | 193.0.0.0/21 | NL | ripencc | 1993-09-01\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:42Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=25.142.139.175.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"25.142.139.175.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"25.142.139.175.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"4788 | 175.139.128.0/18 | MY | apnic | 2010-01-08\\\"\"},{\"name\":\"25.142.139.175.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"4788 | 175.139.128.0/17 | MY | apnic | 2010-01-08\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=4.101.220.185.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"4.101.220.185.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"4.101.220.185.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"60729 | 185.220.101.0/24 | DE | ripencc | 2017-09-12\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=8.8.8.8.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.6.8.4.0.6.8.4.1.0.0.2.origin6.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"8.8.8.8.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.6.8.4.0.6.8.4.1.0.0.2.origin6.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"8.8.8.8.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.6.8.4.0.6.8.4.1.0.0.2.origin6.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"15169 | 2001:4860::/32 | US | arin | 2005-03-14\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:43Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=8.8.8.8.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"8.8.8.8.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"8.8.8.8.origin.asn.cymru.com\",\"type\":16,\"TTL\":9531,\"data\":\"\\\"15169 | 8.8.8.0/24 | US | arin | 2023-12-28\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:40Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=9.9.9.9.origin.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"9.9.9.9.origin.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"9.9.9.9.origin.asn.cymru.com\",\"type\":16,\"TTL\":14400,\"data\":\"\\\"19281 | 9.9.9.0/24 | US | arin | 2017-09-13\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:42Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=AS13335.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"AS13335.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"AS13335.asn.cymru.com\",\"type\":16,\"TTL\":86381,\"data\":\"\\\"13335 | US | arin | 2010-07-14 | CLOUDFLARENET - Cloudflare, Inc., US\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=AS15169.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"AS15169.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"AS15169.asn.cymru.com\",\"type\":16,\"TTL\":86400,\"data\":\"\\\"15169 | US | arin | 2000-03-30 | GOOGLE - Google LLC, US\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:40Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=AS19281.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"AS19281.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"AS19281.asn.cymru.com\",\"type\":16,\"TTL\":86400,\"data\":\"\\\"19281 | US | arin | 2017-09-13 | QUAD9-AS-1 - Quad9, US\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:42Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=AS3333.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"AS3333.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"AS3333.asn.cymru.com\",\"type\":16,\"TTL\":86400,\"data\":\"\\\"3333 | NL | ripencc | 1994-05-19 | RIPE-NCC-AS - Reseaux IP Europeens Network Coordination Centre (RIPE NCC), NL\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:43Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=AS4788.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"AS4788.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"AS4788.asn.cymru.com\",\"type\":16,\"TTL\":86400,\"data\":\"\\\"4788 | MY | apnic | 1996-10-20 | TTSSB-MY - TM TECHNOLOGY SERVICES SDN. BHD., MY\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:41Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name=AS60729.asn.cymru.com&type=TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"AS60729.asn.cymru.com\",\"type\":16}],\"Answer\":[{\"name\":\"AS60729.asn.cymru.com\",\"type\":16,\"TTL\":86400,\"data\":\"\\\"60729 | DE | ripencc | 2013-05-22 | TORSERVERS-NET - Stiftung Erneuerbare Freiheit, DE\\\"\"}]}",
+   "read_at": "2026-12-25T06:19:42Z",
+   "status": 200
+  }
+ },
+ "local": {
+  "place 1.1.1.1": {
+   "built": "2026-12-01",
+   "city": "Sydney",
+   "country": "Australia",
+   "country_code": "AU",
+   "latitude": -33.8688,
+   "longitude": 151.209,
+   "range": "1.1.1.0/24",
+   "region": "New South Wales"
+  },
+  "place 175.139.142.25": {
+   "built": "2026-12-01",
+   "city": "Ampang",
+   "country": "Malaysia",
+   "country_code": "MY",
+   "latitude": 3.15,
+   "longitude": 101.767,
+   "range": "175.139.142.0/24",
+   "region": "Kuala Lumpur"
+  },
+  "place 185.220.101.4": {
+   "built": "2026-12-01",
+   "city": "Berlin",
+   "country": "Germany",
+   "country_code": "DE",
+   "latitude": 52.52,
+   "longitude": 13.405,
+   "range": "185.220.101.0/24",
+   "region": "State of Berlin"
+  },
+  "place 193.0.6.139": {
+   "built": "2026-12-01",
+   "city": "Amsterdam (Amsterdam-Centrum)",
+   "country": "The Netherlands",
+   "country_code": "NL",
+   "latitude": 52.3717,
+   "longitude": 4.88519,
+   "range": "193.0.0.0/21",
+   "region": "North Holland"
+  },
+  "place 2001:4860:4860::8888": {
+   "built": "2026-12-01",
+   "city": "Montreal",
+   "country": "Canada",
+   "country_code": "CA",
+   "latitude": 45.5019,
+   "longitude": -73.5674,
+   "range": "2001:4860:4000::/35",
+   "region": "Quebec"
+  },
+  "place 210.187.51.1": {
+   "built": "2026-12-01",
+   "city": "Kangar (Arau)",
+   "country": "Malaysia",
+   "country_code": "MY",
+   "latitude": 6.44614,
+   "longitude": 100.245,
+   "range": "210.187.51.0/25",
+   "region": "Perlis"
+  },
+  "place 8.8.8.8": {
+   "built": "2026-12-01",
+   "city": "Mountain View",
+   "country": "United States",
+   "country_code": "US",
+   "latitude": 37.422,
+   "longitude": -122.085,
+   "range": "8.8.8.0/24",
+   "region": "California"
+  },
+  "place 9.9.9.9": {
+   "built": "2026-12-01",
+   "city": "Berkeley (North Berkeley)",
+   "country": "United States",
+   "country_code": "US",
+   "latitude": 37.8806,
+   "longitude": -122.268,
+   "range": "9.9.9.0/24",
+   "region": "California"
+  }
+ },
+ "recorded_at": "2026-12-25T06:19:40Z"
+}

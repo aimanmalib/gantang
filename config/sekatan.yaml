@@ -1,0 +1,19 @@
+# sanctions-screen. Files read by skrip/sekatan_sqlite.py; the service itself reads only the summary made from them.
+# The UN list is not read: its site allows personal, non-commercial copies only. The UK list carries the UN designations with their UN reference numbers.
+files:
+  sdn.csv: {url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV"}
+  sdn-alias.csv: {url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/ALT.CSV"}
+  consolidated.csv: {url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONS_PRIM.CSV"}
+  consolidated-alias.csv: {url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONS_ALT.CSV"}
+  uk.csv: {url: "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv"}
+  eu.csv:
+    page: https://data.europa.eu/api/hub/search/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions
+    link: https://webgate[^"\s]+csvFullSanctionsList_1_1[^"\s]+
+lists:  # entries_min: fewer entries than this means a truncated file, and the old summary is kept
+  ofac-sdn: {name: OFAC SDN List, url: "https://sanctionslist.ofac.treas.gov/Home/SdnList", entries_min: 17500}
+  ofac-other: {name: OFAC Consolidated (non-SDN) List, url: "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList", entries_min: 430}
+  eu: {name: EU consolidated financial sanctions list, url: "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions", entries_min: 7200}
+  uk: {name: UK Sanctions List with the UN designations, url: "https://www.gov.uk/government/publications/the-uk-sanctions-list", entries_min: 5800}
+# Dropped from both ends of a company name, together with the suffixes in config/syarikat.yaml ("Gazprombank Joint Stock Company" = "Gazprombank").
+legal_forms: [joint stock company, public joint stock company, open joint stock company, closed joint stock company, limited liability company, joint stock commercial bank,
+              pjsc, ojsc, cjsc, jsc, pao, oao, zao, ooo, ao, fze, fzco, fzc, dmcc, wll]

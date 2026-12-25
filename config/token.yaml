@@ -41,6 +41,8 @@ tokens:  # symbol (as written, case ignored) -> contract
     USDT0: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"
     WETH: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"
     ARB: "0x912CE59144191C1204E64559FE8253a0e49E6548"
+# Decimals of the listed tokens that chain-proof follows from one chain to another; the same on every chain in the list.
+cross_chain_decimals: {USDC: 6, USDT: 6, DAI: 18, WETH: 18}
 # Balances at these addresses are reported next to the supply; they are not taken off it.
 burn: ["0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dEaD"]
 # Where wash-trading looks for the pools of a token: Uniswap factories, and the tokens a pool is paired with, in this order.

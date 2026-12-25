@@ -297,9 +297,100 @@ def wash(recording, case):
     return wash_on_chain(recording, case)
 
 
+# --- P2a services --------------------------------------------------------------------------------------------------------------------------
+def listed(recording, case):
+    """`grep` over the published files: matched when some line holds every word of the case."""
+    return {"matched": sum(recording["grep"][" ".join(case["grep"])].values()) > 0}
+
+
+def sealed(recording, case):
+    said = recording["seal"][case["id"]]
+    if "claimed" in case:
+        return {"authentic": said == case["claimed"]}
+    return {"authentic": bool(re.search(r"Verified OK|Verified Successfully|(?m:: OK$)", said))}
+
+
+def located(recording, case):
+    """The CSV row of the same file, and the longest prefix in `dig` output."""
+    row = recording["dbip"][case["ip"]]
+    lines = [line.strip('"').split(" | ") for line in recording["dig"][case["origin"]].splitlines()]
+    best = max(lines, key=lambda line: int(line[1].split("/")[1]))
+    return {"country_code": row[3], "city": row[5], "latitude": float(row[6]), "longitude": float(row[7]), "prefix": best[1], "asn": int(best[0].split()[0])}
+
+
+def validator(recording, case):
+    """Balance and slashing from the state reply; efficiency from the sums in the rewards reply."""
+    rows = [row for key, held in recording["http"].items() if "/states/head/validators" in key for row in json.loads(held["body"])["data"]]
+    mine = next(row for row in rows if row["index"] == str(case["index"]))
+    found = {"effective_balance": int(mine["validator"]["effective_balance"]), "slashed": mine["validator"]["slashed"], "status": mine["status"]}
+    for key, held in recording["http"].items():
+        if "/rewards/attestations/" in key and key.endswith(f'["{case["index"]}"]') and held["status"] == 200:
+            data = json.loads(held["body"])["data"]
+            ideal = next(row for row in data["ideal_rewards"] if row["effective_balance"] == mine["validator"]["effective_balance"])
+            got, best = (sum(Fraction(row[part]) for part in ("head", "target", "source")) for row in (data["total_rewards"][0], ideal))
+            found["attestation_efficiency_pct"] = round(float(got * 100 / best), 2)
+    return found
+
+
+def sky(recording, case):
+    """Mean of the agencies' own highs and lows over the hours of the case, and the reading of the nearest station, from the raw replies."""
+    lat, lon = case["at"]
+    now = datetime.fromisoformat(recording["recorded_at"])
+    held = {key: json.loads(value["body"]) for key, value in recording["http"].items() if value["status"] == 200 and "tgftp" not in key}
+    short = f"{lat:.3f}".rstrip("0").rstrip("."), f"{lon:.3f}".rstrip("0").rstrip(".")
+    model = next(body for key, body in held.items() if "api.open-meteo.com" in key and f"latitude={short[0]}&longitude={short[1]}&" in key)
+    offset = timedelta(seconds=model["utc_offset_seconds"])
+    local = (now + offset).replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    start = local if "hours" in case else local.replace(hour=0) + timedelta(days=case["day"])
+    stop = start + timedelta(hours=case.get("hours", 24))
+    agencies = [dict(zip(map(datetime.fromisoformat, model["hourly"]["time"]), model["hourly"]["temperature_2m"], strict=True))]
+    for key, body in held.items():
+        if "api.met.no" in key and f"lat={short[0]}&lon={short[1]}" in key:
+            agencies.append({datetime.fromisoformat(row["time"]).replace(tzinfo=None) + offset: row["data"]["instant"]["details"]["air_temperature"]
+                             for row in body["properties"]["timeseries"] if "next_1_hours" in row["data"]})
+        if f"/points/{lat:.4f},{lon:.4f}".rstrip("0") in key:
+            grid = body["properties"]
+            hourly = next(b for k, b in held.items() if f"/gridpoints/{grid['gridId']}/{grid['gridX']},{grid['gridY']}/forecast/hourly" in k)
+            agencies.append({datetime.fromisoformat(row["startTime"]).replace(tzinfo=None): (row["temperature"] - 32) / 1.8 for row in hourly["properties"]["periods"]})
+    highs, lows = [], []
+    for series in agencies:
+        inside = [value for moment, value in series.items() if start <= moment < stop]
+        if len(inside) >= 0.9 * (stop - start) / timedelta(hours=1):
+            highs.append(max(inside))
+            lows.append(min(inside))
+    figures = {"temp_max_c": round(sum(highs) / len(highs), 1), "temp_min_c": round(sum(lows) / len(lows), 1)}
+    if "station" in case:  # the airport named in the case; group 6 of its report is "12/10", with M for minus
+        report = next(value["body"] for key, value in recording["http"].items() if key.endswith(f"/{case['station']}.TXT"))
+        group = next(part for part in report.split() if part.count("/") == 1 and part.replace("M", "").replace("/", "").isdigit() and len(part) <= 7)
+        return figures | {"temperature_c": int(group.split("/")[0].replace("M", "-"))}
+    stations = {row["icaoId"]: row for key, body in held.items() if "aviationweather" in key for row in body
+                if row.get("temp") is not None and now.timestamp() - row["obsTime"] <= 6000}
+    near = min(stations.values(), key=lambda row: (row["lat"] - lat) ** 2 + ((row["lon"] - lon) * math.cos(math.radians(lat))) ** 2)
+    return figures | {"temperature_c": near["temp"]}
+
+
+def cross_chain(recording, case):
+    """What `cast` printed: contract code compared byte by byte, receipts compared by token amount, a header compared with the block itself."""
+    said = recording["cast"]
+    if "code" in case:
+        codes = [bytes.fromhex(said[f"{chain} code {case['code']}"].removeprefix("0x")) for chain in case["on"]]
+        apart = sum(len(set(column)) > 1 for column in zip(*codes, strict=False))
+        return {"consistent": len({len(code) for code in codes}) == 1 and apart <= 128}  # at most four 32-byte values
+    if "receipts" in case:
+        (gone, arrived), sums = [json.loads(said[f"{chain} receipt {tx} --json"]) for tx, chain in case["receipts"]], []
+        for receipt, side in ((gone, 1), (arrived, 2)):
+            sums.append({int(log["data"], 16) for log in receipt["logs"] if len(log["topics"]) == 3
+                         and log["topics"][0].startswith("0xddf252ad") and log["topics"][side][-40:] == gone["from"][-40:]})
+        done = all(int(receipt["status"], 16) == 1 for receipt in (gone, arrived))
+        return {"consistent": done and any(0.97 * out <= back <= out for out in sums[0] for back in sums[1])}
+    real = json.loads(said[f"ethereum block {case['block']} --json"])["data"]
+    return {"consistent": real["hash"] == case["claimed"] and all(real[field] == value for field, value in case["header"].items())}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
-         "wash-trading": wash}
+         "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
+         "chain-proof": cross_chain}
 
 
 def expected(service, recording, case):

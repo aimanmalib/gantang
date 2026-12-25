@@ -1,0 +1,13 @@
+[
+ {"id": "first-validator", "params": {"validator_index": "1"}, "index": 1, "expected": {"effective_balance": 32000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
+ {"id": "question-scored-form", "params": {"question": "Effective balance of Ethereum beacon-chain validator index 500000, in gwei"}, "index": 500000, "expected": {"effective_balance": 0, "slashed": false, "status": "withdrawal_done"}},
+ {"id": "slashed-early", "params": {"question": "Is validator #20075 slashed?"}, "index": 20075, "expected": {"effective_balance": 0, "slashed": true, "status": "withdrawal_done"}},
+ {"id": "index-5", "params": {"validator_index": "5"}, "index": 5, "expected": {"effective_balance": 32000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
+ {"id": "genesis-zero", "params": {"validator_index": "0"}, "index": 0, "expected": {"effective_balance": 34000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
+ {"id": "thousands-separator", "edge": true, "params": {"question": "How is validator 1,234,567 performing?"}, "index": 1234567, "expected": {"effective_balance": 0, "slashed": false, "status": "withdrawal_done"}},
+ {"id": "recent-two-million", "params": {"question": "What is the status of Ethereum validator 2200000?"}, "index": 2200000, "expected": {"effective_balance": 0, "slashed": false, "status": "withdrawal_done"}},
+ {"id": "public-key", "edge": true, "params": {"validator_index": "0xa1d1ad0714035353258038e964ae9675dc0252ee22cea896825c01458e1807bfad2f9969338798548d9858a571f7425c"}, "index": 1, "expected": {"effective_balance": 32000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
+ {"id": "large-balance", "params": {"question": "Attestation performance of validator index 1900000"}, "index": 1900000, "expected": {"effective_balance": 32000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
+ {"id": "does-not-exist", "edge": true, "params": {"validator_index": "99999999"}, "verdict": "not_found"},
+ {"id": "not-a-number", "edge": true, "params": {"validator_index": "abc"}, "verdict": "insufficient_input"}
+]

@@ -1,0 +1,279 @@
+"""Weather: which place, which hours, what each agency forecasts for them, and what the nearest station measures now."""
+import datetime as dt
+import math
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from functools import cache
+
+import yaml
+
+from teras import syarikat
+from teras.klien import SourceDown
+from teras.tetapan import ROOT
+
+COORDS = re.compile(r"(?<![\d.])(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?![\d.])")
+WORD = r"[^\W\d_a-z][\w'’.-]*"
+NAME = rf"{WORD}(?:\s+(?:(?:de|la|le|el|of|upon|am|an|der|du|sur|da|do|di|des|del|los|las)\s+){{0,2}}{WORD}){{0,4}}"
+AFTER = re.compile(rf"\b(?:[Ii]n|[Ff]or|[Aa]t|[Nn]ear|[Aa]round|[Oo]f)\s+(?:the\s+)?(?:city\s+of\s+)?({NAME}(?:,\s*{NAME}){{0,2}})")
+ANY = re.compile(rf"{NAME}(?:,\s*{NAME}){{0,2}}")
+PLAIN = re.compile(r"\b(?:in|for|at|near)\s+([a-z][a-z' -]{2,60})")
+DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+@cache
+def settings():
+    return yaml.safe_load((ROOT / "config" / "cuaca.yaml").read_text(encoding="utf-8"))
+
+
+def trimmed(name):
+    """Drop words that are never a place from both ends of a run of capitalised words."""
+    parts = [part.split() for part in name.split(",")]
+    skip = set(settings()["not_places"])
+    for words in parts:
+        while words and words[0].strip(".") in skip:
+            words.pop(0)
+        while words and words[-1].strip(".") in skip:
+            words.pop()
+    return ", ".join(" ".join(words).rstrip(".") for words in parts if words)
+
+
+def place_name(text):
+    """The place a question names, or None. Capitalised words after "in", "for", "at"; then any capitalised words; then plain words after "in"."""
+    for pattern in (AFTER, ANY):
+        found = [name for m in pattern.finditer(text) if (name := trimmed(m.group(m.lastindex or 0)))]
+        if found:
+            return found[0]
+    for match in PLAIN.finditer(text):
+        words = []
+        for word in match.group(1).split():
+            if word in settings()["stop_words"]:
+                break
+            words.append(word)
+        if words:
+            return " ".join(words[:4])
+    return None
+
+
+@dataclass(frozen=True)
+class Place:
+    name: str
+    lat: float
+    lon: float
+    country: str = ""
+
+
+def fold(text):
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if c.isalnum())
+
+
+async def find(client, name):
+    """(Place, reading) for a name or "latitude,longitude"; (None, reading) when the gazetteer has none."""
+    coords = COORDS.fullmatch(name.strip())
+    if coords:
+        lat, lon = float(coords[1]), float(coords[2])
+        return (Place(f"{lat}, {lon}", lat, lon) if abs(lat) <= 90 and abs(lon) <= 180 else None), None
+    name = settings()["same_place"].get(name.lower().rstrip("."), name)
+    city, _, rest = (part.strip() for part in name.partition(","))
+    country, region, written = syarikat.place(rest or city)
+    if not rest and written:
+        shorter = re.sub(rf"\s+{re.escape(written)}\.?$", "", city, flags=re.I)  # "London UK", "Paris Texas"; never "Mexico City"
+        if shorter == city:
+            country = region = None
+        city = shorter
+    reading = await client.fetch("open-meteo-places", params={"name": city, "count": 20})
+    rows = [row for row in reading.json().get("results") or [] if row.get("feature_code", "").startswith(("PPL", "ADM", "PCL", "ISL"))]
+    if country:
+        rows = [row for row in rows if row.get("country_code") == country]
+        state = syarikat.settings()["us_states"].get(region.partition("-")[2]) if region else None
+        rows = [row for row in rows if not state or (row.get("admin1") or "").lower() == state]
+    elif rest:
+        wanted = [fold(part) for part in rest.split(",")]
+        rows = [row for row in rows if any(w and w in {fold(row.get(k) or "") for k in ("country", "admin1", "admin2", "country_code")} for w in wanted)]
+    same = [row for row in rows if fold(row["name"]) == fold(city)] or rows[:1]
+    if not same:
+        return None, reading
+    weight = settings()["city_weight"]  # Singapore the city, not the country; Penang the state, not a village elsewhere
+    best = max(same, key=lambda row: ((row.get("population") or 0) * (weight if row["feature_code"].startswith("PPL") else 1), row["feature_code"].startswith("PPL")))
+    state = f", {best['admin1']}" if best.get("country_code") == "US" and best.get("admin1") else ""
+    land = best.get("country") or best.get("country_code", "")
+    return Place(", ".join(dict.fromkeys(part for part in (f"{best['name']}{state}", land) if part)), best["latitude"], best["longitude"],
+                 best.get("country_code", "")), reading
+
+
+@dataclass(frozen=True)
+class Window:
+    start: dt.datetime   # local clock time
+    end: dt.datetime
+    label: str
+
+
+def a_day(day, today, label=None):
+    start = dt.datetime.combine(day, dt.time())
+    return Window(start, start + dt.timedelta(days=1), label or f"on {day:%A} {day.day} {day:%B}" + (f" {day.year}" if day.year != today.year else ""))
+
+
+def date_in(text, today):
+    """A written date: 2026-12-26, 26 December, December 26. Without a year: the next one."""
+    iso = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", text)
+    month = "|".join(MONTHS)
+    words = re.search(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({month})[a-z]*(?:,?\s+(\d{{4}}))?|"
+                      rf"\b({month})[a-z]*\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?", text)
+    try:
+        if iso:
+            return dt.date(*map(int, iso.groups()))
+        if words:
+            day, name, year = words.group(1, 2, 3) if words.group(1) else (words.group(5), words.group(4), words.group(6))
+            found = dt.date(int(year or today.year), MONTHS.index(name) + 1, int(day))
+            return found if year or found >= today else found.replace(year=today.year + 1)
+    except ValueError:
+        return None
+    return None
+
+
+def window(text, hours, now):
+    """The local hours a question asks about, from `now` (local clock). Without any time word: the next `default_hours`."""
+    text, hour = text.lower(), now.replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    today = hour.date()
+    ahead = re.search(r"\b(?:next|coming|following)\s+(\d{1,3})\s+(hour|day)s?|\b(\d{1,3})[- ](hour|day)s?\b", text)
+    if ahead and not hours:
+        hours = int(ahead.group(1) or ahead.group(3)) * (24 if "day" in ahead.group(2, 4) else 1)
+    written = date_in(text, today)
+    if written:
+        return a_day(written, today)
+    if "day after tomorrow" in text:
+        return a_day(today + dt.timedelta(days=2), today)
+    if "tomorrow" in text:
+        return a_day(today + dt.timedelta(days=1), today)
+    if hours:
+        return Window(hour, hour + dt.timedelta(hours=hours), f"over the next {hours} hours")
+    if "tonight" in text:
+        night = settings()["night"]
+        start = max(hour, dt.datetime.combine(today, dt.time(night["start"])))
+        return Window(start, dt.datetime.combine(today, dt.time(night["start"])) + dt.timedelta(hours=night["hours"]), "tonight")
+    if "weekend" in text:
+        start = dt.datetime.combine(today + dt.timedelta(days=(5 - today.weekday()) % 7 if today.weekday() != 6 else 0), dt.time())
+        end = start + dt.timedelta(days=2 if today.weekday() != 6 else 1)
+        return Window(max(start, hour), end, f"this weekend ({start.day} {start:%B} to {(end - dt.timedelta(days=1)).day} {end - dt.timedelta(days=1):%B})")
+    for index, name in enumerate(DAYS):
+        if re.search(rf"\b{name}\b", text):
+            return a_day(today + dt.timedelta(days=(index - today.weekday()) % 7), today)
+    if re.search(r"\btoday\b", text):
+        return Window(hour, dt.datetime.combine(today + dt.timedelta(days=1), dt.time()), f"for the rest of today, {today.day} {today:%B}")
+    return Window(hour, hour + dt.timedelta(hours=settings()["default_hours"]), f"over the next {settings()['default_hours']} hours")
+
+
+@dataclass
+class Series:
+    """One agency's hourly forecast, keyed by hour in UTC."""
+    agency: str
+    reading: object
+    temperature: dict = field(default_factory=dict)
+    rain: dict = field(default_factory=dict)
+    code: dict = field(default_factory=dict)
+
+    def inside(self, start, end):
+        """(high, low, peak rain chance or None) for the hours in [start, end], or None when too few of them are covered."""
+        hours = max(1, round((end - start).total_seconds() / 3600))
+        held = [value for moment, value in self.temperature.items() if start <= moment < end]
+        if len(held) < hours * settings()["coverage_min"]:
+            return None
+        rain = [value for moment, value in self.rain.items() if start <= moment < end]
+        return max(held), min(held), max(rain) if rain else None
+
+
+def utc(text):
+    moment = dt.datetime.fromisoformat(text)
+    return (moment if moment.tzinfo else moment.replace(tzinfo=dt.UTC)).astimezone(dt.UTC)
+
+
+def values(moments, column):
+    return {utc(moment): value for moment, value in zip(moments, column or [], strict=False) if value is not None}
+
+
+async def open_meteo(client, place):
+    """(Series, seconds the local clock is ahead of UTC)."""
+    reading = await client.fetch("open-meteo", params={"latitude": round(place.lat, 3), "longitude": round(place.lon, 3), "timezone": "auto", "forecast_days": 16,
+                                                       "hourly": "temperature_2m,precipitation_probability,weather_code"})
+    body = reading.json()
+    hourly, offset = body.get("hourly") or {}, body.get("utc_offset_seconds")
+    if not hourly.get("time") or offset is None:
+        raise SourceDown("Open-Meteo returned no hourly forecast")
+    zone = dt.timezone(dt.timedelta(seconds=offset))
+    moments = [dt.datetime.fromisoformat(moment).replace(tzinfo=zone).isoformat() for moment in hourly["time"]]
+    return Series("Open-Meteo", reading, *(values(moments, hourly.get(k)) for k in ("temperature_2m", "precipitation_probability", "weather_code"))), offset
+
+
+async def met_norway(client, place):
+    reading = await client.fetch("met-norway", params={"lat": round(place.lat, 3), "lon": round(place.lon, 3)})
+    rows = reading.json()["properties"]["timeseries"]
+    return Series("MET Norway", reading, {utc(r["time"]): r["data"]["instant"]["details"]["air_temperature"] for r in rows if "next_1_hours" in r["data"]})
+
+
+async def nws(client, place):
+    point = (await client.fetch("nws", path=f"/points/{round(place.lat, 4)},{round(place.lon, 4)}")).json()["properties"]
+    reading = await client.fetch("nws", path=f"/gridpoints/{point['gridId']}/{point['gridX']},{point['gridY']}/forecast/hourly")
+    series = Series("US National Weather Service", reading)
+    for row in reading.json()["properties"]["periods"]:
+        moment, value = utc(row["startTime"]), row["temperature"]
+        series.temperature[moment] = (value - 32) * 5 / 9 if row["temperatureUnit"] == "F" else value
+        if (chance := (row.get("probabilityOfPrecipitation") or {}).get("value")) is not None:
+            series.rain[moment] = chance
+    return series
+
+
+def distance_km(lat1, lon1, lat2, lon2):
+    a, b, c, d = map(math.radians, (lat1, lon1, lat2, lon2))
+    return 12742 * math.asin(math.sqrt(math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2))
+
+
+def report(text):
+    """(time in UTC, whole degrees Celsius) of a METAR file: a line with the date and time, then the report."""
+    first, _, rest = text.partition("\n")
+    found = re.search(r"\s(M?)(\d\d)/(?:M?\d\d)?(?=[\s=]|$)", rest)
+    if not found:
+        raise SourceDown("the station's report has no temperature")
+    try:
+        moment = dt.datetime.strptime(first.strip(), "%Y/%m/%d %H:%M").replace(tzinfo=dt.UTC)
+    except ValueError:
+        raise SourceDown("the station's report has no time") from None
+    return moment, -int(found[2]) if found[1] else int(found[2])
+
+
+async def listed_station(client, place):
+    """The same as `station`, from the files of the listed stations close to the place, nearest first."""
+    rule, now = settings()["station"], client.now()
+    near = sorted((distance_km(place.lat, place.lon, lat, lon), code, name) for code, (lat, lon, name) in settings()["stations"].items())
+    for apart, code, name in near[:2]:
+        if apart > rule["near_km"]:
+            break
+        try:
+            reading = await client.fetch("metar-station", path=f"/{code}.TXT")
+            observed, value = report(reading.body.decode("ascii", "replace"))
+        except SourceDown:
+            continue
+        if now - observed <= dt.timedelta(minutes=rule["max_age_min"]):
+            return {"id": code, "name": name, "temperature": value, "observed": observed, "distance_km": round(apart)}, reading
+    return None
+
+
+async def station(client, place):
+    """The nearest station with a fresh temperature: ({id, name, temperature, observed, distance_km}, reading)."""
+    if held := await listed_station(client, place):
+        return held
+    rule, now = settings()["station"], client.now().timestamp()
+    for box in rule["box_deg"]:
+        wide = min(box / max(math.cos(math.radians(place.lat)), 0.1), 20)
+        corners = (max(place.lat - box, -90), max(place.lon - wide, -180), min(place.lat + box, 90), min(place.lon + wide, 180))
+        try:
+            reading = await client.fetch("metar", params={"bbox": ",".join(f"{c:.2f}" for c in corners), "format": "json"})
+            rows = reading.json()
+        except SourceDown:  # an empty box is answered with 204
+            continue
+        fresh = [row for row in rows if row.get("temp") is not None and now - row["obsTime"] <= rule["max_age_min"] * 60]
+        if fresh:
+            row = min(fresh, key=lambda r: (distance_km(place.lat, place.lon, r["lat"], r["lon"]), r["icaoId"]))
+            return {"id": row["icaoId"], "name": (row.get("name") or row["icaoId"]).split(",")[0], "temperature": row["temp"],
+                    "observed": dt.datetime.fromtimestamp(row["obsTime"], dt.UTC), "distance_km": round(distance_km(place.lat, place.lon, row["lat"], row["lon"]))}, reading
+    raise SourceDown("no weather station near the place reported in the last hours")

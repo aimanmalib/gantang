@@ -57,3 +57,27 @@ sources:
     label: Open-Meteo weather forecast
     url: https://api.open-meteo.com/v1/forecast
     cache_s: 3600
+  open-meteo-places:
+    label: Open-Meteo geocoding (GeoNames)
+    url: https://geocoding-api.open-meteo.com/v1/search
+    cache_s: 86400
+  met-norway:
+    label: MET Norway location forecast
+    url: https://api.met.no/weatherapi/locationforecast/2.0/compact
+    cache_s: 3600
+  nws:
+    label: US National Weather Service forecast
+    url: https://api.weather.gov
+    cache_s: 3600
+  metar:
+    label: Aviation Weather Center METAR observations (NOAA)
+    url: https://aviationweather.gov/api/data/metar
+    cache_s: 600
+  metar-station:
+    label: METAR report of one station (NOAA National Weather Service)
+    url: https://tgftp.nws.noaa.gov/data/observations/metar/stations
+    cache_s: 300
+  beacon:
+    label: Ethereum beacon chain, public API (read only)
+    url: https://ethereum-beacon-api.publicnode.com/eth/v1/beacon
+    cache_s: 120
