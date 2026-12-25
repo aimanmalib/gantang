@@ -79,7 +79,8 @@ async def answer(ask, client):
         parts.append(f"failures went from {found['f0']} before the change to {found['f1']} after it"
                      + (f" ({passed[0]} passed before, {passed[1]} after)" if None not in passed else "") + ". The failing tests are not named.")
     if kept and not found["by_count"]:
-        parts.append(f"{listed(kept)} {'still ' if verdict != 'pass' else ''}pass{'es' if len(kept) == 1 else ''}{'' if verdict != 'pass' else ' before and after the change'}.")
+        verb = "passes" if len(kept) == 1 else "pass"
+        parts.append(f"{listed(kept)} {verb} before and after the change." if verdict == "pass" else f"{listed(kept)} still {verb}.")
     if found["fixed"]:
         parts.append(f"Fixed by the change: {listed(found['fixed'])}.")
     if found["still"]:
@@ -88,7 +89,8 @@ async def answer(ask, client):
         parts.append(f"Ran before but not after, so not checked: {listed(found['gone'])}.")
     if pending:
         parts.append(f"Still running: {listed(pending)}.")
-    head = {"fail": "Yes:", "pass": "No regression:" if kept and not found["fixed"] else "No regression was found.", "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
+    clean = "No regression:" if kept and not found["fixed"] else "No regression was found."
+    head = {"fail": "Yes:", "pass": clean, "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
     if verdict == "pass" and not parts:
         if after.read_anything() and not found["f1"]:
             parts.append("Every test that was read passes after the change.")
