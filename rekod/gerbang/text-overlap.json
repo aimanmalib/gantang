@@ -1,8 +1,8 @@
 {
  "service": "text-overlap",
  "passed": true,
- "checked_at": "2026-12-25T21:08:04Z",
- "release": "34fca80f7769",
+ "checked_at": "2026-12-25T21:38:29Z",
+ "release": "94e2d0794f1f",
  "version": "1.0.1",
  "register": "PLAGIARISM_DETECTION_GENERAL",
  "yaml": {
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.9,
-  "max_s": 0.9,
+  "p95_s": 0.63,
+  "max_s": 0.91,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

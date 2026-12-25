@@ -1,8 +1,8 @@
 {
  "service": "paper-search",
  "passed": true,
- "checked_at": "2026-12-25T21:08:24Z",
- "release": "34fca80f7769",
+ "checked_at": "2026-12-25T21:39:08Z",
+ "release": "94e2d0794f1f",
  "version": "1.0.1",
  "register": "ACADEMIC_SEARCH_GENERAL",
  "yaml": {
@@ -33,8 +33,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 7.2,
-  "max_s": 8.12,
+  "p95_s": 5.07,
+  "max_s": 5.2,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

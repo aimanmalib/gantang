@@ -325,6 +325,9 @@ def test_an_it_load_is_not_given_as_the_total():
         ("patch-check", "The build failed. Is the patch broken?", "The checks did not pass"),
         ("patch-check", "All 20 tests passed. Did CI pass?", "Yes, the checks passed"),
         ("fare-rules", "The fare is non-refundable. Is the ticket non-refundable?", "The fare is non-refundable"),
+        ("fare-rules", "Ticket cost $480, cancellation fee $200, partly refundable. Is it non-refundable?", "The fare is partly refundable"),
+        ("fare-rules", "Can I cancel? The ticket is non-refundable.", "No, the fare is non-refundable"),
+        ("fare-rules", "Is a non-refundable ticket ever refunded when I cancel?", "The fare is non-refundable"),
         ("product-code", "Is 4006381333932 an invalid EAN?", "This product is likely counterfeit"),
         ("document-seal", "The signing certificate expired on 2025-03-01 and the document was signed on 2025-06-10. Is the document forged?", "Not valid as it stands"),
         ("text-overlap", 'Are these texts independent? Text A: "the cat sat on the mat all day long" Text B: "a dog stood by the door in winter snow"', "No significant word"),
@@ -341,6 +344,7 @@ def test_the_opening_word_faces_the_question(service, question, start):
         ("Yes. Sberbank matches 6 entries.", "Can we do business with Sberbank?", ["(?:can|may) we", "safe"], "Sberbank matches 6 entries."),
         ("No. X does not match.", "We may pay X. Is X sanctioned?", ["(?:can|may) we", "safe"], "No. X does not match."),
         ("Yes. The certificate is valid.", "Has it expired?", [r"expir\w*"], "The certificate is valid."),
+        ("Yes. example.com has 1 MX record.", "Is there no MX record?", ["no"], "example.com has 1 MX record."),
         ("Not enough input.", "Has it expired?", [r"expir\w*"], "Not enough input."),
     ],
 )

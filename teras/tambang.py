@@ -103,11 +103,15 @@ def labelled(text):
     return found, currency, loose
 
 
+ASKED_WHETHER = re.compile(r"(?:^|[,;:]\s*)\s*(?:so\s+|and\s+)?(?:is|are|was|isn't|aren't)\b[^,;:]*$", re.I)  # "Is the ticket" before "non-refundable?"
+
+
 def stated(text):
     """True / False when the conditions say so, else None. "Is it refundable?" is a question, "a refundable ticket" is not."""
     if re.search(r"\brefundable\s+or\s+non[- ]?refundable\b|\bnon[- ]?refundable\s+or\s+refundable\b", text, re.I):
         return None, False
-    if NOT_REFUNDABLE.search(text):
+    denied = [(start, m) for start, end in sentences(text) for m in NOT_REFUNDABLE.finditer(text, start, end)]
+    if any(not ASKED_WHETHER.search(text[start:m.start()]) or AS_NOUN.match(text, m.end()) for start, m in denied):
         return False, False
     for start, end in sentences(text):
         for match in REFUNDABLE.finditer(text, start, end):

@@ -1,8 +1,8 @@
 {
  "service": "validator-duty",
  "passed": true,
- "checked_at": "2026-12-25T21:07:46Z",
- "release": "34fca80f7769",
+ "checked_at": "2026-12-25T21:38:45Z",
+ "release": "94e2d0794f1f",
  "version": "1.0.0",
  "register": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
  "yaml": {
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.81,
-  "max_s": 4.7,
+  "p95_s": 2.29,
+  "max_s": 2.91,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

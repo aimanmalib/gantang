@@ -1,8 +1,8 @@
 {
  "service": "weather",
  "passed": true,
- "checked_at": "2026-12-25T21:12:18Z",
- "release": "34fca80f7769",
+ "checked_at": "2026-12-25T21:38:25Z",
+ "release": "94e2d0794f1f",
  "version": "1.0.1",
  "register": "WEATHER_FORECAST_GENERAL",
  "yaml": {
@@ -36,8 +36,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.7,
-  "max_s": 0.79,
+  "p95_s": 2.81,
+  "max_s": 4.29,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

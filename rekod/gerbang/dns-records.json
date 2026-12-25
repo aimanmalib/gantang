@@ -1,8 +1,8 @@
 {
  "service": "dns-records",
  "passed": true,
- "checked_at": "2026-12-25T00:32:28Z",
- "release": "0372bc605a45",
+ "checked_at": "2026-12-25T21:38:37Z",
+ "release": "94e2d0794f1f",
  "version": "1.0.0",
  "register": "DNS_RECORD_LOOKUP_GENERAL",
  "yaml": {
@@ -35,13 +35,13 @@
   "doh-google"
  ],
  "ssrf": {
-  "tests_passed": 41,
+  "tests_passed": 62,
   "inside_address": "refused"
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.5,
-  "max_s": 0.59,
+  "p95_s": 2.7,
+  "max_s": 2.79,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

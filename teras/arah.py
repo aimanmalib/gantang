@@ -25,7 +25,7 @@ def asked(question):
 
 def plain_lead(answer):
     rest = answer[LEAD.match(answer).end():] if LEAD.match(answer) else answer
-    return rest[0].upper() + rest[1:]
+    return rest if "." in rest.split()[0].rstrip(".") else rest[0].upper() + rest[1:]  # a domain name keeps its small letter
 
 
 def facing(body, question, words):
