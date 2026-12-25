@@ -1,6 +1,7 @@
 """Warehouse stock: units on hand from the counts and movements given, what is free to sell, and whether to reorder."""
 
-from decimal import ROUND_CEILING
+import re
+from decimal import ROUND_CEILING, Decimal
 
 from teras import stok
 from teras.balasan import missing, reply
@@ -13,6 +14,7 @@ METHOD = (
     "at or below the reorder point; without one, reorder point = daily demand × lead time + safety stock. Several warehouses are given apart and added."
 )
 WHY_DISTINCT = "Works out on hand, available and stock position step by step and shows the sum, instead of repeating the first number in the record."
+COVER = re.compile(r"\bdays\s+(?:of|worth)\b|\bhow\s+(?:long|many\s+days)\b|\bcover\b", re.I)
 EXAMPLE = "SKU AB-1042 in Warehouse 3: 500 units on hand, 120 allocated, 200 on order, reorder point 400. How many are available and should we reorder?"
 SHOWN = {"received": "+ {} received", "returned": "+ {} returned", "shipped": "− {} shipped"}
 STOCK = ("on_hand", "counted", "system", "received", "returned", "shipped")
@@ -80,6 +82,13 @@ def needed(held, found):
     return f" The {plain(want)} units needed cannot be supplied in full: {plain(short)} short."
 
 
+def lasts(text, held, found):
+    """Days of cover, when the question asks for them."""
+    if not COVER.search(text) or not held.get("demand_day") or found["available"] < 0:
+        return ""
+    return f"The stock lasts {round(found['available'] / held['demand_day'], 1).normalize():f} days at {plain(round(held['demand_day'], 2))} units a day. "
+
+
 def counted(held, rule):
     if "counted" not in held or not (book := held.get("system", held.get("on_hand"))):
         return ""
@@ -100,6 +109,15 @@ async def answer(ask, client):
     levels = {name: level(stock) for name, stock in read.places.items()}
     known = {name: found for name, found in levels.items() if found}
     if not known:
+        for stock in read.places.values():
+            if "demand_day" in stock.figures and "lead_days" in stock.figures:
+                _, _, point, _ = reorder(stock.figures, Decimal(0))
+                safety = f" + {plain(stock.figures['safety'])} safety stock" if "safety" in stock.figures else ""
+                sums = f"{plain(stock.figures['demand_day'])} a day × {plain(stock.figures['lead_days'])} days{safety}"
+                return reply(f"The reorder point is {plain(point)} units: {sums}.", value=point, unit="units", method=METHOD,
+                             confidence="partial" if read.unread else "computed",
+                             fields={"sku": sku, "warehouse": place or None, "quantity": None, "as_of": None}, reorder_point=point,
+                             limitations=["No units on hand were given, so whether to reorder now is not answered."])
         what = f" for {sku}" if sku else ""
         if not sku and not place:
             return missing(["the sku", "the stock figures (units on hand)"], EXAMPLE, METHOD)
@@ -128,7 +146,8 @@ async def answer(ask, client):
         held = general | read.places[name].figures
         parts, plan = describe(read.places[name], found), reorder(held, found["position"])
         free = found["available"] != found["quantity"]
-        lead = f"{plain(found['quantity'])} units of {item} are on hand{where}" + (f", {plain(found['available'])} of them available" if free else "") + "."
+        left = plain(found["available"]) if found["available"] > 0 else "none"
+        lead = lasts(text, held, found) + f"{plain(found['quantity'])} units of {item} are on hand{where}" + (f", {left} of them available" if free else "") + "."
         body = lead + (f" Worked out: {'; '.join(parts)}." if parts else "") + needed(held, found) + counted(held, ask.options) + (f" {plan[0]}" if plan else "")
     else:
         plan, held = None, {}
@@ -141,7 +160,10 @@ async def answer(ask, client):
             + "."
             + (f" Available in total: {plain(total['available'])}." if total["available"] != total["quantity"] else "")
         )
-    if total["available"] < 0:
+    negative = any(found["quantity"] < 0 for found in known.values())
+    if negative:
+        body += " More units are said to have left than were there, so a figure is missing or was misread."
+    elif total["available"] < 0:
         body += f" More units are promised than exist: {plain(-total['available'])} short."
     if absent:
         body += f" The question gives no figure for {place}; the figures are for {', '.join(names)}."
@@ -153,7 +175,7 @@ async def answer(ask, client):
         value=total["quantity"],
         unit="units",
         method=METHOD,
-        confidence="partial" if unsure or absent else "computed",
+        confidence="partial" if unsure or absent or negative else "computed",
         fields={"sku": sku, "warehouse": place or ", ".join(names) or None, "quantity": total["quantity"], "as_of": day},
         available=total["available"],
         stock_position=total["position"],

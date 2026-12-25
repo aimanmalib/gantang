@@ -22,6 +22,7 @@ WHY_DISTINCT = "Recomputes the check digit, names the office that issued the num
 EXAMPLE = "Is the product with UPC 898940001016 genuine, and has it been recalled?"
 NAME = re.compile(r"(?<![\w-])[a-z]?[A-Z0-9][\w'’&+.-]*(?:\s+[a-z]?[A-Z0-9][\w'’&+.-]*)*")
 VALID = re.compile(r"\b(?:valid|check[- ]?digit|correct|exists?)\b", re.I)
+NUMBER_ASKED = re.compile(r"\b(?:real|genuine|valid)\s+(?:barcode|bar code|book number|product number|UPC|EAN|GTIN|ISBN|VIN|IMEI|code|number)\b", re.I)
 GENUINE = re.compile(r"\b(?:authentic\w*|genuine|real|fake|counterfeit|legit\w*|original)\b", re.I)
 QUOTED = re.compile(r"[\"“]([^\"”]{2,80})[\"”]")
 RETAIL = re.compile(r"\b(?:retails?|rrp|msrp|normally|usually|normal price|list price|worth|original(?:ly)?|full price)\b[^.;$€£]{0,30}$", re.I)
@@ -80,8 +81,9 @@ def cheap(text, rule):
 
 
 def words_in(name, text):
-    low = text.lower()
-    return all(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", low) for word in name.lower().split())
+    """Every word of the name stands in the text; "Note 7" is also found as "Note7"."""
+    low, name = (re.sub(r"([a-z])(\d)", r"\1 \2", part.lower()) for part in (text, name))
+    return all(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", low) for word in name.split())
 
 
 async def cpsc(client, name, codes):
@@ -209,7 +211,8 @@ async def answer(ask, client):
     if authentic is None and any(code.ok for code in codes):
         facts.append("a valid number can be copied onto a fake")
     recall, told = recall_text(notices, down, name, codes, rule["recalls_shown"]), "; ".join(facts) + "."
-    if codes and VALID.search(ask.question) and not GENUINE.search(ask.question) and not bad:
+    asked = NUMBER_ASKED.search(ask.question) or VALID.search(ask.question) and not GENUINE.search(ask.question)
+    if codes and asked and not bad:
         fine = all(code.ok is not False for code in codes)
         sentence = f"{'Yes' if fine else 'No'}: {told}{recall}"
     else:

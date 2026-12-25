@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-FAMILY = re.compile(r"-(?:v\d+|finance|protocol|lending|lend|dex|amm.*|earn|money)$")
+FAMILY = re.compile(r"-(?:v\d+|finance|protocol|lending|lend|dex|amm.*|earn|money|core-pool)$")
 
 
 @dataclass(frozen=True)

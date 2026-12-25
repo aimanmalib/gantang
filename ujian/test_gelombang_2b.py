@@ -115,6 +115,16 @@ def test_ways_to_write_a_low_price(question):
     assert ask("product-code", question)["authentic"] is False
 
 
+@pytest.mark.parametrize("title", ["Samsung Recalls Galaxy Note7 Smartphones", "Samsung Recalls Galaxy Note 7 Smartphones"])
+def test_a_model_number_with_or_without_a_space(title):
+    row = {"RecallNumber": "1", "Title": title, "RecallDate": "2016-09-15T00:00:00", "URL": "https://example.com"}
+    assert len(ask("product-code", "Was the Samsung Galaxy Note 7 recalled?", client=Source({"saferproducts": [row], "api.fda.gov": 404}))["recall_notices"]) == 1
+
+
+def test_a_real_barcode_is_a_question_about_the_number():
+    assert ask("product-code", "Is UPC 012345678905 a real barcode?")["answer"].startswith("Yes: the GTIN")
+
+
 # --- defi-yield -----------------------------------------------------------------------------------------------------------------------------
 def row(project, symbol, chain, tvl, base, reward=None, **more):
     return {
@@ -172,6 +182,20 @@ def test_best_yield_ignores_tiny_pools_and_pairs():
 def test_small_letters_are_read_for_everyday_assets():
     body = yields("aave v3 usdc ethereum apy")
     assert (body["symbol"], body["chain"], body["supply_apy"]) == ("USDC", "Ethereum", 351)
+
+
+def test_a_chain_called_after_a_coin():
+    pools = [row("venus-core-pool", "USDT", "BSC", 1e8, 2.4), row("lista-lending", "BNB", "BSC", 2e8, 0.2)]
+    body = ask("defi-yield", "Venus USDT rate on BNB Chain", client=Source({"yields.llama.fi": {"data": pools}}))
+    assert (body["project"], body["symbol"], body["supply_apy"]) == ("venus-core-pool", "USDT", 240)
+    body = ask("defi-yield", "What does Venus pay on BNB Chain?", client=Source({"yields.llama.fi": {"data": pools}}))
+    assert body["project"] == "venus-core-pool" and "No asset was recognised" in body["answer"]
+
+
+def test_markets_with_different_rates_are_less_certain():
+    pools = [row("kamino-lend", "USDC", "Solana", 2e8, 8.0, poolMeta="Vault"), row("kamino-lend", "USDC", "Solana", 1e8, 3.0, poolMeta="Main")]
+    body = ask("defi-yield", "Kamino USDC lending rate on Solana", client=Source({"yields.llama.fi": {"data": pools}}))
+    assert body["confidence"] == 0.7 and "different rates" in body["answer"]
 
 
 def test_an_asset_that_is_not_recognised_is_said():
@@ -263,6 +287,20 @@ def test_the_cost_of_a_change_comes_first_when_asked():
     assert body["change_cost"] == 130 and body["answer"].startswith("Change fee")
 
 
+def test_a_penalty_in_percent():
+    body = ask("fare-rules", "I need to cancel my $500 ticket, 40% cancellation penalty. What is refunded?")
+    assert body["refund_amount"] == 300 and body["cancellation_fee"] == 200
+
+
+def test_changes_for_an_amount_and_a_dearer_flight():
+    body = ask("fare-rules", "My fare allows changes for $99. The new flight is $45 more. How much will I pay in total?")
+    assert body["change_cost"] == 144 and body["answer"].startswith("Change fee")
+
+
+def test_no_changes_comes_first_when_a_change_is_asked():
+    assert ask("fare-rules", "Saver fare: no changes, no refunds. Can I change the date?")["answer"].startswith("No changes are permitted")
+
+
 def test_my_own_cancellation_is_not_the_airlines():
     assert ask("fare-rules", "I cancelled my flight with United yesterday. The ticket is non-refundable. Is a refund due?")["refundable"] is False
 
@@ -313,6 +351,23 @@ def test_a_warehouse_without_figures_is_named():
 )
 def test_units_of_time(demand, lead, point):
     assert ask("bin-stock", f"We sell {demand}, lead time {lead}, and have 40 units on hand. Reorder?")["reorder_point"] == point
+
+
+def test_more_shipped_than_there_was_is_not_certain():
+    body = ask("bin-stock", "SKU A-1: 200 units on hand, 1,000 shipped.")
+    assert body["quantity"] == -800 and body["confidence"] <= 0.5 and "misread" in body["answer"]
+
+
+def test_a_figure_right_after_the_warehouse():
+    assert ask("bin-stock", "Warehouse A: 100, Warehouse B: 250, Warehouse C: 75. Total inventory of SKU Z-1?")["quantity"] == 425
+
+
+def test_a_reorder_point_without_a_stock_figure():
+    assert ask("bin-stock", "Reorder point for demand of 12 per day, lead time 10 days and safety stock of 30?")["value"] == 150
+
+
+def test_days_of_cover():
+    assert ask("bin-stock", "Average inventory 200, sold 1000 per year. How many days of stock?")["answer"].startswith("The stock lasts 73 days")
 
 
 def test_an_order_that_cannot_be_met():

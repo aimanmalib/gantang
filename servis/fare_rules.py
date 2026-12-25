@@ -5,6 +5,7 @@ import re
 from teras import tambang
 from teras.balasan import missing, reply
 from teras.klien import stamp
+from teras.soalan import sentences
 
 VERSION = "1.0.0"
 METHOD = (
@@ -110,6 +111,8 @@ async def answer(ask, client):
     found = tambang.understand(text, client.now().date(), rule)
     found["international"] = bool(tambang.NOTICED.search(text))
     amounts, currency = found["amounts"], found["currency"]
+    if "cancel_fee" not in amounts and "fare" in amounts and (share := tambang.penalty_share(text)) is not None:
+        amounts["cancel_fee"] = amounts["fare"] * share / 100
     basis = tambang.BASIS.search(text)
     fee = 0 if tambang.FREE_CHANGE.search(text) else amounts.get("change_fee")
     fixed = bool(tambang.NO_CHANGE.search(text))
@@ -134,7 +137,7 @@ async def answer(ask, client):
         left = max(fare - cancel, 0)
         extra.append(f"Refund after the cancellation fee: {money(fare, currency)} − {money(cancel, currency)} = {money(left, currency)}")
     if fixed:
-        extra.append("Changes are not permitted under these conditions")
+        extra.append("No changes are permitted under these conditions")
     elif fee is not None:
         difference = amounts.get("difference", max(amounts["new_fare"] - fare, 0) if "new_fare" in amounts and fare is not None else None)
         change = fee + difference if difference is not None else None
@@ -205,4 +208,6 @@ async def answer(ask, client):
 
 
 def asks_change(question):
-    return bool(re.search(r"\bchang\w+", question, re.I)) and not re.search(r"refund|cancel|money back|cash back", question, re.I)
+    """A question about changing: its last question sentence does not ask for money back, and changing is mentioned."""
+    last = next((question[a:b] for a, b in reversed(sentences(question)) if question[a:b].rstrip().endswith("?")), question)
+    return bool(re.search(r"\bchang\w+", question, re.I)) and not re.search(r"refund|cancel|\bback\b", last, re.I)

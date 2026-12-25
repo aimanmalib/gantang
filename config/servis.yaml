@@ -296,6 +296,7 @@ servis:
     options:
       best_min_tvl_usd: 10000000   # "best yield" looks only at single-asset pools of at least this size
       small_tvl_usd: 500000
+      spread_pp: 0.5           # pools of one protocol, asset and chain that differ by more percentage points than this make the answer less certain
       others_shown: 3
       assets: [USDC, USDT, DAI, USDS, SUSDS, SUSDE, USDE, GHO, ETH, WETH, STETH, WSTETH, WBTC, BTC, CBBTC, SOL, LINK]  # read in any case; other symbols need capitals
       projects: {spark: [sparklend, spark-savings], sky: [sky-lending], maker: [sky-lending], morpho: [morpho-blue], curve: [curve-dex, curve-llamalend], compound: [compound-v3, compound-v2], uniswap: [uniswap-v2, uniswap-v3, uniswap-v4]}  # everyday name: the ids in the list

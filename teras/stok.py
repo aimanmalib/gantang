@@ -13,12 +13,13 @@ LABELS = [
     (kind, re.compile(rf"\b(?:{words})\b", re.I))
     for kind, words in (
         ("lead_days", r"lead[- ]times?"),
-        ("safety", r"safety stock|buffer stock"),
-        ("target", r"max(?:imum)?(?: stock| level)?|order[- ]up[- ]to(?: level)?|target(?: stock| level)?|par level|capacity"),
-        ("reorder_point", r"re-?order(?: point| level| threshold| at| when)?|minimum(?: stock| level)?|min(?: stock| level)|threshold|rop|replenish\w*(?: point| level)?"),
         ("demand_day", r"(?:per|a|each|every) day|daily|/ ?day|average daily (?:usage|demand|sales)"),
         ("demand_week", r"(?:per|a|each|every) week|weekly"),
         ("demand_month", r"(?:per|a|each|every) month|monthly"),
+        ("demand_year", r"(?:per|a|each|every) year|yearly|annual(?:ly)?"),
+        ("safety", r"safety stock|buffer stock"),
+        ("target", r"max(?:imum)?(?: stock| level)?|order[- ]up[- ]to(?: level)?|target(?: stock| level)?|par level|capacity"),
+        ("reorder_point", r"re-?order(?: point| level| threshold| at| when)?|minimum(?: stock| level)?|min(?: stock| level)?|threshold|rop|replenish\w*(?: point| level)?"),
         ("incoming", r"on order|incoming|inbound|in[- ]transit|on the way|arriving|expected|due in|ordered from|open purchase orders?|on po|to be received"),
         ("counted", r"physical(?:ly)? count\w*|cycle count\w*|counted|count shows|physical inventory|scan(?:ned)? count"),
         ("system", r"system(?: shows| says| count| record)?|wms(?: shows| says)?|erp(?: shows| says)?|book(?:ed)? stock|records? shows?|recorded"),
@@ -78,6 +79,9 @@ def _spans(text):
     yield at, len(text)
 
 
+PERIODS = {"demand_week": 7, "demand_month": 30, "demand_year": 365}
+
+
 def tidy(place):
     return " ".join(place.split()) if place else place
 
@@ -103,7 +107,7 @@ def read(text, today_dates=()):
                     out.asked = name
                 else:
                     current = name
-        clause = plain[start:end]
+        clause, here = plain[start:end], any(start - 12 <= at < end for at, _, _ in places)
         numbers = list(re.finditer(rf"(?<![\w.,-])({NUM})(?![\w%]|[.,]\d)", clause))
         label = next((kind for kind, pattern in LABELS if pattern.search(clause)), None)
         if not numbers:
@@ -114,6 +118,8 @@ def read(text, today_dates=()):
             label = _nearest(clause, numbers, out, current) and None
             continue
         label = label or previous
+        if label is None and here and re.fullmatch(rf"[\s:=-]*(?:{NUM})\s*(?:units?|pcs|pieces|items)?\s*", clause, re.I):
+            label = "on_hand"  # "Warehouse A: 100"
         if label is None:
             out.unread.append(number(numbers[0].group(1)))
         else:
@@ -143,10 +149,8 @@ def _days(label, value, clause):
 
 def _put(out, place, label, value):
     stock = out.places.setdefault(place, Stock())
-    if label == "demand_week":
-        label, value = "demand_day", value / 7
-    if label == "demand_month":
-        label, value = "demand_day", value / 30
+    if label in PERIODS:
+        label, value = "demand_day", value / PERIODS[label]
     held = stock.figures.get(label)
     if held is None:
         stock.figures[label] = Decimal(value)

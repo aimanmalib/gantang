@@ -42,8 +42,15 @@ def wanted(ask, pools, rule):
     symbol = ask.get("symbol").upper()
     chain = ask.get("chain")
     project = kolam.projects(ask.get("project") or text, pools, rule["projects"], bool(ask.get("project")))
-    asset = [symbol] if symbol else kolam.symbols(text, pools, set(rule["not_symbols"]), set(rule["assets"]))
+    asset = [symbol] if symbol else kolam.symbols(without(text, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"]))
     return {"project": set(project), "symbol": set(asset), "chain": kolam.chains(chain or text, pools, rule["chains"])}
+
+
+def without(text, names):
+    """"BNB Chain" names a chain, not the asset BNB."""
+    for name in (name for name in names if " " in name):
+        text = re.sub(rf"\b{re.escape(name)}\b", " ", text, flags=re.I)
+    return text
 
 
 def native(symbols, rule):
@@ -125,13 +132,17 @@ async def answer(ask, client):
         notes.append("small pool")
         more += f" It holds less than {size(rule['small_tvl_usd'])}, so its rate may not be a usable one."
     full = named or all(want.values()) and len({(p.project, p.symbol, p.chain) for p in found}) == 1
+    rates = [other.base for other in found if other.base is not None]
+    apart = bool(full and not named and pool.meta and rates and max(rates) - min(rates) > rule["spread_pp"])
+    if apart:
+        more += " These pools pay different rates; name the market for a certain answer."
     figure = pool.base if pool.base is not None or not pool.reward else pool.reward
     return reply(
         lead + more,
         value=points(figure or 0),
         unit="basis points",
         method=METHOD,
-        confidence="single" if full and not notes else "partial",
+        confidence="differs" if apart and not notes else "single" if full and not notes else "partial",
         fields={"supply_apy": points(figure or 0)},
         base_apy_pct=pool.base,
         reward_apy_pct=pool.reward,
