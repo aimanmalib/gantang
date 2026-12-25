@@ -75,9 +75,7 @@ async def answer(ask, client):
                          + (" and did not fail before." if baseline else
                             f"; no earlier run was given, so it is not known whether {'it' if len(new) == 1 else 'they'} failed before."))
     elif found["by_count"]:
-        passed = [side.counts.get("success") for side in (before, after)]
-        parts.append(f"failures went from {found['f0']} before the change to {found['f1']} after it"
-                     + (f" ({passed[0]} passed before, {passed[1]} after)" if None not in passed else "") + ". The failing tests are not named.")
+        parts.append(f"failures went from {found['f0']} before the change to {found['f1']} after it.")
     if kept and not found["by_count"]:
         verb = "passes" if len(kept) == 1 else "pass"
         parts.append(f"{listed(kept)} {verb} before and after the change." if verdict == "pass" else f"{listed(kept)} still {verb}.")
@@ -111,6 +109,8 @@ async def answer(ask, client):
     sure = baseline and not unclear and verdict != "inconclusive" and not (unnamed and not regression)
     limitations = ["Reads the results written in the question; it does not run the tests or fetch CI logs.",
                    "Only the outcome words listed in the method are read; a test described in other words is not counted."]
+    if found["by_count"]:
+        limitations.append("Only counts were given, so the failing tests cannot be named.")
     if not baseline:
         limitations.append("No run before the change was given: a failure may already have existed.")
     return reply(summary, verdict=verdict, method=METHOD, confidence="computed" if sure else "partial",
