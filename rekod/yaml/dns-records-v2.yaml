@@ -1,0 +1,121 @@
+version: '1'
+kind: miner
+slug: gantang-dns-records
+name: Gantang dns-records
+description: 'Records from the zone''s own name servers compared with two public resolvers; differences are shown. Asks the authoritative servers directly and compares them with two resolvers, so a stale cache or a failed DNSSEC check is visible. Sources: authoritative name servers, Cloudflare and Google public resolvers. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/dns-records
+  external_path: /m/dns-records
+  method: GET
+  description: The name is asked at the zone's own name servers and at two public resolvers. has_record is true when at least one record of the asked type comes back; the authoritative answer decides when they differ.
+  intents:
+  - DNS_RECORD_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: name
+        type: string
+        intents:
+        - '*'
+        description: Domain name
+      - name: record_type
+        type: string
+        intents:
+        - '*'
+        description: DNS record type
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - name
+  - record_type
+  properties:
+    name:
+      type: string
+      description: Domain name
+    record_type:
+      type: string
+      description: DNS record type
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    has_record:
+      type: boolean
+      description: 'Whether the DNS {type} lookup for {name} returned at least one record: 1 or true means yes, 0 or false means no'
+intent_mapping:
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: /m/dns-records
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      name:
+        from: name
+      record_type:
+        from: record_type
+    output:
+      has_record:
+        path: has_record
+semantics:
+  supported_intents:
+  - DNS_RECORD_LOOKUP_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

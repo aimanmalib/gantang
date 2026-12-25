@@ -1,0 +1,131 @@
+version: '1'
+kind: miner
+slug: gantang-invoice-match
+name: Gantang invoice-match
+description: 'Three-way match of invoice, order and goods received against the ledger, with every difference valued and explained. Recomputes the invoice line by line, values each quantity and price exception, and tests which named item explains the ledger difference. Sources: figures in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/invoice-match
+  external_path: /m/invoice-match
+  method: GET
+  description: Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price.
+  intents:
+  - INVOICE_LEDGER_RECONCILE_GENERAL
+  params:
+    query:
+      required:
+      - name: invoice
+        type: string
+        intents:
+        - '*'
+        description: Invoice number or reference
+      - name: ledger
+        type: string
+        intents:
+        - '*'
+        description: Ledger or account to reconcile against
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - invoice
+  - ledger
+  properties:
+    invoice:
+      type: string
+      description: Invoice number or reference
+    ledger:
+      type: string
+      description: Ledger or account to reconcile against
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    reconciled:
+      type: boolean
+      description: Whether the invoice and ledger figures reconcile
+    discrepancy:
+      type: number
+      description: Size of the discrepancy found
+    explanation:
+      type: string
+      description: Explanation of the reconciliation
+intent_mapping:
+  INVOICE_LEDGER_RECONCILE_GENERAL:
+    endpoint: /m/invoice-match
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      invoice:
+        from: invoice
+      ledger:
+        from: ledger
+    output:
+      reconciled:
+        path: reconciled
+      discrepancy:
+        path: discrepancy
+      explanation:
+        path: explanation
+semantics:
+  supported_intents:
+  - INVOICE_LEDGER_RECONCILE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

@@ -35,4 +35,17 @@ yaml:
   signal_mapping: {confidence_field: confidence, label_field: verdict, reason_field: answer}
   # spec = a parameter the intent specification marks required is declared required; the service itself also answers from `question` alone.
   params_required: spec
-  types: {string: string, enum: string, datetime: string, integer: integer, number: number, bool: boolean}
+  types: {string: string, enum: string, date: string, datetime: string, integer: integer, number: number, bool: boolean, list: array}
+  # intent_mapping: how the node fills `question`, and what it reads from a reply when the specification names no fields.
+  question_how: "Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it."
+  fields_without_spec: [{name: verdict, type: string}, {name: answer, type: string}]
+  reply:   # fields of every reply, whatever the intent (teras/balasan.py)
+    answer: {type: string, description: The direct answer in the first sentence}
+    verdict: {type: string, description: Short label of the result}
+    value: {type: number, description: "The figure asked for, in the unit named by unit"}
+    unit: {type: string}
+    method: {type: string, description: How the answer was worked out}
+    evidence: {type: array, description: "Sources read: name, address and time of reading"}
+    confidence: {type: number, description: From 0 to 1 by a fixed rule}
+    limits: {type: array, description: What the answer does not cover}
+    version: {type: string}

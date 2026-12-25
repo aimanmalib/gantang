@@ -1,13 +1,17 @@
 """The YAML writer, the set check and the status watcher. No network: the node is a function."""
+import asyncio
 import copy
 import json
 
 import pytest
+from ujian_emas import cases
 
-from teras import katalog, pantau, semak_pisah, yaml_jana
+from app import run
+from teras import katalog, pantau, semak_pisah, tetapan, yaml_jana
 from teras.daftar import Records
 from teras.semak_pisah import SET_FILE
 from teras.tetapan import intent_sets
+from ukur.rakaman import Replay
 
 # --- YAML --------------------------------------------------------------------------------------------------------------------------
 
@@ -35,12 +39,50 @@ def test_the_yaml_has_no_aliases_and_uses_the_leaf_id():
     (lambda d: d["endpoints"][0]["intents"].append("FX_NOW_CAD"), "not listed in semantics.supported_intents"),
     (lambda d: d["endpoints"][0].pop("description"), "description"),
     (lambda d: d["semantics"].update(supported_intents=[]), "empty"),
+    (lambda d: d.pop("input_schema"), "input_schema"),
+    (lambda d: d.pop("output_schema"), "output_schema"),
+    (lambda d: d.pop("intent_mapping"), "intent_mapping"),
+    (lambda d: d["intent_mapping"].update(FX_NOW_CAD=d["intent_mapping"]["FX_NOW_EUR"]), "intent_mapping covers"),
+    (lambda d: d["intent_mapping"]["FX_NOW_EUR"].update(output={}), "non-empty|enough properties"),
 ])
 def test_a_yaml_the_node_would_refuse_is_refused_here(damage, reason):
     doc = copy.deepcopy(yaml_jana.build("fx-midrate"))
     damage(doc)
     with pytest.raises(yaml_jana.Invalid, match=reason):
         yaml_jana.check(doc)
+
+
+@pytest.mark.parametrize("name", ["invoice-match", "fx-midrate", "dns-records"])
+def test_the_descriptors_the_node_refused_are_refused_here(name):
+    first = yaml_jana.yaml.safe_load((yaml_jana.folder() / f"{name}-v1.yaml").read_text(encoding="utf-8"))
+    with pytest.raises(yaml_jana.Invalid, match="input_schema.*output_schema.*intent_mapping"):
+        yaml_jana.check(first)
+
+
+@pytest.mark.parametrize("name", sorted(katalog.live()))
+def test_the_mapping_names_real_parameters_and_fields_the_service_returns(name):
+    row = yaml_jana.entry(name)
+    doc = yaml_jana.build(name, [row["register"], *row.get("later", [])])
+    yaml_jana.check(doc)
+    query = doc["endpoints"][0]["params"]["query"]
+    sent = {param["name"] for group in query.values() for param in group}
+    replies = [asyncio.run(run(katalog.live()[name], case["params"], Replay(name))) for case in cases(name)]
+    assert set(doc["input_schema"]["properties"]) == sent and doc["input_schema"].get("required", []) == [p["name"] for p in query.get("required", [])]
+    for part in ("input_schema", "output_schema"):
+        assert all(set(about) <= {"type", "description"} for about in doc[part]["properties"].values()), part
+    for intent, held in doc["intent_mapping"].items():
+        assert held["endpoint"] == doc["endpoints"][0]["path"] and "question" in held["input"] and set(held["input"]) <= sent
+        assert set(held["output"]) <= set(doc["output_schema"]["properties"])
+        for field in held["output"].values():
+            assert any(field["path"] in reply for reply in replies), f"{intent}: no golden reply has {field['path']}"
+
+
+def test_every_intent_of_the_catalogue_has_a_mapping():
+    for row in tetapan.services():
+        for intent in [row["register"], *row.get("later", [])]:
+            params = yaml_jana.declared_params([intent])
+            asked, given = yaml_jana.schemas([intent], params)
+            assert yaml_jana.mapping([intent], "/m/x")[intent]["output"] and asked["properties"] and given["properties"]
 
 
 def test_the_transaction_intents_must_match_the_yaml():

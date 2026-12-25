@@ -224,3 +224,12 @@ The cost is some doubt about harmless references that the question names only on
 - On 25 December 2026 the base fee of Sepolia was 1,239 wei. `cast` offered 2,481 wei as the highest fee, less than our tip of 0.01 gwei, and refused to send.
 - Every transaction now offers 2 x base fee + 1 gwei (`fee_margin_wei`). Only the base fee and the tip are paid. The base fee is read before the intent line is written, so
   a failure there leaves nothing open.
+
+## D22. Every descriptor carries input_schema, output_schema and intent_mapping
+
+- The node rejected registrations 7138, 7139 and 7140 on 25 December 2026: "input_schema is required", "output_schema is required", "intent_mapping is required". The node's
+  documentation of 8 December still calls the three blocks optional, and its free check of a YAML answers 405. `teras/skema-yaml-nod.json` now requires them.
+- `teras/yaml_jana.py` writes them from the intent specification. The node copies the whole request into `question`, and every field is read at the path of its own name,
+  because our replies already use the names and units of the specification.
+- A test runs the golden cases and fails when a mapped field is in none of the replies.
+- The repair is an `updateMiner` on the same ids with version 2 of each file. Version 1 stays public, because its hash is on chain.

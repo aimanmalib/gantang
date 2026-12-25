@@ -177,7 +177,7 @@ def test_the_hash_comes_from_the_downloaded_bytes(world):
         go(fetch=lambda url: fetch(url) + b"\n")
     go()
     signature, args, _ = chain.registers()[0]
-    assert args[1] == yaml_jana.sha256(served("fx-midrate")) and args[0].endswith("/yaml/fx-midrate-v1.yaml")
+    assert args[1] == yaml_jana.sha256(served("fx-midrate")) and args[0].endswith("/yaml/" + yaml_jana.versions("fx-midrate")[-1][1].name)
     assert args[2:4] == [ADDRESS, str(CFG["min_price_usdc"])] and json.loads(args[4]) == ["FX_NOW_EUR"]
 
 

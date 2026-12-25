@@ -17,7 +17,7 @@ from functools import cache
 
 import yaml
 
-from teras import katalog
+from teras import balasan, katalog
 from teras.tetapan import ROOT, intent_specs, limits, registration, services
 
 VERSIONED = re.compile(r"^(?P<name>[a-z0-9-]+)-v(?P<n>[0-9]+)\.yaml$")
@@ -57,6 +57,34 @@ def declared_params(intents):
     return {"query": group}
 
 
+def response_fields(intent):
+    """[{name, type, description}] the network reads for this intent."""
+    return intent_specs()[intent]["medan"] or registration()["yaml"]["fields_without_spec"]
+
+
+def schemas(intents, params):
+    """input_schema and output_schema: the same parameters and fields as everywhere else in the document."""
+    cfg = registration()["yaml"]
+    groups = params["query"]
+    declared = [*groups.get("required", []), *groups["optional"]]
+    asked = {"type": "object", "properties": {row["name"]: {"type": row["type"], "description": row["description"]} for row in declared}}
+    if groups.get("required"):
+        asked = {"type": "object", "required": [row["name"] for row in groups["required"]], "properties": asked["properties"]}
+    fields = {name: dict(about) for name, about in cfg["reply"].items()}
+    for intent in intents:
+        for field in response_fields(intent):
+            fields[field["name"]] = {"type": cfg["types"][field["type"]]} | ({"description": field["description"]} if "description" in field else {})
+    return asked, {"type": "object", "required": list(balasan.REQUIRED), "properties": fields}
+
+
+def mapping(intents, path):
+    """intent_mapping: the reply uses the field names and units of the specification, so every path is the name itself."""
+    how = registration()["yaml"]["question_how"]
+    return {intent: {"endpoint": path,
+                     "input": {"question": {"from": "question", "how": how}} | {param["name"]: {"from": param["name"]} for param in intent_specs()[intent]["param"]},
+                     "output": {field["name"]: {"path": field["name"]} for field in response_fields(intent)}} for intent in intents}
+
+
 def build(name, intents=None):
     """The YAML document of one service as a dict."""
     row = entry(name)
@@ -65,6 +93,8 @@ def build(name, intents=None):
     intents = list(intents or [row["register"]])
     path = f"/m/{name}"
     size = limits()["max_question_chars"]
+    params = declared_params(intents)
+    asked, given = schemas(intents, params)
     return {
         "version": "1",
         "kind": "miner",
@@ -81,7 +111,10 @@ def build(name, intents=None):
                          "value_num": size, "operator": "lte"}],
         "auth": {"type": "none"},
         "endpoints": [{"path": path, "external_path": path, "method": "GET", "description": module.METHOD, "intents": list(intents),
-                       "params": declared_params(intents)}],
+                       "params": params}],
+        "input_schema": asked,
+        "output_schema": given,
+        "intent_mapping": mapping(intents, path),
         "semantics": {"supported_intents": list(intents), "signal_mapping": dict(cfg["yaml"]["signal_mapping"])},
     }
 
@@ -104,6 +137,9 @@ def check(doc, intents=None):
             for param in group.get("required", []) + group.get("optional", []):
                 reasons += [f"param {param['name']} declares intent {intent} not listed in semantics.supported_intents"
                             for intent in param.get("intents", []) if intent != "*" and intent not in supported]
+    mapped = doc.get("intent_mapping") or {}
+    if sorted(mapped) != sorted(supported):
+        reasons.append(f"intent_mapping covers {sorted(mapped)}, semantics.supported_intents is {sorted(supported)}")
     if intents is not None and sorted(intents) != sorted(supported):
         reasons.append(f"transaction intents {sorted(intents)} differ from semantics.supported_intents {sorted(supported)}")
     if reasons:
