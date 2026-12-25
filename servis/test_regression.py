@@ -83,8 +83,13 @@ async def answer(ask, client):
         parts.append(f"Still running: {listed(pending)}.")
     head = {"fail": "Yes, a regression was found.", "pass": "No regression was found.", "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
     if verdict == "pass" and not parts:
-        parts.append("Every test that was read passes after the change." if after.read_anything() and not found["f1"] else
-                     f"The run after the change reports {found['f1']} failures.")
+        if after.read_anything() and not found["f1"]:
+            parts.append("Every test that was read passes after the change.")
+        elif found["f0"] is not None and found["f0"] >= (found["f1"] or 0):
+            parts.append(f"Failures went from {found['f0']} before the change to {found['f1']} after it; the tests are not named, so it is not "
+                         "certain they are the same ones.")
+        else:
+            parts.append(f"The run after the change reports {found['f1']} failures, and the run before gives no count to compare.")
     unclear = after.conflicts + before.conflicts
     if unclear:
         parts.append(f"Given two different outcomes in the same run, so read with less confidence: {listed(unclear)}.")
@@ -93,7 +98,8 @@ async def answer(ask, client):
         parts.append(f"Not read (negated, or not next to a test name): {listed([f'“{w}”' for w in loose], 3)}.")
         unclear = unclear + loose
     summary = " ".join([head, *parts])
-    sure = baseline and not unclear and verdict != "inconclusive"
+    unnamed = bool(found["f1"]) and not [n for n, c in after.named().items() if c in BAD]  # failures known only as a count
+    sure = baseline and not unclear and verdict != "inconclusive" and not (unnamed and not regression)
     limitations = ["Reads the results written in the question; it does not run the tests or fetch CI logs.",
                    "Only the outcome words listed in the method are read; a test described in other words is not counted."]
     if not baseline:

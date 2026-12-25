@@ -81,7 +81,8 @@ async def answer(ask, client):
     run, url = pipeline(text)
     bad = [f"{name} ({c.replace('_', ' ')}{'' if detail in ('as written', 'count as written') else ': ' + detail})" for name, c, detail in every if c != "success"
            and c not in ("skipped", "neutral") and (name, c, detail) not in ours]
-    head = (f"Yes, the checks passed{f' for {commit}' if commit else ''}: every one of the {len(every)} checks read succeeded or was skipped." if passed else
+    read = "the one check read succeeded" if len(every) == 1 else f"all {len(every)} checks read succeeded or were skipped"
+    head = (f"Yes, the checks passed{f' for {commit}' if commit else ''}: {read}." if passed else
             f"No, the checks did not pass{f' for {commit}' if commit else ''}: {conclusion.replace('_', ' ')}." + (" " + "; ".join(bad[:5]) + "." if bad else ""))
     if ours:
         head += " Diff: " + "; ".join(f"{name}: {detail}" for name, _, detail in ours) + "."

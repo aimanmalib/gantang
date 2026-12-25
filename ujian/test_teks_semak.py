@@ -165,3 +165,29 @@ def test_a_wrong_enum_or_list_fails_a_golden_case():
     assert wrong({"expected": {"verdict": "pass", "failing_tests": ["a"]}}, body) == []
     assert wrong({"expected": {"verdict": "fail"}}, body) and wrong({"expected": {"failing_tests": ["a", "b"]}}, body)
     assert wrong({"expected": {"value": 1.0}}, body | {"value": True})  # a bool is not a number
+
+
+def test_names_after_except_did_not_pass():
+    found = larian.read("All checks have passed except codeql, which failed.", checks=True)
+    assert found.all_pass and found.named() == {"codeql": "failure"} and not found.loose
+
+
+def test_counts_with_a_word_between_and_in_the_plural():
+    assert larian.read("before the upgrade 14 tests also failed").counts == {"failure": 14}
+    assert larian.read("CI on main: 0 failures").counts == {"failure": 0}
+
+
+def ask(name, question):
+    return asyncio.run(run(katalog.live()[name], {"question": question}, Replay()))
+
+
+def test_the_same_failure_count_before_and_after_is_not_certain():
+    body = ask("test-regression", "CI on main: 2 failures. On the PR: 2 failures.")
+    assert body["regression_found"] is False and body["confidence"] < 0.9
+
+
+def test_two_energies_over_one_unstated_period_give_a_pue_but_no_power():
+    body = ask("datacenter-pue", "The site consumed 12 GWh last year with IT at 8 GWh.")
+    assert body["pue"] == 1.5 and body["power_kw"] is None
+    alone = ask("datacenter-pue", "The facility used 900 MWh.")
+    assert alone["power_kw"] is None and alone["verdict"] == "not_computed" and alone["confidence"] < 0.9

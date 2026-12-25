@@ -71,8 +71,9 @@ def readings(text, opts):
             continue
         unit = m[4].lower().rstrip("s") if m[4] else None
         unit = {"hr": "hour", "h": "hour"}.get(unit, unit)
-        if unit is None:
-            out.append(("energy_without_period", num(m[1]) * UNIT[m[2].lower()], m.group()))
+        if unit is None:  # no period: no power, but two such figures over the same span still give a PUE
+            kind = label(before(m.start()), opts["labels"], after(m.end()))
+            out.append((f"energy_{kind}" if kind in ("total", "it") else "energy_without_period", num(m[1]) * UNIT[m[2].lower()], m.group()))
         else:
             span = (num(m[3]) if m[3] else 1) * Decimal(str(hours[unit]))
             out.append((label(before(m.start()), opts["labels"], after(m.end())) or "unlabelled", num(m[1]) * UNIT[m[2].lower()] / span, f"{m[1]} {m[2]} over {span} h"))
@@ -103,6 +104,9 @@ def work(found, reported_pue):
         it = total - over
         how.append("IT = total − overhead")
     pue = total / it if total is not None and it else None
+    if pue is None and sums.get("energy_total") and sums.get("energy_it"):
+        pue = sums["energy_total"] / sums["energy_it"]
+        how.append("PUE = total energy / IT energy over the same period")
     if pue is None and reported_pue:
         if it is not None:
             total, pue = it * reported_pue, reported_pue
@@ -122,7 +126,9 @@ async def answer(ask, client):
     if not found and not reported and not temps:
         return missing(["the power readings"], EXAMPLE, METHOD)
     total, it, pue, how = work(found, reported[0] if reported else None)
-    loose = [read for kind, _, read in found if kind in ("unlabelled", "energy_without_period")]
+    paired = any("energy" in step for step in how)
+    loose = [read for kind, _, read in found if kind == "unlabelled"]
+    no_period = [read for kind, _, read in found if kind == "energy_without_period" or (kind.startswith("energy_") and not paired)]
     single = [kw for kind, kw, _ in found if kind == "unlabelled"]
     asked = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
     wants_it = it is not None and label(asked, {k: opts["labels"][k] for k in ("it", "total")}) == "it"
@@ -150,14 +156,19 @@ async def answer(ask, client):
         parts.append(f"The IT load of {facility or 'the facility'} is {show(power)} kW" if wants_it else
                      f"{facility or 'It'} draws {show(power)} kW{' in total' if total is not None else ''}")
     if pue is not None:
-        parts.append(f"PUE {show(pue)}" + (f" (total {show(total)} kW / IT {show(it)} kW)" if total is not None and it else ""))
+        parts.append(f"PUE {show(pue)}" + (f" (total {show(total)} kW / IT {show(it)} kW; non-IT overhead such as cooling {show(total - it)} kW)"
+                                           if total is not None and it else ""))
     if inlet is not None:
         parts.append(f"inlet {show(inlet, 1)} °C")
     head = ("; ".join(parts) + "." if parts else "No power figure could be read.") + (f" Worked out: {'; '.join(how)}." if how else "")
     head += (" Check: " + "; ".join(flags) + ".") if flags else (" All readings are consistent and inside the configured ranges." if parts else "")
     if loose:
         head += f" Not placed (no total / IT / cooling label next to it): {', '.join(loose[:3])}."
-    verdict = "inconsistent" if any("cannot" in f or "differs" in f for f in flags) else "out_of_range" if flags else "in_range"
+    if no_period:
+        head += f" Energy without a period, so no power can be worked out from it: {', '.join(no_period[:3])}."
+        loose = loose + no_period
+    verdict = ("inconsistent" if any("cannot" in f or "differs" in f for f in flags) else "out_of_range" if flags else
+               "in_range" if parts else "not_computed")
     limitations = ["Computed from the readings written in the question; no meter or DCIM system is read.",
                    "Energy over a period becomes an average power; a month counts as the configured number of hours."]
     sure = power is not None and not loose and verdict != "inconsistent"

@@ -2,7 +2,7 @@
 # A word not listed here is not read as an outcome, and the test it belongs to is named as unread.
 outcomes:
   success: [passed, passes, pass, passing, succeeded, succeeds, success, successful, green, ok, "✓", "✔", "✅"]
-  failure: [failed, fails, fail, failing, failure, errored, error, errors, broken, red, "✗", "✘", "❌"]
+  failure: [failed, fails, fail, failing, failure, failures, errored, error, errors, broken, red, "✗", "✘", "❌"]
   skipped: [skipped, skips, skip, xfail, xfailed]
   cancelled: [cancelled, canceled]
   timed_out: [timed out, timeout, timed-out]

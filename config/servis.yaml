@@ -40,7 +40,8 @@ servis:
     later: []
     options:
       sides:  # the first side takes the text written before any marker
-        claim: [invoice, the order, the po says, presented, submitted, request, requested, quote, quoted, document, the vendor says, claims, received]
+        claim: [invoice, the order, the po says, presented, submitted, request, requested, quote, quoted, document, the vendor says, the supplier says,
+                claims, received, sent, says]
         record: [record, records, recorded, system, erp, on file, our books, the books, database, register, procurement, sap, oracle, netsuite, master data,
                  approved po, according to, our po, po log]
       statuses:
@@ -70,7 +71,8 @@ servis:
     later: []
     options:  # the first side takes the text written before any marker
       sides:
-        after: [after, afterwards, with the change, the change, this change, the patch, the pr, pull request, the branch, feature branch, new run, new build,
+        after: [after, afterwards, with the change, the change, this change, the patch, the pr, pull request, the branch, feature branch, on feature, on the pr,
+                on pr, pr branch, on branch, on the branch, new run, new build,
                 now, head, candidate, latest run, this commit, the commit, merge, merging]
         before: [before the change, before this change, before the patch, before the pr, before merging, before the commit, before, beforehand, baseline, on main, main branch, on master, master branch, previous run, previous build, previously, last run, last build,
                  last release, prior, earlier, base, original, used to]
@@ -125,7 +127,7 @@ servis:
         peak_season: {odds: 1.5, words: [peak season, chinese new year, lunar new year, golden week, christmas rush]}
         holiday: {odds: 1.3, words: [public holiday, holiday]}
         severe_weather: {odds: 2.5, words: [typhoon, hurricane, cyclone, storm, blizzard, flooding, fog]}
-        route_diversion: {odds: 2.0, words: [cape of good hope, red sea, suez, panama canal, diversion, diverted, rerouted]}
+        route_diversion: {odds: 2.0, words: [around the cape, cape of good hope, diversion, diverted, rerouted, re-routed]}  # naming a usual route is no factor
         hazardous: {odds: 1.3, words: [hazardous, dangerous goods, imo class, dg cargo]}
       not_ports: [ETA, ETD, PO, THE, OUR, MY, CUSTOMS, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY, JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE,
                   JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]

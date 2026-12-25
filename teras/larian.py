@@ -15,6 +15,7 @@ NAME = re.compile(r"`([^`\n]{1,120})`|(?<![\w./:-])([A-Za-z_][\w./:-]{0,150}(?:\
 FILLER = re.compile(r"[\s,&:=—–.()-]*(?:(?:and|is|was|were|are|has|have|now|still|also|then|both|all|tests?|checks?|jobs?|steps?|each)\b[\s,&:=—–.()-]*)*")
 NUMBER_WORDS = {"no": 0, "zero": 0, "none": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 NEAR = 60  # characters allowed between a name and its outcome
+EXCEPT = re.compile(r"\s*,?\s*(?:except|apart\s+from|other\s+than|but\s+not|save)\s+(?:for\s+)?[^.;:]{1,120}?(?=,\s*(?:which|that|who)\b|[.;:]|$)", re.I)
 NEGATED = re.compile(r"\b(?:not|never|no longer|cannot|n't|nor)\s+(?:\w+\s+)?$", re.I)
 
 
@@ -51,7 +52,8 @@ def _vocabulary():
     success = "|".join(re.escape(w) for w in runs()["outcomes"]["success"] if w.isalpha())
     every = re.compile(rf"(?<!not )(?<!n't )\b(?:all(?:\s+(?:of\s+(?:the|them)\s+)?\d+)?(?:\s+(?:the\s+)?(?:tests?|checks?|jobs?|specs?))?|everything(?:\s+else)?)\s+"
                        rf"(?:(?:have|has|are|is|were|was)\s+)?(?:{success})\b", re.I)
-    count = re.compile(rf"\b(\d{{1,6}}|{'|'.join(NUMBER_WORDS)})\s+(?:(?:tests?|checks?|jobs?|specs?)\s+)?({alternation})(?![\w-])", re.I)
+    count = re.compile(rf"\b(\d{{1,6}}|{'|'.join(NUMBER_WORDS)})\s+(?:(?:tests?|checks?|jobs?|specs?)\s+)?(?:(?:also|all|have|had|were|are|now|still)\s+)?"
+                       rf"({alternation})(?![\w-])", re.I)
     return words, outcome, every, count
 
 
@@ -91,9 +93,13 @@ def read(text, checks=False):
         first = outcome.search(text, start, end)
         if text[start:end].rstrip().endswith("?") and asking.match(text, start) and first:
             taken[start:first.end()] = [True] * (first.end() - start)
+    exceptions = []
     for match in every.finditer(text):
         found.all_pass = True
         taken[match.start():match.end()] = [True] * (match.end() - match.start())
+        rest = EXCEPT.match(text, match.end())  # "all checks passed except codeql": the names after it did not pass
+        if rest:
+            exceptions.append((match.end(), rest.end()))
     for match in count.finditer(text):
         if any(taken[match.start():match.end()]):
             continue
@@ -102,11 +108,18 @@ def read(text, checks=False):
         kind = conclusion_of(match.group(2))
         found.counts[kind] = found.counts.get(kind, 0) + amount
         taken[match.start():match.end()] = [True] * (match.end() - match.start())
+    given = {}
+    for start, end in exceptions:
+        for _, at, _, name in _names(text[:end], [False] * end, checks):
+            if at >= start:
+                given[name] = ("failure", at)
+        tail = re.match(r",\s*(?:which|that|who)\s+[^.;]{0,30}", text[end:])  # ", which failed" restates it
+        stop = end + (tail.end() if tail else 0)
+        taken[start:stop] = [True] * (stop - start)
     words = [("word", m.start(), m.end(), conclusion_of(m.group())) for m in outcome.finditer(text) if not any(taken[m.start():m.end()])]
     for _, start, end, _ in words:
         taken[start:end] = [True] * (end - start)
     tokens = sorted(words + _names(text, taken, checks), key=lambda token: token[1])
-    given = {}
     for index, (kind, start, end, value) in enumerate(tokens):
         if kind != "word":
             continue

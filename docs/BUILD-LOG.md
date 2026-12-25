@@ -145,6 +145,9 @@
   plain data and never imports a service.
 - Each service has a judge sheet of ten cases in `ukur/hakim/` and a version 1 descriptor in `rekod/yaml/`. None is registered yet: the judge and the gate run on the host
   after the release.
-- Twelve deliberate breakages were each caught by a test, in a temporary copy of the tree. For example: ignoring `keep_spacing`, dropping the negation rule,
+- Sixteen deliberate breakages were each caught by a test, in a temporary copy of the tree. For example: ignoring `keep_spacing`, dropping the negation rule,
   letting a quote through into the port query, putting skipped checks before success.
+- 29 questions in new wordings were then tried by hand. None was answered wrongly at full confidence. They exposed five gaps that are now closed and tested:
+  "all checks passed except codeql", "14 tests also failed", "0 failures", a PUE from two energies over one unstated period, and equal failure counts, which are no
+  longer reported as certain. A usual route (Suez, Panama) no longer counts as a diversion.
 
