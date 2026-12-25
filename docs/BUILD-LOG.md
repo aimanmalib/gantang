@@ -305,5 +305,9 @@
 - The node had rejected both on the versions before these: 7146 at 13:40:43 UTC and 7144 at 13:45:47 UTC, each "2 of 5 graded answers", three needed.
 - Local judge on the answers of this version: `patch-check` 10 of 10 with the adapter and 10 of 10 with the foundation model; `datacenter-pue` 9 of 10 (in "energy over a day" the judge prefers the bad
   reference to the good one as well). Nineteen rules were broken one at a time in a copy: the test that guards each one failed every time, and the untouched copy passed.
+- Released as `gantang-api@a835f0a16f12` at 17:03 UTC. Gate: `patch-check` passed (p95 3.49 s, limit 8 s). `datacenter-pue` first failed on time alone (p95 3.60 s, limit 3 s) while the host was
+  overloaded and an empty `/healthz` took up to 2.6 s; the service itself needed 1 to 38 ms. Measured again minutes later under the same limit it passed (p95 1.9 s).
+- Both were updated on the same ids at 17:14 (7144, descriptor v4) and 17:15 UTC (7146, descriptor v3). At 17:26 UTC the node had read both descriptors and queued them at positions 50 and 51: no
+  verdict on these versions yet.
 - Known gaps: whether a change to the code is right is not judged; a load that takes several steps (two feeds in amps, racks of different sizes, capacity still free) is answered at half confidence or
   not at all; a story in which a colleague and the record disagree is sometimes read the wrong way round, at half confidence.
