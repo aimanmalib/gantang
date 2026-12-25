@@ -1,0 +1,42 @@
+{
+ "service": "test-regression",
+ "passed": true,
+ "checked_at": "2026-12-25T05:22:00Z",
+ "release": "7cf236a6f641",
+ "version": "1.0.1",
+ "register": "REGRESSION_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/test-regression-v1.yaml",
+  "sha256": "0xc4dfeb44f2014e5f55f8c143435a777f5e2e2ab4b232bf7c7f404e0ea94f7049"
+ },
+ "golden": {
+  "cases": 14,
+  "edge": 6,
+  "correct": 14
+ },
+ "judge": {
+  "record": "2026-12-25.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 9
+   },
+   {
+    "judge": "adapter 1429",
+    "cases": 10,
+    "passed": 8
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.12,
+  "max_s": 0.14,
+  "limit_s": 3
+ },
+ "intent_sets": "apart, checked against the node"
+}

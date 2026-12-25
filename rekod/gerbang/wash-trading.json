@@ -1,8 +1,8 @@
 {
  "service": "wash-trading",
  "passed": true,
- "checked_at": "2026-12-25T05:14:30Z",
- "release": "582d6e277310",
+ "checked_at": "2026-12-25T05:22:01Z",
+ "release": "7cf236a6f641",
  "version": "1.0.1",
  "register": "WASH_TRADING_DETECTION_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.28,
-  "max_s": 1.31,
+  "p95_s": 1.42,
+  "max_s": 1.62,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
