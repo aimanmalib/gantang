@@ -207,3 +207,20 @@ The cost is some doubt about harmless references that the question names only on
 - The judge is not always right. The adapters score some short right answers below a wrong one; `ukur/helaian.py` names these cases instead of hiding them. Our own
   measurement is therefore a rehearsal: the node has other questions and other known answers.
 - `FX_NOW_EUR` is compared by the node as a number, within 0.5 %. The foundation's scores for `fx-midrate` say only that the sentence reads well.
+
+## D20. One command decides whether a service may be registered
+
+- `ukur/gerbang.py` runs every check of the service contract and writes `rekod/gerbang/<name>.json`: golden cases, judge, scored fields, sources, SSRF, response time,
+  descriptor, intent sets. A service that fails loses its older record and is not queued. Limits are in `config/gerbang.yaml`.
+- A judge record carries the sha256 of the answers it scored. When the service answers a golden question differently, the record no longer counts and the judge runs again.
+- For intents the network compares as numbers, every key it asks about is asked at the public address and compared with a publisher no service reads
+  (`ukur/rujukan.py`; Norges Bank for exchange rates), inside the network's own tolerance. An intent without such a reference cannot pass.
+- The public address must run the same answering code as the checked folder. Tools that only measure can change without a release.
+- Replies from Google Public DNS are not cached, because its terms tie cached copies to the reply's cache header. 1RPC was removed from the fallbacks: its free quota was
+  used up on every request. Terms are in `docs/SOURCES.md`.
+
+## D21. We state the highest fee of a transaction ourselves
+
+- On 25 December 2026 the base fee of Sepolia was 1,239 wei. `cast` offered 2,481 wei as the highest fee, less than our tip of 0.01 gwei, and refused to send.
+- Every transaction now offers 2 x base fee + 1 gwei (`fee_margin_wei`). Only the base fee and the tip are paid. The base fee is read before the intent line is written, so
+  a failure there leaves nothing open.

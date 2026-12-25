@@ -44,6 +44,10 @@ checked again, body at most 1 MB. The SSRF tests are a gate.
 3. The source terms are recorded in `docs/SOURCES.md`, the SSRF tests pass where they apply, p95 is inside the limit, and `teras/semak_pisah.py`
    exits 0.
 
+The three steps are one command on the host, after the release that holds the service (decision D20):
+`python -m ukur.gerbang <name>... --address <wallet> --queue`. It needs the judge's scores first (`bash skrip/hakim.sh <folder> <name>...`, which keeps them in
+`rekod/hakim/`), writes `rekod/gerbang/<name>.json` for each service that passes, and queues it.
+
 If step 2 fails, fix the `answer` sentence first (direct answer, unit, date), then the logic.
 
 ## Registration and repair
