@@ -1,0 +1,160 @@
+"""Company register lookup: GLEIF LEI records everywhere, and the Companies House summary for UK companies when it is mounted."""
+import re
+from functools import cache
+
+from teras import syarikat
+from teras.balasan import missing, reply
+
+VERSION = "1.0.0"
+METHOD = ("The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared "
+          "without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. "
+          "active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, "
+          "and its status decides.")
+WHY_DISTINCT = "Reads the official LEI record and, for UK companies, the Companies House register itself, and says when the two disagree."
+EXAMPLE = "Is Apple Inc. (California, United States) an active company?"
+QUOTED = r"(?:[\"“']([^\"”']{2,120})[\"”'])"
+
+
+@cache
+def name_pattern():
+    """A quoted name, or capitalised words that end in a legal suffix from config/syarikat.yaml ("p.l.c." and "PLC" alike)."""
+    ends = sorted((s for s in syarikat.settings()["suffixes"] if s not in syarikat.settings()["not_name_end"]), key=len, reverse=True)
+    suffix = "(?i:" + "|".join(r"\.?".join(map(re.escape, word)) for word in ends) + r")\.?"
+    return re.compile(rf"{QUOTED}|((?:(?:[A-Z0-9][\w&'.-]*|of|and|de|&)\s+){{0,8}}[A-Z0-9][\w&'.-]*,?\s+{suffix})(?![\w])")
+
+
+def company_of(ask):
+    """(kind, value): ("lei" | "number" | "name", text) or (None, None)."""
+    given = ask.get("company").strip()
+    kind, value = syarikat.identifier(given or ask.question)
+    if given:
+        return (kind, value) if kind and value == re.sub(r"\s", "", given.upper() if kind == "lei" else given) else ("name", given)
+    match = name_pattern().search(ask.question)
+    if match:
+        words = (match.group(1) or match.group(2)).split()
+        while words and words[0] in syarikat.settings()["not_name_start"]:
+            words = words[1:]
+        if words:
+            return "name", " ".join(words)
+    return (kind, value) if kind else (None, None)
+
+
+def address(entity):
+    where = entity.get("legalAddress") or {}
+    parts = [*where.get("addressLines", []), where.get("city"), where.get("region"), where.get("postalCode"), where.get("country")]
+    return ", ".join(p for p in parts if p)
+
+
+NAME_KINDS = {"PREVIOUS_LEGAL_NAME", "ALTERNATIVE_LANGUAGE_LEGAL_NAME", "AUTO_ASCII_TRANSLITERATED_LEGAL_NAME", "PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME"}
+
+
+def names_of(entity):
+    """The legal name first, then the names that are the same legal name in another form or an earlier one (trading names are not)."""
+    others = [*entity.get("otherNames", []), *entity.get("transliteratedOtherNames", [])]
+    return [entity["legalName"]["name"], *(n["name"] for n in others if n.get("type") in NAME_KINDS)]
+
+
+def rank(record, jurisdiction, country):
+    entity, registration = record["attributes"]["entity"], record["attributes"]["registration"]
+    place = 0 if entity.get("jurisdiction") == jurisdiction else 1 if (entity.get("legalAddress") or {}).get("country") == country else 2
+    return place, registration.get("status") != "ISSUED", entity.get("status") != "ACTIVE"
+
+
+async def gleif(client, kind, value, country):
+    params = {"page[size]": syarikat.settings()["max_candidates"]}
+    if kind == "lei":
+        params["filter[lei]"] = value
+    elif kind == "number":
+        params["filter[entity.registeredAs]"] = value
+    else:
+        params["filter[entity.names]"] = value  # legal, previous, other-language and transliterated names, best match first
+    if country and kind != "lei":
+        params["filter[entity.legalAddress.country]"] = country
+    reading = await client.fetch("gleif", params=params)
+    return reading.json().get("data") or [], reading
+
+
+def pick(rows, kind, value, jurisdiction, country):
+    """(chosen record, other equally good records, the name it matched)."""
+    if kind == "name":
+        wanted = syarikat.key(value)
+        rows = [r for r in rows if wanted in {syarikat.key(n) for n in names_of(r["attributes"]["entity"])}]
+    if not rows:
+        return None, [], None
+    ordered = sorted(rows, key=lambda r: rank(r, jurisdiction, country))
+    best = rank(ordered[0], jurisdiction, country)
+    ties = [r for r in ordered[1:] if rank(r, jurisdiction, country) == best]
+    return ordered[0], ties, value
+
+
+def from_companies_house(row):
+    status = row["status"] or ""
+    return {"legal_name": row["name"], "registration_id": row["number"], "active": status.lower().startswith("active"), "status": status,
+            "incorporated": row["incorporated"] or None, "registered_address": row["address"], "snapshot": row["snapshot"]}
+
+
+async def answer(ask, client):
+    kind, value = company_of(ask)
+    if not kind:
+        return missing(["the company name or registry identifier"], EXAMPLE, METHOD)
+    country, jurisdiction, place_words = syarikat.place(ask.get("jurisdiction") or ask.question)
+    if ask.get("jurisdiction") and not country:
+        return missing([f"a jurisdiction this service knows ({ask.get('jurisdiction')[:40]} is not in its list of countries and US states)"], EXAMPLE, METHOD)
+    rows, reading = await gleif(client, kind, value, country)
+    record, ties, _ = pick(rows, kind, value, jurisdiction, country)
+    number = value if kind == "number" else (record["attributes"]["entity"].get("registeredAs") if record else None)
+    house = (syarikat.companies_house(number=number) if number else syarikat.companies_house(name=value)) if country == "GB" else None
+    if record is None and not house:
+        where = f" in {ask.get('jurisdiction') or place_words}" if place_words else ""
+        close = ", ".join(r["attributes"]["entity"]["legalName"]["name"] for r in rows[:3])
+        text = f"Not found: no GLEIF record{where} has the {'legal name' if kind == 'name' else kind} {value}."
+        text += f" Nearest names returned: {close}." if close else ""
+        return reply(text + " Companies without an LEI are not in GLEIF, so this does not show the company does not exist.", verdict="not_found", method=METHOD,
+                     confidence="partial", company=value, jurisdiction=jurisdiction, evidence=[reading.evidence()],
+                     limitations=["GLEIF holds only companies that have an LEI.", "Names must match after legal suffixes and punctuation are removed."])
+    found, lei, confidence, notes = {}, None, "single", []
+    if record:
+        entity, registration = record["attributes"]["entity"], record["attributes"]["registration"]
+        lei = record["id"]
+        expired = (entity.get("expiration") or {}).get("reason")
+        found = {"legal_name": entity["legalName"]["name"], "registration_id": entity.get("registeredAs") or lei, "jurisdiction": entity.get("jurisdiction"),
+                 "active": entity.get("status") == "ACTIVE" and not expired, "registered_address": address(entity),
+                 "incorporated": (entity.get("creationDate") or "")[:10] or None}
+        previous = {syarikat.key(n["name"]) for n in entity.get("otherNames", []) if n.get("type") == "PREVIOUS_LEGAL_NAME"}
+        if kind == "name" and syarikat.key(found["legal_name"]) != syarikat.key(value):
+            notes.append(f"{value} is a previous legal name; the company is now called {found['legal_name'].rstrip('.')}." if syarikat.key(value) in previous
+                         else f"{value} is how the register writes {found['legal_name']} in another script or language.")
+        if registration.get("status") != "ISSUED":
+            confidence = "partial"
+            notes.append(f"The LEI registration is {registration.get('status', 'unknown').lower()} (last updated {registration.get('lastUpdateDate', '')[:10]}), "
+                         "so GLEIF's status may be out of date.")
+        if expired:
+            notes.append(f"GLEIF records an end: {expired.lower().replace('_', ' ')} on {((entity.get('expiration') or {}).get('date') or '')[:10]}.")
+        if ties:
+            confidence = "partial"
+            notes.append("Other records match as well: " + "; ".join(f"{t['attributes']['entity']['legalName']['name']} ({t['id']})" for t in ties[:3]) + ".")
+    if house:
+        official = from_companies_house(house[0])
+        if found and found["active"] != official["active"]:
+            confidence = "differs"
+            notes.append(f"GLEIF says {'active' if found['active'] else 'inactive'}; Companies House, the official register, says {official['status']} and decides.")
+        elif found:
+            confidence = "agreed" if confidence == "single" else confidence
+        found = found | {k: v for k, v in official.items() if v not in (None, "") and k not in ("status", "snapshot")} | {"jurisdiction": found.get("jurisdiction") or "GB"}
+        notes.append(f"Companies House status: {official['status']} (register snapshot {official['snapshot']}).")
+    state = "active" if found["active"] else "not active"
+    text = (f"{'Yes' if found['active'] else 'No'}. {found['legal_name']} ({found.get('jurisdiction') or 'jurisdiction not recorded'}, "
+            f"registration {found['registration_id']}) is {state}. Registered address: {found.get('registered_address') or 'not recorded'}.")
+    text += f" Incorporated {found['incorporated']}." if found.get("incorporated") else ""
+    text += f" LEI {lei}." if lei and lei != found["registration_id"] else ""
+    if not country and kind != "lei":
+        confidence = "partial"
+        notes.append("No jurisdiction was named, so every country was searched.")
+    evidence = [reading.evidence(lei=lei)] if record else []
+    if house:
+        evidence.append({"source": "Companies House register (bulk data summary)", "url": f"https://find-and-update.company-information.service.gov.uk/company/"
+                         f"{found['registration_id']}", "retrieved_at": house[0]["snapshot"]})
+    return reply(" ".join([text, *notes]), method=METHOD, confidence=confidence, verdict="active" if found["active"] else "inactive",
+                 fields={k: found.get(k) for k in ("legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated")}, lei=lei,
+                 evidence=evidence, limitations=["GLEIF holds only companies that have an LEI; its status is as fresh as the record's last update.",
+                                                 "The Companies House summary holds companies on the register at its snapshot date."])

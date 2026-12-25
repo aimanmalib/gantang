@@ -17,7 +17,9 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "po-check": {"po_number", "verified", "status", "amount", "vendor"}, "patch-check": {"conclusion", "passed", "commit", "pipeline"},
                "test-regression": {"regression_found", "verdict", "failing_tests", "summary"},
                "datacenter-pue": {"facility", "power_kw", "temperature_c", "pue", "observed_at"},
-               "shipment-delay": {"risk_level", "delay_probability", "factors", "summary"}}
+               "shipment-delay": {"risk_level", "delay_probability", "factors", "summary"},
+               "wash-trading": {"subject", "verdict", "wash_volume_pct", "signals", "summary"}, "tls-cert": {"certificate_valid"},
+               "company-register": {"legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated"}, "token-supply": {"total_supply"}}
 
 
 @pytest.fixture(scope="module")

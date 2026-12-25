@@ -41,6 +41,14 @@ probes:
       id: 1
       method: eth_blockNumber
       params: []
+  base:
+    source: base
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  arbitrum:
+    source: arbitrum
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
   doh-cloudflare:
     source: doh-cloudflare
     query: name=example.com&type=MX
@@ -76,8 +84,8 @@ probes:
     url: http://download.companieshouse.gov.uk/en_output.html
     expect: BasicCompanyData
   gleif:
-    url: https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=TESCO%20PLC&page%5Bsize%5D=1
-    expect: TESCO
+    source: gleif
+    expect: legalName
   sec-submissions:
     url: https://data.sec.gov/submissions/CIK0001318605.json
     expect: Tesla

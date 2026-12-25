@@ -1,0 +1,127 @@
+version: '1'
+kind: miner
+slug: gantang-wash-trading
+name: Gantang wash-trading
+description: 'Circular share of the volume: self-trades, two-party round trips and three-party cycles in the trades given; for a token or pool, round trips by non-contract recipients in Uniswap Swap events over a recent block window. Computes the circular share of the volume itself, from the trades given or from swap events read on chain, and shows every loop it counted. Sources: trades written in the question; Uniswap v2 / v3 Swap events through public RPCs (Ethereum, Polygon, Base, Arbitrum). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/wash-trading
+  external_path: /m/wash-trading
+  method: GET
+  description: 'Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted.'
+  intents:
+  - WASH_TRADING_DETECTION_GENERAL
+  params:
+    query:
+      required:
+      - name: subject
+        type: string
+        intents:
+        - '*'
+        description: Token, pair, pool or address
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - subject
+  properties:
+    subject:
+      type: string
+      description: Token, pair, pool or address
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Wash-trading verdict
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    subject:
+      type: string
+      description: The token, pair, pool or address analysed
+    wash_volume_pct:
+      type: number
+      description: Share of the volume judged to be wash trading, percent
+    signals:
+      type: array
+      description: Patterns behind the verdict (circular flow, self-trades, counterparty concentration)
+    summary:
+      type: string
+      description: One- or two-sentence summary of the analysis
+intent_mapping:
+  WASH_TRADING_DETECTION_GENERAL:
+    endpoint: /m/wash-trading
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      subject:
+        from: subject
+    output:
+      subject:
+        path: subject
+      verdict:
+        path: verdict
+      wash_volume_pct:
+        path: wash_volume_pct
+      signals:
+        path: signals
+      summary:
+        path: summary
+semantics:
+  supported_intents:
+  - WASH_TRADING_DETECTION_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

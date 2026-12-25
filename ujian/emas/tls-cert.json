@@ -1,0 +1,15 @@
+[
+ {"id": "google", "params": {"host": "google.com"}, "openssl": "google.com", "expected": {"certificate_valid": true}},
+ {"id": "github-question", "params": {"question": "Is the TLS certificate of github.com currently valid and trusted?"}, "openssl": "github.com", "expected": {"certificate_valid": true}},
+ {"id": "expired", "edge": true, "params": {"host": "expired.badssl.com"}, "openssl": "expired.badssl.com", "expected": {"certificate_valid": false}},
+ {"id": "self-signed-question", "edge": true, "params": {"question": "Is the TLS certificate of self-signed.badssl.com currently valid and trusted?"}, "openssl": "self-signed.badssl.com", "expected": {"certificate_valid": false}},
+ {"id": "wrong-host", "edge": true, "params": {"host": "wrong.host.badssl.com"}, "openssl": "wrong.host.badssl.com", "expected": {"certificate_valid": false}},
+ {"id": "untrusted-root", "edge": true, "params": {"question": "Can I trust the HTTPS certificate on untrusted-root.badssl.com?"}, "openssl": "untrusted-root.badssl.com", "expected": {"certificate_valid": false}},
+ {"id": "url-with-path", "params": {"host": "https://www.wikipedia.org/wiki/Main_Page"}, "openssl": "www.wikipedia.org", "expected": {"certificate_valid": true}},
+ {"id": "example-com", "params": {"question": "Check whether example.com has a valid SSL certificate."}, "openssl": "example.com", "expected": {"certificate_valid": true}},
+ {"id": "cloudflare-expiry-window", "params": {"question": "Does the certificate of cloudflare.com expire within 3650 days, and is it valid?"}, "openssl": "cloudflare.com", "expected": {"certificate_valid": true}},
+ {"id": "tls-v1-2-host", "params": {"host": "tls-v1-2.badssl.com"}, "openssl": "tls-v1-2.badssl.com", "expected": {"certificate_valid": true}},
+ {"id": "loopback-refused", "edge": true, "params": {"host": "127.0.0.1"}, "verdict": "refused"},
+ {"id": "other-port-refused", "edge": true, "params": {"host": "example.com:8443"}, "verdict": "refused"},
+ {"id": "no-host", "edge": true, "params": {"question": "Is the certificate valid?"}, "verdict": "insufficient_input"}
+]

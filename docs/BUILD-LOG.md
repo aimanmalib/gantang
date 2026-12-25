@@ -157,3 +157,16 @@
 - After those fixes, 18 more questions in new wordings were written down and then tried. One was wrong at full confidence: "Facility load: 1,050 kW" was read as IT
   because "load" was an IT label. It is fixed and tested; the other 17 were right, two of them at half confidence.
 
+
+## 25 December 2026: wave 1, part 2
+
+- Four more services: `wash-trading`, `tls-cert`, `company-register` and `token-supply` (decision D27). Twelve services are built; none of the four is deployed
+  or registered yet.
+- 50 golden cases (12 + 13 + 12 + 13), 23 of them edge cases, recorded from GLEIF, four public RPCs and direct TLS handshakes on 25 December 2026. Their expected
+  answers come from the second path, which reads the same recordings with its own decoding, or `openssl s_client` for certificates.
+- `tls-cert` has guard tests of its own in `ujian/test_pagar.py`: inside addresses, public names that point inside, other ports, and a check that the handshake
+  goes only to the addresses that were checked.
+- Each service has a judge sheet of ten cases and a version 1 descriptor.
+- Eight deliberate breakages, each in a temporary copy, were caught by a test: dropping the address guard before a handshake, putting the arrow form before
+  "amount from A to B", losing a `False` status from Companies House, treating a reverted call as a source that is down, counting contracts' round trips, not
+  retrying a reset handshake, reading "us" as the United States, and letting another port through.

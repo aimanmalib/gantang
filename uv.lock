@@ -110,6 +110,7 @@ name = "gantang"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "certifi" },
     { name = "dnspython" },
     { name = "fastapi" },
     { name = "httpx" },
@@ -128,6 +129,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "dnspython", specifier = ">=2.9.2" },
     { name = "fastapi", specifier = ">=0.168.4" },
     { name = "httpx", specifier = ">=0.29.0" },

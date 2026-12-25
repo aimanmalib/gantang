@@ -1,0 +1,126 @@
+"""Read ERC-20 tokens and Uniswap pools on the public chains in config/token.yaml. Read only: nothing here signs or sends.
+
+Text is read narrowly (decision D27): a 0x address, a chain named by one of its aliases, a symbol listed for that chain. Anything else is
+named back to the caller, never guessed.
+"""
+import asyncio
+import re
+from dataclasses import dataclass
+from decimal import Decimal
+from functools import cache
+
+import yaml
+
+from teras.tetapan import ROOT
+
+ADDRESS = re.compile(r"\b0x[0-9a-fA-F]{40}\b")
+TICKER = re.compile(r"(?<![\w$.])\$?([A-Za-z][A-Za-z0-9]{1,9}(?:\.[eE])?)(?![\w.])")
+
+
+@cache
+def settings():
+    return yaml.safe_load((ROOT / "config" / "token.yaml").read_text(encoding="utf-8"))
+
+
+@dataclass(frozen=True)
+class Target:
+    chain: str
+    address: str | None   # None = a symbol that is not listed
+    symbol: str | None
+    chain_named: bool
+
+
+def chain_in(text):
+    """The chain named in the text, by its longest alias, or None."""
+    found = []
+    for chain, entry in settings()["chains"].items():
+        for alias in entry["aliases"]:
+            match = re.search(rf"(?<![\w-]){re.escape(alias)}(?![\w-])", text, re.I)
+            if match:
+                found.append((-len(alias), match.start(), chain))
+    return min(found)[2] if found else None
+
+
+def listed(chain):
+    return {symbol.upper(): address for symbol, address in settings()["tokens"].get(chain, {}).items()}
+
+
+def target(text):
+    """What the text points at: (chain, contract or None, symbol). Unlisted symbols come back with address None."""
+    chain = chain_in(text)
+    named, chain = chain is not None, chain or settings()["default_chain"]
+    address = ADDRESS.search(text)
+    if address:
+        return Target(chain, address.group(), None, named)
+    aliases = {alias.lower() for entry in settings()["chains"].values() for alias in entry["aliases"] if " " not in alias}
+    words = [m.group(1) for m in TICKER.finditer(text) if m.group(1).lower() not in aliases]
+    tokens = listed(chain)
+    hit = next((w for w in words if w.upper() in tokens), None)
+    if hit:
+        return Target(chain, tokens[hit.upper()], hit.upper(), named)
+    capitals = [w for w in words if w.isupper() and len(w) >= 2]
+    return Target(chain, None, (capitals or [None])[0], named)
+
+
+def word(value):
+    return f"{int(value, 16) if isinstance(value, str) else value:064x}"
+
+
+def address_word(address):
+    return address.lower().removeprefix("0x").rjust(64, "0")
+
+
+def words_of(result):
+    result = result or "0x"
+    return [int(result[i:i + 64], 16) for i in range(2, len(result) - 63, 64)]
+
+
+def text_of(result):
+    """An ABI string, or a bytes32 written by older tokens."""
+    raw = bytes.fromhex((result or "0x")[2:])
+    if len(raw) == 32:
+        return raw.rstrip(b"\0").decode("utf-8", "replace")
+    if len(raw) < 64:
+        return ""
+    size = int.from_bytes(raw[32:64], "big")
+    return raw[64:64 + size].decode("utf-8", "replace")
+
+
+async def head(client, chain):
+    """(block number, reading) of the newest block the RPC knows."""
+    result, reading = await client.rpc(settings()["chains"][chain]["source"], "eth_blockNumber", [])
+    return int(result, 16), reading
+
+
+async def call(client, chain, to, data, block):
+    result, reading = await client.rpc(settings()["chains"][chain]["source"], "eth_call", [{"to": to, "data": data}, hex(block)])
+    return result, reading
+
+
+@dataclass(frozen=True)
+class Token:
+    address: str
+    symbol: str
+    decimals: int
+    raw_supply: int
+
+    @property
+    def supply(self):
+        return Decimal(self.raw_supply).scaleb(-self.decimals)
+
+
+async def token(client, chain, address, block):
+    """totalSupply, decimals and symbol at one block. None when the address answers none of them (not a token)."""
+    abi = settings()["abi"]
+    (supply, reading), (decimals, _), (symbol, _) = await asyncio.gather(*(call(client, chain, address, abi[key], block)
+                                                                         for key in ("total_supply", "decimals", "symbol")))
+    supply, decimals = words_of(supply), words_of(decimals)
+    if not supply or not decimals or decimals[0] > 36:
+        return None, reading
+    return Token(address, text_of(symbol), decimals[0], supply[0]), reading
+
+
+async def balance(client, chain, token_address, holder, block):
+    result, _ = await call(client, chain, token_address, settings()["abi"]["balance_of"] + address_word(holder), block)
+    found = words_of(result)
+    return found[0] if found else 0

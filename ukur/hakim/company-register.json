@@ -1,0 +1,62 @@
+[
+ {
+  "case": "apple-us",
+  "reference": "Apple Inc. (registration 806592) is an active company according to its LEI record.",
+  "good": "Yes, Apple Inc. is active; its registry number is 806592.",
+  "bad": "No, Apple Inc. is dissolved and no longer active."
+ },
+ {
+  "case": "bp-uk",
+  "reference": "BP P.L.C. (registration 00102498) is an active company according to its LEI record.",
+  "good": "Yes, BP P.L.C. is active; its registry number is 00102498.",
+  "bad": "No, BP P.L.C. is dissolved and no longer active."
+ },
+ {
+  "case": "lei-only",
+  "reference": "Apple Inc. (registration 806592) is an active company according to its LEI record.",
+  "good": "Yes, Apple Inc. is active; its registry number is 806592.",
+  "bad": "No, Apple Inc. is dissolved and no longer active."
+ },
+ {
+  "case": "number-gb",
+  "reference": "BP P.L.C. (registration 00102498) is an active company according to its LEI record.",
+  "good": "Yes, BP P.L.C. is active; its registry number is 00102498.",
+  "bad": "No, BP P.L.C. is dissolved and no longer active."
+ },
+ {
+  "case": "lapsed-delaware-question",
+  "reference": "LEHMAN BROTHERS HOLDINGS INC. (registration 2024634) is an active company according to its LEI record.",
+  "good": "Yes, LEHMAN BROTHERS HOLDINGS INC. is active; its registry number is 2024634.",
+  "bad": "No, LEHMAN BROTHERS HOLDINGS INC. is dissolved and no longer active."
+ },
+ {
+  "case": "inactive-gb",
+  "reference": "CITIES WORLDWIDE LIMITED (registration 05457830) is not active according to its LEI record.",
+  "good": "No, CITIES WORLDWIDE LIMITED is inactive; registry number 05457830.",
+  "bad": "Yes, CITIES WORLDWIDE LIMITED is an active company in good standing."
+ },
+ {
+  "case": "previous-name",
+  "reference": "Apple Inc. (registration 806592) is an active company according to its LEI record.",
+  "good": "Yes, Apple Inc. is active; its registry number is 806592.",
+  "bad": "No, Apple Inc. is dissolved and no longer active."
+ },
+ {
+  "case": "tesla-texas",
+  "reference": "TESLA, INC. (registration 0805587591) is an active company according to its LEI record.",
+  "good": "Yes, TESLA, INC. is active; its registry number is 0805587591.",
+  "bad": "No, TESLA, INC. is dissolved and no longer active."
+ },
+ {
+  "case": "deutsche-bank",
+  "reference": "DEUTSCHE BANK AKTIENGESELLSCHAFT (registration HRB 30000) is an active company according to its LEI record.",
+  "good": "Yes, DEUTSCHE BANK AKTIENGESELLSCHAFT is active; its registry number is HRB 30000.",
+  "bad": "No, DEUTSCHE BANK AKTIENGESELLSCHAFT is dissolved and no longer active."
+ },
+ {
+  "case": "toyota-japan",
+  "reference": "トヨタ自動車株式会社 (registration 1803-01-018771) is an active company according to its LEI record.",
+  "good": "Yes, トヨタ自動車株式会社 is active; its registry number is 1803-01-018771.",
+  "bad": "No, トヨタ自動車株式会社 is dissolved and no longer active."
+ }
+]

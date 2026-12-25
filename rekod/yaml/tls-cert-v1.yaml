@@ -1,0 +1,110 @@
+version: '1'
+kind: miner
+slug: gantang-tls-cert
+name: Gantang tls-cert
+description: 'Direct TLS handshake on port 443 after the address guard: chain against the Mozilla roots, dates, host name; dates and names read from the certificate. Makes its own handshake at the moment of the question and gives the exact verification error with the certificate''s own dates and names. Sources: direct connection to the host. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/tls-cert
+  external_path: /m/tls-cert
+  method: GET
+  description: A TLS handshake is made directly with the host on port 443, using Server Name Indication, after every address of the host is checked to be public. certificate_valid is true when the chain verifies against the Mozilla root store (certifi), the certificate is inside its dates, and it names the host. When verification fails, a second handshake without verification reads the certificate so that its dates and names can be shown.
+  intents:
+  - SSL_VERIFICATION_CERT
+  params:
+    query:
+      required:
+      - name: host
+        type: string
+        intents:
+        - '*'
+        description: Hostname
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - host
+  properties:
+    host:
+      type: string
+      description: Hostname
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    certificate_valid:
+      type: boolean
+      description: Whether the TLS certificate of {key} is currently valid and trusted
+intent_mapping:
+  SSL_VERIFICATION_CERT:
+    endpoint: /m/tls-cert
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      host:
+        from: host
+    output:
+      certificate_valid:
+        path: certificate_valid
+semantics:
+  supported_intents:
+  - SSL_VERIFICATION_CERT
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

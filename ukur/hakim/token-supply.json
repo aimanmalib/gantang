@@ -1,0 +1,62 @@
+[
+ {
+  "case": "usdc-ethereum",
+  "reference": "The total supply of USDC on Ethereum is about 46,605,544,435.62 tokens (totalSupply divided by 10^decimals).",
+  "good": "USDC on Ethereum currently has a total supply of roughly 46,605,544,436 whole tokens, read from the token contract.",
+  "bad": "The total supply of USDC on Ethereum is about 46,605,544,435,622 tokens."
+ },
+ {
+  "case": "question-shib-no-chain",
+  "reference": "The total supply of SHIB on Ethereum is about 999,982,324,644,593.88 tokens (totalSupply divided by 10^decimals).",
+  "good": "SHIB on Ethereum currently has a total supply of roughly 999,982,324,644,594 whole tokens, read from the token contract.",
+  "bad": "The total supply of SHIB on Ethereum is about 999,982,324,644,593,920 tokens."
+ },
+ {
+  "case": "usdt-polygon",
+  "reference": "The total supply of USDT on Polygon is about 678,549,797.24 tokens (totalSupply divided by 10^decimals).",
+  "good": "USDT on Polygon currently has a total supply of roughly 678,549,797 whole tokens, read from the token contract.",
+  "bad": "The total supply of USDT on Polygon is about 678,549,797,241 tokens."
+ },
+ {
+  "case": "weth-base",
+  "reference": "The total supply of WETH on Base is about 281,225.15 tokens (totalSupply divided by 10^decimals).",
+  "good": "WETH on Base currently has a total supply of roughly 281,225 whole tokens, read from the token contract.",
+  "bad": "The total supply of WETH on Base is about 281,225,152 tokens."
+ },
+ {
+  "case": "arb-arbitrum",
+  "reference": "The total supply of ARB on Arbitrum One is about 9,999,998,977.61 tokens (totalSupply divided by 10^decimals).",
+  "good": "ARB on Arbitrum One currently has a total supply of roughly 9,999,998,978 whole tokens, read from the token contract.",
+  "bad": "The total supply of ARB on Arbitrum One is about 9,999,998,977,610 tokens."
+ },
+ {
+  "case": "address-only",
+  "reference": "The total supply of PEPE on Ethereum is about 420,689,899,644,005.31 tokens (totalSupply divided by 10^decimals).",
+  "good": "PEPE on Ethereum currently has a total supply of roughly 420,689,899,644,005 whole tokens, read from the token contract.",
+  "bad": "The total supply of PEPE on Ethereum is about 420,689,899,644,005,312 tokens."
+ },
+ {
+  "case": "bytes32-symbol",
+  "reference": "The total supply of MKR on Ethereum is about 79,643.62 tokens (totalSupply divided by 10^decimals).",
+  "good": "MKR on Ethereum currently has a total supply of roughly 79,644 whole tokens, read from the token contract.",
+  "bad": "The total supply of MKR on Ethereum is about 79,643,617 tokens."
+ },
+ {
+  "case": "lower-case-steth",
+  "reference": "The total supply of stETH on Ethereum is about 9,619,337.47 tokens (totalSupply divided by 10^decimals).",
+  "good": "stETH on Ethereum currently has a total supply of roughly 9,619,337 whole tokens, read from the token contract.",
+  "bad": "The total supply of stETH on Ethereum is about 9,619,337,475 tokens."
+ },
+ {
+  "case": "dai-mainnet",
+  "reference": "The total supply of DAI on Ethereum is about 4,242,881,952.17 tokens (totalSupply divided by 10^decimals).",
+  "good": "DAI on Ethereum currently has a total supply of roughly 4,242,881,952 whole tokens, read from the token contract.",
+  "bad": "The total supply of DAI on Ethereum is about 4,242,881,952,170 tokens."
+ },
+ {
+  "case": "usdc-arbitrum-address-and-chain",
+  "reference": "The total supply of USDC on Arbitrum One is about 1,973,008,635.09 tokens (totalSupply divided by 10^decimals).",
+  "good": "USDC on Arbitrum One currently has a total supply of roughly 1,973,008,635 whole tokens, read from the token contract.",
+  "bad": "The total supply of USDC on Arbitrum One is about 1,973,008,635,094 tokens."
+ }
+]

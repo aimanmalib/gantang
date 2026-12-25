@@ -1,0 +1,14 @@
+[
+ {"id": "apple-us", "params": {"company": "Apple Inc.", "jurisdiction": "United States"}, "lei": "HWUPKR0MPOU8FGXBT394", "expected": {"active": true, "registration_id": "806592", "legal_name": "Apple Inc."}},
+ {"id": "bp-uk", "params": {"company": "BP p.l.c.", "jurisdiction": "United Kingdom"}, "lei": "213800LH1BZH3DI6G760", "expected": {"active": true, "registration_id": "00102498", "legal_name": "BP P.L.C."}},
+ {"id": "lei-only", "edge": true, "params": {"company": "HWUPKR0MPOU8FGXBT394", "jurisdiction": "US"}, "lei": "HWUPKR0MPOU8FGXBT394", "expected": {"active": true, "registration_id": "806592", "legal_name": "Apple Inc."}},
+ {"id": "number-gb", "params": {"company": "00102498", "jurisdiction": "England and Wales"}, "lei": "213800LH1BZH3DI6G760", "expected": {"active": true, "registration_id": "00102498", "legal_name": "BP P.L.C."}},
+ {"id": "lapsed-delaware-question", "edge": true, "params": {"question": "Is Lehman Brothers Holdings Inc. (Delaware) still an active company?"}, "lei": "549300FDK6ZP3YIHRJ47", "expected": {"active": true, "registration_id": "2024634", "legal_name": "LEHMAN BROTHERS HOLDINGS INC."}},
+ {"id": "inactive-gb", "edge": true, "params": {"company": "Cities Worldwide Limited", "jurisdiction": "UK"}, "lei": "391200930PA5GH6K6W61", "expected": {"active": false, "registration_id": "05457830", "legal_name": "CITIES WORLDWIDE LIMITED"}},
+ {"id": "previous-name", "edge": true, "params": {"company": "Apple Computer, Inc.", "jurisdiction": "California"}, "lei": "HWUPKR0MPOU8FGXBT394", "expected": {"active": true, "registration_id": "806592", "legal_name": "Apple Inc."}},
+ {"id": "tesla-texas", "params": {"question": "Look up Tesla, Inc. in the Texas company register: is it active?"}, "lei": "54930043XZGB27CTOV49", "expected": {"active": true, "registration_id": "0805587591", "legal_name": "TESLA, INC."}},
+ {"id": "deutsche-bank", "params": {"company": "Deutsche Bank Aktiengesellschaft", "jurisdiction": "Germany"}, "lei": "7LTWFZYICNSX8D621K86", "expected": {"active": true, "registration_id": "HRB 30000", "legal_name": "DEUTSCHE BANK AKTIENGESELLSCHAFT"}},
+ {"id": "toyota-japan", "params": {"company": "Toyota Motor Corporation", "jurisdiction": "Japan"}, "lei": "5493006W3QUS5LMH6R84", "expected": {"active": true, "registration_id": "1803-01-018771", "legal_name": "トヨタ自動車株式会社"}},
+ {"id": "unknown-company", "edge": true, "params": {"company": "Zzyzx Quantum Pickle Holdings Ltd", "jurisdiction": "United Kingdom"}, "verdict": "not_found"},
+ {"id": "unknown-jurisdiction", "edge": true, "params": {"company": "Apple Inc.", "jurisdiction": "Atlantis"}, "verdict": "insufficient_input"}
+]

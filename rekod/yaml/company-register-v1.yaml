@@ -1,0 +1,146 @@
+version: '1'
+kind: miner
+slug: gantang-company-register
+name: Gantang company-register
+description: 'Legal name, registry number, status, incorporation date and address from the LEI record found by LEI, number or name with the country; UK status from Companies House when mounted. Reads the official LEI record and, for UK companies, the Companies House register itself, and says when the two disagree. Sources: GLEIF LEI records API; Companies House bulk data summary (dated, optional). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/company-register
+  external_path: /m/company-register
+  method: GET
+  description: The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, and its status decides.
+  intents:
+  - CORPORATE_REGISTRY_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: company
+        type: string
+        intents:
+        - '*'
+        description: Company name or registry identifier
+      - name: jurisdiction
+        type: string
+        intents:
+        - '*'
+        description: Country or jurisdiction of registration
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - company
+  - jurisdiction
+  properties:
+    company:
+      type: string
+      description: Company name or registry identifier
+    jurisdiction:
+      type: string
+      description: Country or jurisdiction of registration
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    legal_name:
+      type: string
+      description: Registered legal name
+    registration_id:
+      type: string
+      description: Registry identifier (LEI, company number, org number)
+    active:
+      type: boolean
+      description: Whether the company is active / in good standing
+    jurisdiction:
+      type: string
+      description: Jurisdiction of registration
+    registered_address:
+      type: string
+      description: Registered address
+    incorporated:
+      type: string
+      description: Date of incorporation or registration
+intent_mapping:
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: /m/company-register
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      company:
+        from: company
+      jurisdiction:
+        from: jurisdiction
+    output:
+      legal_name:
+        path: legal_name
+      registration_id:
+        path: registration_id
+      active:
+        path: active
+      jurisdiction:
+        path: jurisdiction
+      registered_address:
+        path: registered_address
+      incorporated:
+        path: incorporated
+semantics:
+  supported_intents:
+  - CORPORATE_REGISTRY_LOOKUP_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

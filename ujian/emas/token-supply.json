@@ -1,0 +1,15 @@
+[
+ {"id": "usdc-ethereum", "params": {"token": "USDC on Ethereum"}, "chain": "ethereum", "contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "expected": {"total_supply": 46605544435.6218}},
+ {"id": "question-shib-no-chain", "edge": true, "params": {"question": "What is the total supply of SHIB?"}, "chain": "ethereum", "contract": "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE", "expected": {"total_supply": 999982324644593.9}},
+ {"id": "usdt-polygon", "params": {"question": "What is the current total supply of USDT on Polygon?"}, "chain": "polygon", "contract": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", "expected": {"total_supply": 678549797.241039}},
+ {"id": "weth-base", "params": {"token": "WETH, Base"}, "chain": "base", "contract": "0x4200000000000000000000000000000000000006", "expected": {"total_supply": 281225.15197944053}},
+ {"id": "arb-arbitrum", "params": {"question": "How many ARB tokens exist on Arbitrum One right now?"}, "chain": "arbitrum", "contract": "0x912CE59144191C1204E64559FE8253a0e49E6548", "expected": {"total_supply": 9999998977.60958}},
+ {"id": "address-only", "edge": true, "params": {"token": "0x6982508145454Ce325dDbE47a25d4ec3d2311933"}, "chain": "ethereum", "contract": "0x6982508145454Ce325dDbE47a25d4ec3d2311933", "expected": {"total_supply": 420689899644005.3}},
+ {"id": "bytes32-symbol", "edge": true, "params": {"token": "MKR (Ethereum mainnet)"}, "chain": "ethereum", "contract": "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2", "expected": {"total_supply": 79643.61700934063}},
+ {"id": "lower-case-steth", "params": {"question": "total supply of steth on ethereum"}, "chain": "ethereum", "contract": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84", "expected": {"total_supply": 9619337.474670228}},
+ {"id": "dai-mainnet", "params": {"question": "Verify the total supply of DAI on Ethereum mainnet."}, "chain": "ethereum", "contract": "0x6B175474E89094C44Da98b954EedeAC495271d0F", "expected": {"total_supply": 4242881952.1696076}},
+ {"id": "usdc-arbitrum-address-and-chain", "params": {"token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831 on Arbitrum"}, "chain": "arbitrum", "contract": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", "expected": {"total_supply": 1973008635.093674}},
+ {"id": "native-coin", "edge": true, "params": {"token": "ETH"}, "verdict": "insufficient_input"},
+ {"id": "pool-is-not-a-token", "edge": true, "params": {"token": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"}, "verdict": "not_a_token"},
+ {"id": "unlisted-symbol", "edge": true, "params": {"question": "What is the total supply of ZZQX on Base?"}, "verdict": "insufficient_input"}
+]

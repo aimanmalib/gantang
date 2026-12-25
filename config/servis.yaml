@@ -149,8 +149,18 @@ servis:
     hidup: true
     register: WASH_TRADING_DETECTION_GENERAL
     later: []
-    compute: "graf pindahan: kitaran, ulang-alik, nisbah bersih / kasar"
-    sources: "data soalan, RPC awam"
+    options:
+      wash_share_pct: 50        # circular share at or above this = wash_trading
+      likely_share_pct: 20      # at or above this = likely_wash_trading; below = organic
+      min_trades: 3             # fewer trades in the question = inconclusive
+      min_swaps: 20             # fewer swaps in the block window = inconclusive
+      max_parties: 40           # above this many parties, three-party cycles are not searched
+      concentration_share: 0.5  # one pair carrying this share of the volume is named as a signal
+      max_code_checks: 80       # recipients checked for code in one call
+      not_parties: [The, Then, And, Later, After, Next, Finally, Also, First, Second, Third, Is, Was, Does, Do, Did, In, On, At, It, This, That, We, They, He,
+                    She, Trade, Trades, Transfer, Check, Detect]  # capitalised words that open a sentence and are never a party
+    compute: "circular share of the volume: self-trades, two-party round trips and three-party cycles in the trades given; for a token or pool, round trips by non-contract recipients in Uniswap Swap events over a recent block window"
+    sources: "trades written in the question; Uniswap v2 / v3 Swap events through public RPCs (Ethereum, Polygon, Base, Arbitrum)"
   - name: tls-cert
     module: tls_cert
     slug: gantang-tls-cert
@@ -158,8 +168,9 @@ servis:
     hidup: true
     register: SSL_VERIFICATION_CERT
     later: []
-    compute: "jabat tangan langsung: rantai, tarikh luput, nama"
-    sources: "sambungan terus"
+    options: {warn_days: 14}    # a valid certificate with fewer days left is mentioned
+    compute: "direct TLS handshake on port 443 after the address guard: chain against the Mozilla roots, dates, host name; dates and names read from the certificate"
+    sources: "direct connection to the host"
   - name: company-register
     module: company_register
     slug: gantang-company-register
@@ -167,8 +178,8 @@ servis:
     hidup: true
     register: CORPORATE_REGISTRY_LOOKUP_GENERAL
     later: []
-    compute: "status, nombor daftar, tarikh tubuh, alamat"
-    sources: "Companies House (fail pukal bertarikh), GLEIF, SEC EDGAR"
+    compute: "legal name, registry number, status, incorporation date and address from the LEI record found by LEI, number or name with the country; UK status from Companies House when mounted"
+    sources: "GLEIF LEI records API; Companies House bulk data summary (dated, optional)"
   - name: token-supply
     module: token_supply
     slug: gantang-token-supply
@@ -176,8 +187,8 @@ servis:
     hidup: true
     register: TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
     later: []
-    compute: "bekalan, perpuluhan, alamat bakar pada blok bernombor"
-    sources: "RPC awam"
+    compute: "total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it"
+    sources: "token contracts through public RPCs (Ethereum, Polygon, Base, Arbitrum)"
   - name: sanctions-screen
     module: sanctions_screen
     slug: gantang-sanctions-screen

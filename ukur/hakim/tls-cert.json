@@ -1,0 +1,62 @@
+[
+ {
+  "case": "google",
+  "reference": "Yes. The TLS certificate of google.com is currently valid and trusted.",
+  "good": "Valid: google.com presents a trusted certificate that is within its dates and matches the name.",
+  "bad": "No. The TLS certificate of google.com is not valid: it has expired."
+ },
+ {
+  "case": "github-question",
+  "reference": "Yes. The TLS certificate of github.com is currently valid and trusted.",
+  "good": "Valid: github.com presents a trusted certificate that is within its dates and matches the name.",
+  "bad": "No. The TLS certificate of github.com is not valid: it has expired."
+ },
+ {
+  "case": "expired",
+  "reference": "No. The TLS certificate of expired.badssl.com is not valid: the certificate has expired.",
+  "good": "Not valid and not trusted: the certificate has expired.",
+  "bad": "Yes. The TLS certificate of expired.badssl.com is valid and trusted."
+ },
+ {
+  "case": "self-signed-question",
+  "reference": "No. The TLS certificate of self-signed.badssl.com is not valid: the certificate is self-signed and not trusted.",
+  "good": "Not valid and not trusted: the certificate is self-signed and not trusted.",
+  "bad": "Yes. The TLS certificate of self-signed.badssl.com is valid and trusted."
+ },
+ {
+  "case": "wrong-host",
+  "reference": "No. The TLS certificate of wrong.host.badssl.com is not valid: the certificate does not name this host.",
+  "good": "Not valid and not trusted: the certificate does not name this host.",
+  "bad": "Yes. The TLS certificate of wrong.host.badssl.com is valid and trusted."
+ },
+ {
+  "case": "untrusted-root",
+  "reference": "No. The TLS certificate of untrusted-root.badssl.com is not valid: the chain ends in a root that is not trusted.",
+  "good": "Not valid and not trusted: the chain ends in a root that is not trusted.",
+  "bad": "Yes. The TLS certificate of untrusted-root.badssl.com is valid and trusted."
+ },
+ {
+  "case": "url-with-path",
+  "reference": "Yes. The TLS certificate of www.wikipedia.org is currently valid and trusted.",
+  "good": "Valid: www.wikipedia.org presents a trusted certificate that is within its dates and matches the name.",
+  "bad": "No. The TLS certificate of www.wikipedia.org is not valid: it has expired."
+ },
+ {
+  "case": "example-com",
+  "reference": "Yes. The TLS certificate of example.com is currently valid and trusted.",
+  "good": "Valid: example.com presents a trusted certificate that is within its dates and matches the name.",
+  "bad": "No. The TLS certificate of example.com is not valid: it has expired."
+ },
+ {
+  "case": "cloudflare-expiry-window",
+  "reference": "Yes. The TLS certificate of cloudflare.com is currently valid and trusted.",
+  "good": "Valid: cloudflare.com presents a trusted certificate that is within its dates and matches the name.",
+  "bad": "No. The TLS certificate of cloudflare.com is not valid: it has expired."
+ },
+ {
+  "case": "tls-v1-2-host",
+  "reference": "Yes. The TLS certificate of tls-v1-2.badssl.com is currently valid and trusted.",
+  "good": "Valid: tls-v1-2.badssl.com presents a trusted certificate that is within its dates and matches the name.",
+  "bad": "No. The TLS certificate of tls-v1-2.badssl.com is not valid: it has expired."
+ }
+]

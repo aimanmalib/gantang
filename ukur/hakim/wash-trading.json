@@ -1,0 +1,62 @@
+[
+ {
+  "case": "three-party-cycle",
+  "reference": "Verdict: wash trading; about 93.8 % of the volume is circular.",
+  "good": "Wash trading: roughly 94 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 34 % of the volume is circular."
+ },
+ {
+  "case": "round-trip-arrows",
+  "reference": "Verdict: wash trading; about 71.7 % of the volume is circular.",
+  "good": "Wash trading: roughly 72 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 12 % of the volume is circular."
+ },
+ {
+  "case": "organic-flow",
+  "reference": "Verdict: no wash trading (organic); about 0.0 % of the volume is circular.",
+  "good": "No wash trading (organic): roughly 0 % of the volume goes round in circles.",
+  "bad": "Verdict: clear wash trading; about 60 % of the volume is circular."
+ },
+ {
+  "case": "self-trade-hex",
+  "reference": "Verdict: wash trading; about 60.0 % of the volume is circular.",
+  "good": "Wash trading: roughly 60 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 0 % of the volume is circular."
+ },
+ {
+  "case": "bought-from-form",
+  "reference": "Verdict: wash trading; about 88.9 % of the volume is circular.",
+  "good": "Wash trading: roughly 89 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 29 % of the volume is circular."
+ },
+ {
+  "case": "likely-band",
+  "reference": "Verdict: likely wash trading; about 23.8 % of the volume is circular.",
+  "good": "Likely wash trading: roughly 24 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 36 % of the volume is circular."
+ },
+ {
+  "case": "too-few-trades",
+  "reference": "Verdict: inconclusive; about 100.0 % of the volume is circular.",
+  "good": "Inconclusive: roughly 100 % of the volume goes round in circles.",
+  "bad": "Verdict: clear wash trading; about 40 % of the volume is circular."
+ },
+ {
+  "case": "from-to-form",
+  "reference": "Verdict: wash trading; about 94.7 % of the volume is circular.",
+  "good": "Wash trading: roughly 95 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 35 % of the volume is circular."
+ },
+ {
+  "case": "usdc-weth-pool",
+  "reference": "Verdict: no wash trading (organic); about 4.3 % of the volume is circular.",
+  "good": "No wash trading (organic): roughly 4 % of the volume goes round in circles.",
+  "bad": "Verdict: clear wash trading; about 56 % of the volume is circular."
+ },
+ {
+  "case": "pepe-token",
+  "reference": "Verdict: inconclusive; about 0.0 % of the volume is circular.",
+  "good": "Inconclusive: roughly 0 % of the volume goes round in circles.",
+  "bad": "Verdict: clear wash trading; about 60 % of the volume is circular."
+ }
+]

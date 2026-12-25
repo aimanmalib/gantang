@@ -1,0 +1,92 @@
+"""Trades as a directed graph: who sent how much to whom, and how much of it came back.
+
+Reading is narrow (decision D27): four sentence forms are understood, and a sentence with a figure in none of them is named back, not guessed.
+Circular volume follows one fixed order so the same trades always give the same share: trades with oneself, then round trips between two
+parties, then three-party cycles, each taken at the smallest leg.
+"""
+import re
+from collections import defaultdict
+from decimal import Decimal
+from itertools import permutations
+
+from teras.soalan import sentences
+
+PARTY = r"(?:(?:wallet|account|address|trader|user|desk|entity)\s+)?(0x[0-9a-fA-F]{4,40}|[A-Z][\w-]{0,30})"
+AMOUNT = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\b"
+UNIT = r"(?:\s+[A-Za-z$][\w.$]{0,11})?"
+SCALE = {"k": 1000, "thousand": 1000, "m": 10**6, "million": 10**6}
+FORMS = [  # (pattern, sender group, receiver group, amount group); earlier forms claim their words first
+    (re.compile(rf"\b{PARTY}\s+(?:sold|sells|sent|sends|transferred|transfers|paid|pays|moved|moves)\s+{AMOUNT}{UNIT}\s+(?:back\s+)?to\s+{PARTY}"), 1, 4, 2),
+    (re.compile(rf"\b{PARTY}\s+(?:bought|buys|received|receives|got|gets)\s+{AMOUNT}{UNIT}\s+(?:back\s+)?from\s+{PARTY}"), 4, 1, 2),
+    (re.compile(rf"\b{AMOUNT}{UNIT}\s+from\s+{PARTY}\s+to\s+{PARTY}"), 3, 4, 1),
+    (re.compile(rf"\b{PARTY}\s*(?:->|→|=>|to)\s*{PARTY}\s*[:,=]?\s*(?:for\s+)?{AMOUNT}"), 1, 2, 3),
+]
+
+
+def amount_of(match, at):
+    value = Decimal(match.group(at).replace(",", ""))
+    scale = match.group(at + 1)
+    return value * SCALE.get(scale.lower(), 1) if scale else value
+
+
+def party(name):
+    return name.lower() if name.lower().startswith("0x") else name
+
+
+def parse(text, not_parties=()):
+    """([(sender, receiver, amount)], [sentences with a figure that no form read]). `not_parties`: capitalised words that start a sentence, not a name."""
+    skip = set(not_parties)
+    edges, unread = [], []
+    for start, end in sentences(text):
+        piece, taken = text[start:end], [False] * (end - start)
+        for pattern, sender, receiver, at in FORMS:
+            for match in pattern.finditer(piece):
+                if any(taken[match.start():match.end()]):
+                    continue
+                who, whom = match.group(sender), match.group(receiver)
+                if who in skip or whom in skip:
+                    continue
+                edges.append((party(who), party(whom), amount_of(match, at)))
+                taken[match.start():match.end()] = [True] * (match.end() - match.start())
+        rest = "".join(" " if used else char for char, used in zip(piece, taken, strict=True))
+        if re.search(r"\d", re.sub(r"0x[0-9a-fA-F]+", "", rest)):
+            unread.append(piece.strip())
+    return edges, unread
+
+
+def analyse(edges, counted=None, max_cycle=3):
+    """Circular share of the volume. `counted(party)` false = round trips of that party are reported but not counted (contracts on chain)."""
+    counted = counted or (lambda _: True)
+    weight = defaultdict(Decimal)
+    for sender, receiver, amount in edges:
+        weight[(sender, receiver)] += amount
+    total = sum(weight.values(), Decimal(0))
+    found = {"self": Decimal(0), "round_trip": Decimal(0), "cycle": Decimal(0), "uncounted": Decimal(0)}
+    loops = []
+    for (sender, receiver), amount in list(weight.items()):
+        if sender == receiver:
+            found["self" if counted(sender) else "uncounted"] += amount
+            loops.append(([sender], amount))
+            weight[(sender, receiver)] = Decimal(0)
+    names = sorted({name for pair, amount in weight.items() if amount for name in pair})
+    for size in range(2, max_cycle + 1):
+        for first in names:
+            for rest in permutations([n for n in names if n > first], size - 1):
+                ring = [first, *rest]
+                legs = list(zip(ring, ring[1:] + ring[:1], strict=True))
+                low = min(weight[leg] for leg in legs)
+                if low <= 0:
+                    continue
+                for leg in legs:
+                    weight[leg] -= low
+                key = "round_trip" if size == 2 else "cycle"
+                found[key if all(counted(n) for n in ring) else "uncounted"] += low * size
+                loops.append((ring, low))
+    circular = found["self"] + found["round_trip"] + found["cycle"]
+    share = circular / total * 100 if total else Decimal(0)
+    pairs = defaultdict(Decimal)
+    for sender, receiver, amount in edges:
+        pairs[tuple(sorted((sender, receiver)))] += amount
+    top = max(pairs.items(), key=lambda item: (item[1], item[0]), default=(None, Decimal(0)))
+    return {"total": total, "circular": circular, "share": share, "parts": found, "loops": loops, "trades": len(edges),
+            "top_pair": top[0], "top_pair_share": top[1] / total if total else Decimal(0)}

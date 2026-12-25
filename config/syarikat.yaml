@@ -1,0 +1,131 @@
+# company-register. A jurisdiction is understood only when it is one of these names; anything else is named back.
+# Companies House: a SQLite summary of the official bulk file, built by skrip/ch_sqlite.py on the host and mounted read only.
+companies_house_db_env: GANTANG_CH_DB          # environment variable with the path; unset or missing file = GLEIF only
+max_candidates: 20                             # GLEIF rows read per name search
+# Words dropped before two names are compared ("Apple Inc." = "APPLE, INC").
+suffixes: [inc, incorporated, corp, corporation, co, company, ltd, limited, llc, llp, lp, plc, gmbh, ag, sa, sas, srl, spa, bv, nv, pty, pte, sdn, bhd, kk, oy, ab,
+           as, asa, aps, se, nl, sarl, kg, the, holdings]
+not_name_end: [the]                            # suffixes above that never end a company name in a sentence
+not_name_start: [Is, Was, Does, Check, Look, Find, Verify, Confirm, What, Please, Tell, Status, The, Can, Who]  # question words before a name
+countries:  # ISO 3166 code: names and common ways of writing them
+  US: [united states, united states of america, usa, u.s., u.s.a., us, america]
+  GB: [united kingdom, uk, u.k., great britain, britain, england, england and wales, scotland, wales, northern ireland, gb]
+  IE: [ireland, republic of ireland]
+  CA: [canada]
+  AU: [australia]
+  NZ: [new zealand]
+  DE: [germany, deutschland]
+  FR: [france]
+  NL: [netherlands, the netherlands, holland]
+  BE: [belgium]
+  LU: [luxembourg]
+  CH: [switzerland]
+  AT: [austria]
+  IT: [italy]
+  ES: [spain]
+  PT: [portugal]
+  SE: [sweden]
+  NO: [norway]
+  DK: [denmark]
+  FI: [finland]
+  PL: [poland]
+  CZ: [czech republic, czechia]
+  HU: [hungary]
+  GR: [greece]
+  CY: [cyprus]
+  MT: [malta]
+  EE: [estonia]
+  LV: [latvia]
+  LT: [lithuania]
+  IS: [iceland]
+  JP: [japan]
+  KR: [south korea, korea, republic of korea]
+  CN: [china, people's republic of china, prc]
+  HK: [hong kong]
+  TW: [taiwan]
+  SG: [singapore]
+  MY: [malaysia]
+  ID: [indonesia]
+  TH: [thailand]
+  PH: [philippines]
+  VN: [vietnam, viet nam]
+  IN: [india]
+  PK: [pakistan]
+  BD: [bangladesh]
+  AE: [united arab emirates, uae]
+  SA: [saudi arabia]
+  QA: [qatar]
+  IL: [israel]
+  TR: [turkey, turkiye]
+  ZA: [south africa]
+  NG: [nigeria]
+  KE: [kenya]
+  EG: [egypt]
+  BR: [brazil]
+  MX: [mexico]
+  AR: [argentina]
+  CL: [chile]
+  CO: [colombia]
+  KY: [cayman islands, cayman]
+  BM: [bermuda]
+  VG: [british virgin islands, bvi]
+  JE: [jersey]
+  GG: [guernsey]
+  IM: [isle of man]
+  LI: [liechtenstein]
+  MC: [monaco]
+  PA: [panama]
+  RU: [russia, russian federation]
+  UA: [ukraine]
+us_states:  # jurisdiction US-XX in GLEIF
+  AL: alabama
+  AK: alaska
+  AZ: arizona
+  AR: arkansas
+  CA: california
+  CO: colorado
+  CT: connecticut
+  DE: delaware
+  DC: district of columbia
+  FL: florida
+  GA: georgia
+  HI: hawaii
+  ID: idaho
+  IL: illinois
+  IN: indiana
+  IA: iowa
+  KS: kansas
+  KY: kentucky
+  LA: louisiana
+  ME: maine
+  MD: maryland
+  MA: massachusetts
+  MI: michigan
+  MN: minnesota
+  MS: mississippi
+  MO: missouri
+  MT: montana
+  NE: nebraska
+  NV: nevada
+  NH: new hampshire
+  NJ: new jersey
+  NM: new mexico
+  NY: new york
+  NC: north carolina
+  ND: north dakota
+  OH: ohio
+  OK: oklahoma
+  OR: oregon
+  PA: pennsylvania
+  RI: rhode island
+  SC: south carolina
+  SD: south dakota
+  TN: tennessee
+  TX: texas
+  UT: utah
+  VT: vermont
+  VA: virginia
+  WA: washington
+  WV: west virginia
+  WI: wisconsin
+  WY: wyoming

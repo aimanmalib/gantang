@@ -1,0 +1,128 @@
+"""Wash trading: how much of a volume goes round in circles, from trades in the question or from a pool's recent swaps."""
+import asyncio
+from decimal import Decimal
+
+from teras import evm, pertukaran, pindahan
+from teras.balasan import missing, reply
+
+VERSION = "1.0.0"
+METHOD = ("Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then "
+          "three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool "
+          "address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by "
+          "recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted.")
+WHY_DISTINCT = "Computes the circular share of the volume itself, from the trades given or from swap events read on chain, and shows every loop it counted."
+EXAMPLE = "A sold 500 XYZ to B, B sold 500 XYZ to C and C sold 500 XYZ back to A. Is this wash trading?"
+
+
+def grade(share, enough, options):
+    if not enough:
+        return "inconclusive"
+    if share >= options["wash_share_pct"]:
+        return "wash_trading"
+    return "likely_wash_trading" if share >= options["likely_share_pct"] else "organic"
+
+
+def short(name):
+    return f"{name[:6]}…{name[-4:]}" if name.startswith("0x") and len(name) > 14 else name
+
+
+def amount(value):
+    return f"{value:,.6f}".rstrip("0").rstrip(".")
+
+
+def loop_text(ring, low):
+    if len(ring) == 1:
+        return f"{short(ring[0])} traded {amount(low)} with itself"
+    return f"{' → '.join(short(n) for n in [*ring, ring[0]])} ({amount(low)} each leg)"
+
+
+def label(verdict):
+    return {"wash_trading": "Wash trading", "likely_wash_trading": "Likely wash trading", "organic": "No wash trading found",
+            "inconclusive": "Inconclusive"}[verdict]
+
+
+def from_trades(ask, edges, unread):
+    options = ask.options
+    parties = {name for edge in edges for name in edge[:2]}
+    found = pindahan.analyse(edges, max_cycle=3 if len(parties) <= options["max_parties"] else 2)
+    share = round(found["share"], 6)
+    verdict = grade(share, found["trades"] >= options["min_trades"], options)
+    signals = [loop_text(ring, low) for ring, low in found["loops"]]
+    pair = found["top_pair"] or ("", "")
+    if found["trades"] >= options["min_trades"] and pair[0] != pair[1] and found["top_pair_share"] >= Decimal(str(options["concentration_share"])):
+        signals.append(f"counterparty concentration: {' and '.join(found['top_pair'])} carry {found['top_pair_share'] * 100:.1f} % of the volume")
+    head = (f"{label(verdict)}: {share:.2f} % of the volume ({amount(found['circular'])} of {amount(found['total'])}) goes round in circles "
+            f"across {found['trades']} trade{'s' if found['trades'] != 1 else ''}.")
+    if verdict == "inconclusive":
+        head += f" Fewer than {options['min_trades']} trades is too few to judge."
+    if signals:
+        head += " Loops: " + "; ".join(signals) + "."
+    if unread:
+        head += " Not read (no trade form recognised): " + " | ".join(f"«{s[:80]}»" for s in unread[:3]) + "."
+    summary = head.split(". Loops:")[0].rstrip(".") + "."
+    return reply(head, method=METHOD, confidence="partial" if unread else "computed", verdict=verdict,
+                 fields={"subject": ask.get("subject") or "the trades in the question", "verdict": verdict, "wash_volume_pct": share, "signals": signals,
+                         "summary": summary},
+                 trades=[{"from": a, "to": b, "amount": v} for a, b, v in edges], circular_volume=found["circular"], total_volume=found["total"],
+                 not_read=unread, limitations=["Only the trades written in the question are counted; trades left out change the share.",
+                                               "A loop proves circular flow, not intent: market makers can also trade back and forth."])
+
+
+async def on_chain(ask, client, goal):
+    options, chain = ask.options, goal.chain
+    block, _ = await evm.head(client, chain)
+    version, pair = await pertukaran.kind(client, chain, goal.address, block)
+    if version:
+        pools, measured = [(goal.address.lower(), version, pair)], pair[0]
+    else:
+        found = await pertukaran.pools_for(client, chain, goal.address, block)
+        kinds = await asyncio.gather(*(pertukaran.kind(client, chain, pool, block) for pool, _ in found))
+        pools, measured = [(pool, v, p) for (pool, v), (_, p) in zip(found, kinds, strict=True) if p], goal.address.lower()
+    subject = goal.symbol or goal.address
+    if not pools:
+        return reply(f"Inconclusive: no Uniswap pool for {subject} on {chain} was found, so there are no swaps to read.", method=METHOD, confidence="single",
+                     verdict="inconclusive", fields={"subject": subject, "verdict": "inconclusive", "signals": [], "summary": "No pool found."}, chain=chain,
+                     block=block, evidence=[], limitations=["Only Uniswap v2 and v3 pools paired with the configured tokens are looked for."])
+    first = block - evm.settings()["chains"][chain]["wash_blocks"] + 1
+    read = await asyncio.gather(*(pertukaran.swaps(client, chain, pool, v, int(p[1].lower() == measured), first, block) for pool, v, p in pools))
+    edges = [edge for got in read for edge in got[0]]
+    names = {pool for pool, _, _ in pools}
+    sellers, buyers = {a for a, _, _ in edges if a not in names}, {b for _, b, _ in edges if b not in names}
+    both = sorted(sellers & buyers)[:options["max_code_checks"]]
+    held = await pertukaran.contracts(client, chain, both, block)
+    found = pindahan.analyse(edges, counted=lambda n: n in names or (held is not None and n in both and n not in held), max_cycle=2)
+    share = round(found["share"], 6)
+    enough = found["trades"] >= options["min_swaps"] and held is not None
+    verdict = grade(share, enough, options)
+    uncounted = found["parts"]["uncounted"] / found["total"] * 100 if found["total"] else Decimal(0)
+    signals = [f"{len(both)} recipient{'s' if len(both) != 1 else ''} both bought and sold", f"round trips by contracts, not counted: {uncounted:.2f} % of the volume"]
+    if both and held is not None:
+        signals.insert(1, f"round trips by wallets that are not contracts: {share:.2f} % of the volume")
+    head = (f"{label(verdict)}: {share:.2f} % of the {short(subject)} volume in {len(pools)} Uniswap pool{'s' if len(pools) > 1 else ''} on {chain} was bought and sold back "
+            f"by the same wallet over blocks {first:,}–{block:,} ({found['trades']} swaps).").replace(f" on {chain} ", f" on {chain.capitalize()} ")
+    if held is None:
+        head += " The check for contracts failed, so no verdict is given."
+    elif not enough:
+        head += f" Fewer than {options['min_swaps']} swaps is too few to judge."
+    head += f" Round trips by contracts (routers, arbitrage and MEV bots) were {uncounted:.2f} % and are not counted."
+    return reply(head, method=METHOD, confidence="single" if enough else "partial", verdict=verdict,
+                 fields={"subject": subject, "verdict": verdict, "wash_volume_pct": share, "signals": signals, "summary": head.split(" Round trips by")[0]},
+                 chain=chain, pools=[{"address": pool, "version": v, "tokens": list(p)} for pool, v, p in pools], from_block=first, to_block=block,
+                 swaps=found["trades"], evidence=[got[2].evidence(blocks=f"{first}-{block}", pool=pool) for got, (pool, _, _) in zip(read, pools, strict=True)],
+                 limitations=["The recipient in a Swap event is the trader only for direct swaps; through a router it may be the router (a contract, not counted).",
+                              "One recent block window: wash trading outside it, or through other venues, is not seen.",
+                              "Several wallets controlled by one person look like different traders here."])
+
+
+async def answer(ask, client):
+    text = " ".join(part for part in (ask.get("subject"), ask.question) if part)
+    edges, unread = pindahan.parse(text, ask.options["not_parties"])
+    if edges:
+        return from_trades(ask, edges, unread)
+    if not text.strip():
+        return missing(["the subject (trades, or a token or pool address)"], EXAMPLE, METHOD)
+    goal = evm.target(text)
+    if goal.address is None:
+        named = f"{goal.symbol} is not in the token list" if goal.symbol else "no trades and no token were found"
+        return missing([f"the trades (who sold how much to whom) or a token or pool contract address ({named})"], EXAMPLE, METHOD)
+    return await on_chain(ask, client, goal)

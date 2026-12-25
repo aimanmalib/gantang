@@ -1,0 +1,110 @@
+version: '1'
+kind: miner
+slug: gantang-token-supply
+name: Gantang token-supply
+description: 'Total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it. Reads totalSupply() and decimals() from the contract itself at a block number it names, so anyone can repeat the call and get the same figure. Sources: token contracts through public RPCs (Ethereum, Polygon, Base, Arbitrum). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/token-supply
+  external_path: /m/token-supply
+  method: GET
+  description: total_supply = totalSupply() / 10^decimals(), both read from the token contract at one numbered block through a public RPC. Balances held at the burn addresses are read at the same block and reported beside it; they are not taken off.
+  intents:
+  - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: token
+        type: string
+        intents:
+        - '*'
+        description: Token symbol or contract address, and its chain
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - token
+  properties:
+    token:
+      type: string
+      description: Token symbol or contract address, and its chain
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    total_supply:
+      type: number
+      description: Current total supply of the token, in whole tokens (decimals applied)
+intent_mapping:
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
+    endpoint: /m/token-supply
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      token:
+        from: token
+    output:
+      total_supply:
+        path: total_supply
+semantics:
+  supported_intents:
+  - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

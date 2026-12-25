@@ -158,9 +158,147 @@ def shipment(recording, case):
     level = "low" if probability < 0.2 else "moderate" if probability < 0.45 else "high" if probability < 0.7 else "severe"
     return {"delay_probability": probability, "risk_level": level}
 
+# --- P1b services ---------------------------------------------------------------------------------------------------------------------
+RPC_HOST = {"ethereum": "ethereum-rpc", "polygon": "polygon-bor-rpc", "base": "base-rpc", "arbitrum": "arbitrum-one-rpc"}
+
+
+def rpc_calls(recording, chain):
+    """[(request payload, reply)] of the JSON-RPC calls recorded for one chain."""
+    found = []
+    for key, held in recording["http"].items():
+        method, url, *body = key.split(" ", 2)
+        if method == "POST" and RPC_HOST[chain] in url and body:
+            found.append((json.loads(body[0]), json.loads(held["body"])))
+    return found
+
+
+def call_result(recording, chain, to, selector):
+    for request, answer in rpc_calls(recording, chain):
+        target = request["params"][0] if request["method"] == "eth_call" else {}
+        if target.get("to", "").lower() == to.lower() and target.get("data") == selector:
+            return answer.get("result")
+    return None
+
+
+def supply(recording, case):
+    """totalSupply / 10^decimals, decoded from the two recorded replies."""
+    total = int(call_result(recording, case["chain"], case["contract"], "0x18160ddd"), 16)
+    decimals = int(call_result(recording, case["chain"], case["contract"], "0x313ce567"), 16)
+    return {"total_supply": float(Fraction(total, 10**decimals))}
+
+
+def certificate(recording, case):
+    """`openssl s_client -verify_return_error` output saved when the case was recorded: return code 0 = valid."""
+    output = recording["openssl"][case["openssl"]]
+    code = re.search(r"Verify return code: (\d+)", output)
+    if "subject=" not in output:
+        raise ValueError(f"no certificate in the openssl reading of {case['openssl']}")
+    return {"certificate_valid": int(code[1]) == 0}
+
+
+def register(recording, case):
+    """The GLEIF record with the LEI typed into the case, wherever it appears in the recorded replies."""
+    for key, held in recording["http"].items():
+        if "api.gleif.org" in key:
+            for row in json.loads(held["body"]).get("data") or []:
+                if row["id"] == case["lei"]:
+                    entity = row["attributes"]["entity"]
+                    active = entity["status"] == "ACTIVE" and not (entity.get("expiration") or {}).get("reason")
+                    return {"active": active, "registration_id": entity.get("registeredAs") or row["id"], "legal_name": entity["legalName"]["name"]}
+    raise LookupError(case["lei"])
+
+
+WASH_PCT, LIKELY_PCT, MIN_TRADES, MIN_SWAPS = 50, 20, 3, 20
+
+
+def grade(share, enough):
+    return "inconclusive" if not enough else "wash_trading" if share >= WASH_PCT else "likely_wash_trading" if share >= LIKELY_PCT else "organic"
+
+
+def circular_share(trades):
+    """Self-trades, then two-party round trips, then three-party cycles, each at its smallest leg, names in sorted order."""
+    flow = {}
+    for sender, receiver, amount in trades:
+        flow[(sender, receiver)] = flow.get((sender, receiver), 0) + Fraction(str(amount))
+    total = sum(flow.values())
+    loops = sum(amount for (a, b), amount in flow.items() if a == b)
+    flow = {pair: (0 if pair[0] == pair[1] else amount) for pair, amount in flow.items()}
+    names = sorted({n for pair, amount in flow.items() if amount for n in pair})
+    leg = lambda a, b: flow.get((a, b), 0)  # noqa: E731
+    for a in names:
+        for b in (n for n in names if n > a):
+            low = min(leg(a, b), leg(b, a))
+            flow[(a, b)], flow[(b, a)], loops = leg(a, b) - low, leg(b, a) - low, loops + 2 * low
+    for a in names:
+        for b in (n for n in names if n > a):
+            for c in (n for n in names if n > a and n != b):
+                low = min(leg(a, b), leg(b, c), leg(c, a))
+                if low > 0:
+                    flow[(a, b)], flow[(b, c)], flow[(c, a)], loops = leg(a, b) - low, leg(b, c) - low, leg(c, a) - low, loops + 3 * low
+    return loops * 100 / total
+
+
+FACTORIES = {"ethereum": [("0xe6a43905", "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f", None), *(("0x1698ee82", "0x1f98431c8ad98523631ae4a59f267346ea31f984", f)
+                                                                                             for f in (3000, 10000, 500))],
+             "base": [("0x1698ee82", "0x33128a8fc17869897dce68ed026d694621f6fdfd", f) for f in (3000, 10000, 500)]}
+PARTNERS = {"ethereum": ["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"],
+            "base": ["0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"]}
+
+
+def chain_pools(recording, case):
+    """[(pool, measured token)] in the order WETH then USDC, v2 then v3 fee 3000, 10000, 500; at most three."""
+    if "pool" in case:
+        token0 = call_result(recording, case["chain"], case["pool"], "0x0dfe1681")
+        return [(case["pool"].lower(), "0x" + token0[-40:])]
+    token, found = case["token"].lower(), []
+    for partner in (p for p in PARTNERS[case["chain"]] if p != token):
+        for selector, factory, fee in FACTORIES[case["chain"]]:
+            data = selector + token[2:].rjust(64, "0") + partner[2:].rjust(64, "0") + ("" if fee is None else f"{fee:064x}")
+            result = call_result(recording, case["chain"], factory, data)
+            if result and int(result, 16) and "0x" + result[-40:] not in [f for f, _ in found]:
+                found.append(("0x" + result[-40:], token))
+    return found[:3]
+
+
+def wash_on_chain(recording, case):
+    calls = rpc_calls(recording, case["chain"])
+    sizes = {}
+    for request, answer in calls:
+        target = request["params"][0] if request["method"] == "eth_call" else {}
+        if "to" not in target and target.get("data", "").startswith("0x73"):
+            found = re.findall(r"73([0-9a-f]{40})3b61", target["data"])
+            words = [int(answer["result"][2 + 64 * i:66 + 64 * i], 16) for i in range(len(found))]
+            sizes |= {"0x" + a: size for a, size in zip(found, words, strict=True)}
+    moved, total, swaps = {}, 0, 0
+    for pool, measured in chain_pools(recording, case):
+        side = 0 if "0x" + call_result(recording, case["chain"], pool, "0x0dfe1681")[-40:] == measured else 1
+        for request, answer in calls:
+            if request["method"] == "eth_getLogs" and request["params"][0]["address"].lower() == pool:
+                v3 = request["params"][0]["topics"][0].startswith("0xc42079")
+                for log in answer["result"]:
+                    raw = bytes.fromhex(log["data"][2:])
+                    words = [int.from_bytes(raw[i:i + 32], "big", signed=v3) for i in range(0, len(raw), 32)]
+                    net = words[side] if v3 else words[side] - words[side + 2]
+                    if net:
+                        trader = "0x" + log["topics"][2][-40:].lower()
+                        bought, sold = moved.get((trader, pool), (0, 0))
+                        moved[(trader, pool)] = (bought - net, sold) if net < 0 else (bought, sold + net)
+                        total, swaps = total + abs(net), swaps + 1
+    counted = sum(2 * min(b, s) for (trader, _), (b, s) in moved.items() if trader in sizes and sizes[trader] <= 23)
+    share = Fraction(counted * 100, total) if total else Fraction(0)
+    return {"wash_volume_pct": float(share), "verdict": grade(share, swaps >= MIN_SWAPS)}
+
+
+def wash(recording, case):
+    if "trades" in case:
+        share = circular_share(case["trades"])
+        return {"wash_volume_pct": float(share), "verdict": grade(share, len(case["trades"]) >= MIN_TRADES)}
+    return wash_on_chain(recording, case)
+
 
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
-         "datacenter-pue": telemetry, "shipment-delay": shipment}
+         "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
+         "wash-trading": wash}
 
 
 def expected(service, recording, case):

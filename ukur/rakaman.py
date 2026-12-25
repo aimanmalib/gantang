@@ -4,7 +4,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from teras.klien import Client, stamp
+from teras.klien import Client, SourceDown, stamp
 
 FOLDER = Path(__file__).resolve().parent.parent / "ujian" / "rakaman"
 
@@ -16,7 +16,7 @@ def http_key(method, url, body):
 class Recorder(Client):
     def __init__(self):
         super().__init__()
-        self.started, self.http, self.dns = super().now(), {}, {}
+        self.started, self.http, self.dns, self.names, self.tls_seen = super().now(), {}, {}, {}, {}
 
     async def _http(self, method, url, headers, body):
         status, content = await super()._http(method, url, headers, body)
@@ -28,8 +28,19 @@ class Recorder(Client):
         self.dns[f"{address} {base64.b64encode(query).decode()}"] = {"read_at": stamp(self.now()), "wire": base64.b64encode(wire).decode()}
         return wire
 
+    async def _resolve(self, host, port):
+        found = await super()._resolve(host, port)
+        self.names[f"{host} {port}"] = found
+        return found
+
+    async def _handshake(self, addresses, host, port):
+        outcome = await super()._handshake(addresses, host, port)
+        self.tls_seen[f"{host} {port}"] = outcome
+        return outcome
+
     def save(self, name, **more):
         data = {"recorded_at": stamp(self.started), "http": self.http, "dns": self.dns, **more}
+        data |= {"resolve": self.names, "tls": self.tls_seen} if self.names else {}
         FOLDER.mkdir(parents=True, exist_ok=True)
         (FOLDER / f"{name}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -51,6 +62,18 @@ class Replay(Client):
         if held is None or any(part in url for part in self.drop):
             raise OSError("not in the recording")
         return held["status"], held["body"].encode()
+
+    async def _resolve(self, host, port):
+        held = self.data.get("resolve", {}).get(f"{host} {port}")
+        if held is None or "resolve:" in self.drop:
+            raise OSError("not in the recording")
+        return held
+
+    async def _handshake(self, addresses, host, port):
+        held = self.data.get("tls", {}).get(f"{host} {port}")
+        if held is None or "tls:" in self.drop:
+            raise SourceDown(f"{host} did not accept a connection on port {port}")
+        return held
 
     async def _udp(self, address, query):
         held = self.data["dns"].get(f"{address} {base64.b64encode(query).decode()}")

@@ -1,0 +1,176 @@
+"""wash-trading, tls-cert, company-register and token-supply: the rules behind them, without the network."""
+import asyncio
+import base64
+import json
+import ssl
+from decimal import Decimal
+
+import pytest
+
+from app import run
+from skrip import ch_sqlite
+from teras import evm, katalog, pertukaran, pindahan, sijil, syarikat
+from teras.klien import Client, SourceDown
+from ukur.rakaman import Replay
+
+
+def ask(name, params, client=None):
+    return asyncio.run(run(katalog.live()[name], params, client or Replay(name)))
+
+
+# --- reading trades ----------------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("text", "edge"), [
+    ("A sold 500 XYZ to B.", ("A", "B", Decimal(500))),
+    ("Wallet X bought 2,000 from wallet Y.", ("Y", "X", Decimal(2000))),
+    ("W1 -> W2: 1000", ("W1", "W2", Decimal(1000))),
+    ("1.5k from M to N", ("M", "N", Decimal(1500))),
+    ("0xAB12cd34 sends 7 tokens to 0x99887766", ("0xab12cd34", "0x99887766", Decimal(7))),
+])
+def test_each_trade_form_is_read(text, edge):
+    assert pindahan.parse(text) == ([edge], [])
+
+
+def test_amount_before_from_is_not_taken_by_the_arrow_form():
+    """Regression: '1.5k from M to N, 1.5k from N to O' was read as 'M to N: 1.5' (the second path caught it)."""
+    edges, _ = pindahan.parse("Transfers: 1.5k from M to N, 1.5k from N to O, 1,500 from O to M.")
+    assert edges == [("M", "N", Decimal(1500)), ("N", "O", Decimal(1500)), ("O", "M", Decimal(1500))]
+
+
+def test_a_sentence_with_a_figure_and_no_trade_form_is_named_not_guessed():
+    edges, unread = pindahan.parse("A sold 5 to B. The desk moved about 40 lots overnight. C sold 5 to D.")
+    assert len(edges) == 2 and unread == ["The desk moved about 40 lots overnight."]
+    body = ask("wash-trading", {"question": "A sold 5 to B. The desk moved about 40 lots overnight. C sold 5 to D."})
+    assert body["confidence_rule"] == "partial" and "40 lots" in body["answer"]
+
+
+def test_circular_volume_follows_the_fixed_order():
+    found = pindahan.analyse([("A", "A", Decimal(10)), ("A", "B", Decimal(100)), ("B", "A", Decimal(60)), ("B", "C", Decimal(40)), ("C", "A", Decimal(40))])
+    # self 10, round trip A<->B 2 x 60, then the cycle A -> B -> C -> A at its smallest remaining leg 40: 3 x 40
+    assert found["parts"]["self"] == 10 and found["parts"]["round_trip"] == 120 and found["parts"]["cycle"] == 120
+    assert found["share"] == Decimal(250) * 100 / Decimal(250)
+
+
+def test_uncounted_parties_are_reported_but_not_counted():
+    found = pindahan.analyse([("bot", "pool", Decimal(10)), ("pool", "bot", Decimal(10)), ("me", "pool", Decimal(5)), ("pool", "me", Decimal(5))],
+                             counted=lambda n: n != "bot", max_cycle=2)
+    assert found["parts"]["round_trip"] == 10 and found["parts"]["uncounted"] == 20 and found["share"] == Decimal(10) * 100 / 30
+
+
+def test_many_parties_skip_three_party_cycles_and_stay_fast():
+    text = " ".join(f"P{i} sold 1 to P{i + 1}." for i in range(300))
+    body = ask("wash-trading", {"question": text})
+    assert body["verdict"] == "organic" and body["wash_volume_pct"] == 0
+
+
+# --- tokens ------------------------------------------------------------------------------------------------------------------------------
+
+def test_symbols_are_read_only_from_the_list_of_the_named_chain():
+    assert evm.target("USDC on Base").address == evm.settings()["tokens"]["base"]["USDC"]
+    assert evm.target("ARB").address is None and evm.target("ARB").symbol == "ARB"  # ARB is listed on Arbitrum only; Ethereum is read by default
+    assert evm.target("what is the total supply?").symbol is None
+
+
+def test_a_reverted_call_is_an_empty_result_and_a_refused_one_is_a_source_down():
+    class Chain(Client):
+        def __init__(self, reply):
+            super().__init__()
+            self.reply = reply
+
+        async def _http(self, method, url, headers, body):
+            return 200, json.dumps(self.reply).encode()
+
+    reverted = {"jsonrpc": "2.0", "id": 1, "error": {"code": 3, "message": "execution reverted"}}
+    assert asyncio.run(Chain(reverted).rpc("ethereum", "eth_call", [{}, "latest"]))[0] is None
+    limited = {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": "rate limit"}}
+    with pytest.raises(SourceDown):
+        asyncio.run(Chain(limited).rpc("ethereum", "eth_call", [{}, "latest"]))
+
+
+def test_failed_contract_check_gives_no_verdict(monkeypatch):
+    async def broken(*_):
+        return None
+    monkeypatch.setattr(pertukaran, "contracts", broken)
+    body = ask("wash-trading", {"subject": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"})
+    assert body["verdict"] == "inconclusive" and body["confidence_rule"] == "partial" and "check for contracts failed" in body["answer"]
+
+
+# --- TLS ---------------------------------------------------------------------------------------------------------------------------------
+
+def test_certificate_fields_are_read_from_the_recorded_bytes():
+    der = base64.b64decode(Replay("tls-cert").data["tls"]["expired.badssl.com 443"]["der"])  # skrip/rakam.py keeps only readings with the certificate
+    cert = sijil.read(der)
+    assert cert["not_after"].year == 2015 and "badssl.com" in cert["names"] and cert["subject"] == "*.badssl.com"
+    assert sijil.read(b"\x30\x03\x02\x01") == {}
+
+
+def test_a_reset_handshake_is_tried_again(monkeypatch):
+    client, calls = Client(), []
+
+    def flaky(addresses, port, seconds):
+        calls.append(1)
+        if len(calls) < 3:
+            raise ConnectionResetError(104, "reset")
+        error = ssl.SSLCertVerificationError("certificate verify failed")
+        error.verify_code, error.verify_message = 10, "certificate has expired"
+        raise error
+
+    monkeypatch.setattr(Client, "_connect", staticmethod(flaky))
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    outcome = client._handshake_now(["93.184.215.14"], "x.example", 443)
+    assert len(calls) >= 3 and outcome["verified"] is False
+
+
+def test_resets_on_every_try_are_no_answer(monkeypatch):
+    def always(addresses, port, seconds):
+        raise ConnectionResetError(104, "reset")
+    monkeypatch.setattr(Client, "_connect", staticmethod(always))
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    with pytest.raises(SourceDown):
+        Client()._handshake_now(["93.184.215.14"], "x.example", 443)
+
+
+# --- companies ---------------------------------------------------------------------------------------------------------------------------
+
+def test_lei_check_digits_and_names():
+    assert syarikat.lei_ok("HWUPKR0MPOU8FGXBT394") and not syarikat.lei_ok("HWUPKR0MPOU8FGXBT395")
+    assert syarikat.key("Apple, Inc.") == syarikat.key("APPLE INC") == "apple"
+    assert syarikat.key("Marks & Spencer Group p.l.c.") == syarikat.key("Marks and Spencer Group PLC")
+
+
+def test_short_country_codes_count_only_in_capitals():
+    assert syarikat.place("can you tell us if it is active")[0] is None
+    assert syarikat.place("registered in the US")[0] == "US"
+    assert syarikat.place("a Delaware corporation")[1] == "US-DE"
+    assert syarikat.place("England and Wales")[0] == "GB"
+
+
+CSV = ("CompanyName, CompanyNumber,RegAddress.CareOf,RegAddress.POBox,RegAddress.AddressLine1, RegAddress.AddressLine2,RegAddress.PostTown,RegAddress.County,"
+       "RegAddress.Country,RegAddress.PostCode,CompanyCategory,CompanyStatus,CountryOfOrigin,DissolutionDate,IncorporationDate\n"
+       "BP P.L.C.,00102498,,,1 St James's Square,,London,,United Kingdom,SW1Y 4PD,Public Limited Company,Liquidation,United Kingdom,,14/04/1909\n"
+       "\"Cities Worldwide Limited\",05457830,,,1 Road,,Leeds,,United Kingdom,LS1 1AA,Private Limited Company,Active,United Kingdom,,20/05/2005\n")
+
+
+def test_companies_house_summary_is_built_and_read_only(tmp_path, monkeypatch):
+    source = tmp_path / "BasicCompanyDataAsOneFile-2026-12-24.csv"
+    source.write_text(CSV, encoding="utf-8")
+    target = tmp_path / "ch.sqlite"
+    assert ch_sqlite.build(source, target) == 2
+    monkeypatch.setenv(syarikat.settings()["companies_house_db_env"], str(target))
+    row = syarikat.companies_house(number="102498")[0]
+    assert row["name"] == "BP P.L.C." and row["incorporated"] == "1909-04-14" and row["snapshot"] == "2026-12-24"
+    assert syarikat.companies_house(name="cities worldwide ltd")[0]["number"] == "05457830"
+    wrong = tmp_path / "missing.sqlite"
+    monkeypatch.setenv(syarikat.settings()["companies_house_db_env"], str(wrong))
+    assert syarikat.companies_house(number="1") is None and not wrong.exists()
+
+
+def test_companies_house_decides_when_it_disagrees_with_gleif(tmp_path, monkeypatch):
+    source = tmp_path / "BasicCompanyData-2026-12-24.csv"
+    source.write_text(CSV, encoding="utf-8")
+    ch_sqlite.build(source, tmp_path / "ch.sqlite")
+    monkeypatch.setenv(syarikat.settings()["companies_house_db_env"], str(tmp_path / "ch.sqlite"))
+    body = ask("company-register", {"company": "BP p.l.c.", "jurisdiction": "United Kingdom"})
+    assert body["active"] is False and body["confidence_rule"] == "differs" and "Liquidation" in body["answer"]
+    agreed = ask("company-register", {"company": "Cities Worldwide Limited", "jurisdiction": "UK"})
+    assert agreed["confidence_rule"] == "differs" and agreed["active"] is True  # GLEIF says inactive (retired LEI); the register says Active

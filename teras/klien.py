@@ -1,15 +1,19 @@
 """Read the sources: one client, one time limit, one cache per source.
 
-Everything that leaves the machine passes through `_http` and `_udp`, so tests replace those two methods with recorded readings.
+Everything that leaves the machine passes through `_http`, `_udp`, `_resolve` and `_handshake`, so tests replace those methods with recorded readings.
 """
 import asyncio
+import base64
 import datetime as dt
 import json
+import socket
+import ssl
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
+import certifi
 import dns.asyncquery
 import dns.exception
 import dns.message
@@ -87,8 +91,8 @@ class Client:
             if not lock.locked():
                 self._locks.pop(key, None)
 
-    async def fetch(self, source, params=None, payload=None, headers=None):
-        """Read a configured source. Tries its fallback addresses in order."""
+    async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False):
+        """Read a configured source. Tries its fallback addresses in order. `errors_ok` keeps a JSON reply that carries an "error" member."""
         entry = sources()[source]
         body = None if payload is None else json.dumps(payload, sort_keys=True).encode()
         sent = dict(headers or {})
@@ -102,7 +106,7 @@ class Client:
                     status, content = await self._http("GET" if body is None else "POST", base + query, sent, body)
                 except (httpx.HTTPError, OSError):
                     continue
-                if status == 200 and not (body and b'"error"' in content[:2000]):
+                if status == 200 and not (body and not errors_ok and b'"error"' in content[:2000]):
                     return Reading(source, entry["label"], base + query, content, stamp(self.now()))
             raise SourceDown(f"{entry['label']} did not answer")
 
@@ -114,6 +118,67 @@ class Client:
         result = reading.json().get("result") or "0x"
         words = [int(result[i:i + 64], 16) for i in range(2, len(result), 64)]
         return words, reading
+
+    async def rpc(self, chain, method, params):
+        """One JSON-RPC call to a configured chain. Returns (result, reading); a call the contract reverts gives result None."""
+        reading = await self.fetch(chain, payload={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, errors_ok=True)
+        body = reading.json()
+        error = body.get("error") if isinstance(body, dict) else {"message": "not a JSON-RPC reply"}
+        if error:
+            if "revert" in str(error.get("message", "")).lower() or error.get("code") == 3:
+                return None, reading
+            raise SourceDown(f"{sources()[chain]['label']} refused the call: {str(error.get('message', ''))[:120]}")
+        return body.get("result"), reading
+
+    async def _resolve(self, host, port):
+        return await pagar.system_resolver(host, port)
+
+    async def _handshake(self, addresses, host, port):
+        return await asyncio.to_thread(self._handshake_now, addresses, host, port)
+
+    @staticmethod
+    def _connect(addresses, port, seconds):
+        for address in addresses:  # the guard checked every one of them
+            try:
+                return socket.create_connection((address, port), timeout=seconds)
+            except OSError:
+                continue
+        raise OSError("no address accepted the connection")
+
+    def _handshake_now(self, addresses, host, port):
+        """Two TLS handshakes at most: one that verifies the chain and the name, and, when that fails, one that only reads the certificate.
+        Blocking sockets in a thread: asyncio reports a failed verification as a reset connection, which hides the reason."""
+        seconds = limits()["upstream_timeout_s"]
+        verified = ssl.create_default_context(cafile=certifi.where())
+        loose = ssl.create_default_context()
+        loose.check_hostname, loose.verify_mode = False, ssl.CERT_NONE
+        outcome = {"verified": True, "code": 0, "message": "ok", "read_at": stamp(self.now())}
+        for context in (verified, loose):
+            for attempt in range(limits()["guard"]["tls_attempts"]):
+                try:
+                    with self._connect(addresses, port, seconds) as raw, context.wrap_socket(raw, server_hostname=host) as tls:
+                        return outcome | {"der": base64.b64encode(tls.getpeercert(binary_form=True) or b"").decode(), "protocol": tls.version()}
+                except ssl.SSLCertVerificationError as error:
+                    outcome |= {"verified": False, "code": error.verify_code, "message": error.verify_message}
+                    break
+                except ssl.SSLError as error:
+                    return outcome | {"verified": False, "code": -1, "message": f"TLS handshake failed ({error.reason or 'no reason given'})", "der": ""}
+                except ConnectionResetError:  # some servers drop a handshake now and then; another try usually completes
+                    time.sleep(0.2 * (attempt + 1))
+                except OSError:
+                    break
+            else:
+                if not outcome["verified"]:
+                    return outcome | {"der": ""}  # the verdict is known; only the certificate's details are missing
+                raise SourceDown(f"{host} reset the connection {limits()['guard']['tls_attempts']} times")
+            if outcome["verified"]:
+                raise SourceDown(f"{host} did not accept a connection on port {port}")
+        return outcome | {"der": ""}
+
+    async def tls(self, host, port=443):
+        """The TLS outcome for a host the caller names. The guard checks every address first, in recordings too."""
+        addresses = await pagar.public_addresses(host, port, self._resolve)
+        return await self._once(("tls", host, port), limits()["guard"]["tls_cache_s"], lambda: self._handshake(addresses, host, port))
 
     async def ask_nameserver(self, address, name, record_type):
         """Ask one authoritative server directly. The zone owner picks the address, so it has to be public."""

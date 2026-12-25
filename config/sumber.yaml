@@ -11,6 +11,20 @@ sources:
     url: https://polygon-bor-rpc.publicnode.com
     fallback: [https://polygon.drpc.org]
     cache_s: 60
+  base:
+    label: Base, public RPC (read only)
+    url: https://base-rpc.publicnode.com
+    fallback: [https://base.drpc.org]
+    cache_s: 60
+  arbitrum:
+    label: Arbitrum One, public RPC (read only)
+    url: https://arbitrum-one-rpc.publicnode.com
+    fallback: [https://arbitrum.drpc.org]
+    cache_s: 60
+  gleif:
+    label: GLEIF LEI records (Global Legal Entity Identifier Foundation)
+    url: https://api.gleif.org/api/v1/lei-records
+    cache_s: 3600
   ecb:
     label: European Central Bank euro reference rates
     url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml

@@ -20,6 +20,19 @@ from ukur import laluan_kedua  # noqa: E402
 from ukur.rakaman import FOLDER, Recorder  # noqa: E402
 
 
+def openssl(host, tries=12):
+    """`openssl s_client` verdict on the host, against the same Mozilla roots. Some test hosts reset half their handshakes, so it is tried again."""
+    import certifi
+    for _ in range(tries):
+        done = subprocess.run(["openssl", "s_client", "-connect", f"{host}:443", "-servername", host, "-verify_hostname", host, "-CAfile", certifi.where()],
+                              input="", capture_output=True, text=True, timeout=20)
+        lines = [line.strip() for line in done.stdout.splitlines() if line.strip().startswith(("Verify return code", "subject=", "issuer=", "verify error"))]
+        # A reset handshake still prints "Verify return code: 0" but no certificate: only a reply with a subject counts.
+        if any(line.startswith("Verify return code") for line in lines) and any(line.startswith("subject=") for line in lines):
+            return "\n".join(lines)
+    raise SystemExit(f"openssl gave no verdict for {host}")
+
+
 async def record(name):
     path = ROOT / "ujian" / "emas" / f"{name}.json"
     cases = json.loads(path.read_text(encoding="utf-8"))
@@ -31,6 +44,9 @@ async def record(name):
     if digs:
         more["dig"] = {f"{host} {kind}": subprocess.run(["dig", "+noall", "+comments", "+answer", "@8.8.8.8", host, kind], capture_output=True, text=True,
                                                         timeout=20, check=True).stdout for host, kind in sorted(digs)}
+    hosts = sorted({case["openssl"] for case in cases if "openssl" in case})
+    if hosts:
+        more["openssl"] = {host: openssl(host) for host in hosts}
     client.save(name, **more)
     recording = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
     for case in cases:

@@ -140,3 +140,46 @@ def test_public_name_server_is_asked():
 def test_dns_service_refuses_inside_addresses(name):
     for params in ({"name": name, "record_type": "A"}, {"question": f"What is the PTR record of {name}?"}):
         assert asyncio.run(run(katalog.live()["dns-records"], params, Replay()))["verdict"] == "refused"
+
+
+class Handshakes(Client):
+    """A client whose names resolve from a table and whose handshakes are only counted."""
+
+    def __init__(self, table):
+        super().__init__()
+        self.table, self.reached = table, []
+
+    async def _resolve(self, host, port):
+        return self.table[host]
+
+    async def _handshake(self, addresses, host, port):
+        self.reached.append((tuple(addresses), host, port))
+        return {"verified": True, "code": 0, "message": "ok", "read_at": "2026-12-25T00:00:00Z", "der": "", "protocol": "TLSv1.3"}
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "10.0.0.1", "169.254.169.254", "[::1]", "[::ffff:127.0.0.1]", "https://192.168.1.1/admin"])
+def test_tls_service_never_connects_to_an_inside_address(host):
+    client = Handshakes({})
+    body = asyncio.run(run(katalog.live()["tls-cert"], {"host": host}, client))
+    assert body["verdict"] == "refused" and client.reached == [] and "certificate_valid" not in body
+
+
+@pytest.mark.parametrize("table", [{"evil.example": ["10.0.0.7"]}, {"evil.example": ["93.184.215.14", "127.0.0.1"]}, {"evil.example": ["::1"]}])
+def test_tls_service_refuses_a_public_name_that_points_inside(table):
+    client = Handshakes(table)
+    body = asyncio.run(run(katalog.live()["tls-cert"], {"question": "Is the TLS certificate of evil.example valid?"}, client))
+    assert body["verdict"] == "refused" and client.reached == []
+
+
+def test_tls_service_refuses_other_ports_before_resolving():
+    client = Handshakes({})  # any lookup would raise KeyError
+    for host in ("example.com:8443", "example.com:22", "example.com:80"):
+        assert asyncio.run(run(katalog.live()["tls-cert"], {"host": host}, client))["verdict"] == "refused"
+    assert client.reached == []
+
+
+def test_tls_service_connects_only_to_the_checked_addresses():
+    client = Handshakes({"good.example": ["93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"]})
+    body = asyncio.run(run(katalog.live()["tls-cert"], {"host": "good.example"}, client))
+    assert body["certificate_valid"] is True
+    assert client.reached == [(("93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"), "good.example", 443)]
