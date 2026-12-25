@@ -1,0 +1,25 @@
+# Words that report the outcome of a test or a CI check (teras/larian.py). Each outcome maps to the conclusion names CI systems use.
+# A word not listed here is not read as an outcome, and the test it belongs to is named as unread.
+outcomes:
+  success: [passed, passes, pass, passing, succeeded, succeeds, success, successful, green, ok, "✓", "✔", "✅"]
+  failure: [failed, fails, fail, failing, failure, errored, error, errors, broken, red, "✗", "✘", "❌"]
+  skipped: [skipped, skips, skip, xfail, xfailed]
+  cancelled: [cancelled, canceled]
+  timed_out: [timed out, timeout, timed-out]
+  pending: [pending, queued, running, in progress, in_progress, waiting]
+  neutral: [neutral]
+
+# Plain words read as the name of a check without being quoted or written like a code name (test_login, tests/api.py::test_x).
+check_names: [build, builds, lint, linter, tests, test, unit, unittests, ci, typecheck, types, format, formatting, e2e, integration, deploy, security, coverage,
+              compile, compilation, docs, mypy, ruff, eslint, pytest, jest, codeql]
+
+# Words that are never the name of a test.
+not_names: [the, a, an, all, every, each, it, this, that, which, and, or, but, now, still, also, then, test, tests, check, checks, run, suite, job, jobs, step,
+            is, was, were, are, has, have, had, been, be, not, no, one, some, both, any, its, of, in, on, at, to, with, without, me, we, they, our]
+
+# Order in which conclusions win when several checks are combined: any failure makes the whole run a failure; skipped and neutral checks do not
+# stop a success, and a run is only "skipped" when every check was skipped.
+precedence: [failure, timed_out, cancelled, pending, success, neutral, skipped]
+
+# A question sentence that starts with one of these words asks about an outcome; its first outcome word is not a result ("Did the checks pass?").
+asking: [did, do, does, is, are, was, were, has, have, had, will, would, can, could, should]

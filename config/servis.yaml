@@ -38,8 +38,19 @@ servis:
     hidup: true
     register: PURCHASE_ORDER_VERIFY_GENERAL
     later: []
-    compute: "vendor, jumlah, kelulusan, bajet lawan rekod yang diberi; medan tiada disebut"
-    sources: "data soalan"
+    options:
+      sides:  # the first side takes the text written before any marker
+        claim: [invoice, the order, the po says, presented, submitted, request, requested, quote, quoted, document, the vendor says, claims, received]
+        record: [record, records, recorded, system, erp, on file, our books, the books, database, register, procurement, sap, oracle, netsuite, master data,
+                 approved po, according to, our po, po log]
+      statuses:
+        ok: [approved, open, released, issued, active, confirmed, authorised, authorized]
+        bad: [pending, draft, rejected, cancelled, canceled, closed, on hold, expired, void, voided, awaiting approval, blocked, suspended]
+      vendor_suffixes: [inc, incorporated, corp, corporation, co, company, ltd, limited, llc, llp, plc, gmbh, ag, sa, sas, srl, bv, nv, pty, pte, sdn, bhd,
+                        kk, oy, ab, as, spa, lp]
+      amount_tolerance: 0.01  # currency units
+    compute: "order as presented compared with the record: PO number, vendor (legal suffixes ignored), total, record status, budget, approval limit"
+    sources: "figures and names written in the question"
   - name: patch-check
     module: patch_check
     slug: gantang-patch-check
@@ -47,8 +58,9 @@ servis:
     hidup: true
     register: CODE_PATCH_VERIFY_GENERAL
     later: []
-    compute: "tampalan terpakai pada konteks? fail disentuh, sintaks dihurai, hasil ujian yang diberi; tiada kod dijalankan"
-    sources: "data soalan"
+    options: {keep_spacing: true, apply_fuzz_lines: 3}  # diffs keep their indentation; a hunk may sit 3 lines from where its header says
+    compute: "CI results combined failure-first; the diff checked for hunk counts, applying to a given original and Python / JSON syntax; no code is run"
+    sources: "results and diff written in the question"
   - name: test-regression
     module: test_regression
     slug: gantang-test-regression
@@ -56,8 +68,14 @@ servis:
     hidup: true
     register: REGRESSION_VERIFY_GENERAL
     later: []
-    compute: "beza dua larian: lulus→gagal, gagal→lulus, hilang"
-    sources: "data soalan"
+    options:  # the first side takes the text written before any marker
+      sides:
+        after: [after, afterwards, with the change, the change, this change, the patch, the pr, pull request, the branch, feature branch, new run, new build,
+                now, head, candidate, latest run, this commit, the commit, merge, merging]
+        before: [before the change, before this change, before the patch, before the pr, before merging, before the commit, before, beforehand, baseline, on main, main branch, on master, master branch, previous run, previous build, previously, last run, last build,
+                 last release, prior, earlier, base, original, used to]
+    compute: "two runs compared test by test: passed then failed, failed then passed, ran before but not after; counts compared when no names are given"
+    sources: "results written in the question"
   - name: datacenter-pue
     module: datacenter_pue
     slug: gantang-datacenter-pue
@@ -65,8 +83,21 @@ servis:
     hidup: true
     register: DATACENTER_TELEMETRY_VERIFY_GENERAL
     later: []
-    compute: "PUE = jumlah / IT, beban rak, suhu masukan lawan julat"
-    sources: "data soalan"
+    options:
+      labels:  # the nearest of these words before a power figure says what it measures; words in capitals are matched in capitals only
+        total: [total, facility, site, utility, incoming, grid, overall, whole, building, campus, meter, metered, data center, data centre, DC]
+        it: [IT, servers, server, compute, critical, equipment, racks, rack, GPUs, GPU, nodes, cluster, load]
+        overhead: [cooling, chiller, chillers, CRAC, CRAH, HVAC, mechanical, lighting, losses, loss, overhead, non-IT, auxiliary, UPS losses, fans]
+        rating: [rated, capacity, provisioned, maximum, max, limit, budget, breaker, circuit]
+      label_reach: 40              # characters before a figure searched for its label
+      label_reach_after: 25        # without one, characters after it ("2 MW data centre", "800 kW of IT load")
+      period_hours: {hour: 1, day: 24, week: 168, month: 730, year: 8760}
+      inlet_recommended_c: [18, 27]  # ASHRAE TC 9.9 recommended envelope for classes A1 to A4
+      pue_unusual_above: 3.0
+      pue_agree_share: 0.01        # a reported PUE more than 1 % away from the computed one is flagged
+      rated_share: 0.8             # load above 80 % of a rated capacity is flagged
+    compute: "PUE = total facility power / IT power (or derived from the other two); N × W server loads; inlet temperature against the recommended range"
+    sources: "readings written in the question"
   - name: shipment-delay
     module: shipment_delay
     slug: gantang-shipment-delay
@@ -74,8 +105,38 @@ servis:
     hidup: true
     register: SHIPMENT_DELAY_RISK_GENERAL
     later: []
-    compute: "kebarangkalian lewat daripada penampan masa + faktor bernama"
-    sources: "data soalan, PortWatch, Open-Meteo"
+    # Model inputs below are stated assumptions, not measurements: replace them with measured figures when there are any (decision D25).
+    options:
+      default_mode: ocean
+      on_time: {ocean: 0.55, air: 0.85, road: 0.9, rail: 0.75}           # share that arrives on time when the question gives no rate
+      mean_delay_days: {ocean: 5, air: 1, road: 1, rail: 2}              # mean lateness of a late arrival
+      levels: [[low, 0.2], [moderate, 0.45], [high, 0.7]]                # probability below the number = that grade; 0.7 and above = severe
+      modes:
+        ocean: [ocean, sea, vessel, container, containers, ship, fcl, lcl, voyage, liner, teu, feu, bill of lading]
+        air: [air, flight, air freight, airfreight, awb, air waybill, cargo plane]
+        road: [truck, road, lorry, trucking, ftl, ltl, haulage]
+        rail: [rail, train, railway]
+      factors:  # odds of a late arrival are multiplied by `odds` when one of the words is in the question (not after "no" / "without")
+        customs: {odds: 1.8, words: [customs inspection, customs hold, customs exam, held by customs, inspection, x-ray]}
+        documents: {odds: 2.0, words: [missing documents, documents missing, incomplete documents, paperwork missing, missing paperwork, missing certificate]}
+        transshipment: {odds: 1.4, words: [transshipment, transhipment, transship, tranship, transshipped, transhipped]}
+        strike: {odds: 3.0, words: [strike, strikes, industrial action, walkout, labour dispute, labor dispute]}
+        congestion: {odds: 2.0, words: [congestion, congested, backlog, queue of vessels, berth delay, yard full]}
+        peak_season: {odds: 1.5, words: [peak season, chinese new year, lunar new year, golden week, christmas rush]}
+        holiday: {odds: 1.3, words: [public holiday, holiday]}
+        severe_weather: {odds: 2.5, words: [typhoon, hurricane, cyclone, storm, blizzard, flooding, fog]}
+        route_diversion: {odds: 2.0, words: [cape of good hope, red sea, suez, panama canal, diversion, diverted, rerouted]}
+        hazardous: {odds: 1.3, words: [hazardous, dangerous goods, imo class, dg cargo]}
+      not_ports: [ETA, ETD, PO, THE, OUR, MY, CUSTOMS, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY, JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE,
+                  JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]
+      max_ports: 2
+      window_days: 14          # without an ETA, disruptions are looked for over this many days
+      disruption_km: 300       # a PortWatch event further from the port than this is not counted
+      disruption_odds: 2.0
+      gust_kmh: 75             # container cranes usually stop at sustained wind around 20 m/s; gusts at 75 km/h are counted as a factor
+      gust_odds: 1.5
+    compute: "P(miss) = P(late) × exp(−buffer / mean delay); odds of a late arrival multiplied by named factors, a PortWatch disruption near the port, or a gust forecast"
+    sources: "IMF PortWatch port database and disruption events, Open-Meteo forecast, figures in the question"
   - name: wash-trading
     module: wash_trading
     slug: gantang-wash-trading

@@ -1,0 +1,62 @@
+[
+ {
+  "case": "pass-to-fail",
+  "reference": "Yes, a regression: test_login passed before the change and fails after it; test_logout still passes.",
+  "good": "Regression found: test_login went from passing to failing.",
+  "bad": "No regression; both tests pass."
+ },
+ {
+  "case": "all-pass-baseline",
+  "reference": "Yes: all 240 tests passed on main, and tests/api/test_auth.py::test_refresh fails on the PR branch.",
+  "good": "Regression: test_refresh in tests/api/test_auth.py fails on the PR though everything passed on main.",
+  "bad": "No regression, all tests pass on the PR branch."
+ },
+ {
+  "case": "counts-only",
+  "reference": "Yes: failures went from 0 to 2 (120 passed before, 118 after).",
+  "good": "There is a regression: 2 tests fail with the change where none failed before.",
+  "bad": "No regression: the change has 120 passing tests."
+ },
+ {
+  "case": "already-failing",
+  "reference": "Yes: test_parse_time passed before PR #812 and now fails; test_parse_date already failed before.",
+  "good": "Regression in test_parse_time (pass to fail); test_parse_date was failing already.",
+  "bad": "Both failures are regressions caused by PR #812, including test_parse_date."
+ },
+ {
+  "case": "fixed-only",
+  "reference": "No regression: all tests pass after the patch, and test_cart_total, which was failing, is fixed.",
+  "good": "No regression. Everything passes now, and test_cart_total has been fixed.",
+  "bad": "Yes, test_cart_total regressed after the patch."
+ },
+ {
+  "case": "param-change",
+  "reference": "Yes: test_b passed on the base branch and fails in PR 41; test_a passes on both.",
+  "good": "Regression found in test_b (passed on base, fails on the PR).",
+  "bad": "No regression in acme/shop PR 41."
+ },
+ {
+  "case": "test-vanished",
+  "reference": "Inconclusive: test_a and test_b still pass, but test_c ran before and did not run after the change.",
+  "good": "No failure was found, but test_c is missing from the new run, so the result is inconclusive.",
+  "bad": "Yes, test_c failed after the change."
+ },
+ {
+  "case": "errored-against-green",
+  "reference": "Yes: all 52 tests passed in the previous build; in 9a8b7c6 test_export_csv errored.",
+  "good": "Regression: test_export_csv errors in commit 9a8b7c6 while everything passed before.",
+  "bad": "No regression, everything is green in 9a8b7c6."
+ },
+ {
+  "case": "same-results",
+  "reference": "No regression: test_sum and test_mean pass in both the baseline and the candidate run.",
+  "good": "No regression found; the candidate run has the same passing results.",
+  "bad": "Yes, test_mean regressed in the candidate run."
+ },
+ {
+  "case": "timeout-counts",
+  "reference": "Yes: the checkout flow test passed before and timed out with the change; search page passes in both.",
+  "good": "Regression: checkout flow went from pass to timed out.",
+  "bad": "No regression; checkout flow and search page both pass."
+ }
+]

@@ -33,6 +33,11 @@ def services():
 
 
 @cache
+def runs():
+    return _yaml("larian.yaml")
+
+
+@cache
 def currencies():
     return _yaml("matawang.yaml")
 

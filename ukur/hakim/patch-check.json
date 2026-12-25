@@ -1,0 +1,62 @@
+[
+ {
+  "case": "one-job-fails",
+  "reference": "No: for octo/api@3f2c1d9 build and lint succeeded but test (ubuntu-latest) failed, so the conclusion is failure.",
+  "good": "The checks did not pass for 3f2c1d9: the test (ubuntu-latest) job failed, while build and lint succeeded.",
+  "bad": "Yes, all checks passed for 3f2c1d9."
+ },
+ {
+  "case": "all-green",
+  "reference": "Yes: unit-tests, e2e and lint all passed for commit 9f8e7d6c.",
+  "good": "All three checks (unit-tests, e2e, lint) passed, so the conclusion for 9f8e7d6c is success.",
+  "bad": "No, the e2e check failed for 9f8e7d6c."
+ },
+ {
+  "case": "timed-out",
+  "reference": "No: e2e timed out in run 123456 for 9f8e7d6c; unit-tests and lint passed. Conclusion: timed_out.",
+  "good": "The checks did not pass: e2e timed out, even though unit-tests and lint passed.",
+  "bad": "Yes, every check passed for 9f8e7d6c."
+ },
+ {
+  "case": "counts-with-skips",
+  "reference": "Yes: 312 tests passed, 0 failed and 4 were skipped, so the run for 4e5f6a7b succeeded.",
+  "good": "Passed. 312 passed with no failures; the 4 skipped tests do not make the run fail.",
+  "bad": "No, the run for 4e5f6a7b failed with 4 failures."
+ },
+ {
+  "case": "still-running",
+  "reference": "Not yet: build succeeded and lint is ok, but integration is still running, so the conclusion is pending.",
+  "good": "The checks have not passed yet for b7c8d9e0: integration is still pending.",
+  "bad": "Yes, all checks for b7c8d9e0 passed."
+ },
+ {
+  "case": "pytest-failed-line",
+  "reference": "No: tests/test_api.py::test_refresh_token failed, while 57 other tests passed.",
+  "good": "The patch fails: test_refresh_token in tests/test_api.py failed (57 passed).",
+  "bad": "Yes, the patch passed all 58 tests."
+ },
+ {
+  "case": "diff-applies-and-parses",
+  "reference": "Yes: the hunk adds up, applies to calc.py exactly and the resulting file parses as Python.",
+  "good": "The patch applies cleanly to calc.py at line 4 and the result is valid Python, adding mul(a, b).",
+  "bad": "No, the patch does not apply to calc.py."
+ },
+ {
+  "case": "diff-does-not-apply",
+  "reference": "No: the hunk expects 'return a + b' inside sub(), but the original calc.py has 'return a - b', so it does not apply.",
+  "good": "It will not apply: the lines the hunk expects at line 4 are not in calc.py.",
+  "bad": "Yes, the patch applies cleanly to calc.py."
+ },
+ {
+  "case": "new-file-syntax-error",
+  "reference": "No: util.py added by the patch has a Python syntax error on line 1 (def f(:), although the build passed.",
+  "good": "Fails: the new util.py does not parse (syntax error at line 1).",
+  "bad": "Yes, the patch is fine and the build passed."
+ },
+ {
+  "case": "cancelled-run",
+  "reference": "No: in workflow run 99812 the build was cancelled; lint passed. Conclusion: cancelled.",
+  "good": "The checks did not pass because the build was cancelled (lint passed).",
+  "bad": "Yes, the build and lint both passed for 0a1b2c3d."
+ }
+]

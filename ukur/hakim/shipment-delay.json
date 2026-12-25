@@ -1,0 +1,62 @@
+[
+ {
+  "case": "rotterdam-carrier-rate",
+  "reference": "Moderate risk, about 22 %: P(late) 40 % × e^(−3/5) with 3 days of buffer; no disruption or storm at Rotterdam.",
+  "good": "The delay risk is moderate: roughly a 22 % chance of missing the 8 January deadline, given 3 days of buffer and a 60 % on-time carrier.",
+  "bad": "The shipment will almost certainly be late: a 90 % chance of missing the deadline."
+ },
+ {
+  "case": "air-eta-after-deadline",
+  "reference": "Severe: the ETA (28 Dec) is already one day after the deadline (27 Dec), so missing it is certain.",
+  "good": "Severe risk, 100 %: the flight arrives a day after the deadline.",
+  "bad": "Low risk: the air shipment has a 5 % chance of delay."
+ },
+ {
+  "case": "truck-customs",
+  "reference": "Low risk, about 2 %: road on-time 90 %, customs inspection raises the odds × 1.8, 2 days of buffer.",
+  "good": "Low delay risk of about 2 % even with the customs inspection, because of the 2-day buffer.",
+  "bad": "High risk: the customs inspection gives a 60 % chance of missing the deadline."
+ },
+ {
+  "case": "los-angeles-peak-season",
+  "reference": "Low risk, about 14 %: 7 days of buffer, ocean on-time 55 %, peak season × 1.5.",
+  "good": "About a 14 % chance of missing the 10 January deadline: low risk thanks to the 7-day buffer.",
+  "bad": "Severe risk: 85 % chance of missing the deadline in peak season."
+ },
+ {
+  "case": "no-deadline",
+  "reference": "Severe: about a 73 % chance of a delay with 52 % schedule reliability and a strike (odds × 3); no deadline was given.",
+  "good": "Without a deadline, the chance of arriving late is about 73 %, which is severe, mainly because of the expected strike.",
+  "bad": "Low risk: about 10 % chance of delay."
+ },
+ {
+  "case": "param-only",
+  "reference": "Low risk, about 2 %: air on-time 85 % and 2 days of buffer.",
+  "good": "The air shipment has about a 2 % chance of missing its date: low risk.",
+  "bad": "The air shipment has a 50 % chance of being late."
+ },
+ {
+  "case": "already-late",
+  "reference": "Severe: running 4 days late moves arrival from 10 to 14 January, 2 days after the 12 January deadline.",
+  "good": "Severe, close to 100 %: with the 4-day delay the vessel arrives after the deadline.",
+  "bad": "Moderate risk: it still has 2 days of buffer."
+ },
+ {
+  "case": "rail-holiday",
+  "reference": "Low risk, about 2 %: rail on-time 75 %, public holiday × 1.3, 5 days of slack.",
+  "good": "About 2 %: the 5 days of slack cover most delays even with the holiday.",
+  "bad": "High risk: the holiday makes a delay of more than 5 days likely (70 %)."
+ },
+ {
+  "case": "negated-factors",
+  "reference": "Low risk, about 6 %: 10 days of buffer, no congestion or customs factor counted.",
+  "good": "Low risk: roughly 6 % chance of missing the deadline, and the negated congestion and customs are not counted.",
+  "bad": "High risk: congestion and customs inspection add up to a 60 % chance of delay."
+ },
+ {
+  "case": "singapore-transshipment",
+  "reference": "Moderate risk, about 36 %: ocean on-time 55 %, transshipment × 1.4, 2 days of buffer.",
+  "good": "A moderate risk of about 36 % of missing the 4 January deadline, due to the transshipment and only 2 days of buffer.",
+  "bad": "No risk: the shipment will arrive on time."
+ }
+]

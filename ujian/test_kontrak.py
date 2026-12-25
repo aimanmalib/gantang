@@ -13,7 +13,11 @@ from teras.tetapan import intent_specs, limits, services
 from ukur.rakaman import Replay
 
 LIVE = sorted(katalog.live())
-SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "fx-midrate": {"rate", "converted_amount"}, "dns-records": {"has_record"}}
+SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "fx-midrate": {"rate", "converted_amount"}, "dns-records": {"has_record"},
+               "po-check": {"po_number", "verified", "status", "amount", "vendor"}, "patch-check": {"conclusion", "passed", "commit", "pipeline"},
+               "test-regression": {"regression_found", "verdict", "failing_tests", "summary"},
+               "datacenter-pue": {"facility", "power_kw", "temperature_c", "pue", "observed_at"},
+               "shipment-delay": {"risk_level", "delay_probability", "factors", "summary"}}
 
 
 @pytest.fixture(scope="module")

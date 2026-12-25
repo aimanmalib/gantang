@@ -1,0 +1,62 @@
+[
+ {
+  "case": "pue-from-total-and-it",
+  "reference": "PUE = 1.5 MW / 1.2 MW = 1.25; total draw 1,500 kW.",
+  "good": "The PUE of DC-1 is 1.25 (1,500 kW total divided by 1,200 kW IT).",
+  "bad": "The PUE of DC-1 is 0.8."
+ },
+ {
+  "case": "servers-in-rack",
+  "reference": "Rack R12 draws 20 × 450 W = 9 kW, over 80 % of its 10 kW rating; the 29 °C inlet is above the recommended 27 °C.",
+  "good": "R12 is at 9 kW (20 servers × 450 W), 90 % of its rated 10 kW, and 29 °C inlet is too warm.",
+  "bad": "R12 draws 4.5 kW and its 29 °C inlet is within range."
+ },
+ {
+  "case": "energy-over-a-day",
+  "reference": "Average total power 36,000 kWh / 24 h = 1,500 kW; IT 1,200 kW; PUE 1.25.",
+  "good": "Frankfurt-2 averaged 1,500 kW in total against 1,200 kW of IT load, a PUE of 1.25.",
+  "bad": "Frankfurt-2 draws 36,000 kW with a PUE of 1.5."
+ },
+ {
+  "case": "it-plus-overhead",
+  "reference": "Total = 800 + 240 + 20 = 1,060 kW; PUE = 1,060 / 800 = 1.325, not the reported 1.20.",
+  "good": "AMS3 draws 1,060 kW in total; the real PUE is 1.325, so the reported 1.20 is wrong.",
+  "bad": "AMS3 has a PUE of 1.20 with a total of 960 kW."
+ },
+ {
+  "case": "it-from-reported-pue",
+  "reference": "IT power = 2,000 kW / 1.4 = 1,428.6 kW.",
+  "good": "The IT equipment draws about 1,428.57 kW (2 MW divided by a PUE of 1.4).",
+  "bad": "The IT equipment draws 2,800 kW."
+ },
+ {
+  "case": "single-device",
+  "reference": "The device draws 350 W, which is 0.35 kW.",
+  "good": "It is drawing 0.35 kW (350 W).",
+  "bad": "It is drawing 350 kW."
+ },
+ {
+  "case": "total-below-it",
+  "reference": "The readings are inconsistent: total 900 kW is below IT 1,000 kW, giving a PUE of 0.9, which is impossible.",
+  "good": "PUE would be 0.9, below 1, so the total of 900 kW and the IT figure of 1,000 kW cannot both be right.",
+  "bad": "The PUE is 1.11 and the readings are fine."
+ },
+ {
+  "case": "total-from-it-and-pue",
+  "reference": "Total facility power = 640 kW × 1.35 = 864 kW.",
+  "good": "Hall 3 draws 864 kW in total (640 kW IT × PUE 1.35).",
+  "bad": "Hall 3 draws 474 kW in total."
+ },
+ {
+  "case": "fahrenheit-inlet",
+  "reference": "Row C draws 12 × 700 W = 8.4 kW; 80.6 °F is 27 °C, at the top of the recommended range.",
+  "good": "Row C uses 8.4 kW and its cold-aisle inlet of 27 °C (80.6 °F) is still inside 18–27 °C.",
+  "bad": "Row C uses 84 kW and its inlet is 80.6 °C."
+ },
+ {
+  "case": "weekly-energy",
+  "reference": "Average total = 201,600 kWh / 168 h = 1,200 kW; IT 1,000 kW; PUE 1.2.",
+  "good": "The facility averaged 1,200 kW over the week with a PUE of 1.2 (servers 1,000 kW).",
+  "bad": "The facility averaged 201,600 kW and its PUE is 0.83."
+ }
+]

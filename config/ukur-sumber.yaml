@@ -51,12 +51,18 @@ probes:
     source: doh-google
     query: name=example.com&type=A
     expect: Answer
-  portwatch:
-    url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query?where=1%3D1&outFields=*&resultRecordCount=1&f=json
+  portwatch-ports:
+    source: portwatch-ports
+    query: where=UPPER(portname)%3D%27ROTTERDAM%27&outFields=portid,lat,lon&returnGeometry=false&f=json
+    expect: port1114
+  portwatch-disruptions:
+    source: portwatch-disruptions
+    query: where=portid%3D%27port1114%27&outFields=eventid&returnGeometry=false&f=json
     expect: features
   open-meteo:
-    url: https://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=-0.12&current=temperature_2m
-    expect: temperature_2m
+    source: open-meteo
+    query: latitude=51.922&longitude=4.215&daily=wind_gusts_10m_max&timezone=UTC&forecast_days=16
+    expect: wind_gusts_10m_max
   met-norway:
     url: https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=64.14&lon=-21.94
     expect: timeseries

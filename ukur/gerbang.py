@@ -51,7 +51,12 @@ def wrong(case, body):
         return found or ([] if body.get("verdict") == case["verdict"] else [f"verdict {body.get('verdict')} is not {case['verdict']}"])
     for field, wanted in case["expected"].items():
         got = len(body["records"]) if field == "count" else body.get(field)
-        same = got is wanted if isinstance(wanted, bool) else got is not None and math.isclose(got, wanted, rel_tol=1e-6, abs_tol=1e-6)
+        if isinstance(wanted, bool):
+            same = got is wanted
+        elif isinstance(wanted, str | list):  # an enum or a list of names: exactly the same
+            same = got == wanted
+        else:
+            same = isinstance(got, int | float) and not isinstance(got, bool) and math.isclose(got, wanted, rel_tol=1e-6, abs_tol=1e-6)
         if not same:
             found.append(f"{field}: {got} is not {wanted}")
     if "matches" in case and body.get("matches") is not case["matches"]:

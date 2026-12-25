@@ -136,3 +136,15 @@
 - The node read them about ten minutes later and rejected all three for blocks its documentation calls optional (decision D22). They were updated on the same ids 17
   minutes after the registration.
 - At 00:46 UTC the node had read version 2 of all three: `pending`, each intent `queued` for its scoring round. `rekod/status.jsonl` is a copy of the status log.
+
+## 25 December 2026: wave 1, part 1
+
+- Five new services, all built on the lab machine with no network in their tests: `po-check`, `patch-check`, `test-regression`, `datacenter-pue` and `shipment-delay`.
+  Only `shipment-delay` reads sources (decision D25); the other four work on what the question states (decision D24).
+- 60 golden cases (13 + 12 + 12 + 12 + 11), 23 of them edge cases. The expected answers come from `ukur/laluan_kedua.py`, which works on the facts each case carries as
+  plain data and never imports a service.
+- Each service has a judge sheet of ten cases in `ukur/hakim/` and a version 1 descriptor in `rekod/yaml/`. None is registered yet: the judge and the gate run on the host
+  after the release.
+- Twelve deliberate breakages were each caught by a test, in a temporary copy of the tree. For example: ignoring `keep_spacing`, dropping the negation rule,
+  letting a quote through into the port query, putting skipped checks before success.
+

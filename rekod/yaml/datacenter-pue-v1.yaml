@@ -1,0 +1,130 @@
+version: '1'
+kind: miner
+slug: gantang-datacenter-pue
+name: Gantang datacenter-pue
+description: 'PUE = total facility power / IT power (or derived from the other two); N × W server loads; inlet temperature against the recommended range. Works the PUE out of labelled readings, checks it against a PUE that was reported, and flags readings that cannot all be true. Sources: readings written in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/datacenter-pue
+  external_path: /m/datacenter-pue
+  method: GET
+  description: 'Power figures (W, kW, MW, or energy in kWh over a stated period) are labelled by the nearest word before them: total / facility / utility, IT / servers / critical, or cooling / lighting / losses. PUE = total facility power / IT power; when one of the three is missing it is derived from the other two, or total = IT + overhead. ''N servers at W each'' adds N × W to the IT load. Inlet temperatures are compared with the recommended range in the configuration (ASHRAE A1 recommended envelope). power_kw is the total facility power when known, else the IT load.'
+  intents:
+  - DATACENTER_TELEMETRY_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: facility
+        type: string
+        intents:
+        - '*'
+        description: Data centre, rack or device
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - facility
+  properties:
+    facility:
+      type: string
+      description: Data centre, rack or device
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    facility:
+      type: string
+      description: The data centre, rack or device
+    power_kw:
+      type: number
+      description: Power draw, kW
+    temperature_c:
+      type: number
+      description: Temperature, degrees Celsius
+    pue:
+      type: number
+      description: Power usage effectiveness
+    observed_at:
+      type: string
+      description: Time of the reading
+intent_mapping:
+  DATACENTER_TELEMETRY_VERIFY_GENERAL:
+    endpoint: /m/datacenter-pue
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      facility:
+        from: facility
+    output:
+      facility:
+        path: facility
+      power_kw:
+        path: power_kw
+      temperature_c:
+        path: temperature_c
+      pue:
+        path: pue
+      observed_at:
+        path: observed_at
+semantics:
+  supported_intents:
+  - DATACENTER_TELEMETRY_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

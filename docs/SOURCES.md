@@ -3,7 +3,7 @@
 What each source allows, in its own words, and what we do about it. A source is listed here before a service that reads it is registered; `ukur/gerbang.py` checks
 that the key in `config/sumber.yaml` and every address behind it are named. All pages were read on 25 December 2026. The quotes are short extracts, not the full terms.
 
-`invoice-match` reads no source: it works on the figures in the question.
+`invoice-match`, `po-check`, `patch-check`, `test-regression` and `datacenter-pue` read no source: they work on what the question states.
 
 ## Read by a service
 
@@ -16,6 +16,9 @@ that the key in `config/sumber.yaml` and every address behind it are named. All 
 | `polygon` | PublicNode, `polygon-bor-rpc.publicnode.com`; then dRPC, `polygon.drpc.org` | As above | As above | As above |
 | `doh-cloudflare` | Cloudflare 1.1.1.1, `cloudflare-dns.com` | [Terms of use](https://developers.cloudflare.com/1.1.1.1/terms-of-use/), [online services](https://www.cloudflare.com/website-terms/) | The resolver is among the services "publicly available without a subscription or a Cloudflare account"; one "may not exceed or circumvent" its limits or "overburden" it | One question per name and type, kept for 30 s |
 | `doh-google` | Google Public DNS, `dns.google` | [Terms](https://developers.google.com/speed/public-dns/terms), [Google APIs terms](https://developers.google.com/terms) | No "cached copies longer than permitted by the cache header"; content is not redistributed "unless expressly permitted by the content owner"; no client that "functions substantially the same as the APIs" | See the note below |
+| `portwatch-ports` | International Monetary Fund, IMF PortWatch port database, `services9.arcgis.com` (ArcGIS Online for the IMF) | [IMF Copyright and Usage](https://www.imf.org/en/about/copyright-and-terms); dataset citation on [PortWatch](https://portwatch.imf.org/pages/data-and-methodology) | Under the special terms for statistical data, users "may download, extract, copy, create derivative works, publish, distribute, and use Data" with "attribution to the IMF as the source"; a material transformation "must be stated explicitly". The IMF "prohibits bulk download of information by automated technology without explicit permission". Recommended citation: "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org)." | `shipment-delay` asks for one port by name per question (at most two ports), never the whole table, and keeps each reply for a day. `evidence` names IMF PortWatch; `method` says the delay probability is our own model |
+| `portwatch-disruptions` | IMF PortWatch disruption events by port, `services9.arcgis.com` | As above | As above | One query per port found, kept for an hour. On 25 December 2026 the newest event in this layer was dated 14 August 2026, so most answers will say no event was found |
+| `open-meteo` | Open-Meteo, `api.open-meteo.com` | [Terms](https://open-meteo.com/en/terms) | The free API is for "non-commercial purposes", with "Less than 10'000 API calls per day, 5'000 per hour and 600 per minute", and "You accept to the CC-BY 4.0 licence" | One daily gust forecast per destination port and question, kept for an hour; non-commercial entry. Named in `evidence` with the time it was read |
 
 **Chainlink price feeds** are contracts on Ethereum and Polygon, read through the two RPC sources above. The [terms](https://chain.link/terms) grant a licence to use the services "in
 accordance with their intended uses and using their designated public interfaces", and forbid extracting data by means "not provided by us". The

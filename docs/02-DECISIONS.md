@@ -233,3 +233,33 @@ The cost is some doubt about harmless references that the question names only on
   because our replies already use the names and units of the specification.
 - A test runs the golden cases and fails when a mapped field is in none of the replies.
 - The repair is an `updateMiner` on the same ids with version 2 of each file. Version 1 stays public, because its hash is on chain.
+
+## D23. A service may keep the spacing of its input
+
+- `app.run` folds runs of spaces in every parameter into one. That breaks a diff: the space that marks a context line merges with the indentation after it, and Python
+  indentation is lost. `patch-check` sets `keep_spacing: true` in its options and receives its text as sent, with only leading and trailing newlines removed.
+- Every other service keeps the old behaviour. A golden case (`patch-check:diff-applies-and-parses`) fails when the option is ignored.
+
+## D24. The wave-1 services read the question narrowly
+
+- Planner rule KG12 applies: parameters of the specification first, free text through listed patterns, anything not understood is named and lowers the confidence to
+  `partial`. No word list grows to chase a sentence.
+- Three small readers are shared. `teras/sisi.py` splits a question into the sides it compares (the order and its record; the run before a change and the run after it)
+  at marker words that are service options. `teras/larian.py` reads test and check outcomes from the words in `config/larian.yaml`: a name is written like code, or is a plain
+  check name when CI checks are read. An outcome word that is negated ("not ok", "no longer passes") or tied to no name is reported as not read, never turned into its
+  opposite. A question sentence ("Did the checks pass?") is not a result. `teras/tampalan.py` parses unified diffs, applies them to a given original with a small offset and
+  checks Python with `ast.parse` and JSON with the JSON reader. No code from a question is ever run.
+- Checks are combined failure first: success only when nothing failed, timed out, was cancelled or is pending; skipped and neutral checks do not stop a success.
+- `po-check` holds no purchase-order database. Without a record in the question its answer is "not verified, no record given" with confidence `partial`.
+- Golden cases may now expect an enum or a list (`verdict`, `failing_tests`); `ukur/gerbang.py` compares them exactly, and a boolean never counts as a number.
+
+## D25. shipment-delay states its model and reads three small sources
+
+- P(miss) = P(late) × exp(−buffer / mean delay). P(late) starts at 1 − the on-time rate: the carrier's when the question gives one, otherwise a configured default per
+  mode. Each named factor multiplies the odds of a late arrival. Every input is in `config/servis.yaml`; the defaults are stated assumptions, not measurements, and
+  the reply says so.
+- For an ocean shipment to a named port, three sources add factors: the IMF PortWatch port database finds the port, PortWatch disruption events near it count when
+  they overlap the trip, and the Open-Meteo gust forecast at the destination counts when it reaches the configured limit before the ETA.
+- PortWatch's daily port-calls table was rejected: a query for one port took over 40 s on 25 December 2026, well past the 8 s limit. The disruption layer's newest event
+  was dated 14 August 2026 that day, so most answers will report no event.
+- A port name enters the ArcGIS query only as letters, spaces, dots, dashes and doubled quotes. A test checks the query that is sent.

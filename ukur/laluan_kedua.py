@@ -3,9 +3,11 @@
 It reads the same recordings with its own decoding, or evaluates the written arithmetic of a case. Fractions are used instead of decimals.
 """
 import ast
+import json
+import math
 import operator
 import re
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
@@ -69,7 +71,96 @@ def invoice(_, case):
     return {"discrepancy": float(arithmetic(case["working"])), "reconciled": case["reconciled"]}
 
 
-PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice}
+# --- Services that compare what the question states. Each case also carries the same facts as plain data; these functions work on that data. ---
+
+SUFFIXES = {"inc", "corp", "corporation", "co", "company", "ltd", "limited", "llc", "plc", "gmbh", "ag", "sa", "bv", "nv", "pty", "sdn", "bhd"}
+OPEN = {"approved", "open", "released", "issued", "active", "confirmed"}
+
+
+def purchase_order(_, case):
+    claim, record = case["claim"], case["record"]
+
+    def vendor(name):
+        words = re.sub(r"[^a-z0-9& ]", " ", name.lower()).split()
+        while words and words[-1] in SUFFIXES:
+            words.pop()
+        return words
+
+    def number(value):
+        return re.sub(r"^PO", "", re.sub(r"[^A-Z0-9]", "", value.upper()))
+
+    amount = record.get("amount", claim.get("amount"))
+    if not record:
+        return {"verified": False} | ({"amount": amount} if amount is not None else {})
+    same = {"po": lambda a, b: number(a) == number(b), "vendor": lambda a, b: vendor(a) == vendor(b),
+            "amount": lambda a, b: abs(Fraction(str(a)) - Fraction(str(b))) <= Fraction(1, 100)}
+    fine = all(test(claim[key], record[key]) for key, test in same.items() if key in claim and key in record)
+    fine &= record.get("status", "approved") in OPEN
+    fine &= not claim or any(key in claim and key in record for key in same)  # something presented has to be compared
+    fine &= all(Fraction(str(amount)) <= Fraction(str(record[key])) for key in ("budget", "limit") if key in record)
+    return {"verified": bool(fine)} | ({"amount": amount} if amount is not None else {})
+
+
+ORDER = ["failure", "timed_out", "cancelled", "pending", "success", "neutral", "skipped"]
+
+
+def patch(_, case):
+    present = set(case["checks"].values())
+    conclusion = next(c for c in ORDER if c in present)
+    return {"passed": conclusion == "success", "conclusion": conclusion}
+
+
+def regression(_, case):
+    before, after = case["before"], case["after"]
+    old, new = before.get("tests", {}), after.get("tests", {})
+    bad = {"failure", "timed_out"}
+    failing = [name for name, result in new.items() if result in bad and old.get(name) not in bad]
+    by_count = not failing and "failed" in before and "failed" in after and after["failed"] > before["failed"]
+    gone = [name for name in old if new and name not in new and not after.get("all_pass")]
+    found = bool(failing) or by_count
+    return {"regression_found": found, "verdict": "fail" if found else "inconclusive" if gone else "pass", "failing_tests": failing}
+
+
+def telemetry(_, case):
+    return {field: float(arithmetic(working)) for field, working in case["working"].items()}
+
+
+GUST_LIMIT, GUST_ODDS, DISRUPTION_ODDS, DISRUPTION_KM = 75, Fraction(3, 2), 2, 300
+
+
+def shipment(recording, case):
+    """P(miss) = P(late) × exp(−buffer / mean delay), with the odds of P(late) multiplied by the factors; read port factors from the recording itself."""
+    model = case["model"]
+    odds = (1 - Fraction(str(model["on_time"]))) / Fraction(str(model["on_time"]))
+    for factor in model.get("odds", []):
+        odds *= Fraction(str(factor))
+    today = datetime.fromisoformat(recording["recorded_at"]).date()
+    held = {key: json.loads(value["body"]) for key, value in recording["http"].items()}
+    for index, name in enumerate(case.get("ports", [])):  # the first port is the destination: only there is the weather read
+        eta = datetime.fromisoformat(case["eta"]).date()
+        wanted = name.upper().replace(" ", "+")
+        port = next(body["features"][0]["attributes"] for key, body in held.items() if "PortWatch_ports_database" in key and f"%27{wanted}" in key and body.get("features"))
+        for key, body in held.items():
+            if "disruptions_with_ports" in key and f"%27{port['portid']}%27" in key:
+                for row in (feature["attributes"] for feature in body["features"]):
+                    begins = datetime.fromtimestamp(row["fromdate"] / 1000, UTC).date()
+                    ends = datetime.fromtimestamp(row["todate"] / 1000, UTC).date()
+                    if begins <= eta and ends >= today and row["distance_km"] <= DISRUPTION_KM:
+                        odds *= DISRUPTION_ODDS
+            if index == 0 and "open-meteo" in key and f"latitude={round(port['lat'], 3)}&" in key:
+                days = zip(body["daily"]["time"], body["daily"]["wind_gusts_10m_max"], strict=True)
+                if max((g for d, g in days if today.isoformat() <= d <= eta.isoformat() and g is not None), default=0) >= GUST_LIMIT:
+                    odds *= GUST_ODDS
+    late = float(odds / (1 + odds))
+    buffer = model.get("buffer")
+    probability = late if buffer is None else 1.0 if buffer < 0 else late * math.exp(-buffer / model["mean_delay"])
+    probability = round(probability, 4)
+    level = "low" if probability < 0.2 else "moderate" if probability < 0.45 else "high" if probability < 0.7 else "severe"
+    return {"delay_probability": probability, "risk_level": level}
+
+
+PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
+         "datacenter-pue": telemetry, "shipment-delay": shipment}
 
 
 def expected(service, recording, case):

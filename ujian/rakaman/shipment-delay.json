@@ -1,0 +1,66 @@
+{
+ "dns": {},
+ "http": {
+  "GET https://api.open-meteo.com/v1/forecast?latitude=1.272&longitude=103.707&daily=wind_gusts_10m_max&timezone=UTC&forecast_days=16": {
+   "body": "{\"latitude\":1.3005272,\"longitude\":103.79147,\"generationtime_ms\":0.0762939453125,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":4.0,\"daily_units\":{\"time\":\"iso8601\",\"wind_gusts_10m_max\":\"km/h\"},\"daily\":{\"time\":[\"2026-12-25\",\"2026-12-26\",\"2026-12-27\",\"2026-12-28\",\"2026-12-29\",\"2026-12-30\",\"2026-12-31\",\"2027-01-01\",\"2027-01-02\",\"2027-01-03\",\"2027-01-04\",\"2027-01-05\",\"2027-01-06\",\"2027-01-07\",\"2027-01-08\",\"2027-01-09\"],\"wind_gusts_10m_max\":[29.2,31.7,32.4,27.0,31.0,29.2,24.1,29.9,36.7,36.7,34.9,31.7,31.7,27.0,28.1,null]}}",
+   "read_at": "2026-12-25T02:12:27Z",
+   "status": 200
+  },
+  "GET https://api.open-meteo.com/v1/forecast?latitude=33.756&longitude=-118.244&daily=wind_gusts_10m_max&timezone=UTC&forecast_days=16": {
+   "body": "{\"latitude\":33.75388,\"longitude\":-118.24945,\"generationtime_ms\":0.07224082946777344,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":4.0,\"daily_units\":{\"time\":\"iso8601\",\"wind_gusts_10m_max\":\"km/h\"},\"daily\":{\"time\":[\"2026-12-25\",\"2026-12-26\",\"2026-12-27\",\"2026-12-28\",\"2026-12-29\",\"2026-12-30\",\"2026-12-31\",\"2027-01-01\",\"2027-01-02\",\"2027-01-03\",\"2027-01-04\",\"2027-01-05\",\"2027-01-06\",\"2027-01-07\",\"2027-01-08\",\"2027-01-09\"],\"wind_gusts_10m_max\":[20.9,22.0,29.9,23.4,45.0,27.4,43.6,46.4,37.4,25.6,48.6,53.6,61.9,43.6,42.8,null]}}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://api.open-meteo.com/v1/forecast?latitude=51.922&longitude=4.215&daily=wind_gusts_10m_max&timezone=UTC&forecast_days=16": {
+   "body": "{\"latitude\":51.916,\"longitude\":4.205,\"generationtime_ms\":0.19347667694091797,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":0.0,\"daily_units\":{\"time\":\"iso8601\",\"wind_gusts_10m_max\":\"km/h\"},\"daily\":{\"time\":[\"2026-12-25\",\"2026-12-26\",\"2026-12-27\",\"2026-12-28\",\"2026-12-29\",\"2026-12-30\",\"2026-12-31\",\"2027-01-01\",\"2027-01-02\",\"2027-01-03\",\"2027-01-04\",\"2027-01-05\",\"2027-01-06\",\"2027-01-07\",\"2027-01-08\",\"2027-01-09\"],\"wind_gusts_10m_max\":[50.4,49.3,56.5,48.2,52.9,55.4,39.2,58.7,64.4,68.8,37.4,59.4,56.5,51.5,null,null]}}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query?where=UPPER%28portname%29%3D%27LOS+ANGELES%27&outFields=portid%2Cportname%2Ccountry%2Clat%2Clon%2CLOCODE&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"features\":[]}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query?where=UPPER%28portname%29%3D%27ROTTERDAM%27&outFields=portid%2Cportname%2Ccountry%2Clat%2Clon%2CLOCODE&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"geometryType\":\"esriGeometryPoint\",\"spatialReference\":{\"wkid\":102100,\"latestWkid\":3857},\"fields\":[{\"name\":\"portid\",\"type\":\"esriFieldTypeString\",\"alias\":\"portid\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"portname\",\"type\":\"esriFieldTypeString\",\"alias\":\"portname\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"country\",\"type\":\"esriFieldTypeString\",\"alias\":\"country\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"lat\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lat\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"lon\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lon\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"LOCODE\",\"type\":\"esriFieldTypeString\",\"alias\":\"LOCODE\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null}],\"features\":[{\"attributes\":{\"portid\":\"port1114\",\"portname\":\"Rotterdam\",\"country\":\"The Netherlands\",\"lat\":51.92228121,\"lon\":4.215144967,\"LOCODE\":\"NL RTM\"}}]}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query?where=UPPER%28portname%29%3D%27SHANGHAI%27&outFields=portid%2Cportname%2Ccountry%2Clat%2Clon%2CLOCODE&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"geometryType\":\"esriGeometryPoint\",\"spatialReference\":{\"wkid\":102100,\"latestWkid\":3857},\"fields\":[{\"name\":\"portid\",\"type\":\"esriFieldTypeString\",\"alias\":\"portid\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"portname\",\"type\":\"esriFieldTypeString\",\"alias\":\"portname\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"country\",\"type\":\"esriFieldTypeString\",\"alias\":\"country\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"lat\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lat\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"lon\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lon\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"LOCODE\",\"type\":\"esriFieldTypeString\",\"alias\":\"LOCODE\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null}],\"features\":[{\"attributes\":{\"portid\":\"port1188\",\"portname\":\"Shanghai\",\"country\":\"China\",\"lat\":31.19179536,\"lon\":121.6441968,\"LOCODE\":\"CN SGH\"}}]}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query?where=UPPER%28portname%29%3D%27SINGAPORE%27&outFields=portid%2Cportname%2Ccountry%2Clat%2Clon%2CLOCODE&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"geometryType\":\"esriGeometryPoint\",\"spatialReference\":{\"wkid\":102100,\"latestWkid\":3857},\"fields\":[{\"name\":\"portid\",\"type\":\"esriFieldTypeString\",\"alias\":\"portid\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"portname\",\"type\":\"esriFieldTypeString\",\"alias\":\"portname\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"country\",\"type\":\"esriFieldTypeString\",\"alias\":\"country\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"lat\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lat\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"lon\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lon\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"LOCODE\",\"type\":\"esriFieldTypeString\",\"alias\":\"LOCODE\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null}],\"features\":[{\"attributes\":{\"portid\":\"port1201\",\"portname\":\"Singapore\",\"country\":\"Singapore\",\"lat\":1.271989257,\"lon\":103.7074816,\"LOCODE\":\"SG SIN\"}}]}",
+   "read_at": "2026-12-25T02:12:27Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query?where=UPPER%28portname%29+LIKE+%27LOS+ANGELES%25%27&outFields=portid%2Cportname%2Ccountry%2Clat%2Clon%2CLOCODE&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"geometryType\":\"esriGeometryPoint\",\"spatialReference\":{\"wkid\":102100,\"latestWkid\":3857},\"fields\":[{\"name\":\"portid\",\"type\":\"esriFieldTypeString\",\"alias\":\"portid\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"portname\",\"type\":\"esriFieldTypeString\",\"alias\":\"portname\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"country\",\"type\":\"esriFieldTypeString\",\"alias\":\"country\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"lat\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lat\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"lon\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lon\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null},{\"name\":\"LOCODE\",\"type\":\"esriFieldTypeString\",\"alias\":\"LOCODE\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null}],\"features\":[{\"attributes\":{\"portid\":\"port664\",\"portname\":\"Los Angeles-Long Beach\",\"country\":\"United States\",\"lat\":33.75569193,\"lon\":-118.2437881,\"LOCODE\":\"US LAX\"}}]}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/disruptions_with_ports/FeatureServer/0/query?where=portid%3D%27port1114%27&outFields=eventid%2Ceventname%2Cfromdate%2Ctodate%2Cdistance_km&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"features\":[]}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/disruptions_with_ports/FeatureServer/0/query?where=portid%3D%27port1188%27&outFields=eventid%2Ceventname%2Cfromdate%2Ctodate%2Cdistance_km&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"geometryType\":\"esriGeometryPoint\",\"spatialReference\":{\"wkid\":102100,\"latestWkid\":3857},\"fields\":[{\"name\":\"eventid\",\"type\":\"esriFieldTypeInteger\",\"alias\":\"eventid\",\"sqlType\":\"sqlTypeInteger\",\"domain\":null,\"defaultValue\":null},{\"name\":\"eventname\",\"type\":\"esriFieldTypeString\",\"alias\":\"eventname\",\"sqlType\":\"sqlTypeNVarchar\",\"length\":4000,\"domain\":null,\"defaultValue\":null},{\"name\":\"fromdate\",\"type\":\"esriFieldTypeDate\",\"alias\":\"fromdate\",\"sqlType\":\"sqlTypeTimestamp2\",\"length\":8,\"domain\":null,\"defaultValue\":null},{\"name\":\"todate\",\"type\":\"esriFieldTypeDate\",\"alias\":\"todate\",\"sqlType\":\"sqlTypeTimestamp2\",\"length\":8,\"domain\":null,\"defaultValue\":null},{\"name\":\"distance_km\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"distance_km\",\"sqlType\":\"sqlTypeFloat\",\"domain\":null,\"defaultValue\":null}],\"features\":[{\"attributes\":{\"eventid\":1000582,\"eventname\":\"LEKIMA-19\",\"fromdate\":1564876800000,\"todate\":1565524800000,\"distance_km\":570.47178804418843}},{\"attributes\":{\"eventid\":1101664,\"eventname\":\"China, Taiwan\",\"fromdate\":1663117200000,\"todate\":1663290000000,\"distance_km\":17.245102859059095}}]}",
+   "read_at": "2026-12-25T02:12:27Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/disruptions_with_ports/FeatureServer/0/query?where=portid%3D%27port1201%27&outFields=eventid%2Ceventname%2Cfromdate%2Ctodate%2Cdistance_km&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"features\":[]}",
+   "read_at": "2026-12-25T02:12:27Z",
+   "status": 200
+  },
+  "GET https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/disruptions_with_ports/FeatureServer/0/query?where=portid%3D%27port664%27&outFields=eventid%2Ceventname%2Cfromdate%2Ctodate%2Cdistance_km&returnGeometry=false&f=json": {
+   "body": "{\"objectIdFieldName\":\"ObjectId\",\"uniqueIdField\":{\"name\":\"ObjectId\",\"isSystemMaintained\":true},\"globalIdFieldName\":\"\",\"features\":[]}",
+   "read_at": "2026-12-25T02:12:26Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-25T02:12:25Z"
+}

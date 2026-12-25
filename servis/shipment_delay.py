@@ -1,0 +1,182 @@
+"""Shipment delay risk: the chance a shipment misses its deadline, from the time buffer, the carrier's on-time rate and named risk factors."""
+import datetime as dt
+import math
+import re
+
+from teras import pelabuhan
+from teras.balasan import missing, reply
+from teras.klien import SourceDown
+
+VERSION = "1.0.0"
+METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
+          "factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, "
+          "peak season, ...), a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit "
+          "(Open-Meteo). Lateness is taken as exponential with the configured mean delay for the mode, so P(miss) = P(late) × exp(−buffer / mean delay), "
+          "where buffer = deadline − ETA. An ETA after the deadline gives 1. Grades come from fixed thresholds.")
+WHY_DISTINCT = "States the model behind the probability and every factor in it, and checks the destination port against live disruption and gust data."
+EXAMPLE = "Container shipment to Rotterdam, ETA 2027-01-05, must arrive by 2027-01-08. Carrier on-time rate 60 %. What is the delay risk?"
+MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+MON = r"((?i:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))[a-z]*\.?"
+DATE = re.compile(rf"\b(\d{{4}})-(\d{{2}})-(\d{{2}})\b|\b(\d{{1,2}})(?:st|nd|rd|th)?\s+{MON},?(?:\s+(\d{{4}}))?\b|\b{MON}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?")
+DAYS = r"(\d{1,3}(?:\.\d+)?)\s*(?:-\s*)?(?:calendar\s+|business\s+)?days?"
+BUFFER = re.compile(rf"\b{DAYS}\s+(?:of\s+)?(?:buffer|slack|float|margin|leeway|cushion)|\b(?:buffer|slack|float|margin|leeway|cushion)\s+(?:of\s+|is\s+)?{DAYS}", re.I)
+LATE = re.compile(rf"\b(?:delayed|running|behind|late)\s+(?:by\s+)?{DAYS}|\b{DAYS}\s+(?:late|behind|delayed|of\s+delay)", re.I)
+ON_TIME = re.compile(r"\b(?:on[- ]time(?:\s+(?:rate|performance|record|delivery))?|schedule\s+reliability|reliability)\b[^.%\d]{0,25}?(\d{1,3}(?:\.\d+)?)\s?%"
+                     r"|(\d{1,3}(?:\.\d+)?)\s?%\s+(?:on[- ]time|schedule\s+reliability|reliab)", re.I)
+PORT = re.compile(r"\b(?:(to|into|bound\s+for|destined\s+for|destination|arriving\s+(?:at|in)|arrives?\s+(?:at|in)|discharg\w*\s+(?:at|in)|POD:?|port\s+of"
+                  r"|from|departing|loaded\s+(?:at|in)|via|through|POL:?|transship\w*\s+(?:at|in))\s+(?:the\s+)?(?:port\s+of\s+)?)"
+                  r"([A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+){0,2})")
+ETA_WORDS = r"(?:eta|arriv\w*|expected|lands?|due\s+to\s+arrive|delivery\s+(?:is\s+)?(?:expected|scheduled))"
+DEADLINE_WORDS = r"(?:deadline|due|required|needed|must\s+(?:arrive|be\s+delivered|reach)|delivery\s+date|no\s+later\s+than|by|cut-?off|promised|latest)"
+
+
+def dates(text, today):
+    found = []
+    for m in DATE.finditer(text):
+        try:
+            if m[1]:
+                day = dt.date(int(m[1]), int(m[2]), int(m[3]))
+            else:
+                number, month, year = (m[4], m[5], m[6]) if m[4] else (m[8], m[7], m[9])
+                if month.lower()[:3] not in MONTHS:
+                    continue
+                day = dt.date(int(year) if year else today.year, MONTHS[month.lower()[:3]], int(number))
+                if not year and day < today - dt.timedelta(days=60):
+                    day = day.replace(year=today.year + 1)
+        except ValueError:
+            continue
+        found.append((m.start(), day))
+    return found
+
+
+def role(text, at):
+    before = text[max(0, at - 45):at]
+    marks = [(m.end(), kind) for kind, words in (("eta", ETA_WORDS), ("deadline", DEADLINE_WORDS)) for m in re.finditer(rf"\b{words}\b", before, re.I)]
+    return max(marks)[1] if marks else None
+
+
+def understand(text, today, opts):
+    found = {"factors": [], "ports": [], "unread": []}
+    for at, day in dates(text, today):
+        kind = role(text, at)
+        if kind and kind not in found:
+            found[kind] = day
+        else:
+            found["unread"].append(day.isoformat())
+    if m := BUFFER.search(text):
+        found["buffer"] = float(m[1] or m[2])
+    if m := LATE.search(text):
+        found["already_late"] = float(m[1] or m[2])
+    if m := ON_TIME.search(text):
+        found["on_time"] = min(float(m[1] or m[2]), 100) / 100
+    lowered = text.lower()
+    for name, factor in opts["factors"].items():
+        for word in factor["words"]:
+            hit = re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", lowered)
+            if hit and not re.search(r"\b(?:no|not|without|never|none|zero)\s+(?:\w+\s+)?$", lowered[max(0, hit.start() - 20):hit.start()]):
+                found["factors"].append((name, factor["odds"], word))
+                break
+    found["mode"] = next((mode for mode, words in opts["modes"].items() if any(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", lowered) for w in words)), None)
+    for m in PORT.finditer(text):
+        name = re.split(r"\s+(?:on|by|in|at|with|and|for|ETA|ETD)\b", m[2])[0].rstrip(".")
+        if name.upper() in opts["not_ports"] or len(name) < 3:
+            continue
+        kind = "origin" if re.match(r"from|departing|loaded|POL", m[1], re.I) else "via" if re.match(r"via|through|transship", m[1], re.I) else "destination"
+        if all(name != n for _, n in found["ports"]):
+            found["ports"].append((kind, name))
+    return found
+
+
+async def live(client, found, today, opts):
+    """Factors read from PortWatch and Open-Meteo for up to the configured number of named ports."""
+    factors, evidence, notes, down = [], [], [], []
+    horizon = found.get("eta") or today + dt.timedelta(days=opts["window_days"])
+    ordered = sorted(found["ports"], key=lambda p: ("destination", "via", "origin").index(p[0]))[:opts["max_ports"]]
+    for kind, name in ordered:
+        try:
+            port, reading = await pelabuhan.find(client, name)
+            evidence.append(reading.evidence())
+            if not port:
+                notes.append(f"{name} is not in the PortWatch port list, so it was not checked")
+                continue
+            events, reading = await pelabuhan.disruptions(client, port, today, horizon, opts["disruption_km"])
+            evidence.append(reading.evidence())
+            for event in events:
+                factors.append(("port disruption", opts["disruption_odds"], f"{event['event']} near {port['portname']} ({event['from']} to {event['to']})"))
+            if not events:
+                notes.append(f"no PortWatch disruption event near {port['portname']} up to {horizon.isoformat()}")
+            if kind == "destination" and found.get("eta") and found["eta"] >= today:
+                peak, covered, reading = await pelabuhan.gusts(client, port, today, found["eta"])
+                evidence.append(reading.evidence())
+                if peak is None:
+                    notes.append(f"the ETA is past the 16-day forecast, so weather at {port['portname']} was not checked")
+                elif peak >= opts["gust_kmh"]:
+                    factors.append(("high winds", opts["gust_odds"], f"gusts up to {peak:g} km/h forecast at {port['portname']} before the ETA"))
+                else:
+                    notes.append(f"highest forecast gust at {port['portname']} before the ETA is {peak:g} km/h, under {opts['gust_kmh']} km/h")
+        except SourceDown as reason:
+            down.append(str(reason))
+    return factors, evidence, notes, down
+
+
+def days(number):
+    return f"{number:g} day{'' if number == 1 else 's'}"
+
+
+async def answer(ask, client):
+    opts = ask.options
+    text = ask.question
+    if ask.get("shipment") and ask.get("shipment") not in text:
+        text = f"{ask.get('shipment')}. {text}".strip(". ")
+    today = client.now().date()
+    found = understand(text, today, opts)
+    have = [k for k in ("eta", "deadline", "buffer", "on_time", "already_late") if k in found] + found["factors"] + found["ports"]
+    if not have:
+        return missing(["the ETA and the deadline (or the buffer in days)"], EXAMPLE, METHOD)
+    mode = found["mode"] or opts["default_mode"]
+    sea = found["ports"] and mode == "ocean"  # PortWatch and the port forecast are about seaports
+    factors, evidence, notes, down = await live(client, found, today, opts) if sea else ([], [], [], [])
+    factors = found["factors"] + factors
+    on_time = found.get("on_time", opts["on_time"][mode])
+    odds = (1 - on_time) / on_time if 0 < on_time < 1 else (math.inf if on_time <= 0 else 0.0)
+    for _, multiplier, _ in factors:
+        odds *= multiplier
+    p_late = 1.0 if odds == math.inf else odds / (1 + odds)
+    buffer = found.get("buffer")
+    if buffer is None and "eta" in found and "deadline" in found:
+        buffer = (found["deadline"] - found["eta"]).days
+    if buffer is not None and found.get("already_late"):
+        buffer -= found["already_late"]
+    if buffer is None:
+        probability = p_late
+    elif buffer < 0:
+        probability = 1.0
+    else:
+        probability = p_late * math.exp(-buffer / opts["mean_delay_days"][mode])
+    probability = round(probability, 4)
+    level = next((name for name, upper in opts["levels"] if probability < upper), "severe")
+    reasons = [f"{'carrier' if 'on_time' in found else 'default ' + mode} on-time rate {on_time:.0%}"]
+    reasons += [f"{name.replace('_', ' ')} (odds × {mult:g}: {why})" for name, mult, why in factors]
+    if buffer is None:
+        reasons.append("no deadline or buffer given, so this is the chance of any delay")
+    elif buffer < 0:
+        reasons.append(f"the expected arrival is {days(-buffer)} after the deadline")
+    else:
+        reasons.append(f"{days(buffer)} of buffer against a mean delay of {days(opts['mean_delay_days'][mode])} when late")
+    what = "a delay" if buffer is None else "missing the deadline"
+    summary = f"{level.capitalize()} delay risk: about {probability:.0%} chance of {what}. Factors: " + "; ".join(reasons) + "."
+    if notes:
+        summary += " Checked: " + "; ".join(notes) + "."
+    if found["unread"]:
+        summary += f" Dates not tied to an ETA or a deadline: {', '.join(found['unread'][:3])}."
+    if down:
+        summary += " Not checked because a source did not answer: " + "; ".join(down) + "."
+    sure = buffer is not None and not found["unread"] and not down
+    limitations = ["The probability comes from a stated model with configured inputs, not from the history of this shipment or carrier.",
+                   "Only the factors listed in the method are counted; a risk described in other words is not."]
+    if "on_time" not in found:
+        limitations.append(f"No on-time rate was given; the default for {mode} is a configured assumption.")
+    return reply(summary, verdict=level, method=METHOD, confidence="computed" if sure else "partial",
+                 fields={"risk_level": level, "delay_probability": probability, "factors": [why for _, _, why in factors] or ["time buffer only"], "summary": summary},
+                 mode=mode, buffer_days=buffer, on_time_rate=on_time, eta=found.get("eta"), deadline=found.get("deadline"),
+                 ports=[{"role": kind, "name": name} for kind, name in found["ports"]], evidence=evidence, limitations=limitations)

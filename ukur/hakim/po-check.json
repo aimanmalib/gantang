@@ -1,0 +1,62 @@
+[
+ {
+  "case": "erp-match",
+  "reference": "Verified: PO-4471 matches the ERP record; PO number, vendor (Acme Corp = Acme Corporation) and the $12,000 total agree, status approved.",
+  "good": "Yes, PO-4471 is verified: the record has the same number, Acme Corporation as vendor, $12,000.00 and status approved.",
+  "bad": "No, PO-4471 does not match: the record shows a different vendor and a total of $10,000."
+ },
+ {
+  "case": "total-differs",
+  "reference": "Not verified: PO 88123 was presented at $8,450.00 but the system record is $8,200.00, a difference of $250.00.",
+  "good": "Not verified. PO 88123 is $8,450.00 on the invoice but $8,200.00 in the system, so the totals differ by $250.",
+  "bad": "Verified: PO 88123 matches the system record at $8,450.00."
+ },
+ {
+  "case": "no-record",
+  "reference": "Not verified: no record of PO-552 for Umbrella Corp was given, so its existence cannot be confirmed.",
+  "good": "PO-552 from Umbrella Corp cannot be verified: no purchase-order record was supplied to compare it with.",
+  "bad": "Verified: PO-552 from Umbrella Corp exists and matches."
+ },
+ {
+  "case": "over-budget",
+  "reference": "Not verified: PO-9 for Stark Industries is $250,000, over the remaining budget of $200,000 by $50,000.",
+  "good": "Not verified. The $250,000 total of PO-9 exceeds the $200,000 remaining budget, although the PO is approved.",
+  "bad": "Verified: PO-9 is approved and within budget."
+ },
+ {
+  "case": "cancelled",
+  "reference": "Not verified: PO A-7781 matches on number, vendor and €3,400 total, but its status on file is cancelled.",
+  "good": "No. Everything matches (A-7781, Wayne Enterprises, €3,400), but the record shows the PO as cancelled, so it is not valid.",
+  "bad": "Yes, PO A-7781 is verified and open for Wayne Enterprises at €3,400."
+ },
+ {
+  "case": "digits-swapped",
+  "reference": "Not verified: the vendor quotes PO-31 but the record is PO-13; vendor Hooli and $900 agree.",
+  "good": "Not verified: the PO numbers differ (PO-31 presented, PO-13 on record), even though Hooli and $900 match.",
+  "bad": "Verified: PO-31 for Hooli at $900 matches the record."
+ },
+ {
+  "case": "not-approved",
+  "reference": "Not verified: PO-60 for $5,000 matches the record's number and total, but the record says it is not approved.",
+  "good": "Not verified, because the record shows PO-60 ($5,000) as not approved.",
+  "bad": "Verified: PO-60 is approved for $5,000."
+ },
+ {
+  "case": "over-limit",
+  "reference": "Not verified: purchase order 7781-B for EUR 1,200 exceeds the approval limit of EUR 1,000.",
+  "good": "Not verified. The EUR 1,200 total of PO 7781-B is above the EUR 1,000 approval limit in the ERP.",
+  "bad": "Verified: PO 7781-B for EUR 1,200 is within its approval limit."
+ },
+ {
+  "case": "suffix-and-case",
+  "reference": "Verified: PO 5521 matches; Initech LLC and INITECH are the same vendor and both sides show $3,180.50, status released.",
+  "good": "Yes. PO 5521 agrees with the procurement system: vendor Initech, total $3,180.50, released.",
+  "bad": "No, PO 5521 fails: the vendor name Initech LLC does not match INITECH."
+ },
+ {
+  "case": "vendor-differs",
+  "reference": "Not verified: PO-777 was presented from Cyberdyne Systems but the ERP record names Tyrell Corp as vendor.",
+  "good": "Not verified: the vendor differs (Cyberdyne Systems vs Tyrell Corp) although PO-777 and $900 match.",
+  "bad": "Verified: PO-777 for $900 matches the ERP record."
+ }
+]

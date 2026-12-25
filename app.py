@@ -28,7 +28,8 @@ log = logging.getLogger("gantang")
 async def run(service, params, client):
     """One question to one service. Whatever happens, the caller gets a reply in the contract shape."""
     method = service.module.METHOD
-    clean = {key: SPACES.sub(" ", value).strip() for key, value in params.items() if value.strip()}
+    keep = service.entry.get("options", {}).get("keep_spacing")  # diffs and code keep their indentation
+    clean = {key: (value.strip("\n") if keep else SPACES.sub(" ", value).strip()) for key, value in params.items() if value.strip()}
     question = clean.pop("question", "")
     size = limits()["max_question_chars"]
     if sum(map(len, clean.values())) + len(question) > size:
