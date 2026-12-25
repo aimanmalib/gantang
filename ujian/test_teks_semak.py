@@ -225,10 +225,10 @@ def test_a_marker_after_its_words_takes_them():
     assert larian.pronoun("test_a and test_b passed but fails") == "test_a and test_b passed but fails"
 
 
-def test_a_head_noun_is_no_label_and_two_kinds_in_one_phrase_are_named():
+def test_a_head_noun_is_no_label_and_the_word_joined_to_the_figure_names_it():
     body = ask("datacenter-pue", "IT load: 750 kW. Facility load: 1,050 kW.")
     assert (body["total_power_kw"], body["it_power_kw"], body["pue"]) == (1050, 750, 1.4)
     mixed = ask("datacenter-pue", "Total IT load is 800 kW.")
-    assert mixed["confidence"] < 0.9 and "both it and total words" in mixed["answer"]
+    assert mixed["it_power_kw"] == 800 and mixed["total_power_kw"] is None
     rated = ask("datacenter-pue", "Rack R12 has 20 servers at 450 W each. The rack is rated 10 kW.")
     assert rated["power_kw"] == 9 and rated["confidence"] == 0.99 and {r["label"] for r in rated["readings"]} == {"it", "rating"}

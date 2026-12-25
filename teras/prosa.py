@@ -3,6 +3,7 @@
 import re
 from decimal import Decimal
 
+from teras import pusatdata
 from teras.ukuran import NUM, Result, agree, num, show, yes_no
 
 IT = r"\bIT\b|\bservers?\b|\bcritical\b|\bcompute\b"
@@ -31,7 +32,7 @@ def solve(text, asked, by, name):
     ):
         if found := rule(text, asked, by, name):
             return found
-    return None
+    return pusatdata.solve(text, asked, by, name)
 
 
 def availability(text, asked, by, name):
@@ -137,12 +138,13 @@ def overhead(text, asked, by, name):
         or len(pues) != 1
         or not re.search(r"\boverhead|\bcooling|(?:n't|not|non)[- ]IT\b|other than IT|everything else|besides", asked, re.I) or re.search(r"\bcost|\bbill|kWh", asked, re.I)
         or re.search(r"\btotal|\bfacility|\boverall", power[0].before[-30:], re.I)
+        or not re.search(r"(?<!-)" + IT, power[0].before + power[0].after)  # "data center power is 10 MW" is the total
     ):
         return None
     it, total = power[0].value, power[0].value * pues[0]
     return Result(
         f"{show(total - it)} kW goes to cooling and everything else that is not IT: {show(it)} kW × PUE {pues[0]} = {show(total)} kW in total, minus {show(it)} kW of IT.",
-        power=total,
+        power=total - it,
         pue=pues[0],
     )
 
@@ -228,8 +230,8 @@ def total_from_pue(text, asked, by, name):
     ):
         return None
     other = next(q for q in power if q is not it[0])
-    if not re.search(r"\bbill|\bcharg|\binvoic|\bclaim|\bas if\b|\bquot", text, re.I):
-        return None
+    if not re.search(r"\bbill|\bcharg|\binvoic|\bclaim|\bas if\b|\bquot", other.before + other.after, re.I):
+        return None  # a claimed PUE beside two measured powers is what has to be checked, not a fact to work from
     total = it[0].value * pues[0]
     gap = other.value - total
     lead = ("Yes, " if agree(other.value, total) else "No, ") if yes_no(asked) and re.search(r"right|correct|fair|true|match", asked, re.I) else ""
@@ -253,7 +255,7 @@ def pue_saving(text, asked, by, name):
     return Result(
         f"{name or 'The site'} {'saves' if gap >= 0 else 'uses'} {show(abs(gap))} kW{'' if gap >= 0 else ' more'}: the total goes from {show(before)} kW to {show(after)} kW "
         f"at the same {show(power[0].value)} kW IT load.",
-        power=after,
+        power=abs(gap),
         pue=pues[1],
     )
 

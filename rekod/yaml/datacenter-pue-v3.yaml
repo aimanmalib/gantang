@@ -1,0 +1,130 @@
+version: '1'
+kind: miner
+slug: gantang-datacenter-pue
+name: Gantang datacenter-pue
+description: 'Latest, average, peak or over-limit reading from telemetry rows; PUE, V × A, kVA, BTU/h, energy and load-against-limit formulas; inlet temperature against its range. Reads whole telemetry tables and logs as well as prose, works each figure out by a named formula, and says when the data cannot settle the question. Sources: readings written in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/datacenter-pue
+  external_path: /m/datacenter-pue
+  method: GET
+  description: 'Tables, CSV, JSON, logs and lists in the question are read as rows (device, time, metric) and the latest, average, highest, first over a limit, count or energy between two counter readings is taken from them. Figures in prose go to the formula they fit: PUE = total / IT power or energy, V × A × power factor (× √3 for three phases), kVA × power factor, BTU/h / 3,412, 1 / DCiE, energy / hours, load against a rating or limit. A yes/no question is answered yes or no first. Otherwise power figures are labelled by the nearest word (total, IT, cooling) and a clash is named. Inlet temperatures are compared with the range in the question, else with the recommended range of the configuration (ASHRAE A1). A claimed PUE is compared with the readings, not used as one. A figure of the question that the formula did not use is named and lowers the confidence. When a figure that is needed is missing, the answer says that it cannot be determined.'
+  intents:
+  - DATACENTER_TELEMETRY_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: facility
+        type: string
+        intents:
+        - '*'
+        description: Data centre, rack or device
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - facility
+  properties:
+    facility:
+      type: string
+      description: Data centre, rack or device
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    facility:
+      type: string
+      description: The data centre, rack or device
+    power_kw:
+      type: number
+      description: Power draw, kW
+    temperature_c:
+      type: number
+      description: Temperature, degrees Celsius
+    pue:
+      type: number
+      description: Power usage effectiveness
+    observed_at:
+      type: string
+      description: Time of the reading
+intent_mapping:
+  DATACENTER_TELEMETRY_VERIFY_GENERAL:
+    endpoint: /m/datacenter-pue
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      facility:
+        from: facility
+    output:
+      facility:
+        path: facility
+      power_kw:
+        path: power_kw
+      temperature_c:
+        path: temperature_c
+      pue:
+        path: pue
+      observed_at:
+        path: observed_at
+semantics:
+  supported_intents:
+  - DATACENTER_TELEMETRY_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

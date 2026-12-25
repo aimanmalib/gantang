@@ -88,8 +88,8 @@ servis:
     options:
       keep_spacing: true  # columns of a pasted table are told apart by their spaces
       labels:  # the nearest of these words before a power figure says what it measures; words in capitals are matched in capitals only
-        total: [total, facility, site, utility, incoming, grid, overall, whole, building, campus, meter, metered, data center, data centre, DC]
-        it: [IT, servers, server, compute, critical, racks, rack, GPUs, GPU, nodes, cluster]  # 'load' and 'equipment' name nothing alone ('facility load', 'cooling equipment')
+        total: [total, coming in, facility, site, utility, incoming, grid, overall, whole, building, campus, main switchboard, revenue meter, main meter, the meter, mains, main incomer, data center, data centre, DC]
+        it: [IT, servers, server, computers, network, networking, storage, switches, compute, critical, racks, rack, GPUs, GPU, nodes, cluster, UPS output, PDU output]  # 'load' and 'equipment' name nothing alone ('facility load', 'cooling equipment')
         overhead: [cooling, chiller, chillers, CRAC, CRAH, HVAC, mechanical, lighting, losses, loss, overhead, non-IT, auxiliary, UPS losses, fans]
         rating: [rated, capacity, provisioned, maximum, max, limit, budget, breaker, circuit]
       label_reach: 40              # characters before a figure searched for its label

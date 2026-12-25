@@ -2,17 +2,19 @@
 import re
 from decimal import Decimal
 
-from teras import deret, rumus, telemetri
+from teras import deret, label_kuasa, pusatdata, rumus, soalkuasa, telemetri
 from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
-from teras.ukuran import agree, pue_stated, yes_no
+from teras.tetapan import telemetry
+from teras.ukuran import agree, num, pue_stated, question, yes_no
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("Tables, CSV, JSON, logs and lists in the question are read as rows (device, time, metric) and the latest, average, highest, first over a limit, count "
           "or energy between two counter readings is taken from them. Figures in prose go to the formula they fit: PUE = total / IT power or energy, "
           "V × A × power factor (× √3 for three phases), kVA × power factor, BTU/h / 3,412, 1 / DCiE, energy / hours, load against a rating or limit. "
           "A yes/no question is answered yes or no first. Otherwise power figures are labelled by the nearest word (total, IT, cooling) and a clash is "
           "named. Inlet temperatures are compared with the range in the question, else with the recommended range of the configuration (ASHRAE A1). "
+          "A claimed PUE is compared with the readings, not used as one. A figure of the question that the formula did not use is named and lowers the confidence. "
           "When a figure that is needed is missing, the answer says that it cannot be determined.")
 WHY_DISTINCT = "Reads whole telemetry tables and logs as well as prose, works each figure out by a named formula, and says when the data cannot settle the question."
 EXAMPLE = "Facility DC-1 draws 1.5 MW in total and the IT load is 1.2 MW. What is the PUE?"
@@ -20,88 +22,14 @@ NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 POWER = re.compile(rf"(?<![\w.,])({NUM})\s?(GW|MW|kW|W|megawatts?|kilowatts?|watts?)(?!h|\w)", re.I)
 ENERGY = re.compile(rf"(?<![\w.,])({NUM})\s?(GWh|MWh|kWh|Wh)\b(?:[^.;\d]{{0,30}}?\b(?:over|in|during|per|for|across|a|each)\s+(?:the\s+(?:last|past|same)\s+)?"
                     rf"(?:({NUM})\s*)?(hours?|hrs?|h|days?|weeks?|months?|years?|day|month)\b)?", re.I)
-EACH = re.compile(rf"\b({NUM})\s+(?:[\w-]+\s+){{0,2}}?(?:servers?|nodes?|racks?|GPUs?|devices?|machines?|units?|blades?|hosts?)\s+(?:at|drawing|using|of|each\s+at|"
-                  rf"each\s+drawing|consuming)\s+({NUM})\s?(kW|W)\b", re.I)
-PUE = re.compile(rf"\bPUE\b\s*(?:of|is|=|:|was|at|reported\s+as|reported|stated|says)?\s*(?:of\s+)?({NUM})(?!\s?(?:%|kW|MW|W))", re.I)
+PUE = re.compile(rf"\bPUE\b\s*(?:of|is|=|:|was|at|reported\s+as|reported|stated|says)?\s*(?:of\s+)?({NUM})(?![\d%]|[.,]\d|\s?(?:%|(?:[kM]?W|percent)\b))", re.I)
 TEMP = re.compile(r"(-?\d+(?:\.\d+)?)\s?(?:°|º|deg(?:rees?)?)?\s?(C|F|Celsius|Fahrenheit)\b")
 STAMP = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?\b")
 FACILITY = re.compile(r"\b(?i:rack|hall|room|pod|row|cage|site|facility|data\s?cent(?:er|re)|DC|campus|building)\s+"
                       r"(?!\d[\d,]*(?:\.\d+|\s?(?:[GMk]?Wh?|°|[CF]\b|%)))(?=[\w-]*[A-Z0-9])([A-Z0-9][\w-]*)"
-                      r"|\b(?:PDU|UPS|RPP|CRAC|CRAH|ATS|GEN)[- ]?(?=\w*\d|[A-Z]\b)[A-Z0-9][\w-]*")
+                      r"|\b[A-Z][a-z]+\s+[A-Z]{2,3}\d{1,2}\b|\b(?:PDU|UPS|RPP|CRAC|CRAH|ATS|GEN)[- ]?(?=\w*\d|[A-Z]\b)[A-Z0-9][\w-]*")
 UNIT = {"gw": 10**6, "mw": 1000, "kw": 1, "w": Decimal("0.001"), "megawatt": 1000, "kilowatt": 1, "watt": Decimal("0.001"), "gwh": 10**6, "mwh": 1000,
         "kwh": 1, "wh": Decimal("0.001")}
-
-
-def num(text):
-    return Decimal(text.replace(",", ""))
-
-
-def label(before, labels, after=""):
-    """The label whose word stands nearest before the figure; else the first one right after it. Used for the question sentence."""
-    near = words(before, labels)
-    if near:
-        return max(near)[1]
-    later = words(after, labels)
-    return min(later)[1] if later else None
-
-
-def words(text, labels, offset=0):
-    """[(start, kind, end)] of every label word in text, positions shifted by offset."""
-    out = []
-    for kind, names in labels.items():
-        for word in names:
-            for m in re.finditer(rf"(?<![\w-]){re.escape(word)}(?![\w-])", text, 0 if word.isupper() else re.I):
-                out.append((m.start() + offset, kind, m.end() + offset))
-    return out
-
-
-def breaks(opts):
-    """A full stop, semicolon or comma, a joining word from the configuration ('and', 'against', 'of which' …), or a digit."""
-    joins = "|".join(re.escape(word) for word in opts["label_breaks"])
-    return re.compile(rf"[.;,](?:\s|$)|(?<![\w-])(?:{joins})(?![\w-])|\d", re.I)
-
-
-def clause_end(text, end, limit, cut):
-    """Where the clause after a figure stops."""
-    m = cut.search(text, end, end + limit)
-    return m.start() if m else min(len(text), end + limit)
-
-
-def place(text, spans, opts):
-    """For each figure span, (kind or None, doubt or None). The search never passes another figure.
-
-    Words before a figure count from the last break (comma, 'and', 'against' …) after the previous figure, or from the sentence start; words
-    after it only to the end of its clause.
-    When the nearest word before and the nearest word after name different things, the nearer one is used and the clash is named."""
-    starts = [start for start, _ in sentences(text)] or [0]
-    labels, cut = opts["labels"], breaks(opts)
-    out = []
-    for i, (at, end) in enumerate(spans):
-        prev_end = spans[i - 1][1] if i else 0
-        sentence = max((s for s in starts if s <= at), default=0)
-        low = max(prev_end, sentence, at - opts["label_reach"])
-        if i and prev_end >= sentence:  # another figure earlier in the sentence: look back only to the last break between them
-            low = max([low] + [m.end() for m in cut.finditer(text, low, at)])
-        high = clause_end(text, end, opts["label_reach_after"], cut)  # the clause stops at a digit, so never at the next figure
-        before = [(at - stop, kind) for _, kind, stop in words(text[low:at], labels, low)]
-        after = [(begin - end, kind) for begin, kind, _ in words(text[end:high], labels, end)]
-        if any(kind == "rating" for _, kind in before):  # "the rack is rated 10 kW": the qualifier decides
-            before = [(gap, kind) for gap, kind in before if kind == "rating"]
-        if len({kind for _, kind in before}) > 1 and (colon := text.rfind(": ", low, at)) >= 0:  # "Data centre in Phoenix: IT load 4 MW"
-            before = [(gap, kind) for gap, kind in before if at - gap > colon] or before
-        b, a = min(before, default=None), min(after, default=None)
-        mixed = sorted({kind for _, kind in before})
-        tied = [kind for gap, kind in before if re.fullmatch(r"\s*(?:load|power|draw|equipment)?\s*(?:is|was|of|at|=|:)\s*", text[at - gap:at], re.I)]
-        if tied and len(mixed) == 1:  # "the IT load is 1,600 kW at DC-3": the words are joined, so what follows cannot contradict them
-            out.append((tied[0], None))
-        elif len(mixed) > 1:
-            out.append((b[1], f"{text[at:end]} has both {' and '.join(mixed)} words before it; read as {b[1]}"))
-        elif b and a and b[1] != a[1]:
-            pick = b if b[0] <= a[0] else a
-            out.append((pick[1], f"{text[at:end]} has '{b[1]}' before it and '{a[1]}' after it; read as {pick[1]}"))
-        else:
-            out.append(((b or a or (0, None))[1], None))
-    return out
 
 
 def readings(text, opts):
@@ -115,15 +43,15 @@ def readings(text, opts):
         taken[m.start():m.end()] = [True] * (m.end() - m.start())
         return True
 
-    found += [("each", m) for m in EACH.finditer(text) if free(m)]
+    found += [("each", m) for m in pusatdata.EACH.finditer(text) if pusatdata.multiplied(text, m) and free(m)]
     found += [("energy", m) for m in ENERGY.finditer(text) if free(m)]
     found += [("power", m) for m in POWER.finditer(text) if free(m)]
     found.sort(key=lambda f: f[1].start())
-    kinds = place(text, [m.span() for _, m in found], opts)
+    kinds = label_kuasa.place(text, [m.span() for _, m in found], opts)
     out, doubts = [], [doubt for _, doubt in kinds if doubt]
     for (shape, m), (kind, _) in zip(found, kinds, strict=True):
         if shape == "each":
-            out.append((kind or "it", num(m[1]) * num(m[2]) * UNIT[m[3].lower()], f"{m[1]} × {m[2]} {m[3]}"))
+            out.append((kind if kind in ("overhead", "rating") else "it", num(m[1]) * num(m[3]) * UNIT[m[4].lower().rstrip('s')], f"{m[1]} × {m[3]} {m[4]}"))
         elif shape == "energy" and not m[4]:  # no period: no power, but two such figures over the same span still give a PUE
             out.append((f"energy_{kind}" if kind in ("total", "it") else "energy_without_period", num(m[1]) * UNIT[m[2].lower()], m.group()))
         elif shape == "energy":
@@ -168,6 +96,7 @@ def work(found, reported_pue):
     return total, it, pue, how
 
 
+WHOLE_TABLE = re.compile(r"\bwhich\b|\btotal|\bcombined|\badd (?:them |these |it )?(?:all )?up|\bsum\b", re.I)
 LIMITS = ["Computed from the readings written in the question; no meter or DCIM system is read."]
 
 
@@ -177,16 +106,39 @@ def named(ask, text):
     return given[:60] or next((m.group() for m in FACILITY.finditer(text)), None)
 
 
+def claimed_pue(text):
+    """Does someone claim the PUE, beside measured figures?"""
+    m = soalkuasa.PUE.search(text)
+    return bool(m and re.search(telemetry()["claim"] + r"|\bbrochure|\bmarketing|\bpromis", text[max(0, m.start() - 90):m.end() + 30], re.I))
+
+
+def in_unit(text, power):
+    """The same figure in the unit the question names, when that is not kW."""
+    asked = question(text)
+    if power is None or re.search(r"\bkW\b|kilowatt", asked):
+        return ""
+    if re.search(r"\bMW\b|\bmegawatts?\b", asked) and re.search(r"\bin (?:MW|megawatts)|\bto (?:MW|megawatts)|\bhow many (?:MW|megawatts)|\bMW\?", asked):
+        return f" That is {show(power / 1000, 4)} MW."
+    return f" That is {show(power * 1000)} W." if re.search(r"\b(?:in|how many) watts\b", asked, re.I) else ""
+
+
 def direct(ask, text):
     """The answer when the question carries rows of data, or the figures of one of the listed formulas."""
     rows, rest = telemetri.read(text)
     name = named(ask, text)
     rows = [] if rumus.electrical(text) else rows
+    devices = {row.who.lower() for row in rows if row.who}
+    if name and len(devices) > 1 and name.lower() in devices and (WHOLE_TABLE.search(rest) or name.lower() not in f"{question(rest)} {ask.get('facility')}".lower()):
+        name = None  # one of several in the table, and not the one that is asked about
     result = (rumus.solve(text, name, first=True) or (deret.answer(rows, rest, name, ask.get("facility")) if rows else None)
-              or rumus.solve(rest if rows else text, name))
+              or rumus.solve(rest if rows else text, name) or rumus.solve(pusatdata.multiply(text), name))
     if not result:
         return None
-    return reply(result.head, verdict=result.verdict, method=METHOD, confidence="computed" if result.sure and not result.notes else "partial", value=result.power,
+    left = [] if result.verdict == "undetermined" else soalkuasa.left_out(rest if rows else text, result.head, pusatdata.PLACE, len(rows))
+    if left:
+        result.head += f" Not certain: not used: {', '.join(left[:4])}."
+    sure = result.sure and not result.notes and not left
+    return reply(result.head + in_unit(text, result.power), verdict=result.verdict, method=METHOD, confidence="computed" if sure else "partial", value=result.power,
                  unit="kW" if result.power is not None else None, limitations=[*result.notes, *LIMITS],
                  fields={"facility": name, "power_kw": result.power, "temperature_c": result.temp, "pue": result.pue, "observed_at": result.at})
 
@@ -195,54 +147,78 @@ def no_reading(ask, text):
     """Nothing to compute from: say what is missing, and that a private site's telemetry is not public."""
     name = named(ask, text)
     body = missing(["the power or temperature readings"], EXAMPLE, METHOD)
-    if name:
+    if not re.search(r"\d\s?(?:[kMG]?Wh?|°|%|V|A)\b", text):
+        name = name or "this facility"
         body["answer"] = (f"The telemetry of {name} cannot be given or verified: the question contains no reading, and the telemetry of a private data centre is not public. "
-                          f"Ask its operator, or send the readings. Example: {EXAMPLE}")
+                          f"Ask its operator, or send what is missing: {body['missing'][0]}. Example: {EXAMPLE}")
     return body
 
 
 async def answer(ask, client):
     opts = ask.options
-    text = ask.question or ask.text()
-    if body := direct(ask, text):
+    text = soalkuasa.numerals(ask.question or ask.text())
+    body = direct(ask, text)
+    if body and body["verdict"] != "undetermined":
         return body
     found, doubts = readings(text, opts)
-    reported = [num(m[1]) for m in PUE.finditer(text)]
-    temps = [(Decimal(m[1]) if m[2][0].upper() == "C" else (Decimal(m[1]) - 32) * 5 / 9, m.start()) for m in TEMP.finditer(text)]
+    reported = [num(m[1]) for m in PUE.finditer(text)] or [num(m[1] or m[2]) for m in soalkuasa.PUE.finditer(text)]
+    bands = [m.span() for m in pusatdata.SPAN.finditer(text)]  # "18 to 27 °C" is a range, not a reading
+    temps = [(Decimal(m[1]) if m[2][0].upper() == "C" else (Decimal(m[1]) - 32) * 5 / 9, m.start()) for m in TEMP.finditer(text)
+             if not any(a <= m.start() < b for a, b in bands)]
+    if body and not reported:
+        return body
     if not found and not reported and not temps:
         return no_reading(ask, text)
+    used = [m.span() for m in pusatdata.EACH.finditer(text) if pusatdata.multiplied(text, m)]
+    used += [m.span() for pattern in (ENERGY, POWER, PUE, TEMP, STAMP, FACILITY, soalkuasa.PUE) for m in pattern.finditer(text)]
+    if left := soalkuasa.unused(text, used, pusatdata.PLACE):
+        doubts.append(f"not used: {', '.join(left[:4])}")
     total, it, pue, how = work(found, reported[0] if reported else None)
+    if body and (pue is None or how):
+        return body  # the rows cannot settle it, and neither can the sentences
+    if reported and pue is None and found:
+        doubts.append(f"the PUE of {reported[0]} was not used")
     paired = any("energy" in step for step in how)
     loose = [read for kind, _, read in found if kind == "unlabelled"]
     no_period = [read for kind, _, read in found if kind == "energy_without_period" or (kind.startswith("energy_") and not paired)]
     single = [kw for kind, kw, _ in found if kind == "unlabelled"]
     asked = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
     asked = "" if POWER.search(asked) or ENERGY.search(asked) else asked  # a question that carries its own readings names them, not what it asks for
-    wants_it = it is not None and label(asked, {k: opts["labels"][k] for k in ("it", "total")}) == "it"
+    wants_it = it is not None and label_kuasa.label(asked, {k: opts["labels"][k] for k in ("it", "total")}) == "it"
     power = it if wants_it or total is None else total
     if power is None and len(single) == 1 and len(found) == 1:
         power, loose = single[0], []  # one reading and nothing else: it is the draw asked about
     totals = list(dict.fromkeys(f"{show(kw)} kW" for kind, kw, _ in found if kind == "total"))
+    if len(set(reported)) > 1:
+        doubts.append(f"several PUEs are given; {reported[0]} was used")
     if len(totals) > 1:  # two different totals are not added up: one of them is something else, and the question does not say which
         doubts.append(f"two different total readings ({', '.join(totals)}); the first was used and they were not added")
     if pue is None and re.search(r"\bPUE\b|power usage effectiveness", asked or text, re.I):
         need = [name for name, value in (("total facility power", total), ("IT power", it)) if value is None]
         doubts.append(f"the PUE was asked for but cannot be worked out: {' and '.join(need) or 'a non-zero IT power'} could not be read")
+    if it is None and total is not None and re.search(r"(?<!non-)(?<!not )\bIT\b", asked) \
+            and not re.search(r"\b(?:total|facility|whole|site)\s+(?:power|load|draw)", asked, re.I):
+        doubts.append("the IT power was asked for but cannot be worked out: neither the PUE nor the overhead could be read")
     rated = sum((kw for kind, kw, _ in found if kind == "rating"), Decimal(0)) or None
     flags = []
     if pue is not None and pue < 1:
         flags.append(f"the readings give a PUE of {show(pue)}, below 1, so total and IT power cannot both be right")
     elif pue is not None and pue > Decimal(str(opts["pue_unusual_above"])):
         flags.append(f"a PUE of {show(pue)} is above {opts['pue_unusual_above']}, unusually high")
-    if pue is not None and reported and total is not None and it and abs(total / it - reported[0]) > reported[0] * Decimal(str(opts["pue_agree_share"])):
+    # "a PUE of 1.5 or lower" is a limit, and a claim that is asked about is answered with yes or no: neither is a reading that must agree.
+    promised = pue_stated(text)[1] == "limit" or yes_no(text) and claimed_pue(text)
+    if pue is not None and reported and not promised and total is not None and it and abs(total / it - reported[0]) > reported[0] * Decimal(str(opts["pue_agree_share"])):
         flags.append(f"the reported PUE {reported[0]} differs from the {show(total / it)} the power readings give")
     if rated and power is not None and power > rated * Decimal(str(opts["rated_share"])):
         flags.append(f"the load of {show(power)} kW is over {int(opts['rated_share'] * 100)} % of the rated {show(rated)} kW")
     low, high = (Decimal(str(v)) for v in opts["inlet_recommended_c"])
-    inlet = next((t for t, at in temps if re.search(r"inlet|intake|supply|cold\s?aisle", text[max(0, at - 40):at], re.I)), temps[0][0] if temps else None)
+    inlet = next((t for t, at in temps if re.search(r"inlet|intake|supply|cold\s?aisle", text[max(0, at - 40):at], re.I)),
+                 next((t for t, at in temps if not pusatdata.ELSEWHERE.search(text[max(0, at - 40):at])), None))
     if inlet is not None and not low <= inlet <= high:
         flags.append(f"the inlet temperature {show(inlet, 1)} °C is outside the recommended {low}–{high} °C")
-    facility = re.split(r"[:;,]", ask.get("facility"))[0].strip() or next((m.group() for m in FACILITY.finditer(text)), None)
+    both = re.search(r"\b(?:two|both|2)\s+(?:halls|rooms|rows|sites|racks|pods|buildings)\b", text, re.I)  # no single place is meant
+    given = re.split(r"[:;,]", ask.get("facility"))[0].strip()
+    facility = given or (None if both else next((m.group() for m in FACILITY.finditer(text)), None))
     observed = next(iter(STAMP.findall(text)), None) or next((t.value for t in tokens(text) if t.kind == "date"), None)
     who, parts = facility or "the facility", []
     split = f"{show(total)} kW total / {show(it)} kW IT" if total is not None and it else None
@@ -264,7 +240,8 @@ async def answer(ask, client):
         parts.insert(0, f"The PUE of {who} cannot be calculated: the total facility power is missing")
     if inlet is not None:
         parts.append(f"inlet {show(inlet, 1)} °C" if parts else f"The inlet temperature of {who} is {show(inlet, 1)} °C")
-    if inlet is not None and len(parts) == 1 and len(temps) == 1 and yes_no(text) and re.search(r"ASHRAE|recommended", text, re.I):
+    named_inlet = len(temps) == 1 or re.search(r"\b(?:inlet|intake|supply|cold\s?aisle)\b", text, re.I) and re.search(r"\breturn|\bexhaust|\boutlet|\bhot\s?aisle", text, re.I)
+    if inlet is not None and len(parts) == 1 and named_inlet and yes_no(text) and re.search(r"ASHRAE|recommended", text, re.I):
         good = low <= inlet <= high
         parts[0] = f"{'Yes' if good else 'No'}, the inlet temperature of {who} is {show(inlet, 1)} °C, {'inside' if good else 'outside'} the recommended {low}–{high} °C"
         flags = []
@@ -274,6 +251,8 @@ async def answer(ask, client):
         parts[0] = lead + parts[0][0].lower() + parts[0][1:]
     head = ("; ".join(parts) + "." if parts else "No power figure could be read.") + (f" Worked out: {'; '.join(how)}." if how else "")
     head += (" Check: " + "; ".join(flags) + ".") if flags else ""
+    if yes_no(text) and not re.match(r"(?:Yes|No)\b", head):
+        doubts.append("the yes or no that was asked for could not be decided")
     if loose:
         head += f" Not placed (no total / IT / cooling label next to it): {', '.join(loose[:3])}."
     if doubts:
@@ -281,11 +260,13 @@ async def answer(ask, client):
     if no_period:
         head += f" Energy without a period, so no power can be worked out from it: {', '.join(no_period[:3])}."
         loose = loose + no_period
-    verdict = ("inconsistent" if any("cannot" in f or "differs" in f for f in flags) else "out_of_range" if flags else
+    contradicted = said is not None and kind == "claim" and bool(parts) and parts[0].startswith("No,")
+    verdict = ("inconsistent" if contradicted or any("cannot" in f or "differs" in f for f in flags) else "out_of_range" if flags else
                "in_range" if parts else "not_computed")
+    head += in_unit(text, power)
     limitations = ["Computed from the readings written in the question; no meter or DCIM system is read.",
                    "Energy over a period becomes an average power; a month counts as the configured number of hours."]
-    sure = power is not None and not loose and not doubts and verdict != "inconsistent"
+    sure = power is not None and not loose and not doubts and (contradicted or verdict != "inconsistent")
     return reply(head, verdict=verdict, method=METHOD, confidence="computed" if sure else "partial", value=power, unit="kW",
                  fields={"facility": facility, "power_kw": power, "temperature_c": inlet, "pue": pue, "observed_at": observed},
                  it_power_kw=it, total_power_kw=total, checks=flags, readings=[{"label": k, "kw": kw, "as_written": r} for k, kw, r in found],

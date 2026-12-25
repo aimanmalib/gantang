@@ -143,4 +143,6 @@ def blocks(text):
 def without_code(text):
     """The prose of the question: fenced blocks and diff lines taken out, so a '+ assert passed' line is not read as a result."""
     prose = FENCE.sub(" ", text)
+    if not has_diff(prose) and not re.search(r"^(?:\+|--- )", prose, re.M):
+        return re.sub(r"^- ", "", prose, flags=re.M)  # a bullet list, not removed lines
     return "\n".join(line for line in prose.splitlines() if not (HUNK.match(line) or re.match(r"^(?:[+\-] |[+\-]{3} |diff --git )", line)))

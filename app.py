@@ -26,6 +26,10 @@ log = logging.getLogger("gantang")
 OUTLINE = {
     "url": r"https?://", "github": r"github", "gitlab": r"gitlab", "slug": r"(?<![\w-])[\w-]{1,40}/[\w.-]", "hash": r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b",
     "digits": r"\d", "json": r"[{\[]\s*[\"{]", "table": r"\|.*\|", "lines": r"\n[^\n]+\n", "diff": r"(?m)^@@ ", "asks": r"\?",
+    "code": r"`[^`\n]+`|```|[=!]=|\w\(\w*\)|[;{]\s*$",
+    "outcome": r"\b(?:pass|fail|succe|green|red|error)\w*",
+    "ci": r"\b(?:CI|checks?|tests?|builds?|pipeline|jobs?|workflow)\b",
+    "points": r"\b(?:PR|pull request|commit|run|branch|merge request)\b", "units": r"\d\s?(?:[kM]?W|kWh|MWh|kVA|°?\s?[CF]|V|A|%)\b",
 }
 
 

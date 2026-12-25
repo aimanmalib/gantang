@@ -275,4 +275,35 @@
 - The first attempt at the new `patch-check` got three `insufficient_input` answers of five. Version 1.2.0 followed the same hour (decision D48). Eight more breakages of the new parts were tried
   in the same way: seven were caught, and the eighth (any pair of words with a slash taken as a repository) went unnoticed until two cases were added for it.
 - A check of the released service from outside gave "The PUE of facility 1400 is 1.4" for "facility 1400 kW". A number with a unit is a reading, so it is no longer taken as a name.
-- Released as `gantang-api@9f36e79ff40b` at 13:20 UTC (all 2235 tests pass). At that time the node had both services in its queue again, with no verdict yet on the new versions.
+- Released as `gantang-api@9f36e79ff40b` at 13:20 UTC. The node then rejected both new versions: `datacenter-pue` (7146) at 13:40:43 UTC and `patch-check` (7144) at 13:45:47 UTC, each with 2 good
+  answers of 5. The next section is what followed.
+
+## 25 December 2026: rejected again, and measured until the rate of confident errors came down
+
+- An independent review found three answers that were wrong at full confidence: "Hall 3 has 24 racks drawing 7.5 kW each" gave 22.5 kW (3 x 7.5), a claimed PUE was used as a fact, and a re-run told in
+  a sentence was read as a failure. The outline in the service log showed that most of the node's questions held results in tables, lists or sentences the reader did not know. Decision D49.
+- Ten sets of questions were written one after the other by somebody who had not seen the code, with the writer's own answers. Each set was run once before anything was changed because of it. Errors at
+  a confidence of 0.9 or more, at that first contact:
+
+  | Set | `patch-check` | `datacenter-pue` |
+  |---|---|---|
+  | 1 | 2 of 40 | 9 of 40 |
+  | 2 | 2 of 40 | 4 of 40 |
+  | 3 | 3 of 40 | 2 of 40 |
+  | 4 | 1 of 40 | 5 of 40 |
+  | 5 | 4 of 40 | 3 of 40 |
+  | 6 | 1 of 40 | 5 of 40 |
+  | 7 | - | 4 of 40 |
+  | 8 | 3 of 40 | 3 of 40 |
+  | 9 | 4 of 40 | 3 of 40 |
+  | 10 | 0 of 40 | 1 of 40 |
+
+  "Pending" and "cancelled" count as right where the writer expected no conclusion. Set 10 is the only one that met the limit (2 in 40) for both services. In it `patch-check` gave the right conclusion to 32 of 40. Changes made after set 10 were not measured on a new set.
+  The questions that are answered as their writer expected are regression tests now (`ujian/ayat-pusingan-2.json`) and measure nothing any more.
+- The cost test caught a fault of this round before release: two new rules compared every clause or figure with every other one, and a repeated fragment of 8,000 characters took tens of seconds. The rules
+  now stop at a length, the worst fragment takes 1.6 s of processor time, and eight more fragments are part of the test.
+- The node had rejected both on the versions before these: 7146 at 13:40:43 UTC and 7144 at 13:45:47 UTC, each "2 of 5 graded answers", three needed.
+- Local judge on the answers of this version: `patch-check` 10 of 10 with the adapter and 10 of 10 with the foundation model; `datacenter-pue` 9 of 10 (in "energy over a day" the judge prefers the bad
+  reference to the good one as well). Nineteen rules were broken one at a time in a copy: the test that guards each one failed every time, and the untouched copy passed.
+- Known gaps: whether a change to the code is right is not judged; a load that takes several steps (two feeds in amps, racks of different sizes, capacity still free) is answered at half confidence or
+  not at all; a story in which a colleague and the record disagree is sometimes read the wrong way round, at half confidence.

@@ -11,3 +11,7 @@ CI = [
     "<testsuite ", 'tests="1" ', "exit code ", "coverage ", "required checks ", "run 1234567 ", "abcdef1 ", "a.. ", "1 passed ", "branch ",
     "@@ -1 +1 @@\n", "minimum ", "\n", " ", "=", "a = ",
 ]
+
+# Readers that compared every clause or figure with every other one (25 December 2026): seconds of work for one long question.
+TELEMETRY += ["limit 5 kW ", "IT is 5 kW and ", "Hall 3 has 24 racks ", "PUE of 1.3 and "]
+CI += ["the new run passed. ", "attempt 2 failed, ", "patch 7 failed. ", "before the patch, 5 failed. "]

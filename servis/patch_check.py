@@ -1,25 +1,26 @@
 """Patch check: the CI result recorded for a run, commit or pull request, or the results written in the question; a diff is checked without running any code."""
 import re
 
-from teras import ci, ci_nama, larian, ringkasan_ci, tampalan
+from teras import ci, ci_ayat, ci_nama, larian, ringkasan_ci, tampalan
 from teras.balasan import missing, reply, unavailable
 from teras.klien import SourceDown
 from teras.soalan import sentences
 from teras.tetapan import ci_records
 
-VERSION = "1.2.0"
-METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from "
-          "the host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the "
-          "outcome next to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals and exit codes; the last attempt "
-          "counts, and a check marked as not required does not. A diff in the question is parsed: every hunk must hold the number of lines its header "
-          "says, it must apply to an original file when one is given, and new or patched Python and JSON files must parse. Results are combined with "
-          "failure first: success only when nothing failed, timed out, was cancelled or is pending. A project named without its owner is taken as the "
-          "most starred repository of that name, and the answer says so. No code is run.")
+VERSION = "1.3.0"
+METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from the "
+          "host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the outcome next "
+          "to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals, exit codes or a sentence (the re-run went through); the "
+          "last attempt counts, and a check marked as not required or a result from before the patch does not. A diff in the question is parsed: every hunk must "
+          "hold the number of lines its header says, it must apply to an original file when one is given, and new or patched Python and JSON files must parse. "
+          "Results are combined with failure first: success only when nothing failed, timed out, was cancelled or is pending. A project named without its owner "
+          "is taken as the most starred repository of that name, and the answer says so. No code is run.")
 WHY_DISTINCT = "Reads the recorded result of every check of a commit, and checks a diff itself (hunk counts, applies to the original, syntax); never runs the code."
 EXAMPLE = "Did the checks pass for https://github.com/psf/requests/actions/runs/51690874457?"
 SHA = re.compile(r"(?<![\w/])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w/])", re.I)
 URL = re.compile(r"https?://[^\s)>\]\"']+")
 HOSTS = {"github": "GitHub", "gitlab": "GitLab"}
+WRITTEN = ("as written", "count as written", "as told")
 KINDS = {"pull": "pull request", "check": "check run", "number": "run (among the newest 100) with number"}
 RUN = re.compile(r"\b(?:(?:ci|workflow|pipeline|build|job|actions?)\s+run|pipeline|workflow|build|job|run)\s+#?\d{1,12}\b", re.I)
 
@@ -62,28 +63,51 @@ def diff_checks(text, fuzz):
     return out, files
 
 
+CLOCK = re.compile(r"(?<![\d:])\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?![\d:])")
+
+
 def ci_checks(text, raw):
     """[(name, conclusion, detail)] of the results written in the text, what the word reader made of it, the commit a JSON object names, and a note."""
+    text, raw = CLOCK.sub("", text), CLOCK.sub("", raw)  # "14:06:12 Error" does not count 12 errors
     bullets = ringkasan_ci.from_lines(raw) if "@@" not in raw else []  # "- lint: success" looks like a removed line of a diff
     text = re.sub(r"\s*\(?\ballow_failure\s*[:=]\s*false\b\)?", "", tampalan.without_code(text), flags=re.I)  # GitLab's default: the job counts
     fixed, commit = ringkasan_ci.from_json(text)
+    text = ci_ayat.superseded(text)
     fixed += ringkasan_ci.from_suite(text) or ringkasan_ci.from_process(text)
+    totals, text = ringkasan_ci.from_totals(text)
+    fixed += totals if not fixed else []
     text, note = ringkasan_ci.attempts(text)
+    text, later = (ci_ayat.words(text), None) if note else ci_ayat.plain(text)
+    note = note or later
+    if whole := ci_ayat.final_line(CLOCK.sub("", raw)):
+        return [("the whole run", whole, "as written")], larian.Reading(), commit, "the final line of the run counts"
     for data in re.findall(r"\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|<testsuite[^>]*>", text) if fixed else []:
         text = text.replace(data, " ")
-    table = ringkasan_ci.from_table(raw) or ringkasan_ci.from_log(raw)
+    table = ringkasan_ci.from_attempt_table(raw) or ringkasan_ci.from_table(raw) or ringkasan_ci.from_log(raw)
     lines = table or ringkasan_ci.from_lines(text, 1 if note else 2) or ([] if note else bullets) or ringkasan_ci.from_commas(text)
-    reading = larian.Reading() if lines else larian.read(text, checks=True)
+    reading = larian.read(text, checks=True)
+    if lines:  # the lines say it all, unless a sentence beside them says worse ("pipeline 881 canceled by user")
+        reading = larian.Reading(free=[span for span in reading.free if not any(name in text[text.rfind("\n", 0, span[0]) + 1:span[0]] for name, *_ in lines)])
     out = lines or [(o.name, o.conclusion, "as written") for o in reading.outcomes if o.name.lower() not in ("continue-on-error", "re-run")]
     known = {c for _, c, _ in out}
     for kind, count in reading.counts.items():
         if count and kind not in known:
             out.append((f"{count} {'failed' if kind == 'failure' else kind.replace('_', ' ')}", kind, "count as written"))
-    if reading.all_pass and not out:
-        out.append(("all checks", "success", "as written"))
+    branches = {name.lower() for name in re.findall(r"\bbranch\s+[`'\"]?([\w./-]+)", text)}
+    if len(out) > 1:
+        out = [row for row in out if row[0].lower() not in branches]  # "on branch hotfix-tax was stopped": a branch is no check
+    if reading.all_pass and "success" not in known:
+        out.append(("all other checks" if out else "all checks", "success", "as written"))
     free = ringkasan_ci.excused(text, [name for name, c, _ in out if c != "success"])
     out = [(name, "neutral" if name in free else c, "does not count: not required" if name in free else detail) for name, c, detail in out]
+    reading.told = ci_ayat.told(text, reading)
     return out + fixed, reading, commit, note
+
+
+def described(name, conclusion, detail):
+    if detail == "as told":
+        return "that is what the question reports for the run"
+    return f"{name} ({conclusion.replace('_', ' ')}{'' if detail in WRITTEN else ': ' + detail})"
 
 
 def claimed(reading):
@@ -91,6 +115,7 @@ def claimed(reading):
     return len(reading.outcomes) <= 1 and not reading.counts
 
 
+CODE = re.compile(r"`[^`]+`|[=!<>]=|&&|\|\||\w\(\w*\)|^\s*[-+]\s*\w+.*[;){(=]\s*$", re.M)
 ASKING = re.compile(r"\W*(?:please\s+|can you\s+|could you\s+|i need (?:you )?to\s+)*(?:verify|confirm|check|validate|determine|find out|tell me|(?:is it|it is) true)\b",
                     re.I)
 QUERY = re.compile(r"\W*(?:did|does|do|is|are|was|were|has|have|had|can|could|should|will|would)\b[^\n]*\?\s*$", re.I)
@@ -162,6 +187,21 @@ def from_record(record, text, shown):
                  checks=[{"name": n, "conclusion": c, "detail": "as recorded"} for n, c in record.checks[:100]], evidence=record.evidence, limitations=limitations)
 
 
+def nothing_recorded(rest, text):
+    """No result, no diff and nothing to look up: say what cannot be confirmed, why, and what would settle it."""
+    body = missing(["the run, commit or pull request to look up (with its repository), the CI check results, or the diff"], EXAMPLE, METHOD)
+    point = next((m for pattern in (ci.PULL, ci.RUN, ci.COMMIT) if (m := pattern.search(rest))), None)
+    if point:
+        why = f"the question names {point.group().strip()} but not its repository, and it holds no check results. Name the repository as owner/name, or paste the results"
+    elif CODE.search(text):
+        why = ("the question shows a change to the code but no test or CI result for it, and this service does not run code or judge what a change means. "
+               "Paste the test output, or name the commit or pull request with its repository")
+    else:
+        why = "the question holds no check result and names no run, commit or pull request. Paste the results, or name one of these with its repository"
+    body["answer"] = f"It cannot be verified that the checks passed: {why}. Still needed: {body['missing'][0]}. Example: {EXAMPLE}"
+    return body
+
+
 async def answer(ask, client):
     # `patch` repeats what the question says, so it is read only when the question alone holds nothing.
     text = ask.question or ask.get("patch")
@@ -192,7 +232,7 @@ async def answer(ask, client):
             record.notes.insert(0, how)
         if record and (record.conclusion or not theirs):
             return from_record(record, rest, ci_records()["shown"])
-        if not theirs:
+        if not theirs and not reading.told:
             if unread:
                 return unavailable(unread, METHOD)
             return reply(f"{HOSTS[ref.host]} holds no public {KINDS.get(ref.kind, ref.kind)} {ref.ident} of {ref.repo}, "
@@ -202,34 +242,39 @@ async def answer(ask, client):
     if ours and theirs and ours[0][:2] == ("diff format", "failure") and larian.combined(c for _, c, _ in theirs) == "success" \
             and any(detail != "as written" for _, _, detail in theirs):  # output of a run, not only a statement that it passed
         ours = [("diff format", "neutral", ours[0][2] + "; the tests that were run count, not the header of the pasted diff")]
+    held = larian.combined(c for _, c, _ in theirs)
+    told = [item for item in reading.told if not theirs or item[1] not in ("success", "skipped") and larian.combined((held, item[1])) != held]
+    if told:  # results told without the name of a check; they never raise the confidence
+        theirs = theirs + [("result as told", larian.combined(c for _, c in told), "as told")]
     every = theirs + ours
     if not every:
-        point = next((m for pattern in (ci.PULL, ci.RUN, ci.COMMIT) if (m := pattern.search(rest))), None)
-        body = missing(["the run, commit or pull request to look up (with its repository), the CI check results, or the diff"], EXAMPLE, METHOD)
-        if point:
-            body["answer"] = (f"It cannot be verified whether the checks passed: the question names {point.group().strip()} but not its repository, "
-                              "and it holds no check results. "
-                              f"Name the repository as owner/name, or paste the results. Example: {EXAMPLE}")
+        return nothing_recorded(rest, text)
+    if not theirs and all(c == "success" for _, c, _ in ours) and ci_ayat.asks_for_runs(tampalan.without_code(text)):
+        body = nothing_recorded(rest, text)
+        body["answer"] = ("It cannot be verified that the checks passed: the question holds the diff but no test or CI result, and no code is run here. The diff itself is "
+                          f"well formed ({'; '.join(f'{name}: {detail}' for name, _, detail in ours)}). Still needed: {body['missing'][0]}.")
         return body
     conclusion = larian.combined(c for _, c, _ in every)
     passed = conclusion == "success"
     commit = seen or next(iter(SHA.findall(tampalan.without_code(text))), None)
     run, url = pipeline(text)
-    bad = [f"{name} ({c.replace('_', ' ')}{'' if detail in ('as written', 'count as written') else ': ' + detail})" for name, c, detail in every if c != "success"
-           and c not in ("skipped", "neutral") and (name, c, detail) not in ours]
-    read = what_passed(theirs) or "the diff itself is sound"
-    told = [f"{name}: {detail}" for name, _, detail in theirs if detail not in ("as written", "count as written") and not detail.startswith(("attempt", "does not count"))]
-    if passed and told:
-        read += f" ({'; '.join(told[:3])})"
+    bad = [described(name, c, detail) for name, c, detail in every if c not in ("success", "skipped", "neutral") and (name, c, detail) not in ours]
+    read = what_passed([item for item in theirs if item[2] != "as told"]) or ("the question reports that result" if told else "the diff itself is sound")
+    details = [f"{name}: {detail}" for name, _, detail in theirs if detail not in WRITTEN and not detail.startswith(("attempt", "does not count"))]
+    if passed and details:
+        read += f" ({'; '.join(details[:3])})"
+    if conclusion in ("skipped", "neutral"):
+        bad = [f"the conclusion is {conclusion}, which is neither a pass nor a failure"]
     head = (f"Yes, the checks passed{f' for {commit}' if commit else ''}: {read}, so the conclusion is success." if passed else
-            f"No, the checks did not pass{f' for {commit}' if commit else ''}: {conclusion.replace('_', ' ')}." + (" " + "; ".join(bad[:5]) + "." if bad else ""))
+            f"No, the checks {'have not all passed' if conclusion == 'pending' else 'did not pass'}{f' for {commit}' if commit else ''}: "
+            f"{conclusion.replace('_', ' ')}." + (" " + "; ".join(bad[:5]) + "." if bad else ""))
     if ours:
         head += " Diff: " + "; ".join(f"{name}: {detail}" for name, _, detail in ours) + "."
     if note:
         head += f" Of the results listed, {note}."
     if not theirs:
         head += " No test or CI results were given, so only the diff itself was checked."
-    unclear = [] if passed is False and theirs else reading.conflicts + reading.loose
+    unclear = [] if passed is False and theirs or told else reading.conflicts + reading.loose
     if unclear:
         head += f" Not read (negated, two outcomes, or no check name next to it): {', '.join(unclear[:3])}."
     limitations = ["Read from the results written in the question; the tests were not run.",
@@ -239,7 +284,11 @@ async def answer(ask, client):
     unchecked = [name for name in files if not tampalan.checked(name)]
     if unchecked:
         limitations.append(f"Syntax not checked for: {', '.join(unchecked[:5])}.")
-    sure = theirs and not unclear
+    counted = all(detail in ("count as written", "as told") for _, c, detail in theirs if c not in ("success", "skipped", "neutral"))
+    against = not passed and ci_ayat.contrary(text, counted)
+    if against:
+        head += f" Not certain: the question also says '{against}'."
+    sure = theirs and not unclear and not told and not against
     return reply(head, verdict="passed" if passed else conclusion, method=METHOD, confidence="computed" if sure else "partial",
                  fields={"conclusion": conclusion, "passed": passed, "commit": commit, "pipeline": run or url},
                  checks=[{"name": name, "conclusion": c, "detail": detail} for name, c, detail in every], files=files, limitations=limitations)

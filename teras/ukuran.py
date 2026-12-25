@@ -41,7 +41,9 @@ QUANTITY = re.compile(
 )
 PF = re.compile(rf"\b(?:PF|pf|power factor|cos ?(?:phi|φ))\s*(?:of|is|=|:|at)?\s*({NUM})|({NUM})\s*(?:PF|pf|power factor)\b")
 PUE = re.compile(
-    r"\bPUE\b(?:\s+(?!and\b)[a-z]+){0,4}\s*(?:=|:|~|≈)?\s*(?<![\d.])(\d(?:\.\d+)?)(?![\d%]|\.\d|\s?(?:%|kW|MW|W|h|V|A)\b)|(?<![\w.])(\d\.\d+)\s+PUE\b", re.I
+    r"\bPUE\b(?:\s+(?!and\b)[a-z]+){0,4}\s*(?:=|:|~|≈)?\s*"
+    r"(?<![\d.])(\d\.\d+|(?:"
+    r"(?<=PUE )|(?<=of )|(?<=is )|(?<=at )|(?<=was )|(?<=[=:~≈] )|(?<=[=:~≈]))\d)(?![\d%]|\.\d|\s?(?:%|kW|MW|W|h|V|A)\b)|(?<![\w.])(\d\.\d+)\s+PUE\b", re.I
 )
 BREAK = re.compile(r"[.;](?:\s|$)|,\s|\n|\)|\(|\b(?:and|while|but|with|against|versus|vs)\b")
 
@@ -113,9 +115,15 @@ def question(text):
     return asked or text
 
 
+def _sentence(text, end):
+    """The sentence that ends here."""
+    return next((text[a:b] for a, b in sentences(text) if a < end <= b), "")
+
+
 def yes_no(text):
     """A question answered by yes or no, also a short one without its verb ("inside 18-27 C?")."""
-    if re.search(telemetry()["yes_no"], text, re.I):
+    if any(not re.match(r"\W*how (?:much|many)\b", _sentence(text, m.end()), re.I) or re.match(r"\W*and\b", m.group(), re.I)  # "How much energy, in kWh, will it use?"
+           for m in re.finditer(telemetry()["yes_no"], text, re.I)):
         return True
     if re.search(
         r"(?:^|[.?!:]\s{1,3}|\n)\W{0,3}(?:please\s+)?(?:verify|confirm|check whether|check if|validate)\b|\btrue or false\b"
@@ -135,7 +143,8 @@ def pue_stated(text):
         return None, None
     lead, tail = text[max(0, m.start() - 25) : m.end()], text[m.end() : m.end() + 15]
     limit = re.search(
-        r"\b(?:under|below|less than|no more than|not exceed|within|up to|at most|target|limit|max\w*|threshold|cap)\b|[<≤]", lead, re.I
+        r"\b(?:under|below|less than|no more than|"
+        r"no (?:higher|greater|worse) than|not exceed|within|up to|at most|target|limit|max\w*|threshold|cap(?:s|ped)?)\b|[<≤]", lead, re.I
     ) or re.match(r"\s*(?:or (?:lower|less|below|better))", tail, re.I)
     return num(m[1] or m[2]), "limit" if limit else "claim"
 

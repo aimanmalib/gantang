@@ -196,7 +196,7 @@ def tolerance(text, asked, by, name):
 
 def adding(text, asked, by, name):
     """A new load on top of the present one, against the limit."""
-    power = by.get("power", [])
+    power = list({q.value: q for q in by.get("power", [])}.values()) if len(by.get("power", [])) > 3 else by.get("power", [])  # a limit named twice is one limit
     if len(power) != 3 or not re.search(r"\b(?:add|install|deploy|put|fit|place|move|rack)\b", asked, re.I) or re.search(r"\beach\b", text, re.I):
         return None
     size = [q for q in power if q.near(LIMIT)]
@@ -205,8 +205,9 @@ def adding(text, asked, by, name):
     a, b = [q.value for q in power if q is not size[0]]
     limit, whole = size[0].value, a + b
     fits = whole <= limit
+    yes = fits != (polarity(asked) == "over" and not re.search(r"\bwithout\b|\badd|\binstall|\bfits?\b", asked, re.I))  # "is it over its limit?"
     return Result(
-        f"{'Yes' if fits else 'No'}, {show(a)} kW + {show(b)} kW = {show(whole)} kW, {show(abs(limit - whole))} kW {'under' if fits else 'over'} the {show(limit)} kW limit.",
+        f"{'Yes' if yes else 'No'}, {show(a)} kW + {show(b)} kW = {show(whole)} kW, {show(abs(limit - whole))} kW {'under' if fits else 'over'} the {show(limit)} kW limit.",
         "within_limit" if fits else "over_limit",
         a,
     )
@@ -408,7 +409,7 @@ def stages(text, asked, by, name):
 
 
 def dcie(text, asked, by, name):
-    m = re.search(rf"\bDCiE\b[^.\d]{{0,20}}({NUM})\s?%", text, re.I)
+    m = re.search(rf"\bDCiE\b[^.\d]{{0,20}}({NUM})\s?(?:%|per\s?cent\b)", text, re.I)
     if not m:
         return (
             Result(f"The DCiE is {show(100 / num(p[1] or p[2]), 1)}% (1 / PUE {p[1] or p[2]}).", pue=num(p[1] or p[2]))
@@ -469,6 +470,9 @@ def pue_change(text, asked, by, name):
     how = f"from {show(it[0].value * before)} kW to {show(it[0].value * after)} kW" if len(it) == 1 else f"1 − {after} / {before}"
     said = next((q.value for q in by.get("percent", [])), None)
     lead = f"{'Yes' if abs(said - share) < Decimal('0.6') else 'No'}, " if said is not None and yes_no(text) else ""
+    if len(it) == 1 and not lead and re.search(r"\bkW\b|kilowatt|\bhow much power", asked, re.I) and not re.search(r"%|percent", asked, re.I):
+        gap = it[0].value * abs(before - after)
+        return Result(f"{show(gap)} kW {'less' if share > 0 else 'more'}: the total power goes {how}, at the same {show(it[0].value)} kW of IT load.", power=gap, pue=after)
     return Result(
         f"{lead}{'the' if lead else 'The'} total power {'fell' if share > 0 else 'rose'} by {show(abs(share), 1)}% ({how}, at the same IT load).", pue=after
     )
@@ -595,7 +599,7 @@ def energy_time(text, asked, by, name):
     return None
 
 
-LIMIT = (r"allocat|rated|rating|capacity|limit|\bmax|budget|\bcap\b|ceiling|provision|contract|"
+LIMIT = (r"allocat|rated|rating|capacity|limit|\bmax|budget|\bcap(?:ped|s)?\b|ceiling|provision|contract|"
          r"allow|nameplate|design|threshold|breaker|committed|SLA|recommended|alarm|set\s?point|target")
 
 

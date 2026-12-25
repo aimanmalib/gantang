@@ -1,0 +1,58 @@
+# Ordinary phrases that report the outcome of a check, rewritten to one word the readers know (teras/ci_ayat.py). Tried in this order; matched in any case.
+# A sentence that asks is never rewritten. {what} = the kinds of findings listed below.
+findings: '(?:errors?|failures?|warnings?|issues?|problems?|vulnerabilit(?:y|ies)|findings?|violations?|complaints?)'
+phrases:
+  - {to: '', from: '\b(?:nothing|none)\s+(?:is\s+|was\s+|still\s+|left\s+)*(?:pending|queued|skipped|cancelled)\b'}
+  - {to: a mark, from: '\b(?:one|a|the)\s+red\s+(?:marks?|flags?)\b'}
+  - {to: all tests passed, from: '\b(?:no|none\s+of\s+(?:the|its|our)|zero|0)\s+(?:tests?|checks?|jobs?|steps?)\s+(?:(?:have|has|had|is|are|was|were)\s+)?(?:fail(?:s|ed|ing)?|broken|red)\b'}
+  - {to: everything passed, from: '\bevery\s+(?:single\s+|one\s+of\s+the\s+)?(?:tests?|checks?|jobs?|steps?|stages?)\s+(?:(?:has|have|had|is|was|were|then)\s+)?(?:passed|succeeded|passes|green|successful)\b'}
+  - {to: everything else passed, from: '\b(?:all\s+(?:of\s+)?(?:the\s+)?(?:other|others|remaining|rest)|the\s+(?:rest|others))(?:\s+(?:tests?|checks?|jobs?|steps?))?\s+(?:(?:have|has|are|were|is|was)\s+)?(?:all\s+)?(?:succeeded|passed|pass|green|successful)\b'}
+  - {to: started, from: '\brunning\s+\d+\s+tests?\b'}
+  - {to: timed out, from: '\b(?:exceed(?:ed|s)?|hit|reached|went\s+over)\s+(?:the\s+|its\s+)?(?:maximum\s+|allowed\s+)?(?:[\w-]+\s+)?(?:execution\s+time|time\s+limit|time-?out|ceiling|run\s?time)\b|\bran\s+out\s+of\s+time\b'}
+  - {to: cancelled, from: '\baborted\b|\b(?:stopped|halted|interrupted|killed)\s+(?:by\s+hand|manually|by\s+(?:a|the|an|some)\s+(?:user|colleague|maintainer|developer|person|engineer|admin\w*))\b'}
+  - {to: cancelled, from: '\b(?:someone|somebody|a\s+(?:user|colleague|maintainer|developer|person|engineer))\s+(?:manually\s+)?(?:stopped|halted|interrupted|killed|called\s+off)\b'}
+  - {to: failed, from: '\bnot ok\b'}
+  - {to: failed, from: '\b(?:broke|crashed|blew\s+up|fell\s+over)\b(?!\s+(?:the|our|it|anything|nothing|down)\b)'}
+  - {to: passed, from: '\b(?:(?:finished|completed|ran|passed|built|ended|exited|concluded)\s+)?successfully\b|\bworked(?:\s+fine)?\b|\bclean(?=\s*(?:[.,;\n]|$))'}
+  - {to: failed, from: '\b(?:(?:exit(?:s|ed)?|finish(?:es|ed)|end(?:s|ed)|return(?:s|ed))\s+(?:with\s+)?(?:an?\s+)?)?non-?zero(?:\s+exit)?(?:\s+(?:status|code|exit code))?'}
+  - {to: failed, from: '\b(?:did\s+not|didn''t|does\s+not|doesn''t|has\s+not|hasn''t|have\s+not|haven''t|do\s+not|don''t|was\s+not|wasn''t|is\s+not|isn''t|never)\s+(?:pass(?:ed|ing)?|succeed(?:ed)?|successful|green)\b'}
+  - {to: pending, from: '\b(?:is\s+|are\s+|was\s+|were\s+)?(?:still|yet)\s+(?:in\s+progress|running|pending|queued|waiting|to\s+(?:run|finish|start|complete|report))(?:\s+(?:for|on)\s+[^.,;]{1,40})?'}
+  - {to: pending, from: '\b(?:has|have|had|did|is|was)(?:\s+not|n''t)\s+(?:yet\s+)?(?:finish(?:ed)?|complete[d]?|report(?:ed)?|start(?:ed)?)(?:\s+yet)?'}
+  - {to: pending, from: '\byellow\s+(?:dot|circle|spinner)|\b(?:awaiting|waiting\s+for)\s+(?:an?\s+|the\s+)?(?:\w+\s+)?(?:approval|runner)'}
+  - {to: skipped, from: '\b(?:(?:did|was|were)(?:\s+not|n''t)\s+(?:run|triggered|executed)|(?:is|was|were)\s+not\s+run|(?<!have )(?<!has )(?<!had )not\s+run|never\s+ran)\b'}
+  - {to: pending, from: '\bwaiting\s+for\s+(?:the\s+)?status\b(?:\s+to\s+be\s+reported)?'}
+  - {to: failed, from: '\b(?:found|reports?|reported|has|raised|flagged|shows?)\s+(?:[1-9]\d*|one|two|three|several|some)\s+(?:new\s+|open\s+|critical\s+|high\s+)?(?:errors?|vulnerabilit(?:y|ies)|violations?)\b'}
+  - {to: failed, from: '\bred\s+(?:cross|x)(?:es)?\b'}
+  - {to: passed, from: '\b(?:finished|completed|ended|came\s+back)\s+with\s+(?:an?\s+)?green\s+(?:ticks?|check\s?marks?|checks?)\b'}
+  - {to: passed, from: '\bgreen\s+(?:ticks?|check\s?marks?|checks?)\b'}
+  - {to: passed, from: '\b(?:(?:has|have|had)\s+)?(?:went\s+through|ran|run|finished|completed|compiled|compiles|built|builds|came\s+back|exited|ended)(?:\s+through)?\s+(?:all\s+)?(?:cleanly|clean|fine|ok|okay|(?:with\s+no|without)\s+(?:any\s+)?(?:{what}|trouble|incident)|with\s+(?:exit\s+)?(?:code|status)\s+0)\b'}
+  - {to: passed, from: '\b(?:exited|exits|exit(?:ed)?\s+with)\s+(?:code\s+|status\s+)?0\b(?!\.\d)'}
+  - {to: passed, from: '\bwith\s+(?:\d+|a\s+few|some)\s+warnings?\s+(?:and|but)\s+(?:no|zero|0)\s+errors?\b'}
+  - {to: ': passed', from: '\s*[:=]\s*(?:no|zero|0)\s+{what}\b(?:,?\s+(?:and\s+)?(?:no|zero|0)\s+{what}\b)?'}
+  - {to: passed, from: '\b(?:reports?|reported|shows?|showed|has|had|found|finds|gave|raised|with)\s+(?:no|zero|0)\s+(?:new\s+|more\s+)?{what}(?:\s+(?:and|or)\s+(?:no\s+|zero\s+|0\s+)?{what})?\b'}
+  - {to: passed, from: '\b(?:reported|found|flagged|raised)\s+nothing\b|\b(?:is|was|came\s+back)\s+clean\b'}
+
+# A later try of the same job replaces the earlier result.
+again: '\bre-?(?:run|ran|runs|running|tried|try|tries|trying|triggered|executed)\b|\b(?:second|third|fourth|final|last|latest)\s+(?:run|try|attempt|time)\b|\b(?:run|try|attempt)\s+#?[2-9]\b|\bagain\b'
+first: '\b(?:first|initial|original|previous|earlier)\s+(?:(?:ci|test|build|job)\s+)?(?:run|try|attempt|time|go)\b|\b(?:run|try|attempt)\s+#?1\b|\b(?:at\s+first|initially|originally)\b'
+# The later try did not happen: a wish, a rule or a denial.
+unreal: '\b(?:should|must|need(?:s|ed)?|please|before|until|unless|if|would|could|will|cannot|without|no|not|never|nobody|asked)\b[^.;,]{0,40}$'
+# Weaker signs that a result is the later one: used only when the earlier one is marked, or belongs to the same check.
+since: '\bnew\s+(?:commit|push|version|run)\b|\b(?:now|today|later|currently|afterwards?|after\s+(?:the|this|a)\s+(?:patch|fix|change)|with\s+the\s+(?:patch|fix|change)(?:\s+applied)?|turned)\b'
+past: '\bwas\s+(?:red|failing|broken)\b|\b(?:yesterday|before\s+(?:the|this)\s+(?:patch|fix|change|merge)|before\s+it|without\s+the\s+(?:patch|fix|change)|last\s+week|because\s+of\s+the\s+patch)\b'
+local: '\blocally\b|\bon\s+(?:my|his|her|their|the\s+author''s)\s+(?:machine|laptop|computer)\b'
+# An outcome word before a noun describes the noun ("fixes a failing login"); before one of these, or at the end of a clause, it reports a result.
+follows: '[''"”]?(?:\s+(?:conclusion|result|status|outcome)\b|\s*(?:$|[.,;:!)(\n-])|\s+(?:on|in|at|with|for|because|due|after|before|when|while|during|and|but|or|by|as|to|since|early|again|too|also|today|yesterday|now|so|twice|once|without|only|this|the|\d+)\b)'
+optional: '\bnot\s+required|\boptional|\bnon-?blocking|\ballowed?\s+(?:to\s+)?fail|\binformational'
+asking: '^\W*(?:please\s+)?(?:state|report|tell|say|decide|determine|verify|confirm|check|give|explain|judge|assess|evaluate|validate)\b|\bwhether\b'
+# "failure" and "error" as nouns report a result only after one of these ("finished with status failure").
+status: '(?:\b(?:status|conclusion|result|outcome|state|is|was|as|a)\s*[:=]?|:)\s*[''"`]?$'
+nouns: '^(?:errors?|failures?|timeout)$'
+# "a red cross for unit tests": the check is named after its mark.
+marks: '\b(?:an?\s+)?(green\s+(?:ticks?|check\s?marks?|checks?)|red\s+(?:cross(?:es)?|x)|yellow\s+(?:dots?|circles?|spinners?))\s+(?:for|on|next\s+to|beside|against)\s+(?:the\s+)?([^.,;:]+?)(?=[.,;:]|\s+(?:and|but)\s+an?\s|$)'
+# "failed on attempt 1, was cancelled on attempt 2 and succeeded on attempt 3"
+tries: '\s+(?:on|in|at)\s+(?:the\s+|its\s+)?(?:(first|second|third|fourth|fifth)\s+(?:attempt|try|run|time)|(?:attempt|try|run)\s+#?([1-9])\b)'
+# Someone's opinion about the result, not the result.
+opinion: '\b(?:says?|said|claims?|claimed|thinks?|believes?|insists?|swears?|assumes?|means?)\b'
+# A diff alone does not answer a question about these.
+runs: '\b(?:tests?|test\s+suite|suite|CI|checks?|builds?|pipelines?|workflows?|jobs?)\b[^.?!]{0,60}\b(?:pass\w*|succe\w+|green|fail\w*|ok)\b|\b(?:pass\w*|green|fail\w*)\b[^.?!]{0,40}\b(?:tests?|CI|checks?|builds?|pipeline)\b'

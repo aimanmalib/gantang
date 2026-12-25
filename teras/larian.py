@@ -34,6 +34,10 @@ class Reading:
     conflicts: list = field(default_factory=list)   # names given two different outcomes
     loose: list = field(default_factory=list)       # outcome words tied to no name, or negated ("did not pass"): read as unknown
 
+    free: list = field(default_factory=list)        # (start, end) of the outcome words tied to no name, without the negated ones
+
+    told: list = field(default_factory=list)        # (sentence, conclusion) for the free ones that report a result (teras/ci_ayat.py)
+
     def named(self):
         return {o.name: o.conclusion for o in self.outcomes}
 
@@ -142,6 +146,7 @@ def read(text, checks=False):
                 cursor = other[2]
         if not before and not after:
             found.loose.append(text[start:end])
+            found.free.append((start, end))
         for _, at, _, name in [*before, *after]:
             if name in given and given[name][0] != value and name not in found.conflicts:
                 found.conflicts.append(name)

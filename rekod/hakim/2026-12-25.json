@@ -660,12 +660,158 @@
    ]
   },
   {
+   "service": "patch-check",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "8880e8ed01bded26279890071b1aea070882e63e0b088c413650001e57336864",
+   "load_s": 4.4,
+   "seconds_per_text": 1.43,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "one-job-fails",
+     "ours": 5.7153,
+     "good": 5.8838,
+     "bad": 2.75
+    },
+    {
+     "case": "all-green",
+     "ours": 6.0528,
+     "good": 6.0149,
+     "bad": 5.0618
+    },
+    {
+     "case": "timed-out",
+     "ours": 5.9391,
+     "good": 6.0343,
+     "bad": 3.3211
+    },
+    {
+     "case": "counts-with-skips",
+     "ours": 6.0236,
+     "good": 5.9289,
+     "bad": 4.3862
+    },
+    {
+     "case": "still-running",
+     "ours": 5.6113,
+     "good": 5.7434,
+     "bad": 3.6515
+    },
+    {
+     "case": "pytest-failed-line",
+     "ours": 5.6714,
+     "good": 5.012,
+     "bad": 1.885
+    },
+    {
+     "case": "diff-applies-and-parses",
+     "ours": 6.1301,
+     "good": 6.0999,
+     "bad": -0.2361
+    },
+    {
+     "case": "diff-does-not-apply",
+     "ours": 6.0888,
+     "good": 6.1155,
+     "bad": 4.8375
+    },
+    {
+     "case": "new-file-syntax-error",
+     "ours": 6.034,
+     "good": 5.9141,
+     "bad": 3.7058
+    },
+    {
+     "case": "cancelled-run",
+     "ours": 5.4602,
+     "good": 5.7879,
+     "bad": 4.7732
+    }
+   ]
+  },
+  {
+   "service": "patch-check",
+   "judge": "adapter 1557",
+   "adapter_hash": "8f5177c850dc217ccdb4830b6a73b29259e2814ad0e92694201cf283cbb36cc5",
+   "answers_sha256": "8880e8ed01bded26279890071b1aea070882e63e0b088c413650001e57336864",
+   "load_s": 5.7,
+   "seconds_per_text": 1.36,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "one-job-fails",
+     "ours": 9.7699,
+     "good": 3.6136,
+     "bad": -7.3187
+    },
+    {
+     "case": "all-green",
+     "ours": 3.5501,
+     "good": 3.1816,
+     "bad": -6.2645
+    },
+    {
+     "case": "timed-out",
+     "ours": 10.295,
+     "good": 2.8426,
+     "bad": -8.402
+    },
+    {
+     "case": "counts-with-skips",
+     "ours": 2.2093,
+     "good": 2.0049,
+     "bad": -9.7194
+    },
+    {
+     "case": "still-running",
+     "ours": 10.3148,
+     "good": 4.6654,
+     "bad": -1.1023
+    },
+    {
+     "case": "pytest-failed-line",
+     "ours": 9.5859,
+     "good": 0.8704,
+     "bad": -12.6164
+    },
+    {
+     "case": "diff-applies-and-parses",
+     "ours": 10.0577,
+     "good": 0.6321,
+     "bad": -10.982
+    },
+    {
+     "case": "diff-does-not-apply",
+     "ours": 1.3001,
+     "good": 1.4173,
+     "bad": -9.7077
+    },
+    {
+     "case": "new-file-syntax-error",
+     "ours": 3.6951,
+     "good": 10.1327,
+     "bad": -6.7305
+    },
+    {
+     "case": "cancelled-run",
+     "ours": 7.2381,
+     "good": 9.1759,
+     "bad": -2.577
+    }
+   ]
+  },
+  {
    "service": "datacenter-pue",
    "judge": "adapter 1898",
    "adapter_hash": "185258605e9335fa5744f2cf69ced8177980a1254f1a748a3e0873318d2390e6",
-   "answers_sha256": "ac55b4422c8dfeed863bcbd4818f420d6e25379c94cc1611955b1fa65d45293c",
-   "load_s": 4.8,
-   "seconds_per_text": 1.13,
+   "answers_sha256": "cb459903da77cd512663af078eb928f5db5ccf1be4283d1d21693a3838983d78",
+   "load_s": 4.3,
+   "seconds_per_text": 1.08,
    "cases": 10,
    "passed": 9,
    "good_above_bad": 9,
@@ -714,7 +860,7 @@
     },
     {
      "case": "total-from-it-and-pue",
-     "ours": 0.8879,
+     "ours": 4.6164,
      "good": 4.6077,
      "bad": -5.0576
     },
@@ -729,152 +875,6 @@
      "ours": 2.5791,
      "good": -1.8578,
      "bad": -5.1771
-    }
-   ]
-  },
-  {
-   "service": "patch-check",
-   "judge": "adapter 1557",
-   "adapter_hash": "8f5177c850dc217ccdb4830b6a73b29259e2814ad0e92694201cf283cbb36cc5",
-   "answers_sha256": "463d3f742e4225318e970de6f633819cc08271a1f1e8feae39dcfc7982dd4baf",
-   "load_s": 5.6,
-   "seconds_per_text": 1.54,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "one-job-fails",
-     "ours": 9.7699,
-     "good": 3.6136,
-     "bad": -7.3187
-    },
-    {
-     "case": "all-green",
-     "ours": 3.5501,
-     "good": 3.1816,
-     "bad": -6.2645
-    },
-    {
-     "case": "timed-out",
-     "ours": 10.295,
-     "good": 2.8426,
-     "bad": -8.402
-    },
-    {
-     "case": "counts-with-skips",
-     "ours": 2.2093,
-     "good": 2.0049,
-     "bad": -9.7194
-    },
-    {
-     "case": "still-running",
-     "ours": 10.1228,
-     "good": 4.6654,
-     "bad": -1.1023
-    },
-    {
-     "case": "pytest-failed-line",
-     "ours": 9.5859,
-     "good": 0.8704,
-     "bad": -12.6164
-    },
-    {
-     "case": "diff-applies-and-parses",
-     "ours": 10.0577,
-     "good": 0.6321,
-     "bad": -10.982
-    },
-    {
-     "case": "diff-does-not-apply",
-     "ours": 1.3001,
-     "good": 1.4173,
-     "bad": -9.7077
-    },
-    {
-     "case": "new-file-syntax-error",
-     "ours": 3.6951,
-     "good": 10.1327,
-     "bad": -6.7305
-    },
-    {
-     "case": "cancelled-run",
-     "ours": 7.2381,
-     "good": 9.1759,
-     "bad": -2.577
-    }
-   ]
-  },
-  {
-   "service": "patch-check",
-   "judge": "foundation",
-   "adapter_hash": null,
-   "answers_sha256": "463d3f742e4225318e970de6f633819cc08271a1f1e8feae39dcfc7982dd4baf",
-   "load_s": 3.8,
-   "seconds_per_text": 1.37,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "one-job-fails",
-     "ours": 5.7153,
-     "good": 5.8838,
-     "bad": 2.75
-    },
-    {
-     "case": "all-green",
-     "ours": 6.0528,
-     "good": 6.0149,
-     "bad": 5.0618
-    },
-    {
-     "case": "timed-out",
-     "ours": 5.9391,
-     "good": 6.0343,
-     "bad": 3.3211
-    },
-    {
-     "case": "counts-with-skips",
-     "ours": 6.0236,
-     "good": 5.9289,
-     "bad": 4.3862
-    },
-    {
-     "case": "still-running",
-     "ours": 5.5698,
-     "good": 5.7434,
-     "bad": 3.6515
-    },
-    {
-     "case": "pytest-failed-line",
-     "ours": 5.6714,
-     "good": 5.012,
-     "bad": 1.885
-    },
-    {
-     "case": "diff-applies-and-parses",
-     "ours": 6.1301,
-     "good": 6.0999,
-     "bad": -0.2361
-    },
-    {
-     "case": "diff-does-not-apply",
-     "ours": 6.0888,
-     "good": 6.1155,
-     "bad": 4.8375
-    },
-    {
-     "case": "new-file-syntax-error",
-     "ours": 6.034,
-     "good": 5.9141,
-     "bad": 3.7058
-    },
-    {
-     "case": "cancelled-run",
-     "ours": 5.4602,
-     "good": 5.7879,
-     "bad": 4.7732
     }
    ]
   }

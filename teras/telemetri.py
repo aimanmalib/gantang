@@ -27,7 +27,7 @@ LISTED = re.compile(
 )
 RUN = re.compile(rf"(?<![\w.,])(?<!\d, )((?:(?:{NUM})\s*(?:{UNIT})?\s*(?:,(?!\d{{3}}(?!\d))|;|/|\band\b|,\s*and\b)\s*){{2,}}(?:{NUM}))\s*({UNIT})(?!\w)")
 HEADED = re.compile(r"\(\s*(°\s?[CF]|[CF]|kW|W|MW|kWh)\s*\)\s*:?|\bin\s+(°\s?[CF]|[CF]|kW|W|MW|kWh)\s*:")
-NAMED = re.compile(rf"(\d{{1,2}}:\d{{2}}|[A-Za-z][\w-]*[\w])\s*(?:=|:|\s)\s*({NUM})(?=\s*(?:[,;.)\n]|and\b|$))")
+NAMED = re.compile(rf"(\d{{1,2}}:\d{{2}}|[A-Za-z][\w-]*[\w])\s*(?:=|:|\s)\s*({NUM})(?=\s*(?:[,;)\n]|\.(?!\d)|and\b|$))")
 TIMED = re.compile(rf"((?:\d{{4}}-\d{{2}}-\d{{2}}[T ])?\d{{1,2}}:\d{{2}})\s*(?:->|=>|→|[:=–]|-(?=\s)|at|was|is)?\s*({NUM})\s*({UNIT})(?!\w)")
 BARE_AFTER = re.compile(r"(?<![\d:])(\d{1,2}:\d{2})\s*(?:->|=>|→|[:=]|at|was|is)?\s+(\d+(?:\.\d+)?)(?![\w:%]|\.\d)")
 CLOCK = r"\d{1,2}:\d{2}|\d{1,2}\s?(?:am|pm)\b|noon\b|midnight\b"
@@ -39,11 +39,15 @@ class Row:
     who: str = ""
     at: str = ""
     values: dict = field(default_factory=dict)  # metric -> Decimal, or None when the cell is empty
+    more: list = field(default_factory=list)  # (column, metric, value) of further columns that hold the same metric: hall_a_kw, hall_b_kw
+    first: dict = field(default_factory=dict)  # metric -> the column that was read
 
 
 def moment(text):
     """A stamp as an aware or naive datetime, or None. Clock times without a date share one day."""
     text = re.sub(r"\s?(?:Z|UTC)$", "+00:00", text.strip())
+    if text == "24:00":  # the end of the day
+        return dt.datetime(2000, 1, 2)  # noqa: DTZ001 (no zone is stated)
     try:
         return dt.datetime.fromisoformat(
             text if "-" in text[:5] else f"2000-01-01T{text:0>5}" if re.fullmatch(r"\d{1,2}:\d{2}", text) else f"2000-01-01T{text}"
@@ -120,6 +124,11 @@ def record(pairs, fallback):
         if is_value and meaning and not (raw is None and not meaning):
             if row.values.get(meaning[0]) is None:
                 row.values[meaning[0]] = value(number, meaning)
+                row.first[meaning[0]] = name
+            elif meaning[0].endswith("_cooling") and number:
+                row.values[meaning[0]] += value(number, meaning)  # cooling, UPS losses and lighting are all overhead
+            elif number and meaning[0] in ("power", "temp"):
+                row.more.append((name, meaning[0], value(number, meaning)))
         elif not is_value and (set(parts) & set(cfg["who"]) or not row.who) and len(str(raw)) < 60:
             row.who = row.who if row.who and not set(parts) & set(cfg["who"]) else str(raw).strip()
         elif is_value and set(parts) & set(cfg["who"]) and number:
@@ -281,13 +290,13 @@ def _lists(text, fallback):
     if m := RUN.search(text):
         if _name(m[2]):
             return [record([(_name(m[2]), n)], fallback) for n in re.findall(NUM, m[1])], [m.span()]
-    listed = [m for m in LISTED.finditer(text) if _name(m[3]) and not re.match(r"(?:PUE|IT|DC|PF|UPS|ASHRAE|The|A|I)\b(?![ -]\d)", m[1])]
+    listed = [m for m in LISTED.finditer(text) if _name(m[3]) and not m[1].endswith("-") and not re.match(r"(?:PUE|IT|DC|PF|UPS|ASHRAE|The|A|I)\b(?![ -]\d)", m[1])]
     if (
         len(listed) > 1
         and len({m[3] for m in listed}) == 1
         and len({m[1] for m in listed}) == len(listed)
         and all(
-            re.fullmatch(r"[\s,;/()&]*(?:and|while|but)?\s*(?:[a-z]+\s+){0,2}", text[a.end() : b.start()]) for a, b in zip(listed, listed[1:], strict=False)
+            re.fullmatch(r"[\s,;/()&•*-]*(?:and|while|but)?\s*(?:[a-z]+\s+){0,2}", text[a.end() : b.start()]) for a, b in zip(listed, listed[1:], strict=False)
         )
     ):
         return [record([("name", m[1]), (_name(m[3]), m[2])], fallback) for m in listed], [m.span() for m in listed]
@@ -311,7 +320,7 @@ def _unit_of(text, before):
 
 
 LOOSE = re.compile(r"(?<![\w.,:$€£-])(?!\d{1,3}(?:,\d{3})++(?![\d,]))(?<!\d, )(?<!\d; )(\d+(?:\.\d+)?(?:\s?(?:[,;]\s?(?:and\s)?|and\s)\d+(?:\.\d+)?){2,}+)(?![\w%:]|\.\d)")
-PAIRED = re.compile(r"\b([A-Z][\w-]*\d[\w-]*|[A-Z])\s*[:=]?\s+(\d+(?:\.\d+)?)(?=\s*(?:[,;.)\n]|and\b|$))")
+PAIRED = re.compile(r"\b([A-Z][\w-]*\d[\w-]*|[A-Z])\s*[:=]?\s+(\d+(?:\.\d+)?)(?=\s*(?:[,;)\n]|\.(?!\d)|and\b|$))")
 BACK = re.compile(rf"({NUM})\s*({UNIT})\s+at\s+(\d{{1,2}}:\d{{2}})")
 
 
@@ -341,6 +350,27 @@ def read(text):
         for row in rows:
             row.values |= {kind: v / 10 for kind, v in row.values.items() if kind.startswith("temp") and v is not None}
     return (rows if any(v is not None for row in rows for v in row.values.values()) else []), rest
+
+
+def wide(rows, asked):
+    """hall_a_kw and hall_b_kw in one row: the column the question names, or one row for each column."""
+    if not any(row.more for row in rows):
+        return rows
+    out = []
+    for row in rows:
+        kinds = {kind for _, kind, _ in row.more}
+        for kind in kinds:
+            columns = [(row.first[kind], row.values[kind]), *((name, v) for name, k, v in row.more if k == kind)]
+            for name, v in columns:
+                out.append(Row(_column(name) if len(kinds) == 1 else row.who, row.at, {kind: v}))
+    named = {row.who for row in out if re.search(rf"(?<!\w){re.escape(row.who)}(?!\w)", asked, re.I)}
+    return [row for row in out if row.who in named] if named else out
+
+
+def _column(name):
+    """The device in the name of a column: "hall_b_kw" is hall b."""
+    units = {"kw", "mw", "w", "kwh", "c", "f", "temp", "power", "load", "degc"}
+    return " ".join(part for part in words(name) if part not in units) or name
 
 
 def _blank(text, spans):

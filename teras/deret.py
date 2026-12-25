@@ -112,10 +112,39 @@ def pue_rows(rows):
     return None
 
 
+def columns(rows, asked):
+    """A table with a column for IT, one for cooling and perhaps one for the rest: the total is their sum, and the question says which one it wants."""
+    if re.search(r"\btotal IT\b|\bIT (?:power|load|draw)\b", asked) and not re.search(r"\bPUE\b|\bfacility|\bcooling|\boverhead|\bshare|%", asked, re.I) \
+            and all(r.values.get("power_it") is not None and r.values.get("power_total") is not None for r in rows):
+        for row in rows:
+            row.values["power"] = row.values["power_it"]
+        return rows
+    if re.search(r"\boverhead\b|\bnon-IT\b|\b(?:other than|not) IT\b", asked) and not re.search(r"\bPUE\b|%|\bwhich\b|\bshare", asked, re.I) \
+            and all(r.values.get("power_it") is not None and r.values.get("power_total") is not None for r in rows):
+        for row in rows:
+            row.values["power"] = row.values["power_total"] - row.values["power_it"]
+        return rows
+    if not all(r.values.get("power_it") is not None and r.values.get("power_cooling") is not None and "power_total" not in r.values for r in rows):
+        return rows
+    for row in rows:
+        parts = {kind: row.values[kind] for kind in ("power_it", "power_cooling", "power") if row.values.get(kind) is not None}
+        row.values["power_total"] = sum(parts.values())
+        it = re.search(r"(?<![Nn]on-)(?<!not )(?<!than )\bIT\b", asked)
+        cooling = re.search(r"\bcooling\b", asked, re.I)
+        row.values["power"] = parts["power_it"] if it and not cooling else parts["power_cooling"] if cooling and not it else row.values["power_total"]
+    return rows
+
+
 def answer(rows, rest, facility, given=""):
     """A Result for the rows, or None when the question asks for something the rows do not hold."""
     asked, who = question(rest), facility or next((row.who for row in rows if row.who), "")
-    rows = merge(chosen(rows, rest, asked, given or facility))
+    if pue_stated(rest)[1] == "limit" and not re.search(r"\bPUE\b", asked) and re.search(r"\btarget|\blimit|\brequirement|\bmeet|\bmet\b", asked, re.I):
+        asked = f"PUE: {asked}"  # "Our target is a PUE of 1.40 or lower. Was the target met at 12:00?"
+    rows = telemetri.wide(rows, asked)
+    written = {row.who for row in rows if row.who}
+    rows = merge(chosen(columns(rows, asked), rest, asked, given or facility))
+    if len(left := {row.who for row in rows if row.who}) == 1 and len(written) > 1:
+        who = left.pop()  # the one that was chosen, not the first of the table
     sorted_rows = order(rows)
     rows = sorted_rows or rows
     several = len({row.who for row in rows if row.who}) > 1
@@ -306,8 +335,8 @@ def at_time(rows, rest, asked, who):
     )
 
 
-def result(kind, value, head, verdict="computed", at=None):
-    return Result(head, verdict, at=at or None, **({kind: value} if kind in ("power", "temp", "pue") else {}))
+def result(kind, value, head, verdict="computed", at=None, sure=True):
+    return Result(head, verdict, at=at or None, sure=sure, **({kind: value} if kind in ("power", "temp", "pue") else {}))
 
 
 def one(kind, held, rows, rest, asked, who, asks, several, timed):
@@ -399,9 +428,10 @@ def one(kind, held, rows, rest, asked, who, asks, several, timed):
         if main is None:
             combined = (
                 kind == "power"
-                and several
                 and not timed
-                and re.search(r"\b(?:total|combined|together|all|sum|feeds?|circuit|PSUs?|phase)\b", f"{rest} {held[0][0].who}", re.I)
+                and (limit is not None and claim is None and limit > 2 * top[1] and len(values) < 7  # a limit far above each of them is for all together
+                     or several)
+                and re.search(r"\b(?:total|combined|together|all|sum|feeds?|circuit|PSUs?|phase|(?:two|three|four|five|six) rows|tenant)\b", f"{rest} {held[0][0].who}", re.I)
             )
             main = sum(values) if combined else top[1] if (polarity(asked) or "over") and side in ("over", "under") else mean
         if claim is not None and limit is None:
@@ -454,6 +484,7 @@ def one(kind, held, rows, rest, asked, who, asks, several, timed):
         kind,
         top[1] if not timed else held[-1][1],
         f"The {word} ranges from {amount(kind, low[1])} to {amount(kind, top[1])}, average {amount(kind, mean)} ({listed}).",
+        sure=False,  # the question asks for something that no rule recognised
     )
 
 

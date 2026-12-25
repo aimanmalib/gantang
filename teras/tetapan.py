@@ -43,6 +43,11 @@ def ci_records():
 
 
 @cache
+def ci_phrases():
+    return _yaml("ci-ayat.yaml")
+
+
+@cache
 def telemetry():
     return _yaml("telemetri.yaml")
 

@@ -262,7 +262,7 @@ def odd_one(rows, rest, asked, who, timed):
     if (
         not kind
         or timed
-        or not re.search(r"\bbelieve|\btrust|\bwhich (?:one|sensor|reading|value|number)|\bfaulty|\bcorrect|\bright\b|\breal", asked, re.I)
+        or not re.search(r"\bbelieve|\btrust|\bwhich (?:one|sensor|reading|value|number)|\bfaulty|\bcorrect|\bright\b(?! now)|\breal", asked, re.I)
     ):
         return None
     held = sorted(_held(rows, kind), key=lambda r: r.values[kind])

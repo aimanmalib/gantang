@@ -60,7 +60,7 @@
   "patch": "commit 77aa01b: typecheck success, unit success, integration queued (waiting for a runner); all 3 required",
   "verdict": "pending",
   "confidence": 0.99,
-  "starts": "No, the checks did not pass for 77aa01b: pending. integration (pending)."
+  "starts": "No, the checks have not all passed for 77aa01b: pending. integration (pending)."
  },
  {
   "question": "Run #5120, commit a77c0de, workflow \"CI\"\nAttempt 1: test (ubuntu) failure - ECONNRESET while downloading a fixture\nAttempt 2 (re-run failed jobs, same commit): test (ubuntu) success\nAll other jobs: success on attempt 1.\nWhat's the final CI result for a77c0de?",
@@ -151,7 +151,7 @@
   "patch": "commit 77ab310: build ubuntu success, windows success, macos in progress, lint success",
   "verdict": "pending",
   "confidence": 0.99,
-  "starts": "No, the checks did not pass for 77ab310: pending. build (macos) (pending)."
+  "starts": "No, the checks have not all passed for 77ab310: pending. build (macos) (pending)."
  },
  {
   "question": "Jest says:\nTest Suites: 2 failed, 31 passed, 33 total\nTests:       3 failed, 1 skipped, 274 passed, 278 total\nSnapshots:   12 passed, 12 total\nHow many tests failed and does this count as passing?",
@@ -165,7 +165,7 @@
   "patch": "branch hotfix-tax commit 5c0d9e2: build success, tests cancelled, deploy not started",
   "verdict": "cancelled",
   "confidence": 0.99,
-  "starts": "No, the checks did not pass for 5c0d9e2: cancelled. tests (cancelled); deploy (cancelled)."
+  "starts": "No, the checks did not pass for 5c0d9e2: cancelled. tests (cancelled)."
  },
  {
   "question": "| job | attempt | result |\n|-----|---------|--------|\n| unit | 1 | failure |\n| unit | 2 | success |\n| lint | 1 | success |\n| package | 1 | success |\nSame commit (b81f00d), unit was rerun. Final outcome?",

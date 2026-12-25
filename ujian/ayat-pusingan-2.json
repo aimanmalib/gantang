@@ -1,0 +1,2886 @@
+{
+"patch-check": [
+[
+"Did this patch pass CI?\n\n| Job | Result |\n|---|---|\n| build | ✅ |\n| unit tests | ✅ |\n| lint | ❌ |\n| e2e | ✅ |",
+"failure"
+],
+[
+"Here is the check summary for my patch:\n\n| Check | Outcome |\n|---|---|\n| Build | Passed |\n| Unit tests | Passed |\n| Security scan | Not run |\n\nCan I say that the patch passed all its checks?",
+"pending"
+],
+[
+"Our CI matrix for this patch:\n| OS | Status |\n| linux | green |\n| macos | green |\n| windows | red |\nWould you call the patch verified?",
+"failure"
+],
+[
+"A patch touches the login module. The build job and the lint job succeeded, the unit test job succeeded, but the integration test job was cancelled by a maintainer before it finished. State the overall conclusion of the pipeline and whether the patch can be considered as passed.",
+"cancelled"
+],
+[
+"The pull request shows a green tick for build and lint, a red cross for unit tests, and a yellow dot for the deploy preview. Tell me the overall conclusion and whether the patch passes.",
+"failure"
+],
+[
+"Unit tests, integration tests and linting all went through without errors on the latest push, and the only job that did not run was the nightly benchmark, which is skipped on pull requests by design. State whether the patch passed.",
+"success"
+],
+[
+"Verify whether the patch passed: compile step finished without errors, every unit test succeeded, the linter reported no warnings, and the security scan found nothing.",
+"success"
+],
+[
+"The patch was merged by an administrator override while the required security scan was still in progress. Report whether the checks had passed at the moment of the merge.",
+"pending"
+],
+[
+"CI for commit in our private repo: build job OK, unit job OK, but coverage dropped from 85% to 79% and the gate is 80%. Did the patch pass?",
+"failure"
+],
+[
+"A pull request has 14 checks. 12 succeeded, 1 was skipped because of a path filter and 1 is marked neutral. Does the patch pass?",
+"success"
+],
+[
+"A PR ran 5 jobs. Four finished with exit code 0 and one finished with exit code 1. Did the pipeline pass?",
+"failure"
+],
+[
+"The pipeline ran 248 tests: 246 passed and 2 were flaky but passed on retry. Did the patch pass?",
+"success"
+],
+[
+"My patch fails 3 of 120 tests on main as well, before the patch. After the patch the same 3 fail. Did the patch pass CI?",
+"failure"
+],
+[
+"CI run on patch v2:\n- build: 0 errors\n- tests: 120/120\n- lint: 0 warnings\nDid it pass?",
+"success"
+],
+[
+"CI log:\nstep 1 build ok\nstep 2 test ok 45/45\nstep 3 deploy error: permission denied\n\nDid the patch pass its checks?",
+"failure"
+],
+[
+"Test results after applying the patch:\n45 tests run, 45 ok, 0 not ok\ncoverage 91%\nIs the patch verified?",
+"success"
+],
+[
+"Tests run: 57, Failures: 1, Errors: 0, Skipped: 2\n[ERROR] BUILD FAILURE\nDid the patch pass?",
+"failure"
+],
+[
+"ok 1 - parses header\nok 2 - rejects empty\nnot ok 3 - handles utf8\n1..3\nDid the tests pass?",
+"failure"
+],
+[
+"The first run of the test job failed, but the re-run passed, and build passed as well. Did the patch pass?",
+"success"
+],
+[
+"PR #482: unit tests failed on the first try, passed on retry; lint passed. Final CI status?",
+"success"
+],
+[
+"Build passed. The test job passed on the first attempt but failed when it was re-run. What is the current conclusion?",
+"failure"
+],
+[
+"The CI run on our branch took 14 minutes and finished with status success. Is the patch OK?",
+"success"
+],
+[
+"Verify CI status for acme/payments-api commit 3f9a2c1b, reported as passing.",
+"null"
+],
+[
+"A patch changes the function to return early when the list is empty. The author ran the tests locally but no CI run is attached to the pull request. State whether the checks have passed.",
+"null"
+],
+[
+"CI: 3 of 4 jobs passed, the remaining job failed. Did the patch pass?",
+"failure"
+],
+[
+"All 212 tests passed but the type checker reports 4 errors, and it is a required check. Can we merge?",
+"failure"
+],
+[
+"The lint job exited with a non-zero status, everything else passed. Is the patch verified?",
+"failure"
+],
+[
+"go test ./...\nok  \tgithub.com/acme/x\t0.012s\n--- FAIL: TestParse (0.00s)\nFAIL\nexit status 1\nDid it pass?",
+"failure"
+],
+[
+"cargo test output: test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured. Did the patch pass?",
+"success"
+],
+[
+"mocha:\n  45 passing (2s)\n  2 failing\nDid the patch pass?",
+"failure"
+],
+[
+"PASS src/a.test.js\nPASS src/b.test.js\nFAIL src/c.test.js\nTests: 1 failed, 20 passed\nDid it pass?",
+"failure"
+],
+[
+"OK (57 tests, 120 assertions)\nDid the phpunit run pass?",
+"success"
+],
+[
+"BUILD SUCCESSFUL in 12s\n34 actionable tasks: 34 executed\nDid the gradle build pass?",
+"success"
+],
+[
+"Process completed with exit code 0.\nWas the CI step successful?",
+"success"
+],
+[
+"E   AssertionError: assert 3 == 4\n1 failed, 12 passed in 0.40s\nIs the patch good?",
+"failure"
+],
+[
+"The patch fixes a failing login test. After it, build: success, tests: success, lint: success. Passed?",
+"success"
+],
+[
+"A pull request that handles failed logins has build passed, tests passed and lint passed. Is CI green?",
+"success"
+],
+[
+"Every check on the pull request is green apart from the license scan, which failed. Is it mergeable if all checks are required?",
+"failure"
+],
+[
+"No checks have been reported on the branch yet. Did the patch pass?",
+"null"
+],
+[
+"The CI run timed out after 60 minutes while running the integration suite. What conclusion does it get?",
+"timed_out"
+],
+[
+"The workflow was cancelled because a newer commit was pushed. Did the patch pass?",
+"cancelled"
+],
+[
+"The tests should be re-run before we merge; the only run so far failed. Did the patch pass?",
+"failure"
+],
+[
+"If the re-run passes we will merge. The first run failed. What is the state now?",
+"failure"
+],
+[
+"Build and lint passed, tests failed twice and then passed on the third attempt. Overall?",
+"success"
+],
+[
+"The deploy job was skipped and all other jobs succeeded. What is the overall result?",
+"success"
+],
+[
+"Unit tests: 100/100. Integration tests: 48/50. Did it pass?",
+"failure"
+],
+[
+"The author says tests pass locally, but CI shows the test job as failed. Did the patch pass CI?",
+"failure"
+],
+[
+"Reviewer approved the patch. CI: lint failed on first run due to a network error; rerun successful. Tests passed. Can it be merged?",
+"success"
+],
+[
+"Unit tests failed. Lint failed. The lint re-run passed. Overall?",
+"failure"
+],
+[
+"Lint passed. The unit tests failed and the re-run failed too. Overall?",
+"failure"
+],
+[
+"The build was red yesterday but is green today after the fix. Is the patch passing now?",
+"success"
+],
+[
+"Before the patch 3 tests failed; with the patch applied all 200 tests pass. Verified?",
+"success"
+],
+[
+"CI status is success for the commit but one optional check, benchmarks, failed. Did required checks pass?",
+"success"
+],
+[
+"A static analysis job found 3 vulnerabilities and the policy blocks any. Tests passed. Does the patch pass?",
+"failure"
+],
+[
+"Verify the patch: `- return x` replaced by `+ return x or 0`. No CI output is available.",
+"null"
+],
+[
+"The status check is stuck on 'Expected - Waiting for status to be reported'. Has the patch passed?",
+"pending"
+],
+[
+"Tests: 0 failed, 88 passed. Coverage rose from 78% to 82%, minimum 80%. Pass?",
+"success"
+],
+[
+"3 out of 3 required checks succeeded. Can we merge?",
+"success"
+],
+[
+"Four of the five jobs succeeded and the fifth was skipped. Is the run green?",
+"success"
+],
+[
+"Half of the tests failed after the patch. Did it pass?",
+"failure"
+],
+[
+"None of the tests failed. Did the patch pass?",
+"success"
+],
+[
+"No tests failed and the build succeeded. Did the patch pass?",
+"success"
+],
+[
+"The build failed because of the patch. Later the author pushed a fix and CI turned green. Is the PR passing?",
+"success"
+],
+[
+"Lint: pass. Types: pass. Tests: pass (1 flaky test retried and passed). Result?",
+"success"
+],
+[
+"The job 'test' failed on attempt 1, was cancelled on attempt 2 and succeeded on attempt 3. Final?",
+"success"
+],
+[
+"Every automated check on the invoice fix came back green. Did it pass?",
+"success"
+],
+[
+"The build system rejected Priya's change to the login page because the unit tests broke, although the style checks were fine. State the overall result of the checks on that change.",
+"failure"
+],
+[
+"Someone stopped the pipeline by hand before the shipping patch's tests finished. Conclusion?",
+"cancelled"
+],
+[
+"Compile worked, integration suite worked, security scan clean. Tell me whether the checkout patch passed.",
+"success"
+],
+[
+"$ pytest -q tests/billing\n......F... [100%]\n=================== FAILURES ===================\n________________ test_zero_rate ________________\n    def test_zero_rate():\n>       assert tax(100, 0) == 0\nE       assert 0.01 == 0\ntests/billing/test_tax.py:27: AssertionError\nFAILED tests/billing/test_tax.py::test_zero_rate\n1 failed, 9 passed in 2.31s\n\nIs the patch OK according to this run?",
+"failure"
+],
+[
+"============ test session starts ============\ncollected 8 items\ntests/test_parser.py ........ [100%]\n============ 8 passed, 3 warnings in 6.80s ============\nThat's the output with my patch applied. Pass or fail?",
+"success"
+],
+[
+"Jest printed this for the date-picker PR:\n\nTest Suites: 1 failed, 11 passed, 12 total\nTests: 2 failed, 143 passed, 145 total\nTime: 18.2 s\n\nWhat conclusion should I log for the check?",
+"failure"
+],
+[
+"Test Suites: 24 passed, 24 total\nTests: 4 skipped, 310 passed, 314 total\nSnapshots: 0 total\nRan all test suites.\n\ndid the frontend patch get through its tests?",
+"success"
+],
+[
+"ok   example.com/store/cart 0.412s\n--- FAIL: TestRefundTwice (0.02s)\n    refund_test.go:41: got 2 refunds, want 1\nFAIL example.com/store/refund 0.118s\n\nDoes this go test output mean the patch passed?",
+"failure"
+],
+[
+"go test ./...\nok   example.com/geo/tile 0.201s\nok   example.com/geo/route 1.377s\n?    example.com/geo/cmd [no test files]\n\nGive me the verdict on the routing patch from this.",
+"success"
+],
+[
+"running 17 tests\ntest codec::roundtrip ... ok\ntest codec::empty_input ... ok\n(15 more, all ok)\ntest result: ok. 17 passed; 0 failed; 0 ignored; finished in 0.09s\n\nCan I say the cargo tests passed for this patch?",
+"success"
+],
+[
+"error[E0308]: mismatched types\n  --> src/lexer.rs:88:20\nerror: could not compile `minilex` due to 1 previous error\nError: Process completed with exit code 101.\n\nHow did CI end for the lexer patch?",
+"failure"
+],
+[
+"> Task :app:compileJava\n> Task :app:test\nOrderServiceTest > cancelsLateOrders() PASSED\nBUILD SUCCESSFUL in 41s\n7 actionable tasks: 7 executed\n\nVerify the late-order patch against this Gradle output.",
+"success"
+],
+[
+"> Task :core:test FAILED\n112 tests completed, 5 failed\nFAILURE: Build failed with an exception.\nBUILD FAILED in 1m 9s\n\nThe contributor asks us to merge. What did the check conclude?",
+"failure"
+],
+[
+"GitHub Actions summary for the caching PR:\n\n| Job | Result |\n|---|---|\n| lint | success |\n| unit | success |\n| e2e | failure |\n\nAll three are required. What's the overall conclusion?",
+"failure"
+],
+[
+"| check | status | duration |\n|---|---|---|\n| build | passed | 3m12s |\n| test (linux) | passed | 5m40s |\n| test (windows) | passed | 8m05s |\n\nDid the path-separator patch clear CI on both platforms?",
+"success"
+],
+[
+"| Check | Required | Outcome |\n|---|---|---|\n| build | yes | pass |\n| unit tests | yes | pass |\n| nightly fuzz | no | fail |\n\nOnly the required checks count toward the merge verdict. So what is the verdict on this patch?",
+"success"
+],
+[
+"Lint passed, types passed, unit tests are still running. What is the state of CI on my patch?",
+"pending"
+],
+[
+"Here is what the bot posted on my PR about the new pricing endpoint\n* build - OK\n* unit - OK\n* type check - OK\n* contract tests - FAILED (expected 200, got 500 on GET /prices/eu)\n* docs - OK\n* licence scan - OK\n\nMost of it is fine and my manager wants this out before the weekend. From a CI point of view, is the patch good to merge?",
+"failure"
+],
+[
+"Bit of history on the address-lookup patch. Attempt 1 of the test job died after forty seconds because the runner lost its network while pulling a dependency, so not a single test was executed. I pressed re-run without changing any code, and attempt 2 went all the way through: 212 passed, 0 failed. We always take the last attempt as the official one. Which result stands?",
+"success"
+],
+[
+"First run: green. Then the author pushed another commit to the same patch and the checks ran again on it; this time two of the database tests failed. Where does the patch stand now?",
+"failure"
+],
+[
+"run #1 failure\nrun #2 failure\nrun #3 success (same commit, flaky browser test)\n\nWe go by the latest run. Report whether the patch's checks passed.",
+"success"
+],
+[
+"On the main branch the CSV export test was failing. With Omar's patch applied that test passes, and so does everything else in the suite. Did the patch pass its tests?",
+"success"
+],
+[
+"Before the patch: 340 passed, 0 failed. After the patch: 338 passed, 2 failed (test_timezone_dst, test_leap_day). Has this change passed CI?",
+"failure"
+],
+[
+"I'm trying to settle an argument in our team channel. The pull request description, written by the author on Monday, says \"all tests pass, ready to ship\". The CI job that ran on that very commit ended with exit code 1 and lists test_password_reset as failed. Nobody has pushed anything or re-run the job since then. What is the true result of the checks on this patch?",
+"failure"
+],
+[
+"Author's comment: \"Don't merge yet, I think my patch broke the unit tests.\" But the pipeline page for the latest commit shows build passed, unit passed and integration passed. What did CI actually conclude?",
+"success"
+],
+[
+"The test job for the video encoder patch hit the six-hour ceiling and was killed by the runner: \"The job running on runner has exceeded the maximum execution time of 360 minutes.\" Name the conclusion.",
+"timed_out"
+],
+[
+"Our only check on the search-index patch never came back with a result; it ran until the time limit expired and the system marked it as timed out. What do I write in the CI column?",
+"timed_out"
+],
+[
+"The change only touched the README, so the path filter kicked in and the whole test workflow was skipped. No other checks are configured. What was the check conclusion for this patch?",
+"skipped"
+],
+[
+"GitHub shows the deploy-preview check on this patch as \"Skipped\" because its if-condition was false, and it's the one and only check on the PR. Say what the conclusion was.",
+"skipped"
+],
+[
+"The coverage bot is the only check on the pull request. It finished and reported a neutral conclusion: informational only, neither a pass nor a fail. What's the CI conclusion for the patch?",
+"neutral"
+],
+[
+"The font patch's only workflow is still queued for a runner. Have its tests passed yet?",
+"pending"
+],
+[
+"Run 88 of the payments patch\n14:02:10 Set up job\n14:02:31 Checkout\n14:02:40 build started\n14:05:33 build succeeded\n14:05:40 tests started\n14:06:12 Error: The operation was canceled.\n14:06:13 Cleaning up orphan processes\n14:06:14 Job status: cancelled\n\nNobody has started it again since. How did this CI run end?",
+"cancelled"
+],
+[
+"Every mandatory job on the accessibility patch finished successfully. The optional screenshot comparison was skipped because no images had changed. Confirm whether CI is happy with it.",
+"success"
+],
+[
+"The reviewers liked the patch, and the author swears it works on their laptop, yet the continuous integration server reported broken tests on the final commit. Please confirm the CI outcome.",
+"failure"
+],
+[
+"Lena opened a pull request for the notification scheduler yesterday. Did the tests pass on it?",
+"null"
+],
+[
+"Does this patch pass CI?\n\n```python\ndef clamp(x, lo, hi):\n    return max(lo, min(x, hi))\n```\n\nIt replaces the older version with the nested ifs.",
+"null"
+],
+[
+"--- a/src/queue.js\n+++ b/src/queue.js\n@@ -10,3 +10,3 @@\n-  if (items.length > 0) {\n+  if (items.length >= limit) {\n     flush(items);\n\nTell me if the test suite succeeded for this diff.",
+"null"
+],
+[
+"Two senior engineers approved the memory-leak patch and it was merged on Friday afternoon. Based on that, what was the conclusion of its automated checks?",
+"null"
+],
+[
+"Our contractor delivered the patch for the booking calendar last week, along with a very nice write-up of the design, a diagram of the new tables, and a list of the files that were touched. I have read the whole message twice and it doesn't mention any test results at all, and I have no access to their build server. Was the CI run successful?",
+"null"
+],
+[
+"Our payments hotfix went through the pipeline this morning: lint, unit tests and the integration suite all came back green. Did the patch pass its CI checks?",
+"success"
+],
+[
+"Verify that the login refactor patch passed CI. The build job succeeded, but 3 of the 214 unit tests failed and the test job ended red.",
+"failure"
+],
+[
+"I'm preparing the release notes for 4.12. The CI run for the invoice patch was cancelled by an engineer halfway through and nobody has started it again. What is the conclusion of that run?",
+"cancelled"
+],
+[
+"We're holding the 6.3 release for one patch, the one that changes how discounts are stacked on loyalty orders. The pipeline has four required checks and this is what the dashboard shows for the latest commit:\n| Check | Result |\n|---|---|\n| build | pass |\n| unit | pass |\n| e2e | fail |\n| lint | pass |\nWhat is the overall CI conclusion for the patch?",
+"failure"
+],
+[
+"============ test session starts ============\ncollected 58 items\ntests/test_api.py ........ [ 41%]\ntests/test_db.py ........ [100%]\n============ 58 passed in 6.31s ============\nDid the tests pass for this patch?",
+"success"
+],
+[
+"Test Suites: 1 failed, 11 passed, 12 total\nTests:       2 failed, 143 passed, 145 total\nSnapshots:   0 total\nTime:        18.204 s\nThat's the Jest output for my patch. Did it pass?",
+"failure"
+],
+[
+"The nightly soak test on the caching patch hit the 60 minute job limit and the runner stopped it with status timed out. Everything else had passed. What was the CI conclusion?",
+"timed_out"
+],
+[
+"Can you tell me whether the search patch is through CI? Right now the build has finished successfully but the integration tests are still running.",
+"pending"
+],
+[
+"Confirm the CI result for the currency rounding patch. First attempt failed on a flaky network test, the second attempt was run on the same commit and every check passed.",
+"success"
+],
+[
+"Dev says in the PR description \"all tests pass, safe to merge\". The CI page for the same commit shows the unit-tests job failed with exit code 1. Did the patch pass its tests?",
+"failure"
+],
+[
+"Has the patch for the customer export bug passed its CI checks? Priya sent it over yesterday and I need to tell the client by noon.",
+"null"
+],
+[
+"--- FAIL: TestParseHeader (0.00s)\n    header_test.go:42: got \"\", want \"gzip\"\nFAIL\nFAIL\tinternal/http\t0.018s\nok  \tinternal/store\t0.204s\nDid the Go tests pass on this patch?",
+"failure"
+],
+[
+"The only workflow on this patch was the deploy preview, and it was skipped because the change touches documentation files only. No other checks exist. What conclusion should I record?",
+"skipped"
+],
+[
+"CI summary for the mobile patch:\n- compile: success\n- unit tests: success\n- UI tests: success\n- nightly benchmark (optional): skipped\nDid the patch pass CI?",
+"success"
+],
+[
+"[INFO] Tests run: 312, Failures: 0, Errors: 0, Skipped: 4\n[INFO] BUILD SUCCESS\n[INFO] Total time: 02:47 min\nPlease check if the Maven build for the patch passed.",
+"success"
+],
+[
+"[ERROR] Tests run: 96, Failures: 0, Errors: 2, Skipped: 0\n[INFO] BUILD FAILURE\nMaven output from the ledger patch. What is the CI conclusion?",
+"failure"
+],
+[
+"The single check attached to this patch is a coverage report bot. It finished and reported a neutral conclusion, neither passing nor failing the change. What is the CI conclusion?",
+"neutral"
+],
+[
+"As QA lead I have to sign off the warehouse scanner fix before the depot opens on Monday. The history on the final commit is a bit messy: run 1 failed because a test database was not reachable, run 2 failed for the same reason, and after the database was restored run 3 passed on all required checks. Run 3 is the latest one. Is the patch passing CI?",
+"success"
+],
+[
+"Check the CI outcome of the tax table patch: attempt #1 was green, then CI was re-run on the same commit after the runner image update and attempt #2, the most recent, failed in the unit test step.",
+"failure"
+],
+[
+"test result: ok. 87 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.92s\n\nThis is what cargo test printed in CI for my patch. Did the tests pass?",
+"success"
+],
+[
+"We pushed the fix for the booking calendar ten minutes ago. All of its checks are queued and waiting for a free runner; none has started. What is the CI status?",
+"pending"
+],
+[
+"Determine whether the patch passed: build ✅, typecheck ✅, unit ✅, security scan ❌. The security scan is a required check.",
+"failure"
+],
+[
+"What did CI conclude for the patch that Tom merged into the billing service last Friday? I can't find the email and he is on leave.",
+"null"
+],
+[
+"Did CI pass for the stock-count patch? Here is the job log I copied from the pipeline page:\n09:14:02 job build started\n09:16:40 job build finished: success\n09:16:41 job test started\n09:21:13 job test finished: success\n09:21:14 job package started\n09:22:30 job package finished: success\n09:22:31 pipeline finished: success",
+"success"
+],
+[
+"09:40:10 pipeline #881 started for patch\n09:43:55 stage compile: passed\n09:44:02 stage test: running\n09:46:30 pipeline #881 canceled by user\nWhat was the final CI conclusion for this patch?",
+"cancelled"
+],
+[
+"..........F....\n\nFinished in 3.4 seconds\n15 examples, 1 failure\n\nFailed examples:\nrspec ./spec/models/order_spec.rb:27\nDoes this RSpec run mean the patch passed?",
+"failure"
+],
+[
+"The reviewer thinks the retry patch broke the build. In fact the CI run for the latest commit finished with 0 failures: 420 of 420 tests passed and every job is green. Did the patch pass CI?",
+"success"
+],
+[
+"Verify that all CI checks succeeded on the address validation patch. According to the dashboard, 9 checks ran, 9 were successful, none failed and none are pending.",
+"success"
+],
+[
+"Our Windows build job has a 30-minute cap. On this patch it was killed at the cap and marked timed_out; I re-ran it once and it timed out again. How did CI conclude?",
+"timed_out"
+],
+[
+"The patch author is asking me to approve. They wrote that they think it should be fine but have not run the tests, and CI is not set up for that repository. Did the patch pass CI?",
+"null"
+],
+[
+"| Attempt | Unit | Integration |\n|---|---|---|\n| 1 | failed | failed |\n| 2 | passed | failed |\n| 3 | passed | passed |\nAttempt 3 is the final one. Did the patch pass its tests?",
+"success"
+],
+[
+"1..4\nok 1 - opens file\nok 2 - reads header\nnot ok 3 - handles empty file\nok 4 - closes file\n# tests 4\n# pass 3\n# fail 1\nDid this patch's test run pass?",
+"failure"
+],
+[
+"Passed!  - Failed:     0, Passed:   176, Skipped:     0, Total:   176, Duration: 9 s - Orders.Tests.dll (net8.0)\nIs the dotnet test result for the patch a pass?",
+"success"
+],
+[
+"For the change board: the pricing patch had one red mark in its pipeline, and I want to be sure we describe it properly. The performance tests are optional and allowed to fail, and they did fail. The build, unit, integration and security checks are the required ones and all of them passed. The pipeline was marked successful overall. What is the CI conclusion?",
+"success"
+],
+[
+"Is it safe to say CI passed on the translation patch? The linter complained about 12 formatting errors and the lint job failed, which blocks the merge. The tests themselves were fine.",
+"failure"
+],
+[
+"Every job on this patch was skipped because the commit message contains [skip ci], so no tests were executed. State the CI conclusion.",
+"skipped"
+],
+[
+"I heard the notifications patch had some trouble in testing last week. Could you confirm whether its automated checks ended up passing or failing?",
+"null"
+],
+[
+"Hi, quick one. The release branch patch was red on Monday. We pushed a new commit on Tuesday and its CI run is in progress with 5 of 8 checks completed so far. What's the current CI status?",
+"pending"
+],
+[
+"The Cypress run on the checkout patch:\n  Tests:    24\n  Passing:  24\n  Failing:  0\n  Pending:  0\n  Skipped:  0\n  Duration: 1 minute, 12 seconds\nDid it pass?",
+"success"
+],
+[
+"Please report the result of the CI checks on commit 7be41d of our internal HR portal. Only the finance team has access to the logs and I have not seen them.",
+"null"
+],
+[
+"We're about to cut release 4.12. The build job finished green, all 318 unit tests passed and the integration suite had no failures. Did CI pass for this patch?",
+"success"
+],
+[
+"Verify that the hotfix for the login redirect passed its checks. Lint: passed. Type check: passed. Unit tests: 2 failed, 146 passed.",
+"failure"
+],
+[
+"Job results for the invoice rounding patch:\n| job | result |\n|---|---|\n| build | success |\n| unit-tests | success |\n| e2e | failure |\n| lint | success |\nAll four jobs are required. What is the overall conclusion?",
+"failure"
+],
+[
+"The first run of the payment tests failed on Tuesday because the test database was down. We re-ran the whole pipeline on Wednesday and every job passed. What's the final CI status of the patch?",
+"success"
+],
+[
+"============ test session starts ============\ncollected 87 items\n\ntests/test_cart.py ........\ntests/test_tax.py .......\n\n============ 87 passed in 14.21s ============\n\nDid the test run for this change pass?",
+"success"
+],
+[
+"=========== short test summary info ===========\nFAILED tests/test_export.py::test_csv_header - AssertionError: assert 'id' == 'ID'\n=========== 1 failed, 212 passed in 33.80s ===========\nIs this patch passing its tests?",
+"failure"
+],
+[
+"Priya says in the pull request that \"all tests are green\", but the CI page shows the unit test job ended with 5 failures out of 640. Did the patch pass CI?",
+"failure"
+],
+[
+"Someone pushed a newer commit while the pipeline for my patch was running, so the run was cancelled before any of the jobs finished. It hasn't been started again. What conclusion should I record for that run?",
+"cancelled"
+],
+[
+"The integration job hit the 60 minute limit and was killed by the runner with status timed_out. Build and lint had already passed. How did the CI run for this patch end?",
+"timed_out"
+],
+[
+"Can I merge yet? Build is done and passed, lint passed, but the browser tests are still running and have about ten minutes to go.",
+"pending"
+],
+[
+"My patch only changes the README, so the path filter skipped the whole test workflow. Every job is marked as skipped and nothing was executed. What is the CI conclusion?",
+"skipped"
+],
+[
+"The only check on this pull request is the bundle size report. It completed with a neutral result: nothing to compare against, neither pass nor fail. What's the conclusion of the checks?",
+"neutral"
+],
+[
+"Hi team, could someone tell me whether the CI checks passed on the patch Daniel sent over this morning? I need to let the customer know before lunch.",
+"null"
+],
+[
+"Confirm the CI outcome for the search indexing patch:\n- compile: passed\n- unit tests: passed\n- contract tests: passed\n- Windows nightly (optional): skipped\nAll the required checks are in this list.",
+"success"
+],
+[
+"Test Suites: 1 failed, 23 passed, 24 total\nTests:       3 failed, 198 passed, 201 total\nTime:        41.6 s\n\nThe developer wants to ship this today. Did the checks pass?",
+"failure"
+],
+[
+"ok      example.org/ledger/api     0.412s\nok      example.org/ledger/store   1.077s\nok      example.org/ledger/report  0.230s\nPASS\n\nThat's the full go test output for the patch. Did it pass?",
+"success"
+],
+[
+"QA sign-off for sprint 31: attempt 1 of the regression suite failed with 4 broken tests, attempt 2 failed with 1 broken test, attempt 3 completed with 0 failures out of 520. Based on the last attempt, did the patch pass?",
+"success"
+],
+[
+"The checks passed on the first commit, but after I pushed the review fixes the pipeline ran again and the unit tests failed. Where does the patch stand now?",
+"failure"
+],
+[
+"[INFO] Tests run: 412, Failures: 0, Errors: 0, Skipped: 6\n[INFO] BUILD SUCCESS\n[INFO] Total time: 03:18 min\nPlease check whether the Maven build for the shipping label patch passed.",
+"success"
+],
+[
+"[ERROR] Tests run: 95, Failures: 0, Errors: 2, Skipped: 0\n[INFO] BUILD FAILURE\nThe author wrote that there were zero failures so it should be fine to merge. Did the build pass?",
+"failure"
+],
+[
+"Check this claim: \"CI passed for the retry-logic patch.\" The CI record says: build succeeded, 74 of 74 tests passed, security scan passed.",
+"success"
+],
+[
+"I stopped the deployment pipeline by hand because I noticed a typo in the config. The run now shows as cancelled, with no test results. Did CI pass on that change, and if not, what was the conclusion?",
+"cancelled"
+],
+[
+"The pull request was opened two minutes ago. All six checks are queued and waiting for a runner; none has started. What is the current state of CI?",
+"pending"
+],
+[
+"Our new hire opened a pull request that adds dark mode to the settings page. The code looks tidy and two people have approved it. Did the automated tests pass?",
+"null"
+],
+[
+"Release checklist for 2.8.0 - database migration patch\n1. Build image ... OK\n2. Unit tests ... OK\n3. Migration dry run ... FAILED (column already exists)\n4. Lint ... OK\nStep 3 is a required check. Did the patch clear CI?",
+"failure"
+],
+[
+"The spell-check job failed, but it's marked optional and doesn't block merging. All the required jobs - build, unit tests and integration tests - passed, and the overall run is reported as success. What is the CI result?",
+"success"
+],
+[
+"Tell me if the caching patch made it through CI. The performance test never came back: after 45 minutes the job timed out. It was the only check configured for this branch.",
+"timed_out"
+],
+[
+"running 56 tests\ntest parser::handles_empty ... ok\ntest parser::handles_utf8 ... ok\n[52 more lines, all ok]\ntest writer::flush ... FAILED\ntest writer::close ... ok\n\ntest result: FAILED. 55 passed; 1 failed; 0 ignored\n\nIs the patch good according to its tests?",
+"failure"
+],
+[
+"From the QA lead: the Android build passed, the iOS build passed, and the shared unit tests passed on both platforms. There were no other checks. Is the patch green?",
+"success"
+],
+[
+"Marcus wrote \"tests failed again, don't merge\" in chat, but that was about yesterday's run. Today's re-run of the same patch finished with all 9 checks successful. What is the latest CI conclusion?",
+"success"
+],
+[
+"Pipeline 5521 for the address form patch\n10:02 lint passed\n10:04 build passed\n10:09 unit-tests failed (exit code 1)\n10:10 unit-tests retry started\n10:15 unit-tests passed\n10:15 pipeline finished: passed\nDid it pass in the end?",
+"success"
+],
+[
+"Please verify the patch for ticket OPS-419. The ticket mentions that a CI run was triggered last night, but the link to the results is broken and nobody noted down how it ended.",
+"null"
+],
+[
+"The compile step broke with \"error: missing return statement\", so the test stage never ran. The pipeline was marked as failed. Did this patch pass CI?",
+"failure"
+],
+[
+"A manager wants a yes or no: did the fix for the currency display pass its checks? Here is what we have: build - green, tests - green, accessibility audit - red. All three are mandatory.",
+"failure"
+],
+[
+"The nightly job for the report generator patch was skipped because the branch has no code changes since the last run. That's the only job set up for it. How should the CI conclusion be recorded?",
+"skipped"
+],
+[
+"Is the notification patch ready? Three checks have completed successfully: build, lint and unit tests. The fourth, the staging smoke test, is in progress and no result has been posted.",
+"pending"
+],
+[
+"Does anyone know whether the CI run for the inventory sync fix was successful? The author says it works on their laptop, but we haven't seen any pipeline results.",
+"null"
+],
+[
+"| attempt | started | result |\n|---|---|---|\n| 1 | 09:00 | timed_out |\n| 2 | 11:30 | timed_out |\nThese are both runs of the test workflow for the PDF export patch. What was the conclusion of the most recent run?",
+"timed_out"
+],
+[
+"The release manager cancelled the CI workflow for the promo banner patch halfway through since the campaign was dropped. The author's note still says \"CI passed\". What does the CI workflow really show?",
+"cancelled"
+],
+[
+"We plan to run the full test suite on the billing patch next Monday once the staging server is back. Based on that, did the patch pass its CI tests?",
+"null"
+],
+[
+"| job | result |\n|---|---|\n| lint | pass |\n| unit | pass |\n| e2e | fail |\nAll three are required. Did the patch pass CI?",
+"failure"
+],
+[
+"Checks on my change: build ✓, typecheck ✓, unit tests ✓, docs ✓. Nothing else is configured. Is it green?",
+"success"
+],
+[
+"===== 212 passed, 3 skipped in 48.11s =====\nThat is the end of the pytest log for the patch. Did the tests pass?",
+"success"
+],
+[
+"===== 1 failed, 640 passed, 2 warnings in 95.20s =====\ndoes this patch pass its test suite?",
+"failure"
+],
+[
+"Hi, could you tell me whether the patch I sent to the payments team last night passed its checks?",
+"null"
+],
+[
+"Test Suites: 1 failed, 17 passed, 18 total\nTests: 2 failed, 143 passed, 145 total\nTime: 12.4 s\nCan I say the patch passed?",
+"failure"
+],
+[
+"Test Suites: 22 passed, 22 total\nTests: 1 todo, 309 passed, 310 total\nRan all test suites. Did jest pass on this branch?",
+"success"
+],
+[
+"ok  \texample.org/cart\t0.412s\nok  \texample.org/cart/tax\t0.093s\n?   \texample.org/cart/cmd\t[no test files]\nThis is the whole go test output after applying the diff. Passed?",
+"success"
+],
+[
+"--- FAIL: TestRoundHalfEven (0.00s)\n    round_test.go:31: got 2.4, want 2.5\nFAIL\nexit status 1\nFAIL\texample.org/money\t0.007s\nDid the rounding patch pass?",
+"failure"
+],
+[
+"cargo test says: test result: ok. 57 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out. One crate, one run. Is the patch passing?",
+"success"
+],
+[
+"test result: FAILED. 88 passed; 1 failed; 0 ignored; 0 measured\nerror: test failed, to rerun pass `--lib`\nWould you call this patch passed?",
+"failure"
+],
+[
+"<testsuite name=\"billing\" tests=\"64\" failures=\"0\" errors=\"2\" skipped=\"1\">\nJUnit summary for the patch run. Did it pass?",
+"failure"
+],
+[
+"<testsuite name=\"search\" tests=\"118\" failures=\"0\" errors=\"0\" skipped=\"0\" time=\"31.7\"/> is the only suite that runs on this patch. Passed or not?",
+"success"
+],
+[
+"The first CI attempt on my patch died with a network timeout. I re-ran the same commit and attempt 2 finished with every job successful. Did the patch pass in the end?",
+"success"
+],
+[
+"Run 1: success. Then I pushed a fixup, and run 2 on the new head commit ended with the integration job failing. Does the patch as it stands now pass?",
+"failure"
+],
+[
+"After git apply, ./run_tests.sh ended with \"Process completed with exit code 2.\" Is that a pass?",
+"failure"
+],
+[
+"Priya says the patch is fine and all green, but the recorded pipeline status for that commit is: unit = failed (3 assertions), lint = passed. Did it really pass?",
+"failure"
+],
+[
+"A teammate told me my patch broke the build. The CI record for the same commit shows build: success, tests: success, 0 failures. Which is it, did the patch pass?",
+"success"
+],
+[
+"Here is the diff:\n- timeout = 30\n+ timeout = 60\nDoes this patch pass CI?",
+"null"
+],
+[
+"CI for the patch: 14 of 14 required checks successful. Has it passed?",
+"success"
+],
+[
+"The pull request page reads \"11 of 12 checks passed, 1 failing\", and the failing one, api-contract, is required for merge. Did the patch pass its checks?",
+"failure"
+],
+[
+"• build-linux: success\n• build-macos: success\n• build-windows: skipped (no Windows files touched)\n• tests: success\nThe overall workflow conclusion is success. Did this patch pass?",
+"success"
+],
+[
+"What does it take for a patch to pass on your side? Mine is called fix-login-redirect and lives in our private repo.",
+"null"
+],
+[
+"I only have the commit message: \"Fix null check in invoice export\". Did the checks on that patch succeed?",
+"null"
+],
+[
+"diff --git a/slug.py b/slug.py\n-    return s.lower()\n+    return s.strip().lower()\n\n$ pytest tests/test_slug.py\n9 passed in 0.08s\n\nDid the tests for this patch pass?",
+"success"
+],
+[
+"diff --git a/parse.c b/parse.c\n+  if (len > MAX) return -1\n\nparse.c:88:28: error: expected ';' before '}' token\nmake: *** [parse.o] Error 1\n\nDid the patched build pass?",
+"failure"
+],
+[
+"Results by Python version for the patch: 3.10 passed, 3.11 passed, 3.12 passed, 3.13 FAILED (ImportError). All four versions are mandatory. Overall pass?",
+"failure"
+],
+[
+"[INFO] Tests run: 431, Failures: 0, Errors: 0, Skipped: 6\n[INFO] BUILD SUCCESS\n[INFO] Total time: 02:13 min\nMaven output on the patch branch. Did it go through?",
+"success"
+],
+[
+"> Task :app:test FAILED\n\n52 tests completed, 1 failed\n\nBUILD FAILED in 1m 9s\nIs the Gradle build of this patch a pass?",
+"failure"
+],
+[
+"Reviewer Tomas approved the patch and said the code reads nicely. He had not looked at CI and neither have I. Did the checks pass?",
+"null"
+],
+[
+"The flaky test test_upload_resume failed once, was retried automatically, and passed on the retry. The final job status is \"passed\" and there are no other jobs. Did the patch pass?",
+"success"
+],
+[
+"We retried the deploy-preview check three times on this patch: failed, failed, failed. It is a required check and nobody has changed anything since. Is the patch passing?",
+"failure"
+],
+[
+"Before the patch, 5 tests failed. With the patch applied, all 260 tests pass, including those 5. Does the patched version pass?",
+"success"
+],
+[
+"On main, without my patch, the suite passes 100%. I have not run anything with the patch applied yet. Did my patch pass?",
+"null"
+],
+[
+"2026-03-04T10:15:02Z checkout ok\n2026-03-04T10:15:40Z install ok\n2026-03-04T10:18:21Z 0 errors, 0 warnings (eslint)\n2026-03-04T10:21:07Z 97/97 specs passed\n2026-03-04T10:21:08Z Job succeeded\nDid the patch's job pass?",
+"success"
+],
+[
+"Ran 75 tests in 6.310s\n\nFAILED (failures=1, errors=1, skipped=2)\nThe author's note above the log says \"tests pass locally\". Going by the log, did the patch pass?",
+"failure"
+],
+[
+"| Job | Result | Time |\n|---|---|---|\n| lint | pass | 0m41s |\n| unit (3.10) | pass | 6m02s |\n| unit (3.12) | fail | 5m48s |\n| docs | pass | 1m10s |\n\nThis is the checks table on my PR that bumps the date parser. Did the patch pass?",
+"failure"
+],
+[
+"$ cargo test --workspace\nrunning 214 tests\ntest result: ok. 211 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 8.31s\n\nThat was run with my allocator patch applied. Are the tests passing?",
+"success"
+],
+[
+"Priya told the channel that the retry-backoff patch is green. The pipeline page for that same commit reads: build succeeded, integration-tests FAILED (exit code 1), pipeline status: failed. So has the patch passed CI?",
+"failure"
+],
+[
+"I sent a small fix for the CSV exporter last night, it touches export.py and one helper, 14 lines in total. The CI queue was very long when I went to bed and I haven't looked since. Did the checks pass?",
+"null"
+],
+[
+"First attempt of e2e-chrome died with a runner disconnect. I pressed \"re-run failed jobs\" and attempt 2 finished with every job successful, including e2e-chrome. Does the commit count as passing now?",
+"success"
+],
+[
+"--- a/src/clamp.c\n+++ b/src/clamp.c\n@@ -11,3 +11,3 @@\n-    if (v > hi) return lo;\n+    if (v > hi) return hi;\n\nAfter applying: `make check` -> 58 of 58 tests passed, exit status 0. Patch ok?",
+"success"
+],
+[
+"--- a/cart/total.rb\n+++ b/cart/total.rb\n@@ -4,2 +4,2 @@\n-  items.sum(&:price)\n+  items.sum { |i| i.price * i.qty }\n\nDid this patch pass its checks?",
+"null"
+],
+[
+"Before the patch: 7 failing specs in the billing suite. After the patch: 0 failing, 132 passing, nothing pending. Would you say the patched version passes the suite?",
+"success"
+],
+[
+"Before my change main was fully green (640/640). With my change on top, the run says 638 passed, 2 failed, both in test_timezone. Did my change pass?",
+"failure"
+],
+[
+"=========== short test summary info ===========\nFAILED tests/test_auth.py::test_expired_token - AssertionError: assert 200 == 401\n=========== 1 failed, 87 passed, 4 skipped in 12.90s ===========\nIs this patch passing?",
+"failure"
+],
+[
+"Jobs on the pull request:\n- compile: success\n- unit: success\n- windows-nightly: skipped (only runs on schedule)\n- deploy-preview: skipped (forks)\nOverall the merge box shows \"All checks have passed\". Did it pass?",
+"success"
+],
+[
+"ok  \texample.org/kv/store\t0.412s\nok  \texample.org/kv/raft\t3.870s\n--- FAIL: TestCompactionRace (0.09s)\n    compact_test.go:77: got 3 segments, want 1\nFAIL\nFAIL\texample.org/kv/compact\t0.101s\nGo tests for the compaction patch. Passed or not?",
+"failure"
+],
+[
+"[INFO] Tests run: 319, Failures: 0, Errors: 0, Skipped: 6\n[INFO] BUILD SUCCESS\n[INFO] Total time: 02:44 min\nMaven output for the connection pool patch, does it pass?",
+"success"
+],
+[
+"[ERROR] Tests run: 46, Failures: 0, Errors: 2, Skipped: 0\n[INFO] BUILD FAILURE\nThere are zero failures listed, so my teammate says the patch passed. Did it?",
+"failure"
+],
+[
+"Hey, reviewer here. The author writes in the description \"all tests pass locally, promise\". When I open the recorded run for the head commit, job `test-postgres` ended with exit code 2 and the run is marked red. What is the true result, pass or fail?",
+"failure"
+],
+[
+"I keep hearing the code quality of this patch is excellent: three approvals, tidy commit messages, 96% coverage on the project last month. Based on that, did its CI run pass?",
+"null"
+],
+[
+"Tests:       1 failed, 1 skipped, 508 passed, 510 total\nSnapshots:   12 passed, 12 total\nTime:        31.2 s\nJest for the new date picker. Is the run a pass?",
+"failure"
+],
+[
+"Test Suites: 41 passed, 41 total\nTests:       377 passed, 377 total\nnpm exit code: 0\n\nWould CI consider the header refactor patch as passed, going by this output?",
+"success"
+],
+[
+"The script ended with `Process completed with exit code 137.` during the test step of our image-resizer patch and the job got the red cross. Did the patch get through its checks?",
+"failure"
+],
+[
+"For ticket 8841 we ran the regression pack twice on the patched build. Monday: 3 of 90 cases failed because the test database was down. Tuesday, database up, same build: 90 of 90 passed. The Tuesday run is the final one. Passed?",
+"success"
+],
+[
+"24 checks: 22 successful, 1 skipped, 1 failing (required: \"abi-compat\"). GitHub blocks merging. Did the patch pass its checks?",
+"failure"
+],
+[
+"100% tests passed, 0 tests failed out of 73\n\nTotal Test time (real) =  19.55 sec\n\nctest output after applying the mesh loader patch on Debian 12. Is everything passing?",
+"success"
+],
+[
+"git apply --check fix-locale.patch\nerror: patch failed: src/locale.c:203\nerror: src/locale.c: patch does not apply\n\nWe asked CI to apply this patch and then test it; it stopped here with status failed. Did the patch pass?",
+"failure"
+],
+[
+"My colleague Tomasz asks if his patch passed. The only thing he forwarded is the runner header: \"ubuntu-24.04, 4 vCPU, 16 GB, started 09:14, cache restored (212 MB)\". Nothing after that line. Did it?",
+"null"
+],
+[
+"OK (184 tests, 902 assertions)\n\nPHPUnit printed that for the invoice rounding patch, and the job closed with status \"passed\". So is the patch good on tests?",
+"success"
+],
+[
+"FAILURES!\nTests: 61, Assertions: 240, Failures: 3.\n\nI got the above from phpunit with the patch in place; without it there were 5 failures, so it's an improvement. Still, did the patched run pass?",
+"failure"
+],
+[
+"Finished in 4.18 seconds (files took 1.2 seconds to load)\n96 examples, 0 failures, 2 pending\nrspec on branch fix/webhook-signature. Pass?",
+"success"
+],
+[
+"We have a GitLab pipeline with an optional job. Results: build passed, test passed, `experimental-arm` failed but it has allow_failure: true, and the pipeline as a whole is reported as \"passed with warnings\". Did the patch's pipeline pass?",
+"success"
+],
+[
+"Unit stage green, packaging stage green, then the security scan stopped the pipeline: \"critical vulnerability found, gate failed\". Final pipeline status = failed. Has the dependency bump patch passed the pipeline?",
+"failure"
+],
+[
+"2026-11-04T10:02:11Z step=build rc=0\n2026-11-04T10:05:37Z step=unit rc=0\n2026-11-04T10:09:02Z step=integration rc=0\n2026-11-04T10:09:03Z pipeline finished state=SUCCESS\nLog for the queue consumer patch. Did it pass?",
+"success"
+],
+[
+"step=build rc=0 / step=unit rc=0 / step=migrate rc=1 / pipeline finished state=ERROR. The unit tests were fine, but I need the verdict for the whole patch pipeline: passed?",
+"failure"
+],
+[
+"Someone on the forum claims the patch broke everything. Yet the recorded CI run for exactly that patch lists 12 jobs and all 12 concluded with \"success\", with no reruns. Did it pass CI?",
+"success"
+],
+[
+"Passed!  - Failed:     0, Passed:   254, Skipped:     0, Total:   254, Duration: 9 s - Billing.Tests.dll (net8.0)\n\ndotnet test result with the tax patch merged in. Did the tests succeed?",
+"success"
+],
+[
+"e2e-safari attempt 1: failed\ne2e-safari attempt 2: failed\ne2e-safari attempt 3: failed, retries exhausted\nall other 9 jobs: passed\nThe workflow conclusion is \"failure\". I'd like to call that flaky and move on, but did the patch pass?",
+"failure"
+],
+[
+"Executed 148 tests, with 1 failure (0 unexpected) in 22.6 seconds\n** TEST FAILED **\nxcodebuild on the iOS keychain patch, exit code 65. Did it pass?",
+"failure"
+],
+[
+"KTAP version 1\n1..5\nok 1 alloc\nok 2 free\nok 3 resize\nok 4 split\nok 5 merge\n# Totals: pass:5 fail:0 skip:0\nKernel selftest with my slab patch booted. All good, i.e. passed?",
+"success"
+],
+[
+"Pipeline #48211 for the connection-pool patch:\n\n| job | status | time |\n|---|---|---|\n| lint | passed | 0m41s |\n| unit | passed | 6m02s |\n| integration | failed | 11m37s |\n| package | skipped | - |\n\nDid the patch pass CI?",
+"failure"
+],
+[
+"Our nightly job applied the timezone fix and pytest finished with `===== 418 passed, 6 skipped, 2 xfailed in 73.20s =====`, exit code 0. Is the patch OK as far as the tests go?",
+"success"
+],
+[
+"Hi, I rewrote the retry logic in uploader.go so that it backs off exponentially instead of hammering the endpoint. The diff is about 60 lines and I'm fairly happy with it. Did it pass the checks?",
+"null"
+],
+[
+"go test ./... gave me:\nok   example.org/ledger/api  1.204s\nok   example.org/ledger/store  3.871s\n--- FAIL: TestRoundHalfEven (0.00s)\nFAIL example.org/ledger/money  0.018s\nFAIL\nDid my rounding patch pass?",
+"failure"
+],
+[
+"First attempt of the e2e job died because the runner lost its network. We re-ran it on the same commit and it went green; build, lint and unit were already green the first time. So what's the final state of the patch, passed or not?",
+"success"
+],
+[
+"Dev's message in chat: \"all green, ship it\". The recorded run for that same commit, a91c7de: build success, unit-tests failure (3 of 912 failed), docs success. Did the patch pass its checks?",
+"failure"
+],
+[
+"$ make check\n...\nmake: *** [Makefile:88: check] Error 2\n$ echo $?\n2\n\nThis is after applying the memory-leak patch. Would you say the checks passed?",
+"failure"
+],
+[
+"Jobs on the merge request:\n- compile (x86_64): success\n- compile (arm64): success\n- unit: success\n- spellcheck: failed (allowed to fail)\n\nPipeline status shown at the top: passed with warnings. Did the patch pass?",
+"success"
+],
+[
+"cargo test output with the borrow-checker fix applied: \"test result: ok. 233 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out\". cargo clippy also exited 0. Patch passed, yes?",
+"success"
+],
+[
+"Can you tell me if this passes?\n\n--- a/src/cart.py\n+++ b/src/cart.py\n@@ -14,7 +14,7 @@\n-    total = price * qty\n+    total = price * qty - discount\n\nTest run after the change: 57 tests, 1 error (NameError: name 'discount' is not defined).",
+"failure"
+],
+[
+"Same patch with no CI attached:\n\n--- a/lib/slug.rb\n+++ b/lib/slug.rb\n@@ -3 +3 @@\n-  title.downcase.gsub(' ', '-')\n+  title.strip.downcase.gsub(/\\s+/, '-')\n\nDid the test suite pass on it?",
+"null"
+],
+[
+"Jest summary for the date-picker branch:\nTest Suites: 1 failed, 38 passed, 39 total\nTests:       2 failed, 611 passed, 613 total\nSnapshots:   14 passed, 14 total\nIs the branch passing?",
+"failure"
+],
+[
+"We tried the kernel module patch on three boxes. On Ubuntu 22.04 all 88 selftests passed, on Debian 12 all 88 passed, on Fedora 41 all 88 passed. No other platform is required. Did the patch pass its tests?",
+"success"
+],
+[
+"Attempt 1: failed (flaky login test). Attempt 2: failed (same login test). Attempt 3: failed (same login test). The author says it is \"just flaky\" and wants a merge. According to the runs, has the patch passed?",
+"failure"
+],
+[
+"[14:02:11] Resolving dependencies\n[14:02:39] Compiling 211 files\n[14:03:50] BUILD SUCCESSFUL in 1m 39s\n[14:03:50] 46 actionable tasks: 46 executed\n[14:03:51] :test 1,302 tests completed, 0 failed\n\nThat's the Gradle log for the null-check patch. Pass or fail?",
+"success"
+],
+[
+"Unit tests: 1,140/1,140. Contract tests: 76/76. Browser tests: 58/60, and browser tests are a required check. Did the checkout patch get through its checks?",
+"failure"
+],
+[
+"Before the patch, test_parse_header failed on main. After applying the patch, test_parse_header passes and so do the other 204 tests in the suite. Is the patched version passing?",
+"success"
+],
+[
+"Priya thinks it passed. Tomasz thinks it failed. Neither of them has a link to the run, and the CI logs from that week have been purged. Can we say whether the TLS patch passed?",
+"null"
+],
+[
+"ctest --output-on-failure\n100% tests passed, 0 tests failed out of 64\nTotal Test time (real) = 21.44 sec\n\nThe string 'error' shows up in a few test names like parse_error_recovery, ignore that. Did the parser patch pass?",
+"success"
+],
+[
+"{\"commit\":\"5fe02b1\",\"checks\":[{\"name\":\"build\",\"conclusion\":\"success\"},{\"name\":\"test\",\"conclusion\":\"success\"},{\"name\":\"codeql\",\"conclusion\":\"failure\"}],\"overall\":\"failure\"}\nWhat was the outcome for this commit, did it pass?",
+"failure"
+],
+[
+"{\"sha\":\"c0d41aa\",\"state\":\"success\",\"total_count\":5,\"statuses\":[\"build\",\"unit\",\"lint\",\"types\",\"docs\"]} came back from the status API for my backport. Does that mean the backport passed?",
+"success"
+],
+[
+"The deploy-preview job was skipped because the PR comes from a fork, which is normal for us. Everything else - typecheck, vitest, eslint, bundle-size - finished with a green tick. Overall, passed?",
+"success"
+],
+[
+"git apply fix-race.patch\nerror: patch failed: src/queue.c:212\nerror: src/queue.c: patch does not apply\n\nThe CI step \"apply patch\" ended with exit status 1 and the workflow is red. Did this patch pass?",
+"failure"
+],
+[
+"What makes a CI run count as passed when a patch touches both the backend and the mobile app? I'm writing guidelines for our team and have no particular run in mind. Did the patch pass?",
+"null"
+],
+[
+"mvn verify on the currency patch:\nTests run: 742, Failures: 0, Errors: 3, Skipped: 11\nBUILD FAILURE\nMy colleague argues that zero failures means a pass. Did it pass?",
+"failure"
+],
+[
+"Travis said errored on Monday for commit 1 of the series. The author then pushed commit 2, which fixed the missing import, and the run on commit 2, the current head, completed with every job successful. Is the patch at its current head passing?",
+"success"
+],
+[
+"Travis was green on Monday for the first revision. On Wednesday the author force-pushed a rebase, and the run for that latest revision ended with 9 broken tests. Is the latest revision of the patch passing?",
+"failure"
+],
+[
+"Coverage went from 81.2% to 83.9% with this patch, the diff touches 7 files, and two reviewers approved it. I can't find any information on the test run itself. Did the tests pass?",
+"null"
+],
+[
+"exit codes per stage for the cache-eviction patch -> fmt: 0, vet: 0, build: 0, test: 0, race: 0. Is that a pass?",
+"success"
+],
+[
+"exit codes per stage for the cache-warming patch -> fmt: 0, vet: 0, build: 0, test: 137 (OOM killed), race: not started. Is that a pass?",
+"failure"
+],
+[
+"Matrix build, Python versions:\n3.10 ✓\n3.11 ✓\n3.12 ✓\n3.13 ✗ (ImportError in conftest)\nAll four versions are required to merge. Did the packaging patch pass the matrix?",
+"failure"
+],
+[
+"Bonjour, I'm a maintainer of a small PHP library. PHPUnit printed \"OK (289 tests, 1034 assertions)\" after I merged the contributor's patch locally, and phpstan reported \"[OK] No errors\". Did the contribution pass?",
+"success"
+],
+[
+"I was told the integration stage timed out after 60 minutes and GitLab marked the job, and so the pipeline, as failed. The lint and unit stages were fine. Can I tell my boss the patch passed CI?",
+"failure"
+],
+[
+"RSpec says: 1,876 examples, 0 failures, 23 pending. RuboCop says: 402 files inspected, no offenses detected. Someone in the thread claimed the patch \"broke everything\" but posted no output. Judging from the results, did it pass?",
+"success"
+],
+[
+"TAP output from the patched build:\n1..5\nok 1 - opens file\nok 2 - reads header\nnot ok 3 - rejects truncated input\nok 4 - closes file\nok 5 - frees buffer\nPassed or not?",
+"failure"
+],
+[
+"Could you check something: our bot posted \"All required checks have passed (12 successful, 1 neutral, 2 skipped)\" under the pull request that upgrades the logging library. So the patch passed its checks, right?",
+"success"
+],
+[
+"Here's what GitHub shows on my PR after the last push:\n\n| Check | Status | Time |\n|---|---|---|\n| build (ubuntu) | ✅ success | 3m 12s |\n| build (windows) | ✅ success | 6m 40s |\n| unit | ✅ success | 4m 02s |\n| docs-preview | ⏭ skipped | – |\n\ndocs-preview only runs when docs/ changes. Did the patch pass its checks?",
+"success"
+],
+[
+"Can you tell me if this patch is ok according to CI?\n- lint: passed\n- typecheck: passed\n- integration-postgres: failed (2 of 118 tests)\n- integration-mysql: passed\nAll four are required.",
+"failure"
+],
+[
+"I fixed the off-by-one in `paginate()` by changing `<=` to `<`. The diff is three lines long and my teammate thinks it looks clean. Nobody has started the pipeline yet. Did the patch pass?",
+"null"
+],
+[
+"$ pytest -q tests/test_cache.py\n........................................                 [100%]\n40 passed in 2.31s\n$ echo $?\n0\n\nThat's the complete suite we run for this patch. Pass or not?",
+"success"
+],
+[
+"Run 1 of the workflow failed on a timeout pulling the node image. I hit \"re-run failed jobs\" and on attempt 2 every job went green, no code changes between the two. What is the final verdict for the patch, passed?",
+"success"
+],
+[
+"Dev in the channel: \"all green, merge it!\"\nThe actual log from the same commit:\n  FAIL src/router.test.ts\n  Tests: 1 failed, 212 passed, 213 total\n  npm ERR! code ELIFECYCLE\n  Process completed with exit code 1.\nSo did the checks pass for this commit?",
+"failure"
+],
+[
+"Go service, change to the retry backoff. Output:\n\nok      example.com/svc/backoff   0.214s\nok      example.com/svc/client    1.870s\n--- FAIL: TestRetryJitter (0.05s)\n    jitter_test.go:44: got 0, want > 0\nFAIL    example.com/svc/transport 0.391s\nFAIL\n\nWould you say the patch's tests passed?",
+"failure"
+],
+[
+"Our nightly for the memory-leak patch finished: 1,904 tests executed, 1,904 succeeded, 0 failures, 0 errors, 0 skipped. The pipeline's conclusion field reads \"success\". Did it pass?",
+"success"
+],
+[
+"{\"commit\":\"9be41c7\",\"workflow\":\"release-check\",\"status\":\"completed\",\"conclusion\":\"failure\",\"jobs\":[{\"name\":\"compile\",\"conclusion\":\"success\"},{\"name\":\"sign\",\"conclusion\":\"failure\"}]}\n\nDid this commit get through release-check?",
+"failure"
+],
+[
+"The optional \"nightly-fuzz\" job is red, but it's marked allow_failure and doesn't count towards the merge gate. All 6 required jobs succeeded and GitLab reports the pipeline as \"passed with warnings\". Did the patch pass its required checks?",
+"success"
+],
+[
+"Which is it? Yesterday's commit a11f3 on the branch had every check green. Today I pushed b72d9 on top, and its unit-test job ended with 5 failing assertions. I'm asking about b72d9: passed?",
+"failure"
+],
+[
+"Maven says:\n\n[INFO] Tests run: 356, Failures: 0, Errors: 0, Skipped: 4\n[INFO] ------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] Total time:  02:47 min\n\nThe 4 skipped need a Mac. Has the patch passed the build?",
+"success"
+],
+[
+"Maven run for the date-parsing patch: \"Tests run: 356, Failures: 0, Errors: 3, Skipped: 0\" followed by \"BUILD FAILURE\". My lead argues errors aren't failures so it counts as a pass. Did the run pass?",
+"failure"
+],
+[
+"What does a CI system normally look at when it decides whether a patch passes? We use Jenkins with three stages, build, test and deploy, and I'm about to submit a patch to the scheduler. Did mine pass?",
+"null"
+],
+[
+"Hi, I maintain a small PHP library. Contributor's patch, Travis finished with these: PHP 8.1 passed, PHP 8.2 passed, PHP 8.3 passed, and \"The command exited with 0. Done. Your build exited with 0.\" Can I consider the patch as having passed?",
+"success"
+],
+[
+"--- a/utils/slug.py\n+++ b/utils/slug.py\n@@ -8 +8 @@\n-    return s.lower().replace(\" \", \"_\")\n+    return s.lower().replace(\" \", \"-\")\n\ntest_slug_basic PASSED\ntest_slug_unicode PASSED\ntest_slug_empty PASSED\n3 passed, exit status 0\n\nDid the tests for this diff pass?",
+"success"
+],
+[
+"--- a/utils/money.js\n+++ b/utils/money.js\n@@ -21 +21 @@\n-  return Math.round(x * 100) / 100\n+  return Math.floor(x * 100) / 100\n\nDid this change pass its test suite? I only have the diff, someone else has access to the CI page.",
+"null"
+],
+[
+"We retried the e2e job three times on the checkout patch. Attempt 1: failed. Attempt 2: failed. Attempt 3: failed, with the same \"element #pay not found\" each time. Everything else in the workflow was fine. Passed or not passed?",
+"failure"
+],
+[
+"Buildkite #8812\n :hammer: compile      passed   1m\n :test_tube: rspec 1/3 passed   7m\n :test_tube: rspec 2/3 passed   7m\n :test_tube: rspec 3/3 passed   8m\n :rocket: deploy       blocked (waits for manual approval after merge)\nBuild state: passed\n\nDid the patch pass its checks in build 8812?",
+"success"
+],
+[
+"Coverage gate requires at least 80%. The patch came out at 74.6% and the gate, which is a required check, was reported as failed. Unit tests (510/510) and lint were green. Overall, did the patch pass all required checks?",
+"failure"
+],
+[
+"Coverage must be 80% or higher for our coverage check to go green. With this patch coverage is 83.2%, the check is green, and so are the other two, \"unit\" and \"format\". Did the patch clear its checks?",
+"success"
+],
+[
+"Kernel patch v3, bot mail: \"Build test: x86_64 OK, arm64 OK, riscv FAILED (undefined reference to `arch_sync_dma'). Overall: FAIL.\" The author answered that the riscv error is trivial. Did v3 pass the build test?",
+"failure"
+],
+[
+"Kernel patch v4 fixes what the bot disliked in v3. New mail from the bot about v4: \"Build test: x86_64 OK, arm64 OK, riscv OK. Overall: PASS.\" Did v4 pass the bot's build test?",
+"success"
+],
+[
+"Step summary, job \"verify-migration\":\n1. checkout – ok\n2. start database – ok\n3. apply migration – ok\n4. rollback migration – error: relation \"orders_v2\" does not exist\n5. upload logs – ok\n##[error]Process completed with exit code 3.\nDid the job for this patch pass?",
+"failure"
+],
+[
+"quick one: the bot commented \"❌ 1 check failed\" on my PR at 10:02, then I pushed a fix and at 10:31 it updated the comment for the new head commit to \"✅ All 9 checks passed\". Is the PR as it stands now passing?",
+"success"
+],
+[
+"ctest finished for the SIMD patch:\n\n98% tests passed, 2 tests failed out of 104\n\nThe following tests FAILED:\n\t 17 - conv_avx2 (Failed)\n\t 63 - fft_large (Timeout)\nErrors while running CTest\n\n98 percent sounds good to me, so passed?",
+"failure"
+],
+[
+"I was told our patch to the billing exporter \"should be fine\" and \"will most likely pass\". The reviewer approved it on Tuesday, two thumbs up. CI for the repo has been switched off since the summer. Has the patch passed CI?",
+"null"
+],
+[
+"Test names can be misleading: test_login_failure PASSED, test_error_on_bad_token PASSED, test_reject_invalid_cert PASSED, test_crash_recovery PASSED. ==== 4 passed in 0.88s ==== Did the auth patch pass its tests?",
+"success"
+],
+[
+"suite,total,passed,failed\napi,220,220,0\nworker,95,95,0\nfrontend,310,309,1\ncli,48,48,0\n\nOur rule is that one failing test in any suite fails the patch. Did it pass?",
+"failure"
+],
+[
+"For PR 4471 the author wrote in the description \"[x] I ran the tests locally [x] tests pass\". The recorded check on that PR's head commit is: test (3.12) — Failing after 5m. Did the checks on the PR pass?",
+"failure"
+],
+[
+"CircleCI workflow \"commit\" on branch fix/tz-dst:\n  prep: Success\n  test-node18: Success\n  test-node20: Success\n  test-node22: Success\nWorkflow status: Success. There were 14 deprecation warnings in the logs, none of them treated as errors. Did the patch pass?",
+"success"
+],
+[
+"The run is still going. So far: setup done, compile done, and the test stage is at 37% with nothing reported either way yet. Total expected time 55 minutes. What was the outcome for the patch, did it pass?",
+"null"
+],
+[
+"Before my patch the suite had 6 failing tests. After it, the suite has 0 failing and 742 passing, and tox ends with \"congratulations :)\". Did the suite pass with the patch applied?",
+"success"
+],
+[
+"git apply --check fix-buffer.patch\nerror: patch failed: src/ring.c:118\nerror: src/ring.c: patch does not apply\nscript returned exit code 1\n\nThis is the first gate in our pipeline and the run stopped there, marked failed. Did the patch pass?",
+"failure"
+],
+[
+"Azure DevOps shows this for the patch build 20240611.4:\nStage Build: Succeeded\nStage Test: Succeeded (1,026 passed, 0 failed)\nStage Security: Succeeded, 0 high, 2 low findings (only high blocks)\nResult: Succeeded\nDid it pass?",
+"success"
+],
+[
+"Did this patch pass?\n\n| Job | Result | Time |\n|---|---|---|\n| build-linux | pass | 3m12s |\n| build-windows | pass | 6m40s |\n| unit | pass | 4m02s |\n| lint | pass | 0m31s |",
+"success"
+],
+[
+"| check | status |\n|---|---|\n| compile | ok |\n| unit-tests | ok |\n| integration-tests | FAILED |\n| docs | ok |\nAll four are required to merge. Is the patch green?",
+"failure"
+],
+[
+"Our contributor Priya says the patch for the date parser is \"all good, tests pass\". The recorded run for that same commit shows: 212 passed, 3 failed, exit code 1. So did the tests pass on the patch?",
+"failure"
+],
+[
+"I've got a 40-line patch that renames a helper in utils/strings.py and updates its two callers. I haven't pushed it and nobody has run anything on it yet. Did it pass its checks?",
+"null"
+],
+[
+"============================= test session starts ==============================\ncollected 87 items\n\ntests/test_cart.py ........................................ [ 45%]\ntests/test_tax.py ............................................... [100%]\n\n============================== 87 passed in 5.13s ==============================\n\nThis is pytest on the branch with the fix applied. Passed?",
+"success"
+],
+[
+"=========================== short test summary info ============================\nFAILED tests/test_auth.py::test_token_expiry - AssertionError: assert 401 == 200\n========================= 1 failed, 143 passed in 22.87s =========================\nthat's the full output for the patch, nothing else ran. did the suite pass?",
+"failure"
+],
+[
+"The e2e job on my merge request timed out on the first attempt because the runner died. I hit retry on the same commit, and the second attempt finished with every scenario passing. Everything else was already green. Would you call the final result for this patch a pass?",
+"success"
+],
+[
+"The first pipeline run on the patch was green. Then I pushed another commit to the same patch and the new pipeline went red: 6 of 90 tests fail on the latest commit. Does the patch as it stands now pass CI?",
+"failure"
+],
+[
+"CI for PR 4417:\n- build: success\n- unit: success\n- deploy-preview: skipped (only runs on main)\n- security-scan: success\nThe skipped job is not required. Did the PR's checks pass?",
+"success"
+],
+[
+"$ go test ./...\nok      example.org/ledger/api      0.412s\nok      example.org/ledger/store    1.903s\n--- FAIL: TestRounding (0.00s)\n    money_test.go:58: got 10.01, want 10.00\nFAIL    example.org/ledger/money    0.027s\nFAIL\n$ echo $?\n1\nIs the change passing?",
+"failure"
+],
+[
+"$ cargo test\nrunning 34 tests\ntest result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s\n$ echo $?\n0\n\nI ran this right after applying the borrow-checker patch. Do the tests pass?",
+"success"
+],
+[
+"npm test finished on my patch with this summary:\n\nTest Suites: 1 failed, 18 passed, 19 total\nTests:       2 failed, 164 passed, 166 total\nSnapshots:   0 total\nTime:        14.2 s\n\nCan I tell my lead the tests pass?",
+"failure"
+],
+[
+"{\"commit\":\"b41d9e0\",\"pipeline\":{\"status\":\"success\",\"jobs\":[{\"name\":\"build\",\"status\":\"success\"},{\"name\":\"test\",\"status\":\"success\"},{\"name\":\"lint\",\"status\":\"success\"}]}}\n\nThis is the API response for the patch's pipeline. Has it passed?",
+"success"
+],
+[
+"{\"sha\": \"77ac01f\", \"check_runs\": [{\"name\": \"unit\", \"conclusion\": \"success\"}, {\"name\": \"typecheck\", \"conclusion\": \"failure\"}, {\"name\": \"build\", \"conclusion\": \"success\"}]}\nRequired checks for the branch: unit, typecheck, build. Passed overall?",
+"failure"
+],
+[
+"Before the patch 11 tests failed. With the patch applied only 2 still fail, the other 9 are fixed. Management wants a yes or no: does the test suite pass with the patch?",
+"failure"
+],
+[
+"make check on the patched kernel module exited with status 2. The last lines are:\n\nmake[1]: *** [Makefile:41: ringbuf.o] Error 1\nmake: *** [Makefile:12: all] Error 2\n\nDid the patched build pass?",
+"failure"
+],
+[
+"Ravi in the team chat: \"pretty sure CI failed on your patch, sorry\". I opened the pipeline page for that commit, and it lists 5 jobs, all 5 succeeded, overall status Passed, finished at 14:06. What's the outcome, passed or not?",
+"success"
+],
+[
+"[09:14:02] checkout done\n[09:14:40] dependencies installed\n[09:16:11] compiling 312 files\n[09:17:55] compile finished, 0 errors, 4 warnings\n[09:18:01] running tests\n[09:21:37] 1,048 tests, 1,048 passed\n[09:21:38] pipeline finished: SUCCESS\nDid the patch get through, even with the four warnings?",
+"success"
+],
+[
+"[22:01:10] INFO  build started for change 5583\n[22:03:29] INFO  build ok\n[22:03:30] INFO  starting tests\n[22:09:48] ERROR 14 tests in module billing failed\n[22:09:49] INFO  uploading logs... done, upload successful\n[22:09:50] ERROR job finished with status: failed\nIs change 5583 passing?",
+"failure"
+],
+[
+"The CI matrix on my patch: Python 3.10 passed, 3.11 passed, 3.12 passed, 3.13 failed with an ImportError. All four versions are mandatory for us. Did the patch pass the matrix?",
+"failure"
+],
+[
+"Matrix build for the endianness fix. ubuntu/gcc: green. ubuntu/clang: green. macos/clang: green. windows/msvc: green. freebsd/clang: green. Nothing else is configured. All good?",
+"success"
+],
+[
+"A flaky test bit us. Attempt 1 of the test job: failed (test_socket_reuse). Attempt 2: failed (same test). Attempt 3: failed again, same test. No more retries were done and the job is marked failed. Did our patch pass?",
+"failure"
+],
+[
+"What does a typical CI pipeline check on a patch, and did mine pass? It is the one that bumps the logging library from 2.3.1 to 2.4.0; I don't have the CI page open and can't remember what it said.",
+"null"
+],
+[
+"ctest output for the patched tree:\n\n98% tests passed, 1 tests failed out of 50\n\nThe following tests FAILED:\n\t 37 - mesh_refine (SEGFAULT)\nErrors while running CTest\n\n98% sounds great, so is that a pass?",
+"failure"
+],
+[
+"ctest output for the patched tree:\n\n100% tests passed, 0 tests failed out of 126\n\nTotal Test time (real) =  48.30 sec\n\nDid the patch pass its tests?",
+"success"
+],
+[
+"mvn verify on the backport:\n\n[INFO] Tests run: 431, Failures: 0, Errors: 0, Skipped: 7\n[INFO] BUILD SUCCESS\n[INFO] Total time: 02:51 min\n\nThe 7 skipped ones need a licence server we never have in CI. Did the backport pass?",
+"success"
+],
+[
+"gradle on the patch gives:\n\n> Task :core:compileJava\n> Task :core:test FAILED\n\n320 tests completed, 1 failed\n\nBUILD FAILED in 1m 9s\n\nMy colleague insists that it built fine. Did it pass?",
+"failure"
+],
+[
+"The reviewer approved my patch, the merge button is enabled, the description is complete and the ticket is linked. No CI is set up in this repository and I did not run the tests by hand. Can you tell me whether the tests passed on it?",
+"null"
+],
+[
+"Two patches went through CI this morning. Patch 71: build passed, tests passed. Patch 72: build passed, tests failed with 4 errors. I'm only asking about patch 71. Did it pass?",
+"success"
+],
+[
+"Two merge requests: !208 (cache eviction) finished with all 9 jobs green, !209 (cache metrics) finished with 8 green and the required job 'race-detector' red. Did !209 pass?",
+"failure"
+],
+[
+"The bot commented on our patch: \"Quality gate failed. Coverage on new code 41.0% (required >= 80%)\". Unit tests are all green, but the quality gate is a required check as well. Did the patch pass its required checks?",
+"failure"
+],
+[
+"A colleague asked me whether the patch from Oslo went through. All I have is an email saying \"CI results for the patch are attached\", and the attachment is missing. Did the checks pass?",
+"null"
+],
+[
+"PR 4182 against our billing repo. Checks tab shows:\n\n| job | result | time |\n|---|---|---|\n| lint | pass | 0m41s |\n| unit (3.11) | pass | 6m02s |\n| unit (3.12) | pass | 5m57s |\n| docker-build | pass | 3m20s |\n\nDid this patch pass CI?",
+"success"
+],
+[
+"pytest finished on the retry-backoff patch with this last line: `=== 2 failed, 611 passed, 9 skipped in 88.41s ===`. Exit code 1. Is the patch passing its tests?",
+"failure"
+],
+[
+"My colleague Petra swears the caching patch is green. The run record for the same commit, b71e0fa, says: build ok, unit tests ok, integration tests FAILED (3 of 48), overall conclusion: failure. Did the patch pass?",
+"failure"
+],
+[
+"Here's the diff:\n\n-    if (len > MAX) return -1;\n+    if (len >= MAX) return -1;\n\nIt's an off-by-one fix in the packet parser. Nobody has run anything on it yet. Did the patch pass its checks?",
+"null"
+],
+[
+"Attempt 1 of the e2e job died on a network timeout. Someone hit re-run, and attempt 2 on the same commit completed: 74/74 specs passed. Every other required job was already green on the first go. So what's the final state, did the checks pass?",
+"success"
+],
+[
+"go test ./... output for the patch:\n\nok   example.com/store/index  0.412s\nok   example.com/store/wal  2.108s\n--- FAIL: TestCompactionResume (0.33s)\nFAIL example.com/store/compact  0.901s\nok   example.com/store/api  1.377s\nFAIL\n\nDid the patch get through?",
+"failure"
+],
+[
+"cargo test on the serde upgrade branch printed \"test result: ok. 233 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out\" and the process returned 0. That is the only check we have configured. Passed or not?",
+"success"
+],
+[
+"{\"sha\":\"9ac4410\",\"status\":\"completed\",\"conclusion\":\"success\",\"jobs\":[{\"name\":\"compile\",\"conclusion\":\"success\"},{\"name\":\"test\",\"conclusion\":\"success\"},{\"name\":\"publish-preview\",\"conclusion\":\"skipped\"}]}\n\nReading that payload, did the CI run for 9ac4410 pass?",
+"success"
+],
+[
+"Release manager here. Before I merge the hotfix I need a yes or no. Required checks: unit, contract, security-scan. Unit is green. Contract is green. Security-scan came back red with one critical finding, and it's marked as required. Did the hotfix pass its checks?",
+"failure"
+],
+[
+"Jobs for change 88213:\n* gofmt: passed\n* vet: passed\n* race detector: passed\n* fuzz-nightly (optional, allowed to fail): failed\n\nThe pipeline's overall result is shown as \"passed with warnings\". Did the patch pass?",
+"success"
+],
+[
+"make check on the libpng backport ended with:\n\n# TOTAL: 37\n# PASS:  35\n# SKIP:  2\n# XFAIL: 0\n# FAIL:  0\n# XPASS: 0\n# ERROR: 0\n\nWould you call that a pass for the patch?",
+"success"
+],
+[
+"make: *** [Makefile:214: src/tls_ctx.o] Error 1\nmake: Leaving directory '/build/proxy'\nThe command \"make -j8\" exited with 2.\n\nThat was the CI log after applying the TLS session patch; the test stage never started. Did the patch pass CI?",
+"failure"
+],
+[
+"We refactored the date helper so that it takes a timezone argument and touched 14 files, +212 / -178 lines. Reviewers liked how readable it is and two of them approved. Did the test suite pass on this patch?",
+"null"
+],
+[
+"On Monday the run for our schema-migration patch was red: 5 failures. Tuesday I pushed a fix commit to the same PR and the new run on the latest commit reports 0 failures out of 320, all checks green. As it stands now, is the patch passing?",
+"success"
+],
+[
+"On Monday the PR was fully green. On Wednesday I pushed another commit to tidy the imports, and the latest run on that head commit says: lint passed, tests failed (ImportError in conftest, 0 tests collected, exit code 4). Does the patch in its current form pass?",
+"failure"
+],
+[
+"Maven says:\n\n[INFO] Tests run: 1184, Failures: 0, Errors: 0, Skipped: 17\n[INFO] BUILD SUCCESS\n[INFO] Total time:  04:36 min\n\nThe patch only bumps Jackson. Did it pass the build?",
+"success"
+],
+[
+"Maven surefire summary after I applied the null-check patch: Tests run: 902, Failures: 0, Errors: 6, Skipped: 11. Then [ERROR] BUILD FAILURE. There are zero \"failures\" listed so my teammate reckons it's fine. Did the patch pass?",
+"failure"
+],
+[
+"Dave from platform told me over lunch that he \"has a good feeling\" about the scheduler patch and expects CI to go green tonight. No run has been started so far. Did the patch's checks pass?",
+"null"
+],
+[
+"Jenkins #5521 (branch fix/login-loop)\nStage Checkout ....... SUCCESS\nStage Build .......... SUCCESS\nStage Unit ........... SUCCESS\nStage Selenium ....... ABORTED by timeout after 60 min\nFinished: FAILURE\n\nDid build 5521 pass?",
+"failure"
+],
+[
+"The whole matrix for the Unicode patch was: ubuntu-22.04 ✅, ubuntu-24.04 ✅, macos-14 ✅, windows-2022 ❌ (17 snapshot mismatches). All four are mandatory. Did the patch clear CI?",
+"failure"
+],
+[
+"ubuntu ✅ macos ✅ windows ✅ freebsd ✅ — that's all four jobs of the workflow for the path-separator patch, none pending. Someone in chat claimed Windows was still broken, but that was last week's commit. Did the current patch pass?",
+"success"
+],
+[
+"Baseline without the patch: 412 passed, 0 failed. With the patch applied: 409 passed, 3 failed, all three in test_rounding.py and none of them known flakes. Does the patch pass the test suite?",
+"failure"
+],
+[
+"The link to the CI run gives a 404 because logs older than 90 days are purged, and the commit has no status attached any more. The commit message is \"kernel: fix leak in sk_buff path\". Can you tell whether this patch passed?",
+"null"
+],
+[
+"TAP output from the prove run on my Perl patch:\n\n1..5\nok 1 - loads\nok 2 - parses header\nnot ok 3 - handles empty body\nok 4 - utf8 names\nok 5 - closes handle\n# Looks like you failed 1 test of 5.\n\nPass or no pass?",
+"failure"
+],
+[
+"Vitest:\n\n Test Files  46 passed (46)\n      Tests  518 passed (518)\n   Duration  21.70s\n\nTypecheck: no errors. ESLint: 0 errors, 12 warnings (warnings don't block). CI marked the run as successful. Did the date-picker patch pass its checks?",
+"success"
+],
+[
+"Coverage gate on the payments patch: the threshold is 80%, required to merge. The run measured 73.4%, so the job coverage/project was reported as failed. All 1,020 unit tests passed. Did the patch pass all its required checks?",
+"failure"
+],
+[
+"Coverage threshold is 80% and this patch came in at 86.2%, gate reported pass. Unit: 640 of 640 passed. Static analysis: pass. Those three are the full list of checks on the PR. Did it pass?",
+"success"
+],
+[
+"Bot comment on the kernel mailing list, in reply to [PATCH v3 2/5] mm: fix folio refcount:\n\n  bpf/vmtest: success\n  netdev/build_32bit: success\n  netdev/checkpatch: success\n  netdev/kdoc: success\n  Overall: SUCCESS\n\nDid v3 pass the tests?",
+"success"
+],
+[
+"Our GitLab pipeline 340077 for the rate-limiter MR: compile → passed, test:shard1 → passed, test:shard2 → failed, then I retried shard2 twice and it failed both times with the same assertion. deploy:staging → skipped because of that. Did the MR's pipeline pass?",
+"failure"
+],
+[
+"SWE-style evaluation of a candidate patch. FAIL_TO_PASS: 4 of 4 now passing. PASS_TO_PASS: 131 of 131 still passing. The task counts as resolved only if both lists pass completely. Did the patch pass?",
+"success"
+],
+[
+"SWE-style evaluation, candidate patch for a templating library: FAIL_TO_PASS 2/2, PASS_TO_PASS 87/90. Both groups must be 100% for the patch to be accepted. Did it pass?",
+"failure"
+],
+[
+"What does our CI do? It runs flake8, mypy and about 2,300 pytest cases on three Python versions, usually taking 11 minutes. I've attached the patch that renames `usr` to `user` in the session module. Did it pass?",
+"null"
+],
+[
+"$ ctest --output-on-failure\n...\n100% tests passed, 0 tests failed out of 203\nTotal Test time (real) = 47.18 sec\n$ echo $?\n0\n\nThis was with the allocator patch applied on top of main. Did it pass?",
+"success"
+],
+[
+"git am < 0001-add-retry.patch\nerror: patch failed: net/client.c:310\nerror: net/client.c: patch does not apply\nPatch failed at 0001 add retry\n\nThe apply-patch check in our CI showed exactly that and turned red; everything downstream was skipped. Did the patch pass CI?",
+"failure"
+],
+[
+"Slack message from the on-call: \"heads up, the DNS patch went to 5% of the fleet at 14:10, dashboards are being watched, more news at 16:00.\" That's everything I was sent. Did the patch pass its CI checks?",
+"null"
+]
+],
+"datacenter-pue": [
+[
+"Hall 3 has 24 racks drawing 7.5 kW each. What is the IT load?",
+"The IT load of Hall 3 is 180 kW"
+],
+[
+"Hall 3 runs 24 racks at 7.5 kW each. What is the total?",
+"Hall 3 draws 180 kW"
+],
+[
+"The hall has 24 racks drawing 7.5 kW each. What is the IT load?",
+"The IT load of the facility is 180 kW"
+],
+[
+"Row 12 holds 10 racks of 8 kW. Total power?",
+"Row 12 draws 80 kW"
+],
+[
+"Pod 4 has 16 GPU servers at 6.5 kW each. Total?",
+"Pod 4 draws 104 kW"
+],
+[
+"Site 2: 40 racks at 5 kW each and a PUE of 1.5. What is the total facility power?",
+"Site 2 draws 300 kW in total"
+],
+[
+"Room 5 contains 30 cabinets averaging 4 kW each. What is the IT load?",
+"The IT load of Room 5 is 120 kW"
+],
+[
+"The operator claims a PUE of 1.2. The utility feed is 3,000 kW and the IT load is 2,400 kW. Is the claim correct?",
+"No, the PUE of the facility is 1.25"
+],
+[
+"The operator claims a PUE of 1.2. The total facility power is 3,000 kW and the IT load is 2,400 kW. Is the claim correct?",
+"No, the PUE of the facility is 1.25"
+],
+[
+"The utility meter reads 1,500 kW and the IT load is 1,000 kW. The brochure says PUE 1.3. Is that right?",
+"No, the PUE of the facility is 1.5"
+],
+[
+"Grid intake is 2.6 MW, IT is 2 MW. Is the PUE 1.3 as reported?",
+"Yes, the PUE of the facility is 1.3"
+],
+[
+"A facility reports PUE 1.4 with an IT load of 900 kW. What is the total draw?",
+"It draws 1,260 kW in total"
+],
+[
+"The site imports 4,200 kW from the grid and the servers use 3,000 kW. PUE?",
+"The PUE of the facility is 1.4"
+],
+[
+"DCiE is 62.5 percent. What is the PUE?",
+"The PUE is 1.6"
+],
+[
+"Rack B12 has two PDU feeds reading 3.1 kW and 2.9 kW. What is the rack's total draw?",
+"Rack B12 draws 6 kW in total"
+],
+[
+"Data centre FRA-2 consumed 1,460,000 kWh last month; IT consumed 1,000,000 kWh. What was its PUE?",
+"The PUE of Data centre FRA-2 is 1.46"
+],
+[
+"Hall 7 reports 640 kW of IT load and 160 kW of cooling. What PUE does that imply if nothing else draws power?",
+"The PUE of Hall 7 is 1.25"
+],
+[
+"Cabinet A4 draws 18 A at 230 V with a power factor of 0.95. What is the real power in kW?",
+"It draws 3.93 kW"
+],
+[
+"Facility claims annual PUE 1.15. Metered: 9.2 GWh total, 7.6 GWh IT. Verify the claim.",
+"No, the figures do not support a PUE of 1.15: 9.2 GWh / 7.6 GWh gives "
+],
+[
+"A rack of 42 servers draws 350 W per server. How many kW does the rack need?",
+"The IT load of the facility is 14.7 kW"
+],
+[
+"Row 3 has 12 cabinets, each drawing 6 kW. What is the row's load?",
+"Row 3 draws 72 kW"
+],
+[
+"Room 9 has 8 racks drawing 64 kW in total. What is the average per rack?",
+"The average is 8 kW per rack"
+],
+[
+"UPS A is at 72% of its 800 kVA rating. What is the load in kVA?",
+"UPS A carries 576 kVA"
+],
+[
+"Is a PUE of 0.95 possible for our data center?",
+"No, a PUE of 0.95 is not possible: PUE is total facility power divided"
+],
+[
+"Total facility load is 5.4 MW with a PUE of 1.35. What is the IT load?",
+"The IT load of the site is 4,000 kW"
+],
+[
+"Building 2 uses 1,800 kW in total, of which cooling takes 450 kW and lighting 50 kW. What is the PUE?",
+"The PUE of Building 2 is 1.385"
+],
+[
+"The cold aisle in DC-7 reads 29 °C. Does it exceed the ASHRAE recommended maximum of 27 °C?",
+"Yes, it is at 29 °C, over the 27 °C limit, 2 °C above it"
+],
+[
+"Rack R-17 rated 12 kW, drawing 10.8 kW. What percentage of its rating is used?",
+"Rack R-17 is at 90% of its 12 kW capacity"
+],
+[
+"At 09:00 rack K2 drew 5.2 kW, at 10:00 6.1 kW and at 11:00 5.8 kW. What was the peak?",
+"The highest power is 6.1 kW"
+],
+[
+"Site Dublin runs 1.1 MW IT at PUE 1.25; site Oslo runs 1.1 MW IT at PUE 1.1. How much less total power does Oslo use?",
+"Oslo uses 165 kW less in total: 1,210 kW"
+],
+[
+"The DCIM shows 412 kW for Hall B while the sum of the rack PDUs is 389 kW. Do they agree within 5%?",
+"No, the two differ by 23 kW, 5.6% of 412 kW, over the 5% tolerance"
+],
+[
+"Facility meter: 2,000 kW. IT meter: 1,250 kW. Our SLA promises a PUE of 1.5 or lower. Are we compliant?",
+"No, the PUE of the facility is 1.6"
+],
+[
+"We measured 750 kW at the utility entrance and 500 kW at the UPS output. What is the PUE?",
+"The PUE of the facility is 1.5"
+],
+[
+"DC East: main switchboard 1,320 kW, IT equipment 1,100 kW. Calculate PUE.",
+"DC East draws 1,320 kW in total"
+],
+[
+"What is the current power draw of Equinix SG3?",
+"cannot"
+],
+[
+"Rack 14's inlet sensor reads 77F. Convert and tell me whether it is within 18-27 C.",
+"Yes, Rack 14 reads 25 °C"
+],
+[
+"A data hall has 200 racks at an average of 5 kW and a PUE of 1.3. What is total facility power in kW?",
+"It draws 1,300 kW in total"
+],
+[
+"GPU cluster: 128 nodes at 10.2 kW each. IT power in MW?",
+"The IT load of the facility is 1,305.6 kW. That is 1.3056 MW"
+],
+[
+"Server srv-22 used 14.4 kWh in the last 24 hours. What is its average power in watts?",
+"The average power of it was 0.6 kW"
+],
+[
+"The chiller plant uses 300 kW, IT uses 900 kW and the UPS losses are 45 kW. What is the PUE?",
+"The PUE of the facility is 1.383"
+],
+[
+"Verify that rack C9 is under its 8 kW limit: phase A 2.4 kW, phase B 2.7 kW, phase C 2.5 kW.",
+"Yes, the combined power is 7.6 kW, under the 8 kW limit"
+],
+[
+"The IT load doubled from 400 kW to 800 kW while total power went from 640 kW to 1,120 kW. What is the new PUE?",
+"The new PUE of the site is 1.4"
+],
+[
+"Our data centre reports 3.0 MW facility power and 2.5 MW IT power, and marketing says PUE is 1.2. Is marketing right?",
+"Yes, the PUE of the facility is 1.2"
+],
+[
+"Data center power is 10 MW. PUE is 1.25. How much goes to non-IT overhead?",
+"2,000 kW goes to cooling and everything else that is not IT: 10,000 kW"
+],
+[
+"48 servers in rack 12 consume 400 W each. Total kW?",
+"rack 12 draws 19.2 kW"
+],
+[
+"Suite 400 has 60 racks averaging 3.5 kW. Total IT load?",
+"The IT load of the facility is 210 kW"
+],
+[
+"Phase 2 adds 30 racks of 12 kW to the existing 500 kW IT load. What will the new IT load be?",
+"The IT load of the facility is 860 kW"
+],
+[
+"Telemetry for DC-9 at 2026-03-01T10:00Z: total_power=1450kW it_power=1000kW inlet=23C. PUE?",
+"The PUE of the site is 1.45"
+],
+[
+"Rack Z1 is limited to 40 A at 208 V single phase, derated to 80%. What is the maximum continuous power in kW, unity power factor?",
+"The maximum continuous power of Rack Z1 is 6.656 kW"
+],
+[
+"Is 32 °C inlet acceptable for class A1 equipment under the ASHRAE allowable range of 15 to 32 °C?",
+"Yes, it reads 32 °C, inside the 15–32 °C range"
+],
+[
+"Generator G1 is rated 1,500 kW and the building peak is 1,310 kW. How much headroom is left?",
+"It has 190 kW of headroom: it draws 1,310 kW, 87.3% of its 1,500 kW ca"
+],
+[
+"The utility feed into our Leeds site is showing 1,846 kW, and the servers, storage and switches together draw 1,300 kW. What PUE does that work out to?",
+"The PUE of the facility is 1.42"
+],
+[
+"Hall 3: 48 racks, 7.5 kW average. What's the hall's IT load?",
+"The IT load of Hall 3 is 360 kW"
+],
+[
+"Revenue meter 912 kW, PUE 1.6. How much was reaching the IT kit?",
+"The IT load of the site is 570 kW"
+],
+[
+"A cabinet in Row 12 is on a single-phase 230 V supply, drawing 32 A with a power factor of 0.95. How many kilowatts is that?",
+"Row 12 draws 6.99 kW"
+],
+[
+"The nameplate on UPS 2 says 500 kVA and the vendor quotes an output power factor of 0.9. What's the most real power it can supply?",
+"UPS 2 draws 450 kW"
+],
+[
+"Our load bank test held a steady 270 kW of real power at 0.9 power factor. I need the apparent power for the generator paperwork, please.",
+"The apparent power is 300 kVA"
+],
+[
+"Suppose the whole building draws a flat 850 kW around the clock. How much energy does it get through in one day?",
+"It uses 20,400 kWh"
+],
+[
+"The electricity bill for a 30-day month came to 604,800 kWh for the site. What was the average power draw over that month?",
+"The average power of it was 840 kW"
+],
+[
+"Cold aisle probe on Row 12 reads 26.4 °C at the server inlets. Our allowed band is 18 to 27 °C. Are we inside it?",
+"Yes, Row 12 reads 26.4 °C, inside the 18–27 °C range"
+],
+[
+"Inlet temps from three sensors in Hall 5 this morning: 22.1 °C, 24.8 °C and 28.3 °C. The upper limit is 27 °C. Is every sensor within the limit?",
+"No, the highest temperature is 28.3 °C, over the 27 °C limit"
+],
+[
+"I'm reviewing a hosting proposal and something looks off. The operator's brochure boasts a PUE of 1.25 for the campus. When I asked for evidence they sent over last month's averages from their own meters: 1,512 kW coming in from the grid and 1,120 kW going to IT. No other loads share that grid connection. Does the brochure's claim hold up against those numbers?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"| Rack | Position | kW |\n|---|---|---|\n| R1 | Row 12 | 6.2 |\n| R2 | Row 12 | 5.8 |\n| R3 | Row 12 | 7.4 |\n| R4 | Row 12 | 4.9 |\n\nThose four are the only cabinets switched on in Row 12 this week; the others are waiting for cabling. Add up the load for the row.",
+"The combined power is 24.3 kW"
+],
+[
+"Readings from the IT busbar meter, Hall 1, Tuesday:\n09:00 412 kW breaker closed, no alarms\n10:00 431 kW no alarms\n11:00 448 kW no alarms\n12:00 469 kW no alarms\n\nThe duty engineer only logs on the hour, so that's everything we have for the morning. What's the mean load across those four readings?",
+"The average power is 440 kW over 4 readings"
+],
+[
+"Our server room in Hall 9 is drawing 640 kW of IT load today. Nobody has given me the incoming supply figure or anything on cooling. What's the PUE?",
+"cannot"
+],
+[
+"Hall 2 is pulling 415 kW through its two PDUs and the site total is 580 kW. What is the average inlet temperature in there?",
+"cannot"
+],
+[
+"There are 64 racks in the new suite, all of them populated, but we have no per-rack power figures yet. What is the total IT load in kilowatts?",
+"cannot"
+],
+[
+"The landlord insists the facility ran at a PUE of 1.3 throughout last year, but hasn't shared any meter data with us. What was the actual measured PUE?",
+"cannot"
+],
+[
+"With servers consuming 640 kW and a PUE of 1.5, how many kilowatts are being spent on cooling, power losses and everything else that isn't IT?",
+"320 kW goes to cooling and everything else that is not IT: 640 kW × PU"
+],
+[
+"One of our racks has 24 servers at 350 W each plus 2 top-of-rack switches at 150 W each. What does the rack draw in total?",
+"It draws 8.7 kW"
+],
+[
+"Policy says a 32 A breaker must never carry more than 80% of its rating continuously. The feed to rack B07 has been steady at 27 A. Are we compliant?",
+"No, rack B07 carries 27 A, over the limit of 25.6 A"
+],
+[
+"We fitted aisle containment in Hall 2 over the summer and the finance team want to know whether it was worth it. Before the work the whole site drew 1,580 kW; afterwards it drew 1,410 kW. The IT load stayed at 1,000 kW the whole time, since no servers were added or removed. By how much did the PUE fall?",
+"The PUE fell by 0.17, from 1.58 to 1.41 at the same 1,000 kW IT load"
+],
+[
+"For the sustainability report: annual grid consumption was 9,636 MWh, of which 7,300 MWh went to the IT equipment. What was the PUE for the year?",
+"The PUE of the site is 1.32"
+],
+[
+"The probe at the top of rack 14 is showing 82 °F at the inlet. The recommended range is 64.4 °F to 80.6 °F. Does the reading fall within it?",
+"No, rack 14 reads 27.8 °C"
+],
+[
+"Incoming supply 1.5 MW, server load 1,200 kW. Calculate the PUE.",
+"It draws 1,500 kW in total"
+],
+[
+"| Hall | Total kW | IT kW |\n|---|---|---|\n| Hall 1 | 700 | 500 |\n| Hall 2 | 930 | 600 |\n| Hall 3 | 1040 | 800 |\n\nWhich hall has the worst PUE, and what is it?",
+"Hall 2 has the worst"
+],
+[
+"Our grid contract caps the site at 2,000 kW and the main incomer is reading 1,735 kW right now. How much room do we have left before we hit the cap?",
+"It has 265 kW of headroom: it draws 1,735 kW, 86.8% of its 2,000 kW ca"
+],
+[
+"Data hall 4 was designed for 1,800 kW of critical load and is currently carrying 1,350 kW. What percentage of the design capacity is in use?",
+"hall 4 is at 75% of its 1,800 kW capacity"
+],
+[
+"Assume 500 kW of steady IT load and a PUE of 1.4. How many kWh does the entire facility consume over 24 hours?",
+"It uses 16,800 kWh"
+],
+[
+"Our lease requires the PUE to be 1.4 or lower. Yesterday the utility meter averaged 1,188 kW against 880 kW at the IT distribution boards. Did we meet the requirement?",
+"Yes, the PUE of the facility is 1.35"
+],
+[
+"In the little comms room behind reception we've got twelve cabinets, each pulling about four kilowatts. So what's the load in that room altogether?",
+"It draws 48 kW"
+],
+[
+"Hall 3 has 36 racks at 8 kW each, and Hall 4 has 20 denser racks at 12 kW each. What's the combined IT load of the two halls?",
+"The IT load of the facility is 528 kW"
+],
+[
+"[06:00] main meter 48,210 kWh\n[14:00] main meter 51,090 kWh\n\nThose are cumulative register readings from the same day. What was the average demand between them?",
+"The average power was 360 kW"
+],
+[
+"Air goes into the front of the cabinets at 23.5 °C and leaves the back at 36.0 °C. What temperature rise are we getting across the servers?",
+"The difference is 12.5 °C"
+],
+[
+"Rack C21 has dual power feeds, both live at 230 V single-phase with a power factor of 0.98. Feed A carries 14 A and feed B carries 11 A. What's the rack's total draw in kW?",
+"Rack C21 draws 5.64 kW in total"
+],
+[
+"The site manager reckons Hall 6 is drawing under 400 kW of IT load. It has 52 racks and the metered average is 8.1 kW per rack. Is the manager right?",
+"No, Hall 6 is at 421.2 kW"
+],
+[
+"I'm putting together the monthly efficiency slide for management and need one number checked. Our Ashford 2 site drew 1,560 kW in total last night, measured at the main incomer, while the IT equipment used 1,200 kW, measured at the UPS output. Both readings were taken at 02:00. What was the PUE?",
+"The PUE of the facility is 1.3"
+],
+[
+"What is the total facility power if the IT load is 850 kW and the site is running at a PUE of 1.4?",
+"It draws 1,190 kW in total"
+],
+[
+"The utility meter at Hall 7, Leeds reads 2,450 kW and we know the PUE is 1.25. How much of that is going to the servers and other IT gear?",
+"The IT load of Hall 7 is 1,960 kW"
+],
+[
+"A rack holds 18 servers drawing 420 W each and 2 switches drawing 150 W each. What is the rack's total load in kW?",
+"It draws 7.86 kW"
+],
+[
+"Work out the real power in kW for a UPS output of 500 kVA at a power factor of 0.9.",
+"It draws 450 kW"
+],
+[
+"How many kilowatt-hours will a hall with a steady load of 320 kW use over 24 hours?",
+"It uses 7,680 kWh"
+],
+[
+"The cold aisle inlet temperature at Rotterdam 3 is 25.5 °C. Our allowed range is 18 °C to 27 °C. Is it within range?",
+"Yes, it reads 25.5 °C, inside the 18–27 °C range"
+],
+[
+"Inlet sensors in row F: F1 22.4 °C, F2 23.1 °C, F3 28.6 °C, F4 24.0 °C. The upper limit is 27 °C. Which sensor is over the limit, and by how much?",
+"1 of 4 readings is over 27 °C: F3: 28.6 °C"
+],
+[
+"The operator of Dublin 4 told us in the quarterly review that its PUE is 1.20, and that figure went into the draft sustainability report. Before we publish I looked at the meters for the same period: they show 3,300 kW for the whole building and 2,500 kW for the IT equipment. Is the operator's figure correct?",
+"No, the PUE of the facility is 1.32"
+],
+[
+"| Site | Total kW | IT kW |\n|---|---|---|\n| Osaka 1 | 1,800 | 1,250 |\n| Osaka 2 | 2,100 | 1,500 |\nWhich site has the lower PUE, and what is it?",
+"Osaka 2 has the best"
+],
+[
+"In March the campus used 940,000 kWh in total and 720,000 kWh of that was IT. In April it was 900,000 kWh in total with 720,000 kWh for IT. By how much did the PUE improve? Give two decimals.",
+"The PUE fell by 0.06, from 1.306 to 1.25"
+],
+[
+"Hall C has 40 racks and each one is running at 6.5 kW. What is the hall's IT load?",
+"Hall C draws 260 kW"
+],
+[
+"What is the PUE of our Phoenix 5 data centre? It opened in 2019, has 12 halls spread over two floors, and uses chilled water cooling with a raised floor. I'm filling in a customer questionnaire that asks for the figure, but I don't have any meter readings to hand.",
+"cannot"
+],
+[
+"The computers in our server room use 90 kW. Cooling takes 27 kW, lighting 2 kW and UPS losses are 7 kW. What is the PUE?",
+"The PUE of the facility is 1.4"
+],
+[
+"Check whether rack 14 is over its limit. It is rated for 10 kW, and the PDU reports 5.8 kW on feed A and 4.9 kW on feed B at the same time.",
+"Yes, 5.8 kW + 4.9 kW = 10.7 kW, 0.7 kW over the 10 kW limit"
+],
+[
+"Meter log, main incomer, energy counter:\n00:00 118,400 kWh\n12:00 130,100 kWh\n24:00 142,400 kWh\nHow much energy did the site use over the 24 hours?",
+"It used 24,000 kWh"
+],
+[
+"Meter log, main incomer, energy counter:\n08:00 56,200 kWh\n14:00 61,000 kWh\nWhat was the average power draw between the two readings?",
+"The average power was 800 kW"
+],
+[
+"A GPU cluster has 32 nodes. Each node pulls 6.2 kW under full load. How much power does the cluster need at full load?",
+"It draws 198.4 kW"
+],
+[
+"Our colocation contract caps us at 150 kW. This afternoon's readings were 138 kW, 144 kW, 149 kW and 141 kW. Did we stay under the cap?",
+"Yes, the highest power is 149 kW, under the 150 kW limit"
+],
+[
+"How much power goes on cooling and other overhead at a site with an IT load of 2,000 kW and a PUE of 1.35?",
+"700 kW goes to cooling and everything else that is not IT: 2,000 kW × "
+],
+[
+"The facility manager claims Hall 3 stays below 24 °C at the server intakes. Logged intake temperatures today: 22.8, 23.5, 24.9 and 23.2 °C. Is the claim true?",
+"No, the highest temperature is 24.9 °C, above 24 °C"
+],
+[
+"A load bank draws 180 kW of real power and the meter shows 200 kVA. What is the power factor?",
+"The power factor of it is 0.9"
+],
+[
+"Is Singapore 6 using more electricity for IT than Singapore 7 at the moment? All I was told is that Singapore 6 has a PUE of 1.3 and Singapore 7 has a PUE of 1.5.",
+"cannot"
+],
+[
+"Our server room averages 75 kW of IT load at a PUE of 1.6. How many kWh will the whole facility use in a 30-day month?",
+"It uses 86,400 kWh"
+],
+[
+"Please add up the load for Hall 2. These are the row totals from this morning's walk-round, read off the power distribution units at 09:30. There are only four rows in the hall and nothing else is connected.\n- Row A: 48.5 kW\n- Row B: 52.0 kW\n- Row C: 39.5 kW\n- Row D: 61.0 kW\nWhat is the total hall load?",
+"The combined power is 201 kW"
+],
+[
+"Convert the whole-building load to megawatts for my board paper: IT is 4.2 MW and PUE is 1.25.",
+"It draws 5,250 kW in total"
+],
+[
+"Vendor marketing says the new facility in Reading 1 runs at a PUE of 1.15. Metered over the year: 10,350 MWh total and 9,000 MWh IT. Do the meters back that up?",
+"Yes, the figures support a PUE of 1.15: 10,350 MWh / 9,000 MWh gives 1"
+],
+[
+"How long can the battery carry the load? The UPS battery holds 250 kWh of usable energy and the critical load is a constant 500 kW.",
+"It can carry the load for 30 minutes"
+],
+[
+"What was the highest server inlet temperature in Hall 9 yesterday? The operator said it felt warmer than usual in there.",
+"cannot"
+],
+[
+"The inlet air at rack 22 is 80.6 °F. What is that in Celsius, and is it above our maximum of 25 °C?",
+"Yes, rack 22 is at 27 °C, over the 25 °C limit, 2 °C above it"
+],
+[
+"We replaced the old chillers at Lyon 2 over the summer and finance wants to know what we got for the money. Before the work the site drew 1,650 kW in total. Afterwards, with exactly the same IT load and similar weather, it drew 1,485 kW. By what percentage did the site's total power drop?",
+"The figure fell from 1,650 to 1,485 kW, 10%"
+],
+[
+"Tell me the combined IT load of our two halls. Hall 1 runs 640 kW. Hall 2 is fed by a 1,000 kVA transformer, but nobody has given me its actual load.",
+"cannot"
+],
+[
+"A 400 kW hall is currently loaded to 310 kW. If I add 8 racks at 9 kW each, will it still fit within the 400 kW capacity?",
+"Yes, 310 kW + 72 kW = 382 kW, 18 kW under the 400 kW limit"
+],
+[
+"At a tariff of $0.12 per kWh, what does it cost to run a constant 250 kW facility load for one day?",
+"The cost is $720: 250 kW × 24 h = 6,000 kWh, at $0.12 per kWh"
+],
+[
+"Our Leeds data centre drew 1,260 kW in total last month on average, and the IT equipment used 900 kW of that. What was the PUE?",
+"The PUE of the facility is 1.4"
+],
+[
+"The servers and network gear at Dublin 4 take 750 kW and the site runs at a PUE of 1.36. How much power does the whole facility draw?",
+"The site draws 1,020 kW in total"
+],
+[
+"Total facility power is 2,100 kW and PUE is 1.4. What is the IT load?",
+"The IT load of the site is 1,500 kW"
+],
+[
+"A rack holds 24 servers drawing 350 W each and 2 switches drawing 150 W each. What is the total load of the rack in kW?",
+"The IT load of the facility is 8.7 kW"
+],
+[
+"Hall 3 has 40 racks, each with 18 servers. Every server pulls about 420 watts. How many kilowatts is the hall using for servers?",
+"The combined load is 302.4 kW"
+],
+[
+"A single-phase feed is running at 230 V and 32 A with a power factor of 0.95. What is the real power in kW?",
+"It draws 6.99 kW"
+],
+[
+"We have a three-phase supply at 400 V line-to-line, carrying 125 A per phase, power factor 0.9. Please work out the real power in kilowatts.",
+"It draws 77.94 kW"
+],
+[
+"The UPS at our Osaka site is rated 500 kVA. At a power factor of 0.9, how many kW can it supply?",
+"It draws 450 kW"
+],
+[
+"A load of 340 kW is being fed at a power factor of 0.85. What apparent power is that in kVA?",
+"The apparent power is 400 kVA"
+],
+[
+"Inlet sensors in row F this morning:\nF01 22.5 C\nF02 23.1 C\nF03 28.4 C\nF04 24.0 C\nOur policy is 18-27 C at the server inlet. Are all the racks within policy?",
+"No, 1 of 4 readings is outside 18–27 °C: F03 at 28.4 °C"
+],
+[
+"The breaker for rack B07 is limited to 7.0 kW. Its latest meter readings were 6.2, 6.6, 6.9 and 6.4 kW. Did the rack ever go over the limit?",
+"No, the highest power is 6.9 kW, under the 7 kW limit"
+],
+[
+"The operator of Frankfurt 7 advertises a PUE of 1.25. The meters show 1,740 kW at the utility entrance and 1,200 kW at the IT equipment. Is the advertised figure supported?",
+"No, the PUE of the facility is 1.45"
+],
+[
+"| site | total kW | IT kW |\n|---|---|---|\n| Madrid | 980 | 700 |\n| Lisbon | 780 | 600 |\nWhich site is more efficient, and what is its PUE?",
+"Lisbon has the best"
+],
+[
+"In January the hall used 520 MWh overall with 400 MWh going to the computers. In July it was 600 MWh overall with 400 MWh for the computers. By how much did the PUE rise from January to July?",
+"The PUE rose by 0.2, from 1.3 to 1.5"
+],
+[
+"I'm preparing the board pack. Our Singapore site has an IT load of 1.2 MW, cooling takes 420 kW, and lighting and power losses add another 60 kW. What PUE should I quote?",
+"The PUE of the facility is 1.4"
+],
+[
+"What was the PUE at our Warsaw data centre last week? The electricity bill shows the building used 310 MWh, but the IT meter was offline and we have no reading for it.",
+"cannot"
+],
+[
+"Power log for rack C14\n00:00 4.8 kW\n06:00 5.1 kW\n12:00 6.3 kW\n18:00 5.8 kW\nWhat is the average of these four readings?",
+"The average power is 5.5 kW over 4 readings"
+],
+[
+"Building 5 in Toronto spent 2,880 kWh over a 24 hour day on cooling alone. What was the average cooling power in kW?",
+"The average power of Building 5 was 120 kW"
+],
+[
+"A new customer wants to install 6 GPU servers at 6.5 kW each plus 4 storage units at 800 W each. What will the added load be in total?",
+"It draws 42.2 kW"
+],
+[
+"Will this fit? The cabinet is capped at 10 kW. We want to put in 16 machines that use 550 W each and one switch that uses 200 W.",
+"Yes, 8.8 kW + 0.2 kW = 9 kW, 1 kW under the 10 kW limit"
+],
+[
+"Site A's meter showed 48,200 kWh on Monday at midnight and 66,200 kWh on Tuesday at midnight. How much electricity was consumed in that 24 hour period?",
+"Site A used 18,000 kWh"
+],
+[
+"Our Oslo facility draws 880 kW in total and has a PUE of 1.1. How much of the power is overhead, meaning everything that is not IT equipment?",
+"80 kW goes to cooling and everything else that is not IT: 880 kW in to"
+],
+[
+"Our sustainability report claims that Hall 9 kept its PUE under 1.5 in the third quarter. Quarterly energy was 3,100 MWh for the hall and 2,000 MWh for IT. Does the claim hold?",
+"No, the PUE of Hall 9 is 1.55"
+],
+[
+"The facility manager says the Denver 3 server room never exceeded 25 degrees Celsius at the inlets last night. Hourly readings were 23.8, 24.1, 24.6, 24.9, 24.4 and 23.9. Is that right?",
+"Yes, the highest temperature is 24.9 °C, not above 25 °C"
+],
+[
+"Two power strips feed the same rack. Strip one carries 14 A and strip two carries 11 A, both at 230 V with a power factor of 1. What is the combined load in kW?",
+"It draws 5.75 kW in total"
+],
+[
+"How many kilowatts are the racks in Hall 6 drawing right now? The hall has 32 racks from the same vendor and they were installed in 2023.",
+"cannot"
+],
+[
+"date,facility_kwh,it_kwh\n2026-03-01,30000,24000\n2026-03-02,31500,24000\n2026-03-03,33300,24000\nWhat is the PUE over the three days taken together?",
+"The PUE is 1.32"
+],
+[
+"Milan's IT load is 1,500 kW with a PUE of 1.6. If we bring the PUE down to 1.4 with the same IT load, how much total power do we save?",
+"The site saves 300 kW: the total goes from 2,400 kW to 2,100 kW at the"
+],
+[
+"The generator limit at Austin 1 is 1,800 kW. Yesterday's peaks were 1,650 kW at 09:00, 1,790 kW at 14:00 and 1,845 kW at 16:00. Did we stay below the limit all day?",
+"No, the highest power is 1,845 kW"
+],
+[
+"A transformer is rated at 1,000 kVA and is currently carrying 720 kVA. What percentage of its capacity is in use?",
+"It is at 72% of its capacity"
+],
+[
+"Is the inlet air at our Zurich site inside the recommended range of 18 to 27 °C? The facilities team told us the chillers were serviced on Friday and all alarms are clear.",
+"cannot"
+],
+[
+"Suite 210 has these racks: 12 racks at 5 kW, 8 racks at 7.5 kW and 3 racks at 15 kW. What is the total rack load for the suite?",
+"The IT load of the facility is 165 kW"
+],
+[
+"The vendor insists the new cabinet draws no more than 5 kW. The clamp meter says 24 A at 240 V, power factor 0.98. Is the vendor correct?",
+"No, the computed figure is 5.64 kW"
+],
+[
+"Compare the two weeks for me. Week 40: average IT load 412 kW. Week 41: average IT load 453.2 kW. What was the percentage increase in IT load?",
+"The figure rose from 412 to 453.2 kW, 10%"
+],
+[
+"The operator promises a PUE of 1.2 for the new Helsinki hall when it opens next year. What IT load, in kW, will the hall be carrying in its first month?",
+"cannot"
+],
+[
+"Our Dublin 4 site runs an IT load of 2,400 kW at a PUE of 1.25. How much power does the whole facility take?",
+"It draws 3,000 kW in total"
+],
+[
+"The brochure for the colo says PUE 1.2. Metered today: facility 1,350 kW, IT 1,000 kW. Does the brochure figure hold for today's readings?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"We have 48 racks in Room 12 and each averages 7.5 kW. What's the combined rack load?",
+"The IT load of Room 12 is 360 kW"
+],
+[
+"Three-phase feed, 400 V line to line, 320 A per phase, power factor 0.95. Real power in kW?",
+"It draws 210.62 kW"
+],
+[
+"If a UPS output shows 800 kVA with a power factor of 0.9, how many kW is it delivering?",
+"It draws 720 kW"
+],
+[
+"The data hall used 43,200 kWh in exactly 24 hours. What was its average power?",
+"The average power of it was 1,800 kW"
+],
+[
+"Total site power is 940 kW and 640 kW of that reaches the IT gear. How big is the overhead in kW?",
+"300 kW goes to overhead, everything that is not IT: 940 kW in total − "
+],
+[
+"Cold aisle 7 reads 26.4 °C at the server inlets. Our allowed inlet range is 18 to 27 °C. Are we inside it?",
+"Yes, it reads 26.4 °C, inside the 18–27 °C range"
+],
+[
+"Inlet sensors along row D: 24.9, 25.6, 28.1, 26.0 °C. Policy says no inlet may go above 27 °C. Is the row compliant?",
+"No, the highest temperature is 28.1 °C, above 27 °C"
+],
+[
+"The utility meter at our Leeds 2 building shows 1,475 kW. We have no reading at all for the IT load. What PUE is that?",
+"cannot"
+],
+[
+"IT 500 kW, cooling 140 kW, UPS and distribution losses 35 kW, lighting 5 kW, and that's everything in the building. Work out the PUE.",
+"It draws 680 kW in total"
+],
+[
+"With a constant 1,500 kW of IT load, how many kW would we save by bringing PUE down from 1.6 to 1.3?",
+"450 kW less: the total power goes from 2,400 kW to 1,950 kW, at the sa"
+],
+[
+"| hour | IT kW |\n|---|---|\n| 01:00 | 410 |\n| 02:00 | 430 |\n| 03:00 | 460 |\n| 04:00 | 500 |\nWhat's the mean IT power over these four readings?",
+"The average power is 450 kW over 4 readings"
+],
+[
+"time, facility_kw\n06:00, 712\n12:00, 845\n15:00, 903\n21:00, 768\nWhat was the highest facility power logged?",
+"The highest power is 903 kW"
+],
+[
+"Facility manager here. Incoming power 2,100 kW, PUE has been verified at 1.4. What must the IT load be?",
+"The IT load of the site is 1,500 kW"
+],
+[
+"A campus takes 12.6 MW from the grid and its PUE is 1.2. Express the IT power in kW please.",
+"The IT load of the site is 10,500 kW"
+],
+[
+"Single-phase circuit to one cabinet: 230 V, 32 A, pf 0.98. How many kW is the cabinet pulling?",
+"It draws 7.21 kW"
+],
+[
+"The lease caps Suite 5 at 350 kW of IT. There are 40 racks in it, each measured at 9 kW. Are we under the cap?",
+"No, the load is at 360 kW"
+],
+[
+"Supply air sensor in Phoenix 1 says 82.4 °F at the server inlet. What is that in °C?",
+"82.4 °F is 28 °C"
+],
+[
+"Row A has 12 racks at 6 kW, row B has 10 racks at 8.5 kW, row C has 8 racks at 15 kW. What do the three rows draw together?",
+"Row A draws 277 kW"
+],
+[
+"Our 500 kVA UPS is loaded to 72% of its kVA rating, and the load's power factor is 0.95. What's the real load in kW?",
+"It carries 342 kW"
+],
+[
+"A module draws a steady 650 kW all year (8,760 hours). How much energy is that in MWh?",
+"It uses 5,694,000 kWh"
+],
+[
+"What's the total power right now at our Cyberjaya data centre? I don't have the meter export with me, sorry.",
+"cannot"
+],
+[
+"Of 1,260 kW entering the building, 900 kW is IT and 270 kW is cooling. How much goes to everything else?",
+"90 kW goes to everything else: 1,260 kW in total − 900 kW IT − 270 kW "
+],
+[
+"PDU-1 18,400 W, PDU-2 17,900 W, PDU-3 21,200 W. Add them up and give the answer in kW.",
+"The combined power is 57.5 kW"
+],
+[
+"The transformer for Building 6 is limited to 2,000 kW and we're pulling 1,640 kW. How much headroom is left?",
+"Building 6 has 360 kW of headroom: it draws 1,640 kW, 82% of its 2,000"
+],
+[
+"kWh counter at 08:00 read 884,200 and at 16:00 the same day it read 890,920. What average power does that mean?",
+"The average power was 840 kW"
+],
+[
+"AI cluster plan: 16 racks, 4 servers per rack, 10.2 kW per server at full load. Ignore the switches. What IT power should we expect at full load?",
+"The combined load is 652.8 kW"
+],
+[
+"Management wants PUE below 1.20. This week's averages at Oslo 3 are 1,416 kW for the facility and 1,200 kW for IT, outside air 4 °C. Did we meet the target?",
+"Yes, the PUE of the facility is 1.18"
+],
+[
+"The chillers are removing 1,023,640 BTU per hour from the hall. How many kW of heat is that, to the nearest kW?",
+"1,023,640 BTU per hour is 300 kW"
+],
+[
+"Our Hall 3 meter shows 1,890 kW coming in from the utility and the UPS outputs add up to 1,400 kW of IT load. What PUE is that?",
+"The PUE of Hall 3 is 1.35"
+],
+[
+"The brochure for our Dublin 4 site promises a PUE of 1.2. Measured over the last week we averaged 2,430 kW at the facility meter and 1,800 kW at the IT load. Is the brochure figure met?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"If a facility runs at PUE 1.45 and the servers draw 620 kW, how many kW does the whole facility pull from the grid?",
+"It draws 899 kW in total"
+],
+[
+"Total site power is 3,360 kW and PUE is 1.4. I need the IT load in kW, please.",
+"The IT load of the site is 2,400 kW"
+],
+[
+"Row | IT load (kW)\nA | 84.5\nB | 91.0\nC | 77.5\nD | 102.0\nWhat do the four rows draw together?",
+"The combined power is 355 kW"
+],
+[
+"We're filling Room 12 with 48 racks and every one is budgeted at 7.5 kW. The room itself was built in 2016 and has 60 rack positions. What IT load will the 48 racks give?",
+"Room 12 draws 360 kW"
+],
+[
+"A three-phase feeder at 400 V line-to-line carries 250 A per phase with a power factor of 0.95. What real power is that in kW?",
+"It draws 164.54 kW"
+],
+[
+"The nameplate on our UPS says 800 kVA with an output power factor of 0.9. How many kW can it deliver at most?",
+"It draws 720 kW"
+],
+[
+"PUE held at 1.3 all day with a constant IT load of 500 kW. How much electricity, in kWh, did the complete site use in 24 hours?",
+"It uses 15,600 kWh"
+],
+[
+"Inlet sensors, cold aisle 7:\n07:00 21.8 °C\n09:00 23.1 °C\n11:00 24.6 °C\n13:00 26.3 °C\n15:00 25.2 °C\nWhich was the highest inlet temperature?",
+"The highest temperature is 26.3 °C"
+],
+[
+"ASHRAE recommends 18 to 27 °C at the server inlet. Our probes in Suite 5 read 22.4, 24.9, 28.1 and 23.7 °C. Are all of them inside the recommended range?",
+"No, 1 of 4 readings is outside 18–27 °C: a reading at 28.1 °C"
+],
+[
+"What's the PUE of our Frankfurt hall? All I have is that the chillers were replaced in May and the floor area is 1,100 square metres.",
+"cannot"
+],
+[
+"time,facility_kw,it_kw\n00:00,1300,1000\n06:00,1350,1000\n12:00,1500,1000\n18:00,1450,1000\nAverage facility power over these four readings?",
+"The average power is 1,400 kW over 4 readings"
+],
+[
+"The operations manager says overhead is below 300 kW. Facility input: 1,725 kW. IT output: 1,380 kW. Is that statement right?",
+"No, the overhead is 345 kW"
+],
+[
+"Pod 6 holds 20 racks at 12 kW each and 10 racks at 30 kW each. With a PUE of 1.25, what total power must the site supply for the pod?",
+"The PUE of Pod 6 is 1.25"
+],
+[
+"I have PDU readings for row K: 14.2 kW, 13.8 kW, 15.1 kW, 12.9 kW, and one PDU, K5, that is switched off at 0 kW. Total for the row?",
+"The combined power is 56 kW"
+],
+[
+"We want to keep total power at 1,800 kW. If the PUE is 1.25, how much IT load can Hall 2 host at that total?",
+"The IT load of Hall 2 is 1,440 kW"
+],
+[
+"Hall 1: 420 kW\nHall 2: 515 kW\nHall 3: 388 kW\nHall 4: 602 kW\nWhich hall has the largest IT load, and how large is it?",
+"The highest power is 602 kW"
+],
+[
+"The dashboard banner states PUE 1.28. Raw data behind it: total 1,664 kW, IT 1,300 kW. Is the banner correct?",
+"Yes, the PUE of the facility is 1.28"
+],
+[
+"We know the IT load of the Oslo site is 850 kW and that the outside air is 4 °C. What total power does the site take?",
+"cannot"
+],
+[
+"Mean supply temperature across four CRAH units, please: unit 1 at 18.5 °C, unit 2 at 19.5 °C, unit 3 at 20.0 °C, unit 4 at 22.0 °C.",
+"The average temperature is 20 °C over 4 readings"
+],
+[
+"A row with 16 cabinets has a hard limit of 150 kW. The cabinets average 8.8 kW each right now. Do we exceed the limit?",
+"No, the load is at 140.8 kW"
+],
+[
+"We'll add 25 GPU servers at 10.2 kW apiece to a hall that already runs 445 kW of IT. What will the hall's IT load be afterwards?",
+"The IT load of the facility is 700 kW"
+],
+[
+"Phoenix campus, building 21: IT is 5.5 MW and PUE is 1.22. What is the overhead power in kW, so everything that isn't IT?",
+"1,210 kW goes to cooling and everything else that is not IT: 5,500 kW "
+],
+[
+"Hall 3 has an IT load of 925 kW and has been running at a PUE of 1.32 all week. What total facility power should I expect to see at the incomer?",
+"Hall 3 draws 1,221 kW in total"
+],
+[
+"Dublin 4 drew 3,300 kW in total this morning with a measured PUE of 1.25. How much of that went to IT equipment? Outside temp was 11 °C if that matters.",
+"The IT load of the site is 2,640 kW"
+],
+[
+"Marketing says our Oslo hall runs at PUE 1.15. Meters: facility 2,430 kW, IT 1,800 kW. Is the claim right?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"Row A has 14 racks at 7.5 kW each and Row B has 10 racks at 12 kW each. What is the combined IT load of the two rows?",
+"The IT load of the facility is 225 kW"
+],
+[
+"UPS module 2 is loaded to 750 kVA at a power factor of 0.92. How many kW is that?",
+"It draws 690 kW"
+],
+[
+"Our lease in Frankfurt 7 caps annualised PUE at 1.40. Over the year the site used 15,330 MWh and the IT equipment 11,200 MWh. Are we within the cap?",
+"Yes, the PUE of the site is 1.37"
+],
+[
+"Readings for Monday:\n\ntime | IT kW | facility kW\n00:00 | 610 | 820\n08:00 | 700 | 960\n16:00 | 760 | 1,070\n\nWhat was the average facility power over the three readings?",
+"The average power is 950 kW over 3 readings"
+],
+[
+"Total facility load is 2,150 kW and IT is 1,590 kW at the Slough 2 building. How many kilowatts are overhead, i.e. not IT?",
+"560 kW goes to overhead, everything that is not IT: 2,150 kW in total "
+],
+[
+"I know that our Singapore hall has 220 racks and that the chilled water leaves at 18 °C. What is the total facility power?",
+"cannot"
+],
+[
+"Cold aisle probes in Hall 12 show 21.4, 23.0, 24.8 and 26.1 °C. The recommended inlet range is 18 to 27 °C. Are all of them in range?",
+"Yes, all 4 readings are inside 18–27 °C"
+],
+[
+"Inlet sensors, racks K1-K5: 22.5 °C, 24.0 °C, 28.3 °C, 25.1 °C, 23.6 °C. Our policy is 18-27 °C at the inlet. Does every rack comply?",
+"No, 1 of 5 readings is outside 18–27 °C: a reading at 28.3 °C"
+],
+[
+"The site consumed 26,400 kWh over the last 24 hours. What average power does that correspond to?",
+"The average power of it was 1,100 kW"
+],
+[
+"PDU readings in kW: P1 86.4, P2 91.2, P3 78.9, P4 103.5. What does the row draw altogether?",
+"The combined power is 360 kW"
+],
+[
+"From this rack list, which draw is the highest? R01 9.8 kW, R02 14.2 kW, R03 11.7 kW, R04 13.9 kW, R05 6.3 kW.",
+"The highest power is 14.2 kW"
+],
+[
+"The breaker for Suite 9 is limited to 450 kW. There are 36 cabinets in there and each one measures 11.8 kW. Do we stay under the limit?",
+"Yes, the load is at 424.8 kW"
+],
+[
+"Our facilities lead insists the total for Madrid 1 is below 2 MW. IT is metered at 1,560 kW and PUE at 1.35. Is that correct?",
+"No, the site draws 2,106 kW in total"
+],
+[
+"Can someone work out the PUE for Phoenix 5? The only thing I've been given is the IT load, 3.2 MW, and the floor area of 4,100 m².",
+"cannot"
+],
+[
+"A server cabinet on a single-phase 230 V circuit pulls 28 A with a power factor of 0.98. What's its power in kW?",
+"It draws 6.31 kW"
+],
+[
+"We are allocated 5,000 kW from the grid. With a design PUE of 1.25, what is the largest IT load we can host at Site 8?",
+"The IT load of Site 8 is 4,000 kW"
+],
+[
+"Hall | IT (kW) | Cooling (kW) | Other (kW)\nHall 1 | 540 | 170 | 28\nHall 2 | 620 | 205 | 31\nHall 3 | 480 | 150 | 26\n\nWhat's the total IT power for the three halls?",
+"The combined power is 1,640 kW"
+],
+[
+"Hall | IT (kW) | Cooling (kW) | Other (kW)\nEast | 800 | 224 | 40\nWest | 650 | 195 | 26\n\nCompute the facility power for West only, everything included.",
+"The power of West is 871 kW"
+],
+[
+"If the IT share is 72% of the 1,500 kW our facility takes from the grid, how many kW of IT load is that?",
+"It carries 1,080 kW"
+],
+[
+"Adding 24 GPU servers at 10.2 kW apiece to a room that already has 315 kW of IT. What will the new IT load be, assuming that nothing is switched off?",
+"The IT load of the facility is 559.8 kW"
+],
+[
+"Hall 3 draws 1,620 kW at the utility meter while the servers, storage and network in it use 1,200 kW. What PUE is Hall 3 running at?",
+"The PUE of Hall 3 is 1.35"
+],
+[
+"Row loads this morning:\n\n| Row | kW |\n|---|---|\n| A | 84 |\n| B | 91.5 |\n| C | 77 |\n| D | 102.5 |\n\nWhat do the four rows add up to?",
+"The combined power is 355 kW"
+],
+[
+"Total site power is 2,430 kW with a measured PUE of 1.35. Work out the IT load for me please.",
+"The IT load of the site is 1,800 kW"
+],
+[
+"{\"site\":\"Building 7\",\"it_kw\":640,\"cooling_kw\":176,\"ups_loss_kw\":32,\"lighting_kw\":8,\"inlet_c\":23.4}\nThese are all the loads in the building. What's the PUE to two decimals?",
+"The PUE of Building 7 is 1.34"
+],
+[
+"Our IT room runs at a constant 420 kW all day and all night. How much energy does the IT gear consume over 24 hours?",
+"It uses 10,080 kWh"
+],
+[
+"Cold aisle sensors in Hall 12: 21.5, 23.0, 24.5, 26.0 °C. We follow the recommended 18-27 °C envelope for server inlets. Are all the sensors inside it?",
+"Yes, Hall 12 reads 26 °C, inside the 18–27 °C range"
+],
+[
+"Sensor log, inlet temps:\n08:00 22.1\n09:00 23.8\n10:00 28.6\n11:00 26.2\n\nAllowed band is 18 to 27 °C. Did we remain in the band for every reading?",
+"No, 1 of 4 readings is outside 18–27 °C: 10:00 at 28.6 °C"
+],
+[
+"I know the total intake at the Leeds 1 facility: 3,150 kW. There's no submeter on the IT side and nobody has told me the PUE either. What is the IT power?",
+"cannot"
+],
+[
+"Hourly IT load, kW:\n00:00  512\n06:00  548\n12:00  634\n18:00  606\nWhat's the mean of these four readings?",
+"The average power is 575 kW over 4 readings"
+],
+[
+"time,hall_a_kw,hall_b_kw\n01:00,310,415\n02:00,298,421\n03:00,325,409\n04:00,317,437\n\nWhat was the highest reading for hall B?",
+"The highest power is 437 kW"
+],
+[
+"The utility feed reads 1,940 kW and the IT load is 1,475 kW. How much is going to non-IT overhead such as cooling and power losses?",
+"465 kW goes to overhead, everything that is not IT: 1,940 kW in total "
+],
+[
+"Two sites. Madrid 1: 1,300 kW total, 1,000 kW IT. Madrid 2: 2,240 kW total, 1,600 kW IT. Which one has the better PUE?",
+"Madrid 1 is more efficient, with a PUE of 1.3"
+],
+[
+"Our contract caps the colo suite at 250 kW. There are 36 cabinets, each measured at 6.8 kW. Are we still under the cap?",
+"Yes, the load is at 244.8 kW"
+],
+[
+"Contract limit for Suite 14 is 180 kW. The sales rep insists we're comfortably inside it. Metered: 22 racks at 8.6 kW each. Is the rep right?",
+"No, 22 × 8.6 kW = 189.2 kW, not 180 kW"
+],
+[
+"Over the whole of last year the campus used 21,900 MWh in total, of which 15,000 MWh was IT. Annual PUE, please.",
+"The PUE of the site is 1.46"
+],
+[
+"Hello, trying to size a generator. IT is 1.5 MW, design PUE is 1.25. What total facility load in kW must the generator carry?",
+"The site draws 1,875 kW in total"
+],
+[
+"I've got the PUE of the Warsaw 3 building, 1.42, and the inlet temperature, 24 degrees. What is the total power of the building in kW?",
+"cannot"
+],
+[
+"Before the containment project the hall used 1,360 kW in total; afterwards it was 1,241 kW with the IT load unchanged at 850 kW. What's the new PUE?",
+"The PUE fell by 0.14, from 1.6 to 1.46 at the same 850 kW IT load"
+],
+[
+"| Hall | Total kW | IT kW |\n|---|---|---|\n| 1 | 780 | 600 |\n| 2 | 1,120 | 800 |\n| 3 | 500 | 400 |\n\nWhat's the combined PUE of the three halls together, two decimals?",
+"The PUE of 1 is 1.33"
+],
+[
+"Three-phase supply measured at 415 V line-to-line, 200 A on each phase, pf 0.92. Give the real power in kW, rounded to the nearest whole number.",
+"It draws 132.26 kW"
+],
+[
+"12 racks, each holding 18 servers, each server pulling 450 W on average. No other kit in the racks. What's the total IT load in kW?",
+"The combined load is 97.2 kW"
+],
+[
+"Hall 3 draws 1,450 kW at the utility meter and the servers, storage and network together take 1,000 kW. What is the PUE of Hall 3?",
+"The PUE of Hall 3 is 1.45"
+],
+[
+"Our site in Dublin 4 runs at a PUE of 1.25 with an IT load of 1,000 kW. How much power does the whole facility draw?",
+"It draws 1,250 kW in total"
+],
+[
+"The total feed into the building is 2,100 kW and the PUE is reported as 1.4. What IT load does that imply?",
+"The IT load of the site is 1,500 kW"
+],
+[
+"Readings taken at 10:00:\n- UPS output to IT: 640 kW\n- chillers: 150 kW\n- CRAH fans: 42 kW\n- lighting and offices: 8 kW\n- UPS and transformer losses: 40 kW\nWhat is the total facility power?",
+"It draws 880 kW in total"
+],
+[
+"Marketing says our Frankfurt 2 site achieves a PUE of 1.2. Yesterday the meters showed 3,240 kW for the facility and 2,400 kW for IT. Is marketing's figure supported by those readings?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"| Rack | kW |\n|---|---|\n| A01 | 6.2 |\n| A02 | 7.8 |\n| A03 | 5.5 |\n| A04 | 8.1 |\nWhat is the combined load of row A?",
+"The combined power is 27.6 kW"
+],
+[
+"A PDU is fed with three-phase power at 400 V line-to-line, measured line current is 250 A on each phase and the power factor is 0.95. What real power is it delivering, in kW?",
+"It draws 164.54 kW"
+],
+[
+"UPS module rated 500 kVA, output power factor 0.9. How many kW of real load can it carry at full rating?",
+"It draws 450 kW"
+],
+[
+"Average facility draw for the last 30 days was 820 kW. How much energy did the facility use over those 30 days, in kWh?",
+"It uses 590,400 kWh"
+],
+[
+"Hourly IT load, Hall B:\n08:00  412 kW\n09:00  436 kW\n10:00  471 kW\n11:00  465 kW\n12:00  451 kW\nWhat was the average over these five readings?",
+"The average power is 447 kW over 5 readings"
+],
+[
+"time,facility_kw,it_kw\n00:00,905,700\n06:00,948,720\n12:00,1096,800\n18:00,1010,760\nFrom this CSV, what was the highest facility power, in kW?",
+"The highest power is 1,096 kW"
+],
+[
+"Cold aisle probe in Pod 7 reads 24.5 °C at the server inlet. Our agreed range is 18 to 27 °C. Is the inlet temperature within range?",
+"Yes, Pod 7 reads 24.5 °C, inside the 18–27 °C range"
+],
+[
+"Inlet temperatures this morning, Data Hall 5:\nrack 1: 23.1 C\nrack 2: 24.0 C\nrack 3: 28.6 C\nrack 4: 22.7 C\nPolicy is that every inlet stays between 18 C and 27 C. Do we comply?",
+"No, 1 of 4 readings is outside 18–27 °C: rack 3 at 28.6 °C"
+],
+[
+"If we cut the PUE from 1.6 to 1.3 while the IT load stays at a constant 900 kW, how many kW does the facility save?",
+"270 kW less: the total power goes from 1,440 kW to 1,170 kW, at the sa"
+],
+[
+"Compare the two for me please: Site Leeds 1 uses 1,680 kW in total for 1,200 kW of IT. Site Leeds 2 uses 1,170 kW in total for 900 kW of IT. Which site has the lower PUE?",
+"Site Leeds 2 is more efficient, with a PUE of 1.3"
+],
+[
+"What's the PUE of our Singapore 6 facility? The IT load is 1,800 kW, the building is 9,000 square metres and it was opened in 2019. I have no reading for cooling, losses or total power.",
+"cannot"
+],
+[
+"{\"site\":\"Hall 9\",\"meters\":{\"utility_kw\":1536,\"it_kw\":1200,\"generator_kw\":0},\"outside_temp_c\":11}\nCompute the PUE from this payload.",
+"The PUE of Hall 9 is 1.28"
+],
+[
+"The IT equipment uses 750 kW and the facility total is 1,020 kW. How much is overhead, meaning everything that isn't IT?",
+"270 kW goes to overhead, everything that is not IT: 1,020 kW in total "
+],
+[
+"Our colo contract caps us at 300 kW. We have 36 racks and each is drawing 8.6 kW right now. Are we within the cap?",
+"No, the load is at 309.6 kW"
+],
+[
+"Over the year the meter recorded 13,140,000 kWh for the site and 10,512,000 kWh for the IT equipment. What was the annual PUE?",
+"The PUE of the site is 1.25"
+],
+[
+"The design document promises a PUE no higher than 1.30. Measured last Tuesday: 806 kW total, 650 kW IT. Does the site meet the design promise?",
+"Yes, the PUE of the facility is 1.24"
+],
+[
+"I have mixed cabinets in Suite 14:\n* 20 standard racks at 5 kW each\n* 8 high-density racks at 18 kW each\n* 2 network racks at 3 kW each\nWhat's the total IT load?",
+"The IT load of the facility is 250 kW"
+],
+[
+"A single rack is on a 230 V single-phase circuit pulling 28 A at a power factor of 0.98. How many kW is that?",
+"It draws 6.31 kW"
+],
+[
+"How many kW were our servers in Warsaw 3 drawing at noon? What I have is the inlet temperature, 22.4 °C, the humidity, 46 %, and the number of racks, 64.",
+"cannot"
+],
+[
+"| Hall | Total kW | IT kW |\n|---|---|---|\n| 1 | 780 | 600 |\n| 2 | 1,120 | 800 |\n| 3 | 500 | 400 |\nWhat is the combined PUE of the three halls taken together?",
+"The PUE of 1 is 1.33"
+],
+[
+"| Hall | Total kW | IT kW |\n|---|---|---|\n| North | 1,300 | 1,000 |\n| South | 945 | 700 |\n| East | 610 | 500 |\nWhich hall is the least efficient, and what is its PUE?",
+"South has the worst"
+],
+[
+"The IT load of the Quebec 8 hall is 1,100 kW today at PUE 1.2. We're adding 25 racks at 12 kW each and expect the PUE to stay the same. What will the total facility power be afterwards?",
+"It draws 1,680 kW in total"
+],
+[
+"We run at a PUE of 1.25 and the IT load in Dublin 4 is sitting at 840 kW this morning. How much power is the whole facility drawing?",
+"The site draws 1,050 kW in total"
+],
+[
+"Total site draw is 2,100 kW with a PUE of 1.4. I need the IT load for a capacity slide, what is it?",
+"The IT load of the site is 1,500 kW"
+],
+[
+"The operator's brochure says PUE 1.2. Yesterday's meters at 15:00: facility 1,890 kW, IT 1,400 kW. Does the 1.2 claim hold for that reading?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"Three-phase feed to PDU-7: 400 V line to line, 125 A per phase, balanced, power factor 0.95. What real power in kW is going through it?",
+"PDU-7 draws 82.27 kW"
+],
+[
+"Our UPS module shows 500 kVA on the output display at a power factor of 0.92. How many kW is that?",
+"It draws 460 kW"
+],
+[
+"| load | kW |\n|---|---|\n| IT equipment | 960 |\n| chillers | 210 |\n| CRAH fans | 74 |\n| UPS losses | 48 |\n| lighting | 12 |\n\nGiven this breakdown of Building 2, what is the PUE?",
+"The PUE of Building 2 is 1.36"
+],
+[
+"Facility 3,250 kW, IT 2,600 kW. I don't care about the ratio, just tell me how many kW are going to cooling, losses and everything else that isn't IT.",
+"650 kW goes to overhead, everything that is not IT: 3,250 kW in total "
+],
+[
+"Last month (30 days) the IT energy meter counted 432,000 kWh. What average IT power does that correspond to?",
+"The average power of it was 600 kW"
+],
+[
+"Cold aisle probes in Room 14 read 21.5, 22.8, 24.1 and 26.3 °C. Our agreed envelope is 18 to 27 °C. Are all of the inlets inside it?",
+"Yes, all 4 readings are inside 18–27 °C"
+],
+[
+"Inlet sensors, Hall 9: R01 23.4 °C, R02 24.0 °C, R03 28.6 °C, R04 22.9 °C. The SLA allows 18-27 °C at server inlets. Is the hall compliant?",
+"No, 1 of 4 readings is outside 18–27 °C: R03 at 28.6 °C"
+],
+[
+"Hi, I'm looking after the Frankfurt 6 facility this week. The site feed reads 1,775 kW and there are 320 racks, but the IT meter is offline and I have no history for it. What is our PUE right now?",
+"cannot"
+],
+[
+"hourly IT load log\n08:00 512 kW\n09:00 548 kW\n10:00 590 kW\n11:00 574 kW\n12:00 561 kW\n\nWhat was the average over those five readings?",
+"The average power is 557 kW over 5 readings"
+],
+[
+"time,total_kw\n00:00,1310\n06:00,1365\n12:00,1622\n18:00,1548\n\nFrom this CSV, what was the peak facility load?",
+"The highest power is 1,622 kW"
+],
+[
+"If we take our PUE down from 1.6 to 1.35 with a constant 1,200 kW IT load, how many kW does the facility save?",
+"300 kW less: the total power goes from 1,920 kW to 1,620 kW, at the sa"
+],
+[
+"Contract limit for the suite is 300 kW. We currently have 38 racks at 7.2 kW each. Are we within the contract?",
+"Yes, the load is at 273.6 kW"
+],
+[
+"Tenant cap is 150 kW. The tenant's three rows measure 48.5 kW, 53.2 kW and 55.1 kW. The account manager says they're under the cap. Are they?",
+"No, the combined power is 156.8 kW, over the 150 kW limit"
+],
+[
+"{\"site\":\"Osaka 2\",\"utility_kw\":4860,\"it_kw\":3600,\"outside_temp_c\":31.5,\"generators\":\"standby\"}\n\nCompute the PUE from this snapshot please.",
+"The PUE of Osaka 2 is 1.35"
+],
+[
+"Annual figures for Leeds 1: total facility energy 13,140 MWh, IT energy 9,855 MWh. Work out the annual PUE.",
+"The PUE of the site is 1.33"
+],
+[
+"A GPU pod is made of 16 servers at 10.2 kW each plus 4 network switches at 1.5 kW each. What's the pod's total IT power?",
+"The IT load of the facility is 169.2 kW"
+],
+[
+"Meter on the main incomer says 1.84 MW, meter on the IT busbars says 1.6 MW. Ambient 9 °C, free cooling on. PUE?",
+"The PUE of the facility is 1.15"
+],
+[
+"The IT load averages 750 kW and PUE is steady at 1.3. How much energy, in kWh, will the entire facility use in 24 hours?",
+"It uses 23,400 kWh"
+],
+[
+"New regulation requires a PUE of 1.3 or lower. Our Berlin 5 hall reported 1,512 kW at the grid connection and 1,200 kW of IT over the same hour. Do we meet it?",
+"Yes, the PUE of the facility is 1.26"
+],
+[
+"Our monitoring only gives me temperatures: supply air 19 °C, return air 31 °C, chilled water 12 °C. No power readings whatsoever. How many kW is the IT load in Hall 5?",
+"cannot"
+],
+[
+"Same hall as a while ago, different question: 45 racks are fed from a busway and the busway meter shows 306 kW. What's the average per rack?",
+"The average is 6.8 kW per rack"
+],
+[
+"208 V three-phase PDU in Ashburn, 48 A on each phase, power factor 0.98, load is balanced. How much kW is it delivering?",
+"It draws 16.95 kW"
+],
+[
+"Half the cabinets were moved out of Room 21. Before the move IT was 410 kW, afterwards the meter reads 236 kW. By how many kW did the IT load drop?",
+"174 kW less: from 410 kW to 236 kW"
+],
+[
+"Hall 3 pulls 1,480 kW at the utility meter and the servers in it take 1,120 kW. What PUE is that?",
+"The PUE of Hall 3 is 1.321"
+],
+[
+"Facility meter: 3.6 MW. PUE for the month was 1.44. How much of that power actually reached the IT equipment, in kW?",
+"The IT load of the site is 2,500 kW"
+],
+[
+"The operator's brochure says Frankfurt 2 has a PUE of 1.20. Yesterday's readings: total facility 2,430 kW, IT 1,800 kW. Does the brochure figure hold up?",
+"No, the PUE of the facility is 1.35"
+],
+[
+"Row loads this morning:\n\n| Row | kW |\n|-----|-----|\n| A | 86.4 |\n| B | 91.2 |\n| C | 78.9 |\n| D | 103.5 |\n\nWhat do the four rows add up to?",
+"The combined power is 360 kW"
+],
+[
+"UPS nameplate is 750 kVA with an output power factor of 0.9. Give me the real power it can deliver.",
+"It draws 675 kW"
+],
+[
+"{\"site\":\"Osaka 1\",\"total_kw\":964,\"it_kw\":716,\"outside_temp_c\":31,\"racks\":120}\n\nHow much power is going on everything other than IT?",
+"The power of Osaka 1 is 248 kW"
+],
+[
+"ASHRAE recommends 18 to 27 °C at the server inlet. Cold aisle 7 is reading 28.4 °C at the top of the rack. Are we inside the recommended range?",
+"No, it reads 28.4 °C, outside the 18–27 °C range"
+],
+[
+"If the IT load in Madrid stays at a steady 900 kW and we bring PUE down from 1.60 to 1.35, how many kW do we shave off the total?",
+"225 kW less: the total power goes from 1,440 kW to 1,215 kW, at the sa"
+],
+[
+"A constant 420 kW load runs for 24 hours. How much energy does it use?",
+"It uses 10,080 kWh"
+],
+[
+"Which hall is more efficient? Hall 1: 2,000 kW total, 1,600 kW IT. Hall 2: 1,170 kW total, 900 kW IT.",
+"Hall 1 is more efficient, with a PUE of 1.25"
+],
+[
+"Hall 9 is budgeted for a maximum PUE of 1.40. On Tuesday it drew 1,890 kW overall while the IT gear drew 1,400 kW. Did it stay within budget?",
+"Yes, the PUE of Hall 9 is 1.35"
+],
+[
+"I need the non-IT overhead for a site with 3,200 kW of IT running at a PUE of 1.15.",
+"480 kW goes to cooling and everything else that is not IT: 3,200 kW × "
+],
+[
+"| Month | Facility kW | IT kW |\n|---|---|---|\n| Jan | 1,560 | 1,200 |\n| Feb | 1,512 | 1,200 |\n| Mar | 1,620 | 1,200 |\n\nIn which month was PUE lowest, and what was it?",
+"Feb has the best"
+],
+[
+"Got a 2 MW utility feed in Singapore 3. Design PUE is 1.25. What's the most IT load I can hang off it?",
+"The IT load of the site is 1,600 kW"
+],
+[
+"PDU-A reads 142 kW, PDU-B 138 kW and PDU-C 0 kW because it is off for maintenance until 14 March. What are we drawing over the three PDUs right now?",
+"The combined power is 280 kW"
+],
+[
+"Colo quote for Building 40: 16 racks, 8 kW each, at PUE 1.5. What will the total facility power attributable to us be?",
+"Building 40 draws 192 kW in total"
+],
+[
+"With 52 racks sharing 338 kW evenly, what does each rack get?",
+"The average is 6.5 kW per rack"
+],
+[
+"Marketing wants to print \"PUE under 1.3\" for Stockholm 2. Metered: 1,016 kW total against 800 kW IT. Safe to print?",
+"Yes, the PUE of the facility is 1.27"
+],
+[
+"Site North draws 2,840 kW and Site South draws 2,275 kW, both measured at the main switchboard. By how much does North exceed South?",
+"The difference is 565 kW, between 2,840 kW"
+]
+]
+}

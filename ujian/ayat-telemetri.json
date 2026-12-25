@@ -143,8 +143,8 @@
   "question": "Compliance check. Device: server srv-ox-19, ASHRAE class A2 (allowable dry-bulb inlet 10–35 °C, recommended 18–27 °C). Measured inlet: 33.5 °C. Site altitude is near sea level, so no derating. Is the device within its ALLOWABLE range?",
   "facility": "srv-ox-19",
   "verdict": "in_range",
-  "confidence": 0.99,
-  "starts": "Yes, srv-ox-19 reads 33.5 °C, inside the 10–35 °C range."
+  "confidence": 0.5,
+  "starts": "Yes, srv-ox-19 reads 33.5 °C, inside the 10–35 °C range. Not certain: not used: 18, 27 °C."
  },
  {
   "question": "UPS module M3: input 318 kW, output 300 kW, batteries on float (negligible charging). Efficiency and losses?",
@@ -221,7 +221,7 @@
   "facility": "Rack R07",
   "verdict": "out_of_range",
   "confidence": 0.99,
-  "starts": "No, Rack R07 reads 27.22 °C, 0.22 °C above the 18–27 °C range."
+  "starts": "No, Rack R07 reads 27.2 °C (81F), outside the 18–27 °C range."
  },
  {
   "question": "What was the inlet temp of node hx-204 at 03:10?\n\n03:00 hx-204 inlet=22.6 status=OK\n03:05 hx-204 inlet=22.9 status=OK\n03:10 hx-204 inlet=NaN status=SENSOR_TIMEOUT\n03:15 hx-204 inlet=23.8 status=OK",
@@ -268,9 +268,9 @@
  {
   "question": "Hall 2. PUE 1.6, IT load 750 kW. Total facility power?",
   "facility": "Hall 2",
-  "verdict": "in_range",
+  "verdict": "computed",
   "confidence": 0.99,
-  "starts": "Hall 2 draws 1,200 kW in total; PUE 1.6 (1,200 kW total / 750 kW IT). Worked out: total = IT × reported PUE."
+  "starts": "Hall 2 draws 1,200 kW in total (750 kW of IT × PUE 1.6)."
  },
  {
   "question": "PDU-3A. 3-phase, 400 V line-to-line, 32 A per phase, pf 0.9. kW?",
@@ -311,8 +311,8 @@
   "question": "Our colo provider says Hall 3 in Ashburn runs at a PUE of 1.25. The meters show total facility power of 1,480 kW and an IT load of 1,100 kW. Is their claim correct?",
   "facility": "Hall 3, Ashburn",
   "verdict": "inconsistent",
-  "confidence": 0.5,
-  "starts": "No, the PUE of Hall 3 is 1.345 (1,480 kW total / 1,100 kW IT), not 1.25. Check: the reported PUE 1.25 differs "
+  "confidence": 0.99,
+  "starts": "No, the PUE of Hall 3 is 1.345 (1,480 kW total / 1,100 kW IT), not 1.25."
  },
  {
   "question": "Verify: operator states data center FRA-2 has PUE 1.30. Total facility power 2,600 kW, IT equipment power 2,000 kW.",
@@ -443,9 +443,9 @@
  {
   "question": "Our hall in Warsaw has a PUE of 1.6 and the IT load is 750 kW. How much power is the whole facility pulling?",
   "facility": "Warsaw hall",
-  "verdict": "in_range",
+  "verdict": "computed",
   "confidence": 0.99,
-  "starts": "Warsaw hall draws 1,200 kW in total; PUE 1.6 (1,200 kW total / 750 kW IT). Worked out: total = IT × reported P"
+  "starts": "Warsaw hall draws 1,200 kW in total (750 kW of IT × PUE 1.6)."
  },
  {
   "question": "Give me the latest reading for cabinet K9.\n\n| time | power kW | temp C |\n|---|---|---|\n| 14:00 | 3.6 | 23.5 |\n| 14:30 | 3.9 | 23.9 |\n| 15:00 | 4.4 | 24.7 |\n| 15:30 | 4.1 | 24.2 |",
@@ -485,9 +485,9 @@
  {
   "question": "Total building power at Sydney DC1 is 2,205 kW and PUE is 1.47 as of 2026-12-01 16:00 AEDT. What's the IT load?",
   "facility": "Sydney DC1",
-  "verdict": "in_range",
+  "verdict": "computed",
   "confidence": 0.99,
-  "starts": "The IT load of Sydney DC1 is 1,500 kW; PUE 1.47 (2,205 kW total / 1,500 kW IT). Worked out: IT = total / repor"
+  "starts": "The IT load of Sydney DC1 is 1,500 kW (2,205 kW total / PUE 1.47)."
  },
  {
   "question": "Rack C11 has a power limit of 10 kW. Right now it's pulling 9.2 kW. Is it over 90% of the limit?",
@@ -514,8 +514,8 @@
   "question": "Two sensors on rack E5 disagree. The top sensor says 31.5°C and the bottom one says 22.5°C, both at 13:00. How big is the difference, and is either above our 30°C alarm level?",
   "facility": "Rack E5",
   "verdict": "over_limit",
-  "confidence": 0.99,
-  "starts": "The difference is 9 °C (31.5 °C and 22.5 °C). 31.5 °C is above the 30 °C limit; the other is not."
+  "confidence": 0.5,
+  "starts": "The difference is 9 °C (31.5 °C and 22.5 °C). 31.5 °C is above the 30 °C limit; the other is not. Not certain:"
  },
  {
   "question": "timestamp,facility,pue\n2026-11-01,HEL-1,1.18\n2026-11-02,HEL-1,1.19\n2026-11-03,HEL-1,1.22\n2026-11-04,HEL-1,1.17\n2026-11-05,HEL-1,1.21\n\nTarget is PUE 1.20 or lower. How many days missed the target?",
@@ -570,8 +570,8 @@
   "question": "Yesterday's maintenance note says the chiller plant at the Denver data center was serving 900 kW with the hot aisle at 35°C and cold aisle at 23°C. What's the temperature rise across the servers, and is the cold aisle inside the 18 to 27°C recommended range?",
   "facility": "Denver data center",
   "verdict": "computed",
-  "confidence": 0.99,
-  "starts": "The difference is 12 °C (35 °C and 23 °C)."
+  "confidence": 0.5,
+  "starts": "The difference is 12 °C (35 °C and 23 °C). Not certain: not used: 900 kW, 18 to, 27°C."
  },
  {
   "question": "Rack G7 at our Chicago colo has 3.8 kW of load and a 6 kW allocation. Can we add a server that needs 2.5 kW without going over?",
@@ -584,8 +584,8 @@
   "question": "Our colo provider says the Leeds hall runs at a PUE of 1.25. Their own meter sheet for yesterday shows 1,260 kW total facility power and 900 kW going to IT. Is the 1.25 right?",
   "facility": "Leeds hall",
   "verdict": "inconsistent",
-  "confidence": 0.5,
-  "starts": "No, the PUE of Leeds hall is 1.4 (1,260 kW total / 900 kW IT), not 1.25. Check: the reported PUE 1.25 differs "
+  "confidence": 0.99,
+  "starts": "No, the PUE of Leeds hall is 1.4 (1,260 kW total / 900 kW IT), not 1.25."
  },
  {
   "question": "rack B07 power readings today: 08:00 4.1 kW, 10:00 4.6 kW, 12:00 5.3 kW, 14:00 4.8 kW. what was the average and when did it peak?",
@@ -773,8 +773,8 @@
   "question": "Two reports for the same day at the Lyon data centre: the operator's says PUE 1.28, the auditor's meter says 1,008 kW total and 720 kW IT. Do they agree?",
   "facility": "Lyon data centre",
   "verdict": "inconsistent",
-  "confidence": 0.5,
-  "starts": "No, the PUE of Lyon data centre is 1.4 (1,008 kW total / 720 kW IT), not 1.28. Check: the reported PUE 1.28 di"
+  "confidence": 0.99,
+  "starts": "No, the PUE of Lyon data centre is 1.4 (1,008 kW total / 720 kW IT), not 1.28."
  },
  {
   "question": "{\"site\":\"MNL-1\",\"observed_at\":\"2026-12-02T08:30:00+08:00\",\"power_kw\":486.5,\"temperature_c\":24.7,\"pue\":1.46}\nWhen was this taken, in UTC, and what's the PUE?",

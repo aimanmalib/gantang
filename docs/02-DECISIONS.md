@@ -40,7 +40,7 @@ recompute both sides from the recording.
 ## D7. Questions are not stored
 
 The server access log is switched off in code because it would contain the question. One line per request keeps the service name, the verdict, the time and an outline:
-the size to the nearest hundred characters, which documented parameters were filled, and which of eleven fixed marks the text holds (a URL, a table, JSON, a commit hash ...). An
+the size to the nearest hundred characters, which documented parameters were filled, and which of sixteen fixed marks the text holds (a URL, a table, JSON, a commit hash, a word such as "passed" ...). An
 internal error logs its type and position only.
 
 ## D8. An amount without a place lowers the confidence
@@ -497,3 +497,21 @@ instead: 16 of 23 were not looked up.
 - "Verify that PR 12 passed all tests" was answered yes, because the sentence says so. A sentence that asks, or that hands over a claim to verify, no longer counts as a result.
 - "Build 88 succeeded" was read as 88 passed tests. A number after build, run, job, PR or # is its name.
 - The log line got an outline of the question (D7), so that the next refusal can be explained without storing a question.
+
+## D49. A formula has to account for every figure, and a claim is not a reading
+
+The network rejected both services a second time on 25 December 2026 (2 good answers of 5 each; 3 are needed). An independent review found wrong answers at full confidence as well. Adding sentence
+forms one by one did not end that: each new set of questions brought new ones. These rules turn the default round, so that what is not understood lowers the confidence.
+
+- `datacenter-pue`: every figure of the question must appear in the answer, or lead to a number of the answer in one step (a sum, difference, product, ratio or unit conversion with another figure).
+  One that does neither is named ("not used: 72%") and the answer has half confidence. Names, dates and years are not figures. Tables are not held to this: they are read by row.
+- A yes/no question that ends without a yes or a no has half confidence too.
+- A PUE or a load that somebody claims, promises or advertises is compared with the metered figures and never used as one. A contradicted claim is `inconsistent`, at full confidence.
+- The number in "Hall 3" or "Dublin 4" is a name, not a count. A limit is not the draw of one rack. An exhaust or outside temperature is not an inlet.
+- `patch-check`: outcomes told in ordinary sentences are rewritten to the words the reader knows (`config/ci-ayat.yaml`), so there is still one reader. A conclusion that rests on such a sentence
+  alone has half confidence.
+- The last attempt counts, however it is told: re-run, retry, second run, "attempt 3", "the Tuesday run is the final one". A result from before or without the patch is not a result of the patch.
+- What a question asks for ("tell me whether the checks passed") is never evidence. A change to the code without any result gets no conclusion: a diff that applies cleanly has not passed a test.
+- Several devices in one table and none of them named in the question: the first one is not the answer. A total is the sum of its columns when no total is given.
+- One repeated fragment must not cost seconds: rules that compare clauses or figures with each other stop at a fixed number of them.
+- Not covered, and answered at half confidence or not at all: the meaning of a code change, and a load that takes more than two steps to work out.

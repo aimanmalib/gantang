@@ -31,6 +31,9 @@ conclusions:
   scheduled: pending
   manual: pending
 
+# What a table cell says about a check that has no result yet: it has not passed.
+cells: {not run: pending, not started: pending, not yet run: pending, expected: pending, blocked: pending, "n/a": skipped, "-": skipped}
+
 # A project named without its owner (teras/ci_nama.py): the repository of exactly that name with the most stars, if it has at least this many.
 min_stars: 500
 not_projects: [a, an, the, this, that, these, those, my, our, your, his, her, their, its, it, any, all, each, some, every, new, last, latest, next, same, first, whole, github, gitlab, git,
