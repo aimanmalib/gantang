@@ -5,7 +5,7 @@ chains:
   ethereum: {source: ethereum, aliases: [ethereum, ethereum mainnet, eth mainnet, mainnet, erc20, erc-20, l1], native: ETH, wash_blocks: 300}
   polygon: {source: polygon, aliases: [polygon, polygon pos, matic network, pos chain], native: POL, wash_blocks: 1800}
   base: {source: base, aliases: [base, base mainnet], native: ETH, wash_blocks: 1800}
-  arbitrum: {source: arbitrum, aliases: [arbitrum, arbitrum one, arb1], native: ETH, wash_blocks: 14400}
+  arbitrum: {source: arbitrum, aliases: [arbitrum, arbitrum one, arb1], native: ETH}  # no wash_blocks: the free RPCs refuse eth_getLogs (25 Dec 2026)
 tokens:  # symbol (as written, case ignored) -> contract
   ethereum:
     USDC: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
@@ -50,7 +50,6 @@ pools:
     ethereum: {v2: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f", v3: "0x1F98431c8aD98523631AE4a59f267346ea31F984"}
     polygon: {v3: "0x1F98431c8aD98523631AE4a59f267346ea31F984"}
     base: {v3: "0x33128a8fC17869897dcE68Ed026d694621f6FDfD"}
-    arbitrum: {v3: "0x1F98431c8aD98523631AE4a59f267346ea31F984"}
 # ABI pieces, written out so that no keccak library is needed.
 abi:
   total_supply: "0x18160ddd"

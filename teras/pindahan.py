@@ -11,13 +11,15 @@ from itertools import permutations
 
 from teras.soalan import sentences
 
-PARTY = r"(?:(?:wallet|account|address|trader|user|desk|entity)\s+)?(0x[0-9a-fA-F]{4,40}|[A-Z][\w-]{0,30})"
+ROLE = r"(?i:wallet|account|address|trader|user|desk|entity)"
+PARTY = rf"({ROLE}\s+[A-Za-z0-9][\w-]{{0,30}}|0x[0-9a-fA-F]{{4,40}}|[A-Z][\w-]{{0,30}})"  # a role word may name a party by number ("Account 2")
 AMOUNT = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\b"
 UNIT = r"(?:\s+[A-Za-z$][\w.$]{0,11})?"
+FILLER = r"(?:(?:back|the same|another|a further)\s+)?"
 SCALE = {"k": 1000, "thousand": 1000, "m": 10**6, "million": 10**6}
 FORMS = [  # (pattern, sender group, receiver group, amount group); earlier forms claim their words first
-    (re.compile(rf"\b{PARTY}\s+(?:sold|sells|sent|sends|transferred|transfers|paid|pays|moved|moves)\s+{AMOUNT}{UNIT}\s+(?:back\s+)?to\s+{PARTY}"), 1, 4, 2),
-    (re.compile(rf"\b{PARTY}\s+(?:bought|buys|received|receives|got|gets)\s+{AMOUNT}{UNIT}\s+(?:back\s+)?from\s+{PARTY}"), 4, 1, 2),
+    (re.compile(rf"\b{PARTY}\s+(?:sold|sells|sent|sends|transferred|transfers|paid|pays|moved|moves)\s+{FILLER}{AMOUNT}{UNIT}\s+(?:back\s+)?to\s+{PARTY}"), 1, 4, 2),
+    (re.compile(rf"\b{PARTY}\s+(?:bought|buys|received|receives|got|gets)\s+{FILLER}{AMOUNT}{UNIT}\s+(?:back\s+)?from\s+{PARTY}"), 4, 1, 2),
     (re.compile(rf"\b{AMOUNT}{UNIT}\s+from\s+{PARTY}\s+to\s+{PARTY}"), 3, 4, 1),
     (re.compile(rf"\b{PARTY}\s*(?:->|→|=>|to)\s*{PARTY}\s*[:,=]?\s*(?:for\s+)?{AMOUNT}"), 1, 2, 3),
 ]
@@ -30,6 +32,7 @@ def amount_of(match, at):
 
 
 def party(name):
+    name = re.sub(rf"^{ROLE}\s+", "", name)
     return name.lower() if name.lower().startswith("0x") else name
 
 

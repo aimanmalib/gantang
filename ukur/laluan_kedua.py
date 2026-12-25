@@ -188,12 +188,12 @@ def supply(recording, case):
 
 
 def certificate(recording, case):
-    """`openssl s_client -verify_return_error` output saved when the case was recorded: return code 0 = valid."""
+    """`openssl s_client` output saved when the case was recorded: return code 0 and not on the revocation list (`openssl crl`) = valid."""
     output = recording["openssl"][case["openssl"]]
     code = re.search(r"Verify return code: (\d+)", output)
     if "subject=" not in output:
         raise ValueError(f"no certificate in the openssl reading of {case['openssl']}")
-    return {"certificate_valid": int(code[1]) == 0}
+    return {"certificate_valid": int(code[1]) == 0 and "crl: revoked" not in output}
 
 
 def register(recording, case):
@@ -208,7 +208,7 @@ def register(recording, case):
     raise LookupError(case["lei"])
 
 
-WASH_PCT, LIKELY_PCT, MIN_TRADES, MIN_SWAPS = 50, 20, 3, 20
+WASH_PCT, LIKELY_PCT, MIN_TRADES, MIN_SWAPS = 50, 20, 2, 20
 
 
 def grade(share, enough):
@@ -286,7 +286,8 @@ def wash_on_chain(recording, case):
                         total, swaps = total + abs(net), swaps + 1
     counted = sum(2 * min(b, s) for (trader, _), (b, s) in moved.items() if trader in sizes and sizes[trader] <= 23)
     share = Fraction(counted * 100, total) if total else Fraction(0)
-    return {"wash_volume_pct": float(share), "verdict": grade(share, swaps >= MIN_SWAPS)}
+    verdict = grade(share, swaps >= MIN_SWAPS)
+    return {"wash_volume_pct": float(share), "verdict": "likely_wash_trading" if verdict == "wash_trading" else verdict}  # a swap log alone stops at "likely"
 
 
 def wash(recording, case):

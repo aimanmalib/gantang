@@ -288,22 +288,31 @@ An outside review on 25 December 2026 found four sentences answered wrongly at f
 `wash-trading`, `tls-cert`, `company-register` and `token-supply` follow D24: parameters first, free text through listed forms, and anything not understood is
 named back with lower confidence.
 
-- **wash-trading** reads four trade forms ("A sold 500 to B", "X bought 2,000 from Y", "W1 -> W2: 1000", "1.5k from M to N"); a sentence with a figure in none of
-  them is quoted in the answer and the confidence is `partial`. Circular volume is taken in one fixed order (trades with oneself, then two-party round trips,
-  then three-party cycles, each at its smallest leg), so the same trades always give the same share. Without trades, a token or pool address is read on chain:
-  Uniswap v2 / v3 Swap events over a recent block window, a buy as pool -> recipient and a sale as recipient -> pool. On 25 December 2026 the busiest USDC/WETH pool
-  showed 46 % round-trip volume when every recipient counted and 3.5 % when contracts were left out; the round trips were routers, arbitrage and MEV bots. So
-  round trips by contracts are reported and not counted. Whether a recipient is a contract is read in one `eth_call` with no target whose creation code returns
-  EXTCODESIZE for each address: the bytecode itself (1.6 MB for one window) is never downloaded. Thresholds are in `config/servis.yaml`.
+- **wash-trading** reads four trade forms ("A sold 500 to B", "X bought 2,000 from Y", "W1 -> W2: 1000", "1.5k from M to N"), with "back", "the same" or
+  "another" allowed before the amount and a role word naming a party by number ("Account 2"); a sentence with a figure in none of them is quoted in the answer
+  and the confidence is `partial`. Circular volume is taken in one fixed order (trades with oneself, then two-party round trips, then three-party cycles, each
+  at its smallest leg), so the same trades always give the same share. Two trades are enough to judge, because a round trip needs two. Without trades, a token
+  or pool address is read on chain: Uniswap v2 / v3 Swap events over a recent block window, a buy as pool -> recipient and a sale as recipient -> pool. On
+  25 December 2026 the busiest USDC/WETH pool showed 46 % round-trip volume when every recipient counted and 3.5 % when contracts were left out; the round trips
+  were routers, arbitrage and MEV bots. So round trips by contracts are reported and not counted. Whether a recipient is a contract is read in one `eth_call`
+  with no target whose creation code returns EXTCODESIZE for each address: the bytecode itself (1.6 MB for one window) is never downloaded. Even so, one wallet
+  on Polygon made 48 % of the WETH volume in round trips over an hour, most likely an arbitrage bot trading from a plain wallet. A swap log cannot tell the two
+  apart, so on chain the verdict stops at `likely_wash_trading`, at confidence `partial`, and names the wallets; `wash_trading` comes only from trades written in
+  the question. Arbitrum has no block window: its free RPCs refuse `eth_getLogs` (PublicNode asks for a token, dRPC allows 100 blocks), so the answer says so.
+  Thresholds are in `config/servis.yaml`.
 - **tls-cert** makes its own handshake on port 443 after the guard has checked every address of the host, and verifies against the Mozilla roots in `certifi`
   (now a direct dependency). Blocking sockets in a thread are used because asyncio reported a failed verification as a reset connection. The test hosts at
   badssl.com reset about half of all handshakes from our network (OpenSSL saw the same), so a reset is tried up to `tls_attempts` times, and the second
   handshake, which only reads the certificate's dates and names, may fail without losing the verdict. Dates and names are read from the DER bytes directly
-  (`teras/sijil.py`); no certificate library is added. Revocation is not checked, and the answer says so.
+  (`teras/sijil.py`); no certificate library is added. A certificate that passes is looked up in the revocation list (CRL) it names, fetched through the same
+  address guard and kept for an hour: Let's Encrypt, Google and SSL.com lists were 30 to 150 KB on 25 December 2026. Without that check `revoked.badssl.com`
+  was answered as valid. The list's signature is not verified and OCSP is not asked; a certificate that names no list (GitHub's) is valid with "revocation
+  could not be checked" in the answer.
 - **company-register** reads GLEIF only. SEC EDGAR was planned, but its fair access policy asks for a company name and a contact e-mail in the User-Agent, which
   this project does not send; `www.sec.gov` answers our plain one with 403. Names are searched with GLEIF's `entity.names` filter, because legal names in another
   script ("トヨタ自動車株式会社") are not found by `entity.legalName`; a match must equal the legal name, a previous legal name or the legal name in another
-  language after case, punctuation and legal suffixes are removed. A lapsed or retired LEI lowers the confidence to `partial`. For UK companies a Companies House
+  language after case, accents, punctuation and legal suffixes (one word or several, such as "Aktiengesellschaft" or "public limited company") are removed.
+  Words before a name that are lower case or question words ("Registration status of Barclays PLC") are dropped. A lapsed or retired LEI lowers the confidence to `partial`. For UK companies a Companies House
   summary in SQLite (`skrip/ch_sqlite.py`) is read when `GANTANG_CH_DB` names it, and its status decides over GLEIF's; it is not mounted until its reuse terms
   are quoted in `docs/SOURCES.md`.
 - **token-supply** reads `totalSupply()`, `decimals()` and `symbol()` at one numbered block, on Ethereum, Polygon, Base or Arbitrum. A symbol counts only when it
@@ -311,5 +320,6 @@ named back with lower confidence.
   named back as missing input. Balances at the two burn addresses are reported beside the supply, not taken off it.
 - A JSON-RPC call that the contract reverts is now an empty result, not a source that is down; any other RPC error still is.
 - The second path (`ukur/laluan_kedua.py`) decodes the recorded RPC replies, GLEIF records and `openssl s_client` output itself. It found one parser fault before
-  the first commit ("1.5k from M to N" read as "M to N: 1.5"), now a regression test. An `openssl` reading from a reset handshake prints "Verify return code: 0"
-  without a certificate; `skrip/rakam.py` keeps only readings that show one.
+  the first commit ("1.5k from M to N" read as "M to N: 1.5"), now a regression test. For certificates it runs `openssl s_client`, then `openssl x509` and
+  `openssl crl` on the list the certificate names. An `openssl` reading from a reset handshake prints "Verify return code: 0" without a certificate;
+  `skrip/rakam.py` keeps only readings that show one, and stops when a host's certificate is missing from the recording.

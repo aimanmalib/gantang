@@ -162,11 +162,19 @@
 
 - Four more services: `wash-trading`, `tls-cert`, `company-register` and `token-supply` (decision D27). Twelve services are built; none of the four is deployed
   or registered yet.
-- 50 golden cases (12 + 13 + 12 + 13), 23 of them edge cases, recorded from GLEIF, four public RPCs and direct TLS handshakes on 25 December 2026. Their expected
-  answers come from the second path, which reads the same recordings with its own decoding, or `openssl s_client` for certificates.
-- `tls-cert` has guard tests of its own in `ujian/test_pagar.py`: inside addresses, public names that point inside, other ports, and a check that the handshake
-  goes only to the addresses that were checked.
+- 55 golden cases (14 + 14 + 14 + 13), 25 of them edge cases, recorded from GLEIF, four public RPCs, direct TLS handshakes and the revocation lists the
+  certificates name, on 25 December 2026. Their expected answers come from the second path, which reads the same recordings with its own decoding, or
+  `openssl s_client`, `openssl x509` and `openssl crl` for certificates.
+- `tls-cert` has guard tests of its own in `ujian/test_pagar.py`: inside addresses, public names that point inside, other ports, a check that the handshake
+  goes only to the addresses that were checked, and revocation-list addresses inside the network, which are never read.
 - Each service has a judge sheet of ten cases and a version 1 descriptor.
-- Eight deliberate breakages, each in a temporary copy, were caught by a test: dropping the address guard before a handshake, putting the arrow form before
-  "amount from A to B", losing a `False` status from Companies House, treating a reverted call as a source that is down, counting contracts' round trips, not
-  retrying a reset handshake, reading "us" as the United States, and letting another port through.
+- 24 questions in new wordings were written down with their expected answers, then run against the live sources. First run: none wrong at confidence 0.9 or
+  above; three wrong below it ("sold the same 1,000 tokens back" not read, "Registration status of Barclays PLC" read as the name, "Siemens
+  Aktiengesellschaft" not seen as a company name) and three without an answer (parties named "Account 1", Arbitrum logs refused, a TLS host that reset every
+  handshake). After the fixes a second run answered `revoked.badssl.com` as valid at 0.85, which led to the revocation check. Final run: 23 right, one without an
+  answer (`revoked.badssl.com` reset six handshakes in a row), none wrong. These are our own 24 questions, not an outside review. Four of them are now golden
+  cases.
+- Fifteen deliberate breakages, each in a temporary copy, were caught by a test. Among them: dropping the address guard before a handshake or before reading a
+  revocation list, skipping the revocation check, putting the arrow form before "amount from A to B", losing a `False` status from Companies House, treating a
+  reverted call as a source that is down, counting contracts' round trips, letting a swap log say more than "likely", not retrying a reset handshake, reading
+  "us" as the United States, and not folding accents.

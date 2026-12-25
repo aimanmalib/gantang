@@ -32,7 +32,7 @@ def company_of(ask):
     match = name_pattern().search(ask.question)
     if match:
         words = (match.group(1) or match.group(2)).split()
-        while words and words[0] in syarikat.settings()["not_name_start"]:
+        while words and (words[0] in syarikat.settings()["not_name_start"] or words[0].islower()):
             words = words[1:]
         if words:
             return "name", " ".join(words)
@@ -107,7 +107,7 @@ async def answer(ask, client):
     if record is None and not house:
         where = f" in {ask.get('jurisdiction') or place_words}" if place_words else ""
         close = ", ".join(r["attributes"]["entity"]["legalName"]["name"] for r in rows[:3])
-        text = f"Not found: no GLEIF record{where} has the {'legal name' if kind == 'name' else kind} {value}."
+        text = f"Not found: no GLEIF record{where} has the {'legal name' if kind == 'name' else kind} {value.rstrip('.')}."
         text += f" Nearest names returned: {close}." if close else ""
         return reply(text + " Companies without an LEI are not in GLEIF, so this does not show the company does not exist.", verdict="not_found", method=METHOD,
                      confidence="partial", company=value, jurisdiction=jurisdiction, evidence=[reading.evidence()],

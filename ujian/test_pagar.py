@@ -183,3 +183,15 @@ def test_tls_service_connects_only_to_the_checked_addresses():
     body = asyncio.run(run(katalog.live()["tls-cert"], {"host": "good.example"}, client))
     assert body["certificate_valid"] is True
     assert client.reached == [(("93.184.215.14", "2606:2800:21f:cb07:6820:80da:af6b:8b2c"), "good.example", 443)]
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1/list.crl", "http://169.254.169.254/latest/meta-data", "http://inside.example/list.crl", "file:///etc/passwd"])
+def test_a_revocation_list_inside_the_network_is_never_read(url, monkeypatch):
+    """The CRL address comes from the certificate, so it passes the same guard; a refused one leaves the check undone, not the answer."""
+    from teras import sijil
+    client = Handshakes({"good.example": ["93.184.215.14"], "inside.example": ["10.0.0.8"]})
+    monkeypatch.setattr(sijil, "read", lambda der: {"not_after": client.now(), "not_before": client.now(), "serial": 7, "crl": [url], "names": []})
+    sent = []
+    monkeypatch.setattr("httpx.AsyncClient.send", lambda *args, **kwargs: sent.append(args))
+    body = asyncio.run(run(katalog.live()["tls-cert"], {"host": "good.example"}, client))
+    assert body["certificate_valid"] is True and body["revocation"] == "its revocation list could not be read" and sent == []

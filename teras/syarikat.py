@@ -5,6 +5,7 @@ A jurisdiction is a name listed in config/syarikat.yaml. Short codes (US, UK, BV
 import os
 import re
 import sqlite3
+import unicodedata
 from contextlib import closing
 from functools import cache
 from pathlib import Path
@@ -28,14 +29,18 @@ def lei_ok(code):
 
 def key(name):
     """Comparable form of a legal name: lower case, '&' = 'and', punctuation and legal suffixes dropped."""
-    words = re.sub(r"[^\w\s]", " ", name.lower().replace("&", " and ").replace(".", "")).split()  # "p.l.c." = "plc"
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))  # "Nestlé" = "Nestle"
+    words = re.sub(r"[^\w\s]", " ", plain.lower().replace("&", " and ").replace(".", "")).split()  # "p.l.c." = "plc"
+    text = f" {' '.join(words)} "
+    for phrase in sorted((x for x in settings()["suffixes"] if " " in x), key=len, reverse=True):
+        text = text.replace(f" {phrase} ", " ")
     drop = set(settings()["suffixes"])
-    kept = [w for w in words if w not in drop]
+    kept = [w for w in text.split() if w not in drop]
     return " ".join(kept or words)
 
 
 def place(text):
-    """(country code, jurisdiction code, words matched) or (None, None, None). US states give US-XX."""
+    """(country code, jurisdiction code, the words as written) or (None, None, None). US states give US-XX."""
     found = []
     for code, names in settings()["countries"].items():
         for name in names:
@@ -43,11 +48,11 @@ def place(text):
             pattern = rf"(?<![\w.]){re.escape(name.upper() if short else name)}(?![\w])"
             match = re.search(pattern, text, 0 if short else re.I)
             if match:
-                found.append((-len(name), match.start(), code, code, name))
+                found.append((-len(name), match.start(), code, code, match.group()))
     for code, name in settings()["us_states"].items():
         match = re.search(rf"(?<![\w]){re.escape(name)}(?![\w])", text, re.I)
         if match:
-            found.append((-len(name) - 100, match.start(), "US", f"US-{code}", name))  # a state is more precise than "US"
+            found.append((-len(name) - 100, match.start(), "US", f"US-{code}", match.group()))  # a state is more precise than "US"
     if not found:
         return None, None, None
     _, _, country, jurisdiction, name = min(found)

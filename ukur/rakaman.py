@@ -16,7 +16,7 @@ def http_key(method, url, body):
 class Recorder(Client):
     def __init__(self):
         super().__init__()
-        self.started, self.http, self.dns, self.names, self.tls_seen = super().now(), {}, {}, {}, {}
+        self.started, self.http, self.dns, self.names, self.tls_seen, self.lists = super().now(), {}, {}, {}, {}, {}
 
     async def _http(self, method, url, headers, body):
         status, content = await super()._http(method, url, headers, body)
@@ -38,9 +38,14 @@ class Recorder(Client):
         self.tls_seen[f"{host} {port}"] = outcome
         return outcome
 
+    async def _guarded(self, url):
+        held = await super()._guarded(url)
+        self.lists[url] = held
+        return held
+
     def save(self, name, **more):
         data = {"recorded_at": stamp(self.started), "http": self.http, "dns": self.dns, **more}
-        data |= {"resolve": self.names, "tls": self.tls_seen} if self.names else {}
+        data |= {"resolve": self.names, "tls": self.tls_seen, "guarded": self.lists} if self.names else {}
         FOLDER.mkdir(parents=True, exist_ok=True)
         (FOLDER / f"{name}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -73,6 +78,12 @@ class Replay(Client):
         held = self.data.get("tls", {}).get(f"{host} {port}")
         if held is None or "tls:" in self.drop:
             raise SourceDown(f"{host} did not accept a connection on port {port}")
+        return held
+
+    async def _guarded(self, url):
+        held = self.data.get("guarded", {}).get(url)
+        if held is None or "guarded:" in self.drop:
+            raise OSError("not in the recording")
         return held
 
     async def _udp(self, address, query):

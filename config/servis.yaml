@@ -152,7 +152,7 @@ servis:
     options:
       wash_share_pct: 50        # circular share at or above this = wash_trading
       likely_share_pct: 20      # at or above this = likely_wash_trading; below = organic
-      min_trades: 3             # fewer trades in the question = inconclusive
+      min_trades: 2             # fewer trades in the question = inconclusive (a round trip needs two)
       min_swaps: 20             # fewer swaps in the block window = inconclusive
       max_parties: 40           # above this many parties, three-party cycles are not searched
       concentration_share: 0.5  # one pair carrying this share of the volume is named as a signal

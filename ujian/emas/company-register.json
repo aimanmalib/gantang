@@ -9,6 +9,8 @@
  {"id": "tesla-texas", "params": {"question": "Look up Tesla, Inc. in the Texas company register: is it active?"}, "lei": "54930043XZGB27CTOV49", "expected": {"active": true, "registration_id": "0805587591", "legal_name": "TESLA, INC."}},
  {"id": "deutsche-bank", "params": {"company": "Deutsche Bank Aktiengesellschaft", "jurisdiction": "Germany"}, "lei": "7LTWFZYICNSX8D621K86", "expected": {"active": true, "registration_id": "HRB 30000", "legal_name": "DEUTSCHE BANK AKTIENGESELLSCHAFT"}},
  {"id": "toyota-japan", "params": {"company": "Toyota Motor Corporation", "jurisdiction": "Japan"}, "lei": "5493006W3QUS5LMH6R84", "expected": {"active": true, "registration_id": "1803-01-018771", "legal_name": "トヨタ自動車株式会社"}},
+ {"id": "leading-words-and-long-suffix", "params": {"question": "Registration status of Siemens Aktiengesellschaft in Germany"}, "lei": "W38RGI023J3WT1HWRP32", "expected": {"active": true, "registration_id": "HRB 6684", "legal_name": "Siemens Aktiengesellschaft"}},
+ {"id": "accented-name", "edge": true, "params": {"company": "Nestle S.A.", "jurisdiction": "Switzerland"}, "lei": "KY37LUS27QQX7BB93L28", "expected": {"active": true, "registration_id": "CHE-105.909.036", "legal_name": "NESTLÉ S.A."}},
  {"id": "unknown-company", "edge": true, "params": {"company": "Zzyzx Quantum Pickle Holdings Ltd", "jurisdiction": "United Kingdom"}, "verdict": "not_found"},
  {"id": "unknown-jurisdiction", "edge": true, "params": {"company": "Apple Inc.", "jurisdiction": "Atlantis"}, "verdict": "insufficient_input"}
 ]

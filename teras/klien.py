@@ -1,6 +1,6 @@
 """Read the sources: one client, one time limit, one cache per source.
 
-Everything that leaves the machine passes through `_http`, `_udp`, `_resolve` and `_handshake`, so tests replace those methods with recorded readings.
+Everything that leaves the machine passes through `_http`, `_udp`, `_resolve`, `_handshake` and `_guarded`, so tests replace those methods with recorded readings.
 """
 import asyncio
 import base64
@@ -179,6 +179,15 @@ class Client:
         """The TLS outcome for a host the caller names. The guard checks every address first, in recordings too."""
         addresses = await pagar.public_addresses(host, port, self._resolve)
         return await self._once(("tls", host, port), limits()["guard"]["tls_cache_s"], lambda: self._handshake(addresses, host, port))
+
+    async def _guarded(self, url):
+        """GET an address taken from a certificate, through the same guard as an address in a question."""
+        final, status, _, body, _ = await pagar.guarded_get(url, resolver=self._resolve)
+        return {"url": final, "status": status, "body": base64.b64encode(body).decode(), "read_at": stamp(self.now())}
+
+    async def crl(self, url):
+        """The revocation list a certificate names: {url, status, body (base64), read_at}. Kept for `crl_cache_s`."""
+        return await self._once(("crl", url), limits()["guard"]["crl_cache_s"], lambda: self._guarded(url))
 
     async def ask_nameserver(self, address, name, record_type):
         """Ask one authoritative server directly. The zone owner picks the address, so it has to be public."""

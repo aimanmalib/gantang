@@ -23,7 +23,7 @@ endpoints:
 - path: /m/wash-trading
   external_path: /m/wash-trading
   method: GET
-  description: 'Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted.'
+  description: 'Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted. On chain the verdict is at most likely_wash_trading.'
   intents:
   - WASH_TRADING_DETECTION_GENERAL
   params:

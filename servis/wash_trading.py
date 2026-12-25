@@ -9,7 +9,7 @@ VERSION = "1.0.0"
 METHOD = ("Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then "
           "three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool "
           "address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by "
-          "recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted.")
+          "recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted. On chain the verdict is at most likely_wash_trading.")
 WHY_DISTINCT = "Computes the circular share of the volume itself, from the trades given or from swap events read on chain, and shows every loop it counted."
 EXAMPLE = "A sold 500 XYZ to B, B sold 500 XYZ to C and C sold 500 XYZ back to A. Is this wash trading?"
 
@@ -68,8 +68,27 @@ def from_trades(ask, edges, unread):
                                                "A loop proves circular flow, not intent: market makers can also trade back and forth."])
 
 
+def wallets(edges, names, counted):
+    """[(wallet, its round-trip volume)] for counted wallets, largest first."""
+    flows = {}
+    for sender, receiver, amount in edges:
+        trader, pool = (sender, receiver) if receiver in names else (receiver, sender)
+        held = flows.setdefault((trader, pool), [Decimal(0), Decimal(0)])
+        held[0 if sender == trader else 1] += amount
+    out = {}
+    for (trader, _), (sold, bought) in flows.items():
+        if counted(trader) and trader not in names:
+            out[trader] = out.get(trader, Decimal(0)) + 2 * min(sold, bought)
+    return sorted(((t, v) for t, v in out.items() if v), key=lambda item: (-item[1], item[0]))
+
+
 async def on_chain(ask, client, goal):
     options, chain = ask.options, goal.chain
+    if "wash_blocks" not in evm.settings()["chains"][chain]:
+        return reply(f"Inconclusive: swap events on {chain.capitalize()} cannot be read through the free public RPCs this service uses, so no share is given.",
+                     method=METHOD, confidence="none", verdict="inconclusive", fields={"subject": goal.symbol or goal.address, "verdict": "inconclusive",
+                     "signals": [], "summary": "Swap events could not be read on this chain."}, chain=chain, evidence=[],
+                     limitations=["Swap events are read on the chains in config/token.yaml that have a block window."])
     block, _ = await evm.head(client, chain)
     version, pair = await pertukaran.kind(client, chain, goal.address, block)
     if version:
@@ -90,22 +109,29 @@ async def on_chain(ask, client, goal):
     sellers, buyers = {a for a, _, _ in edges if a not in names}, {b for _, b, _ in edges if b not in names}
     both = sorted(sellers & buyers)[:options["max_code_checks"]]
     held = await pertukaran.contracts(client, chain, both, block)
-    found = pindahan.analyse(edges, counted=lambda n: n in names or (held is not None and n in both and n not in held), max_cycle=2)
+    counted = lambda n: n in names or (held is not None and n in both and n not in held)  # noqa: E731
+    found = pindahan.analyse(edges, counted=counted, max_cycle=2)
     share = round(found["share"], 6)
     enough = found["trades"] >= options["min_swaps"] and held is not None
-    verdict = grade(share, enough, options)
+    # A swap log cannot tell a wash trader from an arbitrage or market-making bot that trades from a plain wallet: on chain the verdict stops at "likely".
+    verdict = {"wash_trading": "likely_wash_trading"}.get(grade(share, enough, options), grade(share, enough, options))
+    top = wallets(edges, names, counted)[:3]
     uncounted = found["parts"]["uncounted"] / found["total"] * 100 if found["total"] else Decimal(0)
     signals = [f"{len(both)} recipient{'s' if len(both) != 1 else ''} both bought and sold", f"round trips by contracts, not counted: {uncounted:.2f} % of the volume"]
     if both and held is not None:
         signals.insert(1, f"round trips by wallets that are not contracts: {share:.2f} % of the volume")
+        signals += [f"{w} round-tripped {v / found['total'] * 100:.2f} % of the volume" for w, v in top]
     head = (f"{label(verdict)}: {share:.2f} % of the {short(subject)} volume in {len(pools)} Uniswap pool{'s' if len(pools) > 1 else ''} on {chain} was bought and sold back "
             f"by the same wallet over blocks {first:,}–{block:,} ({found['trades']} swaps).").replace(f" on {chain} ", f" on {chain.capitalize()} ")
     if held is None:
         head += " The check for contracts failed, so no verdict is given."
     elif not enough:
         head += f" Fewer than {options['min_swaps']} swaps is too few to judge."
+    if verdict == "likely_wash_trading" and top:
+        head += (f" Most of it is {', '.join(short(w) for w, _ in top)}; an arbitrage or market-making bot that trades from a plain wallet looks the same in a swap "
+                 "log, so this is a lead to check, not a finding.")
     head += f" Round trips by contracts (routers, arbitrage and MEV bots) were {uncounted:.2f} % and are not counted."
-    return reply(head, method=METHOD, confidence="single" if enough else "partial", verdict=verdict,
+    return reply(head, method=METHOD, confidence="single" if enough and verdict == "organic" else "partial", verdict=verdict,
                  fields={"subject": subject, "verdict": verdict, "wash_volume_pct": share, "signals": signals, "summary": head.split(" Round trips by")[0]},
                  chain=chain, pools=[{"address": pool, "version": v, "tokens": list(p)} for pool, v, p in pools], from_block=first, to_block=block,
                  swaps=found["trades"], evidence=[got[2].evidence(blocks=f"{first}-{block}", pool=pool) for got, (pool, _, _) in zip(read, pools, strict=True)],

@@ -23,7 +23,7 @@ endpoints:
 - path: /m/tls-cert
   external_path: /m/tls-cert
   method: GET
-  description: A TLS handshake is made directly with the host on port 443, using Server Name Indication, after every address of the host is checked to be public. certificate_valid is true when the chain verifies against the Mozilla root store (certifi), the certificate is inside its dates, and it names the host. When verification fails, a second handshake without verification reads the certificate so that its dates and names can be shown.
+  description: A TLS handshake is made directly with the host on port 443, using Server Name Indication, after every address of the host is checked to be public. certificate_valid is true when the chain verifies against the Mozilla root store (certifi), the certificate is inside its dates, and it names the host. A certificate that passes is then looked up in the revocation list (CRL) it names, read through the same address guard. When verification fails, a second handshake without verification reads the certificate so that its dates and names can be shown.
   intents:
   - SSL_VERIFICATION_CERT
   params:

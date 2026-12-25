@@ -136,6 +136,8 @@ def test_lei_check_digits_and_names():
     assert syarikat.lei_ok("HWUPKR0MPOU8FGXBT394") and not syarikat.lei_ok("HWUPKR0MPOU8FGXBT395")
     assert syarikat.key("Apple, Inc.") == syarikat.key("APPLE INC") == "apple"
     assert syarikat.key("Marks & Spencer Group p.l.c.") == syarikat.key("Marks and Spencer Group PLC")
+    assert syarikat.key("Nestlé S.A.") == syarikat.key("NESTLE SA") == "nestle"
+    assert syarikat.key("Toyota Motor Kabushiki Kaisha") == syarikat.key("Toyota Motor Corporation") == "toyota motor"
 
 
 def test_short_country_codes_count_only_in_capitals():
@@ -174,3 +176,36 @@ def test_companies_house_decides_when_it_disagrees_with_gleif(tmp_path, monkeypa
     assert body["active"] is False and body["confidence_rule"] == "differs" and "Liquidation" in body["answer"]
     agreed = ask("company-register", {"company": "Cities Worldwide Limited", "jurisdiction": "UK"})
     assert agreed["confidence_rule"] == "differs" and agreed["active"] is True  # GLEIF says inactive (retired LEI); the register says Active
+
+
+def test_a_swap_log_alone_never_says_more_than_likely(monkeypatch):
+    """One wallet buying and selling back 90 % of a pool's volume may be an arbitrage bot: on chain the verdict stops at likely, at half confidence."""
+    pool, wallet, other = "0x" + "11" * 20, "0x" + "22" * 20, "0x" + "33" * 20
+
+    async def head(*_):
+        return 100, None
+
+    async def kind(*_):
+        return 3, ("0x" + "44" * 20, "0x" + "55" * 20)
+
+    class Reading:
+        def evidence(self, **_):
+            return {"source": "test", "url": "https://example.invalid/", "retrieved_at": "2026-12-25T00:00:00Z"}
+
+    async def swaps(*_):
+        edges = [(wallet, pool, Decimal(45)), (pool, wallet, Decimal(45))] * 20 + [(other, pool, Decimal(10))]
+        return edges, [1] * len(edges), Reading()
+
+    async def contracts(*_):
+        return set()
+
+    for target, name, value in ((evm, "head", head), (pertukaran, "kind", kind), (pertukaran, "swaps", swaps), (pertukaran, "contracts", contracts)):
+        monkeypatch.setattr(target, name, value)
+    body = ask("wash-trading", {"subject": pool})
+    assert body["wash_volume_pct"] == pytest.approx(1800 / 1810 * 100, abs=1e-5)
+    assert body["verdict"] == "likely_wash_trading" and body["confidence_rule"] == "partial" and "not a finding" in body["answer"]
+
+
+def test_a_chain_without_a_block_window_is_not_read():
+    body = ask("wash-trading", {"subject": "ARB on Arbitrum"}, Replay())
+    assert body["verdict"] == "inconclusive" and body["confidence"] == 0 and "wash_volume_pct" not in body

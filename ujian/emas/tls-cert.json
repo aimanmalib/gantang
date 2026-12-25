@@ -5,6 +5,7 @@
  {"id": "self-signed-question", "edge": true, "params": {"question": "Is the TLS certificate of self-signed.badssl.com currently valid and trusted?"}, "openssl": "self-signed.badssl.com", "expected": {"certificate_valid": false}},
  {"id": "wrong-host", "edge": true, "params": {"host": "wrong.host.badssl.com"}, "openssl": "wrong.host.badssl.com", "expected": {"certificate_valid": false}},
  {"id": "untrusted-root", "edge": true, "params": {"question": "Can I trust the HTTPS certificate on untrusted-root.badssl.com?"}, "openssl": "untrusted-root.badssl.com", "expected": {"certificate_valid": false}},
+ {"id": "revoked", "edge": true, "params": {"question": "Is the certificate on revoked.badssl.com valid?"}, "openssl": "revoked.badssl.com", "expected": {"certificate_valid": false}},
  {"id": "url-with-path", "params": {"host": "https://www.wikipedia.org/wiki/Main_Page"}, "openssl": "www.wikipedia.org", "expected": {"certificate_valid": true}},
  {"id": "example-com", "params": {"question": "Check whether example.com has a valid SSL certificate."}, "openssl": "example.com", "expected": {"certificate_valid": true}},
  {"id": "cloudflare-expiry-window", "params": {"question": "Does the certificate of cloudflare.com expire within 3650 days, and is it valid?"}, "openssl": "cloudflare.com", "expected": {"certificate_valid": true}},

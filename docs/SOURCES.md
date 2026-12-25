@@ -34,7 +34,8 @@ resolver: its answer comes from the zone's own name servers, and Google is one o
 
 **Direct TLS handshakes** (`tls-cert`) go to the host named in the question, port 443 only, after every address of the host is checked to be public
 (`teras/pagar.py`). There are no terms to accept; one result per host is kept for five minutes. The certificate is checked against the Mozilla root store
-shipped in `certifi` (MPL-2.0).
+shipped in `certifi` (MPL-2.0). A certificate that passes is looked up in the revocation list (CRL) whose address it carries, published by its issuer for
+anyone to read; the address goes through the same guard (public addresses, ports 80 and 443, at most 1 MB) and each list is kept for an hour.
 
 **Authoritative name servers** (`dns-records`) are asked directly, at most two per question, over the public DNS protocol. There are no terms to accept. Addresses that are not public are refused.
 
