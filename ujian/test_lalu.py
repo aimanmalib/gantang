@@ -489,7 +489,7 @@ def test_new_readings_never_replace_the_older_ones():
         ("UPS Ground", "UPS Ground takes 1 to 5 business days. If shipped on 2025-03-03, when is it due?", "Shipped on 2025-03-03, a parcel"),
         ("UPS Ground", "The delivery window is 3 days. Shipped 2025-03-07, delivered 2025-03-11.", "No, it took 4 days, longer than the window of 3 days"),
         ("USPS Priority Mail", "Is USPS Priority Mail delivered in 2 days?", "USPS Priority Mail takes 2 to 3 days"),
-        ("UPS Ground", "How long does UPS Ground take?", "Not enough input"),
+        ("UPS Ground", "How long does UPS Ground take?", "No published delivery window of UPS Ground"),
     ],
 )
 def test_a_delivery_window_stated_in_the_question(carrier, question, start):
@@ -524,5 +524,5 @@ def test_a_receipt_on_a_further_chain(chain, said):
 
 def test_a_quoted_receipt_on_a_chain_that_is_not_read():
     question = f"Transaction 0x{'5c' * 32} was successful in block 7,000,000."
-    body = ask("tx-receipt", {"question": question, "chain": "sepolia"})
+    body = ask("tx-receipt", {"question": question, "chain": "holesky"})
     assert (body["block_number"], body["status"], body["confidence"]) == (7000000, "confirmed", 0.5)

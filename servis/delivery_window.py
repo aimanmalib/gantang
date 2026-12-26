@@ -6,7 +6,7 @@ from dataclasses import replace
 from teras import lalu, tarikh
 from teras.balasan import missing, reply
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = ("The carrier and service level are found by their listed names. The transit range is the one the carrier publishes for that service, quoted "
           "with its address and the date it was read (config/servis.yaml); a route to a place the service names separately (Alaska, Hawaii) takes that "
           "range. With a ship date, days are counted after it as the carrier counts them (business days, or days without Sundays, or every day), "
@@ -99,6 +99,28 @@ async def holidays_for(client, country, years):
     return days, readings
 
 
+def of_carrier(text, ask, services):
+    """The reply when only a carrier is named: the ranges of its services, or that none is held; None when no carrier is named."""
+    names = sorted({entry["carrier"] for entry in services.values()})
+    carrier = next((name for name in names if re.search(rf"\b{re.escape(name)}\b", text, re.I)), None)
+    if carrier is None:
+        if not ask.get("carrier"):
+            return None
+        given = ask.get("carrier")[:60]
+        return reply(f"No published delivery window of {given} is held here, so none is given.", verdict="not_listed", method=METHOD, confidence="none",
+                     fields={"carrier": given, "transit_days_max": None, "transit_days_min": None, "route": ask.get("route") or None, "is_estimate": None},
+                     limitations=[f"Carriers whose own pages were read: {', '.join(names)}. A window stated in the question is counted for any carrier."])
+    own = [entry for entry in services.values() if entry["carrier"] == carrier]
+    low, high = min(entry["min"] for entry in own), max(entry["max"] for entry in own)
+    each = "; ".join(f"{entry['label'].removeprefix(carrier).strip()} {entry['min']}" + (f" to {entry['max']}" if entry["max"] > entry["min"] else "") for entry in own)
+    where = f" ({ask.get('route')})" if ask.get("route") else ""
+    return reply(f"{carrier}{where} takes {low} to {high} days, depending on the service: {each}.", value=high, unit="days", method=METHOD, confidence="partial",
+                 fields={"carrier": carrier, "transit_days_max": high, "transit_days_min": low, "route": ask.get("route") or None, "is_estimate": True},
+                 evidence=[{"source": carrier, "url": url, "retrieved_at": own[0]["read"], "quote": quote} for url, quote in {e["url"]: e["quote"] for e in own}.items()],
+                 limitations=["No service level was named, so the range over the services held here is given.",
+                              "Days are counted as the carrier counts them for each service: business days for most."])
+
+
 async def answer(ask, client):
     ask = replace(ask, question=lalu.plain_dates(ask.question))   # 12/01/2026
     rule = ask.options
@@ -106,6 +128,8 @@ async def answer(ask, client):
     services, own = found_names(carrier_text, rule["services"]), stated(ask.question)
     if own and (not services or len(tarikh.dates(ask.question, client.now().date())) > 1):  # "takes 2 days?" about a listed service is a claim to hold against its page
         return from_window(own, ask, client.now().date())
+    if not services and (whole := of_carrier(carrier_text, ask, rule["services"])):
+        return whole
     if not services:
         return missing([f"the carrier and service level (one of: {', '.join(entry['label'] for entry in rule['services'].values())})"], EXAMPLE, METHOD)
     key, service = services[0]

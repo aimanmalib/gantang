@@ -8,8 +8,10 @@
  {"id": "lombard", "params": {"question": "What is the attested BTC reserve of Lombard LBTC?"}, "feed": "0x70c158c7731Da2C14BC84aEBa39A4FF703DDc7d2", "expected": {"attested_reserve": 6043753693.21}},
  {"id": "kinesis-silver", "params": {"asset": "KAG"}, "feed": "0x3F0543aA057BcAeA152Fe9462Cb3ffaB305a6F8D", "expected": {"attested_reserve": 3677235278000.0}},
  {"id": "solvbtc", "params": {"asset": "SolvBTC"}, "feed": "0xda9258AFc797Cd64d1b6FC651051224cdAB1B25E", "expected": {"attested_reserve": 5815522741.467186}},
- {"id": "unlisted-usdt", "params": {"question": "What reserves back USDT?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "unlisted-usdt", "params": {"question": "What reserves back USDT?"}, "verdict": "attested_off_chain", "edge": true},
  {"id": "unknown-contract", "params": {"asset": "0x1111111111111111111111111111111111111111"}, "verdict": "not_found", "edge": true},
  {"id": "wbtc-at-block", "params": {"asset": "WBTC", "question": "What was the attested reserve of WBTC at block 21000000?"}, "feed": "0xa81FE04086865e63E12dD3776978E49DEEa2ea4e", "past": 21000000, "expected": {"attested_reserve": 148619432473.12}},
- {"id": "supply-stated", "params": {"asset": "FDUSD", "question": "The attestation shows 2,050,000,000 in assets and 2,000,000,000 tokens outstanding. Is FDUSD fully backed?"}, "stated": ["2050000000", "2000000000"], "edge": true, "expected": {"reserve_ratio": 1.025, "attested_reserve": 2050000000000000.0}}
+ {"id": "supply-stated", "params": {"asset": "FDUSD", "question": "The attestation shows 2,050,000,000 in assets and 2,000,000,000 tokens outstanding. Is FDUSD fully backed?"}, "stated": ["2050000000", "2000000000"], "edge": true, "expected": {"reserve_ratio": 1.025, "attested_reserve": 2050000000000000.0}},
+ {"id": "raw-answer", "params": {"asset": "WBTC", "question": "The feed's latestRoundData() answer is 11749924841613 with 8 decimals. What is the reserve?"}, "raw": ["11749924841613", 8], "edge": true, "expected": {"attested_reserve": 117499248416.13}},
+ {"id": "unknown-asset", "params": {"asset": "GoldToken", "question": "What are its attested reserves?"}, "verdict": "not_found", "edge": true}
 ]

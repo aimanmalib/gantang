@@ -3,17 +3,20 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import lalu
+from teras import evm, lalu
 from teras.balasan import missing, reply
-from teras.nisbah import stated
+from teras.klien import SourceDown
+from teras.nisbah import from_feed, stated
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("The asset is found by its symbol, a listed name or its token contract. Its Proof of Reserve feed (listed in the configuration, each checked by "
           "description()) is read with latestRoundData() and decimals() through a public Ethereum RPC; the block number is read in the same moment. attested_reserve = "
           "the feed's answer / 10^decimals x 10^6, in micro-units of the underlying asset (BTC, ETH, USD, grams of gold, ounces of silver). A block or day the "
-          "question names is read at that block from an archive node. With a reserve and a supply stated in the question, reserve ratio = reserve / supply.")
+          "question names is read at that block from an archive node. Supply = totalSupply() of the token on Ethereum at the same block. With a reserve and a supply "
+          "stated in the question, reserve ratio = reserve / supply. An asset without a feed gets its issuer's own statement, quoted, and no figure.")
 WHY_DISTINCT = "Reads the attestation from the Proof of Reserve contract itself, names the block, the round's update time and the auditor kind, with nothing scraped."
 EXAMPLE = "What reserves back WBTC according to its Proof of Reserve?"
+YES_NO = re.compile(r"(?:^|[.?!,]\s+)(?:is|are|does|do|was|were)\b[^.?!]*\b(?:backed|reserved|collaterali[sz]ed|backing|covered)\b[^.?!]*\?", re.I)
 ADDRESS = re.compile(r"\b0x[0-9a-fA-F]{40}\b")
 
 
@@ -61,12 +64,62 @@ def show(value):
     return f"{value:,.8f}".rstrip("0").rstrip(".")
 
 
+ABOUT_RATIO = re.compile(r"\b(?:ratio|back(?:ed|ing)|collaterali[sz]\w*|supply|supplies|circulat\w+|outstanding|fully|1:1|cover\w*|(?:over|under)-?reserved)\b", re.I)
+
+
+async def on_ethereum(client, contract, block, past):
+    """(tokens issued on Ethereum at a block, reading), or (None, None) when the contract gives none."""
+    abi, at = evm.settings()["abi"], hex(block)
+    try:
+        raw, reading = await lalu.read(client, "ethereum", "eth_call", [{"to": contract, "data": abi["total_supply"]}, at], past)
+        places, _ = await lalu.read(client, "ethereum", "eth_call", [{"to": contract, "data": abi["decimals"]}, at], past)
+        return Decimal(evm.words_of(raw)[0]).scaleb(-evm.words_of(places)[0]), reading
+    except (SourceDown, IndexError):
+        return None, None
+
+
+def raw_answer(reserve, symbol):
+    """The reply for a feed's raw answer with its decimals."""
+    fields = {"attested_reserve": float(reserve * 10**6), "asset": symbol, "block": None, "source": "figures given in the question"}
+    return reply(f"The attested reserve is {show(reserve)} (the raw answer divided by 10 to the power of the decimals).", value=float(reserve * 10**6), unit="micro-units",
+                 method=METHOD, confidence="computed", fields=fields, reserve=float(reserve), limitations=["Converted from the figures in the question; no feed was read."])
+
+
+async def by_issuer(ask, client, symbol, entry):
+    """An asset whose reserves are published by its issuer in reports, not by a feed: who attests, and what is issued on Ethereum."""
+    past = lalu.asked(ask.question, client.now())
+    if past is None:
+        block, _ = await lalu.head(client, "ethereum")
+    else:
+        block = past.block if past.block is not None else (await lalu.block_of(client, "ethereum", past.moment))[0]
+    supply, reading = await on_ethereum(client, entry["contract"], block, bool(past))
+    lead = f"According to {entry['issuer']}, yes. " if YES_NO.search(ask.question) and entry.get("claims_full") else ""
+    text = f"{lead}{entry['issuer']} publishes the reserves of {symbol} in reports ({entry['says']}); no on-chain Proof of Reserve of it is read here."
+    if supply is not None:
+        text += f" On Ethereum {supply:,.2f} {symbol} {'were' if past else 'are'} issued {lalu.written(past, block)}."
+    return reply(text, verdict="attested_off_chain", method=METHOD, confidence="partial",
+                 fields={"attested_reserve": None, "asset": symbol, "block": str(block), "source": entry["url"]},
+                 supply_on_ethereum=float(supply) if supply is not None else None,
+                 evidence=[{"source": entry["issuer"], "url": entry["url"], "quote": entry["quote"], "retrieved_at": entry["read"]},
+                           *([reading.evidence(block=block)] if reading else [])],
+                 limitations=["The issuer's statement is quoted, not checked, and no reserve figure is given: send the reserve and the supply of a report to get their ratio.",
+                              "Tokens issued on other chains are not counted."])
+
+
 async def answer(ask, client):
     rule = ask.options
     text = " ".join(part for part in (ask.get("asset"), ask.question) if part)
     found = asset_of(text, rule)
     if figures := stated(ask.question):
         return from_figures(figures, found[0] if found else ask.get("asset") or None)
+    if (raw := from_feed(ask.question)) is not None:
+        return raw_answer(raw, found[0] if found else ask.get("asset") or None)
+    if (found is None or found[1] is None) and (issued := asset_of(text, {"assets": rule["by_issuer"]})) and issued[1]:
+        return await by_issuer(ask, client, *issued)
+    if found is None and (asset := ask.get("asset")[:60]):
+        return reply(f"No Proof of Reserve feed is listed for {asset}, so no attested reserve is given.", verdict="not_found", method=METHOD,
+                     confidence="none", fields={"attested_reserve": None, "asset": asset, "block": None, "source": None},
+                     limitations=[f"Assets with a feed that is read: {', '.join(rule['assets'])}. With a reserve and a supply in the question, their ratio is computed."])
     if found is None:
         return missing([f"the asset (one of {', '.join(rule['assets'])}, or its token contract)"], EXAMPLE, METHOD)
     symbol, entry = found
@@ -87,10 +140,18 @@ async def answer(ask, client):
     notes = [f"The feed was last updated {age_h:.0f} hours ago, more than its heartbeat of {entry['heartbeat_h']} hours."] if late else []
     unit = entry["unit"]
     text = f"The attested reserve of {symbol} {'was' if past else 'is'} {show(reserve)} {unit} ({show(reserve * 10**6)} micro-units), at Ethereum block {block:,}."
+    supply = None
+    if ABOUT_RATIO.search(ask.question) and entry.get("contract"):
+        supply, counted = await on_ethereum(client, entry["contract"], block, bool(past))
+        others += [counted] if counted else []
+    if supply:
+        text += (f" {supply:,.2f} {symbol} {'were' if past else 'are'} issued on Ethereum, so the reserve is {reserve / supply * 100:.4g} % of that supply"
+                 f" ({'at least' if reserve >= supply else 'less than'} 1:1 for the tokens on this chain).")
     return reply(text, value=float(reserve * 10**6), unit=f"micro-{unit}", method=METHOD, confidence="partial" if notes else "single",
                  fields={"attested_reserve": float(reserve * 10**6), "asset": symbol, "block": str(block),
                          "source": f"Chainlink Proof of Reserve feed {entry['feed']} on Ethereum"},
                  reserve=float(reserve), reserve_unit=unit, updated_at=updated.isoformat().replace("+00:00", "Z"), attested_by=entry["kind"],
+                 supply_on_ethereum=float(supply) if supply else None,
                  evidence=[reading.evidence(block=block, round_updated=updated.isoformat().replace("+00:00", "Z")), *(held.evidence() for held in others)],
                  limitations=[*notes, f"What the feed counts is set by its publisher ({entry['kind']}); the figure is the attestation, not an audit by this service.",
-                              "The reserve is not compared with the token's supply: cross-chain reserves back tokens on several chains."])
+                              "A reserve that backs tokens on several chains is larger than the supply on Ethereum alone; supply on other chains is not counted."])

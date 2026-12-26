@@ -1,0 +1,151 @@
+version: '1'
+kind: miner
+slug: gantang-wallet-balance
+name: Gantang wallet-balance
+description: 'ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent. Reads the balance on chain at a stated block, today or years ago, resolves ENS names itself, and divides by the token contract''s own decimals. Sources: public and archive RPC of fourteen EVM chains and Sepolia; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana and Tron RPC. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/wallet-balance
+  external_path: /m/wallet-balance
+  method: GET
+  description: 'Every call is made at one numbered block: the newest, the block asked, or the last block before the time asked (00:00 UTC for a day). Old blocks are read from archive nodes. An ENS name is resolved on Ethereum (EIP-137 namehash, the registry''s resolver, then its addr() record). The coin balance is eth_getBalance; a token balance is balanceOf() on the token''s contract divided by 10^decimals() of that contract. Token symbols are understood only when listed for the chain (config/token.yaml, config/nod.yaml). Bitcoin = confirmed outputs received - spent; Solana = getBalance or the associated token account; Tron = eth_getBalance and balanceOf(). A raw figure in the question (wei, a hex result) is converted.'
+  intents:
+  - WALLET_BALANCE_CHECK_GENERAL
+  params:
+    query:
+      required:
+      - name: address
+        type: string
+        intents:
+        - '*'
+        description: Address or ENS name
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: Chain
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+      - name: token
+        type: string
+        intents:
+        - '*'
+        description: Token symbol or contract address; empty for the chain's native coin
+input_schema:
+  type: object
+  required:
+  - address
+  - chain
+  properties:
+    address:
+      type: string
+      description: Address or ENS name
+    chain:
+      type: string
+      description: Chain
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+    token:
+      type: string
+      description: Token symbol or contract address; empty for the chain's native coin
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    address:
+      type: string
+      description: The blockchain address whose balance is reported
+    chain:
+      type: string
+      description: The chain the balance is on
+    balance:
+      type: number
+      description: Balance held, in whole units of the coin or token (not wei)
+    token_symbol:
+      type: string
+      description: Symbol of the coin or token the balance is in
+    as_of:
+      type: string
+      description: Timestamp of the balance reading
+intent_mapping:
+  WALLET_BALANCE_CHECK_GENERAL:
+    endpoint: /m/wallet-balance
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      address:
+        from: address
+      chain:
+        from: chain
+      token:
+        from: token
+    output:
+      address:
+        path: address
+      chain:
+        path: chain
+      balance:
+        path: balance
+      token_symbol:
+        path: token_symbol
+      as_of:
+        path: as_of
+semantics:
+  supported_intents:
+  - WALLET_BALANCE_CHECK_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

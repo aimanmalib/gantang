@@ -42,6 +42,14 @@ def balance(recording, case):
     if "bitcoin" in case:
         held = json.loads(next(row["body"] for key, row in recording["http"].items() if f"/address/{case['bitcoin']}" in key))["chain_stats"]
         return {"balance": float(Fraction(held["funded_txo_sum"] - held["spent_txo_sum"], 10**8))}
+    if "tron" in case:   # holder and contract as the bytes inside their base58 addresses
+        data = "0x70a08231" + case["tron"][0].rjust(64, "0")
+        raw = next(json.loads(row["body"])["result"] for key, row in recording["http"].items() if data in key and "0x" + case["tron"][1] in key)
+        return {"balance": float(Fraction(int(raw, 16), 10**6))}
+    if "solana_token" in case:   # bytes 64 to 72 of an SPL token account hold the amount, lowest byte first
+        row = next(row for key, row in recording["http"].items() if "getAccountInfo" in key)
+        data = base64.b64decode(json.loads(row["body"])["result"]["value"]["data"][0])
+        return {"balance": float(Fraction(int.from_bytes(data[64:72], "little"), 10 ** case["solana_token"]))}
     if "contract" not in case:
         wei = next(result for params, result in calls(recording, "eth_getBalance", case["past"]) if params[0].lower() == case["holder"].lower() and result)
         return {"balance": float(Fraction(int(wei, 16), 10**18))}
@@ -97,6 +105,8 @@ def reserve(recording, case):
     """The round of the feed at the block of the case, or the two figures typed into the case."""
     if "stated" in case:
         return {"reserve_ratio": round(float(Fraction(case["stated"][0]) / Fraction(case["stated"][1])), 8), "attested_reserve": float(Fraction(case["stated"][0]) * 10**6)}
+    if "raw" in case:
+        return {"attested_reserve": float(Fraction(int(case["raw"][0]), 10 ** case["raw"][1]) * 10**6)}
     raw = next(result for params, result in calls(recording, "eth_call", case["past"]) if params[0]["to"].lower() == case["feed"].lower() and result)
     return {"attested_reserve": float(Fraction(int(raw[66:130], 16), 100))}   # 8 decimals, in millionths of a coin
 
@@ -167,9 +177,9 @@ def by_facts(_, case):
 
 NEW = {"wash-trading": (("facts",), by_facts),
        "paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool), "defi-yield": (("chart",), old_rate), "weather": (("first",), old_sky),
-       "reserve-ratio": (("past", "stated"), reserve), "return-window": (("terms",), days_used),
+       "reserve-ratio": (("past", "stated", "raw"), reserve), "return-window": (("terms",), days_used),
        "tx-receipt": (("quoted", "tx_hash_read"), receipt_text), "delivery-window": (("terms",), weekdays_taken),
-       "gas-fee": (("past", "sum", "wei"), fee), "wallet-balance": (("past", "raw", "bitcoin"), balance), "tvl": (("history",), past_value),
+       "gas-fee": (("past", "sum", "wei"), fee), "wallet-balance": (("past", "raw", "bitcoin", "tron", "solana_token"), balance), "tvl": (("history",), past_value),
        "grid-price": (("node", "area", "parts"), price)}
 
 

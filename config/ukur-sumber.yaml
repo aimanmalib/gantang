@@ -525,6 +525,65 @@ probes:
     expect: result
     min_bytes: 30
     body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x4c4b40']}
+  zksync:
+    source: zksync
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  celo:
+    source: celo
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  mantle:
+    source: mantle
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  sonic:
+    source: sonic
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  sepolia:
+    source: sepolia
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  tron:
+    source: tron
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  archive-celo:
+    source: archive-celo
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x245592a']}
+  archive-mantle:
+    source: archive-mantle
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x4d2f7bc']}
+  archive-mantle-2:
+    source: archive-mantle-2
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x4d2f7bc']}
+  archive-sonic:
+    source: archive-sonic
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x20807e4']}
+  archive-sonic-2:
+    source: archive-sonic-2
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x20807e4']}
+  archive-sepolia:
+    source: archive-sepolia
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x5b8d80']}
+  archive-sepolia-2:
+    source: archive-sepolia-2
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x5b8d80']}
   solana:
     source: solana
     expect: result

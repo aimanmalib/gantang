@@ -10,6 +10,7 @@ FIGURE = rf"[$€£]?\s?(\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*({UNI
 PART = r"(?:cash|treasur\w+|t-?bills|bills|bonds|deposits|repos?|gold|commercial\s+paper|money\s+market\w*)"   # what a reserve is made of
 RESERVE = r"(?:reserves?|assets|collateral|backing|custod\w+|holdings?|held|vaults?|holds)"
 SUPPLY = r"(?:supply|circulat\w+|outstanding|issued|liabilit\w+|minted|tokens?)"
+PEG = re.compile(r"\b1\s?:\s?1\b|\b(?:one|1)[- ](?:to|for)[- ](?:one|1)\b|\b\d+-for-\d+\b")   # a peg is no amount
 REACH = 120   # characters on each side of a figure in which its word is looked for
 WORDS = re.compile(rf"\b(?:({RESERVE})|({SUPPLY})|({PART}))\b", re.I)
 
@@ -25,8 +26,8 @@ def side(text, start, end):
     """"reserve", "supply" or "part" (of a reserve) for the figure at this place: the nearest of the three kinds of words in its own clause, a word after the
     figure winning a tie. "Holds 1.2bn in treasuries" names a part: the verb only says who has it."""
     first, limit = max(start - REACH, 0), min(end + REACH, len(text))   # a word further away says nothing, and a long text stays quick
-    left = max([at + 1 for mark in (";", ". ", ", ", " and ", " while ", " against ", " vs ", " but ") if (at := text.rfind(mark, first, start)) >= 0], default=first)
-    stops = [at for mark in (";", ". ", ", ", "?", " and ", " while ", " against ", " vs ", " but ") if (at := text.find(mark, end, limit)) >= 0]
+    left = max([at + 1 for mark in (";", ". ", ", ", " and ", " while ", " against ", " vs ", " but ", " for ") if (at := text.rfind(mark, first, start)) >= 0], default=first)
+    stops = [at for mark in (";", ". ", ", ", "?", " and ", " while ", " against ", " vs ", " but ", " for ") if (at := text.find(mark, end, limit)) >= 0]
     near = []
     for match in WORDS.finditer(text, left, min(stops, default=limit)):
         far = match.start() - end if match.start() >= end else start - match.end() + 0.5
@@ -36,7 +37,7 @@ def side(text, start, end):
 
 def stated(question):
     """The one reserve and the one supply the question gives, else None."""
-    text, held = question.lower(), {"reserve": [], "supply": [], "part": []}
+    text, held = PEG.sub(" ", question.lower()), {"reserve": [], "supply": [], "part": []}
     for match in re.finditer(r"(?<![\w.,$-])" + FIGURE, text):
         if kind := side(text, match.start(), match.end()):
             held[kind].append(Decimal(match[1].replace(",", "")) * SCALE[match[2] or ""])
@@ -47,3 +48,14 @@ def stated(question):
     if len(held["reserve"]) != 1 or len(held["supply"]) != 1 or not held["supply"][0] or not held["reserve"][0]:
         return None
     return Stated(held["reserve"][0], held["supply"][0], bool(re.search(r"(?:^|[.?!]\s+)(?:is|are|does|do|was)\b[^.?!]*\?", text)))
+
+
+CALLED = r"answer|latestrounddata\s*\(?\)?|latestanswer\s*\(?\)?|returns?|returned|raw(?: (?:value|answer))?|reports?"
+ANSWER = re.compile(rf"(?:{CALLED})`?\s*(?:(?:is|was|of|=|:|returns?|returned|an?|the|answer)\s*){{0,4}}`?(\d{{4,}}|\d{{1,3}}(?:,\d{{3}})+)\b(?!\.\d)", re.I)
+PLACES = re.compile(r"\b(\d{1,2})[- ]decimals?\b|\bdecimals?(?:\s*\(\))?`?\s*(?:is|are|of|=|:|returns?|returned)?\s*`?(\d{1,2})\b", re.I)
+
+
+def from_feed(question):
+    """The reserve of a feed's raw answer that the question gives with its decimals ("answer 5000000000000 with 8 decimals"), or None."""
+    raw, places = ANSWER.search(question), PLACES.search(question)
+    return Decimal(raw[1].replace(",", "")).scaleb(-int(places[1] or places[2])) if raw and places else None

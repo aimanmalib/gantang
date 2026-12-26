@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from teras import kolam, lalu
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = (
     "The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY "
     "(paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only "
@@ -39,7 +39,7 @@ def called(pool):
 def wanted(ask, pools, rule):
     """{project, symbol, chain}: the ids meant, from the parameters first. An empty set means not named."""
     text = ask.question
-    symbol = ask.get("symbol").upper()
+    symbol = re.sub(r"\s*[/–]\s*", "-", ask.get("symbol").strip().upper())
     chain = ask.get("chain")
     project = kolam.projects(ask.get("project") or text, pools, rule["projects"], bool(ask.get("project")))
     asset = [symbol] if symbol else kolam.symbols(without(text, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"]))
@@ -58,12 +58,18 @@ def native(symbols, rule):
     return symbols | {rule["wrapped"][symbol] for symbol in symbols if symbol in rule["wrapped"]}
 
 
+def coins(symbol, rule):
+    """The coins of a pair in any order, a chain's own coin and its wrapped form as one: "ETH-USDC" is "USDC-WETH"."""
+    return frozenset(rule["wrapped"].get(part, part) for part in symbol.split("-"))
+
+
 def fitting(pools, want, rule):
+    pairs = {coins(symbol, rule) for symbol in want["symbol"] if "-" in symbol}
     return [
         pool
         for pool in pools
         if (not want["project"] or pool.project in want["project"])
-        and (not want["symbol"] or pool.symbol in want["symbol"])
+        and (not want["symbol"] or pool.symbol in want["symbol"] or ("-" in pool.symbol and coins(pool.symbol, rule) in pairs))
         and (not want["chain"] or pool.chain in want["chain"])
     ]
 

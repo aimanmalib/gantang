@@ -793,3 +793,5 @@ Six of the eighteen services of wave 3 and earlier were refused on 26 December 2
 - **`malware-hash` takes the place of `datacenter-pue`.** The network scores that intent on two published keys and with a judge, and both keys are among the golden cases. `datacenter-pue` stays online and refused.
 - **Not done.** Energi Data Service (Denmark) is not used: its licence leaves out the prices. PJM, ERCOT, MISO and ISO-NE need a key or an account.
 - **What would refute the cause.** If the repaired services are refused again with past questions answered, the reason is another one, and the next repair starts from the log and not from this section.
+- Fifth release: an asset, token or chain that a service does not know is no missing input. `reserve-ratio` answers with who attests the asset, or says that no feed is listed; `wallet-balance` lists more tokens and
+  chains. The symbols that are also words (LINK, HEX, ENS) count in a question only next to a word about a holding.

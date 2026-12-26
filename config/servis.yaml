@@ -317,7 +317,7 @@ servis:
       spread_pp: 0.5           # pools of one protocol, asset and chain that differ by more percentage points than this make the answer less certain
       others_shown: 3
       assets: [USDC, USDT, DAI, USDS, SUSDS, SUSDE, USDE, GHO, ETH, WETH, STETH, WSTETH, WBTC, BTC, CBBTC, SOL, LINK]  # read in any case; other symbols need capitals
-      projects: {spark: [sparklend, spark-savings], sky: [sky-lending], maker: [sky-lending], morpho: [morpho-blue], curve: [curve-dex, curve-llamalend], compound: [compound-v3, compound-v2], uniswap: [uniswap-v2, uniswap-v3, uniswap-v4]}  # everyday name: the ids in the list
+      projects: {spark: [sparklend, spark-savings], sky: [sky-lending], maker: [sky-lending], morpho: [morpho-blue], curve: [curve-dex, curve-llamalend], compound: [compound-v3, compound-v2], uniswap: [uniswap-v2, uniswap-v3, uniswap-v4], ethena: [ethena-usde], aerodrome: [aerodrome-slipstream, aerodrome-v1, aero-slipstream]}  # everyday name: the ids in the list
       not_symbols: [APY, APR, TVL, DEFI, DeFi, USD, DEX, API, LP]
       wrapped: {USDT: USDT0, ETH: WETH, BTC: WBTC, BNB: WBNB, POL: WPOL, AVAX: WAVAX, MATIC: WMATIC}
       chains: {optimism: OP Mainnet, bnb chain: BSC, binance smart chain: BSC, bnb: BSC, arbitrum one: Arbitrum, mainnet: Ethereum, polygon pos: Polygon}
@@ -585,8 +585,19 @@ servis:
         LBTC: {feed: "0x70c158c7731Da2C14BC84aEBa39A4FF703DDc7d2", unit: BTC, heartbeat_h: 24, kind: "Bitcoin network and cross-chain", names: [Lombard, Lombard BTC, Lombard Staked BTC]}
         SolvBTC: {feed: "0xda9258AFc797Cd64d1b6FC651051224cdAB1B25E", unit: BTC, heartbeat_h: 24, kind: "Bitcoin network and cross-chain", names: [Solv BTC, Solv Bitcoin]}
         uniBTC: {feed: "0xc590D9fb8eE78a0909dFF341ccf717000b7b7fF2", unit: BTC, heartbeat_h: 24, kind: "Bitcoin network and cross-chain", names: [Bedrock uniBTC]}
+      by_issuer:   # no feed: the issuer publishes reports. Quotes and pages read on 26 December 2026; contracts from config/token.yaml and config/nod.yaml
+        USDC: {issuer: Circle, names: [USD Coin], contract: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", claims_full: true, says: "assured every month by an accounting firm", url: "https://www.circle.com/transparency",
+               read: "2026-12-26", quote: "a Big Four accounting firm provides monthly third-party assurance that the value of USDC reserves are greater than the amount of USDC in circulation"}
+        USDT: {issuer: Tether, names: [Tether, Tether USD, USD Tether], contract: "0xdAC17F958D2ee523a2206206994597C13D831ec7", claims_full: true, says: "it states that every token is backed 100 % by its reserves", url: "https://tether.to/en/transparency",
+               read: "2026-12-26", quote: "backed 100% by Tether’s Reserves"}
+        PAXG: {issuer: Paxos, names: [Pax Gold, PAX Gold], contract: "0x45804880De22913dAFE09f4980848ECE6EcbAf78", says: "examined by KPMG since February 2025", url: "https://www.paxos.com/paxg-transparency",
+               read: "2026-12-26", quote: "We publish monthly reserve reports on Paxos-issued digital assets"}
+        PYUSD: {issuer: Paxos, names: [PayPal USD], contract: "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8", says: "examined by KPMG since February 2025", url: "https://www.paxos.com/pyusd-transparency",
+                read: "2026-12-26", quote: "We publish monthly reserve reports on Paxos-issued digital assets"}
+        USDP: {issuer: Paxos, names: [Pax Dollar], contract: "0x8E870D67F660D95d5be530380D0eC0bd388289E1", claims_full: true, says: "examined by KPMG since February 2025", url: "https://www.paxos.com/usdp-transparency",
+               read: "2026-12-26", quote: "Pax Dollar is Paxos’ fully-backed, always available stablecoin"}
     compute: "attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number"
-    sources: "Chainlink Proof of Reserve feeds on Ethereum, read through the public RPC"
+    sources: "Chainlink Proof of Reserve feeds and token supplies on Ethereum, read through the public RPC; the reserve pages of Circle, Tether and Paxos, quoted"
   - name: delivery-window
     module: delivery_window
     slug: gantang-delivery-window
@@ -662,14 +673,14 @@ servis:
       transfer_gas: 21000        # gas of a plain native-coin transfer
       feed_max_age_s: 7200       # an older price feed is named in the limits
       day_samples: 12            # blocks read for the mean of a past day
-      coins: {ETH: ethereum, POL: polygon-ecosystem-token, BNB: binancecoin, AVAX: avalanche-2, xDAI: xdai}   # ids for a past price, or for a coin without a feed below
+      coins: {ETH: ethereum, POL: polygon-ecosystem-token, BNB: binancecoin, AVAX: avalanche-2, xDAI: xdai, CELO: celo, MNT: mantle, S: sonic-3}   # ids for a past price, or for a coin without a feed below
       rollups: [base, arbitrum, optimism, linea, scroll]  # chains whose transactions also pay an L1 data fee, not counted
       gas_words: [gas, gwei, 'fees?', transaction cost, transfer cost]   # a question with none of these and no chain asks for nothing this service knows
       price_feeds:               # Chainlink feeds of the native coins, read with latestRoundData(); description() checked on 26 Dec 2026
         ETH: {chain: ethereum, contract: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", decimals: 8}   # "ETH / USD"
         POL: {chain: polygon, contract: "0xAB594600376Ec9fD91F8e885dADF0CE036862dE0", decimals: 8}    # "MATIC / USD", the coin renamed POL
     compute: "now: next block's base fee + median priority tip of the newest 20 blocks (eth_feeHistory); past block: its base fee + median tip; past day: mean of 12 blocks; transfer fee = 21,000 gas x price x native coin price"
-    sources: "public and archive RPC of ten chains (Ethereum, Polygon, Base, Arbitrum, Optimism, BNB Chain, Avalanche, Gnosis, Linea, Scroll); Chainlink ETH/USD and POL/USD feeds; DefiLlama block numbers and past prices"
+    sources: "public and archive RPC of fourteen chains (Ethereum, Polygon, Base, Arbitrum, Optimism, BNB Chain, Avalanche, Gnosis, Linea, Scroll, zkSync Era, Celo, Mantle, Sonic) and the Sepolia test network; Chainlink ETH/USD and POL/USD feeds; DefiLlama block numbers and past prices"
   - name: grid-price
     module: grid_price
     slug: gantang-grid-price
@@ -783,7 +794,7 @@ servis:
     register: WALLET_BALANCE_CHECK_GENERAL
     later: []
     compute: "ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent"
-    sources: "public and archive RPC of ten EVM chains; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana RPC"
+    sources: "public and archive RPC of fourteen EVM chains and Sepolia; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana and Tron RPC"
   - name: payment-id
     module: payment_id
     slug: gantang-payment-id
@@ -962,7 +973,7 @@ servis:
       tokens_max: 6        # token contracts read per transaction
       not_tokens: [UTC, GMT, EST, EDT, CET, PST, GWEI, USD, JAN, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC, NFT, NFTS]   # capitals after a number that name no token
     compute: "status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount and token compared with them"
-    sources: "public RPC of Ethereum, Polygon, Base, Arbitrum and six further chains"
+    sources: "public RPC of Ethereum, Polygon, Base, Arbitrum and eleven further chains"
   - name: endpoint-health
     module: endpoint_health
     slug: gantang-endpoint-health

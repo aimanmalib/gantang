@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-gas-fee
+name: Gantang gas-fee
+description: 'Now: next block''s base fee + median priority tip of the newest 20 blocks (eth_feeHistory); past block: its base fee + median tip; past day: mean of 12 blocks; transfer fee = 21,000 gas x price x native coin price. Reads the chain''s own fee history at a numbered block, past or present, splits base fee and tip, and prices a transfer with the coin''s price of that time. Sources: public and archive RPC of fourteen chains (Ethereum, Polygon, Base, Arbitrum, Optimism, BNB Chain, Avalanche, Gnosis, Linea, Scroll, zkSync Era, Celo, Mantle, Sonic) and the Sepolia test network; Chainlink ETH/USD and POL/USD feeds; DefiLlama block numbers and past prices. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/gas-fee
+  external_path: /m/gas-fee
+  method: GET
+  description: 'Now: eth_feeHistory over the newest blocks of the chain; gas_price_gwei = the base fee the chain set for the next block + the median of the blocks'' median priority tips. At a past block: the base fee of that block + its median tip, from an archive node; a question about the base fee gets the base fee alone. On a past day, month or year: the mean over blocks spread evenly over it (count in the configuration). transfer_fee_usd = 21,000 gas x the price x the native coin''s dollar price at that time. Figures given in the question (base fee + tip, gas used, wei) are computed without reading a chain.'
+  intents:
+  - GAS_PRICE_GENERAL
+  params:
+    query:
+      required:
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: Blockchain network, e.g. ethereum
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - chain
+  properties:
+    chain:
+      type: string
+      description: Blockchain network, e.g. ethereum
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    chain:
+      type: string
+      description: The chain the gas price is for
+    gas_price_gwei:
+      type: number
+      description: Current gas price in gwei
+    transfer_fee_usd:
+      type: number
+      description: Estimated US dollar cost of a standard 21,000-gas transfer
+    as_of:
+      type: string
+      description: Timestamp of the reading
+intent_mapping:
+  GAS_PRICE_GENERAL:
+    endpoint: /m/gas-fee
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      chain:
+        from: chain
+    output:
+      chain:
+        path: chain
+      gas_price_gwei:
+        path: gas_price_gwei
+      transfer_fee_usd:
+        path: transfer_fee_usd
+      as_of:
+        path: as_of
+semantics:
+  supported_intents:
+  - GAS_PRICE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

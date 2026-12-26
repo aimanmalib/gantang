@@ -186,6 +186,8 @@ def two(text, now):
 
 async def block_of(client, chain, moment):
     """(last block at or before the moment, reading)."""
+    if settings()["chains"][chain]["block_api"] is None:
+        raise SourceDown(f"no list of block times is read for {label(chain)}; name a block instead of a time")
     reading = await client.fetch("block-at", path=f"/{settings()['chains'][chain]['block_api']}/{int(moment.timestamp())}")
     height = reading.json().get("height")
     if not isinstance(height, int):

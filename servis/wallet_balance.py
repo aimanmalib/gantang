@@ -1,20 +1,22 @@
 """Balance of an address or ENS name in a chain's coin or in one ERC-20 token, at the newest block or at a past one."""
 
 import re
+from dataclasses import replace
 from decimal import Decimal
 
-from teras import bukanevm, ens, evm, lalu
+from teras import bukanevm, ens, evm, lalu, lambang
 from teras.ambang import decided
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 METHOD = (
     "Every call is made at one numbered block: the newest, the block asked, or the last block before the time asked (00:00 UTC for a day). Old blocks are read from "
     "archive nodes. An ENS name is resolved on Ethereum (EIP-137 namehash, the registry's resolver, then its addr() record). The coin balance is eth_getBalance; a "
     "token balance is balanceOf() on the token's contract divided by 10^decimals() of that contract. Token symbols are understood only when listed for the chain "
-    "(config/token.yaml, config/nod.yaml). Bitcoin = confirmed outputs received - spent; Solana = getBalance. A raw figure in the question (wei, a hex result) is converted."
+    "(config/token.yaml, config/nod.yaml). Bitcoin = confirmed outputs received - spent; Solana = getBalance or the associated token account; Tron = eth_getBalance and "
+    "balanceOf(). A raw figure in the question (wei, a hex result) is converted."
 )
 WHY_DISTINCT = "Reads the balance on chain at a stated block, today or years ago, resolves ENS names itself, and divides by the token contract's own decimals."
 EXAMPLE = "What was the USDC balance of vitalik.eth on Ethereum at block 21000000?"
@@ -26,6 +28,10 @@ WEI = re.compile(r"(?<![\w.,])(0x[0-9a-f]+|\d{1,3}(?:,\d{3})+|\d+)\s*wei\b", re.
 PLACES = re.compile(r"\b(\d{1,2})[- ]decimals?\b|\bdecimals?\s*(?:\(\))?\s*(?:is|are|of|=|:|returned|returns)?\s*(\d{1,2})\b", re.I)
 
 
+OTHER_NAMES = {"ETH": ("ETHER", "ETHEREUM"), "POL": ("MATIC",), "BNB": ("BINANCE COIN",)}
+ANY_TOKEN = ("ALL", "ANY", "*", "ERC20", "ERC-20", "TOKENS", "ALL TOKENS")
+
+
 def show(value):
     text = f"{value:,.6f}"
     return text.rstrip("0").rstrip(".")
@@ -35,7 +41,7 @@ def short(address):
     return f"{address[:6]}…{address[-4:]}"
 
 
-def holder_and_token(ask):
+def holder_and_token(ask, chain):
     """(holder text, token text or '') from the parameters, else from the question."""
     text = ask.question
     holder, token = ask.get("address"), ask.get("token")
@@ -53,7 +59,7 @@ def holder_and_token(ask):
         if not token:
             rest = ens.NAME.sub(" ", evm.ADDRESS.sub(" ", text))
             symbol = evm.target(rest)
-            token = symbol.symbol if symbol.address else ""
+            token = symbol.symbol if symbol.address else lambang.written(rest, chain)
     return holder.strip(), token.strip()
 
 
@@ -89,14 +95,20 @@ def raw_figure(ask):
 
 
 async def elsewhere(ask, client, chain, address):
-    """Bitcoin and Solana."""
+    """Bitcoin, Solana and Tron."""
     name = chain.capitalize()
     if not address:
         return missing([f"a {name} address"], EXAMPLE, METHOD)
-    if ask.get("token").upper() not in ("", "BTC", "SOL", "BITCOIN", "SOLANA", "NATIVE"):
-        return missing([f"a coin this service reads on {name} (tokens there are not read; {ask.get('token')[:40]} is one)"], EXAMPLE, METHOD)
+    listed, token = bukanevm.tokens(chain), lambang.tidy(ask.get("token"))
+    token = next((symbol for symbol, (contract, _) in listed.items() if contract == ask.get("token")), token)
+    if not token:
+        token = next((symbol for symbol in listed if re.search(rf"\b{symbol}\b", ask.question)), "")
+    if token in ("", bukanevm.COINS[chain], "BITCOIN", "SOLANA", "TRON", "TRONIX", "NATIVE", "NATIVE COIN"):
+        token = None
+    elif token not in listed:
+        return missing([f"a coin or token this service reads on {name} ({', '.join([bukanevm.COINS[chain], *listed])}; not {ask.get('token')[:40]})"], EXAMPLE, METHOD)
     past = lalu.asked(ask.question, client.now())
-    found = await bukanevm.balance(client, chain, address)
+    found = await bukanevm.balance(client, chain, address, token)
     if found is None:
         return missing([f"a valid {name} address ({address} is not one)"], EXAMPLE, METHOD)
     amount, symbol, raw, decimals, when, reading = found
@@ -110,7 +122,10 @@ async def elsewhere(ask, client, chain, address):
         raw_balance=str(raw),
         decimals=decimals,
         evidence=[reading.evidence()],
-        limitations=[*([f"This is the balance now: an old balance on {name} is not read here."] if past else []), "Only the coin itself is read, not tokens."],
+        limitations=[
+            *([f"This is the balance now: an old balance on {name} is not read here."] if past else []),
+            *(["Read from the owner's associated token account."] if token and chain == "solana" else []),
+        ],
     )
 
 
@@ -142,7 +157,19 @@ async def token_state(client, chain, token, address, block, past):
     return (evm.text_of(symbol) or "tokens", places[0], raw[0], reading) if places and raw and places[0] <= 36 else None
 
 
+async def each(ask, client, names):
+    """One reply for "USDC, USDT": a sentence for every token, the figure of the first that has one."""
+    found = [await answer(replace(ask, params=ask.params | {"token": name}), client) for name in names]
+    first = next((body for body in found if body.get("value") is not None), found[0])
+    held = [body for body in found if body.get("value") is not None]
+    if len(held) < 2:
+        return first
+    return first | {"answer": " ".join(body["answer"] for body in held), "balances": {body["unit"]: body["value"] for body in held}}
+
+
 async def answer(ask, client):
+    if names := lambang.several(ask.get("token")):
+        return await each(ask, client, names)
     if converted := raw_figure(ask):
         return converted
     if other := bukanevm.place(f"{ask.get('address')} {ask.question}", ask.get("chain")):
@@ -150,22 +177,25 @@ async def answer(ask, client):
     chain = lalu.chain_in(ask.question, ask.get("chain"))
     unknown = evm.other_chain(ask.question) if chain is None else None
     if unknown or (chain is None and ask.get("chain")):
-        return missing([f"a chain this service reads ({lalu.labels()}, Bitcoin, Solana; not {unknown or ask.get('chain')})"], EXAMPLE, METHOD)
+        return missing([f"a chain this service reads ({lalu.labels()}, Bitcoin, Solana, Tron; not {unknown or ask.get('chain')})"], EXAMPLE, METHOD)
     notes = [] if chain else ["No chain was named, so Ethereum is used."]
     chain = chain or evm.settings()["default_chain"]
     where, native = lalu.label(chain), lalu.native(chain)
-    holder, token = holder_and_token(ask)
+    holder, token = holder_and_token(ask, chain)
     if not holder:
         return missing(["the address (0x followed by 40 hex digits) or ENS name"], EXAMPLE, METHOD)
     if not evm.ADDRESS.fullmatch(holder) and not ens.NAME.fullmatch(holder):
         return missing([f"an address of 0x and 40 hex digits or an ENS name ({holder} is neither)"], EXAMPLE, METHOD)
     if token and not evm.ADDRESS.fullmatch(token):
-        listed, written = lalu.tokens(chain), token.upper().removeprefix("$")
+        listed, written = lalu.tokens(chain), lambang.tidy(token)
         inside = evm.ADDRESS.search(token)
         if inside or written in listed:
             token = inside.group() if inside else listed[written]
-        elif written in (native.upper(), "NATIVE", "NATIVE COIN", "NONE", "NULL", "N/A", "ETHER", "ETHEREUM", "MATIC", where.upper()):
+        elif written in (native.upper(), "NATIVE", "NATIVE COIN", "NONE", "NULL", "N/A", where.upper(), *OTHER_NAMES.get(native, ())):
             token = ""
+        elif written in ANY_TOKEN:
+            token = ""
+            notes.append(f"No single token was named, so the balance in {native} is given.")
         else:
             return missing([f"a token listed for {where} ({', '.join(listed) or 'none'}; not {token}) or its contract address"], EXAMPLE, METHOD)
     past = lalu.asked(ask.question, client.now())

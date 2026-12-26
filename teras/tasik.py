@@ -3,7 +3,7 @@ import asyncio
 import re
 from decimal import Decimal
 
-from teras import evm
+from teras import evm, lalu
 
 FEE = re.compile(r"\b(0\.01|0\.05|0\.3|0\.30|1(?:\.0)?)\s*%")
 TIERS = {"0.01": 100, "0.05": 500, "0.3": 3000, "0.30": 3000, "1": 10000, "1.0": 10000}
@@ -34,7 +34,8 @@ async def side(client, chain, pool, address, block):
 
 
 async def read_pool(client, chain, pool, block, rule):
-    """{"tokens": [...], "liquidity_usd", "priced_by"} or None when the address is no pool."""
+    """{"tokens": [...], "liquidity_usd", "priced_by", "sure_usd"} or None when the address is no pool. sure_usd counts only the tokens with a price from outside the pool:
+    an abandoned pool can hold a price of its own that is off by any factor."""
     abi = evm.settings()["abi"]
     first, second = await asyncio.gather(first_word(client, chain, pool, abi["token0"], block), first_word(client, chain, pool, abi["token1"], block))
     if not first or not second:
@@ -48,6 +49,7 @@ async def read_pool(client, chain, pool, block, rule):
         elif (feed := rule["priced_by_feed"].get(symbol.upper())):
             prices[i], _ = await usd_feed(client, feed, rule)
             how[i] = f"Chainlink {feed} on Ethereum"
+    sure = sum((balance * price for (_, _, balance), price in zip(tokens, prices, strict=True) if price is not None), Decimal(0))
     if None in prices and prices != [None, None]:
         known = 0 if prices[0] is not None else 1
         other = 1 - known
@@ -63,19 +65,39 @@ async def read_pool(client, chain, pool, block, rule):
             prices[other] = prices[known] * (ratio if other == 0 else 1 / ratio)
             how[other] = "the pool's own price"
     if None in prices:
-        return {"addresses": addresses, "tokens": tokens, "liquidity_usd": None, "priced_by": how}
+        return {"addresses": addresses, "tokens": tokens, "liquidity_usd": None, "priced_by": how, "sure_usd": sure}
     value = sum(balance * price for (_, _, balance), price in zip(tokens, prices, strict=True))
-    return {"addresses": addresses, "tokens": tokens, "prices": prices, "liquidity_usd": value, "priced_by": how}
+    return {"addresses": addresses, "tokens": tokens, "prices": prices, "liquidity_usd": value, "priced_by": how, "sure_usd": sure}
+
+
+PAIR = re.compile(r"(?<![\w.])([A-Za-z0-9.]{2,10})\s?[/\-–]\s?([A-Za-z0-9.]{2,10})(?![\w])")
+WRAPPED = {"ETH": "WETH", "ETHER": "WETH", "BTC": "WBTC", "BITCOIN": "WBTC", "POL": "WPOL", "MATIC": "WPOL"}   # a pool holds the wrapped token
+
+
+def pair_in(text, chain):
+    """The contracts of the two tokens named: "ETH/USDC" first, else two listed symbols anywhere; [] when there are no two."""
+    listed = lalu.tokens(chain)
+
+    def symbol(word):
+        word = word.upper()
+        return WRAPPED[word] if WRAPPED.get(word) in listed else word if word in listed else None
+
+    for match in PAIR.finditer(text):
+        first, second = symbol(match[1]), symbol(match[2])
+        if first and second and first != second:
+            return [listed[first], listed[second]]
+    sure = evm.listed(chain)   # outside a pair, a symbol of the longer list counts in capitals only: many are words
+    words = [word for word in re.findall(r"[A-Za-z][A-Za-z0-9.]{1,9}", text) if word.upper() in sure or word.upper() in WRAPPED or (word.isupper() and word in listed)]
+    found = list(dict.fromkeys(held for word in words if (held := symbol(word.rstrip(".")))))[:2]
+    return [listed[name] for name in found] if len(found) == 2 else []
 
 
 async def candidates(client, chain, text, block, rule):
     """Pool addresses for "WETH/USDC 0.05%": the tier written, else every tier and the v2 pair. [] when two listed tokens are not named."""
-    listed = evm.listed(chain)
-    symbols = [word.upper() for word in re.findall(r"[A-Za-z][A-Za-z0-9.]{1,9}", text) if word.upper() in listed]
-    symbols = list(dict.fromkeys(symbols))[:2]
-    if len(symbols) < 2:
+    two = pair_in(text, chain)
+    if not two:
         return []
-    a, b = sorted((listed[symbols[0]], listed[symbols[1]]), key=str.lower)
+    a, b = sorted(two, key=str.lower)
     factories, abi = evm.settings()["pools"]["factories"].get(chain, {}), evm.settings()["abi"]
     fee = FEE.search(text)
     tiers = [TIERS[fee[1]]] if fee else rule["tiers"]

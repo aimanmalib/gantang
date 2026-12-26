@@ -3,17 +3,18 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import perjalanan
+from teras import lalu, perjalanan
 from teras.arah import led
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("Airports: the FAA's National Airspace System status, which lists ground stops, ground delay programs, arrival and departure delays of 15 minutes "
           "or more and closures; an airport it does not list has none of these. London lines: TfL's line status; anything other than good service is a "
           "disruption, and the most severe status is given first. disrupted = at least one of the airports or lines asked has one. A closure notice "
           "that concerns only some aircraft (private or military) is not counted. delay_minutes = the average the FAA gives, else the longest departure delay.")
 WHY_DISTINCT = "Reads the ground stops, delay programs and line statuses the operators themselves publish, and says so when a flight number cannot be checked."
 EXAMPLE = "Are there delays at JFK airport right now? (or: Is the Victoria line running normally?)"
+ROUTE = re.compile(r"\b([A-Z]{3})\s?[-–/>]+\s?([A-Z]{3})\b")
 ALL_AIRPORTS = re.compile(r"\b(?:any|which|what|all|us|u\.s\.|american|busiest)\b[^.?!]{0,40}\bairports\b|"
                           r"\bairports\b[^.?!]{0,40}\b(?:us|u\.s\.|america|country|nationwide)\b", re.I)
 LATER = re.compile(r"\b(?:tomorrow|tonight|next (?:week|month|\w+day)|this weekend|on (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
@@ -25,12 +26,17 @@ def joined(parts):
 
 async def answer(ask, client):
     asked_text = ". ".join(part for part in (ask.get("route_or_flight"), ask.question) if part)
+    asked_text = ROUTE.sub(r"\1 to \2", asked_text)   # "JFK-LAX"
     codes, lines, networks = perjalanan.airports_in(asked_text), perjalanan.lines_in(asked_text), perjalanan.networks_in(asked_text)
     everywhere = not (codes or lines or networks) and bool(ALL_AIRPORTS.search(asked_text))
     flight = perjalanan.flight_in(asked_text)
     unknown = perjalanan.unknown_codes(asked_text, codes)
     if not (codes or lines or networks or flight or unknown or everywhere):
-        return missing(["the route, airport (US) or London line"], EXAMPLE, METHOD)
+        if not (place := ask.get("route_or_flight")[:80]):
+            return missing(["the route, airport (US) or London line"], EXAMPLE, METHOD)
+        return reply(f"No status is read here for {place}: only US airports (FAA) and London lines (TfL) are covered.", verdict="not_available", method=METHOD,
+                     confidence="none", fields=dict.fromkeys(("disrupted", "status", "delay_minutes", "reason")) | {"route_or_flight": place},
+                     limitations=["Other airports, railways and airlines publish their own status; none of it is used here."])
     if not (codes or lines or networks or unknown or everywhere):
         return reply(f"The status of flight {flight} cannot be checked here: neither the FAA nor TfL publishes single flights. Ask about its airports instead.",
                      verdict="not_available", method=METHOD, confidence="none", fields=dict.fromkeys(("disrupted", "status", "delay_minutes", "reason"))
@@ -68,13 +74,14 @@ async def answer(ask, client):
         clear = [place.name for place in known if not place.line]
         said = [f"the FAA reports no ground stop, delay or closure at {' or '.join(clear)}"] if clear else []
         text = "No, " + "; ".join(said + [place.sentence for place in known if place.line]) + "."
-    later = bool(LATER.search(asked_text))
+    later, gone = bool(LATER.search(asked_text)), lalu.asked(ask.question, client.now()) is not None
+    text = f"Now: {text[0].lower() + text[1:]} No record of a past day is read here." if gone else text
     delays = [place.minutes for place in bad if place.minutes is not None]
     notes = [f"Flight {flight} itself was not checked: neither source publishes single flights."] if flight else []
     notes += ["This is the status now, not a forecast for a later day."] if later else []
     notes += [f"{', '.join(code for code in unknown if code not in seen)} is not an airport this service knows."] if set(unknown) - set(seen) else []
     notes += [note for place in places for note in place.notes]
-    doubt = bool(flight or later or set(unknown) - set(seen)) or len(known) < len(places)
+    doubt = bool(flight or later or gone or set(unknown) - set(seen)) or len(known) < len(places)
     return reply(led(ask.question, text), verdict="disrupted" if bad else "normal", method=METHOD, confidence="partial" if doubt else "single",
                  fields={"route_or_flight": joined([place.name for place in places]) if len(places) < 5 else ", ".join(networks) or "US airports", "disrupted": bool(bad),
                          "status": "; ".join(dict.fromkeys(place.status for place in (bad or known)[:4])), "delay_minutes": max(delays) if delays else None,

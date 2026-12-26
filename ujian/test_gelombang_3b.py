@@ -201,7 +201,7 @@ def test_registry_address_is_written_with_its_checksum():
 
 def test_the_address_after_token_is_the_token():
     holder, token = wallet_balance.holder_and_token(Ask("balance of token 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 held by "
-                                                        "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", {}))
+                                                        "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", {}), "ethereum")
     assert (holder, token) == ("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48")
 
 

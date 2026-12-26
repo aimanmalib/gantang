@@ -310,6 +310,62 @@ sources:
     label: Scroll archive node, dRPC public endpoint (read only)
     url: https://scroll.drpc.org
     cache_s: 3600
+  zksync:
+    label: zkSync Era, Tenderly public gateway (read only)
+    url: https://zksync.gateway.tenderly.co
+    cache_s: 60
+  celo:
+    label: Celo, public RPC (read only)
+    url: https://celo-rpc.publicnode.com
+    fallback: [https://celo.drpc.org]
+    cache_s: 60
+  archive-celo:
+    label: Celo archive node, dRPC public endpoint (read only)
+    url: https://celo.drpc.org
+    cache_s: 3600
+  mantle:
+    label: Mantle, public RPC (read only)
+    url: https://mantle-rpc.publicnode.com
+    fallback: [https://mantle.drpc.org]
+    cache_s: 60
+  archive-mantle:
+    label: Mantle archive node, dRPC public endpoint (read only)
+    url: https://mantle.drpc.org
+    cache_s: 3600
+  archive-mantle-2:
+    label: Mantle archive node, Tenderly public gateway (read only)
+    url: https://mantle.gateway.tenderly.co
+    cache_s: 3600
+  sonic:
+    label: Sonic, public RPC (read only)
+    url: https://sonic-rpc.publicnode.com
+    fallback: [https://sonic.drpc.org]
+    cache_s: 60
+  archive-sonic:
+    label: Sonic archive node, dRPC public endpoint (read only)
+    url: https://sonic.drpc.org
+    cache_s: 3600
+  archive-sonic-2:
+    label: Sonic archive node, Tenderly public gateway (read only)
+    url: https://sonic.gateway.tenderly.co
+    cache_s: 3600
+  sepolia:
+    label: Sepolia test network, public RPC (read only)
+    url: https://ethereum-sepolia-rpc.publicnode.com
+    fallback: [https://sepolia.drpc.org]
+    cache_s: 60
+  archive-sepolia:
+    label: Sepolia test network archive node, dRPC public endpoint (read only)
+    url: https://sepolia.drpc.org
+    cache_s: 3600
+  archive-sepolia-2:
+    label: Sepolia test network archive node, Tenderly public gateway (read only)
+    url: https://sepolia.gateway.tenderly.co
+    cache_s: 3600
+  tron:
+    label: Tron, public RPC (read only)
+    url: https://tron-evm-rpc.publicnode.com
+    cache_s: 60
   solana:
     label: Solana, public RPC (read only)
     url: https://solana-rpc.publicnode.com

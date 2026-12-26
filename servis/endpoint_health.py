@@ -1,18 +1,20 @@
 """Is a web address or API answering now: HTTP status, response time and whether the body is JSON, measured by this server."""
 import re
 import statistics
+from dataclasses import replace
 from urllib.parse import urlsplit
 
-from teras import namadomain
+from teras import katalog, lalu, namadomain
 from teras.arah import led, only_first
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
-          "redirects included. Measured from one location.")
+          "redirects included. Measured from one location. Uptime over a period comes from the figures in the question (1 - downtime / period, or 1 - failed / "
+          "all checks) or from the incident history of a public status page.")
 WHY_DISTINCT = "Makes the requests at the moment of the question and reports each try, the status, the median time and the shape of the JSON body."
 EXAMPLE = "Is https://api.github.com up right now?"
 URL = re.compile(r"\bhttps?://[^\s<>\"'`]+", re.I)
@@ -22,6 +24,7 @@ WANTED = re.compile(r"\b(?:return\w*|respond\w*(?: with)?|status(?: code)?(?: of
 OVER = re.compile(r"\b(?:over|above|more than|longer than|slower than|exceed\w*)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
 WITHIN = re.compile(r"\b(?:under|below|within|less than|faster than)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
 JSON = re.compile(r"\bjson\b", re.I)
+UPTIME = re.compile(r"\b(?:up-?time|downtime|down|availability|outages?|failed|failures?)\b", re.I)
 HISTORY = re.compile(r"\b(?:last|past|previous|yesterday|over the|this (?:week|month|year)|historical|history|uptime (?:percentage|for))\b", re.I)
 TIMED = re.compile(r"\b(?:how (?:fast|slow|quick\w*|long)|response times?|respond\w* time|latency|speed|slow\w*|fast\w*|quick\w*|milliseconds?|ms)\b", re.I)
 WORDS = {301: "Moved", 302: "Found", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
@@ -59,8 +62,22 @@ def failed(place, url, reason, tries, notes):
                  limitations=[*notes, "Measured from one location; a network fault between this server and the host looks the same."])
 
 
+async def uptime(ask, client):
+    """The uptime that the question's own figures give, or that a public status page gives for a past period; None when there is neither."""
+    if not UPTIME.search(ask.question):
+        return None
+    held = katalog.live().get("sla-math")
+    body = await held.module.answer(replace(ask, params={}, options=held.entry["options"]), client) if held else {}
+    if body.get("uptime_pct") is None:
+        return None
+    return body | {"up": None, "healthy": None, "status_code": None, "latency_ms": None, "json_valid": None}
+
+
 async def answer(ask, client):
     url = subject(ask.question, ask.options["services"])
+    day = lalu.asked(ask.question, client.now())
+    if (not url or "://" not in ask.question) and (not url or HISTORY.search(ask.question) or day) and (counted := await uptime(ask, client)):
+        return counted
     if not url:
         return missing(["the address (URL or domain) to check"], EXAMPLE, METHOD)
     host = (urlsplit(url).hostname or "") if "[" not in url or "]" in url else ""
@@ -68,10 +85,10 @@ async def answer(ask, client):
         return missing(["a valid address (URL or domain) to check"], EXAMPLE, METHOD)
     if host == "localhost" or host.rsplit(".", 1)[-1].lower() in ask.options["inside_suffixes"]:
         return refused(f"{host} is not a public internet name", METHOD)
-    notes = ["This is one measurement now, not a record of past uptime."] if HISTORY.search(ask.question) else []
+    notes = ["This is one measurement now, not a record of past uptime."] if HISTORY.search(ask.question) or day else []
     left = others(ask.question, url)
     notes = [*only_first(host, left), *notes]
-    rule, past = ask.options, bool(HISTORY.search(ask.question))
+    rule, past = ask.options, bool(HISTORY.search(ask.question) or day)
     place = url if len(url) <= rule["address_shown_max"] else host
     try:
         tries = await client.probe(url, rule["tries"], rule["stop_after_s"], rule["fresh_s"])
@@ -107,7 +124,7 @@ async def answer(ask, client):
     elif not healthy:
         lead = f"No, {place} returned {label}{took}; the server itself is up"
     else:
-        lead = f"Yes, {place} is up and returned {label}{took}{body}"
+        lead = f"{'Now ' if past else 'Yes, '}{place} is up and returned {label}{took}{body}" + ("; its state in the past is not recorded here" if past else "")
     if last["redirects"]:
         notes.append(f"{last['redirects']} redirect{'s' * (last['redirects'] > 1)} led to {urlsplit(last['url']).hostname}.")
     if not last["whole"]:

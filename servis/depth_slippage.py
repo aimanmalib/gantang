@@ -3,7 +3,7 @@ from teras import arkib, evm, lalu
 from teras.balasan import missing, reply
 from teras.tasik import candidates, read_pool
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("The pool is the contract named, or the Uniswap pool of the two listed tokens named (v3 at the fee tier written, else every v3 tier and the v2 "
           "pair, the deepest taken). At one block: token0(), token1(), decimals() and balanceOf(pool) of each. Dollar prices: listed stablecoins = 1; "
           "ETH and BTC tokens from Chainlink's ETH/USD and BTC/USD feeds on Ethereum; any other token from the pool's own price against a priced token "
@@ -21,9 +21,11 @@ async def answer(ask, client):
     rule = ask.options
     text = " ".join(part for part in (ask.get("pool"), ask.get("chain"), ask.question) if part)
     goal = evm.target(text)
-    if goal.other_chain:
-        return missing([f"a chain this service reads ({evm.chains()}); {goal.other_chain} is not one of them"], EXAMPLE, METHOD)
-    chain = goal.chain
+    given = ask.get("chain")
+    other = goal.other_chain or (given if given and evm.chain_in(given) is None and lalu.chain_in("", given) not in evm.settings()["chains"] else None)
+    if other:
+        return missing([f"a chain this service reads ({evm.chains()}); {other} is not one of them"], EXAMPLE, METHOD)
+    chain = lalu.chain_in("", given) if given else goal.chain
     past, today = lalu.asked(ask.question, client.now()), client
     try:
         client, block, head_reading = await arkib.at(today, chain, past) if past else (today, *await evm.head(today, chain))
@@ -43,7 +45,7 @@ async def answer(ask, client):
         return reply(f"{pools[0]} on {chain.capitalize()} is not a pool with token0() and token1() at block {block:,}. No liquidity is given.", verdict="not_a_pool",
                      method=METHOD, confidence="single", fields={"liquidity_usd": None}, evidence=[head_reading.evidence(block=block)],
                      limitations=["Only Uniswap-style pools (v2 pairs and v3 pools) are read."])
-    pool, found = max(read, key=lambda row: row[1]["liquidity_usd"] or 0)
+    pool, found = max(read, key=lambda row: row[1]["sure_usd"])
     names = "/".join(symbol for symbol, _, _ in found["tokens"])
     if found["liquidity_usd"] is None:
         return reply(f"The {names} pool {pool} on {chain.capitalize()} holds tokens that could not be priced. No dollar figure is given.", verdict="unpriced",

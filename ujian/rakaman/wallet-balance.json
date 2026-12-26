@@ -71,6 +71,21 @@
    "read_at": "2026-12-26T19:13:23Z",
    "status": 200
   },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0xdAC17F958D2ee523a2206206994597C13D831ec7\"}, \"0x1481060\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000006\"}",
+   "read_at": "2026-12-26T22:05:24Z",
+   "status": 200
+  },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045\", \"to\": \"0xdAC17F958D2ee523a2206206994597C13D831ec7\"}, \"0x1481060\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x00000000000000000000000000000000000000000000000000000000069385c8\"}",
+   "read_at": "2026-12-26T22:05:24Z",
+   "status": 200
+  },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x95d89b41\", \"to\": \"0xdAC17F958D2ee523a2206206994597C13D831ec7\"}, \"0x1481060\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045553445400000000000000000000000000000000000000000000000000000000\"}",
+   "read_at": "2026-12-26T22:05:24Z",
+   "status": 200
+  },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", \"0x112a880\"]}": {
    "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0xd54076909a93bad129\"}",
    "read_at": "2026-12-26T19:13:21Z",
@@ -174,6 +189,26 @@
   "POST https://polygon-bor-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", \"0x5f13899\"]}": {
    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x202a60d9770e332773\"}\n",
    "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://solana-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"getAccountInfo\", \"params\": [\"FGETo8T8wMcN2wCjav8VK6eh3dLk63evNDPxzLSJra8B\", {\"encoding\": \"base64\"}]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"result\":{\"context\":{\"apiVersion\":\"4.5.2\",\"slot\":486357137},\"value\":{\"data\":[\"xvp6877brTo9ZfNqq8l0MbG75MLS9uDkfKYCA0UvXWF+jAiHYL/eHd3PMsF/IJuCQu5SqvEx+s2I0OosbQsG8lEpNEcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"base64\"],\"executable\":false,\"lamports\":2039310,\"owner\":\"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA\",\"rentEpoch\":18446744073709551615,\"space\":165}},\"id\":1}\n",
+   "read_at": "2026-12-26T22:05:23Z",
+   "status": 200
+  },
+  "POST https://sonic-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x50be99b\",\"id\":1}\n",
+   "read_at": "2026-12-26T22:05:23Z",
+   "status": 200
+  },
+  "POST https://sonic.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", \"0x20807e4\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x38d7ea4c68000\"}",
+   "read_at": "2026-12-26T22:05:23Z",
+   "status": 200
+  },
+  "POST https://tron-evm-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a0823100000000000000000000000089cbcb2372e1c2fbc00f24895a406a0c722c89f3\", \"to\": \"0xa614f803b6fd780986a42c78ec9c7f77e6ded13c\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000187d83411\"}\n",
+   "read_at": "2026-12-26T22:05:22Z",
    "status": 200
   }
  },
