@@ -531,3 +531,14 @@
 - `wash-trading` is at 1.1.0 (decision D61): `teras/tandacuci.py` reads the signs that a question states, and four golden cases were added.
 - Released from commit 87fec29 after the full gate (4,403 tests). `wash-trading` 7148 and `delivery-window` 7257 were updated under the same IDs.
 - Eighteen more guards were each broken in a copy; a test turned red every time.
+
+## 26 December 2026: fourth release
+
+- Plain questions, written without looking at the code and asked of the waiting services, found four wrong answers: a block number before a full stop, a refund when the airline cancels, a fare that is
+  refundable only then, and a state proof of today given for a past block. Each has a test; `fare-rules` 1.0.2 has two more golden cases, `chain-proof` is at 1.2.1.
+- The same questions showed that `reserve-ratio` read "supply of 100 million:" as 100, and gave a ratio of 105,000,000 % at high confidence. A figure followed by a unit that cannot be read is now no
+  figure, the parts of a reserve ("1.2bn in treasuries and 300m in cash") are added up, and a large amount without a clear place gives no ratio at all. `return-window` and `delivery-window` (1.1.1) read
+  12/01/2026; "Fare $500: change fee $75" no longer makes 500 the fee.
+- The full gate refused the first version of that reading: a long repeated text took 1.5 seconds of processor time. The words of a figure are now looked for within 120 characters of it.
+- Local judge, ten cases each, with the new kinds of question among them: `weather`, `depth-slippage`, `defi-yield` and `wash-trading` 9.
+- The node asked `gas-fee` five questions at 21:08 UTC (two of them about a block or a day in the past) and `tx-receipt` four at 20:23; both were put back in the queue without a decision.

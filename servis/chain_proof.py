@@ -4,12 +4,13 @@ import json
 import re
 from decimal import Decimal
 
-from teras import bukti, evm, silang
+from teras import bukti, evm, lalu, silang
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import number
+from teras.tetapan import limits
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 METHOD = ("For an address: each chain's RPC gives a Merkle-Patricia proof of the account; the proof is checked against the state root of a block whose hash is "
           "recomputed from its header, and the proven code hashes are compared. For a transaction: its receipt is read on the chains named, and the token that left the "
           "sender is looked for on the destination chain, same token, same address, amount less a small fee. For a header or proof written in the question: "
@@ -255,4 +256,8 @@ async def answer(ask, client):
         return missing([f"two chains to compare ({evm.chains()})"], EXAMPLE, METHOD)
     if hashes:
         return await transfer_check(ask, client, hashes, chains)
-    return await address_check(ask, client, address.group(), chains)
+    body = await address_check(ask, client, address.group(), chains)
+    if lalu.asked(ask.question, client.now()):   # public nodes prove recent blocks only
+        body |= {"answer": f"Only the present state can be proven here, not the past one asked for. {body['answer']}",
+                 "confidence": min(body["confidence"], limits()["confidence"]["partial"]), "confidence_rule": "partial"}
+    return body

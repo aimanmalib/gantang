@@ -2,15 +2,19 @@
 
 import asyncio
 import datetime as dt
+import json
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from app import run
-from servis import paper_search
-from teras import arkib, cuacalalu, katalog, kolam, pindahan, tandacuci
+from servis import grid_price, paper_search
+from teras import arkib, cuacalalu, katalog, kolam, lalu, pindahan, tandacuci
 from teras.klien import SourceDown
-from ukur.rakaman import Replay
+from ukur.rakaman import FOLDER, Replay
+
+CASES = json.loads((FOLDER.parent / "emas" / "chain-proof.json").read_text(encoding="utf-8"))
 
 NOW = dt.datetime(2026, 12, 26, 12, tzinfo=dt.UTC)
 
@@ -188,3 +192,52 @@ def test_wash_trading_from_facts(question, verdict):
 def test_times_and_prices_do_not_hide_a_trade():
     edges, unread = pindahan.parse("On 1 June 2025 at 10:00 UTC wallet A sold 100 ETH to wallet B at $2,500. 2025-06-01T10:01:00Z B -> A 100.", ("On",))
     assert (len(edges), unread) == (2, [])
+
+
+@pytest.mark.parametrize(
+    ("question", "refund"),
+    [
+        ("Can I get a refund on a basic economy ticket if the airline cancels the flight?", True),
+        ("Is a basic economy ticket refundable within 24 hours of booking, 10 days before departure?", True),
+        ("The fare is refundable only if the airline cancels. Can I cancel for a refund?", False),
+        ("Non-refundable, except if the airline cancels. I want to cancel. Do I get a refund?", False),
+        ("If I cancel my flight, do I get a refund on a non-refundable fare?", False),
+    ],
+)
+def test_a_refund_when_the_airline_would_cancel(question, refund):
+    assert said("fare-rules", question)["refundable"] is refund
+
+
+def test_a_state_proof_of_the_past_is_not_claimed():
+    asked = [case["params"].get("question", "") for case in CASES if "expected" in case]
+    question = next(text for text in asked if "0x" in text and "transaction" not in text)
+    now, then = said("chain-proof", question), said("chain-proof", f"{question} At block 21000000.")
+    assert then["answer"] == f"Only the present state can be proven here, not the past one asked for. {now['answer']}"
+    assert then["confidence"] == 0.5
+
+
+def test_hours_ago_are_counted_from_now():
+    assert lalu.asked("What was the gas price 3 hours ago?", NOW).moment == NOW - dt.timedelta(hours=3)
+    assert lalu.asked("What was the gas price an hour ago?", NOW).moment == NOW - dt.timedelta(hours=1)
+
+
+def test_hours_ago_in_the_time_of_the_market():
+    found = grid_price.moment("NYC zone price 5 hours ago", ZoneInfo("America/New_York"), NOW.replace(minute=20))
+    assert found.isoformat() == "2026-12-26T02:00:00-05:00"
+
+
+@pytest.mark.parametrize(
+    ("service", "question", "start"),
+    [
+        ("return-window", "Bought 11/20/2026, 30-day policy, returning 12/22/2026. Allowed?", "No, 32 days"),
+        ("return-window", "Bought 11/25/2026, 30-day policy, returning 12/22/2026. Allowed?", "Yes, 27 days"),
+        ("delivery-window", "Shipped 12/01/2026, delivered 12/04/2026, promised 2-3 business days. On time?", "Yes, it took 3 business days"),
+    ],
+)
+def test_dates_in_figures(service, question, start):
+    assert said(service, question)["answer"].startswith(start)
+
+
+def test_a_fee_named_after_a_colon_is_not_the_fare():
+    body = said("fare-rules", "Fare $500: change fee $75. New flight costs $600. What do I pay in total to change?")
+    assert body["change_fee"] == 75

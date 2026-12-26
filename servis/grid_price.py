@@ -36,6 +36,8 @@ def moment(text, market_zone, now):
         if found is None:
             return None
         when, timed = found
+        if not ending and lalu.HOURS.search(text):   # "5 hours ago" is counted in UTC; prices are kept per hour
+            return when.replace(minute=0, second=0, microsecond=0).astimezone(market_zone)
         if ending and 1 <= int(ending[1]) <= 24:
             return when.replace(hour=int(ending[1]) - 1, minute=0, tzinfo=market_zone)
         if not timed:  # a time that does not stand beside the date

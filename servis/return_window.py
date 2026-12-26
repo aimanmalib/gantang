@@ -1,15 +1,16 @@
 """Return window of a retailer as its own policy page states it (quoted, with the address and date read), and the last day to return for a purchase date."""
 import datetime as dt
 import re
+from dataclasses import replace
 from functools import cache
 
 import yaml
 
-from teras import tarikh
+from teras import lalu, tarikh
 from teras.balasan import missing, reply
 from teras.tetapan import ROOT
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's "
           "address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for "
           "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = "
@@ -21,6 +22,7 @@ AFTER = re.compile(r"\b(?:after|within|in|at|past)\s+(\d{1,4})\s+days?\b|\b(\d{1
 
 POLICY = re.compile(
     r"\b(\d{1,3})[- ]?(?:calendar )?(?:day|week)s?[- ](?:\w+[- ]){0,2}?(?:return|refund|exchange)s?\b(?! (?:ago|later))"
+    r"|\b(\d{1,3})[- ](?:calendar[- ])?days?[- ]policy\b"
     r"|\b(?:returns?|refunds?|exchanges?|policy|window|returned)\b(?:(?!\bbought\b|\bpurchased?\b|[.?!;]).){0,50}?"
     r"\b(?:within|up to|for|is|of|allows?|under|:)\s+(\d{1,3})\s+(?:calendar )?(?:days?|weeks?)\b(?!\s+(?:ago|later|old))", re.I)
 
@@ -77,6 +79,7 @@ def from_policy(days, ask, today, who):
 
 
 async def answer(ask, client):
+    ask = replace(ask, question=lalu.plain_dates(ask.question))   # 12/01/2026
     text = " ".join(part for part in (ask.get("retailer"), ask.question) if part)
     key = found_retailer(text)
     if own := stated(ask.question):

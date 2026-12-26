@@ -30,16 +30,16 @@
   "bad": "New York over the next 48 hours: high about 27 °C (81 °F), low about 19 °C (66 °F), dry and sunny."
  },
  {
-  "case": "paris-texas",
-  "reference": "Paris, Texas tomorrow: high about 18 °C (64 °F), low about 5.8 °C (42 °F), clear sky, rain unlikely.",
-  "good": "Tomorrow in Paris, Texas will be clear and dry, with a high of 64 °F and a low of 42 °F.",
-  "bad": "Paris, France tomorrow: high about 6 °C (43 °F), low about 2 °C (36 °F), rain likely."
+  "case": "past-day",
+  "reference": "The maximum temperature in London on 1 December 2026 was about 13.0 °C.",
+  "good": "London reached a high of 13.0 °C on 1 December 2026.",
+  "bad": "The maximum temperature in London on 1 December 2026 was about 3 °C."
  },
  {
-  "case": "coordinates",
-  "reference": "At -33.8678, 151.2073 (Sydney) the next 12 hours bring a high of about 18 °C, a low of about 15.3 °C, and rain with thunderstorms likely.",
-  "good": "Sydney's next 12 hours: thunderstorms and rain, 15.3 °C to 18 °C.",
-  "bad": "At -33.8678, 151.2073 the next 12 hours bring a high of about 35 °C and clear, dry skies."
+  "case": "past-month-rain",
+  "reference": "Yes, it rained in Paris in July 2025: about 162.8 mm of precipitation in the month.",
+  "good": "Paris was wet in July 2025, with 162.8 mm of rain.",
+  "bad": "No, July 2025 stayed dry in Paris: no precipitation was recorded."
  },
  {
   "case": "accent-reykjavik",

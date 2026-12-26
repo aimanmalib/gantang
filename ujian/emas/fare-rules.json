@@ -11,5 +11,7 @@
  {"id": "flexible", "params": {"question": "Is this fare refundable? Economy Flex: fully refundable, free changes."}, "model": {"own": true, "change_fee": 0}, "expected": {"refundable": true, "change_fee": 0}},
  {"id": "parameter-only", "params": {"fare": "Economy Light, non-refundable, change fee EUR 70"}, "model": {"own": false, "change_fee": 70}, "expected": {"refundable": false, "change_fee": 70}},
  {"id": "fare-basis-code", "edge": true, "params": {"question": "Is fare basis YLX7NR refundable?"}, "verdict": "unknown"},
- {"id": "nothing-given", "edge": true, "params": {"question": "Can I get my money back?"}, "verdict": "insufficient_input"}
+ {"id": "nothing-given", "edge": true, "params": {"question": "Can I get my money back?"}, "verdict": "insufficient_input"},
+ {"id": "airline-cancels-supposed", "params": {"question": "Can I get a refund on a non-refundable US ticket if the airline cancels the flight?"}, "model": {"own": false, "airline": true}, "expected": {"refundable": true}},
+ {"id": "only-if-the-airline-cancels", "edge": true, "params": {"question": "The fare is refundable only if the airline cancels. Can I cancel for a refund?"}, "model": {"own": false}, "expected": {"refundable": false}}
 ]

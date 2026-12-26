@@ -806,79 +806,6 @@
    ]
   },
   {
-   "service": "depth-slippage",
-   "judge": "adapter 948",
-   "adapter_hash": "d97e47d035cac37e66be5824c2ba7cb0d6d015d774582f9b73c30b56c14d62c7",
-   "answers_sha256": "22d6939261c5d507ec2c0be1bb1f87dff28b42019bd09f3ec4f2b00c77132fc0",
-   "load_s": 5.0,
-   "seconds_per_text": 1.14,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 6,
-   "rows": [
-    {
-     "case": "weth-usdc-005-name",
-     "ours": -0.4115,
-     "good": 0.1884,
-     "bad": -2.2579
-    },
-    {
-     "case": "pool-address-param",
-     "ours": -1.9044,
-     "good": -2.2007,
-     "bad": -4.1403
-    },
-    {
-     "case": "base-deepest-tier",
-     "ours": -1.9018,
-     "good": -3.613,
-     "bad": -3.7718
-    },
-    {
-     "case": "wbtc-weth",
-     "ours": -0.8128,
-     "good": -2.2504,
-     "bad": -1.7595
-    },
-    {
-     "case": "uni-priced-by-pool",
-     "ours": -0.5208,
-     "good": -1.8558,
-     "bad": -1.7911
-    },
-    {
-     "case": "polygon-usdc-weth",
-     "ours": -0.568,
-     "good": -1.4994,
-     "bad": 0.179
-    },
-    {
-     "case": "usdt-weth-03",
-     "ours": -1.0144,
-     "good": -0.5617,
-     "bad": -2.4807
-    },
-    {
-     "case": "dai-usdc-001",
-     "ours": -0.7786,
-     "good": -2.0913,
-     "bad": 0.0035
-    },
-    {
-     "case": "v2-pair-address",
-     "ours": -2.2095,
-     "good": -3.0125,
-     "bad": -3.4973
-    },
-    {
-     "case": "token-not-pool",
-     "ours": 0.6435,
-     "good": 0.6713,
-     "bad": -2.4835
-    }
-   ]
-  },
-  {
    "service": "wallet-balance",
    "judge": "adapter 965",
    "adapter_hash": "ad68e8a8f0e42d1362347697bbbcf3730a284706b28320d680f9b485d1e9ea5f",
@@ -1605,6 +1532,298 @@
      "ours": 6.1653,
      "good": 3.9719,
      "bad": 3.4838
+    }
+   ]
+  },
+  {
+   "service": "weather",
+   "judge": "adapter 980",
+   "adapter_hash": "33bb4a2ff50f26a6da9069028a305b43cbb0bfe30ca7e7b0aec5e71a674c3926",
+   "answers_sha256": "1c9648c9903e12e3642723212ebe33efc6447c41f69356016d9ad63f5fcc5441",
+   "load_s": 6.0,
+   "seconds_per_text": 1.17,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "london-default-window",
+     "ours": 3.3167,
+     "good": -0.9418,
+     "bad": -7.2316
+    },
+    {
+     "case": "tokyo-now",
+     "ours": 2.0978,
+     "good": -0.9917,
+     "bad": -7.1157
+    },
+    {
+     "case": "karachi-now",
+     "ours": 0.6379,
+     "good": 0.9576,
+     "bad": -7.3762
+    },
+    {
+     "case": "kuala-lumpur-tomorrow",
+     "ours": -1.4908,
+     "good": 1.2455,
+     "bad": -5.1098
+    },
+    {
+     "case": "new-york-48-hours",
+     "ours": 5.0537,
+     "good": -5.071,
+     "bad": -5.4592
+    },
+    {
+     "case": "past-day",
+     "ours": 2.9956,
+     "good": -0.5752,
+     "bad": -7.3082
+    },
+    {
+     "case": "past-month-rain",
+     "ours": -0.5086,
+     "good": 1.2003,
+     "bad": -7.9369
+    },
+    {
+     "case": "accent-reykjavik",
+     "ours": -0.9491,
+     "good": 1.0945,
+     "bad": -6.7212
+    },
+    {
+     "case": "lower-case",
+     "ours": -1.0153,
+     "good": 3.0142,
+     "bad": -5.0873
+    },
+    {
+     "case": "far-ahead-one-agency",
+     "ours": -3.4094,
+     "good": 0.8372,
+     "bad": -4.8094
+    }
+   ]
+  },
+  {
+   "service": "depth-slippage",
+   "judge": "adapter 948",
+   "adapter_hash": "d97e47d035cac37e66be5824c2ba7cb0d6d015d774582f9b73c30b56c14d62c7",
+   "answers_sha256": "47495f55ff939da805ac04c1e468d5987e80f9e0c186e2a35da6ea87bf6355a2",
+   "load_s": 6.0,
+   "seconds_per_text": 1.18,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 7,
+   "rows": [
+    {
+     "case": "weth-usdc-005-name",
+     "ours": -0.4115,
+     "good": 0.1884,
+     "bad": -2.2579
+    },
+    {
+     "case": "pool-address-param",
+     "ours": -1.9044,
+     "good": -2.2007,
+     "bad": -4.1403
+    },
+    {
+     "case": "base-deepest-tier",
+     "ours": -1.9018,
+     "good": -3.613,
+     "bad": -3.7718
+    },
+    {
+     "case": "wbtc-weth",
+     "ours": -0.8128,
+     "good": -2.2504,
+     "bad": -1.7595
+    },
+    {
+     "case": "uni-priced-by-pool",
+     "ours": -0.5208,
+     "good": -1.8558,
+     "bad": -1.7911
+    },
+    {
+     "case": "polygon-usdc-weth",
+     "ours": -0.568,
+     "good": -1.4994,
+     "bad": 0.179
+    },
+    {
+     "case": "past-block",
+     "ours": -0.8802,
+     "good": -0.3573,
+     "bad": -1.1241
+    },
+    {
+     "case": "past-day",
+     "ours": 0.1931,
+     "good": -1.3233,
+     "bad": -1.3429
+    },
+    {
+     "case": "v2-pair-address",
+     "ours": -2.2095,
+     "good": -3.0125,
+     "bad": -3.4973
+    },
+    {
+     "case": "token-not-pool",
+     "ours": 0.6435,
+     "good": 0.6713,
+     "bad": -2.4835
+    }
+   ]
+  },
+  {
+   "service": "defi-yield",
+   "judge": "adapter 1041",
+   "adapter_hash": "df73399950e84fbb8d8d0cd6eaf42d8a11c2009cfae62a91f9e301525c3f4023",
+   "answers_sha256": "8bcfa3e573f42b0f972b50ae32f66a10f18e221aa7765e578758ec7833601ad9",
+   "load_s": 4.5,
+   "seconds_per_text": 1.19,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "aave-usdc-ethereum",
+     "ours": 10.2974,
+     "good": 9.9199,
+     "bad": 9.4116
+    },
+    {
+     "case": "compound-usdc-base-params",
+     "ours": 6.804,
+     "good": 10.513,
+     "bad": -9.6784
+    },
+    {
+     "case": "aave-usdt-polygon",
+     "ours": 10.3537,
+     "good": 7.1665,
+     "bad": -3.8081
+    },
+    {
+     "case": "lido-steth",
+     "ours": 9.7345,
+     "good": 10.3545,
+     "bad": 6.3785
+    },
+    {
+     "case": "aave-eth-arbitrum",
+     "ours": 9.9028,
+     "good": 10.0343,
+     "bad": 9.2148
+    },
+    {
+     "case": "spark-usds",
+     "ours": 2.2466,
+     "good": 10.3795,
+     "bad": 0.7933
+    },
+    {
+     "case": "sky-susds",
+     "ours": 10.4191,
+     "good": 10.0875,
+     "bad": 9.9515
+    },
+    {
+     "case": "aave-dai-ethereum",
+     "ours": 10.2378,
+     "good": 10.1375,
+     "bad": 9.6235
+    },
+    {
+     "case": "past-day",
+     "ours": 10.4756,
+     "good": -0.2162,
+     "bad": -7.8183
+    },
+    {
+     "case": "aave-weth-base",
+     "ours": 10.4141,
+     "good": 10.1093,
+     "bad": -7.1449
+    }
+   ]
+  },
+  {
+   "service": "wash-trading",
+   "judge": "adapter 981",
+   "adapter_hash": "079a82ca326244a568b0d3ba9fb6e2bd28c2dc61d8522dd019efed34b2410ee4",
+   "answers_sha256": "c03191cfe04efd0d6c6f0ea3cc733dd165c5beeb32a0f24daa3e56410a9fce21",
+   "load_s": 4.5,
+   "seconds_per_text": 1.18,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "three-party-cycle",
+     "ours": 4.2238,
+     "good": -1.2106,
+     "bad": -7.3452
+    },
+    {
+     "case": "round-trip-arrows",
+     "ours": 5.5786,
+     "good": -3.2087,
+     "bad": -5.6041
+    },
+    {
+     "case": "organic-flow",
+     "ours": -3.8577,
+     "good": -3.6059,
+     "bad": -4.0512
+    },
+    {
+     "case": "self-trade-hex",
+     "ours": 4.5512,
+     "good": -1.9027,
+     "bad": -5.9449
+    },
+    {
+     "case": "trades-with-times-and-prices",
+     "ours": 5.4625,
+     "good": -3.7206,
+     "bad": -5.1748
+    },
+    {
+     "case": "likely-band",
+     "ours": 4.1324,
+     "good": -2.7007,
+     "bad": -7.3435
+    },
+    {
+     "case": "one-trade-only",
+     "ours": -2.0264,
+     "good": -4.8569,
+     "bad": -6.545
+    },
+    {
+     "case": "facts-one-owner",
+     "ours": 5.2346,
+     "good": 4.6227,
+     "bad": -1.5336
+    },
+    {
+     "case": "facts-volume-in-few-hands",
+     "ours": 5.5895,
+     "good": 5.3006,
+     "bad": -2.2838
+    },
+    {
+     "case": "same-amount-back",
+     "ours": 5.4578,
+     "good": -1.1975,
+     "bad": -6.7817
     }
    ]
   }

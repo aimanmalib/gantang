@@ -7,7 +7,7 @@ from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR "
     "259.5(b)(4), a booking "
@@ -40,7 +40,7 @@ def decide(found, rule):
     """(refundable, sentence, rule for the confidence, regulation used or None)."""
     limit = rule["change_international_h"] if found.get("international") else rule["change_domestic_h"]
     airline = (
-        "the airline cancelled the flight"
+        f"the airline {'cancels' if found.get('supposed') else 'cancelled'} the flight"
         if found["cancelled"]
         else f"the airline moved the flight by {found['moved_h']:g} hours (the limit is {rule['change_domestic_h']} hours for domestic and "
         f"{rule['change_international_h']} for international flights)"

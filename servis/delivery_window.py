@@ -1,11 +1,12 @@
 """Transit time of a parcel service as the carrier publishes it, for the route asked; with a ship date, the delivery dates after weekends and public holidays."""
 import datetime as dt
 import re
+from dataclasses import replace
 
-from teras import tarikh
+from teras import lalu, tarikh
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The carrier and service level are found by their listed names. The transit range is the one the carrier publishes for that service, quoted "
           "with its address and the date it was read (config/servis.yaml); a route to a place the service names separately (Alaska, Hawaii) takes that "
           "range. With a ship date, days are counted after it as the carrier counts them (business days, or days without Sundays, or every day), "
@@ -99,6 +100,7 @@ async def holidays_for(client, country, years):
 
 
 async def answer(ask, client):
+    ask = replace(ask, question=lalu.plain_dates(ask.question))   # 12/01/2026
     rule = ask.options
     carrier_text = " ".join(part for part in (ask.get("carrier"), ask.question) if part)
     services, own = found_names(carrier_text, rule["services"]), stated(ask.question)

@@ -24,10 +24,10 @@
   "bad": "Verdict: organic, no wash trading; about 0 % of the volume is circular."
  },
  {
-  "case": "bought-from-form",
-  "reference": "Verdict: wash trading; about 88.9 % of the volume is circular.",
-  "good": "Wash trading: roughly 89 % of the volume goes round in circles.",
-  "bad": "Verdict: organic, no wash trading; about 29 % of the volume is circular."
+  "case": "trades-with-times-and-prices",
+  "reference": "Verdict: wash trading; about 76.9 % of the volume is circular.",
+  "good": "Wash trading: roughly 77 % of the volume goes round in circles.",
+  "bad": "Verdict: organic, no wash trading; about 7 % of the volume is circular."
  },
  {
   "case": "likely-band",
@@ -42,16 +42,16 @@
   "bad": "Verdict: clear wash trading; about 60 % of the volume is circular."
  },
  {
-  "case": "from-to-form",
-  "reference": "Verdict: wash trading; about 94.7 % of the volume is circular.",
-  "good": "Wash trading: roughly 95 % of the volume goes round in circles.",
-  "bad": "Verdict: organic, no wash trading; about 35 % of the volume is circular."
+  "case": "facts-one-owner",
+  "reference": "Verdict: wash trading; both wallets are controlled by the same entity and trade back and forth with no net change in position.",
+  "good": "Yes, this is wash trading: one entity is on both sides of the trades and its position does not change.",
+  "bad": "Verdict: organic, no wash trading; the two wallets are independent and the trades are genuine."
  },
  {
-  "case": "two-trade-round-trip",
-  "reference": "Verdict: wash trading; about 100.0 % of the volume is circular.",
-  "good": "Wash trading: roughly 100 % of the volume goes round in circles.",
-  "bad": "Verdict: organic, no wash trading; about 40 % of the volume is circular."
+  "case": "facts-volume-in-few-hands",
+  "reference": "Verdict: likely wash trading; two wallets carry 92 % of the volume and trade back and forth every 30 seconds.",
+  "good": "Likely wash trading: 92 % of the volume comes from two wallets that trade with each other at fixed intervals.",
+  "bad": "Verdict: organic, no wash trading; the volume is spread over many independent traders."
  },
  {
   "case": "same-amount-back",

@@ -39,7 +39,7 @@ COUNT = rf"(\d{{1,4}}(?:\.\d+)?|(?i:{'|'.join(sorted(WORDS, key=len, reverse=Tru
 UNIT_H = {"minute": 1 / 60, "hour": 1, "day": 24, "week": 168, "month": 720}
 SPAN = rf"{COUNT}[\s-]*(minute|hour|day|week|month)s?"
 BOOKED = re.compile(
-    rf"\b(?:book\w*|bought|purchas\w*|made|reserved|issued|within|only|just)\b[^.?!]{{0,40}}?\b{SPAN}\s+(?:ago|earlier)\b|\b{SPAN}\s+after\s+(?:booking|purchase|buying|i\s+booked|i\s+bought)"
+    rf"\b(?:book\w*|bought|purchas\w*|made|reserved|issued|within|only|just)\b[^.?!]{{0,40}}?\b{SPAN}\s+(?:ago|earlier)\b|\b{SPAN}\s+(?:after|of)\s+(?:the\s+|my\s+)?(?:booking|purchase|buying|i\s+booked|i\s+bought)"
     rf"|\bcancel\w*\s+(?:it\s+)?(?:within\s+)?{SPAN}\s+(?:after|of)\b",
     re.I,
 )
@@ -54,6 +54,11 @@ LEAVES = re.compile(
 CANCELLED = re.compile(
     r"\b(?:airlines?|airways|carrier|they|flight|(?-i:[A-Z][a-z]{2,}))\s+(?:has\s+|have\s+|was\s+|is\s+|been\s+)*cancel+ed\b|\bcancel+ed\s+by\s+the\s+(?:airline|carrier)\b",
     re.I,
+)
+AIRLINE_ONLY = re.compile(r"\s+(?:only|solely|just)\s+(?:if|when|in\s+case)\s+(?:the\s+)?(?:airline|carrier|flight)\b", re.I)
+SUPPOSED = re.compile(   # "a refund if the airline cancels?"; not "refundable only if the airline cancels"
+    r"(?<!only )\b(?:if|when|once|in\s+case)\s+(?:the\s+|my\s+|an?\s+|your\s+)?(?:airline|carrier|flight)\s+(?:is\s+|gets\s+|has\s+|was\s+|has\s+been\s+)?"
+    r"cancel(?:s|led|ed)\b", re.I
 )
 MOVED = re.compile(rf"\b(?:delayed|moved|changed|rescheduled|postponed|late|delay)\b[^.?!]{{0,45}}?\b{SPAN}|\b{SPAN}\s+(?:delay|late|later|earlier\s+than)", re.I)
 NOTICED = re.compile(r"\binternational\b", re.I)
@@ -87,7 +92,7 @@ def labelled(text):
         left = max(money[index - 1].end if index else 0, token.start - 45)
         right = min(money[index + 1].start if index + 1 < len(money) else len(text), token.end + 35)
         before = re.split(r"[;.?!]\s|,\s", text[left : token.start])[-1]
-        after = re.split(r"[;.?!](?:\s|$)|,\s|\s(?:and|with|plus|but)\s", text[token.end : right])[0]
+        after = re.split(r"[:;.?!](?:\s|$)|,\s|\s(?:and|with|plus|but)\s", text[token.end : right])[0]
         kind = "fare" if PRICED.match(after) else None
         for name, words in KINDS.items():
             if kind:
@@ -116,6 +121,8 @@ def stated(text):
     for start, end in sentences(text):
         for match in REFUNDABLE.finditer(text, start, end):
             asked = text[start:end].rstrip().endswith("?")
+            if not asked and AIRLINE_ONLY.match(text, match.end()):
+                return False, False
             if not asked or AS_NOUN.match(text, match.end()):
                 return True, (match.group(1) or "").lower().startswith("part")
     return None, False
@@ -140,6 +147,8 @@ def understand(text, today, rule):
         if found["until"] is None and re.search(r"depart|leav|flight|travel|fly", near):
             found["until"] = float((day - today).days)
     found["cancelled"] = bool(CANCELLED.search(text)) and not re.search(r"\bif\s+(?:the\s+)?(?:airline|flight)\b", text, re.I)
+    found["supposed"] = not found["cancelled"] and any(SUPPOSED.search(text, start, end) for start, end in sentences(text) if text[start:end].rstrip().endswith("?"))
+    found["cancelled"] = found["cancelled"] or found["supposed"]
     moved = MOVED.search(text)
     found["moved_h"] = hours(moved) if moved and not found["cancelled"] else None
     low = text.lower()

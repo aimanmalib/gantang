@@ -17,7 +17,7 @@ from teras.tetapan import ROOT
 
 NUMBER = r"\d{1,3}(?:[,_ ]\d{3})+(?!\d)|\d+"
 BLOCK = re.compile(
-    rf"\bblock(?:[\s_-]*(?:number|height|no\.?|num|tag))?\s*(?:is|was|of|at)?\s*[:=#(]?\s*(0x[0-9a-f]+|{NUMBER})(?![\w.]|\s*(?:confirmations?|blocks?|ago|seconds?|minutes?|gwei|wei)\b)"
+    rf"\bblock(?:[\s_-]*(?:number|height|no\.?|num|tag))?\s*(?:is|was|of|at)?\s*[:=#(]?\s*(0x[0-9a-f]+|{NUMBER})(?!\w|\.\d|\s*(?:confirmations?|blocks?|ago|seconds?|minutes?|gwei|wei)\b)"
     rf"|\bheight\s*(?:of\s*)?[:=#]?\s*({NUMBER})\b|(?<![\w&])#\s?(\d{{5,}}|\d{{1,3}}(?:,\d{{3}})+)\b",
     re.I,
 )
@@ -25,7 +25,10 @@ CLOCK = re.compile(r"^\s*(?:T|,|at|@|-)?\s*(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?(?
 BEFORE = re.compile(r"\b(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?\s*(?:UTC|GMT)?\s*(?:,\s*)?(?:on\s+)?(?:the\s+)?$", re.I)
 UNIX = re.compile(r"(?<![\w.,$#])1[3-9]\d{8}(?![\w.,]*\d)")
 AGO = re.compile(r"\b(\d{1,4}|" + "|".join(WORDS) + r")\s+(day|week|month|year)s?\s+(?:ago|earlier)\b", re.I)
+HOURS = re.compile(r"\b(\d{1,3}|an?|" + "|".join(WORDS) + r")\s+hours?\s+(?:ago|earlier)\b", re.I)
+WEEKDAY = re.compile(r"\blast\s+(mon|tues|wednes|thurs|fri|satur|sun)day\b", re.I)
 ISO = re.compile(r"\b(\d{4})[-/](\d{2})[-/](\d{2})(T(?=\d))?", re.I)
+SLASHED = re.compile(r"(?<![\d/.])(\d{1,2})/(\d{1,2})/((?:19|20)\d\d)(?![\d/])")
 IN_YEAR = re.compile(r"\b(?:in|during|for|of|throughout)\s+((?:19|20)\d\d)\b(?!-)", re.I)
 END = re.compile(rf"\b(end|start|beginning|close|turn)\s+of\s+(?:the\s+year\s+)?(?:{NAME}\s+)?((?:19|20)\d\d)\b", re.I)
 
@@ -100,9 +103,21 @@ def clock(hour, minute, second, half, zone=None):
     return dt.time(hour, minute, second), (-1 if zone and zone[0] == "-" else 1) * (int(digits[:2]) * 60 + int(digits[2:]))
 
 
+def in_order(match):
+    """06/15/2025 and 15/06/2025 as 2025-06-15. When both numbers can be a month, the month comes first, as in the United States; the reply writes the day in words."""
+    first, second = int(match[1]), int(match[2])
+    month, day = (second, first) if first > 12 else (first, second)
+    return f"{match[3]}-{month:02d}-{day:02d}"
+
+
+def plain_dates(text):
+    """The text with every date in figures written year first; dates that were so already keep their length."""
+    return SLASHED.sub(in_order, ISO.sub(lambda m: f"{m[1]}-{m[2]}-{m[3]}{' ' if m[4] else ''}", text))
+
+
 def moment_in(text, now):
     """(moment in UTC, whether a time of day was given) or None."""
-    text = ISO.sub(lambda m: f"{m[1]}-{m[2]}-{m[3]}{' ' if m[4] else ''}", text)  # same length, so positions stay
+    text = plain_dates(text)
     if found := UNIX.search(text):
         return dt.datetime.fromtimestamp(int(found.group()), dt.UTC), True
     for at, day in sorted(tarikh.dates(text, now.date())):
@@ -124,6 +139,12 @@ def moment_in(text, now):
     if found := AGO.search(text):
         count = int(found[1]) if found[1].isdigit() else WORDS[found[1].lower()]
         return midnight - dt.timedelta(days=round(count * UNITS[found[2].lower()])), False
+    if found := HOURS.search(text):
+        count = int(found[1]) if found[1].isdigit() else WORDS.get(found[1].lower(), 1)
+        return now - dt.timedelta(hours=count), True
+    if found := WEEKDAY.search(text):
+        day = ("mon", "tues", "wednes", "thurs", "fri", "satur", "sun").index(found[1].lower())
+        return midnight - dt.timedelta(days=(now.weekday() - day - 1) % 7 + 1), False
     if re.search(r"\byesterday\b", text, re.I):
         return midnight - dt.timedelta(days=1), False
     return None
@@ -158,7 +179,7 @@ def asked(text, now):
 
 def two(text, now):
     """The two different days a question compares, earlier first, or []."""
-    held = ISO.sub(lambda m: f"{m[1]}-{m[2]}-{m[3]}{' ' if m[4] else ''}", text)
+    held = plain_dates(text)
     days = sorted({day for _, day in tarikh.dates(held, now.date()) if day < now.date()})
     return [dt.datetime.combine(day, dt.time(), dt.UTC) for day in days] if len(days) == 2 else []
 
