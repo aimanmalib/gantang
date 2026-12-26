@@ -1,0 +1,62 @@
+[
+ {
+  "case": "walmart-question",
+  "reference": "Walmart accepts returns of most items within 90 days.",
+  "good": "You have 90 days to return most items to Walmart.",
+  "bad": "Walmart accepts returns of most items within 14 days."
+ },
+ {
+  "case": "target-params",
+  "reference": "Target accepts returns of most items within 90 days.",
+  "good": "You have 90 days to return most items to Target.",
+  "bad": "Target accepts returns of most items within 15 days."
+ },
+ {
+  "case": "walmart-tv-after-45-days",
+  "reference": "No, Walmart accepts returns of electronics such as TVs within 30 days, so 45 days is too late.",
+  "good": "Too late: the window for a TV at Walmart is 30 days.",
+  "bad": "Yes, Walmart accepts TV returns within 90 days, so 45 days is fine."
+ },
+ {
+  "case": "ikea-opened",
+  "reference": "IKEA accepts returns of opened products within 180 days.",
+  "good": "You have 180 days to return opened products to IKEA.",
+  "bad": "IKEA accepts returns of opened products within 14 days."
+ },
+ {
+  "case": "ikea-unopened",
+  "reference": "IKEA accepts returns of new and unopened products within 365 days.",
+  "good": "You have 365 days to return new and unopened products to IKEA.",
+  "bad": "IKEA accepts returns of new and unopened products within 30 days."
+ },
+ {
+  "case": "amazon-question",
+  "reference": "Amazon accepts returns of most items within 30 days.",
+  "good": "You have 30 days to return most items to Amazon.",
+  "bad": "Amazon accepts returns of most items within 90 days."
+ },
+ {
+  "case": "apple-params",
+  "reference": "Apple accepts returns of most products within 14 days.",
+  "good": "You have 14 days to return most products to Apple.",
+  "bad": "Apple accepts returns of most products within 60 days."
+ },
+ {
+  "case": "marks-and-spencer-sale",
+  "reference": "Marks & Spencer accepts returns of sale items within 14 days.",
+  "good": "You have 14 days to return sale items to Marks & Spencer.",
+  "bad": "Marks & Spencer accepts returns of sale items within 90 days."
+ },
+ {
+  "case": "nike-bought-on-date",
+  "reference": "Yes, Nike accepts returns within 60 days, so shoes bought on 20 November 2026 can be returned until 19 January 2027.",
+  "good": "You still can: Nike's 60-day window runs until 19 January 2027.",
+  "bad": "No, Nike accepts returns within 14 days only, so the window closed on 4 December 2026."
+ },
+ {
+  "case": "costco-no-limit",
+  "reference": "Costco has no time limit for returns of most items.",
+  "good": "You can return most items to Costco at any time.",
+  "bad": "Costco accepts returns of most items within 30 days."
+ }
+]

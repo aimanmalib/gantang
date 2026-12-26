@@ -1,0 +1,62 @@
+[
+ {
+  "case": "line-closed-partly",
+  "reference": "Yes, the Central line has a part closure on 26 December: no service between White City and Ealing Broadway or Northolt.",
+  "good": "The Central line is partly closed on Boxing Day, west of White City.",
+  "bad": "No, the Central line has a good service."
+ },
+ {
+  "case": "line-good",
+  "reference": "The Victoria line has a good service; there is no disruption.",
+  "good": "No disruption on the Victoria line.",
+  "bad": "The Victoria line is suspended because of a signal failure."
+ },
+ {
+  "case": "elizabeth",
+  "reference": "The Elizabeth line is closed on 25 and 26 December for a planned closure.",
+  "good": "No Elizabeth line trains on Christmas Day and Boxing Day: planned closure.",
+  "bad": "The Elizabeth line has a good service."
+ },
+ {
+  "case": "dlr",
+  "reference": "Yes, the DLR is running with a good service.",
+  "good": "The DLR is running normally.",
+  "bad": "No, the DLR is suspended today."
+ },
+ {
+  "case": "two-lines",
+  "reference": "The Piccadilly line has a part closure (no service between Rayners Lane and Uxbridge) and minor delays; the Jubilee line has no reported problems.",
+  "good": "Yes on the Piccadilly line, which is partly closed west of Rayners Lane; the Jubilee line is fine.",
+  "bad": "Both the Jubilee line and the Piccadilly line have a good service."
+ },
+ {
+  "case": "whole-tube",
+  "reference": "Yes, five Underground lines are disrupted: Central, District, Hammersmith & City, Piccadilly and Waterloo & City.",
+  "good": "There are closures on five lines, among them the Central, District and Piccadilly lines.",
+  "bad": "No, all London Underground lines have a good service."
+ },
+ {
+  "case": "jfk",
+  "reference": "No, there are no FAA-reported delays, ground stops or closures at JFK.",
+  "good": "JFK is operating without reported delays.",
+  "bad": "Yes, JFK has a ground stop with average delays of 90 minutes."
+ },
+ {
+  "case": "route-param",
+  "reference": "There is no reported disruption between LAX and JFK: neither airport has a delay, ground stop or closure.",
+  "good": "LAX and JFK are both operating normally.",
+  "bad": "LAX to JFK is disrupted: JFK is closed because of snow."
+ },
+ {
+  "case": "closed-to-private-jets-only",
+  "reference": "No, San Diego airport is open, with no reported delays for airline flights.",
+  "good": "San Diego International is open.",
+  "bad": "Yes, San Diego airport is closed to all flights."
+ },
+ {
+  "case": "flight-number-only",
+  "reference": "The status of flight BA117 is not available from these sources, which report on airports and lines, not single flights.",
+  "good": "It cannot be said whether BA117 is delayed; single flights are not covered.",
+  "bad": "Yes, flight BA117 is delayed by 3 hours."
+ }
+]

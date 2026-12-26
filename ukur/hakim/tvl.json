@@ -1,0 +1,62 @@
+[
+ {
+  "case": "aave-family",
+  "reference": "The total value locked in Aave is about $14.25 billion.",
+  "good": "Aave has a TVL of roughly $14.3 billion.",
+  "bad": "The total value locked in Aave is about $1.43 billion."
+ },
+ {
+  "case": "lido-param",
+  "reference": "The total value locked in Lido is about $15.09 billion.",
+  "good": "Lido has a TVL of roughly $15.1 billion.",
+  "bad": "The total value locked in Lido is about $1.51 billion."
+ },
+ {
+  "case": "aave-v3",
+  "reference": "The total value locked in Aave V3 is about $12.93 billion.",
+  "good": "Aave V3 has a TVL of roughly $12.9 billion.",
+  "bad": "The total value locked in Aave V3 is about $129 million."
+ },
+ {
+  "case": "on-one-chain",
+  "reference": "The total value locked in Aave V3 on Arbitrum is about $366.9 million.",
+  "good": "Aave V3 on Arbitrum has a TVL of roughly $367 million.",
+  "bad": "The total value locked in Aave V3 on Arbitrum is about $36.7 million."
+ },
+ {
+  "case": "family-on-bnb",
+  "reference": "The total value locked in Aave on BNB Chain is about $156 million.",
+  "good": "Aave on BNB Chain has a TVL of roughly $156 million.",
+  "bad": "The total value locked in Aave on BNB Chain is about $15.6 billion."
+ },
+ {
+  "case": "chain-solana",
+  "reference": "The total value locked in Solana is about $4.09 billion.",
+  "good": "Solana has a TVL of roughly $4.1 billion.",
+  "bad": "The total value locked in Solana is about $40.9 billion."
+ },
+ {
+  "case": "chain-param",
+  "reference": "The total value locked in Base is about $4.15 billion.",
+  "good": "Base has a TVL of roughly $4.2 billion.",
+  "bad": "The total value locked in Base is about $415 million."
+ },
+ {
+  "case": "everyday-name",
+  "reference": "The total value locked in MakerDAO (now Sky) is about $4.69 billion.",
+  "good": "MakerDAO (now Sky) has a TVL of roughly $4.7 billion.",
+  "bad": "The total value locked in MakerDAO (now Sky) is about $46.9 billion."
+ },
+ {
+  "case": "small-letters",
+  "reference": "The total value locked in Pendle is about $468.6 million.",
+  "good": "Pendle has a TVL of roughly $469 million.",
+  "bad": "The total value locked in Pendle is about $4.69 billion."
+ },
+ {
+  "case": "everything",
+  "reference": "The total value locked in DeFi across all chains is about $61.05 billion.",
+  "good": "DeFi across all chains has a TVL of roughly $61 billion.",
+  "bad": "The total value locked in DeFi across all chains is about $610 billion."
+ }
+]

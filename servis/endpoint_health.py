@@ -8,7 +8,7 @@ from teras.arah import led, only_first
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
@@ -23,7 +23,8 @@ OVER = re.compile(r"\b(?:over|above|more than|longer than|slower than|exceed\w*)
 WITHIN = re.compile(r"\b(?:under|below|within|less than|faster than)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
 JSON = re.compile(r"\bjson\b", re.I)
 HISTORY = re.compile(r"\b(?:last|past|previous|yesterday|over the|this (?:week|month|year)|historical|history|uptime (?:percentage|for))\b", re.I)
-WORDS = {200: "OK", 301: "Moved", 302: "Found", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
+TIMED = re.compile(r"\b(?:how (?:fast|slow|quick\w*|long)|response times?|respond\w* time|latency|speed|slow\w*|fast\w*|quick\w*|milliseconds?|ms)\b", re.I)
+WORDS = {301: "Moved", 302: "Found", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
          429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable", 504: "Gateway Timeout"}
 FAILED = {"timeout": "it did not answer in time", "tls": "its TLS certificate or handshake failed", "connection": "the connection failed"}
 
@@ -52,8 +53,8 @@ def milliseconds(match):
     return float(match[1]) * (1 if match[2].lower().startswith("m") else 1000)
 
 
-def failed(host, url, reason, tries, notes):
-    return reply(f"No, {host} is down: {reason}" + (f" in {tries} of {tries} tries" if tries > 1 else "") + ".", verdict="down", method=METHOD, confidence="single",
+def failed(place, url, reason, tries, notes):
+    return reply(f"No, {place} is down: {reason}" + (f" in {tries} of {tries} tries" if tries > 1 else "") + ".", verdict="down", method=METHOD, confidence="single",
                  fields={"up": False, "healthy": False, "status_code": None, "latency_ms": None, "json_valid": None}, url=url, checks=tries, locations=1,
                  limitations=[*notes, "Measured from one location; a network fault between this server and the host looks the same."])
 
@@ -71,38 +72,42 @@ async def answer(ask, client):
     left = others(ask.question, url)
     notes = [*only_first(host, left), *notes]
     rule, past = ask.options, bool(HISTORY.search(ask.question))
+    place = url if len(url) <= rule["address_shown_max"] else host
     try:
         tries = await client.probe(url, rule["tries"], rule["stop_after_s"], rule["fresh_s"])
     except Unresolved:
-        return failed(host, url, "its name does not resolve in DNS", 1, notes)
+        return failed(place, url, "its name does not resolve in DNS", 1, notes)
     good = [one for one in tries if "status" in one]
     if not good:
-        return failed(host, url, FAILED[tries[-1]["error"]], len(tries), notes)
+        return failed(place, url, FAILED[tries[-1]["error"]], len(tries), notes)
     last = good[-1]
     code, latency = last["status"], round(statistics.median(one["ms"] for one in good))
     up, healthy = all(one["status"] < 500 for one in good), len(good) == len(tries) and all(200 <= one["status"] < 400 for one in good)
     shape = last["json"]
     label = f"HTTP {code}" + (f" {WORDS[code]}" if code in WORDS else "")
-    body = f"valid JSON ({shape['kind']}" + (f" with {', '.join(shape['keys'][:4])}" if shape.get("keys") else "") + ")" if shape else ""
+    body = " with valid JSON" if shape else ""
     wanted, within, over = (form.search(ask.question) for form in (WANTED, WITHIN, OVER))
+    took = f" in {latency:,} ms" if within or TIMED.search(ask.question) else ""   # otherwise the time stands in latency_ms only
     if wanted and int(wanted[1]) != code:
-        lead = f"No, {host} returned {label}, not {wanted[1]}"
+        lead = f"No, {place} returned {label}, not {wanted[1]}"
     elif within and latency > milliseconds(within):
-        lead = f"No, {host} answered {label} in {latency:,} ms, not under {within[1]} {within[2]}"
+        lead = f"No, {place} answered {label} in {latency:,} ms, not under {within[1]} {within[2]}"
     elif over and healthy:
         more = latency > milliseconds(over)
-        lead = f"{'Yes' if more else 'No'}, {host} answered {label} in {latency:,} ms, {'' if more else 'not '}over {over[1]} {over[2]}"
+        lead = f"{'Yes' if more else 'No'}, {place} answered {label} in {latency:,} ms, {'' if more else 'not '}over {over[1]} {over[2]}"
     elif JSON.search(ask.question) and up and not shape:
-        lead = f"No, {host} answered {label} in {latency:,} ms, but the body is not JSON"
+        lead = f"No, {place} returned {label}{took}, but the body is not JSON"
     elif not up:
-        lead = f"No, {host} is not healthy: it returned {label} (a server error) in {latency:,} ms"
+        lead = f"No, {place} is not healthy: it returned {label}{took}"
     elif len(good) < len(tries):
         lost = next(one["error"] for one in tries if "error" in one)
-        lead = f"{host} is unstable: {len(good)} of {len(tries)} tries were answered ({label}, {latency:,} ms) and in the others {FAILED[lost]}"
-    elif not healthy and not wanted:
-        lead = f"Yes, {host} is up and answering in {latency:,} ms, but this address returned {label}"
+        lead = f"{place} is unstable: {len(good)} of {len(tries)} tries were answered ({label}{took}) and in the others {FAILED[lost]}"
+    elif wanted:
+        lead = f"Yes, {place} returned {label}{took}{body}"
+    elif not healthy:
+        lead = f"No, {place} returned {label}{took}; the server itself is up"
     else:
-        lead = f"Yes, {host} is up: {label} in {latency:,} ms" + (f", {body}" if body else "")
+        lead = f"Yes, {place} is up and returned {label}{took}{body}"
     if last["redirects"]:
         notes.append(f"{last['redirects']} redirect{'s' * (last['redirects'] > 1)} led to {urlsplit(last['url']).hostname}.")
     if not last["whole"]:

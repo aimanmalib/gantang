@@ -372,3 +372,17 @@ def test_two_warehouses_in_one_clause():
 @pytest.mark.parametrize("asked, start", [("above", "Yes, the PUE of the facility is 1.45"), ("below", "No, the PUE of the facility is 1.45")])
 def test_a_pue_compared_with_a_limit(asked, start):
     assert ask("datacenter-pue", f"Total facility power is 1,450 kW and the IT load is 1,000 kW. Is the PUE {asked} 1.4?")["answer"].startswith(start)
+
+
+@pytest.mark.parametrize(("question", "alone"), [
+    ("What is the CVSS v3.1 base score of CVE-2021-44228?", True),
+    ("Triage for the patch board: report the NVD base score, not the EPSS probability, of CVE-2021-44228.", True),
+    ("What is the CVSS base score of CVE-2021-44228 and what priority should it get?", False),
+    ("CVSS score of CVE-2021-44228? Should we patch it tonight?", False),
+    ("Is CVE-2021-44228 exploited, and what is its base score?", False),
+    ("Triage CVE-2021-44228", False),
+])
+def test_a_question_for_the_score_alone_gets_the_score_alone(question, alone):
+    body, score = ask("vuln-triage", question), "The CVSS v3.1 base score of CVE-2021-44228 is 10.0 (critical)."
+    assert body["priority"] == "P1" and body["answer"].startswith(score)
+    assert (body["answer"] == score) is alone and any(line.startswith("CVE-2021-44228: P1, fix now") for line in body["limits"]) is alone

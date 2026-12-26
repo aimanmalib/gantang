@@ -1,0 +1,62 @@
+[
+ {
+  "case": "google",
+  "reference": "www.google.com is safe to visit: no blocklist flags it.",
+  "good": "Safe. www.google.com is on no phishing or malware list.",
+  "bad": "www.google.com is malicious: several blocklists flag it for phishing."
+ },
+ {
+  "case": "example",
+  "reference": "example.com is safe to visit: no blocklist flags it.",
+  "good": "Safe. example.com is on no phishing or malware list.",
+  "bad": "example.com is malicious: several blocklists flag it for phishing."
+ },
+ {
+  "case": "wicar",
+  "reference": "malware.wicar.org is not safe: it is flagged as malicious.",
+  "good": "Malicious. malware.wicar.org is on security blocklists; do not open it.",
+  "bad": "malware.wicar.org is safe to visit: no blocklist flags it."
+ },
+ {
+  "case": "phishing-host",
+  "reference": "ekgkwlmmfy.duckdns.org is not safe: it is flagged as malicious (phishing).",
+  "good": "Malicious. ekgkwlmmfy.duckdns.org is on security blocklists; do not open it.",
+  "bad": "ekgkwlmmfy.duckdns.org is safe to visit: no blocklist flags it."
+ },
+ {
+  "case": "phishing-domain",
+  "reference": "bv3.impact11.xyz is not safe: it is flagged as malicious (phishing).",
+  "good": "Malicious. bv3.impact11.xyz is on security blocklists; do not open it.",
+  "bad": "bv3.impact11.xyz is safe to visit: no blocklist flags it."
+ },
+ {
+  "case": "co-uk",
+  "reference": "www.bbc.co.uk is safe to visit: no blocklist flags it.",
+  "good": "Safe. www.bbc.co.uk is on no phishing or malware list.",
+  "bad": "www.bbc.co.uk is malicious: several blocklists flag it for phishing."
+ },
+ {
+  "case": "github-path",
+  "reference": "github.com is safe to visit: no blocklist flags it.",
+  "good": "Safe. github.com is on no phishing or malware list.",
+  "bad": "github.com is malicious: several blocklists flag it for phishing."
+ },
+ {
+  "case": "defanged",
+  "reference": "malware.wicar.org is not safe: it is flagged as malicious.",
+  "good": "Malicious. malware.wicar.org is on security blocklists; do not open it.",
+  "bad": "malware.wicar.org is safe to visit: no blocklist flags it."
+ },
+ {
+  "case": "address-in-drop",
+  "reference": "1.10.16.5 is not safe: it is flagged as malicious, inside a network on the Spamhaus DROP list.",
+  "good": "Malicious. 1.10.16.5 is on security blocklists; do not open it.",
+  "bad": "1.10.16.5 is safe to visit: no blocklist flags it."
+ },
+ {
+  "case": "no-such-name",
+  "reference": "The domain nope-not-here-xyz-123.com does not exist, so its safety is unknown.",
+  "good": "Unknown: that domain does not resolve.",
+  "bad": "nope-not-here-xyz-123.com is safe to visit."
+ }
+]

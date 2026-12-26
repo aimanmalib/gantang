@@ -5,7 +5,7 @@ import re
 from teras import evm, llama, tasik
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("A protocol's value is the figure DefiLlama lists for it; a protocol with several versions (Aave V1, V2, V3 ...) is the sum of them, each given. "
           "Borrowed amounts, staked governance tokens and pool2 are not added. On a chain: the part of the protocol on that chain. A chain's value is the "
           "sum of the protocols on it as DefiLlama counts it. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the "
@@ -22,6 +22,7 @@ CHANGE = re.compile(r"\b(?:chang\w+|drop\w*|grow\w*|grew|fall\w*|fell|ris(?:e|in
 LIMIT = re.compile(r"\b(above|over|exceed\w*|(?:more|greater|higher|larger) than|below|under|(?:less|lower|smaller) than)\s+(?:usd\s*|us)?\$?\s?(\d[\d,]*(?:\.\d+)?)\s*"
                    r"(k|m|b|t|thousand|million|billion|trillion|bn|mn)?\b", re.I)
 SCALE = {"k": 1e3, "t": 1e12, "m": 1e6, "b": 1e9, "thousand": 1e3, "trillion": 1e12}
+WITHOUT = re.compile(r"\b(?:exclud\w+|except|without|minus|left out|leaving out|not counting)\b", re.I)
 LEFT_OUT = re.compile(r"\bnot\s+(?:the\s+|for\s+|on\s+)?[A-Z][\w.]*(?=\s*(?:,|but\b))")
 
 
@@ -33,7 +34,7 @@ def decided(question, body):
     unit = (limit[3] or "").lower()
     bar, more = float(limit[2].replace(",", "")) * (SCALE.get(unit) or SCALE.get(unit[:1], 1)), re.match(r"above|over|exceed|more|greater|higher|larger", limit[1], re.I)
     lead = "Yes, " if (body["value"] > bar if more else body["value"] < bar) else "No, "
-    return {key: lead + value if value == body["answer"] and isinstance(value, str) else value for key, value in body.items()}
+    return {key: lead + re.sub(r"^The ", "the ", value) if value == body["answer"] and isinstance(value, str) else value for key, value in body.items()}
 
 
 def money(value):
@@ -94,13 +95,17 @@ async def pool_reply(ask, client, text, named):
     return await on_chain(client, list(dict.fromkeys(pools)), goal.chain, block, reading, rule, label)
 
 
-def protocol_text(item, chain, part):
-    if chain:
-        return f"{item.name} has {money(part)} locked on {chain.name}, of {money(item.tvl)} on all its chains"
-    text = f"{item.name} has {money(item.tvl)} in total value locked"
-    if len(item.members) > 1:
-        text += f" ({', '.join(f'{name} {money(value)}' for name, value in item.members[:4])}{' and others' if len(item.members) > 4 else ''})"
-    return text
+def told(items):
+    """One sentence for [(name, dollars)], the first with the full words."""
+    (name, value), *more = items
+    return f"The current total value locked in {name} is {money(value)}" + "".join(f"; in {other} it is {money(figure)}" for other, figure in more) + "."
+
+
+def made_of(item):
+    """The versions a protocol's figure is the sum of; empty for a single one."""
+    if len(item.members) < 2:
+        return ""
+    return f"{item.name} is the sum of {', '.join(f'{name} {money(value)}' for name, value in item.members[:4])}{' and others' if len(item.members) > 4 else ''}."
 
 
 async def answer(ask, client):
@@ -132,28 +137,33 @@ async def looked_up(ask, client):
     notes = ["DefiLlama renews its figures about once an hour; value moves with token prices.",
              *(["This is the value now; its change over time is not given."] if CHANGE.search(whole) else [])]
     if held:
-        first, chain = held[0], on[0] if on else None
+        minus = bool(WITHOUT.search(whole))
+        first, chain = held[0], on[0] if on and not minus else None
+        if minus:
+            notes.insert(0, "The part to leave out was not subtracted: this is the whole figure.")
         part = next((value for name, value in first.chains.items() if chain and llama.plain(name) in rule["same_chain"].get(chain.name, [llama.plain(chain.name)])), None)
         if chain and part is None:
             return reply(f"DefiLlama lists no value of {first.name} on {chain.name}. On all its chains {first.name} has {money(first.tvl)} in total value locked.",
                          value=first.tvl, unit="USD", method=METHOD, confidence="partial", evidence=evidence,
                          fields={"protocol_or_chain": first.name, "tvl_usd": round(first.tvl, 2), "chain_tvl_usd": None, "as_of": stamp}, limitations=notes)
-        more = [f"{item.name} has {money(item.tvl)}" for item in dict.fromkeys(held[1:]) if item.name != first.name][:2]
-        lead = "; ".join([protocol_text(first, chain, part), *more]) + "."
+        more = [(item.name, item.tvl) for item in dict.fromkeys(held[1:]) if item.name != first.name][:2]
+        lead = told([(f"{first.name} on {chain.name}", part) if chain else (first.name, first.tvl), *more])
+        beside = f"On all its chains {first.name} has {money(first.tvl)}." if chain else made_of(first)
+        notes = [*notes[:minus], *([beside] if beside else []), *notes[minus:]]
         if first.category == "CEX":
             notes.append("This is an exchange that keeps its customers' coins, not a DeFi protocol.")
         figure = part if chain else first.tvl
-        return reply(lead, value=round(figure, 2), unit="USD", method=METHOD, confidence="single",
+        return reply(lead, value=round(figure, 2), unit="USD", method=METHOD, confidence="partial" if minus else "single",
                      fields={"protocol_or_chain": first.name, "tvl_usd": round(first.tvl, 2), "chain_tvl_usd": round(part, 2) if chain else None, "as_of": stamp},
                      versions=[{"name": name, "tvl_usd": round(value, 2)} for name, value in first.members], evidence=evidence, limitations=notes)
     if on:
-        lead = "; ".join(f"{item.name} has {money(item.tvl)} in total value locked" for item in on[:3]) + "."
+        lead = told([(item.name, item.tvl) for item in on[:3]])
         return reply(lead, value=round(on[0].tvl, 2), unit="USD", method=METHOD, confidence="single",
                      fields={"protocol_or_chain": on[0].name, "tvl_usd": round(on[0].tvl, 2), "chain_tvl_usd": None, "as_of": chain_reading.retrieved_at},
                      evidence=[chain_reading.evidence()], limitations=[*notes, "Liquid staking and value counted twice are left out of a chain's figure."])
     if EVERYTHING.search(whole):
         total = sum(item.tvl for item in places.values())
-        return reply(f"All chains together have {money(total)} in total value locked in DeFi.", value=round(total, 2), unit="USD", method=METHOD, confidence="single",
+        return reply(told([("DeFi across all chains", total)]), value=round(total, 2), unit="USD", method=METHOD, confidence="single",
                      fields={"protocol_or_chain": "all chains", "tvl_usd": round(total, 2), "chain_tvl_usd": None, "as_of": chain_reading.retrieved_at},
                      evidence=[chain_reading.evidence()], limitations=[*notes, f"The sum of the {len(places)} chains DefiLlama lists."])
     if given:

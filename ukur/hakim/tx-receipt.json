@@ -1,0 +1,62 @@
+[
+ {
+  "case": "first-transaction",
+  "reference": "The transaction is confirmed. It is in Ethereum block 46147, from 7 August 2015, and sent 31337 wei from 0xA1E4380A3B1f749673E270229993eE55F35663b4 to 0x5DF9B87991262F6BA471F09758CDE1c0FC1De734.",
+  "good": "Confirmed, in block 46147 of Ethereum in August 2015.",
+  "bad": "The transaction failed and was reverted in Ethereum block 46147."
+ },
+ {
+  "case": "params-only",
+  "reference": "The transaction was successful. It is in Ethereum block 26713911 and transferred 13 USDC.",
+  "good": "Confirmed in block 26713911: a transfer of 13 USDC.",
+  "bad": "The transaction failed; no USDC was transferred."
+ },
+ {
+  "case": "claim-true",
+  "reference": "Yes, 13 USDC was sent from 0xa2AF15e55f89096f993e36bB8012EAF3e8A8E435 to 0x5545d54eB5570A5A0827553548e8dEd54b3f97a7 and the transaction is confirmed.",
+  "good": "Yes, that transfer of 13 USDC is confirmed on Ethereum.",
+  "bad": "No, the transaction was reverted and no USDC was sent."
+ },
+ {
+  "case": "claim-wrong-amount",
+  "reference": "No, the transaction moved 13 USDC, not 130 USDC.",
+  "good": "No. It is confirmed, but the amount was 13 USDC.",
+  "bad": "Yes, 130 USDC was sent and the transaction is confirmed."
+ },
+ {
+  "case": "claim-wrong-way-round",
+  "reference": "No, the transfer went the other way: 13 USDC from 0xa2AF15e55f89096f993e36bB8012EAF3e8A8E435 to 0x5545d54eB5570A5A0827553548e8dEd54b3f97a7.",
+  "good": "The direction is wrong: 0xa2AF…E435 was the sender and 0x5545…97a7 the receiver.",
+  "bad": "Yes, 13 USDC moved from 0x5545d54eB5570A5A0827553548e8dEd54b3f97a7 to 0xa2AF15e55f89096f993e36bB8012EAF3e8A8E435."
+ },
+ {
+  "case": "reverted",
+  "reference": "No, the transaction failed: it was reverted in Ethereum block 26713911.",
+  "good": "It was not successful; execution reverted.",
+  "bad": "Yes, the transaction was successful and is confirmed."
+ },
+ {
+  "case": "contract-created",
+  "reference": "The transaction is confirmed in Ethereum block 26713911 and created a new contract.",
+  "good": "Successful: it deployed a contract in block 26713911.",
+  "bad": "The transaction failed and no contract was created."
+ },
+ {
+  "case": "base-usdc",
+  "reference": "The transaction is confirmed in Base block 75451314 and transferred 23.87 USDC.",
+  "good": "Successful on Base: 23.87 USDC moved.",
+  "bad": "The transaction was reverted on Base; no USDC moved."
+ },
+ {
+  "case": "arbitrum-reverted",
+  "reference": "No, the transaction reverted on Arbitrum in block 536843466.",
+  "good": "It did not go through: the status is failed.",
+  "bad": "Yes, the transaction went through on Arbitrum."
+ },
+ {
+  "case": "unknown-hash",
+  "reference": "No transaction with that hash exists on Ethereum.",
+  "good": "The hash was not found on Ethereum.",
+  "bad": "The transaction is confirmed in Ethereum block 26,700,000."
+ }
+]

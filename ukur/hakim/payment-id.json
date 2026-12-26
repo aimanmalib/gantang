@@ -1,0 +1,62 @@
+[
+ {
+  "case": "bin-visa",
+  "reference": "BIN 457173 is a valid Visa BIN.",
+  "good": "Yes, 457173 belongs to Visa.",
+  "bad": "BIN 457173 is not valid; no card network uses it."
+ },
+ {
+  "case": "bin-mastercard",
+  "reference": "BIN 535522 is a valid Mastercard BIN.",
+  "good": "Yes, 535522 is a Mastercard prefix.",
+  "bad": "BIN 535522 is not valid; no card network uses it."
+ },
+ {
+  "case": "bin-mastercard-2-series",
+  "reference": "BIN 222100 belongs to Mastercard, whose 2-series starts at 222100.",
+  "good": "Mastercard issues cards that start with 222100.",
+  "bad": "BIN 222100 belongs to American Express."
+ },
+ {
+  "case": "bin-outside-every-range",
+  "reference": "BIN 99999912 is not valid: it is in no card network's range.",
+  "good": "No, no card network uses the prefix 99999912.",
+  "bad": "BIN 99999912 is a valid Visa BIN."
+ },
+ {
+  "case": "card-visa-luhn",
+  "reference": "Yes, 4111 1111 1111 1111 is a valid Visa card number in format; it passes the Luhn check.",
+  "good": "It is a well-formed 16-digit Visa number and the Luhn check passes.",
+  "bad": "No, 4111 1111 1111 1111 fails the Luhn check and is not valid."
+ },
+ {
+  "case": "card-luhn-fails",
+  "reference": "No, 4111-1111-1111-1112 is not valid because it fails the Luhn check.",
+  "good": "The Luhn checksum is wrong, so this card number is invalid.",
+  "bad": "Yes, 4111-1111-1111-1112 is a valid Visa card number."
+ },
+ {
+  "case": "card-amex",
+  "reference": "Yes, 3782 822463 10005 is a valid American Express number in format: 15 digits, and the Luhn check passes.",
+  "good": "It is a well-formed Amex number; the Luhn check passes.",
+  "bad": "No, 3782 822463 10005 is not a valid American Express number; it fails the Luhn check."
+ },
+ {
+  "case": "iban-gb",
+  "reference": "Yes, GB82 WEST 1234 5698 7654 32 is a valid IBAN: its check digits are correct.",
+  "good": "The IBAN is valid; it passes the mod 97 test.",
+  "bad": "No, GB82 WEST 1234 5698 7654 32 is not a valid IBAN; its check digits are wrong."
+ },
+ {
+  "case": "iban-de-check-digits-wrong",
+  "reference": "No, DE89370400440532013001 is not a valid IBAN: its check digits are wrong.",
+  "good": "The IBAN fails the mod 97 test, so it is invalid.",
+  "bad": "Yes, DE89370400440532013001 is a valid IBAN."
+ },
+ {
+  "case": "aba-routing",
+  "reference": "Yes, 021000021 is a valid ABA routing number.",
+  "good": "The routing number 021000021 passes the ABA checksum.",
+  "bad": "No, 021000021 is not a valid routing number; its checksum is wrong."
+ }
+]

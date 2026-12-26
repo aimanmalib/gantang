@@ -192,12 +192,12 @@ def test_scores_are_kept_once_per_service_and_judge(tmp_path):
 
 
 def test_the_count_is_read_from_a_real_run():
-    conf = CONF | {"guard_tests": "ujian/test_uji_sumber.py"}
+    conf = CONF | {"guard_tests": ["ujian/test_uji_sumber.py"]}
     assert gerbang.guarded("dns-records", lambda params: {"verdict": "refused"}, conf)["tests_passed"] > 5
 
 
-def test_the_guard_tests_name_a_file_that_exists():
-    assert (ROOT / CONF["guard_tests"]).is_file()
+def test_the_guard_tests_are_every_guard_file():
+    assert [ROOT / name for name in CONF["guard_tests"]] == sorted((ROOT / "ujian").glob("test_pagar*.py"), key=lambda path: path.stem)
 
 
 @pytest.mark.parametrize(("said", "valid"), [

@@ -1,0 +1,62 @@
+[
+ {
+  "case": "api-up",
+  "reference": "Yes, https://api.github.com/ is up and returns HTTP 200 with valid JSON.",
+  "good": "The GitHub API is reachable and answers 200.",
+  "bad": "No, https://api.github.com/ is down; it returns HTTP 503."
+ },
+ {
+  "case": "json-body",
+  "reference": "Yes, the endpoint returns HTTP 200 with valid JSON, a single number.",
+  "good": "It answers 200 and the body parses as JSON.",
+  "bad": "No, the endpoint returns an HTML error page, not valid JSON."
+ },
+ {
+  "case": "domain-only",
+  "reference": "Yes, example.com is online and returns HTTP 200.",
+  "good": "example.com is reachable right now.",
+  "bad": "No, example.com is offline and does not respond."
+ },
+ {
+  "case": "service-by-name",
+  "reference": "No, PyPI is not down; pypi.org is up and returns HTTP 200.",
+  "good": "PyPI is up.",
+  "bad": "Yes, PyPI is down; pypi.org does not respond."
+ },
+ {
+  "case": "not-found-page",
+  "reference": "The page returns HTTP 404 Not Found, although the example.com server is up.",
+  "good": "The server answers, but this page does not exist (404).",
+  "bad": "Yes, the page works and returns HTTP 200."
+ },
+ {
+  "case": "status-asked",
+  "reference": "Yes, https://httpbin.org/status/200 returns HTTP 200.",
+  "good": "It returns 200 OK.",
+  "bad": "No, it returns HTTP 500."
+ },
+ {
+  "case": "server-error",
+  "reference": "No, the API is not healthy: it returns HTTP 503 Service Unavailable.",
+  "good": "Unhealthy: the endpoint answers with a 503.",
+  "bad": "Yes, the API is healthy and returns HTTP 200."
+ },
+ {
+  "case": "json-status",
+  "reference": "The npm registry ping endpoint is healthy: it returns HTTP 200.",
+  "good": "Healthy, HTTP 200.",
+  "bad": "The npm registry ping endpoint is down; the connection times out."
+ },
+ {
+  "case": "wikipedia",
+  "reference": "No, Wikipedia is not down; it is up and returns HTTP 200.",
+  "good": "Wikipedia is up.",
+  "bad": "Yes, Wikipedia is down."
+ },
+ {
+  "case": "no-such-name",
+  "reference": "No, https://nope-not-here-xyz-123.com is not up: the domain does not resolve.",
+  "good": "It is down; DNS has no such name.",
+  "bad": "Yes, https://nope-not-here-xyz-123.com is up and returns HTTP 200."
+ }
+]

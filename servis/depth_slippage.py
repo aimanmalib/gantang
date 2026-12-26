@@ -3,7 +3,7 @@ from teras import evm
 from teras.balasan import missing, reply
 from teras.tasik import candidates, read_pool
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("The pool is the contract named, or the Uniswap pool of the two listed tokens named (v3 at the fee tier written, else every v3 tier and the v2 "
           "pair, the deepest taken). At one block: token0(), token1(), decimals() and balanceOf(pool) of each. Dollar prices: listed stablecoins = 1; "
           "ETH and BTC tokens from Chainlink's ETH/USD and BTC/USD feeds on Ethereum; any other token from the pool's own price against a priced token "
@@ -44,7 +44,7 @@ async def answer(ask, client):
     if "the pool's own price" in found["priced_by"]:
         notes.append("One token is priced by the pool's own price, which a thin pool can distort.")
     value = found["liquidity_usd"]
-    text = f"The {names} pool on {chain.capitalize()} holds ${show(value)} of liquidity at block {block:,}."
+    text = f"The {names} pool on {chain.capitalize()} holds ${show(value)} USD of liquidity as of block {block:,}."
     return reply(text, value=float(round(value, 2)), unit="USD", method=METHOD, confidence="partial" if notes else "single",
                  fields={"liquidity_usd": float(round(value, 2))}, pool=pool, chain=chain, block=block,
                  tokens=[{"symbol": symbol, "address": address, "balance": float(balance), "usd_price": float(price), "priced_by": how}

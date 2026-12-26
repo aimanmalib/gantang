@@ -6,7 +6,7 @@ from teras import tempoh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("The company is found with EDGAR's own company search (name or ticker), or by its CIK number. Its filings are read from the EDGAR submissions "
           "record and counted when the filing date falls inside the period (both ends included). A form named in the question (8-K, 10-K, Form 4 ...) "
           "or a listed word for one (annual report, insider) narrows the count to that form and its amendments (/A).")
@@ -97,7 +97,7 @@ async def answer(ask, client):
     noun = "filing" if len(picked) == 1 else "filings"
     words = f"in {span.label} ({tempoh.span(span.start, span.end)})" if span.label.startswith("the last") else (
         span.label if span.label.startswith(("since", "from")) else f"in {span.label}")
-    text = f"{name} made {len(picked)} SEC {kind}{noun} {words}."
+    text = f"{len(picked)} {kind}{noun} by {name} {words} {'was' if len(picked) == 1 else 'were'} found on SEC EDGAR."
     shown = picked[:rule["max_listed"]]
     evidence = [held.evidence()] + ([search_reading.evidence()] if search_reading else [])
     return reply(text, method=METHOD, value=len(picked), unit="filings", confidence="partial" if notes else "single",

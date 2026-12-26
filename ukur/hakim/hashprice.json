@@ -1,0 +1,62 @@
+[
+ {
+  "case": "block-880000",
+  "reference": "The Bitcoin hashprice at block 880000 was about 57,249 sats per PH/s per day ($57.09).",
+  "good": "At block 880000 one PH/s earned about 57,250 sats a day, or $57.09.",
+  "bad": "The Bitcoin hashprice at block 880000 was about 5,725 sats per PH/s per day."
+ },
+ {
+  "case": "block-900000-question",
+  "reference": "The Bitcoin hashprice at block 900000 was about 49,790 sats per PH/s per day ($51.22).",
+  "good": "At block 900000 one PH/s earned about 49,800 sats a day, or $51.22.",
+  "bad": "The Bitcoin hashprice at block 900000 was about 497,902 sats per PH/s per day."
+ },
+ {
+  "case": "halving-block-840000",
+  "reference": "The Bitcoin hashprice at block 840000 was about 948,925 sats per PH/s per day ($605.88).",
+  "good": "At block 840000 one PH/s earned about 949,000 sats a day, or $605.88.",
+  "bad": "The Bitcoin hashprice at block 840000 was about 94,892 sats per PH/s per day."
+ },
+ {
+  "case": "last-block-before-halving",
+  "reference": "The Bitcoin hashprice at block 839999 was about 169,862 sats per PH/s per day ($108.46).",
+  "good": "At block 839999 one PH/s earned about 169,900 sats a day, or $108.46.",
+  "bad": "The Bitcoin hashprice at block 839999 was about 16,986 sats per PH/s per day."
+ },
+ {
+  "case": "block-800000",
+  "reference": "The Bitcoin hashprice at block 800000 was about 238,322 sats per PH/s per day ($69.54).",
+  "good": "At block 800000 one PH/s earned about 238,300 sats a day, or $69.54.",
+  "bad": "The Bitcoin hashprice at block 800000 was about 23,832 sats per PH/s per day."
+ },
+ {
+  "case": "block-750000",
+  "reference": "The Bitcoin hashprice at block 750000 was about 455,408 sats per PH/s per day ($106.27).",
+  "good": "At block 750000 one PH/s earned about 455,400 sats a day, or $106.27.",
+  "bad": "The Bitcoin hashprice at block 750000 was about 45,541 sats per PH/s per day."
+ },
+ {
+  "case": "block-700000",
+  "reference": "The Bitcoin hashprice at block 700000 was about 699,555 sats per PH/s per day ($322.25).",
+  "good": "At block 700000 one PH/s earned about 699,600 sats a day, or $322.25.",
+  "bad": "The Bitcoin hashprice at block 700000 was about 69,956 sats per PH/s per day."
+ },
+ {
+  "case": "block-600000",
+  "reference": "The Bitcoin hashprice at block 600000 was about 1,938,903 sats per PH/s per day ($155.11).",
+  "good": "At block 600000 one PH/s earned about 1,939,000 sats a day, or $155.11.",
+  "bad": "The Bitcoin hashprice at block 600000 was about 193,890 sats per PH/s per day."
+ },
+ {
+  "case": "block-925000",
+  "reference": "The Bitcoin hashprice at block 925000 was about 41,382 sats per PH/s per day ($35.58).",
+  "good": "At block 925000 one PH/s earned about 41,400 sats a day, or $35.58.",
+  "bad": "The Bitcoin hashprice at block 925000 was about 413,820 sats per PH/s per day."
+ },
+ {
+  "case": "block-960000",
+  "reference": "The Bitcoin hashprice at block 960000 was about 49,900 sats per PH/s per day ($31.87).",
+  "good": "At block 960000 one PH/s earned about 49,900 sats a day, or $31.87.",
+  "bad": "The Bitcoin hashprice at block 960000 was about 499,004 sats per PH/s per day."
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "case": "ethereum-now",
+  "reference": "The current gas price on Ethereum is about 0.0694 gwei.",
+  "good": "Gas on Ethereum costs roughly 0.07 gwei at the moment.",
+  "bad": "The current gas price on Ethereum is about 45 gwei."
+ },
+ {
+  "case": "polygon-param",
+  "reference": "The current gas price on Polygon is about 324.6 gwei.",
+  "good": "Gas on Polygon costs roughly 325 gwei at the moment.",
+  "bad": "The current gas price on Polygon is about 0.5 gwei."
+ },
+ {
+  "case": "base-param",
+  "reference": "The current gas price on Base is about 0.0061 gwei.",
+  "good": "Gas on Base costs roughly 0.006 gwei at the moment.",
+  "bad": "The current gas price on Base is about 12 gwei."
+ },
+ {
+  "case": "arbitrum-no-tips",
+  "reference": "The current gas price on Arbitrum is about 0.02 gwei.",
+  "good": "Gas on Arbitrum costs roughly 0.02 gwei at the moment.",
+  "bad": "The current gas price on Arbitrum is about 15 gwei."
+ },
+ {
+  "case": "gwei-mainnet",
+  "reference": "The current gas price on Ethereum is about 0.0694 gwei.",
+  "good": "Gas on Ethereum costs roughly 0.07 gwei at the moment.",
+  "bad": "The current gas price on Ethereum is about 45 gwei."
+ },
+ {
+  "case": "transfer-on-base",
+  "reference": "A simple ETH transfer on Base costs about $0.0002 at the current gas price.",
+  "good": "Sending ETH on Base costs a small fraction of a cent, around $0.0002.",
+  "bad": "A simple ETH transfer on Base costs about $4.50 at the current gas price."
+ },
+ {
+  "case": "polygon-pos-words",
+  "reference": "The current gas price on Polygon PoS is about 324.6 gwei.",
+  "good": "Gas on Polygon PoS costs roughly 325 gwei at the moment.",
+  "bad": "The current gas price on Polygon PoS is about 0.5 gwei."
+ },
+ {
+  "case": "arbitrum-one-words",
+  "reference": "The current gas price on Arbitrum One is about 0.02 gwei.",
+  "good": "Gas on Arbitrum One costs roughly 0.02 gwei at the moment.",
+  "bad": "The current gas price on Arbitrum One is about 15 gwei."
+ },
+ {
+  "case": "no-chain-named",
+  "reference": "The current gas price on Ethereum is about 0.0694 gwei.",
+  "good": "Gas on Ethereum costs roughly 0.07 gwei at the moment.",
+  "bad": "The current gas price on Ethereum is about 45 gwei."
+ },
+ {
+  "case": "solana-refused",
+  "reference": "Solana is not supported: gas prices are available for Ethereum, Polygon, Base and Arbitrum only.",
+  "good": "No gas price for Solana can be given here; only Ethereum, Polygon, Base and Arbitrum are read.",
+  "bad": "The gas price on Solana is 30 gwei."
+ }
+]

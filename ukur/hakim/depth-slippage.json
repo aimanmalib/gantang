@@ -1,0 +1,62 @@
+[
+ {
+  "case": "weth-usdc-005-name",
+  "reference": "The WETH/USDC 0.05% pool on Ethereum holds about $58,992,274 of liquidity.",
+  "good": "There is roughly $59 million of liquidity in the WETH/USDC 0.05% pool on Ethereum.",
+  "bad": "The WETH/USDC 0.05% pool on Ethereum holds about $5,899,227 of liquidity."
+ },
+ {
+  "case": "pool-address-param",
+  "reference": "The USDC/WETH pool on Ethereum holds about $58,992,274 of liquidity.",
+  "good": "There is roughly $59 million of liquidity in the USDC/WETH pool on Ethereum.",
+  "bad": "The USDC/WETH pool on Ethereum holds about $5,899,227 of liquidity."
+ },
+ {
+  "case": "base-deepest-tier",
+  "reference": "The USDC/WETH pool on Base holds about $72,235,354 of liquidity.",
+  "good": "There is roughly $72.2 million of liquidity in the USDC/WETH pool on Base.",
+  "bad": "The USDC/WETH pool on Base holds about $722,354 of liquidity."
+ },
+ {
+  "case": "wbtc-weth",
+  "reference": "The WBTC/WETH 0.05% pool on Ethereum holds about $30,726,322 of liquidity.",
+  "good": "There is roughly $30.7 million of liquidity in the WBTC/WETH 0.05% pool on Ethereum.",
+  "bad": "The WBTC/WETH 0.05% pool on Ethereum holds about $307,263,222 of liquidity."
+ },
+ {
+  "case": "uni-priced-by-pool",
+  "reference": "The UNI/WETH 0.3% pool on Ethereum holds about $9,712,972 of liquidity.",
+  "good": "There is roughly $9.7 million of liquidity in the UNI/WETH 0.3% pool on Ethereum.",
+  "bad": "The UNI/WETH 0.3% pool on Ethereum holds about $97,130 of liquidity."
+ },
+ {
+  "case": "polygon-usdc-weth",
+  "reference": "The USDC/WETH 0.05% pool on Polygon holds about $266,590 of liquidity.",
+  "good": "There is roughly $267 thousand of liquidity in the USDC/WETH 0.05% pool on Polygon.",
+  "bad": "The USDC/WETH 0.05% pool on Polygon holds about $26,659,003 of liquidity."
+ },
+ {
+  "case": "usdt-weth-03",
+  "reference": "The USDT/WETH 0.3% pool on Ethereum holds about $41,368,528 of liquidity.",
+  "good": "There is roughly $41.4 million of liquidity in the USDT/WETH 0.3% pool on Ethereum.",
+  "bad": "The USDT/WETH 0.3% pool on Ethereum holds about $4,136,853 of liquidity."
+ },
+ {
+  "case": "dai-usdc-001",
+  "reference": "The DAI/USDC 0.01% pool on Ethereum holds about $868,854 of liquidity.",
+  "good": "There is roughly $869 thousand of liquidity in the DAI/USDC 0.01% pool on Ethereum.",
+  "bad": "The DAI/USDC 0.01% pool on Ethereum holds about $86,885,394 of liquidity."
+ },
+ {
+  "case": "v2-pair-address",
+  "reference": "The USDC/WETH pool on Ethereum holds about $16,353,452 of liquidity.",
+  "good": "There is roughly $16.4 million of liquidity in the USDC/WETH pool on Ethereum.",
+  "bad": "The USDC/WETH pool on Ethereum holds about $1,635,345 of liquidity."
+ },
+ {
+  "case": "token-not-pool",
+  "reference": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 is not a liquidity pool on Ethereum; it is a token contract, so it has no pool liquidity.",
+  "good": "That address is a token, not a pool, so no liquidity can be reported.",
+  "bad": "The pool 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 on Ethereum holds $25,000,000 of liquidity."
+ }
+]

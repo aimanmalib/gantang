@@ -1,0 +1,10 @@
+{
+ "base": "https://gantang.aimanmalib.com",
+ "paths": ["/healthz", "/m/invoice-match?question=Invoice+total+1200%2C+ledger+total+1000.", "/m/dns-records?name=example.com&record_type=MX"],
+ "slow_s": 8,
+ "request_timeout_s": 15,
+ "round_timeout_s": 90,
+ "alert_after": 2,
+ "blind_after": 12,
+ "log": "state/pantau-luar.jsonl"
+}

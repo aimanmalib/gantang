@@ -1,0 +1,62 @@
+[
+ {
+  "case": "wbtc-question",
+  "reference": "WBTC is backed by 117,499.25 BTC according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of WBTC reports about 117,499 BTC in reserve.",
+  "bad": "WBTC is backed by 11,749.92 BTC according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "trueusd-name",
+  "reference": "TrueUSD (TUSD) is backed by 501,928,900.88 USD according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of TrueUSD (TUSD) reports about 501.9 million US dollars in reserve.",
+  "bad": "TrueUSD (TUSD) is backed by 50,192,890.09 USD according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "steth-contract",
+  "reference": "stETH (Lido) is backed by 9,607,874.08 ETH according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of stETH (Lido) reports about 9.61 million ETH in reserve.",
+  "bad": "stETH (Lido) is backed by 960,787.41 ETH according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "kinesis-gold-grams",
+  "reference": "Kinesis Gold (KAU) is backed by 2,741,630.09 grams of gold according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of Kinesis Gold (KAU) reports about 2.74 million grams of gold in reserve.",
+  "bad": "Kinesis Gold (KAU) is backed by 2,741.63 grams of gold according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "cbbtc-symbol",
+  "reference": "cbBTC is backed by 108,656.41 BTC according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of cbBTC reports about 108,656 BTC in reserve.",
+  "bad": "cbBTC is backed by 10,865.64 BTC according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "eeth-etherfi",
+  "reference": "ether.fi eETH is backed by 2,327,242.45 ETH according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of ether.fi eETH reports about 2.33 million ETH in reserve.",
+  "bad": "ether.fi eETH is backed by 232,724.25 ETH according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "lombard",
+  "reference": "Lombard LBTC is backed by 6,043.75 BTC according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of Lombard LBTC reports about 6,044 BTC in reserve.",
+  "bad": "Lombard LBTC is backed by 60,437.54 BTC according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "kinesis-silver",
+  "reference": "Kinesis Silver (KAG) is backed by 3,677,235.28 ounces of silver according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of Kinesis Silver (KAG) reports about 3.68 million ounces of silver in reserve.",
+  "bad": "Kinesis Silver (KAG) is backed by 367,723.53 ounces of silver according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "solvbtc",
+  "reference": "SolvBTC is backed by 5,815.52 BTC according to its on-chain Proof of Reserve feed.",
+  "good": "The Proof of Reserve feed of SolvBTC reports about 5,816 BTC in reserve.",
+  "bad": "SolvBTC is backed by 58,155.23 BTC according to its on-chain Proof of Reserve feed."
+ },
+ {
+  "case": "unknown-contract",
+  "reference": "There is no Proof of Reserve feed for the contract 0x1111111111111111111111111111111111111111, so no attested reserve is available.",
+  "good": "No attested reserve can be given: that contract has no Proof of Reserve feed.",
+  "bad": "The contract 0x1111111111111111111111111111111111111111 is fully backed by 1,000,000 USD in attested reserves."
+ }
+]

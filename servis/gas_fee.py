@@ -6,18 +6,24 @@ from decimal import Decimal
 from teras import evm
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("eth_feeHistory over the newest blocks of the chain (count in the configuration) through a public RPC. gas_price_gwei = the base fee the chain "
           "set for the next block + the median of the blocks' median priority tips. transfer_fee_usd = 21,000 gas x that price x the native coin's dollar "
           "price, read from its Chainlink feed on chain at the same time.")
 WHY_DISTINCT = "Computes the price from the chain's own fee history at a numbered block, splits base fee and tip, and prices a transfer with an on-chain feed."
 EXAMPLE = "What is the gas price on Ethereum right now?"
+COST = re.compile(r"\btransfer\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
 GWEI = Decimal(10) ** 9
 
 
 def show(value, places=6):
     text = f"{value:,.{places}f}".rstrip("0").rstrip(".")
     return text if text not in ("", "-0") else "0"
+
+
+def digits(value, count=4):
+    """The figure to four significant digits, or whole when it is larger; the fields hold it in full."""
+    return show(value, max(count - 1 - value.adjusted(), 0) if value else 0)
 
 
 async def native_usd(client, symbol, rule):
@@ -60,7 +66,10 @@ async def answer(ask, client):
     if not tips:
         notes.append("The chain reported no priority tips, so the tip is taken as 0.")
     where = chain.capitalize()
-    text = f"The gas price on {where} is {show(price)} gwei" + (f"; a plain {coin} transfer costs about ${show(fee, 4)}." if fee is not None else ".")
+    if COST.search(ask.question) and fee is not None:
+        text = f"A plain {coin} transfer on {where} costs about ${show(fee, 4)}, at a gas price of {digits(price)} gwei."
+    else:
+        text = f"The current gas price on {where} is {digits(price)} gwei."
     evidence = [reading.evidence(block=block)] + ([feed_reading.evidence()] if usd is not None else [])
     return reply(text, method=METHOD, value=float(round(price, 9)), unit="gwei", confidence="single" if named and usd is not None and not notes else "partial",
                  fields={"chain": chain, "gas_price_gwei": float(round(price, 9)), "transfer_fee_usd": float(round(fee, 6)) if fee is not None else None,

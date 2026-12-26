@@ -1,0 +1,62 @@
+[
+ {
+  "case": "fedex-ground-texas-ohio",
+  "reference": "FedEx Ground delivers from Texas to Ohio in 1 to 5 business days.",
+  "good": "Expect one to five business days with FedEx Ground.",
+  "bad": "FedEx Ground delivers from Texas to Ohio in 7 to 10 business days."
+ },
+ {
+  "case": "usps-priority-params",
+  "reference": "USPS Priority Mail from Chicago to Boston takes 2 to 3 days.",
+  "good": "Priority Mail usually arrives two to three days after mailing.",
+  "bad": "USPS Priority Mail from Chicago to Boston takes 6 to 9 days."
+ },
+ {
+  "case": "fedex-ground-hawaii-dated",
+  "reference": "FedEx Ground to Hawaii takes 3 to 7 business days, so a package shipped on 24 December 2026 should arrive between 30 December 2026 and 6 January 2027.",
+  "good": "It takes three to seven business days to Hawaii: 30 December at the earliest, 6 January at the latest.",
+  "bad": "FedEx Ground to Hawaii takes 1 business day, so it arrives on 25 December 2026."
+ },
+ {
+  "case": "xpresspost-toronto-vancouver",
+  "reference": "Canada Post Xpresspost takes 1 to 2 business days between major cities such as Toronto and Vancouver.",
+  "good": "Xpresspost arrives in one or two business days.",
+  "bad": "Canada Post Xpresspost takes 8 to 10 business days between Toronto and Vancouver."
+ },
+ {
+  "case": "express-mail-guarantee",
+  "reference": "Priority Mail Express takes 1 to 3 days, so a parcel shipped on 24 December 2026 arrives by 29 December 2026 at the latest.",
+  "good": "One to three days with Priority Mail Express, so between 26 and 29 December.",
+  "bad": "Priority Mail Express takes 7 to 14 days, so it arrives in January 2027."
+ },
+ {
+  "case": "ground-advantage",
+  "reference": "USPS Ground Advantage from Denver to Atlanta takes 2 to 5 days.",
+  "good": "Ground Advantage needs two to five days.",
+  "bad": "USPS Ground Advantage from Denver to Atlanta takes 10 to 15 days."
+ },
+ {
+  "case": "media-mail",
+  "reference": "USPS Media Mail takes 2 to 8 days from Seattle to Miami.",
+  "good": "Media Mail arrives two to eight days after mailing.",
+  "bad": "USPS Media Mail takes 1 day from Seattle to Miami."
+ },
+ {
+  "case": "fedex-2day-new-year",
+  "reference": "FedEx 2Day takes 2 business days; shipped on 31 December 2026, the package arrives on 5 January 2027.",
+  "good": "Two business days, which over New Year means 5 January 2027.",
+  "bad": "FedEx 2Day takes 5 business days; shipped on 31 December 2026, the package arrives on 12 January 2027."
+ },
+ {
+  "case": "home-delivery-alaska",
+  "reference": "FedEx Home Delivery to Alaska takes 3 to 7 days.",
+  "good": "Allow three to seven days for FedEx Home Delivery to Anchorage.",
+  "bad": "FedEx Home Delivery to Alaska takes 1 day."
+ },
+ {
+  "case": "outside-region",
+  "reference": "USPS Ground Advantage is a domestic service and does not deliver from New York to Germany, so there is no transit time.",
+  "good": "No transit time: Ground Advantage covers the United States only.",
+  "bad": "USPS Ground Advantage from New York to Germany takes 2 to 5 days."
+ }
+]

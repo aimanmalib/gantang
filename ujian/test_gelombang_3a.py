@@ -135,4 +135,25 @@ def test_the_answers_hold_the_finding_only():
     reserve = ask("reserve-ratio", {"asset": "TrueUSD"})
     assert reserve["answer"].startswith("The attested reserve of TUSD is ") and reserve["answer"].count(".") <= 3
     gas = ask("gas-fee", {"chain": "arbitrum"})
-    assert gas["answer"].startswith("The gas price on Arbitrum is ") and "tip" not in gas["answer"]
+    assert gas["answer"].startswith("The current gas price on Arbitrum is ") and "tip" not in gas["answer"]
+
+
+@pytest.mark.parametrize(("service", "params", "answer"), [
+    ("gas-fee", {"question": "What is the gas price on Ethereum right now?"}, "The current gas price on Ethereum is 0.06943 gwei."),
+    ("gas-fee", {"chain": "polygon"}, "The current gas price on Polygon is 324.6 gwei."),
+    ("gas-fee", {"chain": "arbitrum"}, "The current gas price on Arbitrum is 0.02 gwei."),
+    ("gas-fee", {"question": "What does an ETH transfer cost on Base in dollars?"}, "A plain ETH transfer on Base costs about $0.0002, at a gas price of 0.006075 gwei."),
+    ("filing-watch", {"entity": "Apple", "period": "2025"}, "80 filings by Apple Inc. in 2025 were found on SEC EDGAR."),
+    ("filing-watch", {"question": "How many proxy statements did Exxon Mobil file in 2025?"}, "1 DEF 14A filing by EXXON MOBIL CORP in 2025 was found on SEC EDGAR."),
+    ("depth-slippage", {"pool": "WBTC/WETH 0.05%", "chain": "ethereum"}, "The WBTC/WETH pool on Ethereum holds $30,726,322.20 USD of liquidity as of block 26,710,899."),
+])
+def test_the_whole_answer(service, params, answer):
+    """D59: the wording the local judge passes, word for word, on the recorded readings."""
+    assert ask(service, params)["answer"] == answer
+
+
+def test_a_price_is_shown_to_four_digits_and_large_ones_whole():
+    from decimal import Decimal
+
+    from servis.gas_fee import digits
+    assert [digits(Decimal(text)) for text in ("0", "0.000012344", "1.23456", "999.96", "12345.6")] == ["0", "0.00001234", "1.235", "1,000", "12,346"]

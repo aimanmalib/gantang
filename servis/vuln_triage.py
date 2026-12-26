@@ -3,16 +3,18 @@
 import re
 
 from teras import kerentanan
+from teras.arah import asked
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     "cvss_base_score is the NVD's own CVSS v3.1 base score (v3.0, v4.0 or v2.0 only when there is no v3.1; the CVE record when the NVD has none). Priority: P1 = in the CISA "
     "catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; "
     "P3 = CVSS of 7 or more, or EPSS of 0.1 or more; P4 = the rest. An exposed or critical asset named in the question moves it one step up, an isolated or test one step "
     "down (a known exploited one never below P2). Several CVEs are ordered by priority, then EPSS, then CVSS. The "
-    "answer gives the base score first, then the priority. Without a CVE id the same table is applied to the figures in the question."
+    "answer gives the base score first, then the priority; a question for the score alone "
+    "gets the score, and the priority stands in the fields. Without a CVE id the same table is applied to the figures in the question."
 )
 WHY_DISTINCT = "Ranks by evidence of exploitation first and score second, shows each of the four inputs, and adjusts for the asset the question names."
 EXAMPLE = "How urgent is CVE-2021-44228 on an internet-facing server?"
@@ -23,6 +25,9 @@ EXPLOITED = re.compile(r"\b(?:actively|being|known(?:\s+to\s+be)?|widely)\s+expl
 UNEXPLOITED = re.compile(r"\b(?:not|no|never|isn't|without)\b[^.;,]{0,25}\b(?:exploit\w*|KEV)\b", re.I)
 PUBLIC_EXPLOIT = re.compile(r"(?<!no )(?<!without )(?<!without a )\b(?:(?:public|published|working)\s+(?:exploit|poc|proof)"
                             r"|exploit(?:\s+code)?\s+(?:is\s+)?(?:publicly\s+)?(?:available|public))\b", re.I)
+SCORE = re.compile(r"\bCVSS\b|\bbase score\b|\bseverity (?:score|rating)\b", re.I)
+URGENCY = re.compile(r"\bhow\s+(?:soon|quickly|fast)\b|\burgen(?:t|tly|cy)\b|\b(?:what|which|and|its)\s+(?:\w+\s+)?priority\b"
+                     r"|\bpriority\s*(?:\?|please|and|should)|\bprioriti[sz]e\b|\bfirst\b|\bshould\s+(?:we|i|it|this)\b|\bwait\b|\bexploited\b", re.I)
 MEANING = {"P1": "fix now", "P2": "fix next", "P3": "fix in the normal patch cycle", "P4": "low priority"}
 
 
@@ -164,6 +169,9 @@ async def answer(ask, client):
         body += f" Not read, because it did not answer: {', '.join(down)}."
     if unknown and len(rows) > 1:
         body += f" Not in the NVD or the CVE list: {', '.join(unknown)}."
+    extra = []
+    if len(rows) == 1 and first and SCORE.search(ask.question) and not URGENCY.search(asked(ask.question) or ask.question):
+        body, extra = first.strip(), [body.removeprefix(first)]   # only the score was asked: the triage stands beside the answer (D59)
     evidence = {reading.url: reading.evidence() for found in all_found for reading in found.readings}
     unsure = down or left_out or unknown or priority is None
     return reply(
@@ -191,6 +199,7 @@ async def answer(ask, client):
         ],
         evidence=list(evidence.values()),
         limitations=[
+            *extra,
             "This product uses the NVD API but is not endorsed or certified by the NVD.",
             "The days to fix are this service's own table, not a legal deadline.",
             "Whether your version is affected is not checked.",

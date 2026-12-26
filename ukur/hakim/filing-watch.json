@@ -1,0 +1,62 @@
+[
+ {
+  "case": "apple-2025",
+  "reference": "Apple made 80 filings with the SEC in 2025.",
+  "good": "The SEC's EDGAR lists 80 filings by Apple in 2025.",
+  "bad": "Apple made 12 filings with the SEC in 2025."
+ },
+ {
+  "case": "tesla-8k-quarter",
+  "reference": "Tesla made 3 8-K filings with the SEC in the third quarter of 2026.",
+  "good": "The SEC's EDGAR lists 3 8-K filings by Tesla in the third quarter of 2026.",
+  "bad": "Tesla made 19 8-K filings with the SEC in the third quarter of 2026."
+ },
+ {
+  "case": "microsoft-10q-year",
+  "reference": "Microsoft made 3 10-Q filings with the SEC in 2025.",
+  "good": "The SEC's EDGAR lists 3 10-Q filings by Microsoft in 2025.",
+  "bad": "Microsoft made 11 10-Q filings with the SEC in 2025."
+ },
+ {
+  "case": "cik-number",
+  "reference": "NVIDIA (CIK 1045810) made 45 filings with the SEC in the first quarter of 2026.",
+  "good": "The SEC's EDGAR lists 45 filings by NVIDIA (CIK 1045810) in the first quarter of 2026.",
+  "bad": "NVIDIA (CIK 1045810) made 4 filings with the SEC in the first quarter of 2026."
+ },
+ {
+  "case": "proxy-word",
+  "reference": "Exxon Mobil made 1 definitive proxy statement (DEF 14A) filing with the SEC in 2025.",
+  "good": "The SEC's EDGAR lists 1 definitive proxy statement (DEF 14A) filing by Exxon Mobil in 2025.",
+  "bad": "Exxon Mobil made 14 definitive proxy statement (DEF 14A) filing with the SEC in 2025."
+ },
+ {
+  "case": "insider-between-dates",
+  "reference": "Meta Platforms made 57 Form 4 insider filings with the SEC between 1 March and 30 June 2026.",
+  "good": "The SEC's EDGAR lists 57 Form 4 insider filings by Meta Platforms between 1 March and 30 June 2026.",
+  "bad": "Meta Platforms made 6 Form 4 insider filings with the SEC between 1 March and 30 June 2026."
+ },
+ {
+  "case": "since-date",
+  "reference": "Berkshire Hathaway made 26 filings with the SEC since 1 October 2026.",
+  "good": "The SEC's EDGAR lists 26 filings by Berkshire Hathaway since 1 October 2026.",
+  "bad": "Berkshire Hathaway made 250 filings with the SEC since 1 October 2026."
+ },
+ {
+  "case": "ticker-annual",
+  "reference": "Amazon made 3 annual reports (10-K) with the SEC since 1 January 2024.",
+  "good": "The SEC's EDGAR lists 3 annual reports (10-K) by Amazon since 1 January 2024.",
+  "bad": "Amazon made 9 annual reports (10-K) with the SEC since 1 January 2024."
+ },
+ {
+  "case": "coca-cola-8k",
+  "reference": "Coca-Cola made 9 8-K filings with the SEC in 2025.",
+  "good": "The SEC's EDGAR lists 9 8-K filings by Coca-Cola in 2025.",
+  "bad": "Coca-Cola made 42 8-K filings with the SEC in 2025."
+ },
+ {
+  "case": "no-period",
+  "reference": "Netflix made 265 filings with the SEC in the last 12 months.",
+  "good": "The SEC's EDGAR lists 265 filings by Netflix in the last 12 months.",
+  "bad": "Netflix made 20 filings with the SEC in the last 12 months."
+ }
+]

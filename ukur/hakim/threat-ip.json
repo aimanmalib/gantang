@@ -1,0 +1,62 @@
+[
+ {
+  "case": "google-dns",
+  "reference": "No, 8.8.8.8 is not reported as malicious; it is Google's public DNS server.",
+  "good": "8.8.8.8 is on no threat blocklist.",
+  "bad": "Yes, 8.8.8.8 is reported as malicious by several blocklists."
+ },
+ {
+  "case": "cloudflare-dns",
+  "reference": "No, 1.1.1.1 is not reported as malicious; it is Cloudflare's public DNS resolver.",
+  "good": "1.1.1.1 is on no threat blocklist.",
+  "bad": "Yes, 1.1.1.1 is reported as malicious by several blocklists."
+ },
+ {
+  "case": "tor-exit-on-lists",
+  "reference": "Yes, 185.220.101.4 is reported as malicious and is a Tor exit node.",
+  "good": "185.220.101.4 appears on threat blocklists.",
+  "bad": "No, 185.220.101.4 is not reported as malicious; it is on no blocklist."
+ },
+ {
+  "case": "test-domain",
+  "reference": "Yes, malware.wicar.org is reported as malicious.",
+  "good": "malware.wicar.org appears on threat blocklists.",
+  "bad": "No, malware.wicar.org is not reported as malicious; it is on no blocklist."
+ },
+ {
+  "case": "drop-block",
+  "reference": "Yes, 1.10.16.5 is reported as malicious, inside a network on the Spamhaus DROP list.",
+  "good": "1.10.16.5 appears on threat blocklists.",
+  "bad": "No, 1.10.16.5 is not reported as malicious; it is on no blocklist."
+ },
+ {
+  "case": "attacker",
+  "reference": "Yes, 101.36.123.198 is reported as malicious for attacks.",
+  "good": "101.36.123.198 appears on threat blocklists.",
+  "bad": "No, 101.36.123.198 is not reported as malicious; it is on no blocklist."
+ },
+ {
+  "case": "botnet-server",
+  "reference": "Yes, 162.243.103.246 is reported as malicious as a botnet command server.",
+  "good": "162.243.103.246 appears on threat blocklists.",
+  "bad": "No, 162.243.103.246 is not reported as malicious; it is on no blocklist."
+ },
+ {
+  "case": "defanged",
+  "reference": "Yes, 1.10.16.5 is reported as malicious, inside a network on the Spamhaus DROP list.",
+  "good": "1.10.16.5 appears on threat blocklists.",
+  "bad": "No, 1.10.16.5 is not reported as malicious; it is on no blocklist."
+ },
+ {
+  "case": "clean-domain",
+  "reference": "No, example.com is not reported as malicious.",
+  "good": "example.com is on no threat blocklist.",
+  "bad": "Yes, example.com is reported as malicious by several blocklists."
+ },
+ {
+  "case": "private-address",
+  "reference": "192.168.1.10 is a private address, so it has no public reputation and cannot be reported as malicious.",
+  "good": "It is an internal (private) address; public threat lists do not cover it.",
+  "bad": "Yes, 192.168.1.10 is malicious and is on several public blocklists."
+ }
+]

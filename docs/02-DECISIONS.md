@@ -689,3 +689,29 @@ scored value or the yes or no it decides (D55).
 - The yes or no is also turned round when the question is typed without its question mark ("is this IP safe 8.8.4.4"); that rule is in `teras/arah.py`, so every service has it.
 - Quad9 is asked over UDP. Its JSON address does not answer our host and its HTTPS address needs HTTP/2, which our client does not speak.
 - Not done here: judge sheets, the gate at the public address, release and registration (host, P3d).
+
+## D59. Wave 3 is worded by measurement, and vuln-triage answers a question for the score with the score
+
+The network refused `vuln-triage` (7182, `VULNERABILITY_TRIAGE_GENERAL`) a second time on 26 December 2026, decided 11:16:54 UTC: 1 good answer of 4, 3 needed. On the same day the
+eighteen services of wave 3 met the local judge (the grading model of the network with the adapter active on each intent) for the first time.
+
+- `vuln-triage`: eight questions, three sets of references (the bare score, a sentence with the score, a triage), and five wordings, each judged with adapter 1439. The score alone
+  passed 22 of 24. The version the network refused passed 18, one sentence that opens with the severity 18, the score followed by "patch it now" 14, and the score followed by
+  "it is known to be exploited" 9. So a question that asks for the CVSS
+  score, and not for urgency, order or exploitation, is answered with the score alone. The triage stands in the fields and opens `limits`. Every other question is answered as before.
+  This is the second repair of this service; a third refusal withdraws it.
+- Five of the eighteen new services failed the judge in their first wording and were reworded before registration. In each case the finding was right and something beside it cost the pass:
+
+  | Service | Before | After | What changed |
+  |---|---|---|---|
+  | `endpoint-health` | 4 of 10 | 9 of 10 | the full address instead of the host; no response time unless it is asked for; no list of JSON keys; a 404 is a "no" |
+  | `gas-fee` | 2 of 10 | 9 of 10 | "current", four significant digits; the cost of a transfer only when a cost is asked for |
+  | `filing-watch` | 6 of 10 | 10 of 10 | the count opens the sentence, and EDGAR is named |
+  | `depth-slippage` | 7 of 10 | 10 of 10 | "USD", and "as of block" |
+  | `tvl` | 5 of 10 | 9 of 10 | "The current total value locked in X is ..."; the parts of a total moved to `limits` |
+
+- The wordings were chosen on the same ten cases they are reported on, with references written here. The figures show which form the model prefers. They do not show that the network will
+  pass a service (D54).
+- `grid-price` reads New York only, while the intent describes a Californian price. It is registered as it is; reading a second market is planned.
+- The gate now runs both files of address-guard tests (`guard_tests` is a list, and a test holds it to every such file).
+- `skrip/pantau_luar.py` checks the public address from a machine outside the host every five minutes. An outside machine that cannot be reached is no reading, not a failure of the service.

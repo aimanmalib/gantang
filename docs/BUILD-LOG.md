@@ -468,3 +468,12 @@
 - Each of these repairs was broken in a temporary copy, 11 breakages in all, and each turned a test red; the untouched copy passed.
 - The descriptor of `url-lists` was written again (still version 1: it was never released or registered), because its method now names these cases.
 - The IPv6 readings of the nine names in the `url-lists` recording were added on their own; the other readings and the expected values are unchanged.
+
+## 26 December 2026: wave 3 meets the judge; vuln-triage repaired a second time
+
+- The eighteen services of wave 3 were released (`79f8502`), asked at the public address and scored by the local judge, with ten cases each (`ukur/hakim/`). Thirteen passed at once. Five
+  failed (`gas-fee` 2 of 10, `endpoint-health` 4, `tvl` 5, `filing-watch` 6, `depth-slippage` 7) and were reworded; the wordings and scores are in D59.
+- The network had refused `vuln-triage` again (1 good answer of 4). A question for the CVSS score alone is now answered with the score alone.
+- Found on the way in `tvl`: "tvl of aave, ethereum chain excluded" was answered with the value on Ethereum. The test for it only looked at the first words. The answer is now the whole
+  figure at confidence 0.5, and `limits` opens by saying that nothing was subtracted.
+- `skrip/pantau_luar.py` runs every five minutes and asks three addresses from a machine outside the host.

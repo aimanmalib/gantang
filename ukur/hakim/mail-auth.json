@@ -1,0 +1,62 @@
+[
+ {
+  "case": "google-dmarc",
+  "reference": "The TXT lookup for _dmarc.google.com succeeded (NOERROR) and returned 1 record. google.com has a DMARC record with the policy reject.",
+  "good": "_dmarc.google.com answered the TXT query without an error, 1 in all. google.com has a DMARC record with the policy reject.",
+  "bad": "The TXT lookup for _dmarc.google.com failed with SERVFAIL and returned no records. google.com has no DMARC record."
+ },
+ {
+  "case": "github-txt-params",
+  "reference": "The TXT lookup for github.com succeeded (NOERROR) and returned 24 records.",
+  "good": "github.com answered the TXT query without an error, 24 in all.",
+  "bad": "The TXT lookup for github.com failed with SERVFAIL and returned no records."
+ },
+ {
+  "case": "microsoft-spf",
+  "reference": "The TXT lookup for microsoft.com succeeded (NOERROR). The SPF record of microsoft.com needs 6 DNS lookups, within the limit of 10.",
+  "good": "microsoft.com answered the TXT query without an error. The SPF record of microsoft.com needs 6 DNS lookups, within the limit of 10.",
+  "bad": "The TXT lookup for microsoft.com failed with SERVFAIL and returned no records. The SPF record needs 14 DNS lookups, over the limit of 10."
+ },
+ {
+  "case": "example-overall",
+  "reference": "The TXT lookup for example.com succeeded (NOERROR). example.com publishes SPF with -all and DMARC with the policy reject, and accepts no mail.",
+  "good": "example.com answered the TXT query without an error. example.com publishes SPF with -all and DMARC with the policy reject, and accepts no mail.",
+  "bad": "The TXT lookup for example.com failed with SERVFAIL and returned no records. example.com has neither SPF nor DMARC."
+ },
+ {
+  "case": "gmail-mx",
+  "reference": "The MX lookup for gmail.com succeeded (NOERROR) and returned 5 records.",
+  "good": "gmail.com answered the MX query without an error, 5 in all.",
+  "bad": "The MX lookup for gmail.com failed with SERVFAIL and returned no records."
+ },
+ {
+  "case": "nxdomain-mx",
+  "reference": "The MX lookup for this-does-not-exist-zz9.com failed with NXDOMAIN: the domain does not exist.",
+  "good": "No MX answer: this-does-not-exist-zz9.com does not exist (NXDOMAIN).",
+  "bad": "The MX lookup for this-does-not-exist-zz9.com succeeded (NOERROR) and returned 2 records."
+ },
+ {
+  "case": "cloudflare-spf",
+  "reference": "The TXT lookup for cloudflare.com succeeded (NOERROR). Its SPF record needs 7 DNS lookups, within the limit of 10.",
+  "good": "cloudflare.com answered the TXT query without an error. Its SPF record needs 7 DNS lookups, within the limit of 10.",
+  "bad": "The TXT lookup for cloudflare.com failed with SERVFAIL and returned no records. Its SPF record needs 13 DNS lookups, over the limit of 10."
+ },
+ {
+  "case": "outlook-dmarc",
+  "reference": "The TXT lookup for _dmarc.outlook.com succeeded (NOERROR) and returned 1 record. The DMARC policy of outlook.com is none.",
+  "good": "_dmarc.outlook.com answered the TXT query without an error, 1 in all. The DMARC policy of outlook.com is none.",
+  "bad": "The TXT lookup for _dmarc.outlook.com failed with SERVFAIL and returned no records. outlook.com has no DMARC record."
+ },
+ {
+  "case": "paypal-mail",
+  "reference": "The MX lookup for paypal.com succeeded (NOERROR) and returned 2 records.",
+  "good": "paypal.com answered the MX query without an error, 2 in all.",
+  "bad": "The MX lookup for paypal.com failed with SERVFAIL and returned no records."
+ },
+ {
+  "case": "google-dkim-selector",
+  "reference": "No DKIM key is published for google.com at the selector 20230601; the lookup itself succeeded (NOERROR).",
+  "good": "There is no DKIM key at 20230601._domainkey.google.com, although the DNS lookup works.",
+  "bad": "Yes, google.com publishes a 2048-bit DKIM key at the selector 20230601."
+ }
+]

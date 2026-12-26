@@ -208,30 +208,40 @@ LOST = {"error": "timeout", "read_at": STAMP}
 
 
 @pytest.mark.parametrize(("question", "tries", "verdict", "up", "healthy", "answer"), [
-    (Q, [good(ms=90), good(ms=100), good(ms=900)], "healthy", True, True, "Yes, api.firm.example is up: HTTP 200 OK in 100 ms, valid JSON (object with a, b)."),
-    ("Is https://api.firm.example/ down?", [good(body=WEB)], "healthy", True, True, "api.firm.example is up: HTTP 200 OK in 100 ms."),
-    ("What is the status of https://api.firm.example/", [good(body=b"[1]")], "healthy", True, True, "api.firm.example is up: HTTP 200 OK in 100 ms, valid JSON (list)."),
-    (Q, [good(399, body=WEB)], "healthy", True, True, "Yes, api.firm.example is up: HTTP 399 in 100 ms."),
-    (Q, [good(404, body=WEB)], "up", True, False, "Yes, api.firm.example is up and answering in 100 ms, but this address returned HTTP 404 Not Found."),
-    (Q, [good(499, body=WEB)], "up", True, False, "Yes, api.firm.example is up and answering in 100 ms, but this address returned HTTP 499."),
-    (Q, [good(500, body=WEB)], "unhealthy", False, False, "No, api.firm.example is not healthy: it returned HTTP 500 Internal Server Error (a server error) in 100 ms."),
-    (Q, [good(503), LOST], "unhealthy", False, False, "No, api.firm.example is not healthy: it returned HTTP 503 Service Unavailable (a server error) in 100 ms."),
+    (Q, [good(ms=90), good(ms=100), good(ms=900)], "healthy", True, True, "Yes, https://api.firm.example/ is up and returned HTTP 200 with valid JSON."),
+    ("Is https://api.firm.example/ down?", [good(body=WEB)], "healthy", True, True, "https://api.firm.example/ is up and returned HTTP 200."),
+    ("What is the status of https://api.firm.example/", [good(body=b"[1]")], "healthy", True, True, "https://api.firm.example/ is up and returned HTTP 200 with valid JSON."),
+    (Q, [good(399, body=WEB)], "healthy", True, True, "Yes, https://api.firm.example/ is up and returned HTTP 399."),
+    (Q, [good(404, body=WEB)], "up", True, False, "No, https://api.firm.example/ returned HTTP 404 Not Found; the server itself is up."),
+    (Q, [good(499, body=WEB)], "up", True, False, "No, https://api.firm.example/ returned HTTP 499; the server itself is up."),
+    (Q, [good(500, body=WEB)], "unhealthy", False, False, "No, https://api.firm.example/ is not healthy: it returned HTTP 500 Internal Server Error."),
+    (Q, [good(503), LOST], "unhealthy", False, False, "No, https://api.firm.example/ is not healthy: it returned HTTP 503 Service Unavailable."),
     (Q, [good(), LOST, good()], "up", True, False,
-     "api.firm.example is unstable: 2 of 3 tries were answered (HTTP 200 OK, 100 ms) and in the others it did not answer in time."),
-    (Q, [LOST], "down", False, False, "No, api.firm.example is down: it did not answer in time in 3 of 3 tries."),
-    (Q, [{"error": "tls"}], "down", False, False, "No, api.firm.example is down: its TLS certificate or handshake failed in 3 of 3 tries."),
-    (Q, [{"error": "connection"}], "down", False, False, "No, api.firm.example is down: the connection failed in 3 of 3 tries."),
-    ("Does https://api.firm.example/ return a 404?", [good()], "healthy", True, True, "No, api.firm.example returned HTTP 200 OK, not 404."),
-    ("Does https://api.firm.example/ return status 404?", [good(404, body=WEB)], "up", True, False, "Yes, api.firm.example is up: HTTP 404 Not Found in 100 ms."),
-    ("Does https://api.firm.example/ respond in under 100 ms?", [good(body=WEB)], "healthy", True, True, "Yes, api.firm.example is up: HTTP 200 OK in 100 ms."),
-    ("Does https://api.firm.example/ respond in under 99 ms?", [good()], "healthy", True, True, "No, api.firm.example answered HTTP 200 OK in 100 ms, not under 99 ms."),
-    ("Does https://api.firm.example/ respond within 1 second?", [good(ms=1000, body=WEB)], "healthy", True, True, "Yes, api.firm.example is up: HTTP 200 OK in 1,000 ms."),
+     "https://api.firm.example/ is unstable: 2 of 3 tries were answered (HTTP 200) and in the others it did not answer in time."),
+    (Q, [LOST], "down", False, False, "No, https://api.firm.example/ is down: it did not answer in time in 3 of 3 tries."),
+    (Q, [{"error": "tls"}], "down", False, False, "No, https://api.firm.example/ is down: its TLS certificate or handshake failed in 3 of 3 tries."),
+    (Q, [{"error": "connection"}], "down", False, False, "No, https://api.firm.example/ is down: the connection failed in 3 of 3 tries."),
+    ("Does https://api.firm.example/ return a 404?", [good()], "healthy", True, True, "No, https://api.firm.example/ returned HTTP 200, not 404."),
+    ("Does https://api.firm.example/ return status 404?", [good(404, body=WEB)], "up", True, False, "Yes, https://api.firm.example/ returned HTTP 404 Not Found."),
+    ("Does https://api.firm.example/ respond in under 100 ms?", [good(body=WEB)], "healthy", True, True,
+     "Yes, https://api.firm.example/ is up and returned HTTP 200 in 100 ms."),
+    ("Does https://api.firm.example/ respond in under 99 ms?", [good()], "healthy", True, True, "No, https://api.firm.example/ answered HTTP 200 in 100 ms, not under 99 ms."),
+    ("How fast does https://api.firm.example/ respond?", [good(body=WEB)], "healthy", True, True, "https://api.firm.example/ is up and returned HTTP 200 in 100 ms."),
+    ("Does https://api.firm.example/ return a 200?", [good()], "healthy", True, True, "Yes, https://api.firm.example/ returned HTTP 200 with valid JSON."),
+    ("Does https://api.firm.example/ respond within 1 second?", [good(ms=1000, body=WEB)], "healthy", True, True,
+     "Yes, https://api.firm.example/ is up and returned HTTP 200 in 1,000 ms."),
     ("Does https://api.firm.example/ return JSON?", [good(body=WEB)], "healthy", True, True,
-     "No, api.firm.example answered HTTP 200 OK in 100 ms, but the body is not JSON.")])
+     "No, https://api.firm.example/ returned HTTP 200, but the body is not JSON.")])
 def test_endpoint_health_sentence(question, tries, verdict, up, healthy, answer):
     body = ask("endpoint-health", question, Typed(tries=tries))
     assert (body["answer"], body["verdict"], body["up"], body["healthy"], body["confidence"]) == (answer, verdict, up, healthy, 0.85)
     assert body["locations"] == 1 and any("one location" in line for line in body["limits"])
+
+
+def test_a_long_address_is_named_by_its_host():
+    long = "https://api.firm.example/" + "x" * 76
+    named = {n: ask("endpoint-health", f"Is {long[:n]} up?", Typed(tries=[good(body=WEB)]))["answer"] for n in (100, 101)}
+    assert named == {100: f"Yes, {long[:100]} is up and returned HTTP 200.", 101: "Yes, api.firm.example is up and returned HTTP 200."}
 
 
 def test_endpoint_health_says_what_it_did_not_measure():
@@ -244,7 +254,7 @@ def test_endpoint_health_says_what_it_did_not_measure():
 
 def test_endpoint_health_name_without_an_address_is_down():
     body = ask("endpoint-health", Q, Typed(tries=[good()], addresses=()))
-    assert (body["answer"], body["up"]) == ("No, api.firm.example is down: its name does not resolve in DNS.", False)
+    assert (body["answer"], body["up"]) == ("No, https://api.firm.example/ is down: its name does not resolve in DNS.", False)
 
 
 @pytest.mark.parametrize("address", ["10.0.0.1", "169.254.169.254", "127.0.0.1", "::1"])
@@ -413,19 +423,19 @@ LLAMA = {"defillama-protocols": json.dumps([
 
 
 @pytest.mark.parametrize(("params", "value", "total", "part", "answer"), [
-    ("What is the TVL of Aave?", 1e10, 1e10, None, "Aave has $10.00 billion in total value locked (Aave V3 $9.00 billion, Aave V2 $1.00 billion)."),
-    ({"protocol": "aave v2"}, 1e9, 1e9, None, "Aave V2 has $1.00 billion in total value locked."),
-    ("What is the TVL of Aave on Arbitrum?", 1.1e9, 1e10, 1.1e9, "Aave has $1.10 billion locked on Arbitrum, of $10.00 billion on all its chains."),
+    ("What is the TVL of Aave?", 1e10, 1e10, None, "The current total value locked in Aave is $10.00 billion."),
+    ({"protocol": "aave v2"}, 1e9, 1e9, None, "The current total value locked in Aave V2 is $1.00 billion."),
+    ("What is the TVL of Aave on Arbitrum?", 1.1e9, 1e10, 1.1e9, "The current total value locked in Aave on Arbitrum is $1.10 billion."),
     ({"protocol": "Aave", "question": "How much is locked on Arbitrum?"}, 1.1e9, 1e10, 1.1e9,
-     "Aave has $1.10 billion locked on Arbitrum, of $10.00 billion on all its chains."),
-    ("TVL of Lone Vault?", 2.5e6, 2.5e6, None, "Lone Vault has $2.50 million in total value locked."),
-    ("TVL of Lone Vault and Aave V2?", 2.5e6, 2.5e6, None, "Lone Vault has $2.50 million in total value locked; Aave V2 has $1.00 billion."),
-    ("TVL of Even Pot?", 1e5, 1e5, None, "Even Pot has $100,000 in total value locked."),
-    ({"protocol": "Tiny Pot"}, 99_999, 99_999, None, "Tiny Pot has $99,999 in total value locked."),
-    ("TVL of Arbitrum?", 1.5e12, 1.5e12, None, "Arbitrum has $1.50 trillion in total value locked."),
-    ("TVL of Base?", 4e9, 4e9, None, "Base has $4.00 billion in total value locked."),
-    ("TVL of BNB Chain?", 1e6, 1e6, None, "BSC has $1.00 million in total value locked."),
-    ("Total DeFi TVL?", 1.534001e12, 1.534001e12, None, "All chains together have $1.53 trillion in total value locked in DeFi.")])
+     "The current total value locked in Aave on Arbitrum is $1.10 billion."),
+    ("TVL of Lone Vault?", 2.5e6, 2.5e6, None, "The current total value locked in Lone Vault is $2.50 million."),
+    ("TVL of Lone Vault and Aave V2?", 2.5e6, 2.5e6, None, "The current total value locked in Lone Vault is $2.50 million; in Aave V2 it is $1.00 billion."),
+    ("TVL of Even Pot?", 1e5, 1e5, None, "The current total value locked in Even Pot is $100,000."),
+    ({"protocol": "Tiny Pot"}, 99_999, 99_999, None, "The current total value locked in Tiny Pot is $99,999."),
+    ("TVL of Arbitrum?", 1.5e12, 1.5e12, None, "The current total value locked in Arbitrum is $1.50 trillion."),
+    ("TVL of Base?", 4e9, 4e9, None, "The current total value locked in Base is $4.00 billion."),
+    ("TVL of BNB Chain?", 1e6, 1e6, None, "The current total value locked in BSC is $1.00 million."),
+    ("Total DeFi TVL?", 1.534001e12, 1.534001e12, None, "The current total value locked in DeFi across all chains is $1.53 trillion.")])
 def test_tvl_sentence(params, value, total, part, answer):
     body = ask("tvl", params, Typed(LLAMA))
     assert (body["answer"], body["value"], body["tvl_usd"], body["chain_tvl_usd"], body["confidence"]) == (answer, value, total, part, 0.85)
@@ -579,9 +589,9 @@ def test_two_addresses_one_checked():
 
 
 @pytest.mark.parametrize(("question", "ms", "answer"), [
-    ("Does https://api.firm.example/ take over 1 second?", 1001, "Yes, api.firm.example answered HTTP 200 OK in 1,001 ms, over 1 second."),
-    ("Does https://api.firm.example/ take over 1 second?", 1000, "No, api.firm.example answered HTTP 200 OK in 1,000 ms, not over 1 second."),
-    ("Does https://api.firm.example/ take more than 300 ms?", 301, "Yes, api.firm.example answered HTTP 200 OK in 301 ms, over 300 ms.")])
+    ("Does https://api.firm.example/ take over 1 second?", 1001, "Yes, https://api.firm.example/ answered HTTP 200 in 1,001 ms, over 1 second."),
+    ("Does https://api.firm.example/ take over 1 second?", 1000, "No, https://api.firm.example/ answered HTTP 200 in 1,000 ms, not over 1 second."),
+    ("Does https://api.firm.example/ take more than 300 ms?", 301, "Yes, https://api.firm.example/ answered HTTP 200 in 301 ms, over 300 ms.")])
 def test_slower_than(question, ms, answer):
     assert ask("endpoint-health", question, Typed(tries=[good(ms=ms)]))["answer"] == answer
 
@@ -590,20 +600,19 @@ def test_slower_than_on_a_failing_address_tells_the_failure():
     assert "is not healthy" in ask("endpoint-health", "Does https://api.firm.example/ take over 1 second?", Typed(tries=[good(500)]))["answer"]
 
 
-@pytest.mark.parametrize(("question", "start"), [
-    ("Is the TVL of Aave above $9 billion?", "Yes, Aave has"), ("Is the TVL of Aave above $10 billion?", "No, Aave has"), ("Is Aave's TVL over 9,999m?", "Yes, Aave has"),
-    ("Is Aave's TVL below 10B?", "No, Aave has"),
-    ("does Aave V2 hold less than 1.1 billion", "Yes, Aave V2 has"), ("Does Even Pot hold more than 99 thousand?", "Yes, Even Pot"),
-    ("Is Even Pot below $100,001?", "Yes, Even Pot"), ("Is Arbitrum's TVL more than 1t?", "Yes, Arbitrum"), ("Isn't Aave above $9 billion?", "Aave has"),
-    ("What is Aave's TVL, above 9 billion?", "Aave has"), ("tvl of aave, ethereum chain excluded", "Aave has"), ("tvl of hyper one", "Hyper One has"),
-    ("not Ethereum, the TVL of Base", "Base has"),
-    ("TVL of Aave (Aave), Aave V2 and Aave V2", "Aave has $10.00 billion in total value locked (Aave V3 $9.00 billion, Aave V2 $1.00 billion); Aave V2 has $1.00 billion.")])
-def test_tvl_questions_as_typed(question, start):
+@pytest.mark.parametrize(("question", "lead", "name"), [
+    ("Is the TVL of Aave above $9 billion?", "Yes, ", "Aave"), ("Is the TVL of Aave above $10 billion?", "No, ", "Aave"), ("Is Aave's TVL over 9,999m?", "Yes, ", "Aave"),
+    ("Is Aave's TVL below 10B?", "No, ", "Aave"), ("does Aave V2 hold less than 1.1 billion", "Yes, ", "Aave V2"),
+    ("Does Even Pot hold more than 99 thousand?", "Yes, ", "Even Pot"), ("Is Even Pot below $100,001?", "Yes, ", "Even Pot"),
+    ("Is Arbitrum's TVL more than 1t?", "Yes, ", "Arbitrum"), ("Isn't Aave above $9 billion?", "", "Aave"), ("What is Aave's TVL, above 9 billion?", "", "Aave"),
+    ("tvl of aave, ethereum chain excluded", "", "Aave"), ("tvl of hyper one", "", "Hyper One"), ("not Ethereum, the TVL of Base", "", "Base"),
+    ("TVL of Aave (Aave), Aave V2 and Aave V2", "", "Aave")])
+def test_tvl_questions_as_typed(question, lead, name):
     table = LLAMA | {"defillama-protocols": json.dumps([*json.loads(LLAMA["defillama-protocols"]), row("Hyper One", 5e7), row("Small One", 4.9e7)])}
     body = ask("tvl", question, Typed(table))
-    assert body["answer"].startswith(start)
-    if start.endswith("."):
-        assert body["answer"] == start
+    assert body["answer"].startswith(f"{lead}{'the' if lead else 'The'} current total value locked in {name} is $")
+    assert ("; in " in body["answer"]) is ("Aave V2 and" in question)
+    assert "; in " not in body["answer"] or body["answer"].endswith("Aave is $10.00 billion; in Aave V2 it is $1.00 billion.")
 
 
 def test_tvl_small_names_and_changes():
@@ -632,3 +641,17 @@ def test_every_chain_named_is_searched():
     question = f"Was {TX} on Base or Arbitrum?"
     assert ask("tx-receipt", question, Chain(chains=("base",)))["chain"] == "base" and ask("tx-receipt", question, Chain(chains=("arbitrum",)))["chain"] == "arbitrum"
     assert ask("tx-receipt", question, Chain())["answer"] == "No, transaction 0xa1a1…a1a1 does not exist on Arbitrum, Base."
+
+
+def test_the_parts_of_a_total_stand_beside_the_answer():
+    whole, part = ask("tvl", "What is the TVL of Aave?", Typed(LLAMA)), ask("tvl", "What is the TVL of Aave on Arbitrum?", Typed(LLAMA))
+    assert whole["limits"][0] == "Aave is the sum of Aave V3 $9.00 billion, Aave V2 $1.00 billion."
+    assert part["limits"][0] == "On all its chains Aave has $10.00 billion."
+    assert ask("tvl", {"protocol": "aave v2"}, Typed(LLAMA))["limits"][0].startswith("DefiLlama renews")
+
+
+@pytest.mark.parametrize("question", ["tvl of aave, ethereum chain excluded", "What is the TVL of Aave without Arbitrum?", "TVL of Aave excluding Ethereum"])
+def test_a_part_to_leave_out_is_not_given_as_the_answer(question):
+    body = ask("tvl", question, Typed(LLAMA))
+    assert (body["value"], body["confidence"], body["limits"][0]) == (1e10, 0.5, "The part to leave out was not subtracted: this is the whole figure.")
+    assert ask("tvl", "What is the TVL of Aave on Arbitrum?", Typed(LLAMA))["confidence"] == 0.85

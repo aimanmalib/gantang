@@ -177,10 +177,10 @@ def guarded(name, ask, conf):
     if verdict != "refused":
         raise Failed(f"an inside address got the verdict {verdict}")
     # No -q here: pyproject.toml already has one, and a second one drops the line with the count.
-    done = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", conf["guard_tests"]], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    done = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", *conf["guard_tests"]], cwd=ROOT, capture_output=True, text=True, timeout=300)
     passed = re.search(r"(\d+) passed", done.stdout)
     if done.returncode or not passed:
-        raise Failed(f"{conf['guard_tests']} exit {done.returncode}: {(done.stdout or done.stderr).strip()[-300:]}")
+        raise Failed(f"{' '.join(conf['guard_tests'])} exit {done.returncode}: {(done.stdout or done.stderr).strip()[-300:]}")
     return {"tests_passed": int(passed[1]), "inside_address": "refused"}
 
 

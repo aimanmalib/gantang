@@ -1,0 +1,62 @@
+[
+ {
+  "case": "month-50-minutes",
+  "reference": "Uptime was 99.88%, so the 99.9% SLA was not met: it allows 43.2 minutes of downtime in 30 days and there were 50.",
+  "good": "99.884% uptime, below 99.9%; the SLA was missed by about 7 minutes.",
+  "bad": "Uptime was 99.95%, so the 99.9% SLA was met."
+ },
+ {
+  "case": "november-two-outages",
+  "reference": "Yes, the SLA was breached: 77 minutes of downtime in November gives 99.82% uptime, below 99.95%.",
+  "good": "77 minutes down means 99.82% availability, so the 99.95% promise was broken.",
+  "bad": "No, the SLA was not breached: availability was 99.97%, above 99.95%."
+ },
+ {
+  "case": "failed-requests-three-nines",
+  "reference": "Yes. 1,200 failures out of 2,000,000 requests is 99.94% success, above 99.9%.",
+  "good": "The success rate was 99.94%, so three nines were reached.",
+  "bad": "No. The success rate was 99.4%, below 99.9%."
+ },
+ {
+  "case": "params-week",
+  "reference": "Uptime was 98.81% over the 7 days, so the 99.5% SLA was not met.",
+  "good": "Two hours down in a week is 98.81% uptime, below 99.5%.",
+  "bad": "Uptime was 99.81% over the 7 days, so the 99.5% SLA was met."
+ },
+ {
+  "case": "stated-uptime",
+  "reference": "No, 99.87% is below the 99.9% SLA, so it was not compliant.",
+  "good": "Not compliant: 99.87% is short of the 99.9% target.",
+  "bad": "Yes, 99.87% meets the 99.9% SLA."
+ },
+ {
+  "case": "seconds-in-a-week",
+  "reference": "No, 90 seconds of downtime in 7 days is 99.985% uptime, just below 99.99%.",
+  "good": "Uptime of 99.985% misses the 99.99% SLA, which allows about 60 seconds a week.",
+  "bad": "Yes, 90 seconds of downtime in 7 days is 99.999% uptime, above 99.99%."
+ },
+ {
+  "case": "quarter-hours",
+  "reference": "Uptime was 99.85% over the 90 days, below the 99.9% target, so the target was missed.",
+  "good": "200 minutes down in 90 days is 99.846%; the 99.9% target was not met.",
+  "bad": "Uptime was 99.98% over the 90 days, so the 99.9% target was met."
+ },
+ {
+  "case": "budget-only",
+  "reference": "A 99.99% SLA allows about 4.32 minutes of downtime per 30-day month.",
+  "good": "Roughly 4.3 minutes a month.",
+  "bad": "A 99.99% SLA allows about 43.2 minutes of downtime per 30-day month."
+ },
+ {
+  "case": "github-status-page",
+  "reference": "GitHub's uptime over the last 30 days was about 98.92%.",
+  "good": "GitHub was up roughly 98.9% of the last 30 days, going by its status page.",
+  "bad": "GitHub's uptime over the last 30 days was 99.999%."
+ },
+ {
+  "case": "twilio-status-page-target",
+  "reference": "Yes, Twilio met 99.95%: its status page shows no major incident in the last 30 days, which is 100% uptime.",
+  "good": "Twilio had 100% uptime over the last 30 days, above 99.95%.",
+  "bad": "No, Twilio missed 99.95%: its uptime over the last 30 days was 98.2%."
+ }
+]

@@ -43,7 +43,7 @@ def test_health_details():
     once = ask("endpoint-health", "Is https://a.example/ up?", Typed(tries=[good(redirects=1, url="https://b.example/")]))
     assert once["limits"][0] == "1 redirect led to b.example."
     assert "is not healthy" in ask("endpoint-health", "Does https://a.example/ return JSON?", Typed(tries=[good(500, body=WEB)]))["answer"]
-    assert ask("endpoint-health", "Does https://a.example/ return JSON?", Typed(tries=[good()]))["answer"].startswith("Yes, a.example is up")
+    assert ask("endpoint-health", "Does https://a.example/ return JSON?", Typed(tries=[good()]))["answer"].startswith("Yes, https://a.example/ is up")
 
 
 # --- threat-ip, url-lists and their lists ---
@@ -269,10 +269,10 @@ def test_families_and_names():
     held = llama._table(Reading("a", "a", "a", json.dumps(rows).encode(), STAMP))
     assert held["big"].members == (("Big V1", 5), ("Big V2", 4), ("Big V3", 3), ("Big V4", 2)) and held["twin"].tvl == 9 and "" not in held
     assert held["mixdao x"].name == "mixDAO X" and held["clash"].tvl == 900 and (held["bare"].tvl, held["bare"].chains, held["bare"].category) == (0, {}, "")
-    assert tvl.protocol_text(held["big"], None, None).endswith("Big V4 $2)") and "and others" not in tvl.protocol_text(held["big"], None, None)
-    assert tvl.protocol_text(held["solo one"], None, None) == "Solo One has $1 in total value locked"
+    assert tvl.made_of(held["big"]) == "Big is the sum of Big V1 $5, Big V2 $4, Big V3 $3, Big V4 $2."
+    assert tvl.made_of(held["solo one"]) == ""
     five = llama.Item("F", "f", "family", 5, {}, tuple((f"m{i}", 1) for i in range(5)))
-    assert tvl.protocol_text(five, None, None).endswith("m3 $1 and others)")
+    assert tvl.made_of(five).endswith("m3 $1 and others.")
 
 
 def test_names_in_a_question():
@@ -461,7 +461,9 @@ def test_a_worried_question_gets_no_yes(question):
 
 
 @pytest.mark.parametrize(("question", "status", "start"), [
-    ("Does https://api.firm.example/ return an error?", 503, "api.firm.example is not healthy"), ("Did https://api.firm.example/ fail?", 200, "api.firm.example is up"),
-    ("Is https://api.firm.example/x a working page?", 404, "api.firm.example is up and answering"), ("Is https://api.firm.example/ up?", 503, "No, api.firm.example is not")])
+    ("Does https://api.firm.example/ return an error?", 503, "https://api.firm.example/ is not healthy"),
+    ("Did https://api.firm.example/ fail?", 200, "https://api.firm.example/ is up"),
+    ("Is https://api.firm.example/x a working page?", 404, "https://api.firm.example/x returned HTTP 404"),
+    ("Is https://api.firm.example/ up?", 503, "No, https://api.firm.example/ is not")])
 def test_a_question_about_errors_gets_no_yes_or_no(question, status, start):
     assert ask("endpoint-health", question, Typed(tries=[good(status)]))["answer"].startswith(start)
