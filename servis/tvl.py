@@ -5,7 +5,7 @@ import re
 from teras import evm, llama, tasik
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("A protocol's value is the figure DefiLlama lists for it; a protocol with several versions (Aave V1, V2, V3 ...) is the sum of them, each given. "
           "Borrowed amounts, staked governance tokens and pool2 are not added. On a chain: the part of the protocol on that chain. A chain's value is the "
           "sum of the protocols on it as DefiLlama counts it. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the "
@@ -19,7 +19,7 @@ WRAPPED = {"ETH": "WETH", "BTC": "WBTC", "MATIC": "WPOL", "POL": "WPOL"}
 
 CHANGE = re.compile(r"\b(?:chang\w+|drop\w*|grow\w*|grew|fall\w*|fell|ris(?:e|ing)|rose|"
                     r"trend\w*|24 ?h\w*|last (?:day|week|month|year)|this (?:week|month|year)|yesterday)\b", re.I)
-LIMIT = re.compile(r"\b(above|over|exceed\w*|(?:more|greater|higher|larger) than|below|under|(?:less|lower|smaller) than)\s+(?:usd\s*|us)?\$?\s?(\d[\d,]*(?:\.\d+)?)\s*"
+LIMIT = re.compile(r"\b(above|over|exceed\w*|(?:more|greater|higher|larger|bigger) than|below|under|(?:less|lower|smaller) than)\s+(?:usd\s*|us)?\$?\s?(\d[\d,]*(?:\.\d+)?)\s*"
                    r"(k|m|b|t|thousand|million|billion|trillion|bn|mn)?\b", re.I)
 SCALE = {"k": 1e3, "t": 1e12, "m": 1e6, "b": 1e9, "thousand": 1e3, "trillion": 1e12}
 WITHOUT = re.compile(r"\b(?:exclud\w+|except|without|minus|left out|leaving out|not counting)\b", re.I)
@@ -32,7 +32,8 @@ def decided(question, body):
     if not limit or body.get("value") is None or not re.search(r"(?:^|[.,;:]\s*)(?:is|are|does|do|has|have)\b", question, re.I):
         return body
     unit = (limit[3] or "").lower()
-    bar, more = float(limit[2].replace(",", "")) * (SCALE.get(unit) or SCALE.get(unit[:1], 1)), re.match(r"above|over|exceed|more|greater|higher|larger", limit[1], re.I)
+    bar = float(limit[2].replace(",", "")) * (SCALE.get(unit) or SCALE.get(unit[:1], 1))
+    more = re.match(r"above|over|exceed|more|greater|higher|larger|bigger", limit[1], re.I)
     lead = "Yes, " if (body["value"] > bar if more else body["value"] < bar) else "No, "
     return {key: lead + re.sub(r"^The ", "the ", value) if value == body["answer"] and isinstance(value, str) else value for key, value in body.items()}
 

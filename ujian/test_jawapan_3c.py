@@ -602,6 +602,7 @@ def test_slower_than_on_a_failing_address_tells_the_failure():
 
 @pytest.mark.parametrize(("question", "lead", "name"), [
     ("Is the TVL of Aave above $9 billion?", "Yes, ", "Aave"), ("Is the TVL of Aave above $10 billion?", "No, ", "Aave"), ("Is Aave's TVL over 9,999m?", "Yes, ", "Aave"),
+    ("Is Aave V2 bigger than $900 million in TVL?", "Yes, ", "Aave V2"), ("Is Aave V2 bigger than $3 billion in TVL?", "No, ", "Aave V2"),
     ("Is Aave's TVL below 10B?", "No, ", "Aave"), ("does Aave V2 hold less than 1.1 billion", "Yes, ", "Aave V2"),
     ("Does Even Pot hold more than 99 thousand?", "Yes, ", "Even Pot"), ("Is Even Pot below $100,001?", "Yes, ", "Even Pot"),
     ("Is Arbitrum's TVL more than 1t?", "Yes, ", "Arbitrum"), ("Isn't Aave above $9 billion?", "", "Aave"), ("What is Aave's TVL, above 9 billion?", "", "Aave"),

@@ -6,13 +6,13 @@ from decimal import Decimal
 from teras import evm
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("eth_feeHistory over the newest blocks of the chain (count in the configuration) through a public RPC. gas_price_gwei = the base fee the chain "
           "set for the next block + the median of the blocks' median priority tips. transfer_fee_usd = 21,000 gas x that price x the native coin's dollar "
           "price, read from its Chainlink feed on chain at the same time.")
 WHY_DISTINCT = "Computes the price from the chain's own fee history at a numbered block, splits base fee and tip, and prices a transfer with an on-chain feed."
 EXAMPLE = "What is the gas price on Ethereum right now?"
-COST = re.compile(r"\btransfer\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
+COST = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bexpensive\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
 GWEI = Decimal(10) ** 9
 
 

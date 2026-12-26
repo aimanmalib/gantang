@@ -477,3 +477,8 @@
 - Found on the way in `tvl`: "tvl of aave, ethereum chain excluded" was answered with the value on Ethereum. The test for it only looked at the first words. The answer is now the whole
   figure at confidence 0.5, and `limits` opens by saying that nothing was subtracted.
 - `skrip/pantau_luar.py` runs every five minutes and asks three addresses from a machine outside the host.
+- Twenty-three plain questions, none of them a golden case, were then asked at the public address. Three services misread five of them, and were repaired:
+  - `filing-watch` counted every filing of 2026 for "any 8-Ks in December 2026": the plural was not a form, and the month was dropped. "Since 2020" was read as the year 2020, and
+    "recent SEC filings of Palantir" lost the company's name. Months, ranges of months or years, a single day and "since" with a year are now read; "before 2020" has no first day, so
+    the reply says which period it counted instead;
+  - `gas-fee` gave only the gas price for "how expensive is it to send ETH"; `tvl` had no yes or no for "bigger than $3 billion".

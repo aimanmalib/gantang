@@ -6,7 +6,7 @@ from teras import tempoh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The company is found with EDGAR's own company search (name or ticker), or by its CIK number. Its filings are read from the EDGAR submissions "
           "record and counted when the filing date falls inside the period (both ends included). A form named in the question (8-K, 10-K, Form 4 ...) "
           "or a listed word for one (annual report, insider) narrows the count to that form and its amendments (/A).")
@@ -17,7 +17,11 @@ CIK = re.compile(r"\bCIK\s*:?\s*0*(\d{1,10})\b", re.I)
 
 def forms_in(text, rule):
     """The forms the text asks for, by their names or listed words; [] = all forms."""
-    found = [form for form in rule["forms"] if re.search(rf"(?<![\w-])(?:form\s+)?{re.escape(form)}(?![\w-])", text, re.I)]
+    def named(form):
+        said = r"forms?\s+" if len(form) < 3 or form.isdigit() else ""   # "5" or "D" is a form only when the word stands before it
+        return re.search(rf"(?<![\w-]){said}{re.escape(form)}s?(?![\w-])", text, re.I)
+
+    found = [form for form in rule["forms"] if named(form)]
     found += [form for word, form in rule["form_words"].items() if re.search(rf"\b{re.escape(word)}s?\b", text, re.I)]
     return list(dict.fromkeys(found))
 
@@ -73,7 +77,7 @@ async def answer(ask, client):
         return missing(["the company (its name as filed with the SEC, its ticker, or its CIK number)"], EXAMPLE, METHOD)
     cik, name, search_reading, others = found
     today, notes = client.now().date(), []
-    span = tempoh.period(f"{ask.get('period') or ''} {ask.question}", today)
+    span = tempoh.period(f"{ask.get('period') or ''} {ask.question}", today, one_day=True)
     if span is None:
         start = today - dt.timedelta(days=rule["default_days"])
         span = tempoh.Period(start, today, f"the last {rule['default_days']} days")
@@ -96,7 +100,7 @@ async def answer(ask, client):
     kind = f"{' or '.join(('Form ' + form) if form.isdigit() else form for form in wanted)} " if wanted else ""
     noun = "filing" if len(picked) == 1 else "filings"
     words = f"in {span.label} ({tempoh.span(span.start, span.end)})" if span.label.startswith("the last") else (
-        span.label if span.label.startswith(("since", "from")) else f"in {span.label}")
+        span.label if span.label.startswith(("since", "from", "on ")) else f"in {span.label}")
     text = f"{len(picked)} {kind}{noun} by {name} {words} {'was' if len(picked) == 1 else 'were'} found on SEC EDGAR."
     shown = picked[:rule["max_listed"]]
     evidence = [held.evidence()] + ([search_reading.evidence()] if search_reading else [])

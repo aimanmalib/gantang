@@ -705,10 +705,12 @@ servis:
       form_words: {annual report: 10-K, annual reports: 10-K, quarterly report: 10-Q, quarterly reports: 10-Q, current report: 8-K, current reports: 8-K,
                    proxy statement: DEF 14A, insider: "4", insider trades: "4", registration statement: S-1, prospectus: 424B4}
       frame_words:   # removed from a question, in this order, to leave the company's name; checked against every golden question
-        - '(?<![\w-])(?:10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A|13F-HR|Form)(?:/A)?(?![\w-])|\b(?:annual|quarterly|current|proxy|insider|trades?|statements?|registration|prospectus)\b'
+        - '\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?\s+(?:\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+(?:19|20)\d\d)?|(?:of\s+)?(?:19|20)\d\d)\b'
+        - '\b(?:in|during|since|from|between)\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b'
+        - '(?<![\w-])(?:10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A|13F-HR|Forms?\s+(?:\d+|[A-Z])|Form)s?(?:/A)?(?![\w-])|\b(?:annual|quarterly|current|proxy|insider|trades?|statements?|registration|prospectus)\b'
         - '\b(?:how many|number of|count|list|show|which|what|did|does|do|has|have|made|make|file[ds]?|filings?|submitted|reports?|documents?|forms?)\b'
-        - '\b(?:sec|edgar|u\.?s\.?|regulatory|with the|to the|by|in|during|over|for|of|the|a|an|any|all|since|from|to|and|between|this|so far|year to date|ytd)\b'
-        - '\b(?:last|past|previous|recent|trailing)\s+\S+\s*(?:days?|weeks?|months?|years?)?|\b(?:days?|weeks?|months?|years?|quarter)\b'
+        - '\b(?:sec|edgar|u\.?s\.?|regulatory|with the|to the|by|in|during|over|for|of|the|a|an|any|all|since|from|to|and|between|this|on|before|after|until|so far|year to date|ytd)\b'
+        - '\b(?:last|past|previous|recent|trailing)\s+(?:\S+\s+)?(?:days?|weeks?|months?|years?)\b|\b(?:last|past|previous|recent|latest|trailing|days?|weeks?|months?|years?|quarter)\b'
         - '\bQ[1-4]\b|\b(?:19|20)\d\d(?:-\d\d-\d\d)?\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d+\b'
     compute: "filings of the company in the EDGAR submissions record whose filing date falls inside the period, optionally of one form and its amendments"
     sources: "SEC EDGAR company search and submissions record"

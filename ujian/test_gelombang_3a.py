@@ -35,6 +35,17 @@ def ask(name, params):
         ("between 1 March 2026 and 30 June 2026", "2026-03-01", "2026-06-30"),
         ("this year", "2026-01-01", "2026-12-26"),
         ("last week", "2026-12-19", "2026-12-26"),
+        ("8-Ks in December 2026", "2026-12-01", "2026-12-26"),  # regression: read as the whole of 2026
+        ("in Nov. 2025", "2025-11-01", "2025-11-30"),
+        ("from January to March 2026", "2026-01-01", "2026-03-31"),
+        ("March 2025 to June 2026", "2025-03-01", "2026-06-30"),
+        ("since May 2025", "2025-05-01", "2026-12-26"),
+        ("after May 2025", "2025-06-01", "2026-12-26"),
+        ("since 2020", "2020-01-01", "2026-12-26"),  # regression: read as the year 2020 only
+        ("after 2020", "2021-01-01", "2026-12-26"),
+        ("from 2020 to 2023", "2020-01-01", "2023-12-31"),
+        ("filed in November", "2026-11-01", "2026-11-30"),
+        ("since August", "2026-08-01", "2026-12-26"),
     ],
 )
 def test_periods_that_are_read(text, start, end):
@@ -42,7 +53,7 @@ def test_periods_that_are_read(text, start, end):
     assert (found.start.isoformat(), found.end.isoformat()) == (start, end)
 
 
-@pytest.mark.parametrize("text", ["recently", "8-K filings", "CIK 1318605", "2031", "last 0 days", ""])
+@pytest.mark.parametrize("text", ["recently", "8-K filings", "CIK 1318605", "2031", "last 0 days", "", "before 2020", "until June 2025", "in January 2027", "on May 5, 2026"])
 def test_no_period_is_invented(text):
     assert tempoh.period(text, TODAY) is None
 
@@ -55,6 +66,11 @@ def test_no_period_is_invented(text):
         ("How many filings did Berkshire Hathaway submit between 1 March 2026 and 30 June 2026?", "Berkshire Hathaway"),
         ("Did NVIDIA file a 10-K this year?", "NVIDIA"),
         ("Coca-Cola 8-K filings in 2025", "Coca-Cola"),
+        ("List recent SEC filings of Palantir", "Palantir"),  # regression: "recent" took the next word with it
+        ("Did Nvidia file any 8-Ks in December 2026?", "Nvidia"),
+        ("How many Form 4s did Oracle report from January to March 2026?", "Oracle"),
+        ("How many filings did Ford make on May 5, 2026?", "Ford"),
+        ("filings of 3M in 2025", "3M"),
     ],
 )
 def test_the_company_in_a_question(question, name):
@@ -62,9 +78,16 @@ def test_the_company_in_a_question(question, name):
     assert filing_watch.entity_text(Ask(question, {}, rule), rule) == name
 
 
+def test_a_single_date_is_one_day_only_for_a_caller_that_asks():
+    found = tempoh.period("filed on May 5, 2026", TODAY, one_day=True)
+    assert found.start == found.end == dt.date(2026, 5, 5)
+
+
 def test_proxy_statements_narrow_to_one_form():
     rule = options("filing-watch")
     assert filing_watch.forms_in("proxy statements of Exxon Mobil", rule) == ["DEF 14A"]
+    assert filing_watch.forms_in("Did Nvidia file any 8-Ks in December?", rule) == ["8-K"]  # regression: the plural was every form
+    assert filing_watch.forms_in("Form 4s of Oracle on 4 May", rule) == ["4"] and filing_watch.forms_in("filings on 4 May 2026", rule) == []
     assert filing_watch.forms_in("Form 4 filings", rule) == ["4"] and filing_watch.forms_in("all filings", rule) == []
 
 
@@ -143,6 +166,7 @@ def test_the_answers_hold_the_finding_only():
     ("gas-fee", {"chain": "polygon"}, "The current gas price on Polygon is 324.6 gwei."),
     ("gas-fee", {"chain": "arbitrum"}, "The current gas price on Arbitrum is 0.02 gwei."),
     ("gas-fee", {"question": "What does an ETH transfer cost on Base in dollars?"}, "A plain ETH transfer on Base costs about $0.0002, at a gas price of 0.006075 gwei."),
+    ("gas-fee", {"question": "How expensive is it to send ETH on Base today?"}, "A plain ETH transfer on Base costs about $0.0002, at a gas price of 0.006075 gwei."),
     ("filing-watch", {"entity": "Apple", "period": "2025"}, "80 filings by Apple Inc. in 2025 were found on SEC EDGAR."),
     ("filing-watch", {"question": "How many proxy statements did Exxon Mobil file in 2025?"}, "1 DEF 14A filing by EXXON MOBIL CORP in 2025 was found on SEC EDGAR."),
     ("depth-slippage", {"pool": "WBTC/WETH 0.05%", "chain": "ethereum"}, "The WBTC/WETH pool on Ethereum holds $30,726,322.20 USD of liquidity as of block 26,710,899."),
