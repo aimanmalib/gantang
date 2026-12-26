@@ -1,0 +1,15 @@
+[
+ {"id": "month-50-minutes", "params": {"question": "Our SLA is 99.9% for a 30-day month and we had 50 minutes of downtime. What was our uptime, and did we meet the SLA?"}, "down_min": "50", "period_min": "30*1440", "target": "99.9", "expected": {"uptime_pct": 99.884259, "compliant": false}},
+ {"id": "november-two-outages", "params": {"question": "We promise 99.95% availability. In November we had outages of 12 minutes and 1 hour 5 minutes. Did we breach?"}, "down_min": "12 + 65", "period_min": "30*1440", "target": "99.95", "expected": {"uptime_pct": 99.821759, "compliant": false}},
+ {"id": "failed-requests-three-nines", "params": {"question": "1,200 failed requests out of 2,000,000 — did we hit three nines?"}, "failed": "1200", "total": "2000000", "target": "99.9", "edge": true, "expected": {"uptime_pct": 99.94, "compliant": true}},
+ {"id": "params-week", "params": {"service": "checkout API", "period": "last 7 days", "question": "The API was down for 2 hours. SLA 99.5%"}, "down_min": "120", "period_min": "7*1440", "target": "99.5", "expected": {"uptime_pct": 98.809524, "compliant": false}},
+ {"id": "stated-uptime", "params": {"question": "Uptime was 99.87% last month against an SLA of 99.9%. Compliant?"}, "stated": "99.87", "target": "99.9", "expected": {"uptime_pct": 99.87, "compliant": false}},
+ {"id": "seconds-in-a-week", "params": {"question": "Downtime of 90 seconds in a 7-day week with a 99.99% SLA: met?"}, "down_min": "1.5", "period_min": "7*1440", "target": "99.99", "edge": true, "expected": {"uptime_pct": 99.985119, "compliant": false}},
+ {"id": "quarter-hours", "params": {"question": "Over a 90-day quarter the service was down 3 hours and 20 minutes. Target 99.9%."}, "down_min": "200", "period_min": "90*1440", "target": "99.9", "expected": {"uptime_pct": 99.845679, "compliant": false}},
+ {"id": "budget-only", "params": {"question": "How much downtime does a 99.99% SLA allow per month?"}, "budget": ["99.99", "30*1440"], "expected": {"error_budget_minutes": 4.32}},
+ {"id": "longer-than-period", "params": {"question": "We were down 25 hours in a 1-day window, SLA 99%"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "github-status-page", "params": {"question": "What was GitHub's uptime over the last 30 days?"}, "incidents_of": "githubstatus", "period_start": "2026-11-26T00:00:00+00:00", "period_end": "now", "expected": {"uptime_pct": 98.919749}},
+ {"id": "twilio-status-page-target", "params": {"service": "Twilio", "period": "last 30 days", "question": "Did Twilio meet 99.95%?"}, "incidents_of": "status.twilio", "period_start": "2026-11-26T00:00:00+00:00", "period_end": "now", "expected": {"uptime_pct": 100.0}},
+ {"id": "github-params-only", "params": {"service": "GitHub", "period": "last 30 days"}, "incidents_of": "githubstatus", "period_start": "2026-11-26T00:00:00+00:00", "period_end": "now", "expected": {"uptime_pct": 98.919749}},
+ {"id": "unknown-service", "params": {"question": "What was the uptime of Acme Widgets last month?"}, "verdict": "insufficient_input", "edge": true}
+]

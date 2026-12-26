@@ -1,0 +1,14 @@
+[
+ {"id": "google-dmarc", "params": {"question": "Does google.com have a DMARC record?"}, "dig": ["_dmarc.google.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "github-txt-params", "params": {"domain": "github.com", "record_type": "TXT"}, "dig": ["github.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "microsoft-spf", "params": {"question": "How many SPF lookups does microsoft.com use?"}, "dig": ["microsoft.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "example-overall", "params": {"question": "Check the email security of example.com"}, "dig": ["example.com", "TXT"], "edge": true, "expected": {"lookup_ok": true}},
+ {"id": "gmail-mx", "params": {"domain": "gmail.com", "record_type": "MX"}, "dig": ["gmail.com", "MX"], "expected": {"lookup_ok": true}},
+ {"id": "nxdomain-mx", "params": {"domain": "this-does-not-exist-zz9.com", "record_type": "MX"}, "dig": ["this-does-not-exist-zz9.com", "MX"], "edge": true, "expected": {"lookup_ok": false}},
+ {"id": "google-dkim-selector", "params": {"question": "Is DKIM set up for google.com with selector 20230601?"}, "dig": ["20230601._domainkey.google.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "cloudflare-spf", "params": {"domain": "cloudflare.com", "record_type": "TXT", "question": "Is the SPF record of cloudflare.com within the lookup limit?"}, "dig": ["cloudflare.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "outlook-dmarc", "params": {"question": "What DMARC policy does outlook.com publish?"}, "dig": ["_dmarc.outlook.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "paypal-mail", "params": {"domain": "paypal.com", "record_type": "MX"}, "dig": ["paypal.com", "MX"], "expected": {"lookup_ok": true}},
+ {"id": "type-not-read", "params": {"domain": "example.com", "record_type": "BOGUS"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "no-domain", "params": {"question": "Is our email set up correctly?"}, "verdict": "insufficient_input", "edge": true}
+]

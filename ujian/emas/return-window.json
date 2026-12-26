@@ -1,0 +1,16 @@
+[
+ {"id": "walmart-question", "params": {"question": "How many days does Walmart allow for returns?"}, "page": "walmart", "quote": "In most cases, you have 90 days to return items purchased from Walmart*", "expected": {"return_window_days": 90}},
+ {"id": "target-params", "params": {"retailer": "Target"}, "page": "target", "quote": "Most unopened items sold by Target in new condition and returned within 90 days will receive a refund or exchange.", "expected": {"return_window_days": 90}},
+ {"id": "walmart-tv-after-45-days", "params": {"question": "Can I return a TV to Walmart after 45 days?"}, "page": "walmart", "quote": "30 days Consumer electronics", "edge": true, "expected": {"return_window_days": 30}},
+ {"id": "ikea-opened", "params": {"question": "What is the IKEA return window for opened products?"}, "page": "ikea", "quote": "You may also return open products within 180 days, with your proof of purchase, for a full refund.", "expected": {"return_window_days": 180}},
+ {"id": "ikea-unopened", "params": {"retailer": "IKEA"}, "page": "ikea", "quote": "IKEA offers a 365-day return policy for unopened products.", "expected": {"return_window_days": 365}},
+ {"id": "amazon-question", "params": {"question": "Amazon return policy: how long do I have?"}, "page": "amazon", "quote": "Most items sold on Amazon.com can be returned within 30 days of delivery - some exceptions include:", "expected": {"return_window_days": 30}},
+ {"id": "apple-params", "params": {"retailer": "Apple Store"}, "page": "apple", "quote": "In the unlikely event a product is not what you expected, you can return or exchange it with a receipt within 14 days of the date you receive the product from Apple.", "expected": {"return_window_days": 14}},
+ {"id": "marks-and-spencer-sale", "params": {"question": "How long do I have to return sale items bought online at M&S?"}, "page": "marks-spencer", "quote": "You have 14 days to return Sale items bought online, unless otherwise stated; exclusions apply.", "edge": true, "expected": {"return_window_days": 14}},
+ {"id": "nike-bought-on-date", "params": {"question": "I bought shoes from Nike on 2026-11-20. Can I still return them?"}, "page": "nike", "quote": "You can return or exchange within 60 days of an online order delivery or Nike store purchase (some exceptions apply).", "expected": {"return_window_days": 60}},
+ {"id": "argos-params", "params": {"retailer": "Argos"}, "page": "argos", "quote": "If you've changed your mind and wish to return an item, you have 30 days from the date of collection or from the date of delivery to request to return your item(s).", "expected": {"return_window_days": 30}},
+ {"id": "lenovo-outlet", "params": {"question": "What is the return window for a Lenovo Outlet laptop?"}, "page": "lenovo", "quote": "Lenovo Outlet – 14 calendar days.", "expected": {"return_window_days": 14}},
+ {"id": "costco-no-limit", "params": {"retailer": "Costco"}, "verdict": "no_time_limit", "edge": true},
+ {"id": "retailer-not-held", "params": {"retailer": "Best Buy"}, "verdict": "not_listed", "edge": true},
+ {"id": "no-retailer", "params": {"question": "What is the return policy?"}, "verdict": "insufficient_input", "edge": true}
+]

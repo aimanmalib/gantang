@@ -1,0 +1,559 @@
+# return-window: the general return window of 40 retailers, each quoted word for word from the retailer's own return-policy page,
+# with the address read and the date. Every quote was checked to be a substring of that page's text on the date given. An exception
+# applies when its words (a regular expression) appear in the question. Change a policy here; the code holds none.
+retailers:
+  walmart:
+    label: Walmart
+    names: [Walmart, Wal-Mart, Walmart.com]
+    country: US
+    days: 90
+    quote: In most cases, you have 90 days to return items purchased from Walmart*
+    exceptions:
+    - {what: consumer electronics, words: 'electronics?|tvs?|laptops?|computers?|tablets?|cameras?', days: 30, quote: 30 days Consumer electronics}
+    - {what: most wireless phones, words: '(?:cell|mobile|wireless|smart) ?phones?|iphones?', days: 14, quote: 14 days Most wireless phones}
+    - {what: major appliances, words: '(?:major )?appliances?|refrigerators?|fridges?|washers?|dryers?', days: 2, quote: 2 days Major appliances}
+    - {what: 'perennials, shrubs, trees', words: 'perennials?|shrubs?|trees?', days: 365, quote: '365 days Perennials, shrubs, trees'}
+    conditions: []
+    fee: null
+    fee_quote: null
+    url: https://www.walmart.com/cp/returns/1231920
+    read: '2026-12-26'
+  target:
+    label: Target
+    names: [Target, Target.com]
+    country: US
+    days: 90
+    quote: Most unopened items sold by Target in new condition and returned within 90 days will receive a refund or exchange.
+    exceptions:
+    - {what: items sold by Target Plus partners, words: target plus, days: 30, quote: Most unopened items sold by Target Plus in new condition and returned within 30 days will
+        receive a refund.}
+    conditions: ['unopened, new condition', receipt (may be denied without one)]
+    fee: null
+    fee_quote: null
+    url: https://www.target.com/help/article/000061980
+    read: '2026-12-26'
+  costco:
+    label: Costco
+    names: [Costco, Costco Wholesale]
+    country: US
+    days: null
+    unlimited: true
+    note: No time limit stated for most merchandise (satisfaction guarantee); limits apply only to listed exceptions.
+    quote: 'We guarantee your satisfaction on every product we sell, and will refund your purchase price*, with the following exceptions:'
+    exceptions:
+    - {what: 'electronics and major appliances (TVs, computers, phones, cameras, etc.)', words: 'electronics?|appliances?|tvs?|computers?|laptops?|phones?|cameras?', days: 90,
+      quote: 'Costco will accept returns within 90 days (from the date the member received the merchandise) for Televisions, Projectors, Major Appliances'}
+    - {what: recreational carts ordered online, words: '(?:golf |recreational )?carts?', days: 90, quote: 'Recreational Carts ordered online: Costco will accept returns within
+        90 days from the date the member received the product'}
+    - {what: gift cards and tickets, words: 'gift ?cards?|tickets?', days: null, quote: Gift Card and Ticket items are non-refundable.}
+    conditions: []
+    fee: null
+    fee_quote: null
+    url: https://customerservice.costco.com/app/answers/answer_view/a_id/1191
+    read: '2026-12-26'
+  ikea:
+    label: IKEA
+    names: [IKEA, Ikea]
+    country: US
+    days: 365
+    note: 365 days applies to unopened products; opened products 180 days.
+    quote: IKEA offers a 365-day return policy for unopened products.
+    exceptions:
+    - {what: opened products, words: opened|used|assembled, days: 180, quote: 'You may also return open products within 180 days, with your proof of purchase, for a full refund.'}
+    conditions: [unopened (365 days), proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.ikea.com/us/en/customer-service/returns-claims/return-policy/
+    read: '2026-12-26'
+  apple:
+    label: Apple Store
+    names: [Apple Store, Apple]
+    country: US
+    days: 14
+    quote: In the unlikely event a product is not what you expected, you can return or exchange it with a receipt within 14 days of the date you receive the product from Apple.
+    exceptions:
+    - {what: gift cards, words: 'gift ?cards?', days: null, quote: Apple Gift Cards cannot be returned.}
+    conditions: [receipt, 'original condition with all parts, accessories and packaging']
+    fee: null
+    fee_quote: null
+    url: https://www.apple.com/shop/help/returns_refund
+    read: '2026-12-26'
+  amazon:
+    label: Amazon
+    names: [Amazon, Amazon.com]
+    country: US
+    days: 30
+    quote: 'Most items sold on Amazon.com can be returned within 30 days of delivery - some exceptions include:'
+    exceptions:
+    - {what: Apple and Boost Infinite products (new), words: 'apple|iphones?|ipads?|macbooks?|boost infinite', days: 15, quote: 15 days Apple Brand products and Boost Infinite
+        Brand products sold in new condition}
+    - {what: 'mattresses, most baby products, select Renewed items', words: 'mattress(?:es)?|baby', days: 90, quote: 90 days Select Amazon Renewed products}
+    - {what: 'Amazon Renewed Premium, baby registry gifts', words: renewed premium|baby registry, days: 365, quote: 365 days Amazon Renewed products in "Premium" condition}
+    conditions: [original or unused condition]
+    fee: restocking fee may apply to opened software/video games and opened collectibles
+    fee_quote: 'Restocking Fee You may be charged a fee when you return an item from any of the following product types: Software and video games that are opened, activated,
+      used, or missing parts.'
+    url: https://www.amazon.com/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKWX7
+    read: '2026-12-26'
+  nike:
+    label: Nike
+    names: [Nike, Nike.com]
+    country: US
+    days: 60
+    quote: You can return or exchange within 60 days of an online order delivery or Nike store purchase (some exceptions apply).
+    exceptions:
+    - {what: Nike Clearance store purchases, words: clearance, days: null, quote: Items purchased at Nike Clearance stores cannot be returned or exchanged}
+    - {what: Custom Jersey By You soccer jerseys, words: 'custom jerseys?|by you', days: null, quote: Custom Jersey By You soccer jerseys cannot be returned.}
+    conditions: [proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.nike.com/help/a/returns-policy
+    read: '2026-12-26'
+  zappos:
+    label: Zappos
+    names: [Zappos, Zappos.com]
+    country: US
+    days: 60
+    quote: Merchandise must be returned within 60 days in new condition.
+    exceptions:
+    - {what: final sale items, words: final sale, days: null, quote: Final Sale items are not eligible to be returned.}
+    conditions: ['not worn, used, altered or washed', original packaging with all tags, footwear in original shoe box]
+    fee: restocking fee up to 50% for returns that do not comply with the policy
+    fee_quote: Returns that do not comply with this return policy may not be eligible for a refund or could result in a restocking fee up to 50% of the item price.
+    url: https://www.zappos.com/c/shipping-and-returns
+    read: '2026-12-26'
+  temu:
+    label: Temu
+    names: [Temu, Temu.com]
+    country: US
+    days: 90
+    quote: 'You can return items within 90 days of purchase, with some exceptions:'
+    exceptions:
+    - {what: most electronics (depends on seller), words: 'electronics?', days: null, quote: 'The return window for most electronics is 45, 60, or 90 days from the date of
+        purchase depending on the seller.'}
+    conditions: ['clothing not worn, washed or damaged, tags/hygiene stickers on']
+    fee: first return per order is free; pickup method may cost extra
+    fee_quote: Pickup return method may charge for an additional fee.
+    url: https://www.temu.com/return-and-refund-policy.html
+    read: '2026-12-26'
+  muji:
+    label: MUJI (US)
+    names: [MUJI, Muji, MUJI USA]
+    country: US
+    days: 30
+    quote: Merchandise purchased online at MUJI.us can be returned within 30 days of delivery.
+    exceptions:
+    - {what: 'furniture, bedding, innerwear, food (final sale)', words: furniture|bedding|innerwear|underwear|food, days: null, quote: 'Furniture (bed frames, mattresses, sofas,
+        body fit cushions, etc.)'}
+    conditions: [original packaging, unused with original tag]
+    fee: shipping and handling fees not refunded
+    fee_quote: Shipping and handling fees are not refundable.
+    url: https://www.muji.us/pages/return-policy
+    read: '2026-12-26'
+  marks-spencer:
+    label: Marks & Spencer
+    names: [Marks & Spencer, Marks and Spencer, M&S]
+    country: GB
+    days: 28
+    quote: Our standard returns policy is 28 days. This applies to both online and in-store purchases, except Sale items.
+    exceptions:
+    - {what: sale items bought online, words: 'sale items?|on sale', days: 14, quote: 'You have 14 days to return Sale items bought online, unless otherwise stated; exclusions
+        apply.'}
+    conditions: []
+    fee: null
+    fee_quote: null
+    url: https://www.marksandspencer.com/help-and-support/returns-and-refunds
+    read: '2026-12-26'
+  lego:
+    label: LEGO Shop (US)
+    names: [LEGO, Lego, LEGO Shop, LEGO.com]
+    country: US
+    days: 90
+    note: Quote is the US-keyed policy string in the page's embedded data (article body is rendered client-side).
+    quote: All unopened returns or exchanges must be made within 90 days of receipt of your order.
+    exceptions: []
+    conditions: [unopened]
+    fee: null
+    fee_quote: null
+    url: https://www.lego.com/en-us/service/help-topics/article/returns-policy-us
+    read: '2026-12-26'
+  dunelm:
+    label: Dunelm
+    names: [Dunelm]
+    country: GB
+    days: 28
+    quote: If you've changed your mind, you can return most unwanted items within 28 days of purchase, as long as they're unused, in their original condition, and you have
+      proof of purchase.
+    exceptions: []
+    conditions: ['unused, original condition', proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.dunelm.com/info/help/returns-and-refunds
+    read: '2026-12-26'
+  gymshark:
+    label: Gymshark
+    names: [Gymshark, Gym Shark]
+    country: GB
+    days: 30
+    note: Global Gymshark help-centre page (not country-specific); GB = brand home market.
+    quote: Any unwanted product must be returned within 30 days from when your Gymshark order was delivered (if the order was placed online) or was purchased (if you bought
+      the items in one of our stores).
+    exceptions:
+    - {what: underwear and swimwear, words: 'underwear|swimwear|swimsuits?|bikinis?', days: null, quote: All Underwear & Swimwear can't be returned for hygiene reasons.}
+    - {what: US/Canada items discounted 60%+ (final sale), words: final sale, days: null, quote: 'In the US and Canada, items with a final discount of 60% or more are ''Final
+        Sale'' and are not eligible for returns, exchanges, refunds, or store credit.'}
+    conditions: ['unworn, unused, unwashed', care label not removed]
+    fee: null
+    fee_quote: null
+    url: https://support.gymshark.com/en/articles/5227025-returns-policy
+    read: '2026-12-26'
+  myer:
+    label: Myer
+    names: [Myer, MYER]
+    country: AU
+    days: 30
+    quote: 'If you have changed your mind, we may offer you a refund provided that the refund: Is made within 30 days of purchase (or end of January for items purchased in
+      November or December)'
+    exceptions:
+    - {what: clearance items, words: clearance, days: null, quote: Please choose carefully when purchasing merchandise designated as a clearance item (either marked as clearance
+        or reduced to clear) as change of mind returns will not be accepted.}
+    conditions: [proof of purchase, unworn/unused with original sealed packaging or tags]
+    fee: null
+    fee_quote: null
+    url: https://www.myer.com.au/content/returns-policy
+    read: '2026-12-26'
+  argos:
+    label: Argos
+    names: [Argos, Argos.co.uk]
+    country: GB
+    days: 30
+    quote: If you've changed your mind and wish to return an item, you have 30 days from the date of collection or from the date of delivery to request to return your item(s).
+    exceptions: []
+    conditions: [unused with all original components, 'original packaging, with tags if applicable', re-saleable condition, proof of purchase]
+    fee: £3.50 to return Tu clothing by the pre-paid postage label, deducted from the refund
+    fee_quote: It costs £3.50 to return Tu clothing using the pre-paid postage label which will be deducted from your refund.
+    url: https://help.argos.co.uk/help/refunds-&-returns/returns-product-support-and-repairs/returnsproductsupportrepairs
+    read: '2026-12-26'
+  screwfix:
+    label: Screwfix
+    names: [Screwfix]
+    country: GB
+    days: 30
+    quote: We hope that you never need to return anything to us; however, should you need to we aim to make it as simple as possible for you to exchange or refund your purchase
+      with our 30-day money back guarantee.
+    exceptions: []
+    conditions: ['unused, saleable condition', original packaging]
+    fee: null
+    fee_quote: null
+    url: https://www.screwfix.com/help/returns
+    read: '2026-12-26'
+  microsoft:
+    label: Microsoft Store
+    names: [Microsoft Store, Microsoft]
+    country: US
+    days: 60
+    quote: Return almost any physical product within 60 days in like new condition in its original packaging for a full refund.
+    exceptions:
+    - {what: 'ROG Xbox Ally, Surface Hub, HoloLens, Windows DevKit', words: xbox ally|surface hub|hololens|devkit, days: null, quote: 'Exclusions to the 60-day and Holiday
+        extended Microsoft Store return policy include the ROG Xbox Ally, ROG Xbox Ally X, Surface Hub, HoloLens, and Windows DevKit.'}
+    conditions: [like-new condition, original packaging with all parts, up to five returns per order]
+    fee: null
+    fee_quote: null
+    url: https://www.microsoft.com/en-us/store/b/returns
+    read: '2026-12-26'
+  river-island:
+    label: River Island
+    names: [River Island]
+    country: GB
+    days: 28
+    quote: Items can be returned within 28 days of delivery or store purchase
+    exceptions: []
+    conditions: ['clean, unworn, tags attached', original receipt or despatch email]
+    fee: £2.95 for drop-off returns (store returns free)
+    fee_quote: Drop off your return £2.95 The return charge will be deducted automatically from your refunded amount
+    url: https://www.riverisland.com/how-can-we-help/returns
+    read: '2026-12-26'
+  shein:
+    label: SHEIN
+    names: [SHEIN, Shein, SHEIN.com]
+    country: US
+    days: 30
+    quote: Most items sold on SHEIN.com may be returned within 30 days from the delivery date with some exceptions (see Non-Returnable Items section below) if they meet all
+      applicable return requirements listed in this Return Policy.
+    exceptions:
+    - {what: 'bodysuits, lingerie, underwear, jewelry, cosmetics, clearance', words: 'bodysuits?|lingerie|underwear|jewelry|jewellery|cosmetics?|makeup|clearance', days: null,
+      quote: 'Bodysuits, lingerie, underwear, jewelry, accessories, cosmetics, pet products, clearance items and any other final sale items'}
+    conditions: []
+    fee: USD 6.99 shipping fee for second and later returns from the same order
+    fee_quote: For the second and any subsequent returns from the same order, a shipping fee of 6.99 USD will be deducted from your refund.
+    url: https://us.shein.com/Return-Policy-a-281.html
+    read: '2026-12-26'
+  dell:
+    label: Dell
+    names: [Dell, Dell.com]
+    country: US
+    days: 30
+    quote: For all eligible purchases, our return policy is 30 days from the date of your invoice, unless you have a separate agreement with Dell.
+    exceptions: []
+    conditions: [return authorization (CRA) number, 'original packaging, as-new condition']
+    fee: refund may be reduced by shipping/handling and restocking fees
+    fee_quote: Your refund or credit may be reduced by the cost of shipping and handling fees, any applicable restocking fees (described later in this policy), or both.
+    url: https://www.dell.com/en-us/shop/lp/return-policy
+    read: '2026-12-26'
+  rebel:
+    label: rebel
+    names: [Rebel Sport, rebel sport, rebelsport]
+    country: AU
+    days: 30
+    quote: You can return a product you have purchased in-store or online for any reason for a refund within 30 days from the date of purchase although some exclusions apply
+      and you will not be entitled to a refund for delivery fees and charges.
+    exceptions: []
+    conditions: ['original, as-new condition', unused and unwashed; apparel unworn, original packaging with tags]
+    fee: null
+    fee_quote: null
+    url: https://www.rebelsport.com.au/help-centre/refunds-and-returns
+    read: '2026-12-26'
+  under-armour:
+    label: Under Armour
+    names: [Under Armour, UnderArmour]
+    country: US
+    days: 90
+    quote: Returns for items purchased from UnderArmour.com, app, or Brand House and Factory House store locations are FREE within 90 days with proof of purchase.
+    exceptions: []
+    conditions: [proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.underarmour.com/en-us/returnlabel/
+    read: '2026-12-26'
+  office-depot:
+    label: Office Depot
+    names: [Office Depot, OfficeMax, Office Depot OfficeMax]
+    country: US
+    days: 90
+    note: Window varies by category; 90 days is the office-supplies row of the category table.
+    quote: Office Supplies 90 days Unopened, original packaging
+    exceptions:
+    - {what: ink & toner, words: ink|toner, days: 30, quote: 'Ink & Toner 30 days Unopened, original packaging'}
+    - {what: technology & electronics, words: 'technology|electronics?|laptops?|computers?|printers?|tablets?', days: 14, quote: 'Technology & Electronics 14 days Original
+        packaging with UPC code, like new condition.'}
+    - {what: furniture, words: 'furniture|chairs?|desks?', days: 14, quote: Furniture 14 days Unassembled and in original packaging with UPC code}
+    - {what: Office Depot brand products, words: office depot brand, days: null, quote: Office Depot® Brand Products Anytime Excludes Ink & Toner}
+    conditions: [original receipt, 'unopened, original packaging']
+    fee: null
+    fee_quote: null
+    url: https://www.officedepot.com/l/help/returns
+    read: '2026-12-26'
+  lenovo:
+    label: Lenovo
+    names: [Lenovo, Lenovo.com]
+    country: US
+    days: 30
+    quote: Lenovo.com – 30 calendar days.
+    exceptions:
+    - {what: Lenovo Outlet, words: outlet, days: 14, quote: Lenovo Outlet – 14 calendar days.}
+    - {what: LenovoPRO, words: lenovopro|lenovo pro, days: 45, quote: LenovoPRO – 45 calendar days.}
+    conditions: [original box with all accessories]
+    fee: 15% restocking fee for server/storage, orders over 5 units, or late returns
+    fee_quote: are subject to a restocking fee of 15% of the price paid and return shipping and handling fees.
+    url: https://www.lenovo.com/us/en/shopping-faq/
+    read: '2026-12-26'
+  jb-hifi:
+    label: JB Hi-Fi
+    names: [JB Hi-Fi, JB HiFi, JB Hi Fi]
+    country: AU
+    days: 30
+    quote: Unused & Unopened, packaging in good condition (product not faulty) - eg change of mind. 100% Refund 30 Days
+    exceptions:
+    - {what: 'CDs, DVDs, games (not PC games/software)', words: 'cds?|dvds?|blu-?rays?|(?:video )?games?', days: 90, quote: 'Unused & Unopened, packaging in good condition
+        (product not faulty) - eg change of mind. 100% Refund 90 Days No refund allowed for PC Games or Computer Software'}
+    conditions: [unused and unopened, packaging in good condition]
+    fee: null
+    fee_quote: null
+    url: https://www.jbhifi.com.au/policies/refund-policy
+    read: '2026-12-26'
+  halfords:
+    label: Halfords
+    names: [Halfords]
+    country: GB
+    days: 30
+    quote: If you change your mind about your Halfords purchase within 30 days, you can return to ANY of our 400+ stores.
+    exceptions: []
+    conditions: ['unused, clean, original packaging', proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.halfords.com/help-and-advice/orders-and-bookings/returns-and-refunds/returns-information
+    read: '2026-12-26'
+  academy:
+    label: Academy Sports + Outdoors
+    names: [Academy Sports + Outdoors, Academy Sports, Academy Sports and Outdoors]
+    country: US
+    days: 60
+    quote: Academy offers returns for most unused, new condition items within 60 days of purchase, and issues refunds based on the original form of payment.
+    exceptions: []
+    conditions: ['unused, new condition']
+    fee: null
+    fee_quote: null
+    url: https://www.academy.com/return-policy
+    read: '2026-12-26'
+  allbirds:
+    label: Allbirds
+    names: [Allbirds]
+    country: US
+    days: 15
+    quote: Our standard return policy is 15 days.
+    exceptions: []
+    conditions: [unworn and unwashed, original product tags attached, socks/undies/accessories unopened]
+    fee: return label cost deducted from refund unless return coverage bought
+    fee_quote: 'Without Coverage: You can still return eligible items, but the cost of the return shipping label will be deducted from your refund.'
+    url: https://www.allbirds.com/pages/help
+    read: '2026-12-26'
+  matalan:
+    label: Matalan
+    names: [Matalan]
+    country: GB
+    days: 28
+    quote: We’ll be happy to refund within 28 days of purchase if you bought the items in store, or within 28 days of you receiving the items if you ordered them online.
+    exceptions: []
+    conditions: [proof of purchase, 'unworn, with labels, tags and packaging']
+    fee: postal returns paid by customer (store returns free)
+    fee_quote: Unfortunately, we don’t offer free postal returns – you’ll need to pay for the postage unless you’re returning a faulty or damaged item.
+    url: https://www.matalan.co.uk/c/customer-services/returns-cancellations/
+    read: '2026-12-26'
+  petsmart:
+    label: PetSmart
+    names: [PetSmart, Pet Smart]
+    country: US
+    days: 60
+    quote: Items eligible for returns are accepted within 60 days of purchase.
+    exceptions: []
+    conditions: [original packaging, new or sellable condition, proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.petsmart.com/help/returns-and-refunds-H0008a.html
+    read: '2026-12-26'
+  samsung:
+    label: Samsung (US online store)
+    names: [Samsung.com, Shop Samsung, Samsung]
+    country: US
+    days: 15
+    quote: Most items bought from Samsung.com or through the Shop Samsung App can be returned within 15 days of delivery.
+    exceptions: []
+    conditions: []
+    fee: restocking fee up to 15% on some products; return shipping free
+    fee_quote: Return shipping is free, but some products carry a restocking fee of up to 15%.
+    url: https://order-help.us.samsung.com/articles/returns-refunds/what-is-samsungs-return-policy/669e3173cd7d5a05a5318406
+    read: '2026-12-26'
+  indigo:
+    label: Indigo
+    names: [Indigo.ca, Chapters Indigo, Indigo Chapters]
+    country: CA
+    days: 30
+    quote: Most items may be returned for a full refund up to 30 days from purchase or shipment, for Online orders, with presentation of proof of purchase.
+    exceptions:
+    - {what: Guaranteed Great Reads (Heather's Picks etc.), words: 'great reads?|heather''?s picks?', days: null, quote: 'Items identified as Heather''s Picks, Staff Picks
+        of the Month, or Indigo''s Best Books of the Year, may be returned at any time and in any condition for a full refund or exchange with proof of purchase.'}
+    conditions: ['proof of purchase (no receipt, no return)']
+    fee: null
+    fee_quote: null
+    url: https://help.indigo.ca/app/answers/detail/a_id/2296/~/refunds-&-returns---how-to
+    read: '2026-12-26'
+  new-look:
+    label: New Look
+    names: [New Look, NewLook]
+    country: GB
+    days: 28
+    quote: You can return your item within 28 days, including items purchased with promotional discounts.
+    exceptions:
+    - {what: online sale items, words: 'sale items?|on sale', days: 14, quote: 'Notify us within 14 days of receiving your order, you then have another 14 days to return the
+        items to us.'}
+    - {what: in-store sale items (exchange only), words: 'in[- ]store sale', days: 14, quote: 'In-store sale items can be exchanged only, within 14 days of receipt, at any
+        New Look store.'}
+    conditions: ['unworn, original condition with tags', order number or receipt]
+    fee: null
+    fee_quote: null
+    url: https://help-uk.newlook.com/hc/en-gb/articles/360015244592-What-is-your-returns-policy
+    read: '2026-12-26'
+  columbia:
+    label: Columbia Sportswear
+    names: [Columbia Sportswear, Columbia.com]
+    country: US
+    days: 60
+    quote: The standard 60-day return policy applies to all purchases outside this holiday return window.
+    exceptions: []
+    conditions: [unworn with tags attached, footwear in original box]
+    fee: null
+    fee_quote: null
+    url: https://www.columbia.com/order-returns/
+    read: '2026-12-26'
+  officeworks:
+    label: Officeworks
+    names: [Officeworks]
+    country: AU
+    days: 30
+    quote: You return the item within 30 days of purchase
+    exceptions: []
+    conditions: [proof of purchase, 're-saleable, unused, original packaging', government ID for items over $50]
+    fee: null
+    fee_quote: null
+    url: https://www.officeworks.com.au/information/policies/return-policy
+    read: '2026-12-26'
+  gamestop:
+    label: GameStop
+    names: [GameStop, Game Stop]
+    country: US
+    days: 15
+    quote: 'New Products (Unopened): Return within 15 days of purchase.'
+    exceptions:
+    - {what: pre-owned products, words: 'pre-?owned|used', days: 7, quote: 'Pre-Owned Products: Full refund within 7 days .'}
+    - {what: 'PCs, laptops, TVs, monitors', words: 'pcs?|laptops?|tvs?|monitors?', days: 7, quote: 'PCs, PC Components and Accessories, Laptops, TVs, and Monitors: Return within
+        7 days.'}
+    - {what: 'Pro members: unopened new software/hardware', words: 'pro members?', days: 30, quote: Unopened new software and hardware are returnable within 30 days.}
+    conditions: [unopened, all components and original packaging]
+    fee: $8.99 for shipped returns (store returns free)
+    fee_quote: shipped returns will incur a fee of $8.99.
+    url: https://www.gamestop.com/fullreturnpolicy/
+    read: '2026-12-26'
+  staples:
+    label: Staples
+    names: [Staples, Staples.com]
+    country: US
+    days: null
+    unlimited: true
+    note: Window varies by category; office supplies (and unopened ink & toner) have no time limit.
+    quote: Office Supplies These items may be returned at any time.
+    exceptions:
+    - {what: technology, words: 'technology|electronics?|laptops?|computers?|printers?|tablets?', days: 14, quote: Technology* 14 Days}
+    - {what: furniture, words: 'furniture|chairs?|desks?', days: 14, quote: Furniture* 14 Days}
+    - {what: unopened boxed software, words: software, days: 30, quote: Unopened boxed software that we currently sell may be returned for a full refund within 30 days.}
+    conditions: [original condition and packaging]
+    fee: null
+    fee_quote: null
+    url: https://www.staples.com/sbd/cre/help-center/returns-policy/css
+    read: '2026-12-26'
+  jcpenney:
+    label: JCPenney
+    names: [JCPenney, JC Penney, J.C. Penney, jcp.com]
+    country: US
+    days: 60
+    quote: Purchases made in store or at jcp.com are eligible for a return or exchange with a receipt within 60 days of the original purchase date.
+    exceptions: []
+    conditions: [receipt]
+    fee: null
+    fee_quote: null
+    url: https://www.jcpenney.com/m/customer-service/returns
+    read: '2026-12-26'
+  lidl:
+    label: Lidl (GB)
+    names: [Lidl, Lidl GB, Lidl UK]
+    country: GB
+    days: 30
+    note: '30 days is for non-food specials (change of mind); food has no stated limit. Faulty: "one year" converted to 365.'
+    quote: If you simply change your mind about a non-food specials item purchased at one of our stores, you may still return the product to store for a full refund within
+      30 days of purchase.
+    exceptions:
+    - {what: faulty non-food specials, words: faulty|defective|broken, days: 365, quote: you may return the item within one year of purchase with your receipt or proof of purchase}
+    conditions: ['original packaging, re-saleable', original receipt]
+    fee: null
+    fee_quote: null
+    url: https://www.lidl.co.uk/c/refund-policy/s10022914
+    read: '2026-12-26'

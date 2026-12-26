@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-hashprice
+name: Gantang hashprice
+description: 'Hashprice = coinbase outputs of the block (subsidy + fees, sats) x 86,400 x 10^15 / (difficulty x 2^32): sats one PH/s earns in a day at that block''s reward and difficulty; implied hashrate = difficulty x 2^32 / 600; USD at the BTC price of the block''s hour. Computes hashprice from the block itself (coinbase outputs and difficulty), shows the subsidy and fee parts, the implied hashrate and the USD value at that hour. Sources: mempool.space Esplora API (Blockstream Esplora as fallback); mempool.space historical BTC price. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/hashprice
+  external_path: /m/hashprice
+  method: GET
+  description: 'The block at the height asked is read from the mempool.space Esplora API (Blockstream''s as fallback): its difficulty, time and coinbase transaction. reward = the coinbase outputs (subsidy + the block''s fees, in sats). hashprice = reward x 86,400 s x 10^15 / (difficulty x 2^32), the sats one PH/s earns in a day when every block pays that reward at that difficulty. Implied hashrate = difficulty x 2^32 / 600 s. USD = hashprice x the BTC/USD price mempool.space reports for the block''s hour.'
+  intents:
+  - MINING_HASHPRICE_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: block_height
+        type: integer
+        intents:
+        - '*'
+        description: Bitcoin block height
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - block_height
+  properties:
+    block_height:
+      type: integer
+      description: Bitcoin block height
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    hashprice_sats_per_ph_day:
+      type: number
+      description: Bitcoin hashprice at block height {key}, in satoshis per PH/s per day
+    block_height:
+      type: integer
+      description: The block height the hashprice is computed at
+    hashrate_eh_s:
+      type: number
+      description: Implied network hashrate, EH/s
+    hashprice_usd_per_ph_day:
+      type: number
+      description: Hashprice in US dollars per PH/s per day, when given
+intent_mapping:
+  MINING_HASHPRICE_VERIFY_GENERAL:
+    endpoint: /m/hashprice
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      block_height:
+        from: block_height
+    output:
+      hashprice_sats_per_ph_day:
+        path: hashprice_sats_per_ph_day
+      block_height:
+        path: block_height
+      hashrate_eh_s:
+        path: hashrate_eh_s
+      hashprice_usd_per_ph_day:
+        path: hashprice_usd_per_ph_day
+semantics:
+  supported_intents:
+  - MINING_HASHPRICE_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

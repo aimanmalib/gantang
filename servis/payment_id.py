@@ -1,0 +1,113 @@
+"""Is a payment identifier well formed: a card number (Luhn and length), a BIN (published network ranges), an IBAN (mod 97) or an ABA routing number."""
+import re
+
+from teras import bayaran
+from teras.balasan import missing, reply
+
+VERSION = "1.0.0"
+METHOD = ("Arithmetic on the identifier, nothing looked up: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network "
+          "publishes; a BIN (first 6 to 8 digits) must fall in a network's published IIN range, the longest matching prefix deciding; an IBAN must have "
+          "its country's length in the SWIFT IBAN Registry and leave 1 under ISO 7064 mod 97-10; an ABA routing number must pass the 3-7-1 checksum and "
+          "start with a Federal Reserve routing symbol. Ranges and lengths are in config/bayaran.yaml.")
+WHY_DISTINCT = "Checks card numbers, BINs, IBANs and routing numbers with the published checksums and ranges, says which check failed, and masks card numbers."
+EXAMPLE = "Is BIN 457173 a valid card prefix, and which network is it?"
+IBAN = re.compile(r"(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]){10,32}(?![A-Za-z0-9])")
+CARD = re.compile(r"(?<![\d-])\d(?:[ -]?\d){11,18}(?![\d-])")
+BIN_TEXT = re.compile(r"\b(?:bin|iin|prefix)\b\D{0,20}?(?<!\d)(\d(?: ?\d){3,9})(?!\d)", re.I)
+DIGITS = re.compile(r"(?<![\d-])\d{9}(?![\d-])")
+LIMIT = "Only the structure is checked: a well-formed number can still be closed, blocked or never issued."
+
+
+def plain(value):
+    return re.sub(r"\D", "", str(value))
+
+
+def card_reply(digits, from_bin_param):
+    found = bayaran.network(digits)
+    lengths = found.lengths if found else tuple(range(bayaran.settings()["card_digits"][0], bayaran.settings()["card_digits"][1] + 1))
+    passes, sized = bayaran.luhn(digits), len(digits) in lengths
+    valid = passes and sized
+    shown, name = bayaran.masked(digits), found.name if found else None
+    if valid:
+        text = f"Yes, the card number {shown} is structurally valid: it passes the Luhn check" + (f" and is a {len(digits)}-digit {name} number." if name else ".")
+    elif not passes:
+        text = f"No, the card number {shown} is not valid: it fails the Luhn check."
+    else:
+        sizes = ", ".join(map(str, lengths))
+        text = f"No, the card number {shown} is not valid: {name or 'card'} numbers have {sizes} digits, this one has {len(digits)}."
+    notes = [] if name else ["Its prefix is in no network range listed here, so the network is not named."]
+    if from_bin_param:
+        notes.append("A full card number was sent as the BIN; only its first six and last four digits are shown back.")
+    return reply(text, verdict="valid" if valid else "invalid", method=METHOD, confidence="computed" if name else "partial",
+                 fields={"network": name, "issuing_bank": None, "issuing_country": None, "valid": valid, "card_type": None},
+                 checks={"luhn": passes, "length": len(digits), "lengths_published": list(lengths)}, kind="card number",
+                 limitations=[*notes, LIMIT, "The issuing bank, country and card type are not looked up: no official open register of BINs exists."])
+
+
+def bin_reply(digits):
+    low, high = bayaran.settings()["bin_digits"]
+    if not low <= len(digits) <= high:
+        return missing([f"a BIN of {low} to {high} digits ({digits} has {len(digits)})"], EXAMPLE, METHOD)
+    found = bayaran.network(digits)
+    if found:
+        text = f"Yes, BIN {digits} is a valid {found.name} prefix: it falls in a range {found.name} publishes."
+    else:
+        text = f"No, BIN {digits} is not a valid card prefix: it falls in no published card network range."
+    return reply(text, verdict="valid" if found else "invalid", method=METHOD, confidence="single",
+                 fields={"network": found.name if found else None, "issuing_bank": None, "issuing_country": None, "valid": bool(found), "card_type": None},
+                 kind="BIN", limitations=["A BIN has no check digit, so only its range is checked.", LIMIT,
+                                          "The issuing bank, country and card type are not looked up: no official open register of BINs exists."])
+
+
+def iban_reply(text):
+    held = bayaran.iban(text)
+    valid = held.checksum_ok and held.length_ok is not False
+    wanted = bayaran.settings()["iban_lengths"].get(held.country)
+    if valid:
+        sentence = f"Yes, the IBAN {held.text} is structurally valid: its check digits leave 1 under mod 97" + (
+            f" and it has the {wanted} characters {held.country} uses." if wanted else ".")
+    elif not held.checksum_ok:
+        sentence = f"No, the IBAN {held.text} is not valid: its check digits fail the mod 97 test."
+    else:
+        sentence = f"No, the IBAN {held.text} is not valid: {held.country} IBANs have {wanted} characters, this one has {len(held.text)}."
+    notes = [] if wanted else [f"{held.country} is not in the IBAN registry table here, so only the check digits were tested."]
+    return reply(sentence, verdict="valid" if valid else "invalid", method=METHOD, confidence="computed" if wanted else "partial",
+                 fields={"network": "IBAN", "issuing_bank": None, "issuing_country": held.country, "valid": valid, "card_type": None},
+                 checks={"mod97": held.checksum_ok, "length": len(held.text), "length_registered": wanted}, kind="IBAN",
+                 limitations=[*notes, LIMIT, "The bank code inside the IBAN is not looked up."])
+
+
+def aba_reply(digits):
+    passes, known = bayaran.aba(digits)
+    valid = passes and known
+    if valid:
+        text = f"Yes, the routing number {digits} is structurally valid: it passes the ABA 3-7-1 checksum."
+    elif not passes:
+        text = f"No, the routing number {digits} is not valid: it fails the ABA 3-7-1 checksum."
+    else:
+        text = f"No, the routing number {digits} is not valid: no Federal Reserve routing symbol starts with {digits[:2]}."
+    return reply(text, verdict="valid" if valid else "invalid", method=METHOD, confidence="computed",
+                 fields={"network": "ABA routing number", "issuing_bank": None, "issuing_country": "US", "valid": valid, "card_type": None},
+                 checks={"checksum": passes, "prefix_assigned": known}, kind="ABA routing number",
+                 limitations=[LIMIT, "The bank that holds the routing number is not looked up."])
+
+
+async def answer(ask, client):
+    text, rule = ask.question, bayaran.settings()
+    given = plain(ask.get("bin"))
+    if m := IBAN.search(text):
+        if re.search(rule["iban_words"], text, re.I) or m.group()[:2] in rule["iban_lengths"]:
+            return iban_reply(m.group())
+    if len(given) > rule["bin_digits"][1]:
+        return card_reply(given, True)
+    cards = [plain(m.group()) for m in CARD.finditer(text)]
+    if cards:
+        return card_reply(cards[0], False)
+    routing = DIGITS.search(text)
+    if routing and re.search(rule["aba_words"], text, re.I):
+        return aba_reply(routing.group())
+    if given:
+        return bin_reply(given)
+    if m := BIN_TEXT.search(text):
+        return bin_reply(plain(m.group(1)))
+    return missing(["the BIN (first 6 to 8 digits of a card), or a card number, IBAN or ABA routing number"], EXAMPLE, METHOD)

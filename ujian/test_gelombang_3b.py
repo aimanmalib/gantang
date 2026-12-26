@@ -1,0 +1,190 @@
+"""Wave 3, part 2: checksums and ranges, SLA arithmetic and periods, ENS names, SPF counting, hashprice input and the return-policy table. No network."""
+import asyncio
+import datetime as dt
+import json
+import re
+from decimal import Decimal
+
+import pytest
+
+from app import run
+from servis import return_window, sla_math, wallet_balance
+from teras import bayaran, ens, surel
+from teras.katalog import Ask, live
+from teras.silang import checksum
+from teras.tetapan import services
+from ukur.rakaman import FOLDER, Replay
+
+TODAY = dt.date(2026, 12, 26)
+
+
+def options(name):
+    return next(entry for entry in services() if entry["name"] == name).get("options", {})
+
+
+def ask(name, params, client=None):
+    return asyncio.run(run(live()[name], params, client or Replay(name)))
+
+
+# --- payment-id ---
+
+@pytest.mark.parametrize(("digits", "passes"), [("4111111111111111", True), ("4111111111111112", False), ("79927398713", True), ("79927398710", False),
+                                                ("0", True), ("378282246310005", True)])
+def test_luhn_known_answers(digits, passes):
+    assert bayaran.luhn(digits) is passes
+
+
+@pytest.mark.parametrize(("prefix", "network"), [("622126", "Discover"), ("622925", "Discover"), ("622927", "UnionPay"), ("6011", "Discover"),
+                                                 ("2720", "Mastercard"), ("2721", None), ("3095", "Diners Club International"), ("5018", "Maestro"),
+                                                 ("2204", "Mir"), ("2205", None)])
+def test_the_longest_published_prefix_decides(prefix, network):
+    found = bayaran.network(prefix)
+    assert (found.name if found else None) == network
+
+
+def test_iban_needs_both_length_and_check_digits():
+    assert bayaran.iban("GB82 WEST 1234 5698 7654 32").checksum_ok and bayaran.iban("GB82WEST12345698765432").length_ok
+    assert not bayaran.iban("GB82WEST1234569876543").length_ok   # one character short
+    assert bayaran.iban("XX00").length_ok is None                # a country the registry table does not hold
+
+
+def test_routing_number_prefix_is_checked_as_well():
+    assert bayaran.aba("021000021") == (True, True)
+    assert bayaran.aba("990000009")[1] is False
+
+
+def test_a_card_number_is_never_echoed_whole():
+    for params in ({"question": "Is 4111 1111 1111 1111 valid?"}, {"bin": "4111111111111111"}):
+        body = json.dumps(ask("payment-id", params))
+        assert "4111111111111111" not in body and "4111 1111 1111 1111" not in body
+
+
+# --- sla-math ---
+
+@pytest.mark.parametrize(("text", "days", "assumed"), [("a 30-day month", 30, False), ("in November", 30, False), ("in February 2024", 29, False),
+                                                       ("last 7 days", 7, False), ("over 2 weeks", 14, False), ("per quarter", 91, False),
+                                                       ("between 2026-01-01 and 2026-01-31", 31, False), ("this year", 360, False), ("", 30, True)])
+def test_periods_are_read_narrowly(text, days, assumed):
+    _, _, got, _, guessed = sla_math.window(text, TODAY, options("sla-math"))
+    assert (got, guessed) == (days, assumed)
+
+
+def test_every_stated_duration_counts_as_downtime():
+    minutes, seen = sla_math.downtime("outages of 1h 30m, 45 minutes and 90 seconds")
+    assert float(minutes) == 136.5 and len(seen) == 4
+
+
+def test_target_and_measured_percentages_are_told_apart():
+    rule = options("sla-math")
+    assert sla_math.percents("Uptime was 99.87% against an SLA of 99.9%", rule) == (Decimal("99.87"), Decimal("99.9"))
+    assert sla_math.percents("We guarantee four nines", rule) == (None, Decimal("99.99"))
+
+
+def test_status_page_window_is_the_union_of_overlapping_incidents():
+    start = dt.datetime(2026, 12, 1, tzinfo=dt.UTC)
+    hours = [(start + dt.timedelta(hours=a), start + dt.timedelta(hours=b)) for a, b in [(1, 3), (2, 4), (10, 11), (-5, 0.5)]]
+    assert float(sla_math.merged_minutes(hours, start, start + dt.timedelta(days=1))) == 30 + 180 + 60
+
+
+# --- hashprice ---
+
+def test_without_a_height_only_a_hashprice_question_is_given_the_newest_block():
+    assert ask("hashprice", {"question": "What is the weather?"})["verdict"] == "insufficient_input"
+    assert ask("hashprice", {})["verdict"] == "insufficient_input"
+
+
+def test_the_subsidy_halves_at_the_halving_block():
+    before, after = ask("hashprice", {"block_height": "839999"}), ask("hashprice", {"block_height": "840000"})
+    assert (before["subsidy_sats"], after["subsidy_sats"]) == (625_000_000, 312_500_000)
+    assert before["fees_sats"] == before["reward_sats"] - 625_000_000
+
+
+# --- wallet-balance ---
+
+def test_namehash_known_answers():
+    assert ens.namehash("eth") == "93cdeb708b7545dc668eb9280176169d1c33cfd8ed6f04690a0bcc88a93fc4ae"
+    assert ens.namehash("vitalik.eth") == "ee6c4522aab0003e8d14cd40a6af439055fd2577951148c14b6cea9a53475835"
+    assert ens.namehash("Vitalik.ETH") == ens.namehash("vitalik.eth")
+    with pytest.raises(ens.NotAscii):
+        ens.namehash("vitalík.eth")
+
+
+def test_registry_address_is_written_with_its_checksum():
+    assert checksum(ens.REGISTRY.lower()[2:]) == ens.REGISTRY
+
+
+def test_the_address_after_token_is_the_token():
+    holder, token = wallet_balance.holder_and_token(Ask("balance of token 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 held by "
+                                                        "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", {}))
+    assert (holder, token) == ("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48")
+
+
+# --- mail-auth ---
+
+class Zone:
+    """TXT records by name, read in place of the resolvers."""
+
+    def __init__(self, table):
+        self.table, self.asked = table, []
+
+    async def __call__(self, client, name):
+        self.asked.append(name)
+        return ("NOERROR", self.table[name]) if name in self.table else ("NXDOMAIN", [])
+
+
+def test_spf_lookups_are_counted_through_includes_and_stop_at_a_loop(monkeypatch):
+    zone = Zone({"a.example": ["v=spf1 include:b.example mx -all"], "b.example": ["v=spf1 a ip4:192.0.2.1 include:a.example ~all"]})
+    monkeypatch.setattr(surel, "txt", zone)
+    count, problems = asyncio.run(surel.spf_count(None, "v=spf1 include:a.example redirect=b.example"))
+    assert count == 6 and zone.asked == ["a.example", "b.example"] and problems
+
+
+def test_spf_counting_stops_past_the_limit(monkeypatch):
+    zone = Zone({f"n{i}.example": [f"v=spf1 include:n{i + 1}.example"] for i in range(40)})
+    monkeypatch.setattr(surel, "txt", zone)
+    count, _ = asyncio.run(surel.spf_count(None, "v=spf1 include:n0.example"))
+    assert count > surel.SPF_LIMIT and len(zone.asked) <= surel.SPF_LIMIT + 1
+
+
+@pytest.mark.parametrize(("record", "ending"), [("v=spf1 -all", "-all"), ("v=spf1 include:x ~all", "~all"), ("v=spf1 a", None), ("v=spf1 all", "+all")])
+def test_spf_all_qualifier(record, ending):
+    assert surel.spf_all(record) == ending
+
+
+# --- return-window ---
+
+TABLE = return_window.table()
+
+
+def test_forty_retailers_each_quoted_with_address_and_date():
+    assert len(TABLE) == 40
+    for key, entry in TABLE.items():
+        assert entry["url"].startswith("https://") and dt.date.fromisoformat(entry["read"]), key
+        if entry["days"] is not None:
+            assert re.search(rf"(?<!\d){entry['days']}(?!\d)", entry["quote"]), key
+
+
+def test_every_quote_is_on_the_recorded_page():
+    pages = json.loads((FOLDER / "return-window.json").read_text(encoding="utf-8"))["pages"]
+    assert set(pages) == set(TABLE)
+    for key, entry in TABLE.items():
+        quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"]), *([entry["fee_quote"]] if entry["fee_quote"] else [])]
+        for quote in quotes:
+            assert any(quote in excerpt for excerpt in pages[key]["excerpts"]), (key, quote)
+
+
+def test_the_longest_name_decides_the_retailer():
+    assert return_window.found_retailer("Apple AirPods bought on Amazon.com") == "amazon"
+    assert return_window.found_retailer("returns at Marks and Spencer") == "marks-spencer"
+    assert return_window.found_retailer("Targeted ads") is None
+
+
+def test_a_category_window_needs_its_words_in_the_question():
+    tv = ask("return-window", {"question": "How long do I have to return a TV to Walmart?"})
+    plain = ask("return-window", {"question": "How long do I have to return a sweater to Walmart?"})
+    assert (tv["return_window_days"], plain["return_window_days"]) == (30, 90)
+
+
+def test_last_day_is_counted_from_the_purchase_date():
+    body = ask("return-window", {"question": "I bought shoes from Nike on 2026-11-20. Can I still return them?"})
+    assert body["window"]["last_day"] == "2027-01-19" and body["answer"].startswith("Yes, ")

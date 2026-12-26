@@ -171,3 +171,82 @@ sources:
     label: GitLab.com REST API (public projects)
     url: https://gitlab.com/api/v4
     cache_s: 900    # the same allowance as GitHub: 60 an hour from one address without an account
+  # Public status pages (Atlassian Statuspage public API) read by sla-math; the last 50 incidents each.
+  status-github:
+    label: GitHub status page, incident history
+    url: https://www.githubstatus.com/api/v2/incidents.json
+    cache_s: 600
+  status-cloudflare:
+    label: Cloudflare status page, incident history
+    url: https://www.cloudflarestatus.com/api/v2/incidents.json
+    cache_s: 600
+  status-discord:
+    label: Discord status page, incident history
+    url: https://discordstatus.com/api/v2/incidents.json
+    cache_s: 600
+  status-openai:
+    label: OpenAI status page, incident history
+    url: https://status.openai.com/api/v2/incidents.json
+    cache_s: 600
+  status-twilio:
+    label: Twilio status page, incident history
+    url: https://status.twilio.com/api/v2/incidents.json
+    cache_s: 600
+  status-digitalocean:
+    label: DigitalOcean status page, incident history
+    url: https://status.digitalocean.com/api/v2/incidents.json
+    cache_s: 600
+  status-vercel:
+    label: Vercel status page, incident history
+    url: https://www.vercel-status.com/api/v2/incidents.json
+    cache_s: 600
+  status-netlify:
+    label: Netlify status page, incident history
+    url: https://www.netlifystatus.com/api/v2/incidents.json
+    cache_s: 600
+  status-coinbase:
+    label: Coinbase status page, incident history
+    url: https://status.coinbase.com/api/v2/incidents.json
+    cache_s: 600
+  status-box:
+    label: Box status page, incident history
+    url: https://status.box.com/api/v2/incidents.json
+    cache_s: 600
+  status-sentry:
+    label: Sentry status page, incident history
+    url: https://status.sentry.io/api/v2/incidents.json
+    cache_s: 600
+  status-circleci:
+    label: CircleCI status page, incident history
+    url: https://status.circleci.com/api/v2/incidents.json
+    cache_s: 600
+  status-mongodb:
+    label: MongoDB Cloud status page, incident history
+    url: https://status.mongodb.com/api/v2/incidents.json
+    cache_s: 600
+  status-npm:
+    label: npm status page, incident history
+    url: https://status.npmjs.org/api/v2/incidents.json
+    cache_s: 600
+  status-dropbox:
+    label: Dropbox status page, incident history
+    url: https://status.dropbox.com/api/v2/incidents.json
+    cache_s: 600
+  status-reddit:
+    label: Reddit status page, incident history
+    url: https://www.redditstatus.com/api/v2/incidents.json
+    cache_s: 600
+  esplora:   # hashprice: blocks and transactions of Bitcoin; Blockstream runs the same Esplora API
+    label: mempool.space Bitcoin block explorer API
+    url: https://mempool.space/api
+    fallback: [https://blockstream.info/api]
+    cache_s: 600
+  esplora-tip:
+    label: mempool.space Bitcoin block explorer API (chain tip)
+    url: https://mempool.space/api/blocks/tip/height
+    fallback: [https://blockstream.info/api/blocks/tip/height]
+    cache_s: 60
+  btc-price:
+    label: mempool.space historical BTC price
+    url: https://mempool.space/api/v1/historical-price
+    cache_s: 3600

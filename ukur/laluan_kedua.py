@@ -651,13 +651,97 @@ def transit(_, case):
     return {"transit_days_min": low, "transit_days_max": high}
 
 
+
+# Card ranges typed in from the schemes' published IIN lists (longest prefix wins), and IBAN lengths of the countries the cases use.
+CARD_RANGES = [("4", "4", "Visa"), ("51", "55", "Mastercard"), ("2221", "2720", "Mastercard"), ("34", "34", "American Express"), ("37", "37", "American Express"),
+               ("6011", "6011", "Discover"), ("65", "65", "Discover"), ("3528", "3589", "JCB"), ("62", "62", "UnionPay")]
+IBAN_SIZE = {"GB": 22, "DE": 22, "NO": 15, "FR": 27}
+
+
+def payment(_, case):
+    """Luhn by doubling every second digit from the right; IBAN as one big number mod 97; ABA with the 3-7-1 weights; a BIN by its range."""
+    number, kind = case["number"].replace(" ", "").replace("-", ""), case["kind"]
+    hits = sorted((len(low), name) for low, high, name in CARD_RANGES if number.isdigit() and int(low) <= int(number[:len(low)]) <= int(high))
+    network = hits[-1][1] if hits else None
+    named = {"network": network} if network else {}
+    if kind == "bin":
+        return {"valid": network is not None} | named
+    if kind == "iban":
+        moved = number[4:] + number[:4]
+        return {"valid": int("".join(c if c.isdigit() else str(ord(c) - 55) for c in moved)) % 97 == 1 and IBAN_SIZE[number[:2]] == len(number)}
+    if kind == "aba":
+        return {"valid": sum(int(d) * w for d, w in zip(number, [3, 7, 1] * 3, strict=True)) % 10 == 0}
+    doubled = "".join(str(int(d) * 2) if i % 2 else d for i, d in enumerate(reversed(number)))
+    sizes = {"Visa": (13, 16, 19), "Mastercard": (16,), "American Express": (15,)}.get(network, range(12, 20))
+    return {"valid": sum(map(int, doubled)) % 10 == 0 and len(number) in sizes} | named
+
+
+def uptime(recording, case):
+    """From the figures typed into the case; for a status page, the union of the recorded major and critical incident windows in the period."""
+    if "incidents_of" in case:
+        rows = json.loads(next(held["body"] for key, held in recording["http"].items() if case["incidents_of"] in key))["incidents"]
+        end = datetime.fromisoformat(recording["recorded_at"]) if case["period_end"] == "now" else datetime.fromisoformat(case["period_end"])
+        start = datetime.fromisoformat(case["period_start"])
+        spans = sorted((max(start, datetime.fromisoformat(r.get("started_at") or r["created_at"])), min(end, datetime.fromisoformat(r["resolved_at"])))
+                       for r in rows if r["impact"] in ("major", "critical") and r["resolved_at"])
+        down, reach = Fraction(0), start
+        for low, high in spans:
+            if high > max(low, reach):
+                down += Fraction(int((high - max(low, reach)).total_seconds()), 60)
+                reach = high
+        return {"uptime_pct": round(float((1 - down / Fraction(int((end - start).total_seconds()), 60)) * 100), 6)}
+    if "budget" in case:
+        return {"error_budget_minutes": round(float((100 - Fraction(case["budget"][0])) / 100 * arithmetic(case["budget"][1])), 4)}
+    if "stated" in case:
+        up = Fraction(case["stated"])
+    else:
+        share = arithmetic(case["failed"]) / arithmetic(case["total"]) if "failed" in case else arithmetic(case["down_min"]) / arithmetic(case["period_min"])
+        up = (1 - share) * 100
+    return {"uptime_pct": round(float(up), 6)} | ({"compliant": up >= Fraction(case["target"])} if "target" in case else {})
+
+
+def block_hashprice(recording, case):
+    """Coinbase outputs of the recorded block x 86,400 x 10^15 / (difficulty x 2^32), and difficulty x 2^32 / 600 / 10^18."""
+    bodies = [json.loads(held["body"]) for key, held in recording["http"].items() if held["body"].startswith("{")]
+    block = next(body for body in bodies if body.get("height") == case["height"] and "difficulty" in body)
+    coinbase = next(body for body in bodies if body.get("status", {}).get("block_height") == case["height"] and body["vin"][0].get("is_coinbase"))
+    hashes = Fraction(str(block["difficulty"])) * 2**32
+    return {"hashprice_sats_per_ph_day": round(float(sum(out["value"] for out in coinbase["vout"]) * 86400 * 10**15 / hashes), 6),
+            "hashrate_eh_s": round(float(hashes / 600 / 10**18), 6)}
+
+
+def held_balance(recording, case):
+    """eth_getBalance, or balanceOf(holder) on the token typed into the case, / 10^decimals typed into the case."""
+    for request, answer in rpc_calls(recording, case["chain"]):
+        if case.get("contract") is None and request["method"] == "eth_getBalance" and request["params"][0].lower() == case["holder"].lower():
+            return {"balance": float(Fraction(int(answer["result"], 16), 10**18))}
+        target = request["params"][0] if request["method"] == "eth_call" else {}
+        if case.get("contract") and target.get("to", "").lower() == case["contract"].lower() and target["data"] == "0x70a08231" + case["holder"].lower()[2:].rjust(64, "0"):
+            return {"balance": float(Fraction(int(answer["result"], 16), 10**case["decimals"]))}
+    return None
+
+
+def mail_lookup(recording, case):
+    """The status line `dig` printed for the name and type of the case, saved when the case was recorded."""
+    name, kind = case["dig"]
+    return {"lookup_ok": re.search(r"status: (\w+)", recording["dig"][f"{name} {kind}"])[1] == "NOERROR"}
+
+
+def policy_days(recording, case):
+    """The number of days in the quote typed into the case, after checking that the quote is on the recorded page excerpt."""
+    page = recording["pages"][case["page"]]
+    assert any(case["quote"] in excerpt for excerpt in page["excerpts"]), case["quote"]
+    return {"return_window_days": int(re.search(r"(\d+)[- ](?:calendar )?days?\b", case["quote"], re.I)[1])}
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value, "delivery-window": transit}
+         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value, "delivery-window": transit,
+         "payment-id": payment, "sla-math": uptime, "hashprice": block_hashprice, "wallet-balance": held_balance, "mail-auth": mail_lookup,
+         "return-window": policy_days}
 
 
 def expected(service, recording, case):

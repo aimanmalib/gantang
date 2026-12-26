@@ -158,10 +158,23 @@ def slim_zones(http, cases):
             held["body"] = "\n".join([lines[0], *(line for line in lines[1:] if line.split(",")[1].strip('"') in zones)]) + "\n"
 
 
+INCIDENT_FIELDS = ("name", "impact", "created_at", "started_at", "resolved_at")
+
+
+def slim_incidents(http, cases):
+    """A status page's incident history carries every update's text (300 kB): kept are the names, impacts and times the service reads."""
+    for key, held in http.items():
+        if "/api/v2/incidents.json" in key and held["status"] == 200:
+            body = json.loads(held["body"])
+            held["body"] = json.dumps({"incidents": [{field: row.get(field) for field in INCIDENT_FIELDS} for row in body["incidents"]]},
+                                      separators=(",", ":"))
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
 PAUSE_S = {"filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
-        "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones}
+        "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones,
+        "sla-math": slim_incidents}
 
 
 async def record(name):

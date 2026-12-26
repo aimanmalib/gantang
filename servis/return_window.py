@@ -1,0 +1,87 @@
+"""Return window of a retailer as its own policy page states it (quoted, with the address and date read), and the last day to return for a purchase date."""
+import datetime as dt
+import re
+from functools import cache
+
+import yaml
+
+from teras import tarikh
+from teras.balasan import missing, reply
+from teras.tetapan import ROOT
+
+VERSION = "1.0.0"
+METHOD = ("The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's "
+          "address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for "
+          "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = that date + the window.")
+WHY_DISTINCT = "Quotes the retailer's own policy page word for word with its address and date, applies category exceptions, and counts the last return day."
+EXAMPLE = "How many days does Walmart allow for returns?"
+AFTER = re.compile(r"\b(?:after|within|in|at|past)\s+(\d{1,4})\s+days?\b|\b(\d{1,4})\s+days?\s+(?:after|later|since|ago|old|past)\b", re.I)
+
+
+@cache
+def table():
+    return yaml.safe_load((ROOT / "config" / "peruncit.yaml").read_text(encoding="utf-8"))["retailers"]
+
+
+def found_retailer(text):
+    """The listed retailer whose longest name appears in the text, or None."""
+    hits = []
+    for key, entry in table().items():
+        for name in entry["names"]:
+            if m := re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I):
+                hits.append((-len(name), m.start(), key))
+    return min(hits)[2] if hits else None
+
+
+def evidence(entry, quote):
+    return {"source": f"{entry['label']} return policy page", "url": entry["url"], "retrieved_at": f"{entry['read']}T00:00:00Z", "quote": quote}
+
+
+async def answer(ask, client):
+    text = " ".join(part for part in (ask.get("retailer"), ask.question) if part)
+    key = found_retailer(text)
+    if key is None:
+        if not ask.get("retailer"):
+            return missing(["the retailer"], EXAMPLE, METHOD)
+        return reply(f"No return policy of {ask.get('retailer')} is held here, so no window is given.", verdict="not_listed", method=METHOD,
+                     confidence="none", fields={"retailer": ask.get("retailer"), "return_window_days": None, "conditions": [], "verified": False, "sources": []},
+                     listed=sorted(entry["label"] for entry in table().values()),
+                     limitations=["Only the 40 retailers whose own policy pages were read are answered; none is guessed."])
+    entry = table()[key]
+    rest = re.sub("|".join(re.escape(name) for name in entry["names"]), " ", ask.question, flags=re.I)
+    special = next((item for item in entry["exceptions"] if re.search(rf"(?<![\w-])(?:{item['words']})(?![\w-])", rest, re.I)), None)
+    days, quote, what = (special["days"], special["quote"], special["what"]) if special else (entry["days"], entry["quote"], "most items")
+    proofs = [evidence(entry, entry["quote"])] + ([evidence(entry, special["quote"])] if special else [])
+    fields = {"retailer": entry["label"], "return_window_days": days, "conditions": entry["conditions"], "verified": True, "sources": [entry["url"]]}
+    notes = [entry["note"]] if entry.get("note") else []
+    if days is None:
+        unlimited = not special and entry.get("unlimited")
+        sentence = (f"{entry['label']} sets no time limit for returns of {what}." if unlimited
+                    else f"{entry['label']} does not take returns of {what}, or gives no window for them.")
+        return reply(sentence, verdict="no_time_limit" if unlimited else "no_window", method=METHOD, confidence="single", fields=fields,
+                     country=entry["country"], category=what, fee=entry["fee"], evidence=proofs,
+                     limitations=[*notes, f"As the page read on {entry['read']} states it; the retailer can change it."])
+    sentence = f"{entry['label']} allows {days} days for returns of {what}."
+    window = {}
+    today = client.now().date()
+    bought = tarikh.dates(ask.question, today)
+    asked = AFTER.search(rest)
+    lead = ""
+    if bought:
+        start = bought[0][1]
+        last = start + dt.timedelta(days=days)
+        window = {"from": start, "last_day": last, "days_left": (last - today).days}
+        sentence += f" From {start.isoformat()}, the last day is {last.isoformat()}" + (
+            f" ({window['days_left']} days from today)." if last >= today else f", {(today - last).days} days ago.")
+        if re.search(r"\b(?:can|could|may|still|eligible|allowed)\b", ask.question, re.I):
+            lead = "Yes, " if last >= today else "No, "
+    elif asked:
+        count = int(asked[1] or asked[2])
+        window = {"days_asked": count}
+        lead = "Yes, " if count <= days else "No, "
+        sentence += f" {count} days is {'within' if count <= days else 'past'} it."
+    sentence = lead + sentence
+    return reply(sentence, value=days, unit="days", method=METHOD, confidence="single", fields=fields, country=entry["country"], category=what,
+                 fee=entry["fee"], window=window or None, evidence=proofs,
+                 limitations=[*notes, f"As the page read on {entry['read']} states it for {entry['country']}; holiday extensions, member programmes and other "
+                              "countries' stores can differ.", "Counted from the date given; the retailer may count from delivery."])

@@ -1,0 +1,141 @@
+version: '1'
+kind: miner
+slug: gantang-sla-math
+name: Gantang sla-math
+description: 'Uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period. Does the SLA arithmetic exactly (uptime, error budget, minutes over), and for a named service counts real incident windows from its own status page. Sources: figures in the question; public status pages (Atlassian Statuspage incident history) of 16 services. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/sla-math
+  external_path: /m/sla-math
+  method: GET
+  description: 'With figures in the question: uptime = 1 - downtime / length of the period (or 1 - failed / total requests); the error budget = (1 - target) x the period; the SLA is met when uptime is at or above the target. Without figures, for a service with a public status page: downtime = the union of the windows of its major and critical incidents inside the period, from the page''s incident history (Atlassian Statuspage API).'
+  intents:
+  - SLA_COMPLIANCE_GENERAL
+  params:
+    query:
+      required:
+      - name: service
+        type: string
+        intents:
+        - '*'
+        description: The service
+      - name: period
+        type: string
+        intents:
+        - '*'
+        description: Period to measure, e.g. last 30 days
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - service
+  - period
+  properties:
+    service:
+      type: string
+      description: The service
+    period:
+      type: string
+      description: Period to measure, e.g. last 30 days
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    service:
+      type: string
+      description: The service checked
+    uptime_pct:
+      type: number
+      description: Measured uptime or availability, percent
+    sla_target_pct:
+      type: number
+      description: SLA target, percent
+    compliant:
+      type: boolean
+      description: Whether the SLA was met
+    period:
+      type: string
+      description: Period measured
+intent_mapping:
+  SLA_COMPLIANCE_GENERAL:
+    endpoint: /m/sla-math
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      service:
+        from: service
+      period:
+        from: period
+    output:
+      service:
+        path: service
+      uptime_pct:
+        path: uptime_pct
+      sla_target_pct:
+        path: sla_target_pct
+      compliant:
+        path: compliant
+      period:
+        path: period
+semantics:
+  supported_intents:
+  - SLA_COMPLIANCE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

@@ -1,0 +1,14 @@
+[
+ {"id": "block-880000", "params": {"block_height": "880000"}, "height": 880000, "expected": {"hashprice_sats_per_ph_day": 57248.878075, "hashrate_eh_s": 790.64555}},
+ {"id": "block-900000-question", "params": {"question": "What was the Bitcoin hashprice at block 900,000?"}, "height": 900000, "expected": {"hashprice_sats_per_ph_day": 49790.19665, "hashrate_eh_s": 908.974603}},
+ {"id": "halving-block-840000", "params": {"block_height": "840000"}, "height": 840000, "edge": true, "expected": {"hashprice_sats_per_ph_day": 948924.848225, "hashrate_eh_s": 618.393392}},
+ {"id": "last-block-before-halving", "params": {"question": "Hashprice at block height 839999 in sats per PH/s per day"}, "height": 839999, "edge": true, "expected": {"hashprice_sats_per_ph_day": 169862.060147, "hashrate_eh_s": 618.393392}},
+ {"id": "block-800000", "params": {"block_height": "800000"}, "height": 800000, "expected": {"hashprice_sats_per_ph_day": 238321.727803, "hashrate_eh_s": 385.911208}},
+ {"id": "block-750000", "params": {"question": "hashprice for block 750000"}, "height": 750000, "expected": {"hashprice_sats_per_ph_day": 455407.856349, "hashrate_eh_s": 202.948706}},
+ {"id": "block-700000", "params": {"block_height": "700000"}, "height": 700000, "expected": {"hashprice_sats_per_ph_day": 699555.344099, "hashrate_eh_s": 131.820827}},
+ {"id": "block-600000", "params": {"block_height": "600000"}, "height": 600000, "expected": {"hashprice_sats_per_ph_day": 1938903.09711, "hashrate_eh_s": 93.115547}},
+ {"id": "block-925000", "params": {"block_height": "925000"}, "height": 925000, "expected": {"hashprice_sats_per_ph_day": 41381.978282, "hashrate_eh_s": 1090.001178}},
+ {"id": "block-960000", "params": {"question": "Bitcoin mining revenue per PH/s per day at block 960000?"}, "height": 960000, "expected": {"hashprice_sats_per_ph_day": 49900.361352, "hashrate_eh_s": 903.600325}},
+ {"id": "height-not-a-number", "params": {"block_height": "latest-ish"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "height-above-tip", "params": {"block_height": "99999999"}, "verdict": "not_found", "edge": true}
+]

@@ -385,3 +385,13 @@
   a test failed each time, and the untouched copy passed. A seventh breakage (the order of the frame words) stayed green, because the capitalised-run rule covers the same case; the test
   comment says so.
 - Sources refused or unavailable on the day: UPS, Royal Mail and SEC `company_tickers.json` (403), Energy-Charts (503), ISO-NE (redirect). None is used.
+
+## 26 December 2026: wave 3, part 2 (code only, nothing released)
+
+- Six services: `mail-auth`, `hashprice`, `wallet-balance`, `payment-id`, `sla-math` and `return-window`; 76 golden cases, 27 of them edge cases, with recordings and second paths
+  (decision D57). New shared code: `teras/bayaran.py` (checksums and ranges), `teras/ens.py` (ENS names), `teras/surel.py` (SPF, DMARC, DKIM).
+- `ujian/test_gelombang_3b.py` holds the rules the golden cases do not: Luhn and prefix ranges, masking, SLA periods and percentages, the union of incident windows, the halving,
+  namehash, SPF counting and loops, and the integrity of the 40-retailer table. `ujian/test_pagar.py` checks that `mail-auth` refuses inside names and addresses.
+- The previous push was refused by the secret scanner for an EDGAR search URL in a recording (`keysTyped=...`). Recordings now encode the query string; `ujian/test_rakaman.py`
+  scans every recorded request for that shape.
+- Sources refused on the day: Bose (403 to the refresh script), Best Buy, Home Depot, Lowe's, H&M, Sephora, Bunnings, Decathlon, Adidas (403). None is used.

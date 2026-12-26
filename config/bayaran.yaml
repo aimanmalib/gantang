@@ -1,0 +1,30 @@
+# payment-id: the published number ranges and lengths it checks against. Change a range here; the code holds none.
+# Card networks: issuer identification number (IIN) ranges and card lengths as the schemes publish them, compiled from
+# https://en.wikipedia.org/wiki/Payment_card_number (read 26 Dec 2026). The most specific (longest) matching prefix decides.
+# A range is "low-high" (same length) or a single prefix.
+networks:
+  Visa: {ranges: ["4"], lengths: [13, 16, 19]}
+  Mastercard: {ranges: ["51-55", "2221-2720"], lengths: [16]}
+  American Express: {ranges: ["34", "37"], lengths: [15]}
+  Discover: {ranges: ["6011", "644-649", "65", "622126-622925"], lengths: [16, 17, 18, 19]}
+  JCB: {ranges: ["3528-3589"], lengths: [16, 17, 18, 19]}
+  Diners Club International: {ranges: ["36", "300-305", "3095", "38-39"], lengths: [14, 15, 16, 17, 18, 19]}
+  UnionPay: {ranges: ["62"], lengths: [16, 17, 18, 19]}
+  Maestro: {ranges: ["5018", "5020", "5038", "5893", "6304", "6759", "6761", "6762", "6763"], lengths: [12, 13, 14, 15, 16, 17, 18, 19]}
+  Mir: {ranges: ["2200-2204"], lengths: [16, 17, 18, 19]}
+  Verve: {ranges: ["506099-506198", "650002-650027", "507865-507964"], lengths: [16, 18, 19]}
+  Troy: {ranges: ["9792"], lengths: [16]}
+  UATP: {ranges: ["1"], lengths: [15]}
+bin_digits: [6, 8]          # a BIN is the first 6 to 8 digits of a card number
+card_digits: [12, 19]       # digit runs of this length (spaces and dashes allowed) are read as card numbers
+# IBAN length per country, from the SWIFT IBAN Registry (ISO 13616), https://www.swift.com/standards/data-standards/iban (read 26 Dec 2026).
+iban_lengths: {AD: 24, AE: 23, AL: 28, AT: 20, AZ: 28, BA: 20, BE: 16, BG: 22, BH: 22, BI: 27, BR: 29, BY: 28, CH: 21, CR: 22, CY: 28, CZ: 24,
+               DE: 22, DJ: 27, DK: 18, DO: 28, EE: 20, EG: 29, ES: 24, FI: 18, FK: 18, FO: 18, FR: 27, GB: 22, GE: 22, GI: 23, GL: 18, GR: 27,
+               GT: 28, HR: 21, HU: 28, IE: 22, IL: 23, IQ: 23, IS: 26, IT: 27, JO: 30, KW: 30, KZ: 20, LB: 28, LC: 32, LI: 21, LT: 20, LU: 20,
+               LV: 21, LY: 25, MC: 27, MD: 24, ME: 22, MK: 19, MN: 20, MR: 27, MT: 31, MU: 30, NI: 28, NL: 18, NO: 15, OM: 23, PK: 24, PL: 28,
+               PS: 29, PT: 25, QA: 29, RO: 24, RS: 22, RU: 33, SA: 24, SC: 31, SD: 18, SE: 24, SI: 19, SK: 24, SM: 27, SO: 23, ST: 25, SV: 28,
+               TL: 23, TN: 24, TR: 26, UA: 29, VA: 22, VG: 24, XK: 20, YE: 30}
+# ABA routing numbers: the first two digits a Federal Reserve routing symbol may start with (Federal Reserve, Fedwire / ABA format).
+aba_prefixes: ["00-12", "21-32", "61-72", "80"]
+aba_words: '\b(?:routing|aba|rtn|transit number)\b'
+iban_words: '\biban\b'

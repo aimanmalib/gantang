@@ -1,0 +1,121 @@
+version: '1'
+kind: miner
+slug: gantang-mail-auth
+name: Gantang mail-auth
+description: 'Lookup_ok = DNS status NOERROR for the record asked; SPF terms that query DNS counted through every include against the limit of 10; DMARC tags at _dmarc; DKIM keys at the listed selectors. Counts SPF lookups through every include against the RFC limit, reads the DMARC policy tags and DKIM selectors, at two resolvers. Sources: Cloudflare and Google public resolvers (DNS over HTTPS). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/mail-auth
+  external_path: /m/mail-auth
+  method: GET
+  description: The record asked is looked up at two public resolvers over HTTPS (Cloudflare and Google); lookup_ok is true when the DNS status is NOERROR (RFC 1035), whether or not records of that type exist. SPF is the domain's TXT record that starts v=spf1; its DNS-querying terms (include, a, mx, ptr, exists, redirect) are counted through every include against the limit of 10 (RFC 7208). DMARC is the TXT record at _dmarc.<domain> (RFC 7489). DKIM keys are looked for at the selectors listed in the configuration (RFC 6376); a selector that is not listed is not found.
+  intents:
+  - EMAIL_SECURITY_GENERAL
+  params:
+    query:
+      required:
+      - name: domain
+        type: string
+        intents:
+        - '*'
+        description: Email domain
+      - name: record_type
+        type: string
+        intents:
+        - '*'
+        description: DNS record type to look up, e.g. MX or TXT
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - domain
+  - record_type
+  properties:
+    domain:
+      type: string
+      description: Email domain
+    record_type:
+      type: string
+      description: DNS record type to look up, e.g. MX or TXT
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    lookup_ok:
+      type: boolean
+      description: 'Whether the DNS {type} lookup for {name} succeeded: DNS Status 0 (NOERROR) means yes, any other status means no'
+intent_mapping:
+  EMAIL_SECURITY_GENERAL:
+    endpoint: /m/mail-auth
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      domain:
+        from: domain
+      record_type:
+        from: record_type
+    output:
+      lookup_ok:
+        path: lookup_ok
+semantics:
+  supported_intents:
+  - EMAIL_SECURITY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

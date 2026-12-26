@@ -1,0 +1,130 @@
+version: '1'
+kind: miner
+slug: gantang-return-window
+name: Gantang return-window
+description: 'The window the retailer''s own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window. Quotes the retailer''s own policy page word for word with its address and date, applies category exceptions, and counts the last return day. Sources: return-policy pages of 40 retailers, quoted with address and date; dates in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/return-window
+  external_path: /m/return-window
+  method: GET
+  description: The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for (electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = that date + the window.
+  intents:
+  - RETURN_POLICY_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: retailer
+        type: string
+        intents:
+        - '*'
+        description: Retailer
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - retailer
+  properties:
+    retailer:
+      type: string
+      description: Retailer
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    retailer:
+      type: string
+      description: The retailer the policy is for
+    return_window_days:
+      type: number
+      description: Number of days allowed for returns
+    conditions:
+      type: array
+      description: Conditions attached to returns
+    verified:
+      type: boolean
+      description: Whether an actual policy was found and confirmed
+    sources:
+      type: array
+      description: URLs or names of the sources the answer cites
+intent_mapping:
+  RETURN_POLICY_VERIFY_GENERAL:
+    endpoint: /m/return-window
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      retailer:
+        from: retailer
+    output:
+      retailer:
+        path: retailer
+      return_window_days:
+        path: return_window_days
+      conditions:
+        path: conditions
+      verified:
+        path: verified
+      sources:
+        path: sources
+semantics:
+  supported_intents:
+  - RETURN_POLICY_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

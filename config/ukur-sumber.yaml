@@ -315,3 +315,61 @@ probes:
   blocklist-de:
     url: https://api.blocklist.de/api.php?ip=8.8.8.8&format=json
     expect: attacks
+  esplora:
+    source: esplora
+    path: /block-height/880000
+    expect: "000000000000000000010b17"
+  esplora-tip:
+    source: esplora-tip
+  btc-price:
+    source: btc-price
+    query: currency=USD&timestamp=1737337343
+    expect: USD
+  status-github:
+    source: status-github
+    expect: incidents
+  status-cloudflare:
+    source: status-cloudflare
+    expect: incidents
+  status-discord:
+    source: status-discord
+    expect: incidents
+  status-openai:
+    source: status-openai
+    expect: incidents
+  status-twilio:
+    source: status-twilio
+    expect: incidents
+  status-digitalocean:
+    source: status-digitalocean
+    expect: incidents
+  status-vercel:
+    source: status-vercel
+    expect: incidents
+  status-netlify:
+    source: status-netlify
+    expect: incidents
+  status-coinbase:
+    source: status-coinbase
+    expect: incidents
+  status-box:
+    source: status-box
+    expect: incidents
+  status-sentry:
+    source: status-sentry
+    expect: incidents
+  status-circleci:
+    source: status-circleci
+    expect: incidents
+  status-mongodb:
+    source: status-mongodb
+    expect: incidents
+  status-npm:
+    source: status-npm
+    expect: incidents
+  status-dropbox:
+    source: status-dropbox
+    expect: incidents
+  status-reddit:
+    source: status-reddit
+    expect: incidents

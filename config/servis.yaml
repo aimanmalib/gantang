@@ -736,8 +736,11 @@ servis:
     hidup: true
     register: EMAIL_SECURITY_GENERAL
     later: []
-    compute: "SPF (kiraan carian), DKIM, DMARC dihurai"
-    sources: "DNS langsung"
+    options:
+      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]   # names that only exist inside a network (RFC 6761, 6762, 8375)
+      dkim_selectors: [google, selector1, selector2, default, dkim, mail, k1, k2, s1, s2, smtp, mxvault, zoho, protonmail, fm1, fm2, fm3, mandrill, everlytickey1, key1]
+    compute: "lookup_ok = DNS status NOERROR for the record asked; SPF terms that query DNS counted through every include against the limit of 10; DMARC tags at _dmarc; DKIM keys at the listed selectors"
+    sources: "Cloudflare and Google public resolvers (DNS over HTTPS)"
   - name: hashprice
     module: hashprice
     slug: gantang-hashprice
@@ -745,8 +748,13 @@ servis:
     hidup: true
     register: MINING_HASHPRICE_VERIFY_GENERAL
     later: []
-    compute: "(ganjaran + yuran) / kesukaran bagi blok diminta, dalam sat dan USD"
-    sources: "mempool.space, harga BTC pada rantaian"
+    options:
+      halving_interval: 210000
+      first_subsidy_sats: 5000000000
+      block_words: '\b(?:block|height|block height)\s*(?:#|no\.?|number)?\s*(\d[\d,]{0,9})\b'
+      topic_words: '\bhash ?price\b|\b(?:mining|miner)s? (?:revenue|income|earnings|reward)'   # without a height, only such a question is given the newest block
+    compute: "hashprice = coinbase outputs of the block (subsidy + fees, sats) x 86,400 x 10^15 / (difficulty x 2^32): sats one PH/s earns in a day at that block's reward and difficulty; implied hashrate = difficulty x 2^32 / 600; USD at the BTC price of the block's hour"
+    sources: "mempool.space Esplora API (Blockstream Esplora as fallback); mempool.space historical BTC price"
   - name: wallet-balance
     module: wallet_balance
     slug: gantang-wallet-balance
@@ -754,8 +762,8 @@ servis:
     hidup: true
     register: WALLET_BALANCE_CHECK_GENERAL
     later: []
-    compute: "nama ENS diselesaikan; baki syiling + token pada blok bernombor"
-    sources: "RPC awam"
+    compute: "ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at the newest block number"
+    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; ENS registry on Ethereum"
   - name: payment-id
     module: payment_id
     slug: gantang-payment-id
@@ -763,8 +771,9 @@ servis:
     hidup: true
     register: PAYMENT_METHOD_VERIFY_GENERAL
     later: []
-    compute: "Luhn, IBAN mod 97, ABA; pengeluar kad dilabel \"senarai terbuka, tidak rasmi\""
-    sources: "data soalan, binlist-data"
+    asks_opposite: [invalid, fake, 'fraud\w*', stolen, 'not', '\w+n''t']
+    compute: "card number: Luhn check and a length its network publishes; BIN: inside a published IIN range (longest prefix wins); IBAN: registry length and ISO 7064 mod 97-10; ABA routing number: 3-7-1 checksum and an assigned routing symbol"
+    sources: "figures in the question; published IIN ranges and the SWIFT IBAN Registry lengths (config/bayaran.yaml)"
   - name: sla-math
     module: sla_math
     slug: gantang-sla-math
@@ -772,8 +781,35 @@ servis:
     hidup: true
     register: SLA_COMPLIANCE_GENERAL
     later: []
-    compute: "uptime, baki ralat, minit langgar"
-    sources: "data soalan, halaman status awam servis bernama"
+    options:
+      default_days: 30            # the period when the question names none (said in the limits)
+      month_days: 30              # "a month" without dates
+      quarter_days: 91
+      year_days: 365
+      feed_size: 25               # a status page lists at most this many incidents or more; a full list that starts inside the period is named
+      counted_impacts: [major, critical]
+      nines: {two: 99, three: 99.9, four: 99.99, five: 99.999}
+      target_words: '\b(?:sla|slo|target|commit\w*|guarantee\w*|promis\w*|objective|contract\w*|agreed|requires?|must|of)\s*(?:is|was|of|at)?\s*$'
+      measured_words: '\b(?:uptime|availability|available|measured|achieved|actual|delivered|reached|hit|up)\b[^%]*$'
+      status_pages:   # source status-<key> in config/sumber.yaml -> names in questions (first = label)
+        github: [GitHub]
+        cloudflare: [Cloudflare]
+        discord: [Discord]
+        openai: [OpenAI, ChatGPT]
+        twilio: [Twilio]
+        digitalocean: [DigitalOcean, Digital Ocean]
+        vercel: [Vercel]
+        netlify: [Netlify]
+        coinbase: [Coinbase]
+        box: [Box.com]
+        sentry: [Sentry]
+        circleci: [CircleCI]
+        mongodb: [MongoDB Atlas, MongoDB]
+        npm: [npm, npmjs]
+        dropbox: [Dropbox]
+        reddit: [Reddit]
+    compute: "uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period"
+    sources: "figures in the question; public status pages (Atlassian Statuspage incident history) of 16 services"
   - name: return-window
     module: return_window
     slug: gantang-return-window
@@ -781,8 +817,9 @@ servis:
     hidup: true
     register: RETURN_POLICY_VERIFY_GENERAL
     later: []
-    compute: "kiraan hari, keadaan, yuran"
-    sources: "data soalan, jadual dasar 40 peruncit (petikan + URL + tarikh)"
+    asks_opposite: [too late, 'expired?', 'not', '\w+n''t']
+    compute: "the window the retailer's own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window"
+    sources: "return-policy pages of 40 retailers, quoted with address and date; dates in the question"
   - name: tvl
     module: tvl
     slug: gantang-tvl

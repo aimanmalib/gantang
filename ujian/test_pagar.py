@@ -142,6 +142,12 @@ def test_dns_service_refuses_inside_addresses(name):
         assert asyncio.run(run(katalog.live()["dns-records"], params, Replay()))["verdict"] == "refused"
 
 
+@pytest.mark.parametrize("params", [{"domain": "127.0.0.1"}, {"domain": "10.0.0.1", "record_type": "TXT"}, {"domain": "[::1]"}, {"domain": "localhost"},
+                                    {"domain": "mail.corp"}, {"question": "Does 169.254.169.254 publish a DMARC record?"}])
+def test_mail_service_refuses_inside_names_and_addresses(params):
+    assert asyncio.run(run(katalog.live()["mail-auth"], params, Replay()))["verdict"] == "refused"
+
+
 class Handshakes(Client):
     """A client whose names resolve from a table and whose handshakes are only counted."""
 

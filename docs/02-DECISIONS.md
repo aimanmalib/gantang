@@ -631,3 +631,28 @@ sentence with the scored value first (D55).
   Royal Mail refused automated reading (403) and are not listed; Australia Post was read only through a summary, so it is not listed either. USPS writes "days" and delivers on
   Saturdays, FedEx Home Delivery every day: each service counts its own kind of day. Public holidays come from Nager.Date when a ship date is given.
 - Not done here: judge sheets (`ukur/hakim/<name>.json`), the gate at the public address, release and registration. These are host steps (P3d and after).
+
+## D57. Wave 3, part 2: six services and their sources
+
+`mail-auth`, `hashprice`, `wallet-balance`, `payment-id`, `sla-math` and `return-window`, built on 26 December 2026 with 76 golden cases (27 edge cases). The answer opens with the
+scored value or the yes or no it decides (D55).
+
+- `mail-auth`: `lookup_ok` is the DNS status of the record asked (NOERROR = true, also for an empty answer, as the field description says), at Cloudflare and Google over HTTPS. A
+  question about DMARC asks `_dmarc.<domain>`, about DKIM with a selector `<selector>._domainkey.<domain>`. SPF terms that query DNS are counted through every include, stopping
+  past the limit of 10 and at a loop. DKIM is looked for at 20 common selectors only; a miss is said to be possibly a selector not listed. It connects to no host the caller names,
+  but it refuses inside addresses and names (127.0.0.1, `localhost`, `.local`, `.internal` ...), as `config/gerbang.yaml` asks of it.
+- `hashprice`: from the block itself: coinbase outputs (subsidy + fees) x 86,400 x 10^15 / (difficulty x 2^32). Industry indexes average a day of blocks; this one block's fees are
+  said in `limits`. The price is mempool.space's BTC/USD for the block's hour, not a Chainlink feed: a feed gives today's price, and a past block needs the price of its time.
+  Without a height, only a question that speaks of hashprice or mining revenue is given the newest block.
+- `wallet-balance`: every call at one numbered block. ENS by namehash, registry resolver and `addr()` on Ethereum; a name outside ASCII is not normalised (ENSIP-15) and is named
+  back. A name resolved on Ethereum is read on another chain with that said in `limits`.
+- `payment-id`: arithmetic only. The intent's parameter is a BIN, which has no check digit, so a BIN is valid when it falls in a published network range (longest prefix wins). A
+  full card number is checked by Luhn and its network's lengths and is only shown masked. IBAN (registry length + mod 97) and ABA (3-7-1 + routing symbol) are read from the text too.
+  The issuing bank, country and card type are not given: binlist-data is a community list, not a register, and a 30 MB file per request is not worth it for an unscored field.
+- `sla-math`: SLA arithmetic on the question's figures (downtime, failed of total requests, or stated uptime; target; period). Without figures, a service with a public status page
+  (16 listed) is measured by the union of its major and critical incident windows in the period; that counts a partial incident as whole-service downtime, and `limits` says so.
+- `return-window`: 40 retailers, each with one sentence quoted word for word from its own policy page, the address and the date (`config/peruncit.yaml`). Bose answered curl but
+  refused the refresh script (403), so it was replaced by Argos under the "403 = change source" rule. Category windows apply only when their listed words are in the question.
+  `skrip/semak_dasar.py` reads every page again and rewrites the test excerpts; the second path checks each quote against those excerpts and reads the days from the quote.
+- Recordings now keep the query string percent-encoded (`ukur/rakaman.py`), after a recorded search URL took the shape of a key to the secret scanner. Old recordings still replay.
+- Not done here: judge sheets, the gate at the public address, release and registration (host, P3d).

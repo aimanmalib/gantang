@@ -1,0 +1,156 @@
+{
+ "dns": {},
+ "http": {
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x1ffdf234\",\"id\":1}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x18160ddd\", \"to\": \"0x912CE59144191C1204E64559FE8253a0e49E6548\"}, \"0x1ffdf234\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000204fce26d1a093044bd37703\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x912CE59144191C1204E64559FE8253a0e49E6548\"}, \"0x1ffdf234\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000012\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045\", \"to\": \"0x912CE59144191C1204E64559FE8253a0e49E6548\"}, \"0x1ffdf234\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000001488085c3c15897bd\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x95d89b41\", \"to\": \"0x912CE59144191C1204E64559FE8253a0e49E6548\"}, \"0x1ffdf234\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000034152420000000000000000000000000000000000000000000000000000000000\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://base-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x47cc766\",\"id\":1}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://base-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x18160ddd\", \"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\"}, \"0x47cc766\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000efdc9730978cd\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://base-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\"}, \"0x47cc766\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000006\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://base-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045\", \"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\"}, \"0x47cc766\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000000000000000000057b7587\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://base-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x95d89b41\", \"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\"}, \"0x47cc766\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x1979486\",\"id\":1}\n",
+   "read_at": "2026-12-26T01:14:09Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x0178b8bfa006814437e7b4c6f70c1f6122a1a466e9f2aeb0ed42d77c568fdc44899592bb\", \"to\": \"0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000000\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x0178b8bfee6c4522aab0003e8d14cd40a6af439055fd2577951148c14b6cea9a53475835\", \"to\": \"0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000231b0ee14048e9dccd1d247744d114a4eb5e8e63\"}\n",
+   "read_at": "2026-12-26T01:14:09Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x18160ddd\", \"to\": \"0x6B175474E89094C44Da98b954EedeAC495271d0F\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000dd3756d44ba338f8d6a7ab8\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x18160ddd\", \"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000000000000a641aa1750b259\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x18160ddd\", \"to\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000001d1acf78ad8ebd85234db\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x6B175474E89094C44Da98b954EedeAC495271d0F\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000012\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000006\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000012\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x3b3b57deee6c4522aab0003e8d14cd40a6af439055fd2577951148c14b6cea9a53475835\", \"to\": \"0x231b0ee14048e9dccd1d247744d114a4eb5e8e63\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a08231000000000000000000000000000000000000000000000000000000000000dead\", \"to\": \"0x6B175474E89094C44Da98b954EedeAC495271d0F\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000001a3f9e81aca84651b91\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a0823100000000000000000000000088e6a0c2ddd26feeb64f039a2c41296fcb3f5640\", \"to\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000000069b3ed6a5d8c9aa059d\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045\", \"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000000000000000000034d57ac\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x95d89b41\", \"to\": \"0x6B175474E89094C44Da98b954EedeAC495271d0F\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000034441490000000000000000000000000000000000000000000000000000000000\"}\n",
+   "read_at": "2026-12-26T01:14:11Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x95d89b41\", \"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x95d89b41\", \"to\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\"}, \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045745544800000000000000000000000000000000000000000000000000000000\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x00000000219ab540356cBB839Cbe05303d7705Fa\", \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x4ea32642c6a0f6c1d340d7\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", \"0x1979486\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x5328d884ed35f32d\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://polygon-bor-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x5f13899\",\"id\":1}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  },
+  "POST https://polygon-bor-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", \"0x5f13899\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x202a60d9770e332773\"}\n",
+   "read_at": "2026-12-26T01:14:10Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-26T01:14:09Z"
+}

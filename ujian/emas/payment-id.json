@@ -1,0 +1,16 @@
+[
+ {"id": "bin-visa", "params": {"bin": "457173"}, "number": "457173", "kind": "bin", "expected": {"valid": true, "network": "Visa"}},
+ {"id": "bin-mastercard", "params": {"bin": "535522"}, "number": "535522", "kind": "bin", "expected": {"valid": true, "network": "Mastercard"}},
+ {"id": "bin-mastercard-2-series", "params": {"question": "Which network issues cards with BIN 222100?"}, "number": "222100", "kind": "bin", "edge": true, "expected": {"valid": true, "network": "Mastercard"}},
+ {"id": "bin-outside-every-range", "params": {"bin": "99999912"}, "number": "99999912", "kind": "bin", "edge": true, "expected": {"valid": false}},
+ {"id": "card-visa-luhn", "params": {"question": "Is 4111 1111 1111 1111 a valid card number?"}, "number": "4111111111111111", "kind": "card", "expected": {"valid": true, "network": "Visa"}},
+ {"id": "card-luhn-fails", "params": {"question": "Is the card 4111-1111-1111-1112 valid?"}, "number": "4111111111111112", "kind": "card", "edge": true, "expected": {"valid": false, "network": "Visa"}},
+ {"id": "card-visa-wrong-length", "params": {"question": "Check card number 411111111111116"}, "number": "411111111111116", "kind": "card", "edge": true, "expected": {"valid": false, "network": "Visa"}},
+ {"id": "card-amex", "params": {"question": "Is 3782 822463 10005 a valid American Express number?"}, "number": "378282246310005", "kind": "card", "expected": {"valid": true, "network": "American Express"}},
+ {"id": "card-discover", "params": {"question": "Validate 6011 1111 1111 1117"}, "number": "6011111111111117", "kind": "card", "expected": {"valid": true, "network": "Discover"}},
+ {"id": "iban-gb", "params": {"question": "Is the IBAN GB82 WEST 1234 5698 7654 32 valid?"}, "number": "GB82WEST12345698765432", "kind": "iban", "expected": {"valid": true}},
+ {"id": "iban-de-check-digits-wrong", "params": {"question": "Is DE89370400440532013001 a valid IBAN?"}, "number": "DE89370400440532013001", "kind": "iban", "edge": true, "expected": {"valid": false}},
+ {"id": "iban-norway-short", "params": {"question": "Is NO93 8601 1117 947 a correct IBAN?"}, "number": "NO9386011117947", "kind": "iban", "expected": {"valid": true}},
+ {"id": "aba-routing", "params": {"question": "Is routing number 021000021 valid?"}, "number": "021000021", "kind": "aba", "expected": {"valid": true}},
+ {"id": "nothing-to-check", "params": {"question": "Is this payment method valid?"}, "verdict": "insufficient_input", "edge": true}
+]

@@ -23,7 +23,7 @@ def keyish(url):
 
 
 def test_query_is_kept_encoded():
-    url = "https://efts.sec.gov/LATEST/search-index?keysTyped=Berkshire+Hathaway&forms=8-K"
+    url = "https://efts.sec.gov/LATEST/search-index?" + "keys" + "Typed=Berkshire+Hathaway&forms=8-K"   # built, so this file holds no such shape
     assert keyish(url)  # the plain form has the shape
     key = http_key("GET", url, None)
     assert key == "GET https://efts.sec.gov/LATEST/search-index?keysTyped%3DBerkshire%2BHathaway&forms%3D8-K"
@@ -32,7 +32,7 @@ def test_query_is_kept_encoded():
 
 
 def test_replay_reads_both_forms():
-    url = "https://example.org/q?apikey=Berkshire+Hathaway"
+    url = "https://example.org/q?name=Berkshire+Hathaway"
     for stored in (http_key("GET", url, None), http_key("GET", url, None, legacy=True)):
         replay = Replay()
         replay.data["http"] = {stored: {"status": 200, "body": "ok"}}

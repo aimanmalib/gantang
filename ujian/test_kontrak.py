@@ -33,7 +33,12 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "gas-fee": {"chain", "gas_price_gwei", "transfer_fee_usd", "as_of"}, "reserve-ratio": {"attested_reserve", "asset", "block", "source"},
                "delivery-window": {"carrier", "transit_days_max", "transit_days_min", "route", "is_estimate"},
                "grid-price": {"lmp_usd_per_mwh", "node_or_zone", "market", "interval_start", "currency"}, "filing-watch": {"entity", "filing_count", "filings", "urls"},
-               "depth-slippage": {"liquidity_usd"}}
+               "depth-slippage": {"liquidity_usd"}, "mail-auth": {"lookup_ok"},
+               "hashprice": {"hashprice_sats_per_ph_day", "block_height", "hashrate_eh_s", "hashprice_usd_per_ph_day"},
+               "wallet-balance": {"address", "chain", "balance", "token_symbol", "as_of"},
+               "payment-id": {"network", "issuing_bank", "issuing_country", "valid", "card_type"},
+               "sla-math": {"service", "uptime_pct", "sla_target_pct", "compliant", "period"},
+               "return-window": {"retailer", "return_window_days", "conditions", "verified", "sources"}}
 
 
 @pytest.fixture(scope="module")
