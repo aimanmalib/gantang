@@ -1,0 +1,13 @@
+[
+ {"id": "nyc-day-ahead", "params": {"question": "What was the day-ahead price for NYC zone at 2026-12-25 18:00?"}, "zone": "N.Y.C.", "day": "2026-12-25", "time": "18:00", "market": "da", "expected": {"lmp_usd_per_mwh": 34.67}},
+ {"id": "long-island-utc", "params": {"node_or_zone": "Long Island", "interval_start": "2026-12-25T14:00:00Z"}, "zone": "LONGIL", "day": "2026-12-25", "time": "09:00", "market": "da", "edge": true, "expected": {"lmp_usd_per_mwh": 27.12}},
+ {"id": "zone-a-real-time-pm", "params": {"question": "real-time LBMP in Zone A on 2026-12-25 at 3 pm"}, "zone": "WEST", "day": "2026-12-25", "time": "15:00", "market": "rt", "expected": {"lmp_usd_per_mwh": 8.24}},
+ {"id": "capital-param", "params": {"node_or_zone": "CAPITL", "interval_start": "2026-12-24T07:00"}, "zone": "CAPITL", "day": "2026-12-24", "time": "07:00", "market": "da", "expected": {"lmp_usd_per_mwh": 28.68}},
+ {"id": "hudson-valley-rt", "params": {"question": "Real-time price Hudson Valley 2026-12-24 12:30"}, "zone": "HUD VL", "day": "2026-12-24", "time": "12:30", "market": "rt", "expected": {"lmp_usd_per_mwh": 30.18}},
+ {"id": "dunwoodie-offset", "params": {"node_or_zone": "Dunwoodie", "interval_start": "2026-12-24T20:00:00+01:00"}, "zone": "DUNWOD", "day": "2026-12-24", "time": "14:00", "market": "da", "edge": true, "expected": {"lmp_usd_per_mwh": 31.42}},
+ {"id": "genesee-midnight", "params": {"question": "Genesee zone day-ahead LBMP 2026-12-25 00:00"}, "zone": "GENESE", "day": "2026-12-25", "time": "00:00", "market": "da", "expected": {"lmp_usd_per_mwh": 16.82}},
+ {"id": "mohawk-valley", "params": {"question": "Mohawk Valley power price on 2026-12-25 at 8 am"}, "zone": "MHK VL", "day": "2026-12-25", "time": "08:00", "market": "da", "expected": {"lmp_usd_per_mwh": 18.3}},
+ {"id": "manhattan-spot", "params": {"question": "Spot price in Manhattan 2026-12-25 07:00"}, "zone": "N.Y.C.", "day": "2026-12-25", "time": "07:00", "market": "rt", "expected": {"lmp_usd_per_mwh": 12.13}},
+ {"id": "pjm-refused", "params": {"question": "What is the price in PJM at 2026-12-25 10:00?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "no-hour", "params": {"node_or_zone": "NYC", "interval_start": "tomorrow"}, "verdict": "insufficient_input", "edge": true}
+]

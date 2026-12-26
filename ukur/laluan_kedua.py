@@ -606,13 +606,28 @@ def filings(recording, case):
     return {"filing_count": count}
 
 
+def zone_price(recording, case):
+    """The LBMP column of the recorded NYISO file of the case's day: the row stamped with the hour (day-ahead), or the first stamped after the time (real-time)."""
+    kind = "realtime" if case["market"] == "rt" else "damlbmp"
+    body = next(held["body"] for key, held in recording["http"].items() if f"{case['day'].replace('-', '')}{kind}_zone.csv" in key)
+    asked = datetime.fromisoformat(f"{case['day']}T{case['time']}")
+    rows = []
+    for line in body.splitlines()[1:]:
+        cells = [cell.strip('"') for cell in line.split(",")]
+        moment = datetime.strptime(cells[0], "%m/%d/%Y %H:%M:%S" if cells[0].count(":") == 2 else "%m/%d/%Y %H:%M")
+        if cells[1] == case["zone"]:
+            rows.append((moment, float(cells[3])))
+    picked = min(row for row in rows if row[0] > asked) if case["market"] == "rt" else next(row for row in rows if row[0] == asked)
+    return {"lmp_usd_per_mwh": picked[1]}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas, "filing-watch": filings}
+         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price}
 
 
 def expected(service, recording, case):

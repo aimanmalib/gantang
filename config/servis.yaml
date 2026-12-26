@@ -605,8 +605,24 @@ servis:
     hidup: true
     register: GRID_POWER_PRICE_GENERAL
     later: []
-    compute: "harga nod atau zon: sehari ke depan dan masa nyata, bagi jam diminta"
-    sources: "NYISO, MISO, ISO-NE, CAISO, Energy-Charts (EU)"
+    options:
+      market_time: America/New_York
+      real_time_words: '\b(?:real[- ]?time|rt|spot|5[- ]?minute|realtime)\b'
+      day_ahead_words: '\b(?:day[- ]?ahead|dam|da)\b'
+      zones:   # NYISO zone as published -> other names people use (zone letter, region)
+        WEST: [West, Western New York, Zone A, Buffalo]
+        GENESE: [Genesee, Zone B, Rochester]
+        CENTRL: [Central, Central New York, Zone C, Syracuse]
+        NORTH: [North, North Country, Zone D]
+        MHK VL: [Mohawk Valley, Zone E, Utica]
+        CAPITL: [Capital, Capital Region, Zone F, Albany]
+        HUD VL: [Hudson Valley, Zone G]
+        MILLWD: [Millwood, Zone H]
+        DUNWOD: [Dunwoodie, Zone I]
+        N.Y.C.: [NYC, New York City, Zone J, Manhattan]
+        LONGIL: [Long Island, Zone K]
+    compute: "zonal LBMP from NYISO's daily CSV files: day-ahead for the hour beginning at the time asked, real-time for the dispatch interval containing it"
+    sources: "NYISO day-ahead and real-time zonal LBMP files"
   - name: filing-watch
     module: filing_watch
     slug: gantang-filing-watch

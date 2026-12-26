@@ -246,10 +246,12 @@ probes:
     url: https://date.nager.at/api/v3/PublicHolidays/2027/US
     expect: date
   nyiso-dam:
-    url: http://mis.nyiso.com/public/csv/damlbmp/{day}damlbmp_zone.csv
+    source: nyiso-dam
+    path: /{day}damlbmp_zone.csv
     expect: LBMP
   nyiso-rt:
-    url: http://mis.nyiso.com/public/csv/realtime/{day}realtime_zone.csv
+    source: nyiso-rt
+    path: /{day}realtime_zone.csv
     expect: LBMP
   miso:
     url: https://public-api.misoenergy.org/api/MarketPricing/GetLmpConsolidatedTable

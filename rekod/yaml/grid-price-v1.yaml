@@ -1,0 +1,141 @@
+version: '1'
+kind: miner
+slug: gantang-grid-price
+name: Gantang grid-price
+description: 'Zonal LBMP from NYISO''s daily CSV files: day-ahead for the hour beginning at the time asked, real-time for the dispatch interval containing it. Reads the operator''s own published LBMP for the exact interval, says whether it is day-ahead or real-time, and converts the time to market time. Sources: NYISO day-ahead and real-time zonal LBMP files. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/grid-price
+  external_path: /m/grid-price
+  method: GET
+  description: 'The zone is found by its NYISO name or a listed common name. The price is the zonal LBMP NYISO publishes in its daily CSV files, in US dollars per MWh. Day-ahead: the hour that begins at the time asked. Real-time: the dispatch interval that contains the time asked (NYISO stamps each interval with its end). A time without a zone offset is read as New York time; one with an offset or Z is converted to it.'
+  intents:
+  - GRID_POWER_PRICE_GENERAL
+  params:
+    query:
+      required:
+      - name: node_or_zone
+        type: string
+        intents:
+        - '*'
+        description: Pricing node or bidding zone
+      - name: interval_start
+        type: string
+        intents:
+        - '*'
+        description: Start of the settlement interval
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - node_or_zone
+  - interval_start
+  properties:
+    node_or_zone:
+      type: string
+      description: Pricing node or bidding zone
+    interval_start:
+      type: string
+      description: Start of the settlement interval
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    lmp_usd_per_mwh:
+      type: number
+      description: CAISO day-ahead locational marginal price for settlement interval {key}, in US dollars per MWh
+    node_or_zone:
+      type: string
+      description: Pricing node or bidding zone
+    market:
+      type: string
+      description: Market (day-ahead, real-time)
+    interval_start:
+      type: string
+      description: Start of the settlement interval
+    currency:
+      type: string
+      description: Currency of the price
+intent_mapping:
+  GRID_POWER_PRICE_GENERAL:
+    endpoint: /m/grid-price
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      node_or_zone:
+        from: node_or_zone
+      interval_start:
+        from: interval_start
+    output:
+      lmp_usd_per_mwh:
+        path: lmp_usd_per_mwh
+      node_or_zone:
+        path: node_or_zone
+      market:
+        path: market
+      interval_start:
+        path: interval_start
+      currency:
+        path: currency
+semantics:
+  supported_intents:
+  - GRID_POWER_PRICE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

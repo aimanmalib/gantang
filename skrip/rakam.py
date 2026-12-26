@@ -149,10 +149,19 @@ def slim_filings(http, cases):
             held["body"] = json.dumps({"name": body.get("name"), "filings": {"recent": columns, "files": body["filings"].get("files", [])}}, separators=(",", ":"))
 
 
+def slim_zones(http, cases):
+    """A NYISO real-time file has a row per zone every five minutes (230 kB): kept are the header and the rows of the zones the cases name."""
+    zones = {case["zone"] for case in cases if "zone" in case}
+    for key, held in http.items():
+        if "mis.nyiso.com" in key and held["status"] == 200:
+            lines = held["body"].splitlines()
+            held["body"] = "\n".join([lines[0], *(line for line in lines[1:] if line.split(",")[1].strip('"') in zones)]) + "\n"
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
 PAUSE_S = {"filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
-        "patch-check": slim_runs, "filing-watch": slim_filings}
+        "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones}
 
 
 async def record(name):

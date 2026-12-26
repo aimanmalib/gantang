@@ -135,6 +135,14 @@ sources:
     label: arXiv API (Cornell University)
     url: https://export.arxiv.org/api/query
     cache_s: 86400
+  nyiso-dam:
+    label: NYISO day-ahead zonal LBMP
+    url: https://mis.nyiso.com/public/csv/damlbmp
+    cache_s: 3600
+  nyiso-rt:
+    label: NYISO real-time zonal LBMP
+    url: https://mis.nyiso.com/public/csv/realtime
+    cache_s: 300
   edgar:
     label: US SEC EDGAR submissions record
     url: https://data.sec.gov/submissions
