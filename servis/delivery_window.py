@@ -1,0 +1,98 @@
+"""Transit time of a parcel service as the carrier publishes it, for the route asked; with a ship date, the delivery dates after weekends and public holidays."""
+import datetime as dt
+import re
+
+from teras import tarikh
+from teras.balasan import missing, reply
+
+VERSION = "1.0.0"
+METHOD = ("The carrier and service level are found by their listed names. The transit range is the one the carrier publishes for that service, quoted "
+          "with its address and the date it was read (config/servis.yaml); a route to a place the service names separately (Alaska, Hawaii) takes that "
+          "range. With a ship date, days are counted after it as the carrier counts them (business days, or days without Sundays, or every day), "
+          "skipping the country's public holidays (Nager.Date).")
+WHY_DISTINCT = "Quotes the carrier's own published range with its source and date, says whether it is guaranteed, and turns it into dates with public holidays."
+EXAMPLE = "How long does UPS Ground take from Texas to Ohio?"
+
+
+def found_names(text, table):
+    """[(key, entry)] of the table whose longest listed name appears in the text, best first."""
+    hits = []
+    for key, entry in table.items():
+        for name in entry["names"]:
+            if m := re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I):
+                hits.append((-len(name), m.start(), key))
+    return [(key, table[key]) for _, _, key in sorted(hits)]
+
+
+def places(text, rule):
+    """{region: [place names]} of every listed place the text names."""
+    out = {}
+    for region, names in rule["places"].items():
+        for name in names:
+            if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I if len(name) > 2 else 0):
+                out.setdefault(region, []).append(name)
+    return out
+
+
+def add_days(start, count, holidays, skipped):
+    """The day `count` counted days after `start`: weekdays in `skipped` and public holidays are not counted."""
+    day = start
+    while count > 0:
+        day += dt.timedelta(days=1)
+        if day.weekday() not in skipped and day not in holidays:
+            count -= 1
+    return day
+
+
+async def holidays_for(client, country, years):
+    days, readings = set(), []
+    for year in sorted(years):
+        held = await client.fetch("nager", path=f"/{year}/{country}")
+        days |= {dt.date.fromisoformat(row["date"]) for row in held.json() if row.get("global", True)}
+        readings.append(held)
+    return days, readings
+
+
+async def answer(ask, client):
+    rule = ask.options
+    carrier_text = " ".join(part for part in (ask.get("carrier"), ask.question) if part)
+    services = found_names(carrier_text, rule["services"])
+    if not services:
+        return missing([f"the carrier and service level (one of: {', '.join(entry['label'] for entry in rule['services'].values())})"], EXAMPLE, METHOD)
+    key, service = services[0]
+    route = " ".join(part for part in (ask.get("route"), ask.question) if part)
+    named = places(route, rule)
+    foreign = [name for region, names in named.items() if region not in (service["region"], *service.get("far", {}).get("regions", [])) for name in names]
+    if foreign:
+        return reply(f"{service['label']} is published for {service['scope']}; {', '.join(foreign)} is outside it. No transit time is given.", verdict="not_covered",
+                     method=METHOD, confidence="single", fields={"carrier": service["label"], "transit_days_max": None, "transit_days_min": None,
+                                                                  "route": ask.get("route") or None, "is_estimate": None},
+                     evidence=[{"source": service["carrier"], "url": service["url"], "retrieved_at": service["read"], "quote": service["quote"]}],
+                     limitations=["Only the published range of the service named is used; no other service is offered instead."])
+    far = service.get("far")
+    remote = far and any(region in named for region in far["regions"])
+    low, high = (far["min"], far["max"]) if remote else (service["min"], service["max"])
+    notes = [] if named else [f"No place of the route was recognised, so the range for {service['scope']} is given."]
+    kind = service["day_kind"].split(" (")[0]
+    span = f"{low} {kind.rstrip('s')}" if low == high == 1 else f"{low} {kind}" if low == high else f"{low} to {high} {kind}"
+    where = f" ({ask.get('route')})" if ask.get("route") else ""
+    text = f"{service['label']}{where} takes {span}" + ("" if service["guaranteed"] else ", as an estimate") + "."
+    evidence = [{"source": service["carrier"], "url": service["url"], "retrieved_at": service["read"], "quote": service["quote"]}]
+    window = {}
+    shipped = tarikh.dates(route, client.now().date())
+    if shipped:
+        start = shipped[0][1]
+        days, readings = await holidays_for(client, service["country"], {start.year, start.year + 1})
+        skipped = set(rule["day_kinds"][service["day_kind"]])
+        window = {"shipped": start, "earliest": add_days(start, low, days, skipped), "latest": add_days(start, high, days, skipped)}
+        dates = (f"on {window['latest'].isoformat()}" if window["earliest"] == window["latest"]
+                 else f"between {window['earliest'].isoformat()} and {window['latest'].isoformat()}")
+        text += f" Shipped on {start.isoformat()}, it arrives {dates}."
+        evidence += [reading.evidence() for reading in readings]
+    return reply(text, value=high, unit=kind, method=METHOD, confidence="partial" if notes else "single",
+                 fields={"carrier": service["label"], "transit_days_max": high, "transit_days_min": low, "route": ask.get("route") or (", ".join(
+                     name for names in named.values() for name in names) or None), "is_estimate": not service["guaranteed"]},
+                 service_key=key, delivery_window=window or None, evidence=evidence,
+                 limitations=[*notes, f"Counted as the carrier counts them ({service['day_kind']}), from the day after the parcel is accepted; "
+                              "cut-off times are not known here.",
+                              "A published range is the carrier's own; weather and peak seasons can make a parcel later."])

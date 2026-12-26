@@ -645,13 +645,19 @@ def pool_value(recording, case):
     return {"liquidity_usd": round(float(sum(a * p for a, p in zip(amounts, prices, strict=True))), 2)}
 
 
+def transit(_, case):
+    """The range typed into the case from the carrier's page (quoted there); the far range when the case goes to Alaska or Hawaii."""
+    low, high = case["published"]
+    return {"transit_days_min": low, "transit_days_max": high}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value}
+         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value, "delivery-window": transit}
 
 
 def expected(service, recording, case):

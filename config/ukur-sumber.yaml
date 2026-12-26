@@ -243,7 +243,8 @@ probes:
     url: https://app.tether.to/transparency.json
     expect: totaltokens
   nager:
-    url: https://date.nager.at/api/v3/PublicHolidays/2027/US
+    source: nager
+    path: /2027/US
     expect: date
   nyiso-dam:
     source: nyiso-dam

@@ -143,6 +143,10 @@ sources:
     label: NYISO real-time zonal LBMP
     url: https://mis.nyiso.com/public/csv/realtime
     cache_s: 300
+  nager:
+    label: Nager.Date public holidays
+    url: https://date.nager.at/api/v3/PublicHolidays
+    cache_s: 604800
   edgar:
     label: US SEC EDGAR submissions record
     url: https://data.sec.gov/submissions

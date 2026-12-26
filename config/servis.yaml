@@ -591,8 +591,61 @@ servis:
     hidup: true
     register: DELIVERY_WINDOW_VERIFY_GENERAL
     later: []
-    compute: "tetingkap + hari bekerja + cuti umum; hari transit minimum dan maksimum"
-    sources: "data soalan, jadual transit pembawa (petikan + tarikh), Nager.Date, jadual cuti sendiri"
+    options:
+      # Published ranges, read on the carrier's own page on 26 Dec 2026 and quoted. day_kind: what the carrier counts; skip = weekdays not counted
+      # (0 = Monday); USPS writes "days" and delivers on Saturdays, FedEx Home Delivery every day. UPS and Royal Mail refused automated reading: not listed.
+      day_kinds:
+        business days: [5, 6]
+        days (no Sundays): [6]
+        days: []
+      services:
+        usps-priority-express: {label: USPS Priority Mail Express, carrier: USPS, region: US, country: US, scope: the United States, min: 1, max: 3, day_kind: days (no Sundays), guaranteed: true,
+                                names: [Priority Mail Express, USPS Express, Express Mail], url: "https://www.usps.com/ship/mail-shipping-services.htm", read: "2026-12-26", quote: "1-3 Day Guarantee by 6 PM"}
+        usps-priority: {label: USPS Priority Mail, carrier: USPS, region: US, country: US, scope: the United States, min: 2, max: 3, day_kind: days (no Sundays), guaranteed: false,
+                        names: [Priority Mail, USPS Priority], url: "https://www.usps.com/ship/mail-shipping-services.htm", read: "2026-12-26", quote: "Domestic deliveries arrive in 2-3 days"}
+        usps-ground-advantage: {label: USPS Ground Advantage, carrier: USPS, region: US, country: US, scope: the United States, min: 2, max: 5, day_kind: days (no Sundays), guaranteed: false,
+                                names: [Ground Advantage, USPS Ground], url: "https://www.usps.com/ship/mail-shipping-services.htm", read: "2026-12-26", quote: "Expected delivery in 2–5 days"}
+        usps-first-class: {label: USPS First-Class Mail, carrier: USPS, region: US, country: US, scope: the United States, min: 1, max: 5, day_kind: days (no Sundays), guaranteed: false,
+                           names: [First-Class Mail, First Class Mail, USPS First-Class, USPS First Class], url: "https://www.usps.com/ship/mail-shipping-services.htm", read: "2026-12-26", quote: "Mail in 1–5 Days"}
+        usps-media-mail: {label: USPS Media Mail, carrier: USPS, region: US, country: US, scope: the United States, min: 2, max: 8, day_kind: days (no Sundays), guaranteed: false,
+                          names: [Media Mail], url: "https://www.usps.com/ship/mail-shipping-services.htm", read: "2026-12-26", quote: "Shipping in 2–8 Days"}
+        fedex-ground: {label: FedEx Ground, carrier: FedEx, region: US, country: US, scope: the contiguous United States, min: 1, max: 5, day_kind: business days, guaranteed: true,
+                       far: {regions: [AK, HI], min: 3, max: 7}, names: [FedEx Ground], url: "https://www.fedex.com/en-us/shipping/ground.html", read: "2026-12-26",
+                       quote: "Delivery within the contiguous U.S. takes 1–5 business days. [...] Shipping to and from Alaska and Hawaii requires 3–7 business days."}
+        fedex-home: {label: FedEx Home Delivery, carrier: FedEx, region: US, country: US, scope: the contiguous United States, min: 1, max: 5, day_kind: days, guaranteed: false,
+                     far: {regions: [AK, HI], min: 3, max: 7}, names: [FedEx Home Delivery, FedEx Home], url: "https://www.fedex.com/en-us/shipping/home-delivery.html", read: "2026-12-26",
+                     quote: "In the contiguous U.S., delivery takes 1–5 days."}
+        fedex-express-saver: {label: FedEx Express Saver, carrier: FedEx, region: US, country: US, scope: the United States except Alaska and Hawaii, min: 3, max: 3, day_kind: business days,
+                              guaranteed: false, names: [FedEx Express Saver, Express Saver], url: "https://www.fedex.com/en-us/shipping/3-day-express-saver-shipping.html", read: "2026-12-26",
+                              quote: "FedEx Express Saver shipping takes 3 business days."}
+        fedex-2day: {label: FedEx 2Day, carrier: FedEx, region: US, country: US, scope: the United States, min: 2, max: 2, day_kind: business days, guaranteed: false,
+                     names: [FedEx 2Day, FedEx 2 Day, FedEx Two Day], url: "https://www.fedex.com/en-us/shipping/2-day-shipping.html", read: "2026-12-26",
+                     quote: "FedEx 2Day® provides delivery by the end of the second business day."}
+        fedex-standard-overnight: {label: FedEx Standard Overnight, carrier: FedEx, region: US, country: US, scope: the United States, min: 1, max: 1, day_kind: business days, guaranteed: true,
+                                   names: [FedEx Standard Overnight, Standard Overnight], url: "https://www.fedex.com/en-us/shipping/overnight.html", read: "2026-12-26",
+                                   quote: "Next-business-day delivery by 5:00 p.m. to U.S. businesses and by 8 p.m. to residences."}
+        fedex-priority-overnight: {label: FedEx Priority Overnight, carrier: FedEx, region: US, country: US, scope: the contiguous United States, min: 1, max: 1, day_kind: business days,
+                                   guaranteed: true, names: [FedEx Priority Overnight, Priority Overnight, FedEx Overnight], url: "https://www.fedex.com/en-us/shipping/overnight.html", read: "2026-12-26",
+                                   quote: "Delivery the next business day by 10:30 a.m. to most businesses in the contiguous U.S. and by noon to most residences."}
+        canada-post-priority: {label: Canada Post Priority, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 1, day_kind: business days,
+                               guaranteed: true, names: [Canada Post Priority], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "Next day / Next day / Next day (major urban centres)"}
+        canada-post-xpresspost: {label: Canada Post Xpresspost, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 2, day_kind: business days,
+                                 guaranteed: true, names: [Xpresspost], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "Next day / Next day / 2 days (major urban centres)"}
+        canada-post-regular: {label: Canada Post Regular Parcel, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 10, day_kind: business days,
+                              guaranteed: false, names: [Regular Parcel, Canada Post Regular], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "1 - 3 days / 3 - 6 days / 4 - 10 days (major urban centres)"}
+      places:   # region -> names; names of two letters are matched in capitals only
+        US: [United States, USA, U.S., US, Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, Florida, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas,
+             Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, Nevada, New Hampshire, New Jersey, New Mexico,
+             New York, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia,
+             Washington, West Virginia, Wisconsin, Wyoming, Chicago, Los Angeles, Houston, Seattle, Miami, Boston, Dallas, Atlanta, San Francisco, Denver, Phoenix, NYC,
+             TX, OH, NY, CA, FL, IL, PA, GA, NC, MI, NJ, WA, AZ, MA, TN, CO, MN, WI, MO, OR, NV, UT]
+        AK: [Alaska, Anchorage, Fairbanks, Juneau, AK]
+        HI: [Hawaii, Honolulu, HI]
+        CA: [Canada, Toronto, Montreal, Vancouver, Calgary, Ottawa, Edmonton, Winnipeg, Halifax, Ontario, Quebec, British Columbia, Alberta, Manitoba, Nova Scotia]
+        GB: [United Kingdom, UK, England, Scotland, Wales, London, Manchester, Birmingham, Glasgow, Edinburgh]
+        other: [Mexico, Germany, France, Japan, China, India, Australia, Brazil, Malaysia, Singapore, Spain, Italy, Netherlands]
+    compute: "the carrier's published transit range for the service (quoted, dated), the far range for Alaska and Hawaii where published; with a ship date, days counted after it without the weekdays the carrier does not count and public holidays"
+    sources: "USPS, FedEx and Canada Post service pages (quoted in the configuration); Nager.Date public holidays"
   - name: gas-fee
     module: gas_fee
     slug: gantang-gas-fee
