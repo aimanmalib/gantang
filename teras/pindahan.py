@@ -28,6 +28,12 @@ FORMS = [  # (pattern, sender group, receiver group, amount group); earlier form
 ]
 
 
+DAY = r"\d{4}-\d{2}-\d{2}|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?: \d{4})?"
+TIME = r"\d{1,2}:\d{2}(?::\d{2})?"
+CLOCK = re.compile(rf"(?:\b(?:at|on)\s+)?\b(?:(?:{DAY})(?:[T\s,]+(?:at\s+)?{TIME})?|{TIME})Z?(?:\s*(?:UTC|GMT|EST|EDT|[ap]m)\b)?:?", re.I)
+PRICE = re.compile(r"\s+(?:at|for|@)\s+(?:a\s+price\s+of\s+)?[$€£]?\d[\d,]*(?:\.\d+)?(?:\s*(?:USD[CT]?|dollars|ETH|each|per\s+\w+))*", re.I)
+
+
 def amount_of(match, at):
     value = Decimal(match.group(at).replace(",", ""))
     scale = match.group(at + 1)
@@ -58,6 +64,8 @@ def alike(names):
 def parse(text, not_parties=()):
     """([(sender, receiver, amount)], [sentences with a figure that no form read]). `not_parties`: capitalised words that start a sentence, not a name."""
     skip = set(not_parties)
+    # When a trade took place says nothing about who traded with whom.
+    text = CLOCK.sub(lambda found: " " * (len(found.group()) - 1) + (":" if found.group().endswith(":") else " "), text)
     edges, unread = [], []
     for start, end in sentences(text):
         piece, taken = text[start:end], [False] * (end - start)
@@ -69,10 +77,11 @@ def parse(text, not_parties=()):
                 if not who or not whom or cut(piece, match, sender) or cut(piece, match, receiver):
                     continue
                 edges.append((who, whom, amount_of(match, at)))
-                taken[match.start():match.end()] = [True] * (match.end() - match.start())
+                end_of = price.end() if (price := PRICE.match(piece, match.end())) else match.end()
+                taken[match.start():end_of] = [True] * (end_of - match.start())
         rest = "".join(" " if used else char for char, used in zip(piece, taken, strict=True))
         if re.search(r"\d", re.sub(r"0x[0-9a-fA-F]+", "", rest)):
-            unread.append(piece.strip())
+            unread.append(" ".join(piece.split()))
     return edges, unread
 
 

@@ -1,13 +1,13 @@
 {
  "service": "fx-midrate",
  "passed": true,
- "checked_at": "2026-12-26T20:17:01Z",
- "release": "7f4a6a765447",
+ "checked_at": "2026-12-26T21:00:48Z",
+ "release": "883669c4c103",
  "version": "1.0.0",
  "register": "FX_NOW_EUR",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v2.yaml",
-  "sha256": "0x3ce7cec644870fb9c43b3be8fe8e639c9a200fe74be21a4ffef09b7776781c38"
+  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v3.yaml",
+  "sha256": "0x0b2c3c4304349112704719236302b3828347d17ddf476b7cafbd796c533cf715"
  },
  "golden": {
   "cases": 12,
@@ -117,8 +117,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.21,
-  "max_s": 0.39,
+  "p95_s": 1.38,
+  "max_s": 1.48,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

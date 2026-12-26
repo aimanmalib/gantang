@@ -523,3 +523,10 @@
 - `delivery-window` and `tx-receipt` are at 1.1.0: a window or a receipt that the question states is read (decision D61). Each has a new golden case with a second path.
 - `depth-slippage` 1.2.0, `defi-yield` 1.1.0 and `weather` 1.1.0 answer for a past block or day; `paper-search` 1.0.2 reads the title in "Who wrote ...?". Nine golden cases and a second path for each.
 - `fx-midrate` asks for three more intents: CAD, SEK and the general conversion.
+- Released from commit 883669c after the full gate (4,383 tests); eight questions were answered correctly at the public address. Updated under the same IDs: `fx-midrate` 7139 with four intents,
+  `defi-yield` 7175, `depth-slippage` 7273, `tx-receipt` 7266 and `weather` 7185. `delivery-window` 7257 waits: it is close to its turn, and an update would send it to the end of the queue.
+
+## 26 December 2026: third release
+
+- `wash-trading` is at 1.1.0 (decision D61): `teras/tandacuci.py` reads the signs that a question states, and four golden cases were added.
+- The full gate passed (4,403 tests).

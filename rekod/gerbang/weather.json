@@ -1,18 +1,18 @@
 {
  "service": "weather",
  "passed": true,
- "checked_at": "2026-12-25T21:47:51Z",
- "release": "dbdabcf13f32",
- "version": "1.0.1",
+ "checked_at": "2026-12-26T21:00:57Z",
+ "release": "883669c4c103",
+ "version": "1.1.0",
  "register": "WEATHER_FORECAST_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/weather-v1.yaml",
-  "sha256": "0x366b588fe30edb391617c8ca85ddb6782eb7cc28b9a1bc4377d037501ec440e9"
+  "url": "https://gantang.aimanmalib.com/yaml/weather-v2.yaml",
+  "sha256": "0x7d769265d843155a7733af900b037e7837f7816d12c674a8d302f6d10ff0876d"
  },
  "golden": {
-  "cases": 12,
-  "edge": 6,
-  "correct": 12
+  "cases": 15,
+  "edge": 7,
+  "correct": 15
  },
  "judge": {
   "record": "2026-12-25.json",
@@ -31,13 +31,14 @@
   "metar-station",
   "nws",
   "open-meteo",
+  "open-meteo-archive",
   "open-meteo-places"
  ],
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 4.7,
-  "max_s": 5.29,
+  "p95_s": 6.19,
+  "max_s": 7.3,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

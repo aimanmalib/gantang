@@ -8,7 +8,7 @@ import pytest
 
 from app import run
 from servis import paper_search
-from teras import arkib, cuacalalu, katalog, kolam
+from teras import arkib, cuacalalu, katalog, kolam, pindahan, tandacuci
 from teras.klien import SourceDown
 from ukur.rakaman import Replay
 
@@ -154,3 +154,37 @@ def test_the_title_in_a_question_about_authors(question, query, title):
     ask = SimpleNamespace(question=question, get=lambda name: "")
     assert paper_search.query_of(ask, katalog.live()["paper-search"].entry["options"]) == query
     assert bool(paper_search.AUTHORS.search(question)) is title
+
+
+@pytest.mark.parametrize(
+    ("text", "strong", "weak", "denied"),
+    [
+        ("Both accounts have the same beneficial owner.", 1, 0, 0),
+        ("The wallets were funded by the same address and trade back and forth.", 1, 1, 0),
+        ("They are not controlled by the same person.", 0, 0, 1),
+        ("0 of 1,200 trades were self-trades.", 0, 0, 1),
+        ("Is it traded back and forth by the same owner?", 0, 0, 0),
+        ("The top 3 wallets carry 40% of the volume.", 0, 0, 0),
+        ("The top 3 wallets carry 60% of the volume.", 0, 1, 0),
+    ],
+)
+def test_the_signs_of_wash_trading_that_a_question_states(text, strong, weak, denied):
+    assert tuple(map(len, tandacuci.stated(text, 50))) == (strong, weak, denied)
+
+
+@pytest.mark.parametrize(
+    ("question", "verdict"),
+    [
+        ("Account 1 buys 500 shares at 10:00 from Account 2; both accounts have the same beneficial owner.", "wash_trading"),
+        ("Alice and Bob are not controlled by the same person. Is this wash trading?", "organic"),
+        ("The trades run in a circle between related accounts.", "wash_trading"),
+        ("Orders were placed at regular intervals.", "inconclusive"),
+    ],
+)
+def test_wash_trading_from_facts(question, verdict):
+    assert said("wash-trading", question)["verdict"] == verdict
+
+
+def test_times_and_prices_do_not_hide_a_trade():
+    edges, unread = pindahan.parse("On 1 June 2025 at 10:00 UTC wallet A sold 100 ETH to wallet B at $2,500. 2025-06-01T10:01:00Z B -> A 100.", ("On",))
+    assert (len(edges), unread) == (2, [])

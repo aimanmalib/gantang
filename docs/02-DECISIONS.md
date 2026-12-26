@@ -771,6 +771,9 @@ Six of the eighteen services of wave 3 and earlier were refused on 26 December 2
   - `defi-yield` gives the last reading of the day asked from the pool's daily history, and no neighbouring day when that day is missing;
   - `weather` gives high, low, mean and precipitation of past days from Open-Meteo's historical analysis;
   - `paper-search` took "and in what year" for part of a title. A question that asks who wrote something now searches by title.
+- **`wash-trading` reads facts too.** A question of the network in the service log got "not enough input" although it described the trading. Times and prices beside a trade no longer hide it, and facts
+  without a list of trades are weighed: one owner on both sides with a second sign is wash trading, which is what the term means; other signs point to it only when there are two. A sign that the question
+  denies is not counted, and the reply says that nothing was counted from trades.
 - **A second intent is safe for a live miner.** The network's documentation says that an update of a live miner goes live at once and that validation "grades it afterwards and only records the result". The
   three intents of `fx-midrate` that were kept for later (CAD, SEK and the general conversion) are now asked for, after a day of service. `also` in `config/servis.yaml` lists the intents a service asks for.
 - **The wording for the past was measured.** Thirteen wordings of three past-block questions and three past-day questions were scored by the active adapters, each against two references. "The base fee was

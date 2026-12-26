@@ -159,7 +159,14 @@ def found_by_title(recording, case):
     return {"total_matches": max(int(count[1]) for count in counts if count)}
 
 
-NEW = {"paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool), "defi-yield": (("chart",), old_rate), "weather": (("first",), old_sky),
+def by_facts(_, case):
+    """The definition: one owner on both sides and a second sign = wash trading; one of the two = likely; a single other sign says little."""
+    owner, others = case["facts"]
+    return {"verdict": "wash_trading" if owner and others else "likely_wash_trading" if owner or others > 1 else "inconclusive"}
+
+
+NEW = {"wash-trading": (("facts",), by_facts),
+       "paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool), "defi-yield": (("chart",), old_rate), "weather": (("first",), old_sky),
        "reserve-ratio": (("past", "stated"), reserve), "return-window": (("terms",), days_used),
        "tx-receipt": (("quoted", "tx_hash_read"), receipt_text), "delivery-window": (("terms",), weekdays_taken),
        "gas-fee": (("past", "sum", "wei"), fee), "wallet-balance": (("past", "raw", "bitcoin"), balance), "tvl": (("history",), past_value),

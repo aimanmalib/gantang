@@ -1,18 +1,18 @@
 {
  "service": "defi-yield",
  "passed": true,
- "checked_at": "2026-12-25T21:49:25Z",
- "release": "dbdabcf13f32",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T21:00:51Z",
+ "release": "883669c4c103",
+ "version": "1.1.0",
  "register": "CRYPTO_YIELD_RATE_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/defi-yield-v1.yaml",
-  "sha256": "0xbf0a472e342eb63474187ed36490f15c1193569fd135f737d651e70101fb0d32"
+  "url": "https://gantang.aimanmalib.com/yaml/defi-yield-v2.yaml",
+  "sha256": "0x432f3ed56079aa8f5ce32922b44c847c92f8e4d65026b9efdbcaa1668a79e57d"
  },
  "golden": {
-  "cases": 12,
-  "edge": 5,
-  "correct": 12
+  "cases": 14,
+  "edge": 6,
+  "correct": 14
  },
  "judge": {
   "record": "2026-12-25.json",
@@ -26,13 +26,14 @@
  },
  "scored_fields": [],
  "sources": [
+  "defillama-yield-chart",
   "defillama-yields"
  ],
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.9,
-  "max_s": 3.9,
+  "p95_s": 2.21,
+  "max_s": 3.31,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1,18 +1,18 @@
 {
  "service": "tx-receipt",
  "passed": true,
- "checked_at": "2026-12-26T15:55:53Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T21:00:49Z",
+ "release": "883669c4c103",
+ "version": "1.1.0",
  "register": "ONCHAIN_TX_LOOKUP_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/tx-receipt-v1.yaml",
-  "sha256": "0xe1a57b176fb334c5c933215f4a099d44d5c283f42fc7de9c588869dce55a4395"
+  "url": "https://gantang.aimanmalib.com/yaml/tx-receipt-v2.yaml",
+  "sha256": "0x5829c1b72e445203510be62cbced93c0d7a4e839252226c125cabd4795feeffe"
  },
  "golden": {
-  "cases": 12,
-  "edge": 5,
-  "correct": 12
+  "cases": 14,
+  "edge": 6,
+  "correct": 14
  },
  "judge": {
   "record": "2026-12-26.json",
@@ -27,6 +27,15 @@
  "scored_fields": [],
  "sources": [
   "arbitrum",
+  "archive-arbitrum",
+  "archive-arbitrum-2",
+  "archive-avalanche",
+  "archive-base",
+  "archive-base-2",
+  "archive-ethereum",
+  "archive-ethereum-2",
+  "archive-polygon",
+  "archive-polygon-2",
   "base",
   "ethereum",
   "polygon"
@@ -34,8 +43,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.27,
-  "max_s": 1.3,
+  "p95_s": 2.4,
+  "max_s": 2.51,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -14,5 +14,9 @@
  {"id": "usdc-weth-pool", "edge": true, "params": {"subject": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"}, "chain": "ethereum", "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640", "expected": {"wash_volume_pct": 4.4478732878595535, "verdict": "organic"}},
  {"id": "pepe-token", "params": {"subject": "PEPE on Ethereum"}, "chain": "ethereum", "token": "0x6982508145454Ce325dDbE47a25d4ec3d2311933", "expected": {"wash_volume_pct": 0.0, "verdict": "inconclusive"}},
  {"id": "usdc-base-question", "params": {"question": "Is USDC on Base being wash traded?"}, "chain": "base", "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "expected": {"wash_volume_pct": 0.0, "verdict": "organic"}},
- {"id": "nothing-to-read", "edge": true, "params": {"question": "Is there wash trading?"}, "verdict": "insufficient_input"}
+ {"id": "nothing-to-read", "edge": true, "params": {"question": "Is there wash trading?"}, "verdict": "insufficient_input"},
+ {"id": "trades-with-times-and-prices", "params": {"question": "Trades on 2025-06-01: 10:00 UTC wallet A sold 100 ETH to wallet B at $2,500; 10:05 UTC wallet B sold 100 ETH to wallet A at $2,501; 10:10 UTC wallet A sold 60 ETH to wallet C. Is this wash trading?"}, "trades": [["A", "B", 100], ["B", "A", 100], ["A", "C", 60]], "expected": {"wash_volume_pct": 76.92307692307692, "verdict": "wash_trading"}},
+ {"id": "facts-one-owner", "params": {"subject": "BONK", "question": "Two wallets controlled by the same entity traded 1,000,000 BONK back and forth 40 times in 2 hours with no net change in position. Is it wash trading?"}, "facts": [true, 2], "expected": {"verdict": "wash_trading"}},
+ {"id": "facts-volume-in-few-hands", "params": {"subject": "Token XYZ", "question": "The top 2 wallets account for 92% of the volume and trade back and forth every 30 seconds."}, "facts": [false, 3], "expected": {"verdict": "likely_wash_trading"}},
+ {"id": "facts-one-weak-sign", "edge": true, "params": {"question": "Most orders in the pair have identical sizes."}, "facts": [false, 1], "expected": {"verdict": "inconclusive"}}
 ]
