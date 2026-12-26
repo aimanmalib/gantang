@@ -1,0 +1,41 @@
+{
+ "service": "tvl",
+ "passed": true,
+ "checked_at": "2026-12-26T15:58:44Z",
+ "release": "f784190cab31",
+ "version": "1.1.0",
+ "register": "TVL_LOOKUP_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/tvl-v1.yaml",
+  "sha256": "0x19412b42ed41dcbb746607fb14af713ac55b18fc058dcc27446fe40bf2921366"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 3,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 1014",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "defillama-chains",
+  "defillama-protocols",
+  "ethereum"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.69,
+  "max_s": 1.21,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

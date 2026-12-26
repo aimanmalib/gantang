@@ -1,0 +1,120 @@
+{
+ "service": "threat-ip",
+ "passed": true,
+ "checked_at": "2026-12-26T15:59:50Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "THREAT_IP_REPUTATION_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/threat-ip-v1.yaml",
+  "sha256": "0x32c39091863930fc83e72a2115fe710320deb7bb6c29cbe39f78d4f7eadd6fec"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 5,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "question": "Is 8.8.8.8 reported as malicious in public threat-intelligence feeds?"
+   },
+   "field": "malicious",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "indicator": "8.8.8.8"
+   },
+   "field": "malicious",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "question": "Is 1.1.1.1 reported as malicious in public threat-intelligence feeds?"
+   },
+   "field": "malicious",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "indicator": "1.1.1.1"
+   },
+   "field": "malicious",
+   "got": false,
+   "reference": false
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "question": "Is 185.220.101.4 reported as malicious in public threat-intelligence feeds?"
+   },
+   "field": "malicious",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "indicator": "185.220.101.4"
+   },
+   "field": "malicious",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "question": "Is malware.wicar.org reported as malicious in public threat-intelligence feeds?"
+   },
+   "field": "malicious",
+   "got": true,
+   "reference": true
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "asked": {
+    "indicator": "malware.wicar.org"
+   },
+   "field": "malicious",
+   "got": true,
+   "reference": true
+  }
+ ],
+ "sources": [
+  "blocklist-de",
+  "cloudflare-filter",
+  "feodo",
+  "ipsum",
+  "phishing-domains-1",
+  "phishing-domains-2",
+  "spamhaus-drop",
+  "spamhaus-drop-v6",
+  "tor-exits"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.69,
+  "max_s": 0.85,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

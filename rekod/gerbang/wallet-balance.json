@@ -1,0 +1,42 @@
+{
+ "service": "wallet-balance",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:41Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "WALLET_BALANCE_CHECK_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/wallet-balance-v1.yaml",
+  "sha256": "0x6b13df3ac043838680e3d321c74403198fd0ea6d0ebe059d0c0c3748d07b0da7"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 965",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "arbitrum",
+  "base",
+  "ethereum",
+  "polygon"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.87,
+  "max_s": 1.09,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

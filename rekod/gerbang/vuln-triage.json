@@ -1,13 +1,13 @@
 {
  "service": "vuln-triage",
  "passed": true,
- "checked_at": "2026-12-25T21:47:43Z",
- "release": "dbdabcf13f32",
- "version": "1.1.0",
+ "checked_at": "2026-12-26T15:58:43Z",
+ "release": "f784190cab31",
+ "version": "1.2.0",
  "register": "VULNERABILITY_TRIAGE_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/vuln-triage-v2.yaml",
-  "sha256": "0x7e349eb6c153ba42e0f2986f2f1100b10cc142256c4adf2b59077f62e06c7d41"
+  "url": "https://gantang.aimanmalib.com/yaml/vuln-triage-v3.yaml",
+  "sha256": "0x2ad715c7dc0849860c771d2fa227b816471d4ffa7dc7a083c006f6c2dfcef65a"
  },
  "golden": {
   "cases": 13,
@@ -15,7 +15,7 @@
   "correct": 13
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-26.json",
   "runs": [
    {
     "judge": "adapter 1439",
@@ -34,8 +34,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.19,
-  "max_s": 2.82,
+  "p95_s": 1.29,
+  "max_s": 1.68,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

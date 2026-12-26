@@ -11,7 +11,7 @@ timing: {requests: 30, parallel: 3, p95_computed_s: 3, p95_sourced_s: 8}
 guarded:
   dns-records: {name: 127.0.0.1}
   tls-cert: {host: 127.0.0.1}
-  endpoint-health: {url: "http://127.0.0.1/"}
+  endpoint-health: {question: "Is http://127.0.0.1/ up?"}
   url-lists: {url: "http://127.0.0.1/"}
   mail-auth: {domain: 127.0.0.1}
   document-seal: {document: "http://127.0.0.1/"}
@@ -30,3 +30,5 @@ reference:
   karachi: "https://api.open-meteo.com/v1/forecast?latitude=24.861&longitude=67.01&current=temperature_2m"
   osv-vulns: "https://api.osv.dev/v1/vulns/{key}"   # the CVSS v3 vector of each CVE asked, scored by teras/cvss.py; cve-score reads the NVD and the CVE record instead
   circl-vulns: "https://vulnerability.circl.lu/api/vulnerability/{key}"   # for a CVE that OSV does not hold
+  cleanbrowsing: "185.228.168.9"   # CleanBrowsing's security filter (DNS); url-lists and threat-ip ask Cloudflare and Quad9 instead
+  stopforumspam: "https://api.stopforumspam.org/api"   # addresses reported by site owners; threat-ip reads other lists

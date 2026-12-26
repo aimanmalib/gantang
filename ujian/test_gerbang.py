@@ -3,12 +3,15 @@ import copy
 import json
 from types import SimpleNamespace
 
+import dns.message
+import dns.rcode
+import httpx
 import pytest
 import yaml
 
 from teras import katalog
 from teras.kitar import queued
-from teras.tetapan import ROOT, intent_specs
+from teras.tetapan import ROOT, intent_specs, sources
 from ukur import gerbang, helaian, rujukan, sijil_openssl
 from ukur.gerbang import Failed
 
@@ -102,10 +105,41 @@ def test_every_key_of_every_intent_is_asked_and_the_inverse_is_caught(monkeypatc
         gerbang.scored_fields(["FX_NOW_EUR"], lambda params: service(params, lambda rate: 1 / rate), CONF)
 
 
-def test_a_field_without_a_reference_cannot_pass():
-    unknown = next(intent for intent, spec in intent_specs().items() if spec["penilai"] and intent not in rujukan.REFERENCES)
+def test_a_field_without_a_reference_cannot_pass(monkeypatch):
+    monkeypatch.delitem(rujukan.REFERENCES, "FX_NOW_EUR")
     with pytest.raises(Failed, match="no reference"):
-        gerbang.scored_fields([unknown], lambda params: {}, CONF)
+        gerbang.scored_fields(["FX_NOW_EUR"], lambda params: {}, CONF)
+
+
+def resolver(codes):
+    def ask(query, where, timeout):
+        reply = dns.message.make_response(query)
+        reply.set_rcode(codes.get(str(query.question[0].name).rstrip("."), dns.rcode.NOERROR))
+        return reply
+    return ask
+
+
+def test_links_and_indicators_are_checked_with_other_publishers(monkeypatch):
+    monkeypatch.setattr(rujukan.dns.query, "udp", resolver({"malware.wicar.org": dns.rcode.NXDOMAIN}))
+    rows = [{"value": "8.8.8.8", "appears": 0}, {"value": "185.220.101.4", "appears": 1}, {"value": "1.1.1.1", "appears": 0}]
+    asked = []
+
+    def get(url, params, **more):
+        asked.append(httpx.Request("GET", url, params=params))
+        return httpx.Response(200, json={"ip": rows}, request=asked[-1])
+
+    monkeypatch.setattr(rujukan.httpx, "get", get)
+    assert rujukan.safe_links(CONF["reference"]) == {"https://www.google.com/": True, "https://example.com/": True, "http://malware.wicar.org/data/eicar.com": False}
+    assert rujukan.reported(CONF["reference"]) == {"8.8.8.8": False, "1.1.1.1": False, "185.220.101.4": True, "malware.wicar.org": True}
+    assert str(asked[0].url).endswith("/api?json=&ip=8.8.8.8&ip=1.1.1.1&ip=185.220.101.4")
+    monkeypatch.setattr(rujukan.dns.query, "udp", resolver({"example.com": dns.rcode.SERVFAIL}))
+    with pytest.raises(ValueError, match="SERVFAIL"):
+        rujukan.safe_links(CONF["reference"])
+
+
+def test_the_reference_publishers_are_read_by_no_service():
+    read = json.dumps(sources()) + (ROOT / "config" / "servis.yaml").read_text(encoding="utf-8")
+    assert not [name for name in ("185.228.168.9", "stopforumspam") if name in read]
 
 
 def test_rates_cross_through_the_krone():

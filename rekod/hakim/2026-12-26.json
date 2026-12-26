@@ -295,79 +295,6 @@
    ]
   },
   {
-   "service": "endpoint-health",
-   "judge": "adapter 1431",
-   "adapter_hash": "8a2568d704578d42ca395152f5db7f89512416f18b99e474c4429dfa42bc0c74",
-   "answers_sha256": "f805d7638c9160e805ccff2f5af21c70b6095f5986b9f3c0cc1816820a1290b8",
-   "load_s": 6.3,
-   "seconds_per_text": 0.82,
-   "cases": 10,
-   "passed": 4,
-   "good_above_bad": 8,
-   "rows": [
-    {
-     "case": "api-up",
-     "ours": -2.449,
-     "good": 2.3969,
-     "bad": -11.8688
-    },
-    {
-     "case": "json-body",
-     "ours": -5.9687,
-     "good": -0.4717,
-     "bad": -11.0006
-    },
-    {
-     "case": "domain-only",
-     "ours": -9.9349,
-     "good": 1.8483,
-     "bad": -13.2744
-    },
-    {
-     "case": "service-by-name",
-     "ours": -2.3961,
-     "good": 0.8396,
-     "bad": -13.2226
-    },
-    {
-     "case": "not-found-page",
-     "ours": -9.1825,
-     "good": -3.3693,
-     "bad": -0.6924
-    },
-    {
-     "case": "status-asked",
-     "ours": -6.5889,
-     "good": 9.0702,
-     "bad": -6.0245
-    },
-    {
-     "case": "server-error",
-     "ours": -4.0423,
-     "good": 2.7025,
-     "bad": -9.9788
-    },
-    {
-     "case": "json-status",
-     "ours": -2.5625,
-     "good": 5.1865,
-     "bad": -12.9285
-    },
-    {
-     "case": "wikipedia",
-     "ours": -0.9931,
-     "good": -0.1656,
-     "bad": -12.4573
-    },
-    {
-     "case": "no-such-name",
-     "ours": -4.7999,
-     "good": -11.1027,
-     "bad": 4.7484
-    }
-   ]
-  },
-  {
    "service": "threat-ip",
    "judge": "foundation",
    "adapter_hash": null,
@@ -587,79 +514,6 @@
    ]
   },
   {
-   "service": "gas-fee",
-   "judge": "adapter 1611",
-   "adapter_hash": "760485a97a6145be05caf6d9c97f2f9e7e1405fabf6f503455f2599a538fd7e0",
-   "answers_sha256": "277b6771b6282c91574a640d3d25eb13d68bbb5a83d90220430159445b9f01b2",
-   "load_s": 4.1,
-   "seconds_per_text": 0.77,
-   "cases": 10,
-   "passed": 2,
-   "good_above_bad": 8,
-   "rows": [
-    {
-     "case": "ethereum-now",
-     "ours": -6.4887,
-     "good": -0.9163,
-     "bad": -7.6227
-    },
-    {
-     "case": "polygon-param",
-     "ours": -9.3343,
-     "good": -2.4009,
-     "bad": -5.8132
-    },
-    {
-     "case": "base-param",
-     "ours": 1.8117,
-     "good": 5.9695,
-     "bad": -10.9466
-    },
-    {
-     "case": "arbitrum-no-tips",
-     "ours": -4.6368,
-     "good": 2.963,
-     "bad": -10.7183
-    },
-    {
-     "case": "gwei-mainnet",
-     "ours": -3.6138,
-     "good": 0.8315,
-     "bad": -5.0904
-    },
-    {
-     "case": "transfer-on-base",
-     "ours": 2.9005,
-     "good": -8.1423,
-     "bad": -1.8227
-    },
-    {
-     "case": "polygon-pos-words",
-     "ours": -8.591,
-     "good": -3.7875,
-     "bad": -7.0743
-    },
-    {
-     "case": "arbitrum-one-words",
-     "ours": -10.439,
-     "good": 5.1292,
-     "bad": -8.2636
-    },
-    {
-     "case": "no-chain-named",
-     "ours": -6.6681,
-     "good": -0.9844,
-     "bad": -10.7091
-    },
-    {
-     "case": "solana-refused",
-     "ours": -6.8313,
-     "good": -5.6302,
-     "bad": -1.4662
-    }
-   ]
-  },
-  {
    "service": "grid-price",
    "judge": "adapter 901",
    "adapter_hash": "2453a7dcf463071f519af33dbd0f327da957646af3eeeadd7322028ef33aa807",
@@ -729,79 +583,6 @@
      "ours": -2.5856,
      "good": -0.9419,
      "bad": -3.2024
-    }
-   ]
-  },
-  {
-   "service": "filing-watch",
-   "judge": "adapter 1445",
-   "adapter_hash": "3643fe932c17f6491ba110bfa87405f7c08b0eebe1052aa6087785f446bacee3",
-   "answers_sha256": "1f366dc1fcd1d9e83dd8609cdc8151e74b74d9c1dc188cd8ffc6773c8fde86aa",
-   "load_s": 4.1,
-   "seconds_per_text": 0.87,
-   "cases": 10,
-   "passed": 6,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "apple-2025",
-     "ours": -13.195,
-     "good": -3.845,
-     "bad": -7.2749
-    },
-    {
-     "case": "tesla-8k-quarter",
-     "ours": 5.6136,
-     "good": 9.4968,
-     "bad": -8.5395
-    },
-    {
-     "case": "microsoft-10q-year",
-     "ours": 3.2215,
-     "good": 9.035,
-     "bad": -13.3235
-    },
-    {
-     "case": "cik-number",
-     "ours": -13.5675,
-     "good": -3.985,
-     "bad": -11.8389
-    },
-    {
-     "case": "proxy-word",
-     "ours": -4.3556,
-     "good": 2.2958,
-     "bad": -7.6651
-    },
-    {
-     "case": "insider-between-dates",
-     "ours": -6.328,
-     "good": -6.3579,
-     "bad": -6.0365
-    },
-    {
-     "case": "since-date",
-     "ours": 8.001,
-     "good": 7.0792,
-     "bad": -13.4533
-    },
-    {
-     "case": "ticker-annual",
-     "ours": -0.0182,
-     "good": 2.4494,
-     "bad": -14.099
-    },
-    {
-     "case": "coca-cola-8k",
-     "ours": -3.4278,
-     "good": 1.2049,
-     "bad": -14.1045
-    },
-    {
-     "case": "no-period",
-     "ours": -2.3443,
-     "good": -5.749,
-     "bad": -13.9946
     }
    ]
   },
@@ -952,79 +733,6 @@
    ]
   },
   {
-   "service": "tvl",
-   "judge": "adapter 1014",
-   "adapter_hash": "6626e2aec75806cca64520628cf8ba0f9850533cc5b87bcc93504adcf0acf48b",
-   "answers_sha256": "ff3f2a3a85b5646809e10ed6cd1a778ac328778f4ddfe85c8cb9e43059dab7ed",
-   "load_s": 4.7,
-   "seconds_per_text": 0.79,
-   "cases": 10,
-   "passed": 5,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "aave-family",
-     "ours": -0.7478,
-     "good": -6.5767,
-     "bad": -9.5717
-    },
-    {
-     "case": "lido-param",
-     "ours": 0.376,
-     "good": -6.7512,
-     "bad": -10.5119
-    },
-    {
-     "case": "aave-v3",
-     "ours": -9.435,
-     "good": -1.6008,
-     "bad": -12.3019
-    },
-    {
-     "case": "on-one-chain",
-     "ours": -6.3516,
-     "good": -4.6724,
-     "bad": -2.9608
-    },
-    {
-     "case": "family-on-bnb",
-     "ours": -9.0668,
-     "good": -3.1454,
-     "bad": -11.5915
-    },
-    {
-     "case": "chain-solana",
-     "ours": -8.9979,
-     "good": 1.5454,
-     "bad": -9.2526
-    },
-    {
-     "case": "chain-param",
-     "ours": -8.323,
-     "good": -4.0392,
-     "bad": -10.4026
-    },
-    {
-     "case": "everyday-name",
-     "ours": 3.7668,
-     "good": -5.8671,
-     "bad": -9.1286
-    },
-    {
-     "case": "small-letters",
-     "ours": 1.0591,
-     "good": -8.5632,
-     "bad": -11.6184
-    },
-    {
-     "case": "everything",
-     "ours": -7.9282,
-     "good": -8.5502,
-     "bad": -11.3698
-    }
-   ]
-  },
-  {
    "service": "travel-disruption",
    "judge": "foundation",
    "adapter_hash": null,
@@ -1094,79 +802,6 @@
      "ours": 5.2482,
      "good": 5.6984,
      "bad": 3.1224
-    }
-   ]
-  },
-  {
-   "service": "depth-slippage",
-   "judge": "adapter 948",
-   "adapter_hash": "d97e47d035cac37e66be5824c2ba7cb0d6d015d774582f9b73c30b56c14d62c7",
-   "answers_sha256": "9779b3e2443078d71e08b11d802678fbfe9c3c5a5b84dc23408e1d4aa22fbf89",
-   "load_s": 3.8,
-   "seconds_per_text": 1.02,
-   "cases": 10,
-   "passed": 7,
-   "good_above_bad": 6,
-   "rows": [
-    {
-     "case": "weth-usdc-005-name",
-     "ours": -0.9033,
-     "good": 0.1884,
-     "bad": -2.2579
-    },
-    {
-     "case": "pool-address-param",
-     "ours": -2.2051,
-     "good": -2.2007,
-     "bad": -4.1403
-    },
-    {
-     "case": "base-deepest-tier",
-     "ours": -2.465,
-     "good": -3.613,
-     "bad": -3.7718
-    },
-    {
-     "case": "wbtc-weth",
-     "ours": -0.9009,
-     "good": -2.2504,
-     "bad": -1.7595
-    },
-    {
-     "case": "uni-priced-by-pool",
-     "ours": -1.7344,
-     "good": -1.8558,
-     "bad": -1.7911
-    },
-    {
-     "case": "polygon-usdc-weth",
-     "ours": -1.6286,
-     "good": -1.4994,
-     "bad": 0.179
-    },
-    {
-     "case": "usdt-weth-03",
-     "ours": -2.0465,
-     "good": -0.5617,
-     "bad": -2.4807
-    },
-    {
-     "case": "dai-usdc-001",
-     "ours": -1.4901,
-     "good": -2.0913,
-     "bad": 0.0035
-    },
-    {
-     "case": "v2-pair-address",
-     "ours": -2.6724,
-     "good": -3.0125,
-     "bad": -3.4973
-    },
-    {
-     "case": "token-not-pool",
-     "ours": 0.6435,
-     "good": 0.6713,
-     "bad": -2.4835
     }
    ]
   },
@@ -1459,6 +1094,444 @@
      "ours": 9.9345,
      "good": 5.87,
      "bad": -7.0372
+    }
+   ]
+  },
+  {
+   "service": "tvl",
+   "judge": "adapter 1014",
+   "adapter_hash": "6626e2aec75806cca64520628cf8ba0f9850533cc5b87bcc93504adcf0acf48b",
+   "answers_sha256": "99837666e29fa71d981538bd3bc1a4bc10614021c194ff35da3321ac584a7eb2",
+   "load_s": 4.0,
+   "seconds_per_text": 0.74,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "aave-family",
+     "ours": -5.7344,
+     "good": -6.5767,
+     "bad": -9.5717
+    },
+    {
+     "case": "lido-param",
+     "ours": -1.8274,
+     "good": -6.7512,
+     "bad": -10.5119
+    },
+    {
+     "case": "aave-v3",
+     "ours": -3.3973,
+     "good": -1.6008,
+     "bad": -12.3019
+    },
+    {
+     "case": "on-one-chain",
+     "ours": -3.9545,
+     "good": -4.6724,
+     "bad": -2.9608
+    },
+    {
+     "case": "family-on-bnb",
+     "ours": -5.9606,
+     "good": -3.1454,
+     "bad": -11.5915
+    },
+    {
+     "case": "chain-solana",
+     "ours": 0.3296,
+     "good": 1.5454,
+     "bad": -9.2526
+    },
+    {
+     "case": "chain-param",
+     "ours": 0.4786,
+     "good": -4.0392,
+     "bad": -10.4026
+    },
+    {
+     "case": "everyday-name",
+     "ours": -7.003,
+     "good": -5.8671,
+     "bad": -9.1286
+    },
+    {
+     "case": "small-letters",
+     "ours": -6.8964,
+     "good": -8.5632,
+     "bad": -11.6184
+    },
+    {
+     "case": "everything",
+     "ours": -6.0433,
+     "good": -8.5502,
+     "bad": -11.3698
+    }
+   ]
+  },
+  {
+   "service": "endpoint-health",
+   "judge": "adapter 1431",
+   "adapter_hash": "8a2568d704578d42ca395152f5db7f89512416f18b99e474c4429dfa42bc0c74",
+   "answers_sha256": "98a9b73c7a197a9eabd83b2ea0b0a285907636c2527a47c76baa6649780d4ffe",
+   "load_s": 4.0,
+   "seconds_per_text": 0.79,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "api-up",
+     "ours": 5.7328,
+     "good": 2.3969,
+     "bad": -11.8688
+    },
+    {
+     "case": "json-body",
+     "ours": 4.2144,
+     "good": -0.4717,
+     "bad": -11.0006
+    },
+    {
+     "case": "domain-only",
+     "ours": 8.2559,
+     "good": 1.8483,
+     "bad": -13.2744
+    },
+    {
+     "case": "service-by-name",
+     "ours": 5.4254,
+     "good": 0.8396,
+     "bad": -13.2226
+    },
+    {
+     "case": "not-found-page",
+     "ours": 2.4606,
+     "good": -3.3693,
+     "bad": -0.6924
+    },
+    {
+     "case": "status-asked",
+     "ours": 7.5781,
+     "good": 9.0702,
+     "bad": -6.0245
+    },
+    {
+     "case": "server-error",
+     "ours": 0.4443,
+     "good": 2.7025,
+     "bad": -9.9788
+    },
+    {
+     "case": "json-status",
+     "ours": 7.352,
+     "good": 5.1865,
+     "bad": -12.9285
+    },
+    {
+     "case": "wikipedia",
+     "ours": 8.4553,
+     "good": -0.1656,
+     "bad": -12.4573
+    },
+    {
+     "case": "no-such-name",
+     "ours": -4.1745,
+     "good": -11.1027,
+     "bad": 4.7484
+    }
+   ]
+  },
+  {
+   "service": "vuln-triage",
+   "judge": "adapter 1439",
+   "adapter_hash": "bd292b05d2ab8a3dbf3c2a6b6df0c89db5c620fb4b64855001f170b07e68231e",
+   "answers_sha256": "55efcac09c2076d4bfab5166b8dc9dd43d71cb1dc828f9220ca60dc51ec4421e",
+   "load_s": 4.0,
+   "seconds_per_text": 1.76,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 7,
+   "rows": [
+    {
+     "case": "log4shell-exposed",
+     "ours": 7.0648,
+     "good": -4.1374,
+     "bad": -5.9318
+    },
+    {
+     "case": "three-in-order",
+     "ours": -0.6932,
+     "good": 10.7037,
+     "bad": -14.1088
+    },
+    {
+     "case": "parameter-only",
+     "ours": 4.4158,
+     "good": -3.2009,
+     "bad": -4.0362
+    },
+    {
+     "case": "lodash-test-environment",
+     "ours": -1.1375,
+     "good": -6.8502,
+     "bad": -11.237
+    },
+    {
+     "case": "lodash",
+     "ours": -4.1599,
+     "good": -8.3954,
+     "bad": -3.0686
+    },
+    {
+     "case": "exploited-but-isolated",
+     "ours": -2.7788,
+     "good": -11.8063,
+     "bad": -2.3724
+    },
+    {
+     "case": "regex-denial-of-service",
+     "ours": 9.2578,
+     "good": 0.3006,
+     "bad": -2.4207
+    },
+    {
+     "case": "low-score",
+     "ours": 10.4639,
+     "good": -1.0746,
+     "bad": -9.4103
+    },
+    {
+     "case": "small-letters",
+     "ours": 6.3434,
+     "good": 4.9943,
+     "bad": -9.1243
+    },
+    {
+     "case": "no-such-cve",
+     "ours": 1.6071,
+     "good": -3.7606,
+     "bad": -0.619
+    }
+   ]
+  },
+  {
+   "service": "gas-fee",
+   "judge": "adapter 1611",
+   "adapter_hash": "760485a97a6145be05caf6d9c97f2f9e7e1405fabf6f503455f2599a538fd7e0",
+   "answers_sha256": "d25c246d04199ea84405f4f82479e286295767cce9937fa1aa9727ca45750f04",
+   "load_s": 5.0,
+   "seconds_per_text": 0.71,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "ethereum-now",
+     "ours": -1.314,
+     "good": -0.9163,
+     "bad": -7.6227
+    },
+    {
+     "case": "polygon-param",
+     "ours": -2.5688,
+     "good": -2.4009,
+     "bad": -5.8132
+    },
+    {
+     "case": "base-param",
+     "ours": 2.0511,
+     "good": 5.9695,
+     "bad": -10.9466
+    },
+    {
+     "case": "arbitrum-no-tips",
+     "ours": -2.827,
+     "good": 2.963,
+     "bad": -10.7183
+    },
+    {
+     "case": "gwei-mainnet",
+     "ours": -1.1351,
+     "good": 0.8315,
+     "bad": -5.0904
+    },
+    {
+     "case": "transfer-on-base",
+     "ours": 1.3691,
+     "good": -8.1423,
+     "bad": -1.8227
+    },
+    {
+     "case": "polygon-pos-words",
+     "ours": -2.1383,
+     "good": -3.7875,
+     "bad": -7.0743
+    },
+    {
+     "case": "arbitrum-one-words",
+     "ours": 1.1308,
+     "good": 5.1292,
+     "bad": -8.2636
+    },
+    {
+     "case": "no-chain-named",
+     "ours": -3.5755,
+     "good": -0.9844,
+     "bad": -10.7091
+    },
+    {
+     "case": "solana-refused",
+     "ours": -6.8313,
+     "good": -5.6302,
+     "bad": -1.4662
+    }
+   ]
+  },
+  {
+   "service": "filing-watch",
+   "judge": "adapter 1445",
+   "adapter_hash": "3643fe932c17f6491ba110bfa87405f7c08b0eebe1052aa6087785f446bacee3",
+   "answers_sha256": "ba9922792634e08431d29676b4a07a3209828fdfa2c5c4c07f7bcc6b13b64f0d",
+   "load_s": 5.0,
+   "seconds_per_text": 0.84,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "apple-2025",
+     "ours": -5.0067,
+     "good": -3.845,
+     "bad": -7.2749
+    },
+    {
+     "case": "tesla-8k-quarter",
+     "ours": 7.8214,
+     "good": 9.4968,
+     "bad": -8.5395
+    },
+    {
+     "case": "microsoft-10q-year",
+     "ours": 7.411,
+     "good": 9.035,
+     "bad": -13.3235
+    },
+    {
+     "case": "cik-number",
+     "ours": -7.699,
+     "good": -3.985,
+     "bad": -11.8389
+    },
+    {
+     "case": "proxy-word",
+     "ours": 5.7928,
+     "good": 2.2958,
+     "bad": -7.6651
+    },
+    {
+     "case": "insider-between-dates",
+     "ours": -0.9189,
+     "good": -6.3579,
+     "bad": -6.0365
+    },
+    {
+     "case": "since-date",
+     "ours": 9.0847,
+     "good": 7.0792,
+     "bad": -13.4533
+    },
+    {
+     "case": "ticker-annual",
+     "ours": 3.5619,
+     "good": 2.4494,
+     "bad": -14.099
+    },
+    {
+     "case": "coca-cola-8k",
+     "ours": -0.8377,
+     "good": 1.2049,
+     "bad": -14.1045
+    },
+    {
+     "case": "no-period",
+     "ours": 3.3697,
+     "good": -5.749,
+     "bad": -13.9946
+    }
+   ]
+  },
+  {
+   "service": "depth-slippage",
+   "judge": "adapter 948",
+   "adapter_hash": "d97e47d035cac37e66be5824c2ba7cb0d6d015d774582f9b73c30b56c14d62c7",
+   "answers_sha256": "22d6939261c5d507ec2c0be1bb1f87dff28b42019bd09f3ec4f2b00c77132fc0",
+   "load_s": 5.0,
+   "seconds_per_text": 1.14,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 6,
+   "rows": [
+    {
+     "case": "weth-usdc-005-name",
+     "ours": -0.4115,
+     "good": 0.1884,
+     "bad": -2.2579
+    },
+    {
+     "case": "pool-address-param",
+     "ours": -1.9044,
+     "good": -2.2007,
+     "bad": -4.1403
+    },
+    {
+     "case": "base-deepest-tier",
+     "ours": -1.9018,
+     "good": -3.613,
+     "bad": -3.7718
+    },
+    {
+     "case": "wbtc-weth",
+     "ours": -0.8128,
+     "good": -2.2504,
+     "bad": -1.7595
+    },
+    {
+     "case": "uni-priced-by-pool",
+     "ours": -0.5208,
+     "good": -1.8558,
+     "bad": -1.7911
+    },
+    {
+     "case": "polygon-usdc-weth",
+     "ours": -0.568,
+     "good": -1.4994,
+     "bad": 0.179
+    },
+    {
+     "case": "usdt-weth-03",
+     "ours": -1.0144,
+     "good": -0.5617,
+     "bad": -2.4807
+    },
+    {
+     "case": "dai-usdc-001",
+     "ours": -0.7786,
+     "good": -2.0913,
+     "bad": 0.0035
+    },
+    {
+     "case": "v2-pair-address",
+     "ours": -2.2095,
+     "good": -3.0125,
+     "bad": -3.4973
+    },
+    {
+     "case": "token-not-pool",
+     "ours": 0.6435,
+     "good": 0.6713,
+     "bad": -2.4835
     }
    ]
   }

@@ -1,0 +1,40 @@
+{
+ "service": "endpoint-health",
+ "passed": true,
+ "checked_at": "2026-12-26T15:59:50Z",
+ "release": "f784190cab31",
+ "version": "1.1.0",
+ "register": "SERVER_UPTIME_MONITOR_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/endpoint-health-v1.yaml",
+  "sha256": "0xe15213549a67f60d541d2e4d3ef1b0821e6e9e5909ba8e2abb645126c3f3e8e4"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 5,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 1431",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [],
+ "ssrf": {
+  "tests_passed": 107,
+  "inside_address": "refused"
+ },
+ "timing": {
+  "requests": 30,
+  "p95_s": 2.3,
+  "max_s": 2.33,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

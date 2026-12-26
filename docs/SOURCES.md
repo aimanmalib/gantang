@@ -110,6 +110,8 @@ example [Verisign](https://www.verisign.com/legal-center/rdap-terms/)). Only the
 | Open-Meteo, `api.open-meteo.com` | As above | The reference for the current temperature in Karachi. `weather` reads its forecast, but takes that field from station reports |
 | OSV, `api.osv.dev` | As above | The reference for `CVE_LOOKUP_CVSS` in `ukur/rujukan.py`: the CVSS v3 vector OSV keeps for each CVE asked, scored by our own code. `cve-score` does not read OSV |
 | CIRCL Vulnerability-Lookup, `vulnerability.circl.lu` | [About](https://vulnerability.circl.lu/about): an open platform that publishes "dumps of all integrated sources as open data" and asks automated clients to use its API | The same reference, for a CVE that OSV does not hold (one outside open source packages, such as CVE-2017-0144) |
+| CleanBrowsing security filter, `185.228.168.9` (DNS) | [Free filters](https://cleanbrowsing.org/filters/): "Free DNS filtering for parents, not organizations" | The reference of `ukur/rujukan.py` for links and names, because no service asks it. Four lookups each time the gate is run by hand, of names the network itself asks about; never for a user's question |
+| Stop Forum Spam, `api.stopforumspam.org` | [Legal](https://www.stopforumspam.com/legal): "Your use of this data and supporting software is non-commercial"; "API queries are limited to 20,000 per day" | The same reference, for addresses. One request each time the gate is run by hand; no value is given to a user |
 
 ## Not used
 

@@ -1,0 +1,40 @@
+{
+ "service": "sla-math",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:47Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "SLA_COMPLIANCE_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/sla-math-v1.yaml",
+  "sha256": "0x7478d8187f8e8a76e22214d5492d25aa7478ce620adabdd2e3866e5862856e48"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 4,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 1795",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "status-github",
+  "status-twilio"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.47,
+  "max_s": 0.63,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

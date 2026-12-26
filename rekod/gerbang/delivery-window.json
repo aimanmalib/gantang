@@ -1,0 +1,39 @@
+{
+ "service": "delivery-window",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:37Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "DELIVERY_WINDOW_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/delivery-window-v1.yaml",
+  "sha256": "0xeb1bb25a3cd307df6cda98496bb9c7f13f9bf89d4776977cfd84d2e3df9462a4"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 1873",
+    "cases": 10,
+    "passed": 8
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "nager"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 0.45,
+  "max_s": 0.78,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

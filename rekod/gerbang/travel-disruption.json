@@ -1,0 +1,40 @@
+{
+ "service": "travel-disruption",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:50Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "TRAVEL_DISRUPTION_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/travel-disruption-v1.yaml",
+  "sha256": "0xaf484caa5b6f1528580c78714ebc0ccbbfea9127c0f5836f806736a96b90193b"
+ },
+ "golden": {
+  "cases": 12,
+  "edge": 4,
+  "correct": 12
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 8
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "faa-status",
+  "tfl-status"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.51,
+  "max_s": 1.68,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

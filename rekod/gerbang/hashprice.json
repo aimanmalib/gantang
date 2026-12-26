@@ -1,0 +1,40 @@
+{
+ "service": "hashprice",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:41Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "MINING_HASHPRICE_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/hashprice-v1.yaml",
+  "sha256": "0x88f631708ed4a1e4f3422d5a304c2b989c102c2d2b9f9025ba0a7335eefe9a4c"
+ },
+ "golden": {
+  "cases": 12,
+  "edge": 4,
+  "correct": 12
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 1020",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "btc-price",
+  "esplora"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.7,
+  "max_s": 2.71,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

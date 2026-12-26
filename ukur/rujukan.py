@@ -8,7 +8,11 @@ import datetime as dt
 import io
 import re
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlsplit
 
+import dns.message
+import dns.query
+import dns.rcode
 import httpx
 
 from teras import cvss
@@ -77,5 +81,28 @@ def vector_scores(urls):
         return {key: score(key) for key in keys}
 
 
+def blocked(host, resolver):
+    """Whether a filtering resolver that no service asks refuses the name. The names the network asks about exist, so "no such name" means blocked."""
+    reply = dns.query.udp(dns.message.make_query(host, "A"), resolver, timeout=5)
+    if reply.rcode() not in (dns.rcode.NOERROR, dns.rcode.NXDOMAIN):
+        raise ValueError(f"{resolver} answered {dns.rcode.to_text(reply.rcode())} for {host}")
+    return reply.rcode() == dns.rcode.NXDOMAIN
+
+
+def safe_links(urls):
+    """{link: whether CleanBrowsing's security filter lets its host through}."""
+    return {key: not blocked(urlsplit(key).hostname, urls["cleanbrowsing"]) for key in intent_specs()["URL_SCAN_VERDICT"]["penilai"]["question_keys"]}
+
+
+def reported(urls):
+    """{address or name: whether it is reported}: an address at StopForumSpam, a name at CleanBrowsing's security filter."""
+    keys = intent_specs()["THREAT_INTELLIGENCE_INDICATOR"]["penilai"]["question_keys"]
+    numbers = [key for key in keys if re.fullmatch(r"[\d.]+", key)]
+    reply = httpx.get(urls["stopforumspam"], params=[("json", ""), *(("ip", key) for key in numbers)], headers={"User-Agent": limits()["user_agent"]}, timeout=20)
+    listed = {row["value"]: bool(row["appears"]) for row in reply.raise_for_status().json()["ip"]}
+    return {key: listed[key] if key in numbers else blocked(key, urls["cleanbrowsing"]) for key in keys}
+
+
 REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars,
-              "WEATHER_CHECK_TEMPERATURE": thermometers, "CVE_LOOKUP_CVSS": vector_scores}
+              "WEATHER_CHECK_TEMPERATURE": thermometers, "CVE_LOOKUP_CVSS": vector_scores,
+              "URL_SCAN_VERDICT": safe_links, "THREAT_INTELLIGENCE_INDICATOR": reported}

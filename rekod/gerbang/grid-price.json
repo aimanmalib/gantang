@@ -1,0 +1,40 @@
+{
+ "service": "grid-price",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:37Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "GRID_POWER_PRICE_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/grid-price-v1.yaml",
+  "sha256": "0xa9de92a95fb1fda8d1bc3615938fc63966e396c79023adc2f0a4ff0748c587f4"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 901",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "nyiso-dam",
+  "nyiso-rt"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.79,
+  "max_s": 1.97,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

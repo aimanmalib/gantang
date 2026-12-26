@@ -1,0 +1,41 @@
+{
+ "service": "depth-slippage",
+ "passed": true,
+ "checked_at": "2026-12-26T16:01:15Z",
+ "release": "f784190cab31",
+ "version": "1.1.0",
+ "register": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/depth-slippage-v1.yaml",
+  "sha256": "0x1d867d8223bf6460f5dee7b75549c254c94cd02079338addaae41c74b5eb0d92"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 948",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "base",
+  "ethereum",
+  "polygon"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.5,
+  "max_s": 2.88,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

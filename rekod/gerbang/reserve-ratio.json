@@ -1,0 +1,39 @@
+{
+ "service": "reserve-ratio",
+ "passed": true,
+ "checked_at": "2026-12-26T15:55:37Z",
+ "release": "f784190cab31",
+ "version": "1.0.0",
+ "register": "ASSET_RESERVE_ATTESTATION_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/reserve-ratio-v1.yaml",
+  "sha256": "0x042ba7be1ef71e341669f95876dccefc6345d4ef98e2923730e1433a0dc61abf"
+ },
+ "golden": {
+  "cases": 11,
+  "edge": 4,
+  "correct": 11
+ },
+ "judge": {
+  "record": "2026-12-26.json",
+  "runs": [
+   {
+    "judge": "adapter 1446",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "ethereum"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.21,
+  "max_s": 1.36,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

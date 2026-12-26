@@ -715,3 +715,5 @@ eighteen services of wave 3 met the local judge (the grading model of the networ
 - `grid-price` reads New York only, while the intent describes a Californian price. It is registered as it is; reading a second market is planned.
 - The gate now runs both files of address-guard tests (`guard_tests` is a list, and a test holds it to every such file).
 - `skrip/pantau_luar.py` checks the public address from a machine outside the host every five minutes. An outside machine that cannot be reached is no reading, not a failure of the service.
+- `URL_SCAN_VERDICT` and `THREAT_INTELLIGENCE_INDICATOR` are scored on a yes or no, so the gate needs a second publisher for them: CleanBrowsing's security filter for names and Stop Forum
+  Spam for addresses. All seven keys the network asks about agree with `url-lists` and `threat-ip`.
