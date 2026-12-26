@@ -97,14 +97,16 @@ async def answer(ask, client):
             found["dmarc"] = {"record": dmarc[0] if dmarc else None, "policy": tags.get("p"), "subdomain_policy": tags.get("sp"),
                               "pct": tags.get("pct", "100"), "reports_to": tags.get("rua")}
             parts.append(f"DMARC policy is p={tags['p']}" + (f" at pct={tags['pct']}." if tags.get("pct", "100") != "100" else ".") if tags.get("p")
-                         else "No DMARC record is published." if not dmarc else "The DMARC record has no p= tag, so it is not valid.")
+                         else "No DMARC record is published." if not dmarc
+                         else f"{len(dmarc)} DMARC records are published, so receivers apply none (RFC 7489)." if len(dmarc) > 1
+                         else "The DMARC record has no p= tag, so it is not valid.")
         if "dkim" in wanted:
             keys = await surel.dkim(client, domain, [selector] if selector else rule["dkim_selectors"])
             found["dkim"] = {"selectors_found": sorted(keys), "selectors_tried": [selector] if selector else rule["dkim_selectors"]}
             parts.append(f"DKIM keys are published for selector {', '.join(sorted(keys))}." if keys
                          else "No DKIM key was found at the selectors tried; a domain can use a selector not listed here.")
-        if "mx" in wanted and kind != "MX":
-            mx = (await views(client, domain, "MX"))[0].records
+        if "mx" in wanted:
+            mx = records if kind == "MX" else (await views(client, domain, "MX"))[0].records
             found["mx"] = mx
             hosts = [record.split()[-1] for record in mx]
             parts.append("A null MX record says the domain takes no mail (RFC 7505)." if hosts == ["."]

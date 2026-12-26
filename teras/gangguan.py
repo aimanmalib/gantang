@@ -17,7 +17,8 @@ DAYS = r"\b\d{1,4}[- ]?(?:day|week)s?\b"
 MONTH_YEAR = r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(?:19|20)\d\d\b"
 KNOWN = [tarikh.DATE, tempoh.QUARTER, tempoh.LAST, re.compile(MONTH_YEAR, re.I), re.compile(r"(?<![\w.,])(?:19|20)\d\d(?![\w.,]*\d|\s*" + UNIT + ")", re.I),
          re.compile(r"\d+(?:\.\d+)?\s*%"), re.compile(rf"\b{WORD}\s+nines\b", re.I), re.compile(DAYS, re.I)]   # read elsewhere: dates, periods, targets
-RATE = re.compile(rf"\b{UNIT}(?:\s+\w+)?\s+(?:per|a|an|every|each|daily|weekly|hourly)(?:\s+(?:day|week|hour|night|month))?\b", re.I)
+NEAR = r"(?:\s+(?!(?:in|over|during|within|for)\b)\w+)"   # "50 minutes over a 30-day month" is a total, not a rate
+RATE = re.compile(rf"\b{UNIT}(?:{NEAR}{{0,2}}\s+(?:every|each|daily|weekly|hourly|(?:a|an)\s+(?:day|week|hour|night|month))|{NEAR}?\s+per)\b", re.I)
 EACH = re.compile(r"\b(?:each|apiece)\b", re.I)
 
 

@@ -6,6 +6,7 @@ from teras import namadomain
 from teras.klien import SourceDown
 
 SPF_COUNTED = re.compile(r"^[+~?-]?(include|a|mx|ptr|exists)(?=$|[:/])|^(redirect)=", re.I)
+DKIM_KEY = re.compile(r"(?:^|;)\s*p=\s*[^;\s]", re.I)   # an empty p= is a revoked key (RFC 6376 section 3.6.1)
 SPF_LIMIT = 10   # RFC 7208 section 4.6.4
 
 
@@ -34,7 +35,7 @@ async def spf_count(client, record, seen=None, depth=0):
             continue
         target = term.split(":" if kind == "include" else "=", 1)[1].strip().lower() if (":" in term or "=" in term) else ""
         if not target or target in seen or depth >= SPF_LIMIT or count > SPF_LIMIT:
-            problems += [f"{kind} {target or '(empty)'} was already followed"] if target in seen else []
+            problems += [f"{kind} {target} was already followed"] if target in seen else []
             continue
         seen.add(target)
         status, records = await txt(client, target)
@@ -68,7 +69,7 @@ async def dkim(client, domain, selectors):
             continue
         if isinstance(item, BaseException):
             raise item
-        hits = [record for record in item[1] if "p=" in record and ("v=dkim1" in record.lower() or "k=" in record.lower() or record.startswith("p="))]
+        hits = [record for record in item[1] if DKIM_KEY.search(record) and ("v=dkim1" in record.lower() or "k=" in record.lower() or record.startswith("p="))]
         if hits:
             keys[selector] = hits[0]
     return keys

@@ -639,7 +639,8 @@ scored value or the yes or no it decides (D55).
 
 - `mail-auth`: `lookup_ok` is the DNS status of the record asked (NOERROR = true, also for an empty answer, as the field description says), at Cloudflare and Google over HTTPS. A
   question about DMARC asks `_dmarc.<domain>`, about DKIM with a selector `<selector>._domainkey.<domain>`. SPF terms that query DNS are counted through every include, stopping
-  past the limit of 10 and at a loop. DKIM is looked for at 20 common selectors only; a miss is said to be possibly a selector not listed. It connects to no host the caller names,
+  past the limit of 10 and at a loop. DKIM is looked for at 20 common selectors only; a miss is said to be possibly a selector not listed. An empty `p=` is a revoked key (RFC 6376)
+  and is not reported as published; two DMARC records count as none (RFC 7489). It connects to no host the caller names,
   but it refuses inside addresses and names (127.0.0.1, `localhost`, `.local`, `.internal` ...), as `config/gerbang.yaml` asks of it.
 - `hashprice`: from the block itself: coinbase outputs (subsidy + fees) x 86,400 x 10^15 / (difficulty x 2^32). Industry indexes average a day of blocks; this one block's fees are
   said in `limits`. The price is mempool.space's BTC/USD for the block's hour, not a Chainlink feed: a feed gives today's price, and a past block needs the price of its time.
@@ -654,6 +655,8 @@ scored value or the yes or no it decides (D55).
   `incidents_counted` gives the impact, start and end of each window, so the sum can be repeated; incident titles are neither returned nor kept in the recording.
   Durations are read by `teras/gangguan.py`: a list that shares one unit ("12, 9 and 20 minutes") is added up and "3 outages of 20 minutes each" is multiplied. A figure left over, or
   a wording from the lists in `options.reading` (a range, a rate, planned time, an allowance), is named first in `limits` and lowers the confidence to 0.4. "Last week" is 7 days.
+  Failed requests are read with either count first ("Out of 500,000 requests, 750 failed"). "Did we hit 99.9%?" asks about a target; it is not a measured uptime. An error rate in
+  per cent is not read and lowers the confidence.
 - `return-window`: 40 retailers, each with one sentence quoted word for word from its own policy page, the address and the date (`config/peruncit.yaml`). Bose answered curl but
   refused the refresh script (403), so it was replaced by Argos under the "403 = change source" rule. Category windows apply only when their listed words are in the question.
   `skrip/semak_dasar.py` reads every page again and rewrites the test excerpts; the second path checks each quote against those excerpts and reads the days from the quote.

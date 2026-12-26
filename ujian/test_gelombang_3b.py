@@ -67,6 +67,17 @@ def test_a_bin_written_before_its_word_is_read(question, verdict, network):
     assert (body["verdict"], body.get("network")) == (verdict, network)
 
 
+@pytest.mark.parametrize(("digits", "checksum", "assigned"), [("021000021", True, True), ("021000022", False, True), ("990000000", True, False),
+                                                            ("990000009", False, False)])
+def test_a_routing_number_needs_both_its_checksum_and_an_assigned_prefix(digits, checksum, assigned):
+    body = ask("payment-id", {"question": f"Is routing number {digits} valid?"})
+    valid = checksum and assigned
+    assert body["checks"] == {"checksum": checksum, "prefix_assigned": assigned}
+    assert (body["valid"], body["verdict"]) == (valid, "valid" if valid else "invalid")
+    reason = ("passes the ABA 3-7-1 checksum" if valid else "no Federal Reserve routing symbol starts with 99" if checksum else "fails the ABA 3-7-1 checksum")
+    assert body["answer"].startswith("Yes, " if valid else "No, ") and reason in body["answer"]
+
+
 # --- sla-math ---
 
 @pytest.mark.parametrize(("text", "days", "assumed"), [("a 30-day month", 30, False), ("in November", 30, False), ("in February 2024", 29, False),
@@ -99,6 +110,40 @@ def test_a_list_that_shares_one_unit_is_added_up_in_the_answer():
 def test_a_wording_that_is_not_understood_lowers_the_confidence(text):
     body = ask("sla-math", {"question": f"{text} in November. SLA 99.9%?"})
     assert body["confidence"] < 0.9 and body["limits"][0].startswith("Not sure of the reading: ")
+
+
+@pytest.mark.parametrize(("question", "over", "met", "words"), [
+    ("SLA 99.9% for a 30-day month, 50 minutes of downtime.", 6.8, False, "was not met: it allows 43.2 minutes, exceeded by 6.8 minutes."),
+    ("41 minutes of downtime in November, SLA 99.9%.", 0, True, "was met: it allows 43.2 minutes, 2.2 of them left."),
+    ("SLA 99% for a 10-day period, 144 minutes of downtime.", 0, True, "was met: it allows 144 minutes, 0 of them left."),
+    ("SLA 99% for a 10-day period, 145 minutes of downtime.", 1, False, "was not met: it allows 144 minutes, exceeded by 1 minutes.")])
+def test_the_minutes_over_or_left_are_the_distance_to_the_allowance(question, over, met, words):
+    body = ask("sla-math", {"question": question})
+    assert (body["minutes_over"], body["compliant"], body["confidence"]) == (over, met, 0.99)
+    assert body["answer"].endswith(words), body["answer"]
+
+
+@pytest.mark.parametrize("question", [
+    "Out of 500,000 requests last month, 750 failed. Did we hit 99.9% availability?", "750 of our 500,000 requests failed. SLA 99.9%?",
+    "We served 500,000 requests and 750 failed. Did we meet 99.9%?", "750 requests failed out of 500,000. SLA 99.9%",
+    "750 failed requests out of 500,000, SLA 99.9%", "500,000 requests, 750 errors, target 99.9%", "500,000 calls and 750 of them failed. SLA 99.9%"])
+def test_failed_requests_are_read_in_either_order(question):
+    body = ask("sla-math", {"question": question})
+    assert (body["uptime_pct"], body["compliant"], body["confidence"]) == (99.85, False, 0.99)
+
+
+@pytest.mark.parametrize("question", [
+    "2,000 requests succeeded and 5 failed. SLA 99.9%?", "3 failed out of 5 million requests. SLA 99.9%?", "3 requests failed out of 5k. SLA 99.9%?",
+    "500,000 requests, 750 failed and 100 timed out. SLA 99.9%?", "The error rate was 0.15% last month, SLA 99.9%"])
+def test_a_request_count_that_is_not_understood_lowers_the_confidence(question):
+    assert ask("sla-math", {"question": question})["confidence"] < 0.9
+
+
+def test_a_percentage_asked_about_is_a_target_not_a_measurement():
+    rule = options("sla-math")
+    assert sla_math.percents("Did we hit 99.9% availability?", rule) == (None, Decimal("99.9"))
+    assert sla_math.percents("We hit 99.9% availability.", rule) == (Decimal("99.9"), None)
+    assert sla_math.percents("Did uptime of 99.87% meet the SLA of 99.9%?", rule)[1] is not None
 
 
 def test_target_and_measured_percentages_are_told_apart():
@@ -190,6 +235,27 @@ def test_spf_counting_stops_past_the_limit(monkeypatch):
 @pytest.mark.parametrize(("record", "ending"), [("v=spf1 -all", "-all"), ("v=spf1 include:x ~all", "~all"), ("v=spf1 a", None), ("v=spf1 all", "+all")])
 def test_spf_all_qualifier(record, ending):
     assert surel.spf_all(record) == ending
+
+
+def spf_reply(monkeypatch, records):
+    """The whole reply about the SPF record of example.com, which publishes the given TXT records."""
+    monkeypatch.setattr(surel, "txt", Zone({"example.com": records}))
+    return ask("mail-auth", {"domain": "example.com", "record_type": "TXT", "question": "Is the SPF record of example.com within the lookup limit?"})
+
+
+@pytest.mark.parametrize(("lookups", "within"), [(9, True), (10, True), (11, False)])
+def test_the_spf_answer_says_which_side_of_the_limit_it_is_on(monkeypatch, lookups, within):
+    body = spf_reply(monkeypatch, [" ".join(["v=spf1", *(f"a:h{i}.example" for i in range(lookups)), "-all"])])
+    assert (body["spf"]["dns_lookups"], body["spf"]["within_limit"]) == (lookups, within)
+    ending = "." if within else ", over the limit, so receivers return permerror."
+    assert body["answer"].endswith(f"SPF ends -all and needs {lookups} of the 10 DNS lookups allowed{ending}"), body["answer"]
+
+
+@pytest.mark.parametrize(("records", "words"), [([], "No SPF record is published."), (["v=spf1 -all", "v=spf1 mx ~all"],
+                                                "2 SPF records are published; RFC 7208 allows one (permerror).")])
+def test_only_a_single_spf_record_is_counted(monkeypatch, records, words):
+    body = spf_reply(monkeypatch, records)
+    assert body["spf"] == {"records": records} and body["answer"].endswith(words)
 
 
 # --- return-window ---

@@ -14,14 +14,20 @@ METHOD = ("With figures in the question: uptime = 1 - downtime / length of the p
           "union of the windows of its major and critical incidents inside the period, from the page's incident history (Atlassian Statuspage API).")
 WHY_DISTINCT = "Does the SLA arithmetic exactly (uptime, error budget, minutes over), and for a named service counts real incident windows from its own status page."
 EXAMPLE = "Our SLA is 99.9% for a 30-day month and we had 50 minutes of downtime. What was our uptime, and did we meet the SLA?"
-NUMBER = r"(?<![\d,.])(\d[\d,]*(?:\.\d+)?)"
 PERIOD_DAYS = re.compile(r"\b(\d{1,4})[- ]?(day|week)s?\b", re.I)
 PERIOD_WORDS = {r"\b(?:month|monthly)\b": "month_days", r"\b(?:quarter|quarterly)\b": "quarter_days", r"\b(?:year|annual|yearly)\b": "year_days"}
 MONTH = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+((?:19|20)\d\d))?\b", re.I)
 PERCENT = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*%")
-FAILED = [re.compile(NUMBER + r"\s+(?:failed|failing|errored|unsuccessful|error|5xx)\s*(?:requests?|calls?|checks?|probes?)?\s*(?:out\s+)?of\s+(?:the\s+)?"
-                     + NUMBER, re.I),
-          re.compile(NUMBER + r"\s+(?:out\s+)?of\s+" + NUMBER + r"\s+(?:requests?|calls?|checks?|probes?)\s+(?:failed|errored|were errors)", re.I)]
+COUNT = r"(?<![\d,.])(\d[\d,]*(?:\.\d+)?)(?![\d,.]*\d|\s*(?:k|m|bn|thousand|million|billion)\b)"   # "5 million" is not 5
+CALLS = r"(?:requests?|calls?|checks?|probes?)"
+FAILS = r"(?:failed|failing|errored|unsuccessful|errors?|5xx|were\s+errors)"
+OF = r"(?:out\s+)?of\s+(?:(?:the|our|a\s+total\s+of)\s+)?"
+FAILED = [re.compile(rf"{COUNT}\s+(?:{FAILS}\s*{CALLS}?|{CALLS}\s+{FAILS})\s*{OF}{COUNT}", re.I),
+          re.compile(rf"{COUNT}\s+{OF}{COUNT}\s+{CALLS}\s+{FAILS}", re.I)]
+TOTAL_FIRST = re.compile(rf"{COUNT}\s+{CALLS}\b(?!\s+{FAILS})([^\d?!;]{{0,40}}?)\b{COUNT}\s+(?:(?:of\s+(?:them|these|those)|{CALLS})\s+)?{FAILS}\b", re.I)
+SUCCEEDED = re.compile(r"\b(?:succe\w+|ok|passed|good|completed)\b", re.I)
+FAILURE_RATE = re.compile(r"\b(?:error|failure)\s+rate\b[^%]{0,40}%", re.I)
+ASKED = re.compile(r"\b(?:did|do|does|have|has)\b[^.?!]*$", re.I)   # "did we hit 99.9%?" asks about a target; it does not state a measurement
 MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
 
@@ -59,28 +65,31 @@ def window(text, today, rule):
 
 def percents(text, rule):
     """(measured uptime, target) read from the percentages: a figure after a target word is the target, one after an uptime word is measured."""
-    measured = target = None
+    measured = target = asked = None
     for m in PERCENT.finditer(text):
         before = text[max(0, m.start() - 45):m.start()]
         value = Decimal(m[1])
         if re.search(rule["target_words"], before, re.I) and target is None:
             target = value
         elif re.search(rule["measured_words"], before, re.I) and measured is None:
-            measured = value
+            measured, asked = value, ASKED.search(text[:m.start()])
         elif target is None:
             target = value
     for word, value in rule["nines"].items():
         if target is None and re.search(rf"\b{word} nines\b", text, re.I):
             target = Decimal(str(value))
-    return measured, target
+    return (None, measured) if asked and target is None else (measured, target)
 
 
 def failed_share(text):
-    for pattern in FAILED:
-        if m := pattern.search(text):
-            failed, total = number(m[1]), number(m[2])
-            if 0 < total and failed <= total:
-                return failed, total
+    """(failed, total, the words read) of a count of failed requests, or None."""
+    found = [(m, m[1], m[2]) for pattern in FAILED if (m := pattern.search(text))]
+    if (m := TOTAL_FIRST.search(text)) and not SUCCEEDED.search(m[2]):
+        found.append((m, m[3], m[1]))
+    for m, failed, total in found:
+        failed, total = number(failed), number(total)
+        if 0 < total and failed <= total:
+            return failed, total, m.group()
     return None
 
 
@@ -147,7 +156,13 @@ async def answer(ask, client):
     down, seen, doubts = gangguan.downtime(ask.question, rule["reading"])
     measured, target = percents(ask.question, rule)
     share = failed_share(ask.question)
-    unread = [f"Not sure of the reading: {'; '.join(doubts)}."] if doubts and share is None and measured is None else []
+    if measured is not None:
+        doubts = []
+    elif share is not None:   # the two counts are read; any other figure is not
+        doubts = [doubt for doubt in gangguan.downtime(ask.question.replace(share[2], " "), rule["reading"]).doubts if doubt.endswith("was not read")]
+    if m := FAILURE_RATE.search(ask.question):
+        doubts = [*doubts, f'"{m.group()}" was not read as a failure rate']
+    unread = [f"Not sure of the reading: {'; '.join(doubts)}."] if doubts else []
     if down is None and share is None and measured is None and target is not None and not named_page(text, rule)[0]:
         budget = (100 - target) / 100 * minutes
         return reply(f"A {show(target)}% SLA allows {show(budget, 2)} minutes of downtime over {label}.", value=float(round(budget, 4)), unit="minutes",

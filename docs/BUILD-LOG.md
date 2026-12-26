@@ -425,3 +425,14 @@
 - `skrip/semak_dasar.py` reports a page that did not answer 200 as "not read" with its HTTP code, where it used to say "CHANGED", and reads eight pages
   at a time (35 s). Today from this host: 33 of 40 pages hold every quote; 5 refused (403, 405, 406); Temu and Office Depot answered 200 without the quoted text.
 - `payment-id` asked for more input on "Is 622126 a valid BIN?", because it looked for the number after the word only. One lone number of 6 to 8 digits in a question about a card is now read.
+
+## 26 December 2026: whole replies are tested in wave 3, part 2
+
+- A review reversed the comparison behind "within the SPF limit" and no test failed: the cases checked fields, not the sentence. The same was true of the minutes over and left in
+  `sla-math` and of the two conditions for a routing number in `payment-id`. The code was right; the tests did not hold it.
+- To close the class and not the three examples, every comparison, and/or, sign, condition and negation in the six services and their four helpers was reversed or loosened, one at a
+  time, in a temporary copy. Before: 346 of 513 breakages failed a test. `ujian/test_jawapan_3b.py` now compares whole sentences, confidence and figures, written out by hand.
+  After: 497 of 516, and tests were then added for four of the 19 left. The other 15 change no reply (for example `<= 0` for `== 0` on a remainder).
+- Faults found on the way and repaired, each with a test: `sla-math` answered "Uptime was 99.9%" at confidence 0.99 to "Out of 500,000 requests last month, 750 failed. Did we hit
+  99.9% availability?" (now 99.85%, not met), and doubted "50 minutes over a 30-day month"; `mail-auth` reported a revoked DKIM key as published, gave the wrong reason for two
+  DMARC records, and did not name the servers when asked which mail servers a domain uses.
