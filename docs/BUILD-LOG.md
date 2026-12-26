@@ -529,4 +529,5 @@
 ## 26 December 2026: third release
 
 - `wash-trading` is at 1.1.0 (decision D61): `teras/tandacuci.py` reads the signs that a question states, and four golden cases were added.
-- The full gate passed (4,403 tests).
+- Released from commit 87fec29 after the full gate (4,403 tests). `wash-trading` 7148 and `delivery-window` 7257 were updated under the same IDs.
+- Eighteen more guards were each broken in a copy; a test turned red every time.
