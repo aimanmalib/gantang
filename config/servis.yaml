@@ -795,7 +795,7 @@ servis:
         github: [GitHub]
         cloudflare: [Cloudflare]
         discord: [Discord]
-        openai: [OpenAI, ChatGPT]
+        openai: [OpenAI, chatgpt]   # case does not matter
         twilio: [Twilio]
         digitalocean: [DigitalOcean, Digital Ocean]
         vercel: [Vercel]

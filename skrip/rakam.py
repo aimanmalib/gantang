@@ -158,11 +158,11 @@ def slim_zones(http, cases):
             held["body"] = "\n".join([lines[0], *(line for line in lines[1:] if line.split(",")[1].strip('"') in zones)]) + "\n"
 
 
-INCIDENT_FIELDS = ("name", "impact", "created_at", "started_at", "resolved_at")
+INCIDENT_FIELDS = ("impact", "created_at", "started_at", "resolved_at")
 
 
 def slim_incidents(http, cases):
-    """A status page's incident history carries every update's text (300 kB): kept are the names, impacts and times the service reads."""
+    """A status page's incident history carries every update's text (300 kB): kept are the impacts and times the service reads."""
     for key, held in http.items():
         if "/api/v2/incidents.json" in key and held["status"] == 200:
             body = json.loads(held["body"])

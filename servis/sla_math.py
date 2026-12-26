@@ -123,9 +123,9 @@ async def from_status_page(key, label, text, client, rule):
 
     def moment(value):
         return dt.datetime.fromisoformat(value.replace("Z", "+00:00")) if value else today
-    counted = [(row.get("name"), moment(row.get("started_at") or row["created_at"]), moment(row.get("resolved_at"))) for row in incidents
+    counted = [(row, moment(row.get("started_at") or row["created_at"]), moment(row.get("resolved_at"))) for row in incidents
                if row.get("impact") in rule["counted_impacts"]]
-    counted = [(name, low, high) for name, low, high in counted if high > start and low < end]
+    counted = [(row, low, high) for row, low, high in counted if high > start and low < end]
     windows = [(low, high) for _, low, high in counted]
     down = merged_minutes(windows, start, end)
     length = Decimal(int((end - start).total_seconds())) / 60
@@ -143,7 +143,9 @@ async def from_status_page(key, label, text, client, rule):
     return reply(sentence, value=float(round(uptime, 6)), unit="percent", method=METHOD, confidence="partial" if notes else "single",
                  fields={"service": label, "uptime_pct": float(round(uptime, 6)), "sla_target_pct": None if target is None else float(target),
                          "compliant": compliant, "period": span},
-                 downtime_minutes=float(round(down, 2)), incidents_counted=[name for name, _, _ in counted],
+                 downtime_minutes=float(round(down, 2)), incidents_counted=[
+                     {"impact": row["impact"], "started_at": row.get("started_at") or row["created_at"], "resolved_at": row.get("resolved_at")}
+                     for row, _, _ in counted],
                  evidence=[reading.evidence()],
                  limitations=[*notes, "An incident window is counted as downtime of the whole service, although many incidents touch one part "
                               "of it; minor incidents are not counted.", "This is the provider's own record, not an outside measurement."])

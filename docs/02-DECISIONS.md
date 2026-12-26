@@ -651,6 +651,7 @@ scored value or the yes or no it decides (D55).
   The issuing bank, country and card type are not given: binlist-data is a community list, not a register, and a 30 MB file per request is not worth it for an unscored field.
 - `sla-math`: SLA arithmetic on the question's figures (downtime, failed of total requests, or stated uptime; target; period). Without figures, a service with a public status page
   (16 listed) is measured by the union of its major and critical incident windows in the period; that counts a partial incident as whole-service downtime, and `limits` says so.
+  `incidents_counted` gives the impact, start and end of each window, so the sum can be repeated; incident titles are neither returned nor kept in the recording.
 - `return-window`: 40 retailers, each with one sentence quoted word for word from its own policy page, the address and the date (`config/peruncit.yaml`). Bose answered curl but
   refused the refresh script (403), so it was replaced by Argos under the "403 = change source" rule. Category windows apply only when their listed words are in the question.
   `skrip/semak_dasar.py` reads every page again and rewrites the test excerpts; the second path checks each quote against those excerpts and reads the days from the quote.

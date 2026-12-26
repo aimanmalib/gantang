@@ -86,6 +86,20 @@ def test_status_page_window_is_the_union_of_overlapping_incidents():
     assert float(sla_math.merged_minutes(hours, start, start + dt.timedelta(days=1))) == 30 + 180 + 60
 
 
+def test_counted_incidents_hold_the_figures_of_the_sum():
+    body = ask("sla-math", {"question": "What was GitHub's uptime over the last 30 days?"})
+    end, windows = Replay("sla-math").now(), []
+    for one in body["incidents_counted"]:
+        assert set(one) == {"impact", "started_at", "resolved_at"} and one["impact"] in options("sla-math")["counted_impacts"]
+        windows.append(tuple(dt.datetime.fromisoformat(one[key]) for key in ("started_at", "resolved_at")))
+    start = dt.datetime.combine(end.date() - dt.timedelta(days=30), dt.time(), dt.UTC)
+    assert windows and float(round(sla_math.merged_minutes(windows, start, end), 2)) == body["downtime_minutes"]
+
+
+def test_a_product_name_finds_its_makers_status_page():
+    assert sla_math.named_page("Was CHATGPT available last week?", options("sla-math")) == ("openai", "OpenAI")
+
+
 # --- hashprice ---
 
 def test_without_a_height_only_a_hashprice_question_is_given_the_newest_block():
