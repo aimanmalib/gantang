@@ -482,3 +482,6 @@
     "recent SEC filings of Palantir" lost the company's name. Months, ranges of months or years, a single day and "since" with a year are now read; "before 2020" has no first day, so
     the reply says which period it counted instead;
   - `gas-fee` gave only the gas price for "how expensive is it to send ETH"; `tvl` had no yes or no for "bigger than $3 billion".
+- The five questions were asked again after the release (`e08aad8`) and are read as meant. The ten judged answers of each of the three services are unchanged; the three passed the gate again.
+- The eighteen services were registered on Ethereum Sepolia between 16:04 and 16:08 UTC (IDs 7256 to 7273), and the repaired `vuln-triage` is queued again. All 48 services are
+  registered; that is not a pass: the network's own scoring of the new ones is still to come.

@@ -182,3 +182,22 @@
 {"activation_status": "pending", "at": "2026-12-26T15:24:09+00:00", "intents": [{"intent_id": "DOCUMENT_AUTHENTICITY_GENERAL", "routable": false, "state": "running"}], "mode": "enforce", "registration_id": 7173, "rejection_reason": null, "retrying": false, "service": "document-seal"}
 {"activation_status": "pending", "at": "2026-12-26T15:24:21+00:00", "intents": [{"intent_id": "WEATHER_FORECAST_GENERAL", "routable": false, "state": "queued"}], "mode": "enforce", "registration_id": 7185, "rejection_reason": null, "retrying": false, "service": "weather"}
 {"activation_status": "pending", "at": "2026-12-26T15:34:10+00:00", "intents": [{"intent_id": "DOCUMENT_AUTHENTICITY_GENERAL", "routable": false, "state": "queued"}], "mode": "enforce", "registration_id": 7173, "rejection_reason": null, "retrying": false, "service": "document-seal"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:07:55+00:00", "intents": [], "registration_id": 7257, "rejection_reason": null, "service": "delivery-window"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:07:56+00:00", "intents": [], "registration_id": 7273, "rejection_reason": null, "service": "depth-slippage"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:07:57+00:00", "intents": [], "registration_id": 7269, "rejection_reason": null, "service": "endpoint-health"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:07:58+00:00", "intents": [], "registration_id": 7272, "rejection_reason": null, "service": "filing-watch"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:07:59+00:00", "intents": [], "registration_id": 7271, "rejection_reason": null, "service": "gas-fee"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:00+00:00", "intents": [], "registration_id": 7258, "rejection_reason": null, "service": "grid-price"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:00+00:00", "intents": [], "registration_id": 7260, "rejection_reason": null, "service": "hashprice"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:04+00:00", "intents": [], "registration_id": 7259, "rejection_reason": null, "service": "mail-auth"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:05+00:00", "intents": [], "registration_id": 7262, "rejection_reason": null, "service": "payment-id"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:07+00:00", "intents": [], "registration_id": 7256, "rejection_reason": null, "service": "reserve-ratio"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:07+00:00", "intents": [], "registration_id": 7264, "rejection_reason": null, "service": "return-window"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:09+00:00", "intents": [], "registration_id": 7263, "rejection_reason": null, "service": "sla-math"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:10+00:00", "intents": [], "registration_id": 7270, "rejection_reason": null, "service": "threat-ip"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:12+00:00", "intents": [], "registration_id": 7265, "rejection_reason": null, "service": "travel-disruption"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:13+00:00", "intents": [], "registration_id": 7267, "rejection_reason": null, "service": "tvl"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:13+00:00", "intents": [], "registration_id": 7266, "rejection_reason": null, "service": "tx-receipt"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:13+00:00", "intents": [], "registration_id": 7268, "rejection_reason": null, "service": "url-lists"}
+{"activation_status": "unknown_id", "at": "2026-12-26T16:08:15+00:00", "intents": [], "registration_id": 7261, "rejection_reason": null, "service": "wallet-balance"}
+{"activation_status": "pending", "at": "2026-12-26T16:14:27+00:00", "intents": [{"intent_id": "VULNERABILITY_TRIAGE_GENERAL", "routable": false, "state": "queued"}], "mode": "enforce", "registration_id": 7182, "rejection_reason": null, "retrying": false, "service": "vuln-triage"}
