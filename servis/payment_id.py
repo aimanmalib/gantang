@@ -14,6 +14,7 @@ EXAMPLE = "Is BIN 457173 a valid card prefix, and which network is it?"
 IBAN = re.compile(r"(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]){10,32}(?![A-Za-z0-9])")
 CARD = re.compile(r"(?<![\d-])\d(?:[ -]?\d){11,18}(?![\d-])")
 BIN_TEXT = re.compile(r"\b(?:bin|iin|prefix)\b\D{0,20}?(?<!\d)(\d(?: ?\d){3,9})(?!\d)", re.I)
+CARD_WORDS = re.compile(r"\b(?:bins?|iins?|prefix|cards?|network|issuer)\b", re.I)
 DIGITS = re.compile(r"(?<![\d-])\d{9}(?![\d-])")
 LIMIT = "Only the structure is checked: a well-formed number can still be closed, blocked or never issued."
 
@@ -110,4 +111,8 @@ async def answer(ask, client):
         return bin_reply(given)
     if m := BIN_TEXT.search(text):
         return bin_reply(plain(m.group(1)))
+    low, high = rule["bin_digits"]
+    alone = re.findall(rf"(?<![\w.,-])\d{{{low},{high}}}(?![\w-]|[.,]\d)", text)   # "Is 622126 a valid BIN?": the number comes before the word
+    if len(alone) == 1 and CARD_WORDS.search(text):
+        return bin_reply(alone[0])
     return missing(["the BIN (first 6 to 8 digits of a card), or a card number, IBAN or ABA routing number"], EXAMPLE, METHOD)

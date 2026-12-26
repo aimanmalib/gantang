@@ -59,6 +59,14 @@ def test_a_card_number_is_never_echoed_whole():
         assert "4111111111111111" not in body and "4111 1111 1111 1111" not in body
 
 
+@pytest.mark.parametrize(("question", "verdict", "network"), [
+    ("Is 622126 a valid BIN?", "valid", "Discover"), ("Which card network is 457173?", "valid", "Visa"), ("Is 990000 a real card prefix?", "invalid", None),
+    ("Are 457173 and 510510 on the same network?", "insufficient_input", None), ("Is 622126 a prime?", "insufficient_input", None)])
+def test_a_bin_written_before_its_word_is_read(question, verdict, network):
+    body = ask("payment-id", {"question": question})
+    assert (body["verdict"], body.get("network")) == (verdict, network)
+
+
 # --- sla-math ---
 
 @pytest.mark.parametrize(("text", "days", "assumed"), [("a 30-day month", 30, False), ("in November", 30, False), ("in February 2024", 29, False),

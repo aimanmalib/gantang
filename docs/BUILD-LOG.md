@@ -424,3 +424,4 @@
   the extra day put back): a test failed each time, and the untouched copy passed.
 - `skrip/semak_dasar.py` reports a page that did not answer 200 as "not read" with its HTTP code, where it used to say "CHANGED", and reads eight pages
   at a time (35 s). Today from this host: 33 of 40 pages hold every quote; 5 refused (403, 405, 406); Temu and Office Depot answered 200 without the quoted text.
+- `payment-id` asked for more input on "Is 622126 a valid BIN?", because it looked for the number after the word only. One lone number of 6 to 8 digits in a question about a card is now read.
