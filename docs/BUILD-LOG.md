@@ -449,3 +449,8 @@
   - "does paypal.com appear on any phishing list" was answered "Yes, paypal.com looks safe"; the yes is now dropped, also when the question has no question mark;
   - "not Ethereum, the TVL of Polygon" gave Ethereum, and "tvl of hyperliquid" in small letters found nothing;
   - "are any US airports closed?" asked for an airport; it now reads the whole FAA list.
+- Every comparison, and/or, condition, filter and negation in the six services and their five helpers was broken, one at a time, in a temporary copy. With the golden cases and the first
+  whole-reply tests, 719 of 963 breakages failed a test. After `ujian/test_gelombang_3c.py` and the repairs above: 976 of 1,059. One more test followed, for a sender claimed with "come from".
+  Most of the 83 left change no reply (for example a default for a field the source always sends); they were read, not proven, one by one.
+- Eleven named breakages of the address guard and of the five repairs above each turned a test red; the untouched copy passed.
+- Known limits: `endpoint-health` measures from one place; the first `url-lists` or `tvl` question after a start waits for lists of about 10 MB.

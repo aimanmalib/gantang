@@ -297,7 +297,8 @@ MOVE = [(GIVER, TAKER, 500)]
 
 @pytest.mark.parametrize(("question", "matches"), [
     (f"Did 5 COIN go from address {GIVER} to wallet {TAKER} in {TX}?", True), (f"Did {GIVER} pay {TAKER} in {TX}?", True), (f"Did {TAKER} pay in {TX}?", False),
-    (f"Is {TAKER} part of {TX}?", True), (f"Did it go from {GIVER}, from {OTHER} in {TX}?", False), (f"Did it go to {TAKER}, to {OTHER} in {TX}?", False),
+    (f"Is {TAKER} part of {TX}?", True), (f"Did {TX} come from {TAKER}?", False),
+    (f"Did it go from {GIVER}, from {OTHER} in {TX}?", False), (f"Did it go to {TAKER}, to {OTHER} in {TX}?", False),
     (f"Is it 12 confirmations and 5 COIN in {TX}?", True), (f"Is {TX} in a block with 12 confirmations?", None)])
 def test_claims(question, matches):
     assert ask("tx-receipt", question, Chain(transfers=MOVE))["matches_claim"] is matches
