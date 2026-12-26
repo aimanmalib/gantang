@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read every return-policy page in config/peruncit.yaml again and check that each quote is still on it, word for word.
 
-    uv run python skrip/semak_dasar.py              # report: one line per retailer, rc 1 when a quote is gone
+    uv run python skrip/semak_dasar.py              # report: one line per retailer, rc 1 when a quote is gone or a page was not read
     uv run python skrip/semak_dasar.py --excerpts   # also rewrite the test fixture ujian/rakaman/return-window.json
 
 A page that sends its text only inside script data is read there too (strings of 60+ characters that read as prose), after the visible text.
@@ -9,6 +9,7 @@ A page that sends its text only inside script data is read there too (strings of
 import json
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -20,6 +21,7 @@ SKIP, BLOCK = {"script", "style", "noscript", "svg", "template"}, {"p", "div", "
 STRING = re.compile(r'"((?:[^"\\]|\\.){80,})"')
 TEMPLATE = re.compile(r"`((?:[^`\\$]|\\.|\$(?!\{)){80,})`")   # script template literals without ${}: static HTML
 BLOCK_TAG = re.compile(r"</?(?:" + "|".join(BLOCK) + r"|ul|ol)\b[^>]*>", re.I)
+READERS = 8   # pages read at the same time, each from a different retailer
 SPAN = 200   # characters kept on each side of a quote in the fixture
 
 
@@ -69,15 +71,19 @@ def main(rewrite):
     table = yaml.safe_load((ROOT / "config" / "peruncit.yaml").read_text(encoding="utf-8"))["retailers"]
     agent = yaml.safe_load((ROOT / "config" / "had.yaml").read_text(encoding="utf-8"))["user_agent"]
     pages, gone = {}, 0
-    with httpx.Client(headers={"User-Agent": agent}, follow_redirects=True, timeout=20) as client:
-        for key, entry in table.items():
-            quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"]), *([entry["fee_quote"]] if entry["fee_quote"] else [])]
+    with httpx.Client(headers={"User-Agent": agent}, follow_redirects=True, timeout=20) as client, ThreadPoolExecutor(READERS) as pool:
+        def read(entry):
             try:
-                text = plain(client.get(entry["url"]).text)
+                return client.get(entry["url"])
             except httpx.HTTPError as error:
-                print(f"{key}: not read ({type(error).__name__})")
+                return error
+        for (key, entry), page in zip(table.items(), pool.map(read, table.values()), strict=True):
+            quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"]), *([entry["fee_quote"]] if entry["fee_quote"] else [])]
+            if isinstance(page, httpx.HTTPError) or page.status_code != 200:   # a refusal says nothing about the policy text
+                print(f"{key}: not read ({type(page).__name__ if isinstance(page, httpx.HTTPError) else f'HTTP {page.status_code}'})", flush=True)
                 gone += 1
                 continue
+            text = plain(page.text)
             missing = [quote for quote in quotes if quote not in text]
             gone += bool(missing)
             print(f"{key}: {'ok' if not missing else 'CHANGED: ' + ' | '.join(q[:60] for q in missing)}")

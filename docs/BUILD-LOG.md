@@ -413,3 +413,14 @@
 - At 06:45 UTC the node had read both new descriptors: `pending`, waiting for their scoring round.
 - `sla-math` listed the titles of the incidents it counted. It now lists the impact, start and end of each, which is what the sum needs, and the recording keeps no titles. Two breakages
   in a temporary copy (a wrong end time, a product name removed from the list) each turned a test red; the untouched copy passed.
+
+## 26 December 2026: two repairs in wave 3, part 2
+
+- `sla-math` read only the last figure of "outages of 12, 9 and 20 minutes" (20 minutes at confidence 0.99). It now answers 41 minutes, 99.9051%, met. Twelve wordings it does not
+  understand (ranges, rates, number words, planned time and others) are tested to give a confidence below 0.9. "Last week" and "last month" counted one day too many; they are now 7 days
+  and the length of the month back from today.
+- `return-window` was right, but no test held its yes or no for "after N days". Tests now cover inside, on and past the limit, for a number of days and for a purchase date.
+- Eight breakages, one at a time in a temporary copy (the comparison reversed, made strict, in the text only, the last day excluded, last figure only, "each" ignored, doubts ignored,
+  the extra day put back): a test failed each time, and the untouched copy passed.
+- `skrip/semak_dasar.py` reports a page that did not answer 200 as "not read" with its HTTP code, where it used to say "CHANGED", and reads eight pages
+  at a time (35 s). Today from this host: 33 of 40 pages hold every quote; 5 refused (403, 405, 406); Temu and Office Depot answered 200 without the quoted text.

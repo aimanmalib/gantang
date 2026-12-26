@@ -5,7 +5,7 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import tarikh, tempoh
+from teras import gangguan, tarikh, tempoh
 from teras.balasan import missing, reply
 
 VERSION = "1.0.0"
@@ -15,7 +15,6 @@ METHOD = ("With figures in the question: uptime = 1 - downtime / length of the p
 WHY_DISTINCT = "Does the SLA arithmetic exactly (uptime, error budget, minutes over), and for a named service counts real incident windows from its own status page."
 EXAMPLE = "Our SLA is 99.9% for a 30-day month and we had 50 minutes of downtime. What was our uptime, and did we meet the SLA?"
 NUMBER = r"(?<![\d,.])(\d[\d,]*(?:\.\d+)?)"
-DURATION = re.compile(NUMBER + r"\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b(?!\s*(?:period|window|month|day))", re.I)
 PERIOD_DAYS = re.compile(r"\b(\d{1,4})[- ]?(day|week)s?\b", re.I)
 PERIOD_WORDS = {r"\b(?:month|monthly)\b": "month_days", r"\b(?:quarter|quarterly)\b": "quarter_days", r"\b(?:year|annual|yearly)\b": "year_days"}
 MONTH = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+((?:19|20)\d\d))?\b", re.I)
@@ -24,7 +23,6 @@ FAILED = [re.compile(NUMBER + r"\s+(?:failed|failing|errored|unsuccessful|error|
                      + NUMBER, re.I),
           re.compile(NUMBER + r"\s+(?:out\s+)?of\s+" + NUMBER + r"\s+(?:requests?|calls?|checks?|probes?)\s+(?:failed|errored|were errors)", re.I)]
 MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
-SECONDS = {"h": 3600, "m": 60, "s": 1}
 
 
 def number(text):
@@ -44,7 +42,7 @@ def window(text, today, rule):
     found = tempoh.period(text, today)
     month = MONTH.search(text)
     if found and (tarikh.dates(text, today) or not month):
-        days = (found.end - found.start).days + 1
+        days = (found.end - found.start).days + (not tempoh.LAST.search(text))   # "last week" ends now: 7 days, not 8 calendar dates
         return found.start, found.end + dt.timedelta(days=1), days, f"{found.label} ({days} days)", False
     if month:
         number = MONTHS.index(month[1].lower()) + 1
@@ -57,15 +55,6 @@ def window(text, today, rule):
             return today - dt.timedelta(days=rule[key]), today + dt.timedelta(days=1), rule[key], f"{rule[key]} days", False
     days = rule["default_days"]
     return today - dt.timedelta(days=days), today + dt.timedelta(days=1), days, f"{days} days", True
-
-
-def downtime(text):
-    """Minutes of every duration in hours, minutes or seconds that the text states, added up."""
-    total, seen = Decimal(0), []
-    for m in DURATION.finditer(text):
-        total += number(m[1]) * SECONDS[m[2][0].lower()] / 60
-        seen.append(m.group())
-    return (total, seen) if seen else (None, [])
 
 
 def percents(text, rule):
@@ -155,16 +144,17 @@ async def answer(ask, client):
     rule, text = ask.options, " ".join(part for part in (ask.get("service"), ask.get("period"), ask.question) if part)
     _, _, days, label, assumed = window(" ".join(part for part in (ask.get("period"), ask.question) if part), client.now().date(), rule)
     minutes = Decimal(days * 1440)
-    down, seen = downtime(ask.question)
+    down, seen, doubts = gangguan.downtime(ask.question, rule["reading"])
     measured, target = percents(ask.question, rule)
     share = failed_share(ask.question)
+    unread = [f"Not sure of the reading: {'; '.join(doubts)}."] if doubts and share is None and measured is None else []
     if down is None and share is None and measured is None and target is not None and not named_page(text, rule)[0]:
         budget = (100 - target) / 100 * minutes
         return reply(f"A {show(target)}% SLA allows {show(budget, 2)} minutes of downtime over {label}.", value=float(round(budget, 4)), unit="minutes",
-                     method=METHOD, confidence="partial" if assumed else "computed",
+                     method=METHOD, confidence="unplaced" if unread else "partial" if assumed else "computed",
                      fields={"service": ask.get("service") or None, "uptime_pct": None, "sla_target_pct": float(target), "compliant": None,
                              "period": ask.get("period") or label}, error_budget_minutes=float(round(budget, 4)), period_minutes=float(minutes),
-                     limitations=[*([f"No period length was given, so {label} is used."] if assumed else []),
+                     limitations=[*unread, *([f"No period length was given, so {label} is used."] if assumed else []),
                                   "No downtime or measured uptime was given, so only the allowance is computed."])
     if down is None and share is None and measured is None:
         key, name = named_page(text, rule)
@@ -194,10 +184,10 @@ async def answer(ask, client):
         elif measured is not None:
             sentence += f" (it allows {show(budget, 2)} minutes of downtime over {label})"
     sentence += "."
-    return reply(sentence, value=float(round(uptime, 6)), unit="percent", method=METHOD, confidence="partial" if notes else "computed",
+    return reply(sentence, value=float(round(uptime, 6)), unit="percent", method=METHOD, confidence="unplaced" if unread else "partial" if notes else "computed",
                  fields={"service": ask.get("service") or None, "uptime_pct": float(round(uptime, 6)),
                          "sla_target_pct": None if target is None else float(target), "compliant": compliant, "period": ask.get("period") or label},
                  downtime_minutes=None if down is None else float(round(down, 4)), period_minutes=float(minutes),
                  error_budget_minutes=None if budget is None else float(round(budget, 4)), minutes_over=None if over is None else float(round(max(over, 0), 4)),
-                 durations_read=seen, limitations=[*notes, *([] if target is not None else ["No SLA target was given, so compliance is not judged."]),
-                                                   "Every stated duration in hours, minutes or seconds is counted as downtime."])
+                 durations_read=seen, limitations=[*unread, *notes, *([] if target is not None else ["No SLA target was given, so compliance is not judged."]),
+                                                   "The durations in durations_read are added up as downtime."])

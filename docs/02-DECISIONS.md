@@ -652,6 +652,8 @@ scored value or the yes or no it decides (D55).
 - `sla-math`: SLA arithmetic on the question's figures (downtime, failed of total requests, or stated uptime; target; period). Without figures, a service with a public status page
   (16 listed) is measured by the union of its major and critical incident windows in the period; that counts a partial incident as whole-service downtime, and `limits` says so.
   `incidents_counted` gives the impact, start and end of each window, so the sum can be repeated; incident titles are neither returned nor kept in the recording.
+  Durations are read by `teras/gangguan.py`: a list that shares one unit ("12, 9 and 20 minutes") is added up and "3 outages of 20 minutes each" is multiplied. A figure left over, or
+  a wording from the lists in `options.reading` (a range, a rate, planned time, an allowance), is named first in `limits` and lowers the confidence to 0.4. "Last week" is 7 days.
 - `return-window`: 40 retailers, each with one sentence quoted word for word from its own policy page, the address and the date (`config/peruncit.yaml`). Bose answered curl but
   refused the refresh script (403), so it was replaced by Argos under the "403 = change source" rule. Category windows apply only when their listed words are in the question.
   `skrip/semak_dasar.py` reads every page again and rewrites the test excerpts; the second path checks each quote against those excerpts and reads the days from the quote.

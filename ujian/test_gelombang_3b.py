@@ -9,7 +9,7 @@ import pytest
 
 from app import run
 from servis import return_window, sla_math, wallet_balance
-from teras import bayaran, ens, surel
+from teras import bayaran, ens, gangguan, surel
 from teras.katalog import Ask, live
 from teras.silang import checksum
 from teras.tetapan import services
@@ -62,16 +62,35 @@ def test_a_card_number_is_never_echoed_whole():
 # --- sla-math ---
 
 @pytest.mark.parametrize(("text", "days", "assumed"), [("a 30-day month", 30, False), ("in November", 30, False), ("in February 2024", 29, False),
-                                                       ("last 7 days", 7, False), ("over 2 weeks", 14, False), ("per quarter", 91, False),
+                                                       ("last 7 days", 7, False), ("last week", 7, False), ("over 2 weeks", 14, False), ("per quarter", 91, False),
                                                        ("between 2026-01-01 and 2026-01-31", 31, False), ("this year", 360, False), ("", 30, True)])
 def test_periods_are_read_narrowly(text, days, assumed):
     _, _, got, _, guessed = sla_math.window(text, TODAY, options("sla-math"))
     assert (got, guessed) == (days, assumed)
 
 
-def test_every_stated_duration_counts_as_downtime():
-    minutes, seen = sla_math.downtime("outages of 1h 30m, 45 minutes and 90 seconds")
-    assert float(minutes) == 136.5 and len(seen) == 4
+@pytest.mark.parametrize(("text", "minutes", "count"), [
+    ("outages of 1h 30m, 45 minutes and 90 seconds", 136.5, 4), ("outages of 12, 9 and 20 minutes in November", 41, 3), ("Downtime: 5 + 7 min", 12, 2),
+    ("Three outages (5, 7, 11 min) in October", 23, 3), ("12, 9 and 20 minutes of downtime", 41, 3), ("In November 2026, 20 minutes of downtime", 20, 1),
+    ("On Dec 12, 20 minutes of downtime", 20, 1), ("10,200 seconds of downtime", 170, 1), ("a 12-minute outage and a 9-minute outage", 21, 2),
+    ("3 outages of 20 minutes each", 60, 1), ("3 outages totalling 50 minutes", 50, 1)])
+def test_every_stated_duration_counts_as_downtime(text, minutes, count):
+    got = gangguan.downtime(text, options("sla-math")["reading"])
+    assert (float(got.minutes), len(got.seen), got.doubts) == (minutes, count, [])
+
+
+def test_a_list_that_shares_one_unit_is_added_up_in_the_answer():
+    body = ask("sla-math", {"question": "We had outages of 12, 9 and 20 minutes in November. Is that within a 99.9% monthly SLA?"})
+    assert (body["downtime_minutes"], body["uptime_pct"], body["compliant"], body["confidence"]) == (41, 99.905093, True, 0.99)
+
+
+@pytest.mark.parametrize("text", [
+    "Downtime was between 10 and 20 minutes", "Downtime was 10-20 minutes", "Over 24 hours we had 20 minutes of downtime", "down 1 day and 3 hours",
+    "We were down twelve minutes", "down 5 minutes a day", "50 minutes of downtime, 20 of them planned", "It allows 43 minutes and we used 20 minutes",
+    "three outages of 20 minutes", "In region 3, 20 minutes of downtime", "down an hour and 20 minutes", "2 outages of 5 minutes and 9 minutes each"])
+def test_a_wording_that_is_not_understood_lowers_the_confidence(text):
+    body = ask("sla-math", {"question": f"{text} in November. SLA 99.9%?"})
+    assert body["confidence"] < 0.9 and body["limits"][0].startswith("Not sure of the reading: ")
 
 
 def test_target_and_measured_percentages_are_told_apart():
@@ -202,3 +221,20 @@ def test_a_category_window_needs_its_words_in_the_question():
 def test_last_day_is_counted_from_the_purchase_date():
     body = ask("return-window", {"question": "I bought shoes from Nike on 2026-11-20. Can I still return them?"})
     assert body["window"]["last_day"] == "2027-01-19" and body["answer"].startswith("Yes, ")
+
+
+@pytest.mark.parametrize(("question", "days", "start", "end"), [
+    ("Can I return a sweater to Target after 60 days?", 90, "Yes, ", " 60 days is within it."),
+    ("Can I return a TV to Walmart after 30 days?", 30, "Yes, ", " 30 days is within it."),
+    ("Can I return a TV to Walmart after 31 days?", 30, "No, ", " 31 days is past it."),
+    ("Can I return a TV to Walmart after 45 days?", 30, "No, ", " 45 days is past it."),
+    ("I got it 91 days ago, does Target still take it back?", 90, "No, ", " 91 days is past it.")])
+def test_a_number_of_days_is_judged_against_the_window(question, days, start, end):
+    body = ask("return-window", {"question": question})
+    assert body["return_window_days"] == days and body["answer"].startswith(start) and body["answer"].endswith(end)
+
+
+@pytest.mark.parametrize(("bought", "start"), [("2026-11-26", "Yes, "), ("2026-11-25", "No, ")])
+def test_the_last_day_itself_is_still_inside_the_window(bought, start):
+    body = ask("return-window", {"question": f"I bought a TV at Walmart on {bought}. Can I still return it?"})
+    assert body["answer"].startswith(start), body["answer"]

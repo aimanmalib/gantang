@@ -791,6 +791,15 @@ servis:
       nines: {two: 99, three: 99.9, four: 99.99, five: 99.999}
       target_words: '\b(?:sla|slo|target|commit\w*|guarantee\w*|promis\w*|objective|contract\w*|agreed|requires?|must|of)\s*(?:is|was|of|at)?\s*$'
       measured_words: '\b(?:uptime|availability|available|measured|achieved|actual|delivered|reached|hit|up)\b[^%]*$'
+      reading:   # words that decide how durations are read as downtime (teras/gangguan.py); a wording that is not understood lowers the confidence
+        outage_nouns: 'outages?|incidents?|disruptions?|interruptions?|downtimes?|failures?|breaks?|blips?|periods? of downtime'
+        down_words: 'down|offline|unavailable|out|lasted|lasting|outages?|downtime|for|was|were|of'
+        list_leads: 'of|for|were|was|lasted|lasting|totall?ing|down|offline|unavailable|took|had'
+        span_leads: '(?:over|in|within|during|across|per|every|under|below|last|past|between|from|to|than|out of)(?:\s+(?:the|a|an))?(?:\s+(?:last|past|previous))?'
+        total_words: 'total\w*|altogether|combined|sum|overall'
+        excluded_words: 'planned|scheduled|maintenance|exclud\w*|except\w*|minus|instead|not counting|without counting'
+        allowance_words: 'allow\w*|budget|permit\w*|limit|maximum|respon\w*|resol\w*|detect\w*'
+        vague_words: 'half|an hour|a minute|a few|several|couple|some hours|some minutes|dozen'
       status_pages:   # source status-<key> in config/sumber.yaml -> names in questions (first = label)
         github: [GitHub]
         cloudflare: [Cloudflare]
