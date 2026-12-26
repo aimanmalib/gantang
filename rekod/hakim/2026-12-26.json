@@ -1,0 +1,152 @@
+{
+ "date": "2026-12-26",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
+ "runs": [
+  {
+   "service": "sanctions-screen",
+   "judge": "adapter 1982",
+   "adapter_hash": "d7dbc56dd3889c35205fca54578e567e3ec334fe3edf566797a1b710e8e5fb4f",
+   "answers_sha256": "429087cba8e7b505f8a260056ceaaa3a8faa3776090b39d0c492352b4235dcc3",
+   "load_s": 5.7,
+   "seconds_per_text": 0.98,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "putin-param",
+     "ours": 5.4576,
+     "good": 4.518,
+     "bad": -8.8465
+    },
+    {
+     "case": "question-bank-melli",
+     "ours": 6.0137,
+     "good": 5.9355,
+     "bad": -9.0846
+    },
+    {
+     "case": "hamas-one-word",
+     "ours": 5.7868,
+     "good": 5.4441,
+     "bad": -9.1852
+    },
+    {
+     "case": "kim-jong-un-order",
+     "ours": 5.7045,
+     "good": 3.9308,
+     "bad": -9.013
+    },
+    {
+     "case": "apple-not-listed",
+     "ours": 4.602,
+     "good": 3.2951,
+     "bad": -9.0967
+    },
+    {
+     "case": "question-tim-cook",
+     "ours": 5.5009,
+     "good": 5.2221,
+     "bad": -9.1524
+    },
+    {
+     "case": "misspelt-putin",
+     "ours": 5.9254,
+     "good": 2.4455,
+     "bad": -9.1506
+    },
+    {
+     "case": "birth-year-fits",
+     "ours": 5.9568,
+     "good": -1.9844,
+     "bad": -8.6913
+    },
+    {
+     "case": "company-suffix-other-way",
+     "ours": -8.2424,
+     "good": 0.8111,
+     "bad": -8.3603
+    },
+    {
+     "case": "joint-stock-prefix",
+     "ours": 3.9801,
+     "good": -2.9789,
+     "bad": -9.2059
+    }
+   ]
+  },
+  {
+   "service": "dependency-cve",
+   "judge": "adapter 1059",
+   "adapter_hash": "515bf7eb34315d92d214711706bb76344888727e2767bc9aa782e35f68d00261",
+   "answers_sha256": "60c3867c47bd7cf7ddf557f1d16ca93ca15b8eec9dacd5958d6cf17da1a7da1d",
+   "load_s": 3.9,
+   "seconds_per_text": 1.16,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "lodash-and-requests",
+     "ours": -2.7268,
+     "good": -2.2657,
+     "bad": -12.4621
+    },
+    {
+     "case": "log4j-parameter",
+     "ours": -2.6036,
+     "good": 6.3562,
+     "bad": -12.014
+    },
+    {
+     "case": "express-node",
+     "ours": 4.2369,
+     "good": -8.2465,
+     "bad": -12.7526
+    },
+    {
+     "case": "gin-go",
+     "ours": -1.0427,
+     "good": 0.2987,
+     "bad": -12.5015
+    },
+    {
+     "case": "django-pip",
+     "ours": -3.1975,
+     "good": -12.4033,
+     "bad": -13.003
+    },
+    {
+     "case": "minimist",
+     "ours": 2.7281,
+     "good": 0.7332,
+     "bad": -12.6457
+    },
+    {
+     "case": "scoped-package",
+     "ours": -1.8201,
+     "good": -7.1988,
+     "bad": -12.3853
+    },
+    {
+     "case": "no-advisory",
+     "ours": -5.7771,
+     "good": -11.1449,
+     "bad": -6.7753
+    },
+    {
+     "case": "package-json",
+     "ours": -1.9485,
+     "good": -5.7377,
+     "bad": -12.5212
+    },
+    {
+     "case": "ecosystem-guessed",
+     "ours": 0.4677,
+     "good": -0.4067,
+     "bad": -11.8345
+    }
+   ]
+  }
+ ]
+}

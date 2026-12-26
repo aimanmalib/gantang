@@ -220,7 +220,7 @@ servis:
                   March, April, May, June, July, August, September, October, November, December, Give, Return, Yes, No, AML, KYC, PEP,
                   We, I, You, They, He, She, It, Our, My, Their, His, Her, This, That, These, Those, There, And, But, Or, So, Before, After, When, How, Should, Could, Would, Will, Have,
                   Did, Do, Were, Am, Payment, Invoice, Wire, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Today, Tomorrow, Hello, Hi, Thanks, Thank]
-    compute: "name compared word by word with every name and alias on the lists (any order, accents and legal suffixes ignored, small spelling differences scored), then with the date of birth"
+    compute: "name compared word by word with every name and alias on the lists (any order, accents and legal suffixes ignored, small spelling differences scored), then with the date of birth. The answer says only whether the name is on the lists; the listed entry, its reference and the score are in the fields"
     sources: "OFAC SDN and Consolidated lists, EU financial sanctions file, UK Sanctions List (which carries the UN designations)"
   - name: weather
     module: weather
@@ -454,7 +454,7 @@ servis:
         Google API key: "\\bAIza[0-9A-Za-z_-]{35}\\b"
         private key: "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
         password or secret: "(?i)\\b\\w*(?:password|passwd|pwd|secret|api_?key|access_?key|auth_?token)\\w*['\"]?\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]"  # AWS_SECRET_ACCESS_KEY = "..." too
-    compute: "known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets and a few known weaknesses in pasted code by fixed patterns"
+    compute: "known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets and a few known weaknesses in pasted code by fixed patterns. The answer opens with the number of known vulnerabilities and their ids, oldest first, and the version that fixes them"
     sources: "OSV (GitHub Advisory Database, PyPA, Go, RustSec and the other databases it collects)"
   - name: vendor-check
     module: vendor_check
