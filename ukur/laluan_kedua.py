@@ -628,13 +628,30 @@ def reserve(recording, case):
     return {"attested_reserve": float(Fraction(answer * 10**6, 10**decimals))}
 
 
+USD_FEEDS = {"eth": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", "btc": "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c"}  # Chainlink on Ethereum, 8 decimals
+
+
+def pool_value(recording, case):
+    """balanceOf(pool) of the two tokens typed into the case x their prices: usd = 1, eth / btc = the recorded feed, pool = the recorded slot0 price."""
+    def held(token):
+        return Fraction(int(call_result(recording, case["chain"], token, "0x70a08231" + case["pool"].lower()[2:].rjust(64, "0")), 16))
+    amounts = [held(token) / 10**decimals for token, decimals, _ in case["sides"]]
+    prices = [Fraction(1) if kind == "usd" else Fraction(int(call_result(recording, "ethereum", USD_FEEDS[kind], "0xfeaf968c")[66:130], 16), 10**8)
+              if kind in USD_FEEDS else None for _, _, kind in case["sides"]]
+    if None in prices:
+        root = Fraction(int(call_result(recording, case["chain"], case["pool"], "0x3850c7bd")[2:66], 16), 2**96)
+        token1_per_token0 = root * root * Fraction(10) ** (case["sides"][0][1] - case["sides"][1][1])
+        prices = [prices[1] * token1_per_token0, prices[1]] if prices[0] is None else [prices[0], prices[0] / token1_per_token0]
+    return {"liquidity_usd": round(float(sum(a * p for a, p in zip(amounts, prices, strict=True))), 2)}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve}
+         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value}
 
 
 def expected(service, recording, case):

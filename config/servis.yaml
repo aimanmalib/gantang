@@ -666,8 +666,16 @@ servis:
     hidup: true
     register: LIQUIDITY_DEPTH_VERIFY_GENERAL
     later: []
-    compute: "sebut harga kolam bagi saiz diminta lawan harga tengah → gelinciran"
-    sources: "kontrak sebut harga AMM melalui RPC (Ethereum, Base, Arbitrum)"
+    options:
+      stablecoins: [USDC, USDC.E, USDT, USDT0, DAI, PYUSD]   # priced at 1 USD
+      priced_by_feed: {WETH: ETH/USD, WBTC: BTC/USD, CBBTC: BTC/USD}
+      feeds:   # Chainlink feeds on Ethereum, 8 decimals; description() checked on 26 Dec 2026
+        ETH/USD: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"
+        BTC/USD: "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c"
+      tiers: [500, 3000, 10000, 100]   # v3 fee tiers tried when none is written
+      slot0: "0x3850c7bd"
+    compute: "liquidity = balanceOf(pool) of both tokens x their dollar prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price), at one block"
+    sources: "Uniswap v2 and v3 contracts through the public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and BTC/USD feeds"
   - name: mail-auth
     module: mail_auth
     slug: gantang-mail-auth
