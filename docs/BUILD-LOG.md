@@ -375,3 +375,13 @@
 - Three of the new rules were broken in a temporary copy (a date of birth back in the answer, the old secret pattern, an extra claim after the count): a test failed each time, and the
   untouched copy passed.
 - Not done here (a lab machine has no wallet and no host): release, the gate of the two services, and `updateMiner` on 7184 and 7169. That is the next step on the host, before P4b.
+
+## 26 December 2026: wave 3, part 1 (code only, nothing released)
+
+- Six services: `gas-fee`, `filing-watch`, `grid-price`, `reserve-ratio`, `depth-slippage` and `delivery-window`; 66 golden cases, 24 of them edge cases, with recordings and second
+  paths (decision D56). New shared code: `teras/tempoh.py` (periods written in a question).
+- `ujian/test_gelombang_3a.py` holds the rules that the golden cases do not: periods, market time, delivery dates over holidays, company names, the choice of pool, the default chain.
+  Six rules were broken one at a time in a temporary copy (real-time interval, holidays, a symbol taken as a pool, the gas words, the end of a quarter, the capitalised company name):
+  a test failed each time, and the untouched copy passed. A seventh breakage (the order of the frame words) stayed green, because the capitalised-run rule covers the same case; the test
+  comment says so.
+- Sources refused or unavailable on the day: UPS, Royal Mail and SEC `company_tickers.json` (403), Energy-Charts (503), ISO-NE (redirect). None is used.

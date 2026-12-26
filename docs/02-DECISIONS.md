@@ -608,3 +608,26 @@ machine: the foundation of the kit (`telegraph-wasm-baseline` at 702b82c) with t
 - Limits of this measurement: the references were written by us, not by the network, and the network's questions are unknown. The figures say which form the model prefers, not that the
   network will pass these services. D54 is the warning: for `datacenter-pue` the same kind of measurement did not predict the network.
 - Repair, not withdrawal: both are refused once (PRD 5.4 allows three). The host releases the new versions, runs the gate and sends `updateMiner` on the same ids.
+
+## D56. Wave 3, part 1: six services and their sources
+
+`gas-fee`, `filing-watch`, `grid-price`, `reserve-ratio`, `depth-slippage` and `delivery-window`, built on 26 December 2026 with 66 golden cases (24 edge cases). Each answer is one
+sentence with the scored value first (D55).
+
+- `gas-fee`: base fee of the next block + the median of the blocks' median tips over 20 blocks (`eth_feeHistory`), the transfer priced by Chainlink ETH/USD or POL/USD. A question
+  that names no chain gets Ethereum only when it is about gas; "???" asks for the chain. The rollup data fee is named, not computed.
+- `filing-watch`: EDGAR submissions record, counted by filing date over the period. `company_tickers.json` refused this client (403); EDGAR's own company search answers and is used to
+  turn a name or ticker into a CIK. The SEC asks for a contact in the User-Agent; we send `gantang/0.1` without one (house rule) and keep to one search and one record per question.
+  Periods are read by `teras/tempoh.py` (narrow forms only; no period = the last 365 days, said in `limits`). Only the record's recent filings are read; when the period reaches past them,
+  `limits` says the count may be low.
+- `grid-price`: NYISO zonal LBMP only. Energy-Charts (CC BY 4.0) answered 503 throughout the session, ISO-NE redirected the published file, MISO publishes only the current hour, so the
+  first version reads New York. NYISO's legal notice grants no licence and forbids nothing but reusing images and video; a price is a market fact, given one at a time with NYISO named.
+  If NYISO objects, the service is withdrawn or moved to another market. Real-time = the dispatch interval that contains the time asked (NYISO stamps an interval with its end).
+- `reserve-ratio`: twelve Chainlink Proof of Reserve feeds on Ethereum, addresses taken once from Chainlink's public directory and each checked by `description()`. The reserve is not
+  divided by the token supply: cross-chain reserves back tokens on several chains, so a ratio against one chain's supply would mislead. The service keeps its planned name.
+- `depth-slippage`: the intent scores `liquidity_usd` only, so the service reports what the pool contract holds at one block, priced by stablecoins, Chainlink ETH/USD and BTC/USD, or
+  the pool's own price. Slippage for a trade size is not computed in this version; the name stays because it is in the catalogue and the registration plan.
+- `delivery-window`: published ranges of USPS (5 services), FedEx (6) and Canada Post (3, major urban centres), each quoted with its address and date in `config/servis.yaml`. UPS and
+  Royal Mail refused automated reading (403) and are not listed; Australia Post was read only through a summary, so it is not listed either. USPS writes "days" and delivers on
+  Saturdays, FedEx Home Delivery every day: each service counts its own kind of day. Public holidays come from Nager.Date when a ship date is given.
+- Not done here: judge sheets (`ukur/hakim/<name>.json`), the gate at the public address, release and registration. These are host steps (P3d and after).
