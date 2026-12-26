@@ -552,7 +552,7 @@
   chains; `gas-fee` and `tx-receipt` read the five chains too. "MATIC" on Ethereum used to give the balance in ETH; it now gives the token.
 - `reserve-ratio` 1.2.0 sets the reserve beside the supply on Ethereum at the same block when a question asks about backing, reads the raw answer of a feed, and for USDC, USDT, PAXG, PYUSD and USDP says who
   attests, quotes the issuer and gives the supply on Ethereum. It repeats no reserve figure of an issuer: one issuer's terms give no licence for its data.
-- Seven golden cases and a second path for each kind; the tests are in `ujian/test_lambang.py`. The full gate passed (4,504 tests), and 31 guards, each broken in a copy, turned a test red.
+- Seven golden cases and a second path for each kind; the tests are in `ujian/test_lambang.py`. The full gate passed (4,504 tests), and 30 guards, each broken in a copy, turned a test red.
 - `delivery-window` 1.2.0 gives the ranges of all services of a carrier when no service level is named (asked by the node at 22:03 UTC), and says so when a carrier is not held.
 - The same round, asked with the parameters filled in as the node does, found more in services that are waiting. `depth-slippage` 1.3.0 reads "ETH/USDC" (the pool holds WETH), refuses a chain it does not
   read instead of answering for Ethereum, and no longer takes an abandoned pool for the deepest one: with PEPE/WETH such a pool priced itself at 3 x 10^47 dollars. Pools are now ranked by the tokens that
@@ -560,3 +560,8 @@
 - `defi-yield` 1.1.1 takes the coins of a pair in any order ("ETH-USDC" is listed as USDC-WETH) and knows Ethena.
 - `endpoint-health` 1.2.0 computes an uptime from the figures of a question or a public status page, and says that a check today is no record of a past day. `travel-disruption` 1.1.0 reads "JFK-LAX", says
   the same about a past day, and names what it covers when a place is outside it.
+- Released from commit 06155a5; ten questions were answered as meant at the public address, and the fourteen services touched passed the gate per service again. The local judge read `wallet-balance` (9 of 10)
+  and `gas-fee` (8 of 10) again, because the list of chains in a refusal had changed.
+- Between 22:50 and 23:03 UTC the network approved four of the services it had refused or not yet decided: `gas-fee` 3 of 5, `grid-price` 3 of 3, `reserve-ratio` 4 of 5 and `wallet-balance` 5 of 5. That
+  supports the cause in D61. The descriptors of `reserve-ratio`, `gas-fee`, `wallet-balance` and `tx-receipt` on chain still carry the texts of version 2: an update would put an approved service back in the
+  queue for a change of wording. `endpoint-health` 7269 was updated under the same ID.

@@ -1,13 +1,13 @@
 {
  "service": "tx-receipt",
  "passed": true,
- "checked_at": "2026-12-26T21:00:49Z",
- "release": "883669c4c103",
+ "checked_at": "2026-12-26T23:00:31Z",
+ "release": "06155a5bc49f",
  "version": "1.1.0",
  "register": "ONCHAIN_TX_LOOKUP_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/tx-receipt-v2.yaml",
-  "sha256": "0x5829c1b72e445203510be62cbced93c0d7a4e839252226c125cabd4795feeffe"
+  "url": "https://gantang.aimanmalib.com/yaml/tx-receipt-v3.yaml",
+  "sha256": "0x8237d274c29b7948bd917206b4e19d9a78e3f8593bd4bb8f3afaf963bb6565e1"
  },
  "golden": {
   "cases": 14,
@@ -43,8 +43,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.4,
-  "max_s": 2.51,
+  "p95_s": 3.78,
+  "max_s": 4.42,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

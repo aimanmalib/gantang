@@ -1,9 +1,9 @@
 {
  "service": "depth-slippage",
  "passed": true,
- "checked_at": "2026-12-26T21:00:48Z",
- "release": "883669c4c103",
- "version": "1.2.0",
+ "checked_at": "2026-12-26T23:00:28Z",
+ "release": "06155a5bc49f",
+ "version": "1.3.0",
  "register": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/depth-slippage-v2.yaml",
@@ -20,7 +20,7 @@
    {
     "judge": "adapter 948",
     "cases": 10,
-    "passed": 10
+    "passed": 9
    }
   ]
  },
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.7,
-  "max_s": 3.79,
+  "p95_s": 3.42,
+  "max_s": 4.8,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

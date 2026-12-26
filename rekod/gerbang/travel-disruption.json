@@ -1,9 +1,9 @@
 {
  "service": "travel-disruption",
  "passed": true,
- "checked_at": "2026-12-26T15:55:50Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T23:00:35Z",
+ "release": "06155a5bc49f",
+ "version": "1.1.0",
  "register": "TRAVEL_DISRUPTION_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/travel-disruption-v1.yaml",
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.51,
-  "max_s": 1.68,
+  "p95_s": 1.6,
+  "max_s": 1.63,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
