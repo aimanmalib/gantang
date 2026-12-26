@@ -51,10 +51,28 @@ async def token_moves(client, chain, logs, most):
             for contract, giver, taker, amount in raw if contract in tokens], len(contracts) - len(tokens)
 
 
+async def find(client, chain, tx_hash):
+    """(transaction, source that knows it, reading), the transaction None only when every node of the chain says so. Behind one public address stands a pool
+    of nodes, and one that is behind answers null for a transaction that exists: so a null is asked again past the cache, then at the other nodes."""
+    first = evm.settings()["chains"][chain]["source"]
+    sent, reading = await client.rpc(first, "eth_getTransactionByHash", [tx_hash])
+    if sent:
+        return sent, first, reading
+    asked = [(first, 2), *((source, 3) for source in evm.settings()["other_nodes"][chain])]
+    for source, mark in asked:   # `mark` passes the cache by
+        try:
+            sent, again = await client.rpc(source, "eth_getTransactionByHash", [tx_hash], mark=mark)
+        except SourceDown:   # the first node did answer; a second one that is down takes nothing from that
+            continue
+        if sent:
+            return sent, source, again
+    return None, first, reading
+
+
 async def look(client, chain, tx_hash, most):
-    """The transaction on one chain, or None when that chain does not know it."""
-    source, native = evm.settings()["chains"][chain]["source"], evm.settings()["chains"][chain]["native"]
-    sent, reading = await client.rpc(source, "eth_getTransactionByHash", [tx_hash])
+    """The transaction on one chain, or None when no node of that chain knows it."""
+    native = evm.settings()["chains"][chain]["native"]
+    sent, source, reading = await find(client, chain, tx_hash)
     if not sent:
         return None
     value = Decimal(int(sent["value"], 16)).scaleb(-18)

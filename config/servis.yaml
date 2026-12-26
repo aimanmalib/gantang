@@ -9,6 +9,8 @@ servis:
     hidup: true
     register: INVOICE_LEDGER_RECONCILE_GENERAL
     later: []
+    asks_opposite: ['mis-?match\w*', 'discrepan\w*', 'differ\w*', 'variances?', wrong, 'errors?', 'exceptions?', 'problems?', 'issues?', 'over-?(?:bill|charg|paid|pay)\w*', 'under-?(?:bill|charg|paid|pay)\w*',
+                    'short\w*', missing, unmatched, unreconciled, 'dup\w*', 'gaps?', 'off', 'disput\w*', 'reject\w*', 'hold', 'held', 'block\w*', 'not', '\w+n''t']
     compute: "three-way match of invoice, order and goods received against the ledger, with every difference valued and explained"
     sources: "figures in the question"
   - name: fx-midrate
@@ -658,24 +660,39 @@ servis:
       tip_percentile: 50         # the tip each block reports: its median
       transfer_gas: 21000        # gas of a plain native-coin transfer
       feed_max_age_s: 7200       # an older price feed is named in the limits
-      rollups: [base, arbitrum]  # chains whose transactions also pay an L1 data fee, not counted
+      day_samples: 12            # blocks read for the mean of a past day
+      coins: {ETH: ethereum, POL: polygon-ecosystem-token, BNB: binancecoin, AVAX: avalanche-2, xDAI: xdai}   # ids for a past price, or for a coin without a feed below
+      rollups: [base, arbitrum, optimism, linea, scroll]  # chains whose transactions also pay an L1 data fee, not counted
       gas_words: [gas, gwei, 'fees?', transaction cost, transfer cost]   # a question with none of these and no chain asks for nothing this service knows
       price_feeds:               # Chainlink feeds of the native coins, read with latestRoundData(); description() checked on 26 Dec 2026
         ETH: {chain: ethereum, contract: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", decimals: 8}   # "ETH / USD"
         POL: {chain: polygon, contract: "0xAB594600376Ec9fD91F8e885dADF0CE036862dE0", decimals: 8}    # "MATIC / USD", the coin renamed POL
-    compute: "next block's base fee + median priority tip of the newest 20 blocks (eth_feeHistory); transfer fee = 21,000 gas x price x native coin price (Chainlink)"
-    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and POL/USD feeds"
+    compute: "now: next block's base fee + median priority tip of the newest 20 blocks (eth_feeHistory); past block: its base fee + median tip; past day: mean of 12 blocks; transfer fee = 21,000 gas x price x native coin price"
+    sources: "public and archive RPC of ten chains (Ethereum, Polygon, Base, Arbitrum, Optimism, BNB Chain, Avalanche, Gnosis, Linea, Scroll); Chainlink ETH/USD and POL/USD feeds; DefiLlama block numbers and past prices"
   - name: grid-price
     module: grid_price
     slug: gantang-grid-price
     wave: 3
     hidup: true
     register: GRID_POWER_PRICE_GENERAL
+    timeout_s: 45                # CAISO takes one request in five seconds, so questions that arrive together wait for each other
     later: []
     options:
-      market_time: America/New_York
-      real_time_words: '\b(?:real[- ]?time|rt|spot|5[- ]?minute|realtime)\b'
-      day_ahead_words: '\b(?:day[- ]?ahead|dam|da)\b'
+      real_time_words: '\b(?:real[- ]?time|rt|rtm|spot|5[- ]?minute|five[- ]?minute|realtime|interval lmp)\b'
+      day_ahead_words: '\b(?:day[- ]?ahead|dam|da|ifm)\b'
+      markets:   # words that name the market; without one, a zone's own name decides
+        nyiso: {time: America/New_York, words: '\b(?:nyiso|new york iso)\b'}
+        caiso: {time: America/Los_Angeles, words: '\b(?:caiso|california)\b|[NSZ]P[- ]?(?:15|26)\b|\b(?:TH|DLAP|SLAP|PGAE|SCE|SDGE)_'}
+        elering: {time: Europe/Tallinn, words: '\b(?:elering|nord ?pool|estonia\w*|finland|finnish|latvia\w*|lithuania\w*)\b'}
+      caiso_nodes:   # pricing node -> other names people use
+        TH_NP15_GEN-APND: [NP15, NP-15, NP 15, Northern California, TH_NP15]
+        TH_SP15_GEN-APND: [SP15, SP-15, SP 15, Southern California, TH_SP15]
+        TH_ZP26_GEN-APND: [ZP26, ZP-26, ZP 26, Central California, TH_ZP26]
+        DLAP_PGAE-APND: [DLAP_PGAE, PGAE, 'PG&E']
+        DLAP_SCE-APND: [DLAP_SCE, SCE, Southern California Edison]
+        DLAP_SDGE-APND: [DLAP_SDGE, SDGE, 'SDG&E', San Diego]
+        DLAP_VEA-APND: [DLAP_VEA]
+      areas: {ee: [Estonia, Estonian, EE], fi: [Finland, Finnish, FI], lv: [Latvia, Latvian, LV], lt: [Lithuania, Lithuanian, LT]}
       zones:   # NYISO zone as published -> other names people use (zone letter, region)
         WEST: [West, Western New York, Zone A, Buffalo]
         GENESE: [Genesee, Zone B, Rochester]
@@ -688,8 +705,8 @@ servis:
         DUNWOD: [Dunwoodie, Zone I]
         N.Y.C.: [NYC, New York City, Zone J, Manhattan]
         LONGIL: [Long Island, Zone K]
-    compute: "zonal LBMP from NYISO's daily CSV files: day-ahead for the hour beginning at the time asked, real-time for the dispatch interval containing it"
-    sources: "NYISO day-ahead and real-time zonal LBMP files"
+    compute: "NYISO zonal LBMP, CAISO LMP of a hub or node, or the Nord Pool price of Estonia, Latvia, Lithuania or Finland: day-ahead for the hour (or quarter hour) containing the time asked, real-time for the dispatch interval; LMP = energy + congestion + loss when the question gives the parts"
+    sources: "NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices)"
   - name: filing-watch
     module: filing_watch
     slug: gantang-filing-watch
@@ -764,8 +781,8 @@ servis:
     hidup: true
     register: WALLET_BALANCE_CHECK_GENERAL
     later: []
-    compute: "ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at the newest block number"
-    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; ENS registry on Ethereum"
+    compute: "ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent"
+    sources: "public and archive RPC of ten EVM chains; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana RPC"
   - name: payment-id
     module: payment_id
     slug: gantang-payment-id
@@ -887,6 +904,7 @@ servis:
         OP Mainnet: [optimism, op mainnet]
         Gnosis: [xdai, gnosis]
         zkSync Era: [zksync era, era]
+      history_slug: {maker: sky}   # a family whose history DefiLlama keeps under another name
       pair_with: [WETH, USDC]    # a token named alone: its Uniswap pools against these
       stablecoins: [USDC, USDC.E, USDT, USDT0, DAI, PYUSD]
       priced_by_feed: {WETH: ETH/USD, WBTC: BTC/USD, CBBTC: BTC/USD}
@@ -895,7 +913,7 @@ servis:
         BTC/USD: "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c"
       tiers: [500, 3000, 10000, 100]
       slot0: "0x3850c7bd"
-    compute: "protocol = the listed value, or the sum of its versions; on one chain = its part there; chain = the listed value of the chain; pool or token = balanceOf(pool) of both tokens x their dollar prices at one block"
+    compute: "protocol = the listed value, or the sum of its versions; on one chain = its part there; chain = the listed value of the chain; a past day = DefiLlama's daily history, and two days = the change between them; pool or token = balanceOf(pool) of both tokens x their dollar prices at one block"
     sources: "DefiLlama open API; Uniswap pool contracts through public RPC; Chainlink ETH/USD and BTC/USD feeds"
   - name: travel-disruption
     module: travel_disruption
@@ -918,8 +936,18 @@ servis:
     options:
       shorteners: [bit.ly, tinyurl.com, t.co, goo.gl, is.gd, ow.ly, buff.ly, rebrand.ly, cutt.ly, rb.gy, t.ly, lnkd.in, shorturl.at, s.id, v.gd, tiny.cc, bl.ink, short.io]   # they hide where a link leads
       young_days: 30      # a domain registered less than this many days ago is suspicious on its own
+      programs: [.exe, .scr, .msi, .apk, .bat, .cmd, .ps1, .vbs, .jar, .dmg, .sh, .bin, .elf]   # suspicious when a bare address offers them
+      second_level: [co, com, net, org, gov, ac, edu]      # "example.co.uk": the owner's name stands before these
+      # Names that phishing pages borrow. A page is only marked when the name stands on a domain that is not the brand's.
+      brands: [paypal, microsoft, office365, outlook, apple, icloud, amazon, netflix, facebook, instagram, whatsapp, telegram, google, gmail, coinbase, binance, metamask,
+               kraken, ledger, trezor, trustwallet, opensea, uniswap, roblox, steamcommunity, dhl, fedex, usps, chase, wellsfargo, bankofamerica, citibank, hsbc, barclays,
+               santander, linkedin, dropbox, docusign, adobe, spotify, ebay, walmart, maybank]
+      shared_hosts: [github.io, gitlab.io, weebly.com, vercel.app, netlify.app, workers.dev, pages.dev, blogspot.com, telegra.ph, graph.org, sites.google.com, wixsite.com,
+                     web.app, firebaseapp.com, herokuapp.com, glitch.me, webflow.io, square.site, godaddysites.com, 000webhostapp.com]   # anybody can put a page there
+      own_names: [github.io, githubusercontent.com, github.com, amazonaws.com, googleusercontent.com, googleapis.com, windows.net, microsoftonline.com, wikipedia.org,
+                  apps.apple.com, play.google.com, archive.org, readthedocs.io, npmjs.com, pypi.org, medium.com, reddit.com]   # brands' names appear here for good reasons
       inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]
-    compute: "detections = how many of five lists flag the host or its address (two filtering resolvers, Phishing.Database, Spamhaus DROP, Feodo Tracker); domain age = today - registration date in RDAP"
+    compute: "detections = how many of six lists flag the link, its host or its address (two filtering resolvers, Phishing.Database domains and links, Spamhaus DROP, Feodo Tracker); domain age = today - registration date in RDAP"
     sources: "Phishing.Database, Cloudflare 1.1.1.2, Quad9, Spamhaus DROP, Feodo Tracker, registry RDAP through the IANA bootstrap file"
   - name: tx-receipt
     module: tx_receipt
@@ -1029,7 +1057,7 @@ rizab:
     module: malware_hash
     slug: gantang-malware-hash
     wave: R
-    hidup: false
+    hidup: true
     register: MALWARE_DETECTION_HASH
     later: []
     asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'known good', 'not', '\w+n''t']

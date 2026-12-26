@@ -1,23 +1,34 @@
-"""Gas price of a public chain now: the base fee of the next block plus the median priority tip of recent blocks, and what a plain transfer costs in dollars."""
+"""Gas price of a public chain, now or at a past block or day: base fee plus the median priority tip, and what a plain transfer costs in dollars."""
+
+import asyncio
+import datetime as dt
 import re
 import statistics
 from decimal import Decimal
 
-from teras import evm
+from teras import angkagas, evm, lalu
+from teras.ambang import decided
 from teras.balasan import missing, reply
+from teras.klien import SourceDown
 
-VERSION = "1.1.1"
-METHOD = ("eth_feeHistory over the newest blocks of the chain (count in the configuration) through a public RPC. gas_price_gwei = the base fee the chain "
-          "set for the next block + the median of the blocks' median priority tips. transfer_fee_usd = 21,000 gas x that price x the native coin's dollar "
-          "price, read from its Chainlink feed on chain at the same time.")
-WHY_DISTINCT = "Computes the price from the chain's own fee history at a numbered block, splits base fee and tip, and prices a transfer with an on-chain feed."
-EXAMPLE = "What is the gas price on Ethereum right now?"
+VERSION = "2.0.0"
+METHOD = (
+    "Now: eth_feeHistory over the newest blocks of the chain; gas_price_gwei = the base fee the chain set for the next block + the median of the blocks' median "
+    "priority tips. At a past block: the base fee of that block + its median tip, from an archive node; a question about the base fee gets the base fee alone. On "
+    "a past day, month or year: the mean over blocks spread evenly over it (count in the configuration). transfer_fee_usd = 21,000 gas x the price x the native coin's dollar "
+    "price at that time. Figures given in the question (base fee + tip, gas used, wei) are computed without reading a chain."
+)
+WHY_DISTINCT = "Reads the chain's own fee history at a numbered block, past or present, splits base fee and tip, and prices a transfer with the coin's price of that time."
+EXAMPLE = "What was the base fee on Ethereum at block 21000000?"
 COST = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bexpensive\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
+BASE = re.compile(r"\bbase[ -]?fees?\b|\bbaseFeePerGas\b", re.I)
+TIP = re.compile(r"\b(?:priority[ -]?fees?|tips?|maxPriorityFeePerGas)\b", re.I)
 GWEI = Decimal(10) ** 9
+ROLLUP = "On a rollup a transaction also pays for its data on Ethereum, which is not in this figure."
 
 
 def show(value, places=6):
-    text = f"{value:,.{places}f}".rstrip("0").rstrip(".")
+    text = f"{value:,.{places}f}".rstrip("0").rstrip(".") if places else f"{value:,.0f}"
     return text if text not in ("", "-0") else "0"
 
 
@@ -26,35 +37,170 @@ def digits(value, count=4):
     return show(value, max(count - 1 - value.adjusted(), 0) if value else 0)
 
 
-async def native_usd(client, symbol, rule):
-    """(dollars per coin, reading, seconds since the feed's last update) from the coin's Chainlink feed."""
-    feed = rule["price_feeds"][symbol]
-    words, reading = await client.eth_call(feed["chain"], feed["contract"], "0xfeaf968c")  # latestRoundData()
-    if len(words) < 4 or words[1] <= 0:
-        return None, reading, None
-    return Decimal(words[1]).scaleb(-feed["decimals"]), reading, int(client.now().timestamp()) - words[3]
+async def native_usd(client, chain, rule, moment=None):
+    """(dollars per coin, reading, seconds since the last update): the coin's Chainlink feed now, DefiLlama's price for a past time or a coin without a feed."""
+    symbol = lalu.native(chain)
+    feed = rule["price_feeds"].get(symbol)
+    if feed and moment is None:
+        words, reading = await client.eth_call(feed["chain"], feed["contract"], "0xfeaf968c")  # latestRoundData()
+        if len(words) < 4 or words[1] <= 0:
+            return None, reading, None
+        return Decimal(words[1]).scaleb(-feed["decimals"]), reading, int(client.now().timestamp()) - words[3]
+    coin = f"coingecko:{rule['coins'][symbol]}"
+    reading = await client.fetch("price-at", path=f"/{int((moment or client.now()).timestamp())}/{coin}")
+    found = (reading.json().get("coins") or {}).get(coin, {}).get("price")
+    return (Decimal(str(found)) if found else None), reading, 0
+
+
+def fees(history, last):
+    """(base fee, median tip or None) in gwei from an eth_feeHistory reply."""
+    tips = [int(row[0], 16) for row in history.get("reward") or [] if row]
+    return Decimal(int(history["baseFeePerGas"][-1 if last else 0], 16)) / GWEI, Decimal(int(statistics.median(tips))) / GWEI if tips else None
+
+
+async def at_block(client, chain, block, percentile):
+    """(base fee, tip or None, reading) of one past block. The header alone gives the base fee when no archive node has the fee history."""
+    try:
+        history, reading = await lalu.read(client, chain, "eth_feeHistory", ["0x1", hex(block), [percentile]], past=True)
+        return *fees(history, last=False), reading
+    except SourceDown:
+        header, reading = await lalu.read(client, chain, "eth_getBlockByNumber", [hex(block), False], past=False)
+        if int(header.get("baseFeePerGas") or "0x0", 16) == 0:  # without the tips, a base fee of zero says nothing about the price
+            raise SourceDown(f"{lalu.label(chain)} block {block:,} has no fee history here") from None
+        return Decimal(int(header["baseFeePerGas"], 16)) / GWEI, None, reading
+
+
+async def over_time(client, chain, start, end, rule):
+    """(mean base fee, mean tip or None, first block, last block, reading) of a day, month or year, from blocks spread evenly over it."""
+    (first, _), (after, _) = await asyncio.gather(lalu.block_of(client, chain, start), lalu.block_of(client, chain, end))
+    count = rule["day_samples"]
+    blocks = [first + (after - first) * (2 * i + 1) // (2 * count) for i in range(count)]
+    done = await asyncio.gather(*(at_block(client, chain, block, rule["tip_percentile"]) for block in blocks), return_exceptions=True)
+    held = [item for item in done if not isinstance(item, SourceDown)]
+    for item in held:
+        if isinstance(item, BaseException):
+            raise item
+    if len(held) < count * 3 // 4:
+        raise SourceDown(f"too few blocks of {lalu.label(chain)} could be read for that time")
+    tips = [tip for _, tip, _ in held if tip is not None]
+    return sum(base for base, _, _ in held) / len(held), sum(tips) / len(tips) if tips else None, first, after - 1, held[0][2]
+
+
+def from_figures(found, chain, rule):
+    """The reply for a question that carries its own figures."""
+    coin = lalu.native(chain) if chain else "ETH"
+    spent = found.gwei * found.used / GWEI if found.used else None
+    usd = spent * found.usd if spent is not None and found.usd else None
+    price = f"{show(found.gwei, 9)} gwei"
+    if spent is not None:
+        dollars = f", which is ${show(usd, 2 if usd >= 1 else 6)}" if usd is not None else ""
+        text = f"The fee is {show(spent, 9)} {coin}{dollars}: {show(found.used)} gas at {price}."
+    elif found.base is not None:
+        text = f"The gas price is {price}: a base fee of {show(found.base, 9)} gwei plus a priority fee of {show(found.tip, 9)} gwei."
+    else:
+        text = f"The gas price is {price} ({show(found.gwei * GWEI)} wei)."
+    plain = found.gwei * rule["transfer_gas"] * found.usd / GWEI if found.usd else None
+    return reply(
+        text,
+        method=METHOD,
+        value=float(found.gwei),
+        unit="gwei",
+        confidence="computed",
+        fields={"chain": chain, "gas_price_gwei": float(found.gwei), "transfer_fee_usd": float(round(plain, 6)) if plain is not None else None, "as_of": "figures given"},
+        fee_native=float(spent) if spent is not None else None,
+        fee_usd=float(round(usd, 6)) if usd is not None else None,
+        limitations=["Computed from the figures in the question; no chain was read."],
+    )
 
 
 async def answer(ask, client):
-    rule = ask.options
-    text = " ".join(part for part in (ask.get("chain"), ask.question) if part)
-    chain = evm.chain_in(text)
-    other = evm.other_chain(text) if chain is None else None
+    rule, text = ask.options, " ".join(part for part in (ask.get("chain"), ask.question) if part)
+    chain = lalu.chain_in(ask.question, ask.get("chain"))
+    if found := angkagas.given(ask.question, rule["transfer_gas"]):
+        return from_figures(found, chain, rule)
+    other = evm.other_chain(ask.question) if chain is None else None
     if other or (chain is None and ask.get("chain")):
-        return missing([f"a chain this service reads ({evm.chains()}); {other or ask.get('chain')} is not one of them"], EXAMPLE, METHOD)
-    named = chain is not None
+        return missing([f"a chain this service reads ({lalu.labels()}; not {other or ask.get('chain')})"], EXAMPLE, METHOD)
+    past, named = lalu.asked(ask.question, client.now()), chain is not None
     if not named and not re.search(rf"\b(?:{'|'.join(rule['gas_words'])})\b", text, re.I):
-        return missing([f"the chain ({evm.chains()})"], EXAMPLE, METHOD)  # without a chain, only a question about gas is given the default one
+        return missing([f"the chain ({lalu.labels()})"], EXAMPLE, METHOD)  # without a chain, only a question about gas is given the default one
     chain = chain or evm.settings()["default_chain"]
-    history, reading = await client.rpc(chain, "eth_feeHistory", [hex(rule["blocks"]), "latest", [rule["tip_percentile"]]])
-    bases = [int(fee, 16) for fee in history["baseFeePerGas"]]
-    tips = [int(row[0], 16) for row in history.get("reward") or [] if row]
-    block = int(history["oldestBlock"], 16) + len(bases) - 2  # the last base fee is that of the block still to come
-    base, tip = Decimal(bases[-1]) / GWEI, Decimal(int(statistics.median(tips)) if tips else 0) / GWEI
-    price = base + tip
-    coin = evm.settings()["chains"][chain]["native"]
-    usd, feed_reading, age = await native_usd(client, coin, rule)
-    notes, fee = [], None
+    notes = [] if named else [f"No chain was named, so {lalu.label(chain)} is used."]
+    return decided(ask.question, await (was(ask, client, chain, past, notes) if past else now(ask, client, chain, notes)))
+
+
+def wanted(question, base, tip):
+    """(the figure asked for, its name): the base fee or the tip when only that is named, else their sum."""
+    if BASE.search(question) and not TIP.search(question):
+        return base, "base fee"
+    if TIP.search(question) and not BASE.search(question) and tip is not None:
+        return tip, "median priority fee"
+    return base + (tip or 0), "gas price"
+
+
+async def was(ask, client, chain, past, notes):
+    """The price at a past block, at a past time, or over a past day."""
+    rule, where, moment = ask.options, lalu.label(chain), past.moment
+    if past.block is not None:
+        newest, _ = await lalu.head(client, chain)
+        if past.block > newest:
+            return missing([f"a block that exists (the newest on {where} is {newest:,}; {past.block:,} is not there yet)"], EXAMPLE, METHOD)
+    if past.moment and not past.has_time:
+        moment = {"month": moment.replace(day=1), "year": moment.replace(month=1, day=1)}.get(past.vague, moment)
+        base, tip, block, last, reading = await over_time(client, chain, moment, past.until, rule)
+        when, average = {"month": f"in {moment:%B %Y}", "year": f"in {moment.year}"}.get(past.vague, f"on {moment.day} {moment:%B %Y}"), "average "
+        notes.append(f"The mean of {rule['day_samples']} blocks spread evenly from block {block:,} to {last:,}, not of every transaction.")
+    else:
+        block = past.block if past.block is not None else (await lalu.block_of(client, chain, moment))[0]
+        base, tip, reading = await at_block(client, chain, block, rule["tip_percentile"])
+        when, average = lalu.written(past, block), ""
+    price, name = wanted(ask.question, base, tip)
+    if tip is None:
+        notes.append("No tips could be read for this block, so the price is the base fee alone.")
+    fee, usd, evidence = None, None, [reading.evidence(block=block)]
+    if COST.search(ask.question):
+        if moment is None:
+            header, _ = await lalu.read(client, chain, "eth_getBlockByNumber", [hex(block), False], past=True)
+            moment = dt.datetime.fromtimestamp(int(header["timestamp"], 16), dt.UTC)
+        usd, priced, _ = await native_usd(client, chain, rule, moment)
+        fee = price * rule["transfer_gas"] * usd / GWEI if usd is not None else None
+        evidence.append(priced.evidence())
+    if fee is not None:
+        text = f"A plain {lalu.native(chain)} transfer on {where} cost about ${show(fee, 4)} {when}, at a gas price of {digits(price)} gwei."
+    elif past.block is not None:  # the question named the block itself, so the answer is the figure (D61)
+        text = f"The {name} was {digits(price)} gwei."
+    else:
+        text = f"The {average}{name} on {where} {when} was {digits(price)} gwei."
+    return reply(
+        text,
+        method=METHOD,
+        value=float(round(price, 9)),
+        unit="gwei",
+        confidence="partial" if notes else "single",
+        fields={"chain": chain, "gas_price_gwei": float(round(price, 9)), "transfer_fee_usd": float(round(fee, 6)) if fee is not None else None, "as_of": f"block {block}"},
+        base_fee_gwei=float(round(base, 9)),
+        priority_tip_gwei=float(round(tip, 9)) if tip is not None else None,
+        block=block,
+        native_usd=float(usd) if usd is not None else None,
+        evidence=evidence,
+        limitations=[
+            *notes,
+            f"Read on {where} {when}.",
+            f"Base fee {digits(base)} gwei" + (f", median tip {digits(tip)} gwei." if tip is not None else "."),
+            *([ROLLUP] if chain in rule["rollups"] else []),
+        ],
+    )
+
+
+async def now(ask, client, chain, notes):
+    rule, where, coin, named = ask.options, lalu.label(chain), lalu.native(chain), not notes
+    history, reading = await lalu.read(client, chain, "eth_feeHistory", [hex(rule["blocks"]), "latest", [rule["tip_percentile"]]], past=False)
+    base, tip = fees(history, last=True)
+    block = int(history["oldestBlock"], 16) + len(history["baseFeePerGas"]) - 2  # the last base fee is that of the block still to come
+    notes, tips = [], tip is not None
+    price, name = wanted(ask.question, base, tip or Decimal(0))
+    usd, feed_reading, age = await native_usd(client, chain, rule)
+    fee = None
     if usd is not None:
         fee = price * rule["transfer_gas"] * usd / GWEI
         if age > rule["feed_max_age_s"]:
@@ -62,19 +208,24 @@ async def answer(ask, client):
     else:
         notes.append(f"The {coin}/USD feed gave no price, so no dollar figure is given.")
     if not named:
-        notes.append(f"No chain was named, so {chain.capitalize()} is used.")
+        notes.append(f"No chain was named, so {where} is used.")
     if not tips:
         notes.append("The chain reported no priority tips, so the tip is taken as 0.")
-    where = chain.capitalize()
     if COST.search(ask.question) and fee is not None:
         text = f"A plain {coin} transfer on {where} costs about ${show(fee, 4)}, at a gas price of {digits(price)} gwei."
     else:
-        text = f"The current gas price on {where} is {digits(price)} gwei."
-    evidence = [reading.evidence(block=block)] + ([feed_reading.evidence()] if usd is not None else [])
-    return reply(text, method=METHOD, value=float(round(price, 9)), unit="gwei", confidence="single" if named and usd is not None and not notes else "partial",
-                 fields={"chain": chain, "gas_price_gwei": float(round(price, 9)), "transfer_fee_usd": float(round(fee, 6)) if fee is not None else None,
-                         "as_of": f"block {block}"},
-                 base_fee_gwei=float(round(base, 9)), priority_tip_gwei=float(round(tip, 9)), block=block, native_usd=float(usd) if usd is not None else None,
-                 evidence=evidence,
-                 limitations=[*notes, "A gas price moves every block; this is the price for the next block when it was read.",
-                              *(["On a rollup a transaction also pays for its data on Ethereum, which is not in this figure."] if chain in rule["rollups"] else [])])
+        text = f"The current {name} on {where} is {digits(price)} gwei."
+    return reply(
+        text,
+        method=METHOD,
+        value=float(round(price, 9)),
+        unit="gwei",
+        confidence="single" if named and usd is not None and not notes else "partial",
+        fields={"chain": chain, "gas_price_gwei": float(round(price, 9)), "transfer_fee_usd": float(round(fee, 6)) if fee is not None else None, "as_of": f"block {block}"},
+        base_fee_gwei=float(round(base, 9)),
+        priority_tip_gwei=float(round(tip or Decimal(0), 9)),
+        block=block,
+        native_usd=float(usd) if usd is not None else None,
+        evidence=[reading.evidence(block=block)] + ([feed_reading.evidence()] if usd is not None else []),
+        limitations=[*notes, "A gas price moves every block; this is the price for the next block when it was read.", *([ROLLUP] if chain in rule["rollups"] else [])],
+    )

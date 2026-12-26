@@ -133,7 +133,8 @@ IANA = json.dumps({"services": [[["example"], ["http://plain.test/", "https://rd
 
 
 def names(**change):
-    return CLEAN | {"phishing-domains-1": "x.example\n", "phishing-domains-2": "y.example\n", "cloudflare-filter": '{"Status":0,"Answer":[{"data":"93.184.215.14"}]}',
+    return CLEAN | {"phishing-domains-1": "x.example\n", "phishing-domains-2": "y.example\n", "phishing-links": "http://z.example/p\n",
+                    "cloudflare-filter": '{"Status":0,"Answer":[{"data":"93.184.215.14"}]}',
                     "doh-cloudflare": '{"Status":0,"Answer":[{"name":"x","type":1,"TTL":60,"data":"93.184.215.14"}]}', "rdap-bootstrap": IANA} | change
 
 
@@ -145,7 +146,7 @@ def born(day):
 OLD, OLD_TEXT = born("2015-03-04"), "firm.example was registered on 4 March 2015, 11 years ago"
 BLOCK = {"cloudflare-filter": '{"Status":0,"Answer":[{"data":"0.0.0.0"}]}'}
 SEEN = {"feodo": "93.184.215.14\n"}
-LOOKS, FLAGGED = f"{HOST} looks safe to visit: 0 of 5 lists flag it for phishing or malware", f"No, {HOST} is not safe to visit: 1 of 5 lists flag it,"
+LOOKS, FLAGGED = f"{HOST} looks safe to visit: 0 of 6 lists flag it for phishing or malware", f"No, {HOST} is not safe to visit: 1 of 6 lists flag it,"
 CENSORED = {"cloudflare-filter": '{"Status":3,"Comment":["EDE(16): Censored"]}'}
 LISTED = {"phishing-domains-2": f"a.example\n{HOST}\n"}
 
@@ -159,15 +160,15 @@ LISTED = {"phishing-domains-2": f"a.example\n{HOST}\n"}
     (f"Is https://{HOST}/a safe?", {}, (0,), OLD, "Safe", 0.97, 0, f"Yes, {LOOKS}, and {OLD_TEXT}."),
     (f"Is https://{HOST}/a safe?", LISTED, (), OLD, "Malicious", 0.85, 1, f"{FLAGGED} Phishing.Database (an active phishing domain)."),
     (f"Is https://{HOST}/a safe?", BLOCK, (17,), OLD, "Malicious", 0.97, 2,
-     f"No, {HOST} is not safe to visit: 2 of 5 lists flag it, Cloudflare 1.1.1.2 (blocked as malware) and Quad9 (blocked as a threat)."),
+     f"No, {HOST} is not safe to visit: 2 of 6 lists flag it, Cloudflare 1.1.1.2 (blocked as malware) and Quad9 (blocked as a threat)."),
     (f"Is https://{HOST}/a safe?", SEEN, (), OLD, "Suspicious", 0.85, 1,
      f"{FLAGGED} Feodo Tracker (a botnet control server)."),
     (f"Is https://{HOST}/a safe?", {}, (), born("2026-11-27"), "Suspicious", 0.7, 0,
-     f"Be careful with {HOST}: 0 of 5 lists flag it, but firm.example was registered on 27 November 2026, 29 days ago, and new domains are often used for phishing."),
+     f"Be careful with {HOST}: 0 of 6 lists flag it, but firm.example was registered on 27 November 2026, 29 days ago, and new domains are often used for phishing."),
     (f"Is https://{HOST}/a safe?", {}, (), born("2026-11-26"), "Safe", 0.97, 0,
      f"Yes, {LOOKS}, and firm.example was registered on 26 November 2026, 30 days ago."),
-    (f"Is https://{HOST}/a safe?", {"doh-cloudflare": '{"Status":3}'}, (), {}, "Unknown", 0.97, 0, f"Unknown: {HOST} does not exist in DNS, and 0 of 3 lists flag it."),
-    (f"Is https://{HOST}/a safe?", {}, None, OLD, "Safe", 0.5, 0, f"Yes, {HOST} looks safe to visit: 0 of 4 lists flag it for phishing or malware, and {OLD_TEXT}.")])
+    (f"Is https://{HOST}/a safe?", {"doh-cloudflare": '{"Status":3}'}, (), {}, "Unknown", 0.97, 0, f"Unknown: {HOST} does not exist in DNS, and 0 of 4 lists flag it."),
+    (f"Is https://{HOST}/a safe?", {}, None, OLD, "Safe", 0.5, 0, f"Yes, {HOST} looks safe to visit: 0 of 5 lists flag it for phishing or malware, and {OLD_TEXT}.")])
 def test_url_lists_sentence(question, change, filters, registry, verdict, confidence, count, answer):
     body = ask("url-lists", question, Typed(names(**change), filters, registry))
     assert (body["answer"], body["verdict"], body["confidence"], body["detections"]) == (answer, verdict, confidence, count)
@@ -558,7 +559,7 @@ def test_every_source_down_gives_no_figure():
 
 @pytest.mark.parametrize(("question", "verdict", "confidence", "start", "note"), [
     ("Is https://bit.ly/3x safe?", "Unknown", 0.5,
-     "Unknown: bit.ly shortens links and this one was not opened, so where it leads is not known. 0 of 5 lists flag bit.ly itself.", None),
+     "Unknown: bit.ly shortens links and this one was not opened, so where it leads is not known. 0 of 6 lists flag bit.ly itself.", None),
     ("Is http://www.bit.ly/3x safe?", "Unknown", 0.5, "Unknown: www.bit.ly shortens links", None),
     ("scan these two: firm.example and other.example", "Safe", 0.5, "Yes, firm.example looks safe", "Only firm.example was checked. Ask separately about other.example."),
     ("Is https://firm.example/a safe, or http://198.41.0.4/b?", "Safe", 0.5, "Yes, firm.example looks safe",

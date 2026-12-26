@@ -1,0 +1,24 @@
+# Chains read by gas-fee and wallet-balance, now and at a past block. `now` and `past` are sources of config/sumber.yaml, asked in this order until one answers.
+# `ids` are other ways to write the chain in the parameter alone ("eth", "eip155:1"); `aliases` are read in a question too. `block_api` is the name at DefiLlama.
+# Every node was read on 26 December 2026: newest block, a balance and a fee, then the same at a block two or more years old.
+chains:
+  ethereum: {label: Ethereum, native: ETH, now: [ethereum], past: [archive-ethereum, archive-ethereum-2], block_api: ethereum, ids: [eth, 'eip155:1', '1', homestead],
+             aliases: [ethereum, ethereum mainnet, eth mainnet, mainnet, erc20, erc-20, l1]}
+  polygon: {label: Polygon, native: POL, now: [polygon], past: [archive-polygon, archive-polygon-2], block_api: polygon, ids: [matic, pol, 'eip155:137', '137'],
+            aliases: [polygon, polygon pos, matic network, pos chain]}
+  base: {label: Base, native: ETH, now: [base], past: [archive-base, archive-base-2], block_api: base, ids: ['eip155:8453', '8453'], aliases: [base, base mainnet]}
+  arbitrum: {label: Arbitrum, native: ETH, now: [arbitrum], past: [archive-arbitrum-2, archive-arbitrum], block_api: arbitrum, ids: [arb, 'eip155:42161', '42161'],
+             aliases: [arbitrum, arbitrum one, arb1]}
+  optimism: {label: Optimism, native: ETH, now: [optimism], past: [archive-optimism, archive-optimism-2], block_api: optimism, ids: [op, 'eip155:10', '10'],
+             aliases: [optimism, op mainnet, optimism mainnet]}
+  bsc: {label: BNB Chain, native: BNB, now: [bsc], past: [archive-bsc], block_api: bsc, ids: [bnb, binance, 'eip155:56', '56'],
+        aliases: [bnb chain, bnb smart chain, binance smart chain, bsc, bep20, bep-20]}
+  avalanche: {label: Avalanche, native: AVAX, now: [avalanche], past: [archive-avalanche], block_api: avax, ids: [avax, 'eip155:43114', '43114'],
+              aliases: [avalanche, avalanche c-chain, c-chain]}
+  gnosis: {label: Gnosis, native: xDAI, now: [gnosis], past: [archive-gnosis], block_api: xdai, ids: [xdai, 'eip155:100', '100'], aliases: [gnosis, gnosis chain]}
+  linea: {label: Linea, native: ETH, now: [linea], past: [archive-linea, archive-linea-2], block_api: linea, ids: ['eip155:59144', '59144'], aliases: [linea]}
+  scroll: {label: Scroll, native: ETH, now: [scroll], past: [scroll, archive-scroll], block_api: scroll, ids: ['eip155:534352', '534352'], aliases: [scroll mainnet, scroll chain, scroll network]}
+tokens:   # beside the tokens of config/token.yaml; symbol() and decimals() were read at each address on 26 December 2026
+  optimism: {USDC: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", USDT: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", WETH: "0x4200000000000000000000000000000000000006", OP: "0x4200000000000000000000000000000000000042"}
+  bsc: {USDT: "0x55d398326f99059fF775485246999027B3197955", USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", WBNB: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"}
+  avalanche: {USDC: "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", USDT: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7", WAVAX: "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"}

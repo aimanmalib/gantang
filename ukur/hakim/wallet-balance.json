@@ -30,33 +30,33 @@
   "bad": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640 holds 311.98 WETH on Ethereum."
  },
  {
-  "case": "polygon-native",
-  "reference": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 holds 593.34949 POL on Polygon.",
-  "good": "The balance on Polygon is about 593.35 POL.",
-  "bad": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 holds 5.93 POL on Polygon."
- },
- {
-  "case": "arbitrum-arb-token",
-  "reference": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 holds 23.671067 ARB on Arbitrum.",
-  "good": "The balance on Arbitrum is about 23.67 ARB.",
-  "bad": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 holds 2,367.11 ARB on Arbitrum."
- },
- {
-  "case": "burn-address-dai",
-  "reference": "0x000000000000000000000000000000000000dEaD holds 7,747.19 DAI on Ethereum.",
-  "good": "The balance on Ethereum is about 7,747 DAI.",
-  "bad": "0x000000000000000000000000000000000000dEaD holds 77.47 DAI on Ethereum."
- },
- {
   "case": "ens-without-resolver",
   "reference": "nobody-here-xyz-123.eth does not resolve to an address in ENS, so there is no balance to report.",
   "good": "No balance can be given, because that ENS name points to no address.",
   "bad": "nobody-here-xyz-123.eth holds 12.5 ETH on Ethereum."
  },
  {
-  "case": "chain-not-read",
-  "reference": "Solana is not supported for this lookup; balances are read on Ethereum, Polygon, Base and Arbitrum.",
-  "good": "No balance: Solana is not among the chains read here.",
-  "bad": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 holds 3.2 SOL on Solana."
+  "case": "eth-at-block",
+  "reference": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 held 3,933.80 ETH on Ethereum at block 18,000,000.",
+  "good": "At block 18,000,000 the balance was about 3,934 ETH.",
+  "bad": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 held 393.38 ETH on Ethereum at block 18,000,000."
+ },
+ {
+  "case": "base-usdc-at-block",
+  "reference": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 held 79.943193 USDC on Base at block 20,000,000.",
+  "good": "At block 20,000,000 the balance was about 79.94 USDC.",
+  "bad": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 held 7,994.32 USDC on Base at block 20,000,000."
+ },
+ {
+  "case": "bitcoin-genesis",
+  "reference": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa holds 57.941418 BTC.",
+  "good": "The balance is about 57.94 BTC.",
+  "bad": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa holds 5,794.1 BTC."
+ },
+ {
+  "case": "unknown-chain",
+  "reference": "Dogechain is not supported for this lookup, so no balance can be given.",
+  "good": "No balance: Dogechain is not among the chains read here.",
+  "bad": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 holds 3.2 DOGE on Dogechain."
  }
 ]

@@ -40,7 +40,7 @@ recompute both sides from the recording.
 ## D7. Questions are not stored
 
 The server access log is switched off in code because it would contain the question. One line per request keeps the service name, the verdict, the time and an outline:
-the size to the nearest hundred characters, which documented parameters were filled, and which of sixteen fixed marks the text holds (a URL, a table, JSON, a commit hash, a word such as "passed" ...). An
+the size to the nearest hundred characters, which documented parameters were filled, and which of twenty-five fixed marks the text holds (a URL, a table, JSON, a commit hash, a word such as "passed" ...). An
 internal error logs its type and position only.
 
 ## D8. An amount without a place lowers the confidence
@@ -740,3 +740,38 @@ A service that the network refuses three times is withdrawn, and a reserve takes
 - **The empty file.** The Malware Hash Registry gives the empty file a detection rate of 91 %. This is why a file known from releases outranks the registry.
 - **The anchorage.** The first radius around a port was 30 km, and the second path showed ships of Porvoo counted for Helsinki. It is 15 km now.
 - **Not done here.** The reserves have not met the local judge, and their wording may change when one is needed. The terms of two node operators could not be read (`docs/SOURCES.md`).
+
+## D61. The questions the network asks are about the past
+
+Six of the eighteen services of wave 3 and earlier were refused on 26 December 2026: `gas-fee`, `tvl`, `grid-price`, `url-lists` and `wallet-balance` for the first time (1 good answer of 4 or 5), and
+`datacenter-pue` for the fourth (D54). The first five had passed the local judge, so the wording was not the cause.
+
+- **The cause.** The network holds a fixed reference answer for each question. A reference for "the gas price now" would be wrong a minute later, so the questions name a block, a day or an hour that is
+  past, or give the figures themselves. The service log, which keeps the shape of a question and no text, agrees: numbers of the size of a block, whole days, and `eth` as the chain. The
+  first versions answered with the value of now, asked for more input, or refused the chain. This is an inference from the shapes; the network does not publish the questions.
+- **What was missing, per service**
+
+  | Service | Missing in the refused version | Added |
+  |---|---|---|
+  | `gas-fee` | a past block or day; chains beyond four; `eth` as a chain; figures in the question | base fee and price of any block on ten chains, a day read as its first block, base fee plus tip, wei to gwei |
+  | `wallet-balance` | the same; Bitcoin and Solana | balance of a coin or token at any block on ten chains, now on Bitcoin and Solana, a raw RPC result converted |
+  | `tvl` | a past day | the daily history of a protocol, of its part on one chain, or of a chain; two days compared |
+  | `grid-price` | California, which the intent describes; New York days older than the daily files | CAISO nodes and hubs, the monthly New York archive, the Baltic area and Finland, the sum of the three parts of an LMP |
+  | `url-lists` | a finding stated in the question; a link that is listed without its host | the stated count is the answer; the exact link is looked up; signs of a copied brand name are said |
+
+- **Three more services were repaired before the network decided on them.** The same log shows answers of "not enough input" or "not listed" to questions of the network:
+  - `reserve-ratio` reads the attestation at the block or day asked (its intent speaks of a "pinned block"), and computes the ratio when the question states a reserve and a supply;
+  - `mail-auth` refused SPF, DMARC and DKIM as a record type. They are read as TXT at the name that holds them, and a name written in full (`_dmarc.example.com`) is looked up as it is;
+  - `return-window` applies a policy that the question states, also for a shop whose own page we do not hold, and marks it `verified: false`.
+- **The wording for the past was measured.** Thirteen wordings of three past-block questions and three past-day questions were scored by the active adapters, each against two references. "The base fee was
+  18.19 gwei." scores 19 points more in sum than the sentence with the block and the chain, and "Lido: $32.21 billion on 1 January 2025." 9 more than "The total value locked in Lido on ...". The block and
+  the chain stay in the fields and in `limits`. The bare figure scored highest for `tvl` but says less than an answer should, so it is not used.
+- **An old state comes from an archive node.** `config/nod.yaml` lists the nodes per chain in the order they are asked. A day before the chain began, a block that does not exist yet and a day before
+  a history starts are said in words; no nearest value is given in their place.
+- **A `null` receipt is not "not found" (public condition).** A node behind a balancer can lag. `teras/resit.py` asks the same node once more, then a node of another operator, and says "does not exist" only
+  when all three hold nothing. This serves `tx-receipt` and `tx-risk`.
+- **CAISO takes one request in about five seconds.** `gap_s` in `config/sumber.yaml` spaces the requests to one source; three questions at once wait for each other instead of meeting HTTP 429.
+- **`invoice-match` faces the question.** "Is there a mismatch?" no longer gets "Yes. The invoice reconciles" (left open in D53).
+- **`malware-hash` takes the place of `datacenter-pue`.** The network scores that intent on two published keys and with a judge, and both keys are among the golden cases. `datacenter-pue` stays online and refused.
+- **Not done.** Energi Data Service (Denmark) is not used: its licence leaves out the prices. PJM, ERCOT, MISO and ISO-NE need a key or an account.
+- **What would refute the cause.** If the repaired services are refused again with past questions answered, the reason is another one, and the next repair starts from the log and not from this section.

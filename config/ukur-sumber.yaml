@@ -443,3 +443,112 @@ probes:
     source: osrm
     path: /13.38886,52.51704;13.39763,52.52941?overview=false
     expect: '"Ok"'
+  optimism:
+    source: optimism
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  bsc:
+    source: bsc
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  avalanche:
+    source: avalanche
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  gnosis:
+    source: gnosis
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  linea:
+    source: linea
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  scroll:
+    source: scroll
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: []}
+  archive-base:
+    source: archive-base
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x1312d00']}
+  archive-base-2:
+    source: archive-base-2
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x1312d00']}
+  archive-optimism:
+    source: archive-optimism
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x68e7780']}
+  archive-optimism-2:
+    source: archive-optimism-2
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x68e7780']}
+  archive-linea:
+    source: archive-linea
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x4c4b40']}
+  archive-linea-2:
+    source: archive-linea-2
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x4c4b40']}
+  archive-bsc:
+    source: archive-bsc
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x2625a00']}
+  archive-avalanche:
+    source: archive-avalanche
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x2625a00']}
+  archive-gnosis:
+    source: archive-gnosis
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x1c9c380']}
+  archive-scroll:
+    source: archive-scroll
+    expect: result
+    min_bytes: 30
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '0x4c4b40']}
+  solana:
+    source: solana
+    expect: result
+    body: {jsonrpc: '2.0', id: 1, method: getSlot, params: []}
+  block-at:
+    source: block-at
+    path: /ethereum/1700000000
+    expect: height
+  price-at:
+    source: price-at
+    path: /1700000000/coingecko:ethereum
+    expect: price
+  defillama-protocol:
+    source: defillama-protocol
+    path: /lido
+    expect: tvl
+  defillama-chain-history:
+    source: defillama-chain-history
+    path: /Base
+    expect: tvl
+  elering:
+    source: elering
+    query: start=2025-11-01T12:00:00Z&end=2025-11-01T12:59:59Z
+    expect: price
+  esplora-address:
+    source: esplora-address
+    path: /1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+    expect: funded_txo_sum
+  phishing-links:
+    source: phishing-links
+    expect: http
+  caiso:   # a zip file with one table
+    source: caiso
+    query: queryname=PRC_LMP&startdatetime=20250601T07%3A00-0000&enddatetime=20250602T07%3A00-0000&version=12&market_run_id=DAM&node=TH_NP15_GEN-APND&resultformat=6
+    expect: PRC_LMP

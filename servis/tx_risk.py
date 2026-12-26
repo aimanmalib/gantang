@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import evm
+from teras import evm, resit
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
@@ -45,11 +45,10 @@ def grade(signals, bands):
 
 
 async def find(client, chains, tx_hash):
-    """(chain, transaction, receipt, evidence) or (None, chains that did not answer). A null is asked again past the cache before it counts."""
+    """(chain, transaction, receipt, evidence) or (None, chains that did not answer). A null counts only when every node of the chain gives it."""
 
     async def one(chain):
-        source = evm.settings()["chains"][chain]["source"]
-        sent, reading = await client.rpc(source, "eth_getTransactionByHash", [tx_hash])
+        sent, source, reading = await resit.find(client, chain, tx_hash)
         if not sent:
             return None
         receipt, _ = await client.rpc(source, "eth_getTransactionReceipt", [tx_hash])

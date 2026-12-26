@@ -54,9 +54,9 @@
   "bad": "No, Nike accepts returns within 14 days only, so the window closed on 4 December 2026."
  },
  {
-  "case": "costco-no-limit",
-  "reference": "Costco has no time limit for returns of most items.",
-  "good": "You can return most items to Costco at any time.",
-  "bad": "Costco accepts returns of most items within 30 days."
+  "case": "policy-stated",
+  "reference": "No. The purchase was on 1 March 2025 and the return on 5 April 2025 is 35 days later, past the 30-day window, which ended on 31 March 2025.",
+  "good": "Too late: 35 days have passed and only 30 are allowed.",
+  "bad": "Yes. 5 April 2025 is within the 30-day return window."
  }
 ]

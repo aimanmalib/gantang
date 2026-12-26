@@ -24,39 +24,39 @@
   "bad": "The current gas price on Arbitrum is about 15 gwei."
  },
  {
-  "case": "gwei-mainnet",
-  "reference": "The current gas price on Ethereum is about 0.0694 gwei.",
-  "good": "Gas on Ethereum costs roughly 0.07 gwei at the moment.",
-  "bad": "The current gas price on Ethereum is about 45 gwei."
- },
- {
   "case": "transfer-on-base",
   "reference": "A simple ETH transfer on Base costs about $0.0002 at the current gas price.",
-  "good": "Sending ETH on Base costs a small fraction of a cent, around $0.0002.",
-  "bad": "A simple ETH transfer on Base costs about $4.50 at the current gas price."
- },
- {
-  "case": "polygon-pos-words",
-  "reference": "The current gas price on Polygon PoS is about 324.6 gwei.",
-  "good": "Gas on Polygon PoS costs roughly 325 gwei at the moment.",
-  "bad": "The current gas price on Polygon PoS is about 0.5 gwei."
- },
- {
-  "case": "arbitrum-one-words",
-  "reference": "The current gas price on Arbitrum One is about 0.02 gwei.",
-  "good": "Gas on Arbitrum One costs roughly 0.02 gwei at the moment.",
-  "bad": "The current gas price on Arbitrum One is about 15 gwei."
- },
- {
-  "case": "no-chain-named",
-  "reference": "The current gas price on Ethereum is about 0.0694 gwei.",
-  "good": "Gas on Ethereum costs roughly 0.07 gwei at the moment.",
-  "bad": "The current gas price on Ethereum is about 45 gwei."
+  "good": "A simple ETH transfer on Base costs around $0.0002.",
+  "bad": "A simple ETH transfer on Base costs around $4.50."
  },
  {
   "case": "solana-refused",
-  "reference": "Solana is not supported: gas prices are available for Ethereum, Polygon, Base and Arbitrum only.",
-  "good": "No gas price for Solana can be given here; only Ethereum, Polygon, Base and Arbitrum are read.",
+  "reference": "Solana is not supported: gas prices are available for Ethereum and other EVM chains only.",
+  "good": "No gas price for Solana can be given here; only EVM chains such as Ethereum, Polygon and Base are read.",
   "bad": "The gas price on Solana is 30 gwei."
+ },
+ {
+  "case": "base-fee-at-block",
+  "reference": "The base fee of Ethereum block 21,000,000 was about 18.19 gwei.",
+  "good": "The base fee was about 18.2 gwei.",
+  "bad": "The base fee was about 41.7 gwei."
+ },
+ {
+  "case": "price-at-block-chain-id",
+  "reference": "The gas price at Ethereum block 19,426,587 was about 65 gwei.",
+  "good": "The gas price was about 65 gwei.",
+  "bad": "The gas price was about 12 gwei."
+ },
+ {
+  "case": "polygon-past-block",
+  "reference": "The base fee of Polygon block 50,000,000 was about 106.1 gwei.",
+  "good": "The base fee was about 106 gwei.",
+  "bad": "The base fee was about 30 gwei."
+ },
+ {
+  "case": "wei-to-gwei",
+  "reference": "0x4a817c800 is 20,000,000,000 wei, which is 20 gwei.",
+  "good": "0x4a817c800 is 20 gwei.",
+  "bad": "0x4a817c800 is 2 gwei."
  }
 ]

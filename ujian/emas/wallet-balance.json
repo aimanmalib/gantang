@@ -9,5 +9,9 @@
  {"id": "burn-address-dai", "params": {"question": "How much DAI sits at 0x000000000000000000000000000000000000dEaD on Ethereum?"}, "chain": "ethereum", "holder": "0x000000000000000000000000000000000000dEaD", "contract": "0x6B175474E89094C44Da98b954EedeAC495271d0F", "decimals": 18, "edge": true, "expected": {"balance": 7747.19343945145}},
  {"id": "ens-without-resolver", "params": {"address": "nobody-here-xyz-123.eth", "chain": "ethereum"}, "verdict": "not_found", "edge": true},
  {"id": "token-not-listed", "params": {"address": "vitalik.eth", "chain": "ethereum", "token": "DOGE"}, "verdict": "insufficient_input", "edge": true},
- {"id": "chain-not-read", "params": {"address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "chain": "solana"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "eth-at-block", "params": {"address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "chain": "eth", "question": "What was the ETH balance at block 18000000?"}, "chain": "ethereum", "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "past": 18000000, "expected": {"balance": 3933.8015467593914}},
+ {"id": "base-usdc-at-block", "params": {"address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "chain": "base", "token": "USDC", "question": "Balance at block 20000000?"}, "chain": "base", "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "decimals": 6, "past": 20000000, "expected": {"balance": 79.943193}},
+ {"id": "bitcoin-genesis", "params": {"question": "What is the balance of 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa in BTC?"}, "bitcoin": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "expected": {"balance": 57.94141824}},
+ {"id": "raw-result", "params": {"question": "eth_getBalance returned {\"result\": \"0x1bc16d674ec80000\"}. What is the balance in ETH?"}, "raw": ["0x1bc16d674ec80000", 18], "edge": true, "expected": {"balance": 2.0}},
+ {"id": "unknown-chain", "params": {"address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "chain": "dogechain"}, "verdict": "insufficient_input", "edge": true}
 ]

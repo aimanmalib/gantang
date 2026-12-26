@@ -10,5 +10,6 @@
  {"id": "parent-of-a-listed-host", "params": {"url": "duckdns.org"}, "host": "duckdns.org", "edge": true, "expected": {"detections": 0, "safe": true}},
  {"id": "address-in-drop", "params": {"question": "Is http://1.10.16.5/update.exe safe?"}, "host": "1.10.16.5", "edge": true, "expected": {"detections": 1}},
  {"id": "inside-address", "params": {"url": "http://127.0.0.1/"}, "verdict": "refused", "edge": true},
- {"id": "no-such-name", "params": {"url": "https://nope-not-here-xyz-123.com/"}, "verdict": "Unknown", "edge": true}
+ {"id": "no-such-name", "params": {"url": "https://nope-not-here-xyz-123.com/"}, "verdict": "Unknown", "edge": true},
+ {"id": "scan-given", "params": {"question": "VirusTotal shows 12 of 92 security vendors flagged http://bad.example.com/x as malicious. Is it safe?"}, "stated": 12, "edge": true, "expected": {"detections": 12, "safe": false}}
 ]

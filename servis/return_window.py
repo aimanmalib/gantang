@@ -9,13 +9,20 @@ from teras import tarikh
 from teras.balasan import missing, reply
 from teras.tetapan import ROOT
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's "
           "address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for "
-          "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = that date + the window.")
+          "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = "
+          "that date + the window. A window the question itself states (\"returns within 30 days\") is used as stated.")
 WHY_DISTINCT = "Quotes the retailer's own policy page word for word with its address and date, applies category exceptions, and counts the last return day."
 EXAMPLE = "How many days does Walmart allow for returns?"
 AFTER = re.compile(r"\b(?:after|within|in|at|past)\s+(\d{1,4})\s+days?\b|\b(\d{1,4})\s+days?\s+(?:after|later|since|ago|old|past)\b", re.I)
+
+
+POLICY = re.compile(
+    r"\b(\d{1,3})[- ]?(?:calendar )?(?:day|week)s?[- ](?:\w+[- ]){0,2}?(?:return|refund|exchange)s?\b(?! (?:ago|later))"
+    r"|\b(?:returns?|refunds?|exchanges?|policy|window|returned)\b(?:(?!\bbought\b|\bpurchased?\b|[.?!;]).){0,50}?"
+    r"\b(?:within|up to|for|is|of|allows?|under|:)\s+(\d{1,3})\s+(?:calendar )?(?:days?|weeks?)\b(?!\s+(?:ago|later|old))", re.I)
 
 
 @cache
@@ -37,9 +44,43 @@ def evidence(entry, quote):
     return {"source": f"{entry['label']} return policy page", "url": entry["url"], "retrieved_at": f"{entry['read']}T00:00:00Z", "quote": quote}
 
 
+def stated(question):
+    """The return window in days that the question itself gives as the policy, or None."""
+    found = POLICY.search(question)
+    if not found:
+        return None
+    count = next(group for group in found.groups() if group)
+    return int(count) * (7 if re.search(r"week", found.group(), re.I) else 1)
+
+
+def from_policy(days, ask, today, who):
+    """The reply for a question that states the policy: is the return in time, and which day is the last."""
+    past = POLICY.sub(" ", ask.question)
+    bought, asked = [day for _, day, *_ in tarikh.dates(ask.question, today)], AFTER.search(past)
+    fields = {"retailer": who, "return_window_days": days, "conditions": [], "verified": False, "sources": ["policy stated in the question"]}
+    window, lead = {}, ""
+    text = f"the return window is {days} days"
+    if bought:
+        last, back = bought[0] + dt.timedelta(days=days), bought[1] if len(bought) > 1 else today
+        used = (back - bought[0]).days
+        window = {"from": bought[0], "last_day": last, "returned": back, "days_used": used}
+        lead = "Yes, " if used <= days else "No, "
+        text = f"{used} days have passed and {text}, so the last day {'is' if back <= last else 'was'} {last.isoformat()}"
+    elif asked:
+        used = int(asked[1] or asked[2])
+        window = {"days_used": used}
+        lead, text = "Yes, " if used <= days else "No, ", f"{used} days is {'within' if used <= days else 'past'} the {days}-day return window"
+    text = lead + text + "."
+    return reply(text[0].upper() + text[1:], value=days, unit="days", method=METHOD, confidence="computed", fields=fields, window=window or None,
+                 days_used=window.get("days_used"),
+                 limitations=["The policy is taken as the question states it; it was not checked with the retailer."])
+
+
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("retailer"), ask.question) if part)
     key = found_retailer(text)
+    if own := stated(ask.question):
+        return from_policy(own, ask, client.now().date(), table()[key]["label"] if key else ask.get("retailer") or None)
     if key is None:
         if not ask.get("retailer"):
             return missing(["the retailer"], EXAMPLE, METHOD)

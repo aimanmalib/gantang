@@ -3,7 +3,7 @@ import asyncio
 import re
 from decimal import Decimal
 
-from teras import evm, resit
+from teras import evm, lalu, resit
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -106,13 +106,15 @@ async def search(client, chains, tx_hash, most):
 
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("chain"), ask.question) if part)
-    given = HASH.search(ask.get("tx_hash") or ask.question)
+    given = HASH.search(ask.get("tx_hash")) or HASH.search(ask.question)
     if not given:
         return missing(["the transaction hash (0x followed by 64 hex digits)"], EXAMPLE, METHOD)
-    tx_hash, named = given.group().lower(), evm.chains_in(text)
+    tx_hash, named, short_name = given.group().lower(), evm.chains_in(text), lalu.chain_in("", ask.get("chain"))
+    if not named and short_name in evm.settings()["chains"]:   # "eth", "eip155:1"
+        named = [short_name]
     other = evm.other_chain(HASH.sub(" ", text)) if not named else None
     if other or (not named and ask.get("chain")):
-        return missing([f"a chain this service reads ({evm.chains()}); {other or ask.get('chain')} is not one of them"], EXAMPLE, METHOD)
+        return missing([f"a chain this service reads ({evm.chains()}; not {other or ask.get('chain')})"], EXAMPLE, METHOD)
     chains = named or list(evm.settings()["chains"])
     found, down, outcome = await search(client, chains, tx_hash, ask.options["tokens_max"])
     if not found and len(down) == len(chains):

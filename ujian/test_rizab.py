@@ -16,6 +16,8 @@ from teras.silang import checksum
 from teras.tetapan import sources
 
 SPARE = katalog.spare()
+BUILT = katalog.live() | SPARE
+TAKEN = {"malware-hash"}   # reserves that have taken the place of a refused service
 
 
 class Typed(Lists):
@@ -34,14 +36,14 @@ class Typed(Lists):
 def ask(name, params, held):
     params = {"question": params} if isinstance(params, str) else params
     client = held if isinstance(held, Typed) else Typed(held)
-    return asyncio.run(run(SPARE[name], params, client))
+    return asyncio.run(run(BUILT[name], params, client))
 
 
 # --- the switch ---
 
-def test_eight_reserves_are_built_and_none_is_served():
+def test_eight_reserves_are_built_and_only_those_taken_are_served():
     held = tetapan._catalogue()["rizab"]
-    assert len(held) == 8 and {entry["name"] for entry in held} == set(SPARE)
+    assert len(held) == 8 and {entry["name"] for entry in held} == set(SPARE) | TAKEN and TAKEN <= set(katalog.live())
     assert not set(SPARE) & set(katalog.live()) and not set(SPARE) & {entry["name"] for entry in tetapan.services()}
     server = TestClient(create_app(Typed()))
     assert not set(SPARE) & set(server.get("/healthz").json()["live"])
@@ -53,8 +55,8 @@ def test_a_reserve_that_is_switched_on_joins_the_catalogue(monkeypatch):
     held = copy.deepcopy(tetapan._catalogue())
     next(entry for entry in held["rizab"] if entry["name"] == "route-eta")["hidup"] = True
     monkeypatch.setattr(tetapan, "_catalogue", lambda: held)
-    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["route-eta"]
-    assert "route-eta" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 7
+    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["malware-hash", "route-eta"]
+    assert "route-eta" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 6
 
 
 def test_no_reserve_shares_an_intent_or_an_address_with_a_service():

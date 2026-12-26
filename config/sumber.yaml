@@ -236,11 +236,118 @@ sources:
     label: Reddit status page, incident history
     url: https://www.redditstatus.com/api/v2/incidents.json
     cache_s: 600
+  # gas-fee and wallet-balance: more chains, and old blocks
+  optimism:
+    label: Optimism, public RPC (read only)
+    url: https://optimism-rpc.publicnode.com
+    fallback: [https://optimism.drpc.org]
+    cache_s: 60
+  bsc:
+    label: BNB Chain, public RPC (read only)
+    url: https://bsc-rpc.publicnode.com
+    fallback: [https://bsc.drpc.org]
+    cache_s: 60
+  avalanche:
+    label: Avalanche C-Chain, public RPC (read only)
+    url: https://avalanche-c-chain-rpc.publicnode.com
+    cache_s: 60
+  gnosis:
+    label: Gnosis Chain, public RPC (read only)
+    url: https://gnosis-rpc.publicnode.com
+    fallback: [https://gnosis.drpc.org]
+    cache_s: 60
+  linea:
+    label: Linea, public RPC (read only)
+    url: https://linea-rpc.publicnode.com
+    fallback: [https://linea.drpc.org]
+    cache_s: 60
+  scroll:
+    label: Scroll, public RPC (read only)
+    url: https://scroll-rpc.publicnode.com
+    fallback: [https://scroll.drpc.org]
+    cache_s: 60
+  archive-base:
+    label: Base archive node, dRPC public endpoint (read only)
+    url: https://base.drpc.org
+    cache_s: 3600
+  archive-base-2:
+    label: Base archive node, Tenderly public gateway (read only)
+    url: https://base.gateway.tenderly.co
+    cache_s: 3600
+  archive-optimism:
+    label: Optimism archive node, dRPC public endpoint (read only)
+    url: https://optimism.drpc.org
+    cache_s: 3600
+  archive-optimism-2:
+    label: Optimism archive node, Tenderly public gateway (read only)
+    url: https://optimism.gateway.tenderly.co
+    cache_s: 3600
+  archive-linea:
+    label: Linea archive node, dRPC public endpoint (read only)
+    url: https://linea.drpc.org
+    cache_s: 3600
+  archive-linea-2:
+    label: Linea archive node, Tenderly public gateway (read only)
+    url: https://linea.gateway.tenderly.co
+    cache_s: 3600
+  archive-bsc:
+    label: BNB Chain archive node, Blast public endpoint (read only)
+    url: https://bsc-mainnet.public.blastapi.io
+    cache_s: 3600
+  archive-avalanche:
+    label: Avalanche archive node, Tenderly public gateway (read only)
+    url: https://avalanche.gateway.tenderly.co
+    cache_s: 3600
+  archive-gnosis:
+    label: Gnosis archive node, dRPC public endpoint (read only)
+    url: https://gnosis.drpc.org
+    cache_s: 3600
+  archive-scroll:
+    label: Scroll archive node, dRPC public endpoint (read only)
+    url: https://scroll.drpc.org
+    cache_s: 3600
+  solana:
+    label: Solana, public RPC (read only)
+    url: https://solana-rpc.publicnode.com
+    cache_s: 60
+  block-at:
+    label: DefiLlama block numbers by time, open API
+    url: https://coins.llama.fi/block
+    cache_s: 86400
+  price-at:
+    label: DefiLlama historical prices, open API
+    url: https://coins.llama.fi/prices/historical
+    cache_s: 600
+  defillama-protocol:   # tvl: the history of one protocol or family
+    label: DefiLlama protocol history, open API
+    url: https://api.llama.fi/protocol
+    cache_s: 21600
+    timeout_s: 16      # up to 32 MB
+  defillama-chain-history:
+    label: DefiLlama chain history, open API
+    url: https://api.llama.fi/v2/historicalChainTvl
+    cache_s: 21600
+  # grid-price
+  caiso:
+    label: CAISO OASIS locational marginal prices
+    url: https://oasis.caiso.com/oasisapi/SingleZip
+    cache_s: 86400
+    timeout_s: 15
+    gap_s: 5.5         # it answers 429 to a second request within five seconds (26 Dec 2026)
+  elering:
+    label: Elering day-ahead prices (Nord Pool areas of Estonia, Latvia, Lithuania and Finland)
+    url: https://dashboard.elering.ee/api/nps/price
+    cache_s: 3600
   esplora:   # hashprice: blocks and transactions of Bitcoin; Blockstream runs the same Esplora API
     label: mempool.space Bitcoin block explorer API
     url: https://mempool.space/api
     fallback: [https://blockstream.info/api]
     cache_s: 600
+  esplora-address:   # wallet-balance
+    label: mempool.space Bitcoin block explorer API
+    url: https://mempool.space/api/address
+    fallback: [https://blockstream.info/api/address]
+    cache_s: 60
   esplora-tip:
     label: mempool.space Bitcoin block explorer API (chain tip)
     url: https://mempool.space/api/blocks/tip/height
@@ -279,6 +386,11 @@ sources:
     label: Phishing.Database, active phishing domains (part 2)
     url: https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE2.txt
     cache_s: 21600
+  phishing-links:   # the project asks for few downloads (6 requests a minute at most); four a day are made
+    label: Phishing.Database, active phishing links
+    url: https://phish.co.za/latest/phishing-links-ACTIVE.txt
+    cache_s: 21600
+    timeout_s: 14      # 4.5 MB
   cloudflare-filter:
     label: Cloudflare 1.1.1.2 malware filter
     url: https://security.cloudflare-dns.com/dns-query

@@ -5,20 +5,23 @@ import re
 import socket
 from urllib.parse import urlsplit
 
-from teras import namadomain, senarai
+from teras import namadomain, senarai, tanda
 from teras.arah import only_first
 from teras.balasan import missing, refused, reply, unavailable
 from teras.klien import SourceDown
 from teras.pagar import Blocked, is_public
 from teras.rdap import registered
 
-VERSION = "1.0.0"
-METHOD = ("The host of the link is looked up in Phishing.Database (active phishing domains) and in two filtering resolvers (Cloudflare 1.1.1.2 and Quad9); "
+VERSION = "2.0.0"
+METHOD = ("The link itself is looked up in Phishing.Database (active phishing links), its host in the same project's phishing domains and in two filtering "
+          "resolvers (Cloudflare 1.1.1.2 and Quad9); "
           "the address it resolves to is looked up in Spamhaus DROP and Feodo Tracker. detections = how many of them flag it. The registration date comes "
-          "from the registry over RDAP. Verdict: Malicious from two detections, or one on Phishing.Database; Suspicious on one detection or a domain "
-          "younger than the limit in the configuration; Safe when nothing flags it; Unknown when the name does not exist or has no address, "
-          "and for a link shortener. A name that points to an address that is not public is refused.")
-WHY_DISTINCT = "Never opens the link: counts the named lists that flag its host or address, and gives the domain's age from the registry itself."
+          "from the registry over RDAP. Verdict: Malicious from two detections, or one on Phishing.Database; Suspicious on one detection, a domain "
+          "younger than the limit in the configuration, or a sign in the link (a brand's name on another domain, a name before an @, a program on a bare "
+          "address); Safe when nothing flags it; Unknown when the name does not exist or has no address, "
+          "and for a link shortener. A name that points to an address that is not public is refused. A scan result "
+          "given in the question is read as given: Malicious from two detections, Suspicious on one, else Safe.")
+WHY_DISTINCT = "Never opens the link: counts the named lists that flag the link, its host or its address, and gives the domain's age from the registry itself."
 EXAMPLE = "Is https://example.com/ safe to visit?"
 URL = re.compile(r"\bh(?:tt|xx)ps?://[^\s<>\"'`]+", re.I)
 LITERAL = re.compile(r"(?<![\w.:])\d{1,3}(?:\.\d{1,3}){3}(?![\w]|\.\d)")
@@ -89,6 +92,17 @@ def aged(days):
     return f"{days // 365} years ago" if days >= 730 else f"{days} day{'s' * (days != 1)} ago"
 
 
+def stated(written, host, count, engines):
+    """The verdict on a scan result that the question gives."""
+    verdict = "Malicious" if count > 1 else "Suspicious" if count else "Safe"
+    by = f"{count} of {engines} engines flag it" if engines else f"{count} engine{'s' * (count != 1)} flag{'s' * (count == 1)} it"
+    text = f"Yes, {host} looks safe: {by}." if verdict == "Safe" else f"No, {host} is {verdict.lower()}: {by}."
+    return reply(text, verdict=verdict, method=METHOD, confidence="computed", host=host,
+                 fields={"url": written, "detections": count, "summary": text, "safe": verdict == "Safe"},
+                 limitations=["The number of detections is the one in the question; no list was asked.",
+                              "Engines that agree often share a source, and a new page may not be flagged yet."])
+
+
 async def answer(ask, client):
     written, host = link(ask)
     if not host:
@@ -107,7 +121,9 @@ async def answer(ask, client):
     addresses = [str(literal)] if literal else view.records
     if not all(is_public(address) for address in addresses):
         return refused(f"{host} points to an address that is not public", METHOD)
-    names = senarai.gathered([]) if literal else senarai.name_rows(client, host)
+    if given := tanda.scanned(ask.question):
+        return stated(written, host, *given)
+    names = senarai.gathered([senarai.link(client, written)] if senarai.has_page(written) else []) if literal else senarai.name_rows(client, host, written)
     (rows, unread), (more, missed), birth = await asyncio.gather(
         names, address_hits(client, addresses), age_of(client, host) if not literal else asyncio.sleep(0))
     rows, unread = rows + more, unread + missed
@@ -119,15 +135,18 @@ async def answer(ask, client):
     reached = bool(addresses)
     short = host.removeprefix("www.") in ask.options["shorteners"]
     young = days is not None and days < ask.options["young_days"]
-    if len(hits) > 1 or any(row.key == "phishing-database" for row in hits):
+    odd = tanda.signs(written, host, literal, ask.options)
+    if len(hits) > 1 or any(row.key in ("phishing-database", "phishing-links") for row in hits):
         verdict = "Malicious"
-    elif hits or young:
+    elif hits or young or odd:
         verdict = "Suspicious"
     else:
         verdict = "Safe" if reached and not short else "Unknown"
     born = f"{birth[0]} was registered on {birth[1].day} {birth[1]:%B %Y}, {aged(days)}" if birth else ""
     if hits:
         text = f"No, {host} is not safe to visit: {len(hits)} of {len(rows)} lists flag it, {senarai.sentence(hits)}."
+    elif odd:
+        text = f"No, {host} looks suspicious: {odd[0]}. 0 of {len(rows)} lists flag it."
     elif not exists:
         text = f"Unknown: {host} does not exist in DNS, and 0 of {len(rows)} lists flag it."
     elif not reached:
@@ -139,12 +158,14 @@ async def answer(ask, client):
     else:
         text = f"Yes, {host} looks safe to visit: 0 of {len(rows)} lists flag it for phishing or malware" + (f", and {born}." if born else ".")
     left = others(re.sub(r"\[(?:\.|dot)\]", ".", ask.question, flags=re.I), written_host)
-    notes = [*only_first(host, left), *(f"Not read: {reason}." for reason in unread), "The lists judge the host, not this page of it; the link was not opened.",
+    notes = [*only_first(host, left), *(f"Not read: {reason}." for reason in unread), "The lists judge the host, and one of them the exact link; the page was not opened.",
              *([] if birth else ["The registry gave no registration date, so the age of the domain is not known."])]
-    if left or ((unread or short) and not hits):
+    open_to_all = tanda.on_shared(host, ask.options)
+    notes += [f"Anybody can put a page on {host}; only a link that a list names is known to be bad."] if open_to_all and not hits else []
+    if left or ((unread or short or (open_to_all and not odd)) and not hits):
         rule = "partial"
     else:
-        rule = "single" if len(hits) == 1 else "differs" if young and not hits else "agreed"
+        rule = "single" if len(hits) == 1 else "differs" if (young or odd) and not hits else "agreed"
     return reply(text, verdict=verdict, method=METHOD, confidence=rule,
                  fields={"url": written, "detections": len(hits), "summary": text, "safe": None if verdict == "Unknown" else verdict == "Safe"},
                  host=host, lists_read=len(rows), lists=senarai.table(rows), registered=birth[1] if birth else None, domain_age_days=days,

@@ -9,5 +9,7 @@
  {"id": "kinesis-silver", "params": {"asset": "KAG"}, "feed": "0x3F0543aA057BcAeA152Fe9462Cb3ffaB305a6F8D", "expected": {"attested_reserve": 3677235278000.0}},
  {"id": "solvbtc", "params": {"asset": "SolvBTC"}, "feed": "0xda9258AFc797Cd64d1b6FC651051224cdAB1B25E", "expected": {"attested_reserve": 5815522741.467186}},
  {"id": "unlisted-usdt", "params": {"question": "What reserves back USDT?"}, "verdict": "insufficient_input", "edge": true},
- {"id": "unknown-contract", "params": {"asset": "0x1111111111111111111111111111111111111111"}, "verdict": "not_found", "edge": true}
+ {"id": "unknown-contract", "params": {"asset": "0x1111111111111111111111111111111111111111"}, "verdict": "not_found", "edge": true},
+ {"id": "wbtc-at-block", "params": {"asset": "WBTC", "question": "What was the attested reserve of WBTC at block 21000000?"}, "feed": "0xa81FE04086865e63E12dD3776978E49DEEa2ea4e", "past": 21000000, "expected": {"attested_reserve": 148619432473.12}},
+ {"id": "supply-stated", "params": {"asset": "FDUSD", "question": "The attestation shows 2,050,000,000 in assets and 2,000,000,000 tokens outstanding. Is FDUSD fully backed?"}, "stated": ["2050000000", "2000000000"], "edge": true, "expected": {"reserve_ratio": 1.025, "attested_reserve": 2050000000000000.0}}
 ]

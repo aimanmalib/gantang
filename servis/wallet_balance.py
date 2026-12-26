@@ -1,18 +1,29 @@
-"""Balance of an address or ENS name in a chain's native coin or in one ERC-20 token, read at a numbered block through a public RPC."""
+"""Balance of an address or ENS name in a chain's coin or in one ERC-20 token, at the newest block or at a past one."""
+
 import re
 from decimal import Decimal
 
-from teras import ens, evm
+from teras import bukanevm, ens, evm, lalu
+from teras.ambang import decided
 from teras.balasan import missing, reply
+from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.0.0"
-METHOD = ("The newest block number is read first and every call is made at that block. An ENS name is resolved on Ethereum (EIP-137 namehash, the "
-          "registry's resolver, then its addr() record). The native coin balance is eth_getBalance; a token balance is balanceOf() on the token's "
-          "contract divided by 10^decimals() of that contract. Token symbols are understood only when listed for the chain (config/token.yaml).")
-WHY_DISTINCT = "Reads the balance on chain at a stated block number, resolves ENS names itself, and divides by the token contract's own decimals."
-EXAMPLE = "What is the USDC balance of vitalik.eth on Ethereum?"
+VERSION = "2.0.0"
+METHOD = (
+    "Every call is made at one numbered block: the newest, the block asked, or the last block before the time asked (00:00 UTC for a day). Old blocks are read from "
+    "archive nodes. An ENS name is resolved on Ethereum (EIP-137 namehash, the registry's resolver, then its addr() record). The coin balance is eth_getBalance; a "
+    "token balance is balanceOf() on the token's contract divided by 10^decimals() of that contract. Token symbols are understood only when listed for the chain "
+    "(config/token.yaml, config/nod.yaml). Bitcoin = confirmed outputs received - spent; Solana = getBalance. A raw figure in the question (wei, a hex result) is converted."
+)
+WHY_DISTINCT = "Reads the balance on chain at a stated block, today or years ago, resolves ENS names itself, and divides by the token contract's own decimals."
+EXAMPLE = "What was the USDC balance of vitalik.eth on Ethereum at block 21000000?"
 TOKEN_BEFORE = re.compile(r"\b(?:token|contract|erc-?20)\s*(?:address)?\s*[:=]?\s*$", re.I)
+RESULT = re.compile(
+    r"[\"']?(?:result|balance|balanceOf|returned|returns|raw(?: (?:balance|value|amount))?)[\"']?\W{0,4}(?:is |was |of |value )?[\"'`]?(0x[0-9a-f]{1,64}|\d{7,})\b(?!\.)", re.I
+)
+WEI = re.compile(r"(?<![\w.,])(0x[0-9a-f]+|\d{1,3}(?:,\d{3})+|\d+)\s*wei\b", re.I)
+PLACES = re.compile(r"\b(\d{1,2})[- ]decimals?\b|\bdecimals?\s*(?:\(\))?\s*(?:is|are|of|=|:|returned|returns)?\s*(\d{1,2})\b", re.I)
 
 
 def show(value):
@@ -28,14 +39,17 @@ def holder_and_token(ask):
     """(holder text, token text or '') from the parameters, else from the question."""
     text = ask.question
     holder, token = ask.get("address"), ask.get("token")
+    if found := evm.ADDRESS.search(holder) or ens.NAME.search(holder):  # "0x... (Binance 8)"
+        holder = found.group()
     addresses = [(m.start(), m.group()) for m in evm.ADDRESS.finditer(text)]
     tokens = [address for at, address in addresses if TOKEN_BEFORE.search(text[:at])]
     others = [address for _, address in addresses if address not in tokens]
-    if not holder:
+    if not evm.ADDRESS.fullmatch(holder) and not ens.NAME.fullmatch(holder):
         named = ens.NAME.search(text)
-        holder = others[0] if others else named.group(1) if named else ""
+        holder = others[0] if others else named.group(1) if named else holder
+    others = [address for address in others if address.lower() != holder.lower()]
     if not token:
-        token = tokens[0] if tokens else (others[1] if len(others) > 1 else "")
+        token = tokens[0] if tokens else (others[0] if others else "")
         if not token:
             rest = ens.NAME.sub(" ", evm.ADDRESS.sub(" ", text))
             symbol = evm.target(rest)
@@ -43,60 +57,165 @@ def holder_and_token(ask):
     return holder.strip(), token.strip()
 
 
+def raw_figure(ask):
+    """The reply for a balance the question gives in raw units ("result": "0x1bc16d674ec80000"), or None. A token needs its decimals said, or a listed stablecoin's."""
+    found = RESULT.search(evm.ADDRESS.sub(" ", ask.question)) or WEI.search(ask.question)
+    if not found:
+        return None
+    wei = bool(WEI.search(ask.question))
+    figure = found[1].replace(",", "")
+    raw = int(figure, 16) if figure.lower().startswith("0x") else int(figure)
+    places, token = PLACES.search(ask.question), ask.get("token").upper()
+    chain = lalu.chain_in(ask.question, ask.get("chain")) or evm.settings()["default_chain"]
+    symbol = token or next((name for name in lalu.tokens(chain) if re.search(rf"\b{re.escape(name)}\b", ask.question)), "") or lalu.native(chain)
+    if places:
+        decimals = int(places[1] or places[2])
+    elif wei or symbol == lalu.native(chain).upper():
+        decimals = 18
+    elif (decimals := evm.settings()["cross_chain_decimals"].get(symbol)) is None or (chain == "bsc"):
+        return None
+    amount = Decimal(raw).scaleb(-decimals)
+    return reply(
+        f"The balance is {show(amount)} {symbol}.",
+        value=float(amount),
+        unit=symbol,
+        method=METHOD,
+        confidence="computed",
+        fields={"address": ask.get("address") or None, "chain": chain, "balance": float(amount), "token_symbol": symbol, "as_of": "figure given"},
+        raw_balance=str(raw),
+        decimals=decimals,
+        limitations=[f"Converted from the raw figure in the question ({raw} / 10^{decimals}); no chain was read."],
+    )
+
+
+async def elsewhere(ask, client, chain, address):
+    """Bitcoin and Solana."""
+    name = chain.capitalize()
+    if not address:
+        return missing([f"a {name} address"], EXAMPLE, METHOD)
+    if ask.get("token").upper() not in ("", "BTC", "SOL", "BITCOIN", "SOLANA", "NATIVE"):
+        return missing([f"a coin this service reads on {name} (tokens there are not read; {ask.get('token')[:40]} is one)"], EXAMPLE, METHOD)
+    past = lalu.asked(ask.question, client.now())
+    found = await bukanevm.balance(client, chain, address)
+    if found is None:
+        return missing([f"a valid {name} address ({address} is not one)"], EXAMPLE, METHOD)
+    amount, symbol, raw, decimals, when, reading = found
+    return reply(
+        f"{address} holds {show(amount)} {symbol} on {name}{' now' if past else ''}.",
+        value=float(amount),
+        unit=symbol,
+        method=METHOD,
+        confidence="partial" if past else "single",
+        fields={"address": address, "chain": chain, "balance": float(amount), "token_symbol": symbol, "as_of": when},
+        raw_balance=str(raw),
+        decimals=decimals,
+        evidence=[reading.evidence()],
+        limitations=[*([f"This is the balance now: an old balance on {name} is not read here."] if past else []), "Only the coin itself is read, not tokens."],
+    )
+
+
+async def owner_of(client, holder, chain, block):
+    """(address, ENS name or None, notes, reason when it does not resolve)."""
+    if evm.ADDRESS.fullmatch(holder):
+        return holder, None, [], None
+    name = holder.lower()
+    ens_block = block if chain == "ethereum" and block else (await evm.head(client, "ethereum"))[0]
+    try:
+        found, reason = await ens.resolve(client, name, ens_block)
+    except ens.NotAscii:
+        return None, name, [], f"{holder} is not plain ASCII and is not normalised here"
+    return found, name, ([] if chain == "ethereum" else [f"{name} was resolved on Ethereum; the same address is read on {lalu.label(chain)}."]), reason
+
+
+async def token_state(client, chain, token, address, block, past):
+    """(symbol, decimals, raw balance, reading) of a token, or None when the contract is no token at that block."""
+    abi, at = evm.settings()["abi"], hex(block)
+    try:
+        places, _ = await lalu.read(client, chain, "eth_call", [{"to": token, "data": abi["decimals"]}, at], past)
+        raw, reading = await lalu.read(client, chain, "eth_call", [{"to": token, "data": abi["balance_of"] + evm.address_word(address)}, at], past)
+        symbol, _ = await lalu.read(client, chain, "eth_call", [{"to": token, "data": abi["symbol"]}, at], past)
+    except SourceDown as reason:
+        if "returned nothing" in str(reason):  # the call was answered and the contract refused it
+            return None
+        raise
+    places, raw = evm.words_of(places), evm.words_of(raw)
+    return (evm.text_of(symbol) or "tokens", places[0], raw[0], reading) if places and raw and places[0] <= 36 else None
+
+
 async def answer(ask, client):
-    text = " ".join(part for part in (ask.get("chain"), ask.question) if part)
-    chain = evm.chain_in(text)
-    other = evm.other_chain(text) if chain is None else None
-    if other or (chain is None and ask.get("chain")):
-        return missing([f"a chain this service reads ({evm.chains()}); {other or ask.get('chain')} is not one of them"], EXAMPLE, METHOD)
-    notes = [] if chain else [f"No chain was named, so {evm.settings()['default_chain'].capitalize()} is used."]
+    if converted := raw_figure(ask):
+        return converted
+    if other := bukanevm.place(f"{ask.get('address')} {ask.question}", ask.get("chain")):
+        return await elsewhere(ask, client, *other)
+    chain = lalu.chain_in(ask.question, ask.get("chain"))
+    unknown = evm.other_chain(ask.question) if chain is None else None
+    if unknown or (chain is None and ask.get("chain")):
+        return missing([f"a chain this service reads ({lalu.labels()}, Bitcoin, Solana; not {unknown or ask.get('chain')})"], EXAMPLE, METHOD)
+    notes = [] if chain else ["No chain was named, so Ethereum is used."]
     chain = chain or evm.settings()["default_chain"]
+    where, native = lalu.label(chain), lalu.native(chain)
     holder, token = holder_and_token(ask)
     if not holder:
         return missing(["the address (0x followed by 40 hex digits) or ENS name"], EXAMPLE, METHOD)
-    block, reading = await evm.head(client, chain)
-    name = None
-    if not evm.ADDRESS.fullmatch(holder):
-        if not ens.NAME.fullmatch(holder):
-            return missing([f"an address of 0x and 40 hex digits or an ENS name ({holder} is neither)"], EXAMPLE, METHOD)
-        name = holder.lower()
-        ens_block = block if chain == "ethereum" else (await evm.head(client, "ethereum"))[0]
-        try:
-            resolved, reason = await ens.resolve(client, name, ens_block)
-        except ens.NotAscii:
-            resolved, reason = None, f"{holder} is not plain ASCII and is not normalised here"
-        if resolved is None:
-            return reply(f"No balance: {reason}.", verdict="not_found", method=METHOD, confidence="single",
-                         fields={"address": name, "chain": chain, "balance": None, "token_symbol": None, "as_of": f"block {ens_block}"},
-                         evidence=[reading.evidence(block=block)], limitations=["The name was looked up in the ENS registry on Ethereum."])
-        holder = resolved
-        if chain != "ethereum":
-            notes.append(f"{name} was resolved on Ethereum; the same address is read on {chain.capitalize()}.")
-    address = checksum(holder.lower()[2:])
-    symbol, decimals, contract = evm.settings()["chains"][chain]["native"], 18, None
+    if not evm.ADDRESS.fullmatch(holder) and not ens.NAME.fullmatch(holder):
+        return missing([f"an address of 0x and 40 hex digits or an ENS name ({holder} is neither)"], EXAMPLE, METHOD)
     if token and not evm.ADDRESS.fullmatch(token):
-        listed = evm.listed(chain)
-        if token.upper() == symbol or token.upper() in ("", "NATIVE"):
+        listed, written = lalu.tokens(chain), token.upper().removeprefix("$")
+        inside = evm.ADDRESS.search(token)
+        if inside or written in listed:
+            token = inside.group() if inside else listed[written]
+        elif written in (native.upper(), "NATIVE", "NATIVE COIN", "NONE", "NULL", "N/A", "ETHER", "ETHEREUM", "MATIC", where.upper()):
             token = ""
-        elif token.upper() not in listed:
-            return missing([f"a token listed for {chain.capitalize()} ({', '.join(listed)}) or its contract address; {token} is not listed"], EXAMPLE, METHOD)
         else:
-            token = listed[token.upper()]
+            return missing([f"a token listed for {where} ({', '.join(listed) or 'none'}; not {token}) or its contract address"], EXAMPLE, METHOD)
+    past = lalu.asked(ask.question, client.now())
+    head, reading = await lalu.head(client, chain)
+    if past and past.block is not None and past.block > head:
+        return missing([f"a block that exists (the newest on {where} is {head:,}; {past.block:,} is not there yet)"], EXAMPLE, METHOD)
+    block = head if past is None else past.block if past.block is not None else (await lalu.block_of(client, chain, past.moment))[0]
+    address, name, more, reason = await owner_of(client, holder, chain, head)
+    if address is None:
+        return reply(
+            f"No balance: {reason}.",
+            verdict="not_found",
+            method=METHOD,
+            confidence="single",
+            fields={"address": name, "chain": chain, "balance": None, "token_symbol": None, "as_of": f"block {head}"},
+            evidence=[reading.evidence(block=head)],
+            limitations=["The name was looked up in the ENS registry on Ethereum."],
+        )
+    notes += more + ([f"{name} is resolved with today's ENS record, not the record of that time."] if name and past else [])
+    address, symbol, decimals, contract = checksum(address.lower()[2:]), native, 18, None
     if token:
-        found, _ = await evm.token(client, chain, token, block)
+        found = await token_state(client, chain, token, address, block, bool(past))
         if found is None:
-            return missing([f"a token contract ({token} answers neither totalSupply nor decimals on {chain.capitalize()})"], EXAMPLE, METHOD)
-        raw = await evm.balance(client, chain, token, address, block)
-        symbol, decimals, contract = found.symbol or "tokens", found.decimals, checksum(token.lower()[2:])
+            return missing([f"a token contract ({token} answers neither decimals nor balanceOf on {where} at block {block:,})"], EXAMPLE, METHOD)
+        symbol, decimals, raw, reading = found
+        contract = checksum(token.lower()[2:])
     else:
-        result, _ = await client.rpc(evm.settings()["chains"][chain]["source"], "eth_getBalance", [address, hex(block)])
-        raw = int(result or "0x0", 16)
+        result, reading = await lalu.read(client, chain, "eth_getBalance", [address, hex(block)], bool(past))
+        raw = int(result, 16)
     amount = Decimal(raw).scaleb(-decimals)
     who = f"{name} ({short(address)})" if name else address
-    text = f"{who} holds {show(amount)} {symbol} on {chain.capitalize()} at block {block:,}."
-    return reply(text, value=float(amount), unit=symbol, method=METHOD, confidence="partial" if notes else "single",
-                 fields={"address": address, "chain": chain, "balance": float(amount), "token_symbol": symbol, "as_of": f"block {block}"},
-                 ens_name=name, token_contract=contract, raw_balance=str(raw), decimals=decimals, block=block,
-                 evidence=[reading.evidence(block=block)],
-                 limitations=[*notes, "A balance changes with every transfer; this is the balance at the block named.",
-                              *(["Shown to 6 decimals; raw_balance holds every unit."] if amount != round(amount, 6) else [])])
+    text = f"{who} {'held' if past else 'holds'} {show(amount)} {symbol} on {where} {lalu.written(past, block)}."
+    notes += past.note() if past else []
+    body = reply(
+        text,
+        value=float(amount),
+        unit=symbol,
+        method=METHOD,
+        confidence="partial" if notes else "single",
+        fields={"address": address, "chain": chain, "balance": float(amount), "token_symbol": symbol, "as_of": f"block {block}"},
+        ens_name=name,
+        token_contract=contract,
+        raw_balance=str(raw),
+        decimals=decimals,
+        block=block,
+        evidence=[reading.evidence(block=block)],
+        limitations=[
+            *notes,
+            "A balance changes with every transfer; this is the balance after the block named.",
+            *(["Shown to 6 decimals; raw_balance holds every unit."] if amount != round(amount, 6) else []),
+        ],
+    )
+    return decided(ask.question, body)

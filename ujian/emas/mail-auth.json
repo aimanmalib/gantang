@@ -10,5 +10,7 @@
  {"id": "outlook-dmarc", "params": {"question": "What DMARC policy does outlook.com publish?"}, "dig": ["_dmarc.outlook.com", "TXT"], "expected": {"lookup_ok": true}},
  {"id": "paypal-mail", "params": {"domain": "paypal.com", "record_type": "MX"}, "dig": ["paypal.com", "MX"], "expected": {"lookup_ok": true}},
  {"id": "type-not-read", "params": {"domain": "example.com", "record_type": "BOGUS"}, "verdict": "insufficient_input", "edge": true},
- {"id": "no-domain", "params": {"question": "Is our email set up correctly?"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "no-domain", "params": {"question": "Is our email set up correctly?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "dmarc-as-type", "params": {"domain": "google.com", "record_type": "DMARC"}, "dig": ["_dmarc.google.com", "TXT"], "expected": {"lookup_ok": true}},
+ {"id": "spf-as-type", "params": {"domain": "github.com", "record_type": "SPF"}, "dig": ["github.com", "TXT"], "edge": true, "expected": {"lookup_ok": true}}
 ]

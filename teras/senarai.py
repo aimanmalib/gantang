@@ -101,6 +101,20 @@ async def phishing(client, host):
     return Row("phishing-database", "Phishing.Database", listed, "an active phishing domain", evidence=[part.evidence() for part in parts])
 
 
+def has_page(written):
+    """True for a link to a page; the list of links adds nothing to a bare host, which the other lists judge."""
+    return bool(re.search(r"^h(?:tt|xx)ps?://[^/\s]+/[^\s]", written, re.I))
+
+
+async def link(client, written):
+    """The exact link, with or without its last slash, under http or https."""
+    reading = await client.fetch("phishing-links")
+    bare = re.sub(r"^h(?:tt|xx)ps?://", "", written, flags=re.I).split("#")[0].rstrip("/")
+    host, slash, rest = bare.partition("/")
+    listed = bool(slash) and any(has_line(reading.body, f"{scheme}://{host.lower()}/{rest}{end}".encode()) for scheme in ("http", "https") for end in ("", "/"))
+    return Row("phishing-links", "Phishing.Database links", listed, "this exact link is an active phishing page", evidence=[reading.evidence()])
+
+
 def told_blocked(comments):
     return any(int(code) in BLOCKED_CODES for text in comments for code in re.findall(r"EDE\((\d+)\)", str(text)))
 
@@ -120,8 +134,9 @@ async def quad9(client, host):
     return Row("quad9", "Quad9", message.rcode() == dns.rcode.NXDOMAIN and bool(codes & BLOCKED_CODES), "blocked as a threat", evidence=[evidence])
 
 
-async def name_rows(client, host):
-    return await gathered([kind(client, host) for kind in (phishing, cloudflare, quad9)])
+async def name_rows(client, host, written=""):
+    """`written` = the whole link; without one only the name is looked up."""
+    return await gathered([kind(client, host) for kind in (phishing, cloudflare, quad9)] + ([link(client, written)] if has_page(written) else []))
 
 
 async def addresses_of(client, host):

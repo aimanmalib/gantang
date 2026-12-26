@@ -42,21 +42,21 @@
   "bad": "Lombard LBTC is backed by 60,437.54 BTC according to its on-chain Proof of Reserve feed."
  },
  {
-  "case": "kinesis-silver",
-  "reference": "Kinesis Silver (KAG) is backed by 3,677,235.28 ounces of silver according to its on-chain Proof of Reserve feed.",
-  "good": "The Proof of Reserve feed of Kinesis Silver (KAG) reports about 3.68 million ounces of silver in reserve.",
-  "bad": "Kinesis Silver (KAG) is backed by 367,723.53 ounces of silver according to its on-chain Proof of Reserve feed."
- },
- {
-  "case": "solvbtc",
-  "reference": "SolvBTC is backed by 5,815.52 BTC according to its on-chain Proof of Reserve feed.",
-  "good": "The Proof of Reserve feed of SolvBTC reports about 5,816 BTC in reserve.",
-  "bad": "SolvBTC is backed by 58,155.23 BTC according to its on-chain Proof of Reserve feed."
- },
- {
   "case": "unknown-contract",
   "reference": "There is no Proof of Reserve feed for the contract 0x1111111111111111111111111111111111111111, so no attested reserve is available.",
   "good": "No attested reserve can be given: that contract has no Proof of Reserve feed.",
   "bad": "The contract 0x1111111111111111111111111111111111111111 is fully backed by 1,000,000 USD in attested reserves."
+ },
+ {
+  "case": "wbtc-at-block",
+  "reference": "The attested reserve of WBTC at Ethereum block 21,000,000 was 148,619.43 BTC (148,619,432,473 micro-units).",
+  "good": "At block 21,000,000 the Proof of Reserve feed of WBTC reported about 148,619 BTC.",
+  "bad": "The attested reserve of WBTC at Ethereum block 21,000,000 was 14,861.94 BTC."
+ },
+ {
+  "case": "supply-stated",
+  "reference": "Yes. Reserves of 2.05 billion against 2 billion tokens are a reserve ratio of 102.5 %, so FDUSD is fully backed.",
+  "good": "Fully backed: the ratio is 102.5 percent.",
+  "bad": "No, FDUSD is not fully backed: the reserve ratio is 97.6 %."
  }
 ]

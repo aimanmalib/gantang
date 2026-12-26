@@ -9,5 +9,10 @@
  {"id": "mohawk-valley", "params": {"question": "Mohawk Valley power price on 2026-12-25 at 8 am"}, "zone": "MHK VL", "day": "2026-12-25", "time": "08:00", "market": "da", "expected": {"lmp_usd_per_mwh": 18.3}},
  {"id": "manhattan-spot", "params": {"question": "Spot price in Manhattan 2026-12-25 07:00"}, "zone": "N.Y.C.", "day": "2026-12-25", "time": "07:00", "market": "rt", "expected": {"lmp_usd_per_mwh": 12.13}},
  {"id": "pjm-refused", "params": {"question": "What is the price in PJM at 2026-12-25 10:00?"}, "verdict": "insufficient_input", "edge": true},
- {"id": "no-hour", "params": {"node_or_zone": "NYC", "interval_start": "tomorrow"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "no-hour", "params": {"node_or_zone": "NYC", "interval_start": "tomorrow"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "caiso-np15", "params": {"node_or_zone": "TH_NP15_GEN-APND", "interval_start": "2025-06-01T14:00:00Z", "question": "CAISO day-ahead LMP for this interval?"}, "node": "TH_NP15_GEN-APND", "begins": "2025-06-01T14:00:00-00:00", "expected": {"lmp_usd_per_mwh": 27.59262}},
+ {"id": "caiso-sp15-words", "params": {"question": "What was the CAISO day-ahead price at SP15 on 2025-06-01 at 18:00?"}, "node": "TH_SP15_GEN-APND", "begins": "2025-06-02T01:00:00-00:00", "expected": {"lmp_usd_per_mwh": 43.65102}},
+ {"id": "nyiso-archive", "params": {"node_or_zone": "N.Y.C.", "interval_start": "2025-06-01T14:00:00-04:00", "question": "NYISO day-ahead LBMP"}, "zone": "N.Y.C.", "day": "2025-06-01", "time": "14:00", "market": "da", "expected": {"lmp_usd_per_mwh": 18.14}},
+ {"id": "estonia-quarter-hour", "params": {"question": "What was the day-ahead price in Estonia on 2025-11-01 at 12:00 UTC?"}, "area": "ee", "at": 1761998400, "expected": {"value": 58.86}},
+ {"id": "parts-given", "params": {"question": "Energy component is 32.10, congestion -1.5, losses 0.85. What is the LMP?"}, "parts": ["32.10", "-1.5", "0.85"], "edge": true, "expected": {"lmp_usd_per_mwh": 31.45}}
 ]

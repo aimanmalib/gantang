@@ -7,33 +7,45 @@ from teras import namadomain, surel
 from teras.balasan import missing, refused, reply
 from teras.pagar import is_public
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("The record asked is looked up at two public resolvers over HTTPS (Cloudflare and Google); lookup_ok is true when the DNS status is NOERROR "
           "(RFC 1035), whether or not records of that type exist. SPF is the domain's TXT record that starts v=spf1; its DNS-querying terms (include, a, "
           "mx, ptr, exists, redirect) are counted through every include against the limit of 10 (RFC 7208). DMARC is the TXT record at _dmarc.<domain> "
-          "(RFC 7489). DKIM keys are looked for at the selectors listed in the configuration (RFC 6376); a selector that is not listed is not found.")
+          "(RFC 7489). A record named by its use (SPF, DMARC, DKIM, MTA-STS, TLS-RPT, BIMI) is a TXT record at the name that holds it. "
+          "DKIM keys are looked for at the selectors listed in the configuration (RFC 6376); a selector that is not listed is not found.")
 WHY_DISTINCT = "Counts SPF lookups through every include against the RFC limit, reads the DMARC policy tags and DKIM selectors, at two resolvers."
 EXAMPLE = "Does example.com have a DMARC record?"
-FOCUS = {"dmarc": r"\bdmarc\b", "spf": r"\bspf\b|sender policy", "dkim": r"\bdkim\b|domainkey", "mx": r"\bmx\b|mail (?:server|exchanger)s?"}
-TYPES = ("TXT", "MX", "A", "AAAA", "NS", "CNAME", "SOA", "CAA")
+FOCUS = {"dmarc": r"\bdmarc\b", "spf": r"\bspf\b|sender policy", "dkim": r"\bdkim\b|domainkey", "mx": r"\bmx\b|mail (?:server|exchanger)s?",
+         "mta-sts": r"\bmta[- ]?sts\b", "tls-rpt": r"\btls[- ]?rpt\b", "bimi": r"\bbimi\b"}
+TYPES = ("AAAA", "CNAME", "TXT", "SOA", "CAA", "SRV", "PTR", "MX", "NS", "DS", "A")
+HELD_AT = {"dmarc": "_dmarc", "mta-sts": "_mta-sts", "tls-rpt": "_smtp._tls", "bimi": "default._bimi"}   # names that hold a TXT record of their own
+
+PREFIX = re.compile(r"^(?:_dmarc|_mta-sts|_smtp\._tls|[\w-]+\._bimi|[\w-]+\._domainkey)\.", re.I)
 
 
 def subject(ask):
-    """(domain, focus) from the parameters or the question."""
+    """(domain, focus, the longer name that was asked, such as _dmarc.example.com, or None) from the parameters or the question."""
     given = re.sub(r"^[a-z]+://|^.*@", "", ask.get("domain"), flags=re.I).split("/")[0]
     names = [m.group().rstrip(".") for m in namadomain.DOMAIN.finditer(ask.question)]
     literal = re.search(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]*::[0-9a-f:]*)(?![\w.:])", ask.question, re.I)
     domain = given or next((name for name in names if "@" not in name), "") or (literal.group() if literal else "")
-    domain = re.sub(r"^(?:_dmarc|[\w-]+\._domainkey)\.", "", domain, flags=re.I)
+    whole = domain
+    domain = PREFIX.sub("", domain)
     focus = [key for key, pattern in FOCUS.items() if re.search(pattern, ask.question, re.I)]
-    return domain, focus
+    return domain, focus, whole if whole != domain else None
+
+
+def type_of(given):
+    """(DNS type or "", what the record is for or None) of the parameter: "TXT", "mx record", "DMARC", "TXT (SPF)"; ("", None) when none is known."""
+    use = next((key for key, pattern in FOCUS.items() if key != "mx" and re.search(pattern, given, re.I)), None)
+    return next((kind for kind in TYPES if re.search(rf"\b{kind}\b", given, re.I)), "TXT" if use else ""), use
 
 
 def lookup_name(domain, focus, asked_type, selector):
     if asked_type and asked_type != "TXT":
         return domain, asked_type
-    if focus[:1] == ["dmarc"]:
-        return f"_dmarc.{domain}", "TXT"
+    if focus and focus[0] in HELD_AT:
+        return f"{HELD_AT[focus[0]]}.{domain}", "TXT"
     if focus[:1] == ["dkim"] and selector:
         return f"{selector}._domainkey.{domain}", "TXT"
     if focus[:1] == ["mx"] and not asked_type:
@@ -48,7 +60,7 @@ async def views(client, name, kind):
 
 async def answer(ask, client):
     rule = ask.options
-    domain, focus = subject(ask)
+    domain, focus, whole = subject(ask)
     if not domain:
         return missing(["the email domain"], EXAMPLE, METHOD)
     try:
@@ -65,11 +77,12 @@ async def answer(ask, client):
         domain = namadomain.ascii_name(domain)
     except namadomain.NotAName:
         return missing([f"a valid domain name ({domain} is not one)"], EXAMPLE, METHOD)
-    asked_type = ask.get("record_type").upper()
-    if asked_type and asked_type not in TYPES:
-        return missing([f"a record type this service reads ({', '.join(TYPES)}); {asked_type} is not one"], EXAMPLE, METHOD)
+    asked_type, use = type_of(ask.get("record_type"))
+    if ask.get("record_type") and not asked_type:
+        return missing([f"a record type this service reads ({', '.join(TYPES)}, SPF, DMARC, DKIM; not {ask.get('record_type')[:40]})"], EXAMPLE, METHOD)
+    focus = list(dict.fromkeys([use, *focus] if use else focus))
     selector = next((m[1] for m in re.finditer(r"\bselector\s+[\"']?([\w-]+)", ask.question, re.I)), None)
-    name, kind = lookup_name(domain, focus, asked_type, selector)
+    name, kind = (whole.lower().rstrip("."), asked_type or "TXT") if whole else lookup_name(domain, focus, asked_type, selector)
     seen = await views(client, name, kind)
     status = seen[0].status
     ok = status == "NOERROR"

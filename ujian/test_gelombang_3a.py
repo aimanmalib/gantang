@@ -102,11 +102,11 @@ def test_proxy_statements_narrow_to_one_form():
     ],
 )
 def test_interval_start_in_market_time(text, local):
-    assert grid_price.moment(text, ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M") == local
+    assert grid_price.moment(text, ZoneInfo("America/New_York"), dt.datetime(2026, 12, 26, tzinfo=dt.UTC)).strftime("%Y-%m-%d %H:%M") == local
 
 
 def test_a_time_without_an_hour_is_no_interval():
-    assert grid_price.moment("2026-12-25", ZoneInfo("America/New_York")) is None
+    assert grid_price.moment("2026-12-25", ZoneInfo("America/New_York"), dt.datetime(2026, 12, 26, tzinfo=dt.UTC)) is None
 
 
 def test_real_time_takes_the_interval_that_contains_the_hour():

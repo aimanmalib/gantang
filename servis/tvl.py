@@ -1,17 +1,20 @@
 """Total value locked in a DeFi protocol, a chain or one Uniswap pool, in US dollars."""
 import asyncio
+import datetime as dt
 import re
 
-from teras import evm, llama, tasik
+from teras import evm, lalu, llama, tasik
+from teras.ambang import decided
 from teras.balasan import missing, reply
 
-VERSION = "1.1.1"
+VERSION = "2.0.0"
 METHOD = ("A protocol's value is the figure DefiLlama lists for it; a protocol with several versions (Aave V1, V2, V3 ...) is the sum of them, each given. "
           "Borrowed amounts, staked governance tokens and pool2 are not added. On a chain: the part of the protocol on that chain. A chain's value is the "
-          "sum of the protocols on it as DefiLlama counts it. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the "
+          "sum of the protocols on it as DefiLlama counts it. For a past day the figure is DefiLlama's daily history: the last reading not after 00:00 UTC of the day, or "
+          "the time, asked. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the "
           "tokens the Uniswap pool contract holds x their prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price).")
 WHY_DISTINCT = "Adds up a protocol's versions and shows each, gives the part on one chain apart, and reads a single pool from its contract at a numbered block."
-EXAMPLE = "What is the TVL of Aave on Arbitrum?"
+EXAMPLE = "What was the TVL of Aave on Arbitrum on 1 June 2025?"
 PAIR = re.compile(r"\b([A-Za-z][A-Za-z0-9.]{1,9})\s?[/-]\s?([A-Za-z][A-Za-z0-9.]{1,9})\b")
 EVERYTHING = re.compile(r"\b(?:total|whole|entire|overall|all)\b.*\b(?:defi|chains)\b|\bdefi\b.*\b(?:total|overall|tvl)\b", re.I)
 WRAPPED = {"ETH": "WETH", "BTC": "WBTC", "MATIC": "WPOL", "POL": "WPOL"}
@@ -19,23 +22,8 @@ WRAPPED = {"ETH": "WETH", "BTC": "WBTC", "MATIC": "WPOL", "POL": "WPOL"}
 
 CHANGE = re.compile(r"\b(?:chang\w+|drop\w*|grow\w*|grew|fall\w*|fell|ris(?:e|ing)|rose|"
                     r"trend\w*|24 ?h\w*|last (?:day|week|month|year)|this (?:week|month|year)|yesterday)\b", re.I)
-LIMIT = re.compile(r"\b(above|over|exceed\w*|(?:more|greater|higher|larger|bigger) than|below|under|(?:less|lower|smaller) than)\s+(?:usd\s*|us)?\$?\s?(\d[\d,]*(?:\.\d+)?)\s*"
-                   r"(k|m|b|t|thousand|million|billion|trillion|bn|mn)?\b", re.I)
-SCALE = {"k": 1e3, "t": 1e12, "m": 1e6, "b": 1e9, "thousand": 1e3, "trillion": 1e12}
 WITHOUT = re.compile(r"\b(?:exclud\w+|except|without|minus|left out|leaving out|not counting)\b", re.I)
 LEFT_OUT = re.compile(r"\bnot\s+(?:the\s+|for\s+|on\s+)?[A-Z][\w.]*(?=\s*(?:,|but\b))")
-
-
-def decided(question, body):
-    """The reply with a yes or no in front when the question sets a limit ("above $10 billion?")."""
-    limit = LIMIT.search(question)
-    if not limit or body.get("value") is None or not re.search(r"(?:^|[.,;:]\s*)(?:is|are|does|do|has|have)\b", question, re.I):
-        return body
-    unit = (limit[3] or "").lower()
-    bar = float(limit[2].replace(",", "")) * (SCALE.get(unit) or SCALE.get(unit[:1], 1))
-    more = re.match(r"above|over|exceed|more|greater|higher|larger|bigger", limit[1], re.I)
-    lead = "Yes, " if (body["value"] > bar if more else body["value"] < bar) else "No, "
-    return {key: lead + re.sub(r"^The ", "the ", value) if value == body["answer"] and isinstance(value, str) else value for key, value in body.items()}
 
 
 def money(value):
@@ -96,6 +84,39 @@ async def pool_reply(ask, client, text, named):
     return await on_chain(client, list(dict.fromkeys(pools)), goal.chain, block, reading, rule, label)
 
 
+def told_past(what, seen):
+    """The sentence for one day, or for two days with the change between them. `seen` = [(moment, dollars)]."""
+    days = [f"{moment.day} {moment:%B %Y}" for moment, _ in seen]
+    if len(seen) == 1:
+        return f"{what}: {money(seen[0][1])} on {days[0]}."
+    first, last = seen[0][1], seen[1][1]
+    change = f", {'up' if last >= first else 'down'} {money(abs(last - first))} ({abs(last / first - 1) * 100:.1f}%)" if first else ""
+    return f"The total value locked in {what} was {money(first)} on {days[0]} and {money(last)} on {days[1]}{change}."
+
+
+async def was(client, item, chain, moments, same_chain, slugs, notes):
+    """The figure of a protocol or chain on a past day, or on two. `chain` = only the part on that chain."""
+    held, reading = await llama.history(client, item, slugs)
+    days, what = held["all"], item.name
+    if chain:
+        names, what = same_chain.get(chain.name, [llama.plain(chain.name)]), f"{item.name} on {chain.name}"
+        days = next((rows for name, rows in held["on"].items() if llama.plain(name) in names), [])
+    found = [llama.on_day(days, moment) for moment in moments]
+    if not days or None in found:
+        first = dt.datetime.fromtimestamp(days[0][0], dt.UTC) if days else None
+        since = f"; its history there starts on {first.day} {first:%B %Y}" if first else ""
+        return reply(f"DefiLlama has no figure for {what} on that day{since}.", verdict="not_found", method=METHOD, confidence="single", evidence=[reading.evidence()],
+                     fields={"protocol_or_chain": item.name, "tvl_usd": None, "chain_tvl_usd": None, "as_of": moments[0].date().isoformat()}, limitations=notes)
+    seen = [(moment, value) for moment, (value, _) in zip(moments, found, strict=True)]
+    value = seen[-1][1]
+    whole = llama.on_day(held["all"], moments[-1]) if chain else found[-1]
+    return reply(told_past(what, seen), value=round(value, 2), unit="USD", method=METHOD, confidence="partial" if notes else "single",
+                 fields={"protocol_or_chain": item.name, "tvl_usd": round(whole[0], 2) if whole else None, "chain_tvl_usd": round(value, 2) if chain else None,
+                         "as_of": found[-1][1].strftime("%Y-%m-%dT%H:%M:%SZ")},
+                 readings=[{"as_of": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "tvl_usd": round(dollars, 2)} for dollars, when in found], evidence=[reading.evidence()],
+                 limitations=[*notes, "DefiLlama keeps one figure a day, taken at about 00:00 UTC, and may correct an old one later."])
+
+
 def told(items):
     """One sentence for [(name, dollars)], the first with the full words."""
     (name, value), *more = items
@@ -134,8 +155,13 @@ async def looked_up(ask, client):
     held = [item for item in found if item.kind != "chain"]
     if not held and (not found or re.search(r"\b(?:pools?|token|liquidity)\b", whole, re.I)) and (body := await pool_reply(ask, client, whole, held)):
         return body
+    past = lalu.asked(ask.question, client.now())
+    if past and past.moment and found and not WITHOUT.search(whole):
+        moments = lalu.two(ask.question, client.now()) or [past.moment]
+        return await was(client, (held or on)[0], on[0] if held and on else None, moments, rule["same_chain"], rule["history_slug"], past.note() if len(moments) == 1 else [])
     stamp, evidence = listing.retrieved_at, [listing.evidence()]
     notes = ["DefiLlama renews its figures about once an hour; value moves with token prices.",
+             *(["This is the value now, not the value at the block named."] if past and past.block is not None else []),
              *(["This is the value now; its change over time is not given."] if CHANGE.search(whole) else [])]
     if held:
         minus = bool(WITHOUT.search(whole))

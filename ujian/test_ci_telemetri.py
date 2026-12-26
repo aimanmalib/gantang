@@ -251,7 +251,7 @@ def test_the_log_line_holds_an_outline_and_no_words():
     from app import outline
     service = katalog.live()["patch-check"]
     line = outline(service, {"question": "Did secretword/tool PR 12 pass? https://github.com/x/y", "patch": "secretword", "other-secret": "1"})
-    assert line == "given=question+patch size=000 has=url+github+slug+digits+asks+outcome+points" and "secret" not in line
+    assert line == "given=question+patch size=000 has=url+github+slug+digits+asks+outcome+points+past+yesno" and "secret" not in line
 
 
 @pytest.mark.parametrize(("question", "start"), [

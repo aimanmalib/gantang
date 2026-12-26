@@ -18,34 +18,10 @@
   "bad": "The real-time price in the NYISO West (Zone A) zone at 15:00 on 25 December 2026 was $61.75 per MWh."
  },
  {
-  "case": "capital-param",
-  "reference": "The day-ahead price in the NYISO Capital zone at 07:00 on 24 December 2026 was $28.68 per MWh.",
-  "good": "Capital: $28.68/MWh (day-ahead, 07:00 on 24 December 2026).",
-  "bad": "The day-ahead price in the NYISO Capital zone at 07:00 on 24 December 2026 was $96.10 per MWh."
- },
- {
   "case": "hudson-valley-rt",
   "reference": "The real-time price in the NYISO Hudson Valley zone at 12:30 on 24 December 2026 was $30.18 per MWh.",
   "good": "Hudson Valley: $30.18/MWh (real-time, 12:30 on 24 December 2026).",
   "bad": "The real-time price in the NYISO Hudson Valley zone at 12:30 on 24 December 2026 was $3.05 per MWh."
- },
- {
-  "case": "dunwoodie-offset",
-  "reference": "The day-ahead price in the NYISO Dunwoodie zone at 14:00 New York time on 24 December 2026 was $31.42 per MWh.",
-  "good": "Dunwoodie: $31.42/MWh (day-ahead, 14:00 New York time on 24 December 2026).",
-  "bad": "The day-ahead price in the NYISO Dunwoodie zone at 14:00 New York time on 24 December 2026 was $110.00 per MWh."
- },
- {
-  "case": "genesee-midnight",
-  "reference": "The day-ahead price in the NYISO Genesee zone at 00:00 on 25 December 2026 was $16.82 per MWh.",
-  "good": "Genesee: $16.82/MWh (day-ahead, 00:00 on 25 December 2026).",
-  "bad": "The day-ahead price in the NYISO Genesee zone at 00:00 on 25 December 2026 was $75.20 per MWh."
- },
- {
-  "case": "mohawk-valley",
-  "reference": "The day-ahead price in the NYISO Mohawk Valley zone at 08:00 on 25 December 2026 was $18.30 per MWh.",
-  "good": "Mohawk Valley: $18.30/MWh (day-ahead, 08:00 on 25 December 2026).",
-  "bad": "The day-ahead price in the NYISO Mohawk Valley zone at 08:00 on 25 December 2026 was $81.60 per MWh."
  },
  {
   "case": "manhattan-spot",
@@ -55,8 +31,32 @@
  },
  {
   "case": "pjm-refused",
-  "reference": "PJM prices are not available here; only NYISO zones in New York are covered.",
-  "good": "No price for PJM: the source covers the New York market (NYISO) only.",
+  "reference": "PJM prices are not available here; other markets such as NYISO and CAISO are covered.",
+  "good": "No price for PJM: the sources cover NYISO, CAISO and the Baltic area.",
   "bad": "The price in PJM at 10:00 on 25 December 2026 was $42.00 per MWh."
+ },
+ {
+  "case": "caiso-np15",
+  "reference": "The CAISO day-ahead LMP at TH_NP15_GEN-APND for the hour starting 2025-06-01 14:00 UTC was $27.59 per MWh.",
+  "good": "NP15: $27.59/MWh (day-ahead, 07:00 Pacific time on 1 June 2025).",
+  "bad": "The CAISO day-ahead LMP at TH_NP15_GEN-APND for the hour starting 2025-06-01 14:00 UTC was $72.95 per MWh."
+ },
+ {
+  "case": "caiso-sp15-words",
+  "reference": "The CAISO day-ahead price at SP15 on 1 June 2025 at 18:00 was $43.65 per MWh.",
+  "good": "SP15: $43.65/MWh (day-ahead, 18:00 on 1 June 2025).",
+  "bad": "The CAISO day-ahead price at SP15 on 1 June 2025 at 18:00 was $4.37 per MWh."
+ },
+ {
+  "case": "nyiso-archive",
+  "reference": "The NYISO day-ahead LBMP in the New York City zone at 14:00 on 1 June 2025 was $18.14 per MWh.",
+  "good": "New York City: $18.14/MWh (day-ahead, 14:00 on 1 June 2025).",
+  "bad": "The NYISO day-ahead LBMP in the New York City zone at 14:00 on 1 June 2025 was $81.40 per MWh."
+ },
+ {
+  "case": "estonia-quarter-hour",
+  "reference": "The day-ahead price in Estonia at 12:00 UTC on 1 November 2025 was €58.86 per MWh.",
+  "good": "Estonia: €58.86/MWh (day-ahead, 12:00 UTC on 1 November 2025).",
+  "bad": "The day-ahead price in Estonia at 12:00 UTC on 1 November 2025 was €158.60 per MWh."
  }
 ]

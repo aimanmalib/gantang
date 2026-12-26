@@ -3,7 +3,7 @@
 import re
 from decimal import Decimal
 
-from teras import ens, evm
+from teras import ens, evm, lalu
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
@@ -68,7 +68,7 @@ def claimed(text, native, gwei):
 
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("chain"), ask.question) if part)
-    chain, nodes = evm.chain_in(text), ask.options["nodes"]
+    chain, nodes = evm.chain_in(text) or lalu.chain_in("", ask.get("chain")), ask.options["nodes"]
     other = evm.other_chain(text) if chain is None else None
     if other or (chain is None and ask.get("chain")) or (chain and chain not in nodes):
         return missing(

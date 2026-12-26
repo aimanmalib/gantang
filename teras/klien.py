@@ -70,6 +70,7 @@ class Client:
         self._pool = None
         self._cache = OrderedDict()
         self._locks = {}
+        self._last = {}
 
     def now(self):
         return dt.datetime.now(dt.UTC)
@@ -90,6 +91,11 @@ class Client:
         reply, _ = await dns.asyncquery.udp_with_fallback(dns.message.from_wire(query), address, timeout=limits()["upstream_timeout_s"] / 2)
         return reply.to_wire()
 
+    async def _pause(self, seconds):
+        """Wait between two requests to a source that takes only one in `gap_s` seconds."""
+        if seconds > 0:
+            await asyncio.sleep(seconds)
+
     async def _once(self, key, seconds, read):
         """One reading per key while it is fresh; callers that arrive together share it."""
         lock = self._locks.setdefault(key, asyncio.Lock())
@@ -108,10 +114,12 @@ class Client:
             if not lock.locked():
                 self._locks.pop(key, None)
 
-    async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False, path="", fresh=False, empty=None):
+    async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False, path="", fresh=False, empty=None, shrink=None, part=""):
         """Read a configured source. Tries its fallback addresses in order. `errors_ok` keeps a JSON reply that carries an "error" member; `path` is
         added to the configured address. `fresh` reads the source again whatever the cache holds. `empty` is the HTTP status (or a tuple of them) by which this source says
-        that nothing matches; its reply is then a reading like any other."""
+        that nothing matches; its reply is then a reading like any other. `shrink` turns the bytes into fewer bytes before they are kept: a long history is
+        up to 32 MB, and the cache holds many readings; `part` names what is kept when the same address
+        is shrunk in several ways."""
         entry = sources()[source]
         usable = (200, *empty) if isinstance(empty, tuple) else (200, empty)
         body = None if payload is None else json.dumps(payload, sort_keys=True).encode()
@@ -121,16 +129,27 @@ class Client:
         query = path + (("?" + urlencode(params)) if params else "")
 
         async def read():
+            if gap := entry.get("gap_s"):
+                async with self._locks.setdefault(("gap", source), asyncio.Lock()):
+                    await self._pause(self._last.get(source, -gap) + gap - time.monotonic())
+                    try:
+                        return await ask()
+                    finally:
+                        self._last[source] = time.monotonic()
+            return await ask()
+
+        async def ask():
             for base in [entry["url"], *entry.get("fallback", [])]:
                 try:
                     status, content = await self._http("GET" if body is None else "POST", base + query, sent, body)
                 except (httpx.HTTPError, OSError):
                     continue
                 if status in usable and not (body and not errors_ok and b'"error"' in content[:2000]):
-                    return Reading(source, entry["label"], base + query, content, stamp(self.now()))
+                    held = await asyncio.to_thread(shrink, content) if shrink else content
+                    return Reading(source, entry["label"], base + query, held, stamp(self.now()))
             raise SourceDown(f"{entry['label']} did not answer")
 
-        return await self._once((source, query, body), 0 if fresh else entry["cache_s"], read)
+        return await self._once((source, query, body, part), 0 if fresh else entry["cache_s"], read)
 
     async def eth_call(self, chain, address, data):
         payload = {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": address, "data": data}, "latest"]}

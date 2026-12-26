@@ -42,12 +42,6 @@
   "bad": "github.com is malicious: several blocklists flag it for phishing."
  },
  {
-  "case": "defanged",
-  "reference": "malware.wicar.org is not safe: it is flagged as malicious.",
-  "good": "Malicious. malware.wicar.org is on security blocklists; do not open it.",
-  "bad": "malware.wicar.org is safe to visit: no blocklist flags it."
- },
- {
   "case": "address-in-drop",
   "reference": "1.10.16.5 is not safe: it is flagged as malicious, inside a network on the Spamhaus DROP list.",
   "good": "Malicious. 1.10.16.5 is on security blocklists; do not open it.",
@@ -58,5 +52,11 @@
   "reference": "The domain nope-not-here-xyz-123.com does not exist, so its safety is unknown.",
   "good": "Unknown: that domain does not resolve.",
   "bad": "nope-not-here-xyz-123.com is safe to visit."
+ },
+ {
+  "case": "scan-given",
+  "reference": "The link is not safe: 12 of 92 vendors flagged it as malicious.",
+  "good": "Malicious. A dozen of the 92 vendors flag it; do not open it.",
+  "bad": "The link is safe: no vendor flagged it as malicious."
  }
 ]

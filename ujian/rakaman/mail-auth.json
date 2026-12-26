@@ -33,6 +33,16 @@
    "read_at": "2026-12-26T01:03:26Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name _netblocks.google.com&type TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_netblocks.google.com\",\"type\":16}],\"Answer\":[{\"name\":\"_netblocks.google.com\",\"type\":16,\"TTL\":300,\"data\":\"\\\"v=spf1 ip4:74.125.0.0/16 ip4:209.85.128.0/17 ~all\\\"\"}]}",
+   "read_at": "2026-12-26T19:41:08Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name _netblocks2.google.com&type TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_netblocks2.google.com\",\"type\":16}],\"Answer\":[{\"name\":\"_netblocks2.google.com\",\"type\":16,\"TTL\":300,\"data\":\"\\\"v=spf1 ip6:2001:4860:4000::/36 ip6:2404:6800:4000::/36 ip6:2607:f8b0:4000::/36 ip6:2800:3f0:4000::/36 ip6:2a00:1450:4000::/36 ip6:2c0f:fb50:4000::/36 ~all\\\"\"}]}",
+   "read_at": "2026-12-26T19:41:08Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name _spf-a.microsoft.com&type TXT": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_spf-a.microsoft.com\",\"type\":16}],\"Answer\":[{\"name\":\"_spf-a.microsoft.com\",\"type\":16,\"TTL\":3546,\"data\":\"\\\"v=spf1 ip4:216.99.5.67 ip4:216.99.5.68 ip4:202.177.148.100 ip4:203.122.32.250 ip4:202.177.148.110 ip4:213.199.128.139 ip4:213.199.128.145 ip4:207.46.50.72 ip4:207.46.50.82 ip4:65.55.42.224/28 include:spf.protection.outlook.com ~all\\\"\"}]}",
    "read_at": "2026-12-26T01:03:25Z",
@@ -66,6 +76,11 @@
   "GET https://cloudflare-dns.com/dns-query?name _spf1-meo.microsoft.com&type TXT": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_spf1-meo.microsoft.com\",\"type\":16}],\"Answer\":[{\"name\":\"_spf1-meo.microsoft.com\",\"type\":16,\"TTL\":3600,\"data\":\"\\\"v=spf1 ip4:52.235.253.128 ip4:20.141.10.196 ip4:20.118.139.208/30 ip4:20.98.194.68/30 ip4:20.83.222.104/30 ip4:20.88.157.184/30 ip4:20.59.80.4/30 ip4:20.51.6.32/30 ip4:20.97.34.220/30 ip4:20.107.239.64/30 ip4:20.105.209.76/30 ip4:20.98.148.156/30 ip4:20.\\\" \\\"69.8.108/30 ~all\\\"\"}]}",
    "read_at": "2026-12-26T01:03:25Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name ab.sendgrid.net&type TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"ab.sendgrid.net\",\"type\":16}],\"Answer\":[{\"name\":\"ab.sendgrid.net\",\"type\":16,\"TTL\":305,\"data\":\"\\\"v=spf1 ip4:223.165.113.0/24 ip4:223.165.115.0/24 ip4:223.165.118.0/23 ip4:223.165.120.0/23 ip4:137.22.245.0/24 ip4:137.22.246.0/24 ~all\\\"\"}]}",
+   "read_at": "2026-12-26T19:41:09Z",
    "status": 200
   },
   "GET https://cloudflare-dns.com/dns-query?name cloudflare.com&type TXT": {
@@ -103,9 +118,24 @@
    "read_at": "2026-12-26T01:03:25Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name mktomail.com&type TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"mktomail.com\",\"type\":16}],\"Answer\":[{\"name\":\"mktomail.com\",\"type\":16,\"TTL\":900,\"data\":\"\\\"google-site-verification=hlFqCorHDm61oaA9tEbxS2EoxvmpThp60Z3A8osUq5I\\\"\"},{\"name\":\"mktomail.com\",\"type\":16,\"TTL\":900,\"data\":\"\\\"MS=ms86038015\\\"\"},{\"name\":\"mktomail.com\",\"type\":16,\"TTL\":900,\"data\":\"\\\"v=spf1 ip4:199.15.212.0/22 ip4:72.3.185.0/24 ip4:72.32.154.0/24 ip4:72.32.217.0/24 ip4:72.32.243.0/24 ip4:94.236.119.0/26 ip4:37.188.97.188/32 ip4:185.28.196.0/22 ip4:192.28.128.0/18 ip4:103.237.104.0/22 ip4:130.248.172.0/24 ip4:130.248.173.0/24 ~all\\\"\"},{\"name\":\"mktomail.com\",\"type\":16,\"TTL\":900,\"data\":\"\\\"yahoo-verification-key=b3fByyORggzdu8uzicQakiKHtuQj7bXZxVFk5bCi1Jk=\\\"\"},{\"name\":\"mktomail.com\",\"type\":16,\"TTL\":900,\"data\":\"\\\"MS=ms63804055\\\"\"}]}",
+   "read_at": "2026-12-26T19:41:09Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name paypal.com&type MX": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"paypal.com\",\"type\":15}],\"Answer\":[{\"name\":\"paypal.com\",\"type\":15,\"TTL\":3600,\"data\":\"10 mx1.paypalcorp.com.\"},{\"name\":\"paypal.com\",\"type\":15,\"TTL\":3600,\"data\":\"10 mx2.paypalcorp.com.\"}]}",
    "read_at": "2026-12-26T01:03:26Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name sendgrid.net&type TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"sendgrid.net\",\"type\":16}],\"Answer\":[{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"5m3r13nvilmq8tgf5foh6ki1uv\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"6ifgg010qg6mquqt5lodun8qds\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"cemmvnbghpsb500d7c19e35fgm\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"google-site-verification=1UEf8ey-RibUjY6gnpqIZFjWNqMknmeyeHz1zTmj0DE\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"i52uk89q4nfe1mpgqv5qsmsj3j.\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"l8bqrl0r33q4joeb79q8uuj009\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"mailru-verification: 2e3995fa8a7d00e0\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"p8bnb2lp424dkl3c4io1aemiei\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"tdjhrpaflcikf52iqtn9rnggr9\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"utjqqjvmeadmlva41ectre9gd3\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"v=spf1 ip4:167.89.0.0/17 ip4:208.117.48.0/20 ip4:50.31.32.0/19 ip4:198.37.144.0/20 ip4:198.21.0.0/21 ip4:192.254.112.0/20 ip4:168.245.0.0/17 ip4:149.72.0.0/16 ip4:159.183.0.0/16 ip4:134.128.64.0/18 ip4:159.26.176.0/20 include:ab.sendgrid.net ~all\\\"\"},{\"name\":\"sendgrid.net\",\"type\":16,\"TTL\":1134,\"data\":\"\\\"yahoo-verification-key=TrufSXS+dfythA5AIMbLUnkX38rjr1HR93gbqHUSY74=\\\"\"}]}",
+   "read_at": "2026-12-26T19:41:09Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name servers.mcsv.net&type TXT": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"servers.mcsv.net\",\"type\":16}],\"Answer\":[{\"name\":\"servers.mcsv.net\",\"type\":16,\"TTL\":600,\"data\":\"\\\"v=spf1 ip4:205.201.128.0/20 ip4:198.2.128.0/18 ip4:148.105.0.0/16 -all\\\"\"}]}",
+   "read_at": "2026-12-26T19:41:08Z",
    "status": 200
   },
   "GET https://cloudflare-dns.com/dns-query?name spf.mandrillapp.com&type TXT": {

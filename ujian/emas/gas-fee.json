@@ -9,5 +9,10 @@
  {"id": "arbitrum-one-words", "params": {"question": "Arbitrum One gas price in gwei"}, "chain": "arbitrum", "expected": {"gas_price_gwei": 0.02, "transfer_fee_usd": 0.000669}},
  {"id": "no-chain-named", "params": {"question": "current gas price"}, "chain": "ethereum", "edge": true, "expected": {"gas_price_gwei": 0.06943494, "transfer_fee_usd": 0.002323}},
  {"id": "solana-refused", "params": {"question": "What is the gas fee on Solana?"}, "verdict": "insufficient_input", "edge": true},
- {"id": "bnb-param-refused", "params": {"chain": "BNB Chain"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "base-fee-at-block", "params": {"question": "What was the base fee on Ethereum at block 21,000,000?"}, "chain": "ethereum", "past": 21000000, "part": "base", "expected": {"gas_price_gwei": 18.191470273}},
+ {"id": "price-at-block-chain-id", "params": {"question": "What was the gas price at block 19426587?", "chain": "eth"}, "chain": "ethereum", "past": 19426587, "part": "both", "expected": {"gas_price_gwei": 65.0}},
+ {"id": "polygon-past-block", "params": {"question": "Polygon base fee at block 50000000"}, "chain": "polygon", "past": 50000000, "part": "base", "expected": {"gas_price_gwei": 106.118373984}},
+ {"id": "base-plus-tip", "params": {"question": "If the base fee is 12.5 gwei and the priority fee is 1.5 gwei, what is the gas price?"}, "sum": ["12.5", "1.5"], "edge": true, "expected": {"gas_price_gwei": 14.0}},
+ {"id": "wei-to-gwei", "params": {"question": "eth_gasPrice returned 0x4a817c800. How many gwei is that?"}, "wei": "0x4a817c800", "edge": true, "expected": {"gas_price_gwei": 20.0}},
+ {"id": "chain-not-read", "params": {"chain": "Dogechain"}, "verdict": "insufficient_input", "edge": true}
 ]

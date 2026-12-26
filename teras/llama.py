@@ -1,9 +1,14 @@
 """Value locked as DefiLlama lists it: protocols, families of protocols and chains, and which of them a question names."""
 import asyncio
+import datetime as dt
+import json
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from threading import Lock
+from urllib.parse import quote
+
+from teras.klien import SourceDown
 
 PARSING = Lock()   # questions that arrive together parse a new 10 MB list once
 NOT_LOCKED = {"borrowed", "staking", "pool2", "vesting", "offers", "treasury", "OwnTokens"}   # listed beside the TVL, not part of it
@@ -93,3 +98,34 @@ def said(text, tables, aliases, given, skip, floor):
         used.append((start, end))
         found.append((start, item))
     return [item for _, item in sorted(found, key=lambda row: row[0])]
+
+
+def slim_history(content):
+    """{"all": [[day, dollars]], "on": {chain: [[day, dollars]]}} of one protocol's history: 32 MB of token amounts become some hundred kB."""
+    with PARSING:
+        try:
+            body = json.loads(content)
+            days = [[row["date"], row["totalLiquidityUSD"]] for row in body["tvl"]]
+            on = {name: [[row["date"], row["totalLiquidityUSD"]] for row in part["tvl"]] for name, part in body["chainTvls"].items()
+                  if name not in NOT_LOCKED and name.rsplit("-", 1)[-1] not in NOT_LOCKED}
+        except (ValueError, KeyError, TypeError):
+            raise SourceDown("DefiLlama gave no history for this protocol") from None
+        return json.dumps({"all": days, "on": on}).encode()
+
+
+async def history(client, item, slugs):
+    """({"all": days, "on": {chain: days}}, reading) of a protocol, a family or a chain; days are [Unix time, dollars]. `slugs` holds the families
+    whose history stands under another name."""
+    if item.kind == "chain":
+        reading = await client.fetch("defillama-chain-history", path=f"/{quote(item.name)}")
+        return {"all": [[row["date"], row["tvl"]] for row in reading.json()], "on": {}}, reading
+    reading = await client.fetch("defillama-protocol", path=f"/{quote(slugs.get(item.slug, item.slug))}", shrink=slim_history)
+    return reading.json(), reading
+
+
+def on_day(days, moment):
+    """(dollars, time of the reading) of the last reading not after the moment and at most two days older; None when the history does not reach it."""
+    found = max((row for row in days if row[0] <= moment.timestamp()), default=None)
+    if found is None or moment.timestamp() - found[0] > 2 * 86400:
+        return None
+    return found[1], dt.datetime.fromtimestamp(found[0], dt.UTC)

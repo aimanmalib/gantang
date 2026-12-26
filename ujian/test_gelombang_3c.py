@@ -86,8 +86,8 @@ def test_no_link_to_judge(question):
 def test_link_to_an_address_and_unread_registry():
     client = Typed(names(feodo=f"{IP}\n"))
     body = ask("url-lists", f"Is http://{IP}/x safe?", client)
-    assert (body["verdict"], body["lists_read"], body["registered"]) == ("Suspicious", 2, None) and "phishing-domains-1" not in client.asked
-    assert body["answer"] == f"No, {IP} is not safe to visit: 1 of 2 lists flag it, Feodo Tracker (a botnet control server)."
+    assert (body["verdict"], body["lists_read"], body["registered"]) == ("Suspicious", 3, None) and "phishing-domains-1" not in client.asked
+    assert body["answer"] == f"No, {IP} is not safe to visit: 1 of 3 lists flag it, Feodo Tracker (a botnet control server)."
     known = ask("url-lists", "Is https://firm.example/ safe?", Typed(names(), registry=OLD))
     assert (known["registered"], known["domain_age_days"]) == ("2015-03-04", 4315) and any("rdap.test" in str(item) for item in known["evidence"])
     assert ask("url-lists", "Is https://firm.example/ safe?", Typed({"rdap-bootstrap": "{}"}, filters=None))["verdict"] == "source_unavailable"
@@ -381,8 +381,8 @@ def test_contracts_that_are_no_tokens():
 def test_missing_hash_and_chain_not_read():
     assert ask("tx-receipt", "Did my payment arrive?", Chain())["verdict"] == "insufficient_input"
     named = ask("tx-receipt", {"tx_hash": TX, "chain": "Dogechain"}, Chain())
-    assert named["verdict"] == "insufficient_input" and "Dogechain is not one of them" in named["answer"]
-    assert "Solana is not one of them" in ask("tx-receipt", f"Status of {TX} on Solana", Chain())["answer"]
+    assert named["verdict"] == "insufficient_input" and "not Dogechain)" in named["answer"]
+    assert "not Solana)" in ask("tx-receipt", f"Status of {TX} on Solana", Chain())["answer"]
 
 
 def test_unread_chains_when_a_chain_is_named():

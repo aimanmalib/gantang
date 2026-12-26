@@ -12,5 +12,6 @@
  {"id": "lenovo-outlet", "params": {"question": "What is the return window for a Lenovo Outlet laptop?"}, "page": "lenovo", "quote": "Lenovo Outlet – 14 calendar days.", "expected": {"return_window_days": 14}},
  {"id": "costco-no-limit", "params": {"retailer": "Costco"}, "verdict": "no_time_limit", "edge": true},
  {"id": "retailer-not-held", "params": {"retailer": "Best Buy"}, "verdict": "not_listed", "edge": true},
- {"id": "no-retailer", "params": {"question": "What is the return policy?"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "no-retailer", "params": {"question": "What is the return policy?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "policy-stated", "params": {"retailer": "Northwind Outdoor", "question": "Northwind Outdoor accepts returns within 30 days. I bought a tent on March 1, 2025. Can I return it on April 5, 2025?"}, "terms": 30, "bought": "2025-03-01", "back": "2025-04-05", "edge": true, "expected": {"return_window_days": 30, "days_used": 35}}
 ]

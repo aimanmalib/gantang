@@ -26,7 +26,8 @@ class Recorder(Client):
 
     async def _http(self, method, url, headers, body):
         status, content = await super()._http(method, url, headers, body)
-        self.http[http_key(method, url, body)] = {"status": status, "read_at": stamp(self.now()), "body": content.decode()}
+        held = {"b64": base64.b64encode(content).decode()} if content.startswith(b"PK\x03\x04") else {"body": content.decode()}   # a zip archive
+        self.http[http_key(method, url, body)] = {"status": status, "read_at": stamp(self.now()), **held}
         return status, content
 
     async def _udp(self, address, query):
@@ -59,6 +60,14 @@ class Recorder(Client):
         self.files[f"{kind} {key}"] = held
         return held
 
+    def keep(self, old):
+        """Put the readings of an earlier recording over the new ones, so that the older cases keep their figures. The moment of that
+        recording stays the moment of the replay."""
+        self.started = dt.datetime.fromisoformat(old["recorded_at"])
+        for held, key in ((self.http, "http"), (self.dns, "dns"), (self.names, "resolve"), (self.tls_seen, "tls"), (self.lists, "guarded"), (self.probes, "probes"),
+                          (self.files, "local")):
+            held.update(old.get(key, {}))
+
     def save(self, name, **more):
         more |= {"local": self.files} if self.files else {}
         data = {"recorded_at": stamp(self.started), "http": self.http, "dns": self.dns, **more}
@@ -80,12 +89,15 @@ class Replay(Client):
     def now(self):
         return dt.datetime.fromisoformat(self.data["recorded_at"])
 
+    async def _pause(self, seconds):
+        """A recording has no limit on requests."""
+
     async def _http(self, method, url, headers, body):
         recorded = self.data["http"]
         held = recorded.get(http_key(method, url, body), recorded.get(http_key(method, url, body, plain=True)))
         if held is None or any(part in url for part in self.drop):
             raise OSError("not in the recording")
-        return held["status"], held["body"].encode()
+        return held["status"], held["body"].encode() if "body" in held else base64.b64decode(held["b64"])
 
     async def _resolve(self, host, port):
         held = self.data.get("resolve", {}).get(f"{host} {port}")

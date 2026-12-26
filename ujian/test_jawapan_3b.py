@@ -338,16 +338,11 @@ def test_wallet_sentence(params, confidence, answer, limits):
 
 
 def test_a_chain_not_read_is_named_back():
-    assert "solana is not one of them" in ask("wallet-balance", {"address": HOLDER, "chain": "solana"})["answer"]
+    assert "not dogechain)" in ask("wallet-balance", {"address": HOLDER, "chain": "dogechain"})["answer"]
 
 
 def test_a_token_without_a_symbol_is_still_counted(monkeypatch):
-    real = evm.token
-
-    async def nameless(*args):
-        found, reading = await real(*args)
-        return SimpleNamespace(symbol="", decimals=found.decimals), reading
-    monkeypatch.setattr(evm, "token", nameless)
+    monkeypatch.setattr(evm, "text_of", lambda _: "")
     assert "holds 91.977095 tokens on Base" in ask("wallet-balance", {"address": HOLDER, "chain": "base", "token": "USDC"})["answer"]
 
 

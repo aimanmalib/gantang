@@ -10,7 +10,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 
-from ukur import laluan_kedua_3c, laluan_kedua_r
+from ukur import laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_r
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -756,4 +756,7 @@ PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-che
 
 def expected(service, recording, case):
     """What the case should give, or None for a case that expects a refusal or a request for more input."""
-    return None if "verdict" in case else PATHS[service](recording, case)
+    if "verdict" in case:
+        return None
+    new, figures = laluan_kedua_4b.expected(service, recording, case)
+    return figures if new else PATHS[service](recording, case)

@@ -30,6 +30,9 @@ OUTLINE = {
     "outcome": r"\b(?:pass|fail|succe|green|red|error)\w*",
     "ci": r"\b(?:CI|checks?|tests?|builds?|pipeline|jobs?|workflow)\b",
     "points": r"\b(?:PR|pull request|commit|run|branch|merge request)\b", "units": r"\d\s?(?:[kM]?W|kWh|MWh|kVA|°?\s?[CF]|V|A|%)\b",
+    "evm": r"\b0x[0-9a-f]{40}\b", "tx": r"\b0x[0-9a-f]{64}\b", "block": r"\bblocks?\b", "past": r"\b(?:was|were|had|did|as of|on that day)\b",
+    "day": r"\b\d{4}-\d\d-\d\d\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,4}\b", "hour": r"\b\d{1,2}:\d\d\b|\b\d{1,2} ?[ap]m\b",
+    "now": r"\b(?:now|current(?:ly)?|latest|today)\b", "money": r"[$€£]|\b(?:USD|EUR|GBP)\b", "yesno": r"^\W*(?:is|are|was|were|does|do|did|has|have|can|will|should)\b",
 }
 
 

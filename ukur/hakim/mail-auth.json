@@ -48,15 +48,15 @@
   "bad": "The TXT lookup for _dmarc.outlook.com failed with SERVFAIL and returned no records. outlook.com has no DMARC record."
  },
  {
-  "case": "paypal-mail",
-  "reference": "The MX lookup for paypal.com succeeded (NOERROR) and returned 2 records.",
-  "good": "paypal.com answered the MX query without an error, 2 in all.",
-  "bad": "The MX lookup for paypal.com failed with SERVFAIL and returned no records."
- },
- {
   "case": "google-dkim-selector",
   "reference": "No DKIM key is published for google.com at the selector 20230601; the lookup itself succeeded (NOERROR).",
   "good": "There is no DKIM key at 20230601._domainkey.google.com, although the DNS lookup works.",
   "bad": "Yes, google.com publishes a 2048-bit DKIM key at the selector 20230601."
+ },
+ {
+  "case": "dmarc-as-type",
+  "reference": "The TXT lookup for _dmarc.google.com succeeded (NOERROR) and returned 1 record, with the DMARC policy reject.",
+  "good": "_dmarc.google.com answered without an error. The DMARC policy is reject.",
+  "bad": "The TXT lookup for _dmarc.google.com failed with NXDOMAIN; there is no DMARC record."
  }
 ]

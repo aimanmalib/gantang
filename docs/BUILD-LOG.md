@@ -497,3 +497,19 @@
 - The speed test has ten more repeated texts. "0x" 4,000 times took up to 12 seconds of processor time in `datacenter-pue`, and about 1.6 in `company-register` and `patch-check`. The three
   patterns no longer go back over a long word; the released services keep the old ones until the next release.
 - `ujian/test_kontrak.py` holds the reserves to the reply contract, and `ujian/test_rizab.py` tests the switch and the branches of each one.
+
+## 26 December 2026: questions about the past; five refusals repaired
+
+- `gas-fee`, `wallet-balance`, `tvl`, `grid-price` and `url-lists` are at 2.0.0 (decision D61). 30 golden cases were added, with those of `reserve-ratio`, `mail-auth` and `return-window` (1.1.0); the expected values come from `ukur/laluan_kedua_4b.py`, which reads the
+  recorded replies on its own.
+- `skrip/rakam.py --add` records only the new cases and leaves the older readings and expected values as they were. Its first version let new readings replace old ones; the difference in
+  the old expected values showed it, and the old files were restored from the history before anything was committed.
+- Found while testing: CAISO answers HTTP 429 to a burst, so its requests are spaced; the history of Maker is listed under "sky"; "lt" and "fi" inside a sentence were read as Lithuania and Finland, so names of two
+  letters count only in capitals; a refusal said "Dogechain is not one of them is missing".
+- The outline in the service log has nine more marks (block, day, hour, past, address, ...), so that the next refusal says more. It still holds no words of a question (D7).
+- Eighteen new guards were each broken in a copy; a test turned red every time. One, the empty reply of an archive node, had no test before.
+- `ukur.uji_sumber` read the new sources: 27 of 27 answered with the expected content.
+- Local judge, ten cases each: `reserve-ratio`, `return-window`, `mail-auth`, `tx-receipt`, `malware-hash` and `url-lists` 10, `tvl` and `wallet-balance` 9, `grid-price` and `gas-fee` 8. The adapter for gas
+  fees put the wrong answer above the right one in four of its ten pairs (all questions about the past or a refusal), so its score says little there. In the first sheet the two answers of a pair
+  also differed in form; they now differ only in the figure.
+- `malware-hash` is switched on (`hidup: true`), the first reserve to be used.

@@ -2,16 +2,20 @@
 """Record the sources behind the golden cases of a service and write the expected answers from the second path.
 
     uv run python skrip/rakam.py fx-midrate dns-records
+    uv run python skrip/rakam.py --add tvl      # only the new cases, beside the readings already recorded
 
 Reads the public sources once per case. The expected values never come from the service itself.
 """
 import asyncio
 import base64
+import datetime as dt
+import io
 import ipaddress
 import json
 import re
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -164,7 +168,14 @@ def slim_zones(http, cases):
     """A NYISO real-time file has a row per zone every five minutes (230 kB): kept are the header and the rows of the zones the cases name."""
     zones = {case["zone"] for case in cases if "zone" in case}
     for key, held in http.items():
-        if "mis.nyiso.com" in key and held["status"] == 200:
+        if "mis.nyiso.com" in key and "b64" in held:   # the archive of a month: only the days of the cases
+            days, kept = {case["day"].replace("-", "") for case in cases if "day" in case}, io.BytesIO()
+            with zipfile.ZipFile(io.BytesIO(base64.b64decode(held["b64"]))) as whole, zipfile.ZipFile(kept, "w", zipfile.ZIP_DEFLATED) as small:
+                for name in whole.namelist():
+                    if name[:8] in days:
+                        small.writestr(zipfile.ZipInfo(name), whole.read(name))
+            held["b64"] = base64.b64encode(kept.getvalue()).decode()
+        elif "mis.nyiso.com" in key and held["status"] == 200:
             lines = held["body"].splitlines()
             held["body"] = "\n".join([lines[0], *(line for line in lines[1:] if line.split(",")[1].strip('"') in zones)]) + "\n"
 
@@ -191,6 +202,15 @@ def slim_protocols(http, cases):
         if key.endswith("llama.fi/protocols"):
             rows = [row for row in json.loads(held["body"]) if row.get("parentProtocol") in parents or row["slug"] in slugs]
             held["body"] = json.dumps([{field: row.get(field) for field in PROTOCOL_FIELDS} for row in rows], separators=(",", ":"))
+        elif "/protocol/" in key and held["status"] == 200:   # up to 32 MB: kept are the daily totals, of the chains the cases name too
+            body, named = json.loads(held["body"]), {case.get("on") for case in cases}
+
+            def days(part):
+                rows = part["tvl"]
+                asked = {case["day"] for case in cases if "day" in case}
+                near = [row for row in rows if any(abs(row["date"] - dt.datetime.fromisoformat(day).replace(tzinfo=dt.UTC).timestamp()) < 4 * 86400 for day in asked)]
+                return {"tvl": [{"date": row["date"], "totalLiquidityUSD": row["totalLiquidityUSD"]} for row in [rows[0], *near]]}
+            held["body"] = json.dumps(days(body) | {"chainTvls": {name: days(part) for name, part in body["chainTvls"].items() if name in named}}, separators=(",", ":"))
         elif key.endswith("/v2/chains"):
             held["body"] = json.dumps([{"name": row["name"], "tvl": row["tvl"]} for row in json.loads(held["body"])], separators=(",", ":"))
 
@@ -213,7 +233,7 @@ def slim_lists(http, cases):
         if "drop_v" in key:
             keep = [line for line in lines[30:] if '"cidr"' in line and any(ipaddress.ip_address(a) in ipaddress.ip_network(json.loads(line)["cidr"])
                                                                           for a in asked if re.fullmatch(r"[\d.]+|[0-9a-f]*:[0-9a-f:]+", a))]
-        elif any(part in key for part in ("phishing-domains", "ipsum.txt", "torbulkexitlist")):
+        elif any(part in key for part in ("phishing-domains", "phishing-links", "ipsum.txt", "torbulkexitlist")):
             keep = [line for line in lines[30:] if line.split("\t")[0] in asked]
         elif "rdap/dns.json" in key:
             ends = {name.rsplit(".", 1)[-1] for name in names}
@@ -265,13 +285,15 @@ SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": sl
         "vessel-position": slim_ships, "port-congestion": slim_ships, "malware-hash": slim_lookups}
 
 
-async def record(name):
+async def record(name, add=False):
     path = ROOT / "ujian" / "emas" / f"{name}.json"
     cases = json.loads(path.read_text(encoding="utf-8"))
+    old = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8")) if add else None
+    known = [case for case in cases if add and ("expected" in case or "verdict" in case)]   # a new case that expects a verdict reads nothing new
     client, more, service = Recorder(), {}, (katalog.live() | katalog.spare())[name]
     if name in TOGETHER:
         await asyncio.gather(*(run(service, case["params"], client) for case in cases))
-    for case in cases if name not in TOGETHER else []:
+    for case in [case for case in cases if case not in known] if name not in TOGETHER else []:
         await run(service, case["params"], client)
         await asyncio.sleep(PAUSE_S.get(name, 0))
     await client.close()
@@ -294,6 +316,10 @@ async def record(name):
     if name in SLIM:
         SLIM[name](client.http, cases)
     slim_registry(client)
+    if old:
+        client.keep(old)
+        more = {key: (value | old.get(key, {}) if isinstance(value, dict) else value) for key, value in more.items()}
+        more |= {key: value for key, value in old.items() if key not in more and key not in ("recorded_at", "http", "dns", "local", "resolve", "tls", "guarded", "probes")}
     client.save(name, **more)
     recording = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
     for case in cases:
@@ -305,7 +331,8 @@ async def record(name):
 
 
 async def main(names):
-    await asyncio.gather(*(record(name) for name in names))
+    add = "--add" in names
+    await asyncio.gather(*(record(name, add) for name in names if name != "--add"))
 
 
 if __name__ == "__main__":
