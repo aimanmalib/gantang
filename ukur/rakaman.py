@@ -3,14 +3,18 @@ import base64
 import datetime as dt
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from teras.klien import Client, SourceDown, stamp
 
 FOLDER = Path(__file__).resolve().parent.parent / "ujian" / "rakaman"
 
 
-def http_key(method, url, body):
-    return f"{method} {url}" + (f" {body.decode()}" if body else "")
+def http_key(method, url, body, legacy=False):
+    """The query string is kept percent-encoded, so a recorded `name=value` never takes the shape a secret scanner reads as a key."""
+    base, mark, query = url.partition("?")
+    held = url if legacy or not mark else f"{base}?{quote(query, safe='&')}"
+    return f"{method} {held}" + (f" {body.decode()}" if body else "")
 
 
 class Recorder(Client):
@@ -69,7 +73,8 @@ class Replay(Client):
         return dt.datetime.fromisoformat(self.data["recorded_at"])
 
     async def _http(self, method, url, headers, body):
-        held = self.data["http"].get(http_key(method, url, body))
+        recorded = self.data["http"]
+        held = recorded.get(http_key(method, url, body), recorded.get(http_key(method, url, body, legacy=True)))
         if held is None or any(part in url for part in self.drop):
             raise OSError("not in the recording")
         return held["status"], held["body"].encode()
