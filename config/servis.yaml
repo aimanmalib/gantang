@@ -568,8 +568,22 @@ servis:
     hidup: true
     register: ASSET_RESERVE_ATTESTATION_GENERAL
     later: []
-    compute: "rizab diakui / bekalan pada rantaian, pada blok bernombor"
-    sources: "suapan Proof of Reserve pada rantaian, halaman ketelusan penerbit, RPC awam"
+    options:
+      assets:   # Chainlink Proof of Reserve feeds on Ethereum; description(), decimals() and a round younger than a day checked on 26 Dec 2026
+        WBTC: {feed: "0xa81FE04086865e63E12dD3776978E49DEEa2ea4e", unit: BTC, heartbeat_h: 24, kind: cross-chain, names: [Wrapped Bitcoin, Wrapped BTC], token: "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"}
+        cbBTC: {feed: "0xcBe87Dc0Cf9d807848a3E703B01A90B28eCFb2a7", unit: BTC, heartbeat_h: 24, kind: cross-chain, names: [Coinbase Wrapped BTC, Coinbase BTC], token: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"}
+        TUSD: {feed: "0xBE456fd14720C3aCCc30A2013Bffd782c9Cb75D5", unit: USD, heartbeat_h: 24, kind: "off-chain, attested by an accounting firm", names: [TrueUSD, True USD], token: "0x0000000000085d4780B73119b644AE5ecd22b376"}
+        stETH: {feed: "0xAd410E655C0fE4741F573152592eeb766e686CE7", unit: ETH, heartbeat_h: 6, kind: "beacon chain and cross-chain", names: [Lido stETH, Lido Staked ETH, Lido staked ether], token: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"}
+        eETH: {feed: "0xC8cd82067eA907EA4af81b625d2bB653E21b5156", unit: ETH, heartbeat_h: 24, kind: "beacon chain and cross-chain", names: [ether.fi eETH, etherfi eETH, ether.fi]}
+        swETH: {feed: "0x60cbE8D88EF519cF3C62414D76f50818D211fea1", unit: ETH, heartbeat_h: 24, kind: "beacon chain and cross-chain", names: [Swell ETH, Swell staked ETH]}
+        KAU: {feed: "0xaB5Dd7DD7669072a1Ef27c0ba241120A27A1aeC3", unit: grams of gold, heartbeat_h: 24, kind: "off-chain, attested by an inspection firm", names: [Kinesis Gold]}
+        KAG: {feed: "0x3F0543aA057BcAeA152Fe9462Cb3ffaB305a6F8D", unit: ounces of silver, heartbeat_h: 24, kind: "off-chain, attested by an inspection firm", names: [Kinesis Silver]}
+        FBTC: {feed: "0x75A0d3264a949C2C920d7F25Df174af1FaF73399", unit: BTC, heartbeat_h: 24, kind: cross-chain, names: [Ignition FBTC, Function BTC]}
+        LBTC: {feed: "0x70c158c7731Da2C14BC84aEBa39A4FF703DDc7d2", unit: BTC, heartbeat_h: 24, kind: "Bitcoin network and cross-chain", names: [Lombard, Lombard BTC, Lombard Staked BTC]}
+        SolvBTC: {feed: "0xda9258AFc797Cd64d1b6FC651051224cdAB1B25E", unit: BTC, heartbeat_h: 24, kind: "Bitcoin network and cross-chain", names: [Solv BTC, Solv Bitcoin]}
+        uniBTC: {feed: "0xc590D9fb8eE78a0909dFF341ccf717000b7b7fF2", unit: BTC, heartbeat_h: 24, kind: "Bitcoin network and cross-chain", names: [Bedrock uniBTC]}
+    compute: "attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number"
+    sources: "Chainlink Proof of Reserve feeds on Ethereum, read through the public RPC"
   - name: delivery-window
     module: delivery_window
     slug: gantang-delivery-window

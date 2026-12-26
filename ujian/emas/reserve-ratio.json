@@ -1,0 +1,13 @@
+[
+ {"id": "wbtc-question", "params": {"question": "What reserves back WBTC according to its Proof of Reserve?"}, "feed": "0xa81FE04086865e63E12dD3776978E49DEEa2ea4e", "expected": {"attested_reserve": 117499248416.13}},
+ {"id": "trueusd-name", "params": {"asset": "TrueUSD"}, "feed": "0xBE456fd14720C3aCCc30A2013Bffd782c9Cb75D5", "expected": {"attested_reserve": 501928900880000.0}},
+ {"id": "steth-contract", "params": {"asset": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"}, "feed": "0xAd410E655C0fE4741F573152592eeb766e686CE7", "edge": true, "expected": {"attested_reserve": 9607874083206.377}},
+ {"id": "kinesis-gold-grams", "params": {"question": "How much gold backs Kinesis Gold?"}, "feed": "0xaB5Dd7DD7669072a1Ef27c0ba241120A27A1aeC3", "edge": true, "expected": {"attested_reserve": 2741630090000.0}},
+ {"id": "cbbtc-symbol", "params": {"asset": "cbBTC"}, "feed": "0xcBe87Dc0Cf9d807848a3E703B01A90B28eCFb2a7", "expected": {"attested_reserve": 108656409318.36}},
+ {"id": "eeth-etherfi", "params": {"question": "Proof of reserves for ether.fi eETH"}, "feed": "0xC8cd82067eA907EA4af81b625d2bB653E21b5156", "expected": {"attested_reserve": 2327242450069.6904}},
+ {"id": "lombard", "params": {"question": "What is the attested BTC reserve of Lombard LBTC?"}, "feed": "0x70c158c7731Da2C14BC84aEBa39A4FF703DDc7d2", "expected": {"attested_reserve": 6043753693.21}},
+ {"id": "kinesis-silver", "params": {"asset": "KAG"}, "feed": "0x3F0543aA057BcAeA152Fe9462Cb3ffaB305a6F8D", "expected": {"attested_reserve": 3677235278000.0}},
+ {"id": "solvbtc", "params": {"asset": "SolvBTC"}, "feed": "0xda9258AFc797Cd64d1b6FC651051224cdAB1B25E", "expected": {"attested_reserve": 5815522741.467186}},
+ {"id": "unlisted-usdt", "params": {"question": "What reserves back USDT?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "unknown-contract", "params": {"asset": "0x1111111111111111111111111111111111111111"}, "verdict": "not_found", "edge": true}
+]

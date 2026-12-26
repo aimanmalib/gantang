@@ -621,13 +621,20 @@ def zone_price(recording, case):
     return {"lmp_usd_per_mwh": picked[1]}
 
 
+def reserve(recording, case):
+    """latestRoundData() and decimals() of the feed typed into the case, from the recorded replies; x 10^6 for micro-units."""
+    answer = int(call_result(recording, "ethereum", case["feed"], "0xfeaf968c")[66:130], 16)
+    decimals = int(call_result(recording, "ethereum", case["feed"], "0x313ce567"), 16)
+    return {"attested_reserve": float(Fraction(answer * 10**6, 10**decimals))}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price}
+         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve}
 
 
 def expected(service, recording, case):

@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-reserve-ratio
+name: Gantang reserve-ratio
+description: 'Attested reserve = latestRoundData() / 10^decimals of the asset''s Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number. Reads the attestation from the Proof of Reserve contract itself, names the block, the round''s update time and the auditor kind, with nothing scraped. Sources: Chainlink Proof of Reserve feeds on Ethereum, read through the public RPC. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/reserve-ratio
+  external_path: /m/reserve-ratio
+  method: GET
+  description: The asset is found by its symbol, a listed name or its token contract. Its Proof of Reserve feed (listed in the configuration, each checked by description()) is read with latestRoundData() and decimals() through a public Ethereum RPC; the block number is read in the same moment. attested_reserve = the feed's answer / 10^decimals x 10^6, in micro-units of the underlying asset (BTC, ETH, USD, grams of gold, ounces of silver).
+  intents:
+  - ASSET_RESERVE_ATTESTATION_GENERAL
+  params:
+    query:
+      required:
+      - name: asset
+        type: string
+        intents:
+        - '*'
+        description: 'The tokenized asset: its symbol or contract address'
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - asset
+  properties:
+    asset:
+      type: string
+      description: 'The tokenized asset: its symbol or contract address'
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    attested_reserve:
+      type: number
+      description: Attested reserve of {key} at its pinned block, in micro-units of the underlying asset (1 whole unit = 1000000)
+    asset:
+      type: string
+      description: The tokenized asset the reserve backs
+    block:
+      type: string
+      description: The block or round the attestation is for
+    source:
+      type: string
+      description: The attestation source (proof-of-reserve feed or auditor)
+intent_mapping:
+  ASSET_RESERVE_ATTESTATION_GENERAL:
+    endpoint: /m/reserve-ratio
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      asset:
+        from: asset
+    output:
+      attested_reserve:
+        path: attested_reserve
+      asset:
+        path: asset
+      block:
+        path: block
+      source:
+        path: source
+semantics:
+  supported_intents:
+  - ASSET_RESERVE_ATTESTATION_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer
