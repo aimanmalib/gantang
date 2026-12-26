@@ -29,7 +29,11 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "cve-score": {"cvss_score"}, "dependency-cve": {"verdict", "vulnerability_count", "issues", "summary"},
                "vendor-check": {"vendor", "vat_number", "valid", "registered_name", "registered_address"},
                "company-enrich": {"company", "domain", "employee_count", "industry", "headquarters"},
-               "paper-search": {"answer", "paper_titles", "dois", "total_matches", "brief"}, "macro-print": {"rate_pct"}}
+               "paper-search": {"answer", "paper_titles", "dois", "total_matches", "brief"}, "macro-print": {"rate_pct"},
+               "gas-fee": {"chain", "gas_price_gwei", "transfer_fee_usd", "as_of"}, "reserve-ratio": {"attested_reserve", "asset", "block", "source"},
+               "delivery-window": {"carrier", "transit_days_max", "transit_days_min", "route", "is_estimate"},
+               "grid-price": {"lmp_usd_per_mwh", "node_or_zone", "market", "interval_start", "currency"}, "filing-watch": {"entity", "filing_count", "filings", "urls"},
+               "depth-slippage": {"liquidity_usd"}}
 
 
 @pytest.fixture(scope="module")

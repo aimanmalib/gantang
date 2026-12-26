@@ -44,7 +44,7 @@ none either when the question lists the trades, nor `patch-check` when it lists 
 **Chainlink price feeds** are contracts on Ethereum and Polygon, read through the two RPC sources above. The [terms](https://chain.link/terms) grant a licence to use the services "in
 accordance with their intended uses and using their designated public interfaces", and forbid extracting data by means "not provided by us". The
 [documentation](https://docs.chain.link/data-feeds/using-data-feeds) describes reading a feed off chain with a Web3 package through any RPC endpoint; `teras/kadar.py` calls the same function,
-`latestRoundData()`. No Chainlink website or API is read. The feed, its contract and the time of its round are named in `evidence`.
+`latestRoundData()`. No Chainlink website or API is read. The feed, its contract and the time of its round are named in `evidence`. `gas-fee` reads the ETH/USD and POL/USD feeds the same way, to price a transfer, and its fee history through the RPC sources (`eth_feeHistory`).
 
 **Google Public DNS.** Our reading of these terms: DNS records are published by the owner of the zone for anyone to look up, so the owner permits showing them. `dns-records` is not another
 resolver: its answer comes from the zone's own name servers, and Google is one of two parties it is compared with. Replies from Google are not kept at all (`cache_s: 0`).

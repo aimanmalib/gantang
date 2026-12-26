@@ -578,12 +578,30 @@ def search_totals(recording, case):
     return {"total_matches": max(totals)}
 
 
+# Chain -> (chain of the feed, Chainlink feed of its native coin), typed in here on purpose. Both feeds have 8 decimals.
+COIN_FEEDS = {"ethereum": ("ethereum", "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"), "base": ("ethereum", "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"),
+              "arbitrum": ("ethereum", "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"), "polygon": ("polygon", "0xAB594600376Ec9fD91F8e885dADF0CE036862dE0")}
+
+
+def gas(recording, case):
+    """The last base fee of the fee history (the block to come) + the median of the tips, in gwei; x 21,000 x the coin's feed price."""
+    history = next(answer["result"] for request, answer in rpc_calls(recording, case["chain"]) if request["method"] == "eth_feeHistory")
+    tips = sorted(int(row[0], 16) for row in history["reward"])
+    middle = len(tips) // 2
+    tip = Fraction(tips[middle]) if len(tips) % 2 else Fraction(tips[middle - 1] + tips[middle], 2)
+    price = (int(history["baseFeePerGas"][-1], 16) + math.floor(tip)) / Fraction(10**9)
+    feed_chain, feed = COIN_FEEDS[case["chain"]]
+    usd = Fraction(int(call_result(recording, feed_chain, feed, "0xfeaf968c")[66:130], 16), 10**8)
+    return {"gas_price_gwei": round(float(price), 9), "transfer_fee_usd": round(float(price * 21000 * usd / 10**9), 6)}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
-         "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals}
+         "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
+         "gas-fee": gas}
 
 
 def expected(service, recording, case):

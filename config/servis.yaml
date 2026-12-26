@@ -586,8 +586,18 @@ servis:
     hidup: true
     register: GAS_PRICE_GENERAL
     later: []
-    compute: "yuran asas + persentil 20 blok"
-    sources: "RPC awam"
+    options:
+      blocks: 20                 # blocks of fee history read
+      tip_percentile: 50         # the tip each block reports: its median
+      transfer_gas: 21000        # gas of a plain native-coin transfer
+      feed_max_age_s: 7200       # an older price feed is named in the limits
+      rollups: [base, arbitrum]  # chains whose transactions also pay an L1 data fee, not counted
+      gas_words: [gas, gwei, 'fees?', transaction cost, transfer cost]   # a question with none of these and no chain asks for nothing this service knows
+      price_feeds:               # Chainlink feeds of the native coins, read with latestRoundData(); description() checked on 26 Dec 2026
+        ETH: {chain: ethereum, contract: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", decimals: 8}   # "ETH / USD"
+        POL: {chain: polygon, contract: "0xAB594600376Ec9fD91F8e885dADF0CE036862dE0", decimals: 8}    # "MATIC / USD", the coin renamed POL
+    compute: "next block's base fee + median priority tip of the newest 20 blocks (eth_feeHistory); transfer fee = 21,000 gas x price x native coin price (Chainlink)"
+    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and POL/USD feeds"
   - name: grid-price
     module: grid_price
     slug: gantang-grid-price

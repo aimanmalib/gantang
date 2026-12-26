@@ -1,0 +1,13 @@
+[
+ {"id": "ethereum-now", "params": {"question": "What is the gas price on Ethereum right now?"}, "chain": "ethereum", "expected": {"gas_price_gwei": 0.06943494, "transfer_fee_usd": 0.002323}},
+ {"id": "polygon-param", "params": {"chain": "polygon"}, "chain": "polygon", "expected": {"gas_price_gwei": 324.638923603, "transfer_fee_usd": 0.00039}},
+ {"id": "base-param", "params": {"chain": "base"}, "chain": "base", "expected": {"gas_price_gwei": 0.006075, "transfer_fee_usd": 0.000203}},
+ {"id": "arbitrum-no-tips", "params": {"chain": "arbitrum"}, "chain": "arbitrum", "edge": true, "expected": {"gas_price_gwei": 0.02, "transfer_fee_usd": 0.000669}},
+ {"id": "gwei-mainnet", "params": {"question": "How many gwei is gas on Ethereum mainnet?"}, "chain": "ethereum", "expected": {"gas_price_gwei": 0.06943494, "transfer_fee_usd": 0.002323}},
+ {"id": "transfer-on-base", "params": {"question": "What does an ETH transfer cost on Base in dollars?"}, "chain": "base", "expected": {"gas_price_gwei": 0.006075, "transfer_fee_usd": 0.000203}},
+ {"id": "polygon-pos-words", "params": {"question": "Polygon PoS gas fee now"}, "chain": "polygon", "expected": {"gas_price_gwei": 324.638923603, "transfer_fee_usd": 0.00039}},
+ {"id": "arbitrum-one-words", "params": {"question": "Arbitrum One gas price in gwei"}, "chain": "arbitrum", "expected": {"gas_price_gwei": 0.02, "transfer_fee_usd": 0.000669}},
+ {"id": "no-chain-named", "params": {"question": "current gas price"}, "chain": "ethereum", "edge": true, "expected": {"gas_price_gwei": 0.06943494, "transfer_fee_usd": 0.002323}},
+ {"id": "solana-refused", "params": {"question": "What is the gas fee on Solana?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "bnb-param-refused", "params": {"chain": "BNB Chain"}, "verdict": "insufficient_input", "edge": true}
+]
