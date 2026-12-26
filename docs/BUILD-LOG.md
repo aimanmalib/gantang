@@ -494,4 +494,6 @@
 - Found by the second path while recording: ships at anchor off Porvoo were counted for Helsinki; "the port of Santos. What ..." was read as one name; "Is Port of Spain congested?" found no
   port; a load of exactly 0.8125 was rounded two ways.
 - `cast` in `ukur/saksi.py` asks once more, at a node that keeps old data, when the first answer is an error.
+- The speed test has ten more repeated texts. "0x" 4,000 times took up to 12 seconds of processor time in `datacenter-pue`, and about 1.6 in `company-register` and `patch-check`. The three
+  patterns no longer go back over a long word; the released services keep the old ones until the next release.
 - `ujian/test_kontrak.py` holds the reserves to the reply contract, and `ujian/test_rizab.py` tests the switch and the branches of each one.

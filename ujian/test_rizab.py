@@ -317,6 +317,11 @@ def test_rules_on_source(body, rules):
     assert {hit.rule for hit in solidity.findings(HEAD + body + " }")} == rules
 
 
+def test_a_comment_or_a_string_inside_a_function_is_no_finding():
+    quiet = 'function pay() public { // selfdestruct(owner); tx.origin == owner\n /* ecrecover(h, v, r, s) */ emit Said("selfdestruct(owner)"); }'
+    assert solidity.findings(HEAD + quiet + " }") == []
+
+
 @pytest.mark.parametrize(("pragma", "rules"), [("0.7.6", {"overflow"}), ("0.8.20", set()), ("^0.8.0", {"floating_pragma"}), (">=0.7.0", {"overflow", "floating_pragma"})])
 def test_rules_on_the_compiler(pragma, rules):
     assert {hit.rule for hit in solidity.findings(f"pragma solidity {pragma}; {HEAD} function a(uint n) public {{ uint c = n + 1; }} }}")} == rules

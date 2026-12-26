@@ -20,7 +20,7 @@ def name_pattern():
     """A quoted name, or capitalised words that end in a legal suffix from config/syarikat.yaml ("p.l.c." and "PLC" alike)."""
     ends = sorted((s for s in syarikat.settings()["suffixes"] if s not in syarikat.settings()["not_name_end"]), key=len, reverse=True)
     suffix = "(?i:" + "|".join(r"\.?".join(map(re.escape, word)) for word in ends) + r")\.?"
-    return re.compile(rf"{QUOTED}|((?:(?:[A-Z0-9][\w&'.-]*|of|and|de|&)\s+){{0,8}}[A-Z0-9][\w&'.-]*,?\s+{suffix})(?![\w])")
+    return re.compile(rf"{QUOTED}|((?:(?:[A-Z0-9][\w&'.-]*+|of|and|de|&)\s+){{0,8}}[A-Z0-9][\w&'.-]*+,?\s+{suffix})(?![\w])")
 
 
 def company_of(ask):

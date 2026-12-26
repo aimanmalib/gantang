@@ -169,7 +169,7 @@ def from_suite(text):
 
 GROUPS = re.compile(r"\b(FAIL_TO_PASS|PASS_TO_PASS)\W+(\d+)\s*/\s*(\d+)")  # an evaluation of a patch: tests it must fix, and tests it must not break
 AUTOMAKE = re.compile(r"^#\s*(PASS|FAIL|ERROR|SKIP|XFAIL|XPASS):\s*(\d+)\s*$", re.M)
-TICKS = re.compile(r"([\w][\w./-]*)\s*(✅|❌|✔️?|✗|✖)")
+TICKS = re.compile(r"([\w][\w./-]*+)\s*(✅|❌|✔️?|✗|✖)")
 KERNEL = re.compile(r"\b(pass|fail|skip|xfail|xpass|error):(\d+)\b")  # "# Totals: pass:5 fail:0 skip:0"
 SHORT = {"pass": "passed", "fail": "failed", "error": "errors"}
 RSPEC = re.compile(r"\b(\d+) examples?, (\d+) failures?, (\d+) pending\b")  # an example marked pending is one that is skipped on purpose
