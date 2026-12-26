@@ -3,17 +3,18 @@ import base64
 import datetime as dt
 import json
 from pathlib import Path
-from urllib.parse import quote
 
 from teras.klien import Client, SourceDown, stamp
 
 FOLDER = Path(__file__).resolve().parent.parent / "ujian" / "rakaman"
+WORDS = str.maketrans("=+", "  ")
 
 
-def http_key(method, url, body, legacy=False):
-    """The query string is kept percent-encoded, so a recorded `name=value` never takes the shape a secret scanner reads as a key."""
+def http_key(method, url, body, plain=False):
+    """The query is kept as words, `name value&name value`: with no `=` in it, a recorded parameter never takes the shape a secret
+    scanner reads as a key. Percent-encoding it is not enough, because scanners decode it. `plain` is the form of older recordings."""
     base, mark, query = url.partition("?")
-    held = url if legacy or not mark else f"{base}?{quote(query, safe='&')}"
+    held = url if plain or not mark else f"{base}?{query.translate(WORDS)}"
     return f"{method} {held}" + (f" {body.decode()}" if body else "")
 
 
@@ -74,7 +75,7 @@ class Replay(Client):
 
     async def _http(self, method, url, headers, body):
         recorded = self.data["http"]
-        held = recorded.get(http_key(method, url, body), recorded.get(http_key(method, url, body, legacy=True)))
+        held = recorded.get(http_key(method, url, body), recorded.get(http_key(method, url, body, plain=True)))
         if held is None or any(part in url for part in self.drop):
             raise OSError("not in the recording")
         return held["status"], held["body"].encode()

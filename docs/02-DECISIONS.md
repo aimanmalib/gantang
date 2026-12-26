@@ -654,5 +654,6 @@ scored value or the yes or no it decides (D55).
 - `return-window`: 40 retailers, each with one sentence quoted word for word from its own policy page, the address and the date (`config/peruncit.yaml`). Bose answered curl but
   refused the refresh script (403), so it was replaced by Argos under the "403 = change source" rule. Category windows apply only when their listed words are in the question.
   `skrip/semak_dasar.py` reads every page again and rewrites the test excerpts; the second path checks each quote against those excerpts and reads the days from the quote.
-- Recordings now keep the query string percent-encoded (`ukur/rakaman.py`), after a recorded search URL took the shape of a key to the secret scanner. Old recordings still replay.
+- Recordings now keep the query string as words, `name value&name value` (`ukur/rakaman.py`), after a recorded search URL took the shape of a key to the secret scanner.
+  Percent-encoding it was tried first and is not enough: the scanner decodes it. Old recordings still replay.
 - Not done here: judge sheets, the gate at the public address, release and registration (host, P3d).

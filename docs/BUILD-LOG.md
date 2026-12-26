@@ -392,6 +392,6 @@
   (decision D57). New shared code: `teras/bayaran.py` (checksums and ranges), `teras/ens.py` (ENS names), `teras/surel.py` (SPF, DMARC, DKIM).
 - `ujian/test_gelombang_3b.py` holds the rules the golden cases do not: Luhn and prefix ranges, masking, SLA periods and percentages, the union of incident windows, the halving,
   namehash, SPF counting and loops, and the integrity of the 40-retailer table. `ujian/test_pagar.py` checks that `mail-auth` refuses inside names and addresses.
-- The previous push was refused by the secret scanner for an EDGAR search URL in a recording (`keysTyped=...`). Recordings now encode the query string; `ujian/test_rakaman.py`
-  scans every recorded request for that shape.
+- The previous push was refused by the secret scanner for an EDGAR search URL in a recording (`keysTyped=...`). Percent-encoding the query string did not
+  help, because the scanner decodes it; recordings now keep it as words without `=`, and `ujian/test_rakaman.py` scans every recorded request, plain and decoded.
 - Sources refused on the day: Bose (403 to the refresh script), Best Buy, Home Depot, Lowe's, H&M, Sephora, Bunnings, Decathlon, Adidas (403). None is used.

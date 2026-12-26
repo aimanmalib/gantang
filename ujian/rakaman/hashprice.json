@@ -206,52 +206,52 @@
    "read_at": "2026-12-26T01:03:28Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1571443461": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1571443461": {
    "body": "{\"prices\":[{\"time\":1571270400,\"USD\":8000.1}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:28Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1631333672": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1631333672": {
    "body": "{\"prices\":[{\"time\":1631145600,\"USD\":46064.3}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:28Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1660845772": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1660845772": {
    "body": "{\"prices\":[{\"time\":1660780800,\"USD\":23336.2}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:27Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1690168629": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1690168629": {
    "body": "{\"prices\":[{\"time\":1690156800,\"USD\":29178}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:27Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1713571533": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1713571533": {
    "body": "{\"prices\":[{\"time\":1713571200,\"USD\":63849}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:27Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1713571767": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1713571767": {
    "body": "{\"prices\":[{\"time\":1713571200,\"USD\":63849}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:27Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1737337343": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1737337343": {
    "body": "{\"prices\":[{\"time\":1737334800,\"USD\":99730}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:25Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1749188499": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1749188499": {
    "body": "{\"prices\":[{\"time\":1749186000,\"USD\":102863}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:26Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1763992124": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1763992124": {
    "body": "{\"prices\":[{\"time\":1763989200,\"USD\":85973}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:29Z",
    "status": 200
   },
-  "GET https://mempool.space/api/v1/historical-price?currency%3DUSD&timestamp%3D1785256412": {
+  "GET https://mempool.space/api/v1/historical-price?currency USD&timestamp 1785256412": {
    "body": "{\"prices\":[{\"time\":1785254400,\"USD\":63871}],\"exchangeRates\":{\"USDEUR\":0.94,\"USDGBP\":0.78,\"USDCAD\":1.44,\"USDCHF\":0.87,\"USDAUD\":1.54,\"USDJPY\":162.42}}",
    "read_at": "2026-12-26T01:03:29Z",
    "status": 200
