@@ -1,0 +1,14 @@
+[
+ {"id": "google", "params": {"url": "https://www.google.com/"}, "host": "www.google.com", "expected": {"detections": 0, "safe": true}},
+ {"id": "example", "params": {"url": "https://example.com/"}, "host": "example.com", "expected": {"detections": 0, "safe": true}},
+ {"id": "wicar", "params": {"url": "http://malware.wicar.org/data/eicar.com"}, "host": "malware.wicar.org", "expected": {"detections": 2, "safe": false}},
+ {"id": "phishing-host", "params": {"question": "Is ekgkwlmmfy.duckdns.org a phishing site?"}, "host": "ekgkwlmmfy.duckdns.org", "expected": {"detections": 2, "safe": false}},
+ {"id": "phishing-domain", "params": {"question": "Is https://bv3.impact11.xyz/login safe to open?"}, "host": "bv3.impact11.xyz", "expected": {"detections": 2, "safe": false}},
+ {"id": "co-uk", "params": {"question": "Is www.bbc.co.uk safe?"}, "host": "www.bbc.co.uk", "expected": {"detections": 0, "safe": true}},
+ {"id": "github-path", "params": {"question": "Can I trust https://github.com/python/cpython ?"}, "host": "github.com", "expected": {"detections": 0, "safe": true}},
+ {"id": "defanged", "params": {"question": "Is hxxp://malware[.]wicar[.]org/data/eicar.com dangerous?"}, "host": "malware.wicar.org", "edge": true, "expected": {"detections": 2, "safe": false}},
+ {"id": "parent-of-a-listed-host", "params": {"url": "duckdns.org"}, "host": "duckdns.org", "edge": true, "expected": {"detections": 0, "safe": true}},
+ {"id": "address-in-drop", "params": {"question": "Is http://1.10.16.5/update.exe safe?"}, "host": "1.10.16.5", "edge": true, "expected": {"detections": 1}},
+ {"id": "inside-address", "params": {"url": "http://127.0.0.1/"}, "verdict": "refused", "edge": true},
+ {"id": "no-such-name", "params": {"url": "https://nope-not-here-xyz-123.com/"}, "verdict": "Unknown", "edge": true}
+]

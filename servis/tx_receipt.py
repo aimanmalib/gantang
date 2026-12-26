@@ -1,0 +1,143 @@
+"""One transaction by its hash: confirmed or not, in which block, who sent what to whom, the fee, and whether it is the transfer the question claims."""
+import asyncio
+import re
+from decimal import Decimal
+
+from teras import evm, resit
+from teras.balasan import missing, reply
+from teras.klien import SourceDown
+
+VERSION = "1.0.0"
+METHOD = ("eth_getTransactionByHash and eth_getTransactionReceipt on the chain named, else on every chain read here until one knows the hash. Status is the "
+          "receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee on Base). Token movements are "
+          "the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a sender, a receiver or an amount, "
+          "each claim is compared with those movements.")
+WHY_DISTINCT = "Checks each claim of a payment (sender, receiver, amount, token) against the movements in the receipt, not only that the hash exists."
+EXAMPLE = "What is the status of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on Ethereum?"
+HASH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64}(?![0-9a-zA-Z])")
+CLAIMED = re.compile(r"(?<![\w.,])\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*([A-Za-z][A-Za-z.]{1,9}\d?)\b")
+YES_NO = re.compile(r"(?:^|[.!?]\s+|,\s*)(?:please\s+)?(?:did|was|is|has|have|does|do|were|can you (?:confirm|verify)|confirm|verify|check (?:if|whether|that))\b", re.I)
+
+
+def short(address):
+    return f"{address[:6]}…{address[-4:]}"
+
+
+def shown(amount):
+    text = f"{amount:,.18f}".rstrip("0").rstrip(".") if amount < 1 else f"{amount:,.6f}".rstrip("0").rstrip(".")
+    return text
+
+
+def claims_in(text, symbols, native, not_tokens):
+    """{"sender", "receiver", "party", "amount", "symbol"} written in the question. An amount counts only with a symbol the chain or the receipt knows."""
+    rest, found = HASH.sub(" ", text), {}
+    for match in evm.ADDRESS.finditer(rest):
+        before = rest[:match.start()].lower().rstrip(" :(\"'")
+        if re.search(r"\b(?:from|sender|by|wallet)(?: (?:address|wallet))?$", before) and "sender" not in found:
+            found["sender"] = match.group().lower()
+        elif re.search(r"\b(?:to|receiver|recipient)(?: (?:address|wallet))?$", before) and "receiver" not in found:
+            found["receiver"] = match.group().lower()
+        elif re.match(r"\W*(?:send|sent|pay|paid|transfer)", rest[match.end():], re.I):
+            found["sender"] = match.group().lower()
+        else:
+            found["party"] = match.group().lower()
+    for match in CLAIMED.finditer(evm.ADDRESS.sub(" ", rest)):
+        if match[2].lower().rstrip(".") == "wei":
+            found |= {"amount": Decimal(match[1].replace(",", "")).scaleb(-18), "symbol": native}
+            break
+        word = match[2].rstrip(".")   # "7 FOO" is a claim about a token that did not move; "12 UTC" is no claim
+        if word.upper() in symbols or (re.fullmatch(r"[A-Z]{3,6}", word) and word not in not_tokens):
+            found |= {"amount": Decimal(match[1].replace(",", "")), "symbol": match[2].upper().rstrip(".")}
+            break
+    return found
+
+
+def fits(move, claims):
+    return (claims.get("sender", move.sender) == move.sender and claims.get("receiver", move.receiver) == move.receiver
+            and claims.get("party", move.sender) in (move.sender, move.receiver)
+            and claims.get("symbol", move.symbol.upper()) == move.symbol.upper() and claims.get("amount", move.amount) == move.amount)
+
+
+def moved(move, name=short):
+    return f"{shown(move.amount)} {move.symbol} from {name(resit.show(move.sender))} to {name(resit.show(move.receiver)) if move.receiver else 'a new contract'}"
+
+
+def described(found, tx_hash):
+    """What the transaction did, in one sentence without a yes or no."""
+    place = f"{found.chain.capitalize()} block {found.block:,}" if found.block else found.chain.capitalize()
+    when = f" on {found.when.day} {found.when:%B %Y at %H:%M} UTC" if found.when else ""
+    if found.status == "reverted":
+        return f"reverted: transaction {short(tx_hash)} failed in {place}{when}, so nothing was transferred; only the fee was paid"
+    if found.created:
+        did = f"it created contract {short(resit.show(found.created))}"
+    elif found.moves:
+        did = "it moved " + " and ".join(moved(move) for move in found.moves[:2]) + (f" and {len(found.moves) - 2} more" if len(found.moves) > 2 else "")
+    else:
+        did = f"{short(resit.show(found.sender))} called {short(resit.show(found.receiver))} and no coin or token moved"
+    return f"confirmed: transaction {short(tx_hash)} is in {place}{when}, with {found.confirmations:,} confirmations; {did}"
+
+
+def sentence(found, tx_hash, claims, match, asks):
+    if found.status == "pending":
+        text = f"pending: transaction {short(tx_hash)} is known on {found.chain.capitalize()} but not in a block yet"
+        return f"{'No, it is ' if asks else ''}{text}." if asks else text[0].upper() + text[1:] + "."
+    done = described(found, tx_hash)
+    if found.status == "reverted":
+        return (f"No, it {done}" if asks or claims else done[0].upper() + done[1:]) + "."
+    place = f"in {found.chain.capitalize()} block {found.block:,}" + (f" on {found.when.day} {found.when:%B %Y}" if found.when else "")
+    if claims and match:
+        return f"Yes, the transfer is confirmed: {moved(match)}, {place}, with {found.confirmations:,} confirmations."
+    if claims:
+        held = " and ".join(moved(move, str) for move in found.moves[:2]) or "no coin or token"
+        return f"No, the transfer does not match: transaction {short(tx_hash)} is confirmed {place}, but it moved {held}."
+    return (f"Yes, {done}" if asks else done[0].upper() + done[1:]) + "."
+
+
+async def search(client, chains, tx_hash, most):
+    """(what was found or None, [chains that did not answer])."""
+    done = await asyncio.gather(*(resit.look(client, chain, tx_hash, most) for chain in chains), return_exceptions=True)
+    for item in done:
+        if isinstance(item, Exception) and not isinstance(item, SourceDown):
+            raise item
+    down = [chain for chain, item in zip(chains, done, strict=True) if isinstance(item, SourceDown)]
+    held = [item for item in done if isinstance(item, resit.Found)]
+    return next((item for item in held if item.block), held[0] if held else None), down, done
+
+
+async def answer(ask, client):
+    text = " ".join(part for part in (ask.get("chain"), ask.question) if part)
+    given = HASH.search(ask.get("tx_hash") or ask.question)
+    if not given:
+        return missing(["the transaction hash (0x followed by 64 hex digits)"], EXAMPLE, METHOD)
+    tx_hash, named = given.group().lower(), evm.chains_in(text)
+    other = evm.other_chain(HASH.sub(" ", text)) if not named else None
+    if other or (not named and ask.get("chain")):
+        return missing([f"a chain this service reads ({evm.chains()}); {other or ask.get('chain')} is not one of them"], EXAMPLE, METHOD)
+    chains = named or list(evm.settings()["chains"])
+    found, down, outcome = await search(client, chains, tx_hash, ask.options["tokens_max"])
+    if not found and len(down) == len(chains):
+        raise next(item for item in outcome if isinstance(item, SourceDown))
+    empty = dict.fromkeys(("from", "to", "block_number", "value_eth"))
+    where = ", ".join(chain.capitalize() for chain in chains if chain not in down)
+    unread = [f"Not read: {', '.join(chain.capitalize() for chain in down)}."] if down else []
+    asks = bool(YES_NO.search(ask.question))
+    if not found:
+        lead = "No, transaction" if asks else "Not found: transaction"
+        return reply(f"{lead} {short(tx_hash)} does not exist on {where}.", verdict="not_found", method=METHOD, confidence="partial" if down else "single",
+                     fields=empty | {"tx_hash": tx_hash, "status": "not_found"}, chains_searched=[c for c in chains if c not in down],
+                     limitations=[*unread, "A hash can belong to a chain that is not read here, or to a transaction that was dropped before a block took it."])
+    native = evm.settings()["chains"][found.chain]["native"]
+    symbols = {move.symbol.upper() for move in found.moves} | set(evm.listed(found.chain)) | {native}
+    claims = claims_in(ask.question, symbols, native, ask.options["not_tokens"])
+    match = next((move for move in found.moves if fits(move, claims)), None) if claims else None
+    notes = [f"Contracts in this transaction not read as tokens: {found.more_tokens}."] if found.more_tokens else []
+    notes += [] if found.status_known else ["Receipts from before October 2017 carry no status bit: confirmed means that a block holds it."]
+    return reply(sentence(found, tx_hash, claims, match, asks), verdict=found.status, method=METHOD, confidence="partial" if unread and not named else "single",
+                 fields={"tx_hash": tx_hash, "status": found.status, "from": resit.show(found.sender), "to": resit.show(found.receiver) if found.receiver else None,
+                         "block_number": found.block, "value_eth": float(found.value)},
+                 chain=found.chain, matches_claim=(match is not None) if claims and found.status == "confirmed" else None, confirmations=found.confirmations,
+                 time=found.when, fee_native=float(found.fee) if found.fee is not None else None, fee_symbol=native,
+                 transfers=[{"token": move.symbol, "amount": float(move.amount), "from": resit.show(move.sender), "to": resit.show(move.receiver) if move.receiver else None,
+                             "contract": move.contract} for move in found.moves[:20]],
+                 evidence=[found.evidence],
+                 limitations=[*unread, *notes, "Coins that a contract passed on inside the transaction (internal transfers) leave no event and are not listed."])

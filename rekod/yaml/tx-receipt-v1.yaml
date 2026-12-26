@@ -1,0 +1,146 @@
+version: '1'
+kind: miner
+slug: gantang-tx-receipt
+name: Gantang tx-receipt
+description: 'Status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount and token compared with them. Checks each claim of a payment (sender, receiver, amount, token) against the movements in the receipt, not only that the hash exists. Sources: public RPC of Ethereum, Polygon, Base and Arbitrum. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/tx-receipt
+  external_path: /m/tx-receipt
+  method: GET
+  description: eth_getTransactionByHash and eth_getTransactionReceipt on the chain named, else on every chain read here until one knows the hash. Status is the receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee on Base). Token movements are the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a sender, a receiver or an amount, each claim is compared with those movements.
+  intents:
+  - ONCHAIN_TX_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: tx_hash
+        type: string
+        intents:
+        - '*'
+        description: Transaction hash
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: Chain of the transaction
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - tx_hash
+  - chain
+  properties:
+    tx_hash:
+      type: string
+      description: Transaction hash
+    chain:
+      type: string
+      description: Chain of the transaction
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    tx_hash:
+      type: string
+      description: The transaction hash looked up
+    status:
+      type: string
+      description: Transaction status
+    from:
+      type: string
+      description: Sender address
+    to:
+      type: string
+      description: Recipient or contract address
+    block_number:
+      type: number
+      description: Block the transaction was included in
+    value_eth:
+      type: number
+      description: Native-token value transferred, in whole units
+intent_mapping:
+  ONCHAIN_TX_LOOKUP_GENERAL:
+    endpoint: /m/tx-receipt
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      tx_hash:
+        from: tx_hash
+      chain:
+        from: chain
+    output:
+      tx_hash:
+        path: tx_hash
+      status:
+        path: status
+      from:
+        path: from
+      to:
+        path: to
+      block_number:
+        path: block_number
+      value_eth:
+        path: value_eth
+semantics:
+  supported_intents:
+  - ONCHAIN_TX_LOOKUP_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

@@ -30,6 +30,10 @@ def is_public(address):
     return ip.is_global and not (ip.is_multicast or ip.is_reserved or ip.is_unspecified or ip.is_loopback or ip.is_link_local)
 
 
+class Unresolved(Blocked):
+    """The name has no address, so there is nothing to connect to."""
+
+
 async def system_resolver(host, port):
     found = await asyncio.get_running_loop().getaddrinfo(host, port, type=socket.SOCK_STREAM)
     return list(dict.fromkeys(entry[4][0] for entry in found))
@@ -45,16 +49,16 @@ async def public_addresses(host, port, resolver=system_resolver):
         try:
             found = await resolver(host, port)
         except OSError:
-            raise Blocked(f"{host} does not resolve") from None
+            raise Unresolved(f"{host} does not resolve") from None
     if not found:
-        raise Blocked(f"{host} does not resolve")
+        raise Unresolved(f"{host} does not resolve")
     if not all(is_public(address) for address in found):
         raise Blocked(f"{host} points to an address that is not public")
     return found
 
 
-async def guarded_get(url, resolver=system_resolver, transport=None):
-    """GET a caller-supplied URL. Returns (final url, status, headers, body, hops)."""
+async def guarded_get(url, resolver=system_resolver, transport=None, cut=False):
+    """GET a caller-supplied URL. Returns (final url, status, headers, body, hops). `cut` stops reading at the size limit instead of refusing."""
     guard, hops = limits()["guard"], []
     headers = {"User-Agent": limits()["user_agent"], "Accept-Encoding": "identity"}
     async with httpx.AsyncClient(transport=transport, trust_env=False, timeout=limits()["upstream_timeout_s"]) as client:
@@ -81,6 +85,8 @@ async def guarded_get(url, resolver=system_resolver, transport=None):
                 body = bytearray()
                 async for chunk in reply.aiter_raw():
                     body += chunk
+                    if len(body) > guard["max_body_bytes"] and cut:
+                        break
                     if len(body) > guard["max_body_bytes"]:
                         raise Blocked(f"the body is larger than {guard['max_body_bytes']} bytes")
                 return url, reply.status_code, dict(reply.headers), bytes(body), hops

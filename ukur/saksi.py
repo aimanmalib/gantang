@@ -16,7 +16,7 @@ from pathlib import Path
 import certifi
 
 RPC = {"ethereum": "https://ethereum-rpc.publicnode.com", "polygon": "https://polygon-bor-rpc.publicnode.com", "base": "https://base-rpc.publicnode.com",
-       "arbitrum": "https://arbitrum-one-rpc.publicnode.com"}
+       "arbitrum": "https://arb1.arbitrum.io/rpc"}
 LIST_FILES = ("sdn.csv", "sdn-alias.csv", "consolidated.csv", "consolidated-alias.csv", "eu.csv", "uk.csv")
 
 
@@ -59,6 +59,17 @@ def dig_txt(name):
 def cast(arguments, chain):
     """`cast` with its arguments, on one chain. The answer is kept word for word."""
     return output(os.path.expanduser(os.environ.get("CAST", "~/.foundry/bin/cast")), *arguments, "--rpc-url", RPC[chain])
+
+
+def filtered(host):
+    """What `dig` prints for the name at the two filtering resolvers and at one that filters nothing."""
+    options = ("+time=4", "+tries=2", "+noall", "+comments", "+answer")
+    return {f"{server} {host}": output("dig", *options, f"@{server}", host, "A") for server in ("1.1.1.2", "9.9.9.9", "8.8.8.8")}
+
+
+def curl(url):
+    """Status and number of redirects as `curl` ends with, following at most three. 000 = no answer."""
+    return output("curl", "-s", "-o", "/dev/null", "-m", "8", "-L", "--max-redirs", "3", "-A", "gantang/0.1", "-w", "%{http_code} %{num_redirects}", url)
 
 
 def seal(case):

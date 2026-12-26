@@ -28,6 +28,11 @@ def sources():
 
 
 @cache
+def resolvers():
+    return _yaml("sumber.yaml")["resolvers"]
+
+
+@cache
 def services():
     return _yaml("servis.yaml")["servis"]
 
@@ -67,6 +72,11 @@ def intent_specs():
     """Specifications keyed by the leaf id used for registration (and by the family name when both are the same)."""
     specs = json.loads((ROOT / "teras" / "spek-intent.json").read_text(encoding="utf-8"))
     return {spec["intent"]: spec for spec in specs.values()}
+
+
+@cache
+def travel():
+    return _yaml("perjalanan.yaml")
 
 
 @cache

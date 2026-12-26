@@ -1,0 +1,115 @@
+"""Is a web address or API answering now: HTTP status, response time and whether the body is JSON, measured by this server."""
+import re
+import statistics
+from urllib.parse import urlsplit
+
+from teras import namadomain
+from teras.arah import led, only_first
+from teras.balasan import missing, refused, reply
+from teras.pagar import Unresolved
+
+VERSION = "1.0.0"
+METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
+          "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
+          "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
+          "redirects included. Measured from one location.")
+WHY_DISTINCT = "Makes the requests at the moment of the question and reports each try, the status, the median time and the shape of the JSON body."
+EXAMPLE = "Is https://api.github.com up right now?"
+URL = re.compile(r"\bhttps?://[^\s<>\"'`]+", re.I)
+LITERAL = re.compile(r"(?<![\w.:])\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?(?:/\S*)?(?![\w]|\.\d)")
+WANTED = re.compile(r"\b(?:return\w*|respond\w*(?: with)?|status(?: code)?(?: of)?|give\w*)\s+(?:an?\s+)?(?:http\s+)?(?:status\s+)?(?:code\s+)?([1-5]\d\d)\b"
+                    r"(?!\s*(?:ms|milli))", re.I)
+OVER = re.compile(r"\b(?:over|above|more than|longer than|slower than|exceed\w*)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
+WITHIN = re.compile(r"\b(?:under|below|within|less than|faster than)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
+JSON = re.compile(r"\bjson\b", re.I)
+HISTORY = re.compile(r"\b(?:last|past|previous|yesterday|over the|this (?:week|month|year)|historical|history|uptime (?:percentage|for))\b", re.I)
+WORDS = {200: "OK", 301: "Moved", 302: "Found", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
+         429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable", 504: "Gateway Timeout"}
+FAILED = {"timeout": "it did not answer in time", "tls": "its TLS certificate or handshake failed", "connection": "the connection failed"}
+
+
+def subject(text, services):
+    """The address to ask: a link, a domain (with its path), an IP address, or a service listed by name."""
+    if found := URL.search(text):
+        return found.group().rstrip(".,;:!?)]}")
+    if found := namadomain.DOMAIN.search(text):
+        path = re.match(r"(?::\d{1,5})?/[^\s<>\"'`]*", text[found.end():])
+        return "https://" + found.group().rstrip(".") + (path.group().rstrip(".,;:!?)]}") if path else "")
+    if found := LITERAL.search(text) or re.search(r"\blocalhost\b(?::\d+)?\S*", text, re.I):
+        return "http://" + found.group()
+    for name, address in services.items():
+        if re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-]|\.\w)", text, re.I):
+            return address
+    return ""
+
+
+def others(text, url):
+    """The other links a question names, by host and path."""
+    return [found for found in dict.fromkeys(match.group().rstrip(".,;:!?)]}") for match in URL.finditer(text)) if found.rstrip("/") != url.rstrip("/")]
+
+
+def milliseconds(match):
+    return float(match[1]) * (1 if match[2].lower().startswith("m") else 1000)
+
+
+def failed(host, url, reason, tries, notes):
+    return reply(f"No, {host} is down: {reason}" + (f" in {tries} of {tries} tries" if tries > 1 else "") + ".", verdict="down", method=METHOD, confidence="single",
+                 fields={"up": False, "healthy": False, "status_code": None, "latency_ms": None, "json_valid": None}, url=url, checks=tries, locations=1,
+                 limitations=[*notes, "Measured from one location; a network fault between this server and the host looks the same."])
+
+
+async def answer(ask, client):
+    url = subject(ask.question, ask.options["services"])
+    if not url:
+        return missing(["the address (URL or domain) to check"], EXAMPLE, METHOD)
+    host = (urlsplit(url).hostname or "") if "[" not in url or "]" in url else ""
+    if not host:
+        return missing(["a valid address (URL or domain) to check"], EXAMPLE, METHOD)
+    if host == "localhost" or host.rsplit(".", 1)[-1].lower() in ask.options["inside_suffixes"]:
+        return refused(f"{host} is not a public internet name", METHOD)
+    notes = ["This is one measurement now, not a record of past uptime."] if HISTORY.search(ask.question) else []
+    left = others(ask.question, url)
+    notes = [*only_first(host, left), *notes]
+    rule, past = ask.options, bool(HISTORY.search(ask.question))
+    try:
+        tries = await client.probe(url, rule["tries"], rule["stop_after_s"], rule["fresh_s"])
+    except Unresolved:
+        return failed(host, url, "its name does not resolve in DNS", 1, notes)
+    good = [one for one in tries if "status" in one]
+    if not good:
+        return failed(host, url, FAILED[tries[-1]["error"]], len(tries), notes)
+    last = good[-1]
+    code, latency = last["status"], round(statistics.median(one["ms"] for one in good))
+    up, healthy = all(one["status"] < 500 for one in good), len(good) == len(tries) and all(200 <= one["status"] < 400 for one in good)
+    shape = last["json"]
+    label = f"HTTP {code}" + (f" {WORDS[code]}" if code in WORDS else "")
+    body = f"valid JSON ({shape['kind']}" + (f" with {', '.join(shape['keys'][:4])}" if shape.get("keys") else "") + ")" if shape else ""
+    wanted, within, over = (form.search(ask.question) for form in (WANTED, WITHIN, OVER))
+    if wanted and int(wanted[1]) != code:
+        lead = f"No, {host} returned {label}, not {wanted[1]}"
+    elif within and latency > milliseconds(within):
+        lead = f"No, {host} answered {label} in {latency:,} ms, not under {within[1]} {within[2]}"
+    elif over and healthy:
+        more = latency > milliseconds(over)
+        lead = f"{'Yes' if more else 'No'}, {host} answered {label} in {latency:,} ms, {'' if more else 'not '}over {over[1]} {over[2]}"
+    elif JSON.search(ask.question) and up and not shape:
+        lead = f"No, {host} answered {label} in {latency:,} ms, but the body is not JSON"
+    elif not up:
+        lead = f"No, {host} is not healthy: it returned {label} (a server error) in {latency:,} ms"
+    elif len(good) < len(tries):
+        lost = next(one["error"] for one in tries if "error" in one)
+        lead = f"{host} is unstable: {len(good)} of {len(tries)} tries were answered ({label}, {latency:,} ms) and in the others {FAILED[lost]}"
+    elif not healthy and not wanted:
+        lead = f"Yes, {host} is up and answering in {latency:,} ms, but this address returned {label}"
+    else:
+        lead = f"Yes, {host} is up: {label} in {latency:,} ms" + (f", {body}" if body else "")
+    if last["redirects"]:
+        notes.append(f"{last['redirects']} redirect{'s' * (last['redirects'] > 1)} led to {urlsplit(last['url']).hostname}.")
+    if not last["whole"]:
+        notes.append("The body is larger than 1 MB; reading stopped there and its JSON was not checked.")
+    return reply(led(ask.question, lead + "."), verdict="healthy" if healthy else "up" if up else "unhealthy", method=METHOD,
+                 confidence="partial" if past or left else "single",
+                 fields={"up": up, "healthy": healthy, "status_code": code, "latency_ms": latency, "json_valid": shape is not None if last["whole"] else None},
+                 url=url, final_url=last["url"], content_type=last["type"], bytes=last["bytes"], checks=len(tries), answered=len(good), locations=1, json_shape=shape,
+                 evidence=[{"source": f"direct request to {host}", "url": url, "retrieved_at": last["read_at"]}],
+                 limitations=[*notes, "Measured from one location (a server in one data centre); other regions can see another result."])

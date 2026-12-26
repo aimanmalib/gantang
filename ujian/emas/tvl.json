@@ -1,0 +1,15 @@
+[
+ {"id": "aave-family", "params": {"question": "What is the TVL of Aave?"}, "parent": "parent#aave", "expected": {"tvl_usd": 14253469968.11}},
+ {"id": "lido-param", "params": {"protocol": "Lido"}, "parent": "parent#lido", "expected": {"tvl_usd": 15087578666.88}},
+ {"id": "aave-v3", "params": {"protocol": "aave-v3"}, "slug": "aave-v3", "expected": {"tvl_usd": 12926859016.84}},
+ {"id": "on-one-chain", "params": {"question": "What is the TVL of Aave V3 on Arbitrum?"}, "slug": "aave-v3", "on": "Arbitrum", "expected": {"tvl_usd": 12926859016.84, "chain_tvl_usd": 366905956.31}},
+ {"id": "family-on-bnb", "params": {"question": "How much TVL does Aave have on BNB Chain?"}, "parent": "parent#aave", "on": "Binance", "expected": {"tvl_usd": 14253469968.11, "chain_tvl_usd": 156049397.74}},
+ {"id": "chain-solana", "params": {"question": "What's the total value locked on Solana?"}, "chain": "Solana", "expected": {"tvl_usd": 4087481995.47}},
+ {"id": "chain-param", "params": {"protocol": "Base"}, "chain": "Base", "expected": {"tvl_usd": 4151451271.05}},
+ {"id": "everyday-name", "params": {"question": "What is the TVL of MakerDAO?"}, "parent": "parent#maker", "expected": {"tvl_usd": 4686523805.03}},
+ {"id": "small-letters", "params": {"question": "what is the tvl of pendle"}, "parent": "parent#pendle", "expected": {"tvl_usd": 468577901.81}},
+ {"id": "uniswap-pool-pair", "params": {"question": "TVL of the USDC/WETH 0.05% pool on Ethereum"}, "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640", "chain_read": "ethereum", "sides": [["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6, "usd"], ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", 18, "eth"]], "expected": {"tvl_usd": 58459257.81}},
+ {"id": "everything", "params": {"question": "What is the total DeFi TVL across all chains?"}, "chain": "*", "edge": true, "expected": {"tvl_usd": 61050872613.89}},
+ {"id": "chain-without-the-protocol", "params": {"question": "What is the TVL of Lido on Tron?"}, "parent": "parent#lido", "edge": true, "expected": {"tvl_usd": 15087578666.88}},
+ {"id": "not-listed", "params": {"protocol": "Zebra Moonvault Nine"}, "verdict": "not_found", "edge": true}
+]

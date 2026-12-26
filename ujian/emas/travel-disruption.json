@@ -1,0 +1,14 @@
+[
+ {"id": "line-closed-partly", "params": {"question": "Is the Central line disrupted?"}, "lines": ["central"], "expected": {"disrupted": true}},
+ {"id": "line-good", "params": {"route_or_flight": "Victoria line"}, "lines": ["victoria"], "expected": {"disrupted": false}},
+ {"id": "elizabeth", "params": {"question": "Elizabeth line status"}, "lines": ["elizabeth"], "expected": {"disrupted": true}},
+ {"id": "dlr", "params": {"question": "Is the DLR running today?"}, "lines": ["dlr"], "expected": {"disrupted": false}},
+ {"id": "two-lines", "params": {"question": "Any problems on the Jubilee line or the Piccadilly line?"}, "lines": ["jubilee", "piccadilly"], "expected": {"disrupted": true}},
+ {"id": "whole-tube", "params": {"question": "Is there disruption on the London Underground?"}, "mode": "tube", "expected": {"disrupted": true}},
+ {"id": "jfk", "params": {"question": "Are there delays at JFK right now?"}, "airports": ["JFK"], "expected": {"disrupted": false}},
+ {"id": "route-param", "params": {"route_or_flight": "LAX to JFK"}, "airports": ["LAX", "JFK"], "expected": {"disrupted": false}},
+ {"id": "closed-to-private-jets-only", "params": {"question": "Is San Diego airport closed?"}, "airports": ["SAN"], "edge": true, "expected": {"disrupted": false}},
+ {"id": "city-with-two-airports", "params": {"question": "Are flights to Washington DC disrupted?"}, "airports": ["DCA", "IAD"], "edge": true, "expected": {"disrupted": false}},
+ {"id": "flight-number-only", "params": {"question": "Is flight BA117 delayed?"}, "verdict": "not_available", "edge": true},
+ {"id": "airport-not-covered", "params": {"question": "Any delays at KUL?"}, "verdict": "insufficient_input", "edge": true}
+]

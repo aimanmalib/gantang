@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-tvl
+name: Gantang tvl
+description: 'Protocol = the listed value, or the sum of its versions; on one chain = its part there; chain = the listed value of the chain; pool or token = balanceOf(pool) of both tokens x their dollar prices at one block. Adds up a protocol''s versions and shows each, gives the part on one chain apart, and reads a single pool from its contract at a numbered block. Sources: DefiLlama open API; Uniswap pool contracts through public RPC; Chainlink ETH/USD and BTC/USD feeds. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/tvl
+  external_path: /m/tvl
+  method: GET
+  description: 'A protocol''s value is the figure DefiLlama lists for it; a protocol with several versions (Aave V1, V2, V3 ...) is the sum of them, each given. Borrowed amounts, staked governance tokens and pool2 are not added. On a chain: the part of the protocol on that chain. A chain''s value is the sum of the protocols on it as DefiLlama counts it. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the tokens the Uniswap pool contract holds x their prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool''s own price).'
+  intents:
+  - TVL_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: protocol
+        type: string
+        intents:
+        - '*'
+        description: DeFi protocol, pool or chain
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - protocol
+  properties:
+    protocol:
+      type: string
+      description: DeFi protocol, pool or chain
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    protocol_or_chain:
+      type: string
+      description: The DeFi protocol, pool or chain the value locked is for
+    tvl_usd:
+      type: number
+      description: Total value locked in US dollars
+    chain_tvl_usd:
+      type: number
+      description: The protocol's value locked on the named chain only, in US dollars, when the answer gives it
+    as_of:
+      type: string
+      description: Timestamp of the reading
+intent_mapping:
+  TVL_LOOKUP_GENERAL:
+    endpoint: /m/tvl
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      protocol:
+        from: protocol
+    output:
+      protocol_or_chain:
+        path: protocol_or_chain
+      tvl_usd:
+        path: tvl_usd
+      chain_tvl_usd:
+        path: chain_tvl_usd
+      as_of:
+        path: as_of
+semantics:
+  supported_intents:
+  - TVL_LOOKUP_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

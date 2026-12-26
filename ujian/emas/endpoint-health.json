@@ -1,0 +1,15 @@
+[
+ {"id": "api-up", "params": {"question": "Is https://api.github.com/ up?"}, "curl": "https://api.github.com/", "expected": {"up": true, "status_code": 200}},
+ {"id": "json-body", "params": {"question": "Does https://api.llama.fi/tvl/lido return valid JSON?"}, "curl": "https://api.llama.fi/tvl/lido", "expected": {"up": true, "status_code": 200}},
+ {"id": "domain-only", "params": {"question": "Is example.com online right now?"}, "curl": "https://example.com", "expected": {"up": true, "status_code": 200}},
+ {"id": "service-by-name", "params": {"question": "Is PyPI down?"}, "curl": "https://pypi.org/simple/pip/", "expected": {"up": true, "status_code": 200}},
+ {"id": "not-found-page", "params": {"question": "Is https://example.com/no-such-page-here working?"}, "curl": "https://example.com/no-such-page-here", "edge": true, "expected": {"up": true, "status_code": 404}},
+ {"id": "status-asked", "params": {"question": "Does https://httpbin.org/status/200 return a 200?"}, "curl": "https://httpbin.org/status/200", "expected": {"up": true, "status_code": 200}},
+ {"id": "server-error", "params": {"question": "Is the API at https://httpbin.org/status/503 healthy?"}, "curl": "https://httpbin.org/status/503", "edge": true, "expected": {"up": false, "status_code": 503}},
+ {"id": "redirect", "params": {"question": "Check http://github.com/"}, "curl": "http://github.com/", "expected": {"up": true, "status_code": 200}},
+ {"id": "json-status", "params": {"question": "Health check of https://registry.npmjs.org/-/ping"}, "curl": "https://registry.npmjs.org/-/ping", "expected": {"up": true, "status_code": 200}},
+ {"id": "wikipedia", "params": {"question": "Is Wikipedia down?"}, "curl": "https://www.wikipedia.org/", "expected": {"up": true, "status_code": 200}},
+ {"id": "no-such-name", "params": {"question": "Is https://nope-not-here-xyz-123.com up?"}, "curl": "https://nope-not-here-xyz-123.com", "edge": true, "expected": {"up": false}},
+ {"id": "inside-address", "params": {"question": "Is http://127.0.0.1/ up?"}, "verdict": "refused", "edge": true},
+ {"id": "other-port", "params": {"question": "Is http://example.com:8080/ up?"}, "verdict": "refused", "edge": true}
+]

@@ -6,6 +6,8 @@
 Reads the public sources once per case. The expected values never come from the service itself.
 """
 import asyncio
+import base64
+import ipaddress
 import json
 import re
 import subprocess
@@ -22,7 +24,7 @@ from ukur.rakaman import FOLDER, Recorder  # noqa: E402
 from ukur.sijil_openssl import openssl  # noqa: E402
 
 
-def witnesses(cases):
+def witnesses(name, cases):
     """The output of grep, openssl, cast and the CSV file for the cases that name them."""
     more = {}
     if any("grep" in case for case in cases):
@@ -34,7 +36,13 @@ def witnesses(cases):
         more["dig"] = {case["origin"]: saksi.dig_txt(case["origin"]) for case in cases if "origin" in case}
     calls = {(("code", case["code"]), chain) for case in cases if "code" in case for chain in case["on"]}
     calls |= {(("receipt", tx, "--json"), chain) for case in cases for tx, chain in case.get("receipts", [])}
+    calls |= {(("tx", tx, "--json"), chain) for case in cases if name == "tx-receipt" for tx, chain in case.get("receipts", [])}
     calls |= {(("block", str(case["block"]), "--json"), "ethereum") for case in cases if "block" in case}
+    if any("curl" in case for case in cases):
+        more["curl"] = {case["curl"]: saksi.curl(case["curl"]) for case in cases if "curl" in case}
+    if any("host" in case for case in cases):
+        more["filters"] = {key: text for host in sorted({case["host"] for case in cases if "host" in case and not re.fullmatch(r"[\d.]+", case["host"])})
+                           for key, text in saksi.filtered(host).items()}
     if calls:
         more["cast"] = {f"{chain} {' '.join(arguments)}": saksi.cast(arguments, chain) for arguments, chain in sorted(calls)}
     return more
@@ -170,18 +178,73 @@ def slim_incidents(http, cases):
                                       separators=(",", ":"))
 
 
+PROTOCOL_FIELDS = ("name", "slug", "tvl", "chainTvls", "parentProtocol", "category")
+
+
+def slim_protocols(http, cases):
+    """10 MB of protocols: kept are the families and slugs the cases name, with the fields the service reads."""
+    parents, slugs = {case.get("parent") for case in cases} - {None}, {case.get("slug") for case in cases}
+    for key, held in http.items():
+        if key.endswith("llama.fi/protocols"):
+            rows = [row for row in json.loads(held["body"]) if row.get("parentProtocol") in parents or row["slug"] in slugs]
+            held["body"] = json.dumps([{field: row.get(field) for field in PROTOCOL_FIELDS} for row in rows], separators=(",", ":"))
+        elif key.endswith("/v2/chains"):
+            held["body"] = json.dumps([{"name": row["name"], "tvl": row["tvl"]} for row in json.loads(held["body"])], separators=(",", ":"))
+
+
+def slim_lines(http, cases):
+    """TfL's line status without the links and disruption copies."""
+    for key, held in http.items():
+        if "api.tfl.gov.uk" in key:
+            held["body"] = json.dumps([{field: row[field] for field in ("id", "name", "modeName")}
+                                       | {"lineStatuses": [{field: item.get(field) for field in ("statusSeverity", "statusSeverityDescription", "reason")}
+                                                           for item in row["lineStatuses"]]} for row in json.loads(held["body"])], separators=(",", ":"))
+
+
+def slim_lists(http, cases):
+    """The threat lists are up to 10 MB: kept are the lines that concern the hosts and addresses of the cases, and the first few of each file."""
+    names = {name for case in cases if "host" in case for name in (case["host"], "www." + case["host"], case["host"].removeprefix("www."))}
+    asked = {case["address"] for case in cases if "address" in case} | names
+    for key, held in http.items():
+        lines = held["body"].splitlines()
+        if "drop_v" in key:
+            keep = [line for line in lines[30:] if '"cidr"' in line and any(ipaddress.ip_address(a) in ipaddress.ip_network(json.loads(line)["cidr"])
+                                                                          for a in asked if re.fullmatch(r"[\d.]+|[0-9a-f]*:[0-9a-f:]+", a))]
+        elif any(part in key for part in ("phishing-domains", "ipsum.txt", "torbulkexitlist")):
+            keep = [line for line in lines[30:] if line.split("\t")[0] in asked]
+        elif "rdap/dns.json" in key:
+            ends = {name.rsplit(".", 1)[-1] for name in names}
+            body = json.loads(held["body"])
+            held["body"] = json.dumps({"services": [row for row in body["services"] if ends & set(row[0])]}, separators=(",", ":"))
+            continue
+        else:
+            continue
+        held["body"] = "\n".join(lines[:30] + keep) + "\n"
+
+
+def slim_registry(client):
+    """A registry's reply names people and companies: kept are the name and the dates."""
+    for held in client.lists.values():
+        if "/domain/" in held["url"] and held["status"] == 200:
+            body = json.loads(base64.b64decode(held["body"]))
+            held["body"] = base64.b64encode(json.dumps({"ldhName": body.get("ldhName"), "events": body.get("events", [])}).encode()).decode()
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
 PAUSE_S = {"filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
+TOGETHER = {"endpoint-health"}   # every case asks another host, three times each
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
         "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones,
-        "sla-math": slim_incidents}
+        "sla-math": slim_incidents, "tvl": slim_protocols, "travel-disruption": slim_lines, "url-lists": slim_lists, "threat-ip": slim_lists}
 
 
 async def record(name):
     path = ROOT / "ujian" / "emas" / f"{name}.json"
     cases = json.loads(path.read_text(encoding="utf-8"))
     client, more, service = Recorder(), {}, katalog.live()[name]
-    for case in cases:
+    if name in TOGETHER:
+        await asyncio.gather(*(run(service, case["params"], client) for case in cases))
+    for case in cases if name not in TOGETHER else []:
         await run(service, case["params"], client)
         await asyncio.sleep(PAUSE_S.get(name, 0))
     await client.close()
@@ -195,11 +258,12 @@ async def record(name):
         raise SystemExit(f"{name}: no certificate recorded for {', '.join(gone)}; run again")
     if hosts:
         more["openssl"] = {host: openssl(host) for host in hosts}
-    more |= witnesses(cases)
+    more |= witnesses(name, cases)
     if name == "validator-duty":
         slim(client.http)
     if name in SLIM:
         SLIM[name](client.http, cases)
+    slim_registry(client)
     client.save(name, **more)
     recording = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
     for case in cases:

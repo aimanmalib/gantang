@@ -250,3 +250,71 @@ sources:
     label: mempool.space historical BTC price
     url: https://mempool.space/api/v1/historical-price
     cache_s: 3600
+  # tvl
+  defillama-protocols:
+    label: DefiLlama protocols, open API
+    url: https://api.llama.fi/protocols
+    cache_s: 1800
+    timeout_s: 14      # 10 MB
+  defillama-chains:
+    label: DefiLlama chains, open API
+    url: https://api.llama.fi/v2/chains
+    cache_s: 1800
+  # travel-disruption
+  faa-status:
+    label: FAA National Airspace System status
+    url: https://nasstatus.faa.gov/api/airport-status-information
+    cache_s: 120
+  tfl-status:
+    label: Transport for London line status (Powered by TfL Open Data)
+    url: https://api.tfl.gov.uk/Line/Mode/tube,dlr,overground,elizabeth-line,tram/Status
+    cache_s: 60
+  # url-lists and threat-ip
+  phishing-domains-1:
+    label: Phishing.Database, active phishing domains (part 1)
+    url: https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE1.txt
+    cache_s: 21600
+    timeout_s: 14      # 10 MB
+  phishing-domains-2:
+    label: Phishing.Database, active phishing domains (part 2)
+    url: https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE2.txt
+    cache_s: 21600
+  cloudflare-filter:
+    label: Cloudflare 1.1.1.2 malware filter
+    url: https://security.cloudflare-dns.com/dns-query
+    cache_s: 300
+  rdap-bootstrap:
+    label: IANA RDAP bootstrap registry
+    url: https://data.iana.org/rdap/dns.json
+    cache_s: 86400
+  spamhaus-drop:
+    label: Spamhaus DROP (IPv4)
+    url: https://www.spamhaus.org/drop/drop_v4.json
+    cache_s: 21600
+  spamhaus-drop-v6:
+    label: Spamhaus DROP (IPv6)
+    url: https://www.spamhaus.org/drop/drop_v6.json
+    cache_s: 21600
+  feodo:
+    label: abuse.ch Feodo Tracker botnet servers
+    url: https://feodotracker.abuse.ch/downloads/ipblocklist.txt
+    cache_s: 3600
+  tor-exits:
+    label: Tor Project bulk exit list
+    url: https://check.torproject.org/torbulkexitlist
+    cache_s: 3600
+  blocklist-de:
+    label: blocklist.de attack reports
+    url: https://api.blocklist.de/api.php
+    cache_s: 900
+  ipsum:
+    label: IPsum, addresses on public blocklists
+    url: https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt
+    cache_s: 21600
+# Asked over UDP (Client.ask_resolver), so not part of the list above.
+resolvers:
+  quad9:      # it answers 9.9.9.9 on port 53; its JSON address on port 5053 does not answer this host
+    label: Quad9 threat filter (9.9.9.9)
+    url: dns://9.9.9.9
+    address: 9.9.9.9
+    cache_s: 300

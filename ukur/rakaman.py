@@ -21,6 +21,7 @@ def http_key(method, url, body, plain=False):
 class Recorder(Client):
     def __init__(self):
         super().__init__()
+        self.probes = {}
         self.started, self.http, self.dns, self.names, self.tls_seen, self.lists, self.files = super().now(), {}, {}, {}, {}, {}, {}
 
     async def _http(self, method, url, headers, body):
@@ -48,6 +49,11 @@ class Recorder(Client):
         self.lists[url] = held
         return held
 
+    async def _probe(self, url):
+        held = await super()._probe(url)
+        self.probes[url] = held
+        return held
+
     async def local(self, kind, key, read):
         held = await super().local(kind, key, read)
         self.files[f"{kind} {key}"] = held
@@ -57,6 +63,7 @@ class Recorder(Client):
         more |= {"local": self.files} if self.files else {}
         data = {"recorded_at": stamp(self.started), "http": self.http, "dns": self.dns, **more}
         data |= {"resolve": self.names, "tls": self.tls_seen, "guarded": self.lists} if self.names or self.lists else {}
+        data |= {"resolve": self.names, "probes": self.probes} if self.probes else {}
         FOLDER.mkdir(parents=True, exist_ok=True)
         (FOLDER / f"{name}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -96,6 +103,12 @@ class Replay(Client):
         held = self.data.get("guarded", {}).get(url)
         if held is None or "guarded:" in self.drop:
             raise OSError("not in the recording")
+        return held
+
+    async def _probe(self, url):
+        held = self.data.get("probes", {}).get(url)
+        if held is None or "probe:" in self.drop:
+            raise SourceDown("the check is not in the recording")
         return held
 
     async def local(self, kind, key, read):

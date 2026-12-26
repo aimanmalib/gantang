@@ -38,7 +38,11 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "wallet-balance": {"address", "chain", "balance", "token_symbol", "as_of"},
                "payment-id": {"network", "issuing_bank", "issuing_country", "valid", "card_type"},
                "sla-math": {"service", "uptime_pct", "sla_target_pct", "compliant", "period"},
-               "return-window": {"retailer", "return_window_days", "conditions", "verified", "sources"}}
+               "return-window": {"retailer", "return_window_days", "conditions", "verified", "sources"},
+               "tvl": {"protocol_or_chain", "tvl_usd", "chain_tvl_usd", "as_of"},
+               "travel-disruption": {"route_or_flight", "disrupted", "status", "delay_minutes", "reason"},
+               "url-lists": {"url", "verdict", "detections", "summary", "safe"}, "threat-ip": {"malicious"}, "endpoint-health": set(),
+               "tx-receipt": {"tx_hash", "status", "from", "to", "block_number", "value_eth"}}
 
 
 @pytest.fixture(scope="module")

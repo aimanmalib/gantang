@@ -31,15 +31,20 @@ class Target:
     other_chain: str | None = None   # a place named after "on" that is not a chain in the list
 
 
-def chain_in(text):
-    """The chain named in the text, by its longest alias, or None."""
+def chains_in(text):
+    """Every chain named in the text, the one with the longest alias first."""
     found = []
     for chain, entry in settings()["chains"].items():
         for alias in entry["aliases"]:
             match = re.search(rf"(?<![\w-]){re.escape(alias)}(?![\w-])", text, re.I)
             if match:
                 found.append((-len(alias), match.start(), chain))
-    return min(found)[2] if found else None
+    return list(dict.fromkeys(chain for _, _, chain in sorted(found)))
+
+
+def chain_in(text):
+    """The chain named in the text, by its longest alias, or None."""
+    return next(iter(chains_in(text)), None)
 
 
 def chains():

@@ -836,8 +836,65 @@ servis:
     hidup: true
     register: TVL_LOOKUP_GENERAL
     later: []
-    compute: "TVL protokol; jika soalan menamakan satu token: baki kolam DEX token itu × harga"
-    sources: "DefiLlama, RPC awam"
+    asks_opposite: ['not', '\w+n''t']
+    options:
+      floor_small_letters_usd: 50000000   # the same for a name written in small letters
+      floor_usd: 100000          # in a question, a listed name with less than this is taken for an ordinary word
+      not_names: [tvl, defi, total, value, locked, what, how, usd, current, the, protocol, chain, pool, dex, liquidity, token, much, is, in, on, of, now, today, dollars, across, all, network, show, give, find, tell, compare, get, which, currently, latest, 2025, 2026, '24', '1', '2', '3']
+      aliases:   # everyday name -> name or id at DefiLlama
+        maker: maker
+        makerdao: maker
+        sky: maker
+        eigenlayer: eigencloud
+        curve: curve-finance
+        curve finance: curve-finance
+        compound: compound-finance
+        compound v3: compound-v3
+        spark protocol: spark
+        etherfi: ether-fi
+        ether fi: ether-fi
+        lido: lido
+        aave: aave
+        uniswap: uniswap
+        morpho: morpho
+        ethena: ethena
+        pendle: pendle
+        pancake swap: pancakeswap
+        rocketpool: rocket pool
+        venus: venus-finance
+        kamino: kamino-finance
+        lista: lista-dao
+        maple: maple-finance
+        binance smart chain: BSC
+        bnb chain: BSC
+        bnb smart chain: BSC
+        optimism: OP Mainnet
+        op: OP Mainnet
+        ethereum mainnet: Ethereum
+        arbitrum one: Arbitrum
+        polygon pos: Polygon
+        solana: Solana
+        ethereum: Ethereum
+        arbitrum: Arbitrum
+        base: Base
+        polygon: Polygon
+        tron: Tron
+        avalanche: Avalanche
+      same_chain:   # chain at DefiLlama -> its (plain) names in a protocol's list of chains
+        BSC: [binance, bsc]
+        OP Mainnet: [optimism, op mainnet]
+        Gnosis: [xdai, gnosis]
+        zkSync Era: [zksync era, era]
+      pair_with: [WETH, USDC]    # a token named alone: its Uniswap pools against these
+      stablecoins: [USDC, USDC.E, USDT, USDT0, DAI, PYUSD]
+      priced_by_feed: {WETH: ETH/USD, WBTC: BTC/USD, CBBTC: BTC/USD}
+      feeds:
+        ETH/USD: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"
+        BTC/USD: "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c"
+      tiers: [500, 3000, 10000, 100]
+      slot0: "0x3850c7bd"
+    compute: "protocol = the listed value, or the sum of its versions; on one chain = its part there; chain = the listed value of the chain; pool or token = balanceOf(pool) of both tokens x their dollar prices at one block"
+    sources: "DefiLlama open API; Uniswap pool contracts through public RPC; Chainlink ETH/USD and BTC/USD feeds"
   - name: travel-disruption
     module: travel_disruption
     slug: gantang-travel-disruption
@@ -845,8 +902,9 @@ servis:
     hidup: true
     register: TRAVEL_DISRUPTION_GENERAL
     later: []
-    compute: "henti darat, kelewatan lapangan terbang, status talian; status nombor penerbangan dinyatakan tidak tersedia"
-    sources: "FAA NAS, TfL"
+    asks_opposite: [on time, 'working', 'normal(?:ly)?', 'smooth(?:ly)?', running, good service, open, 'operat\w*', 'not', '\w+n''t']
+    compute: "disrupted = the FAA lists a ground stop, delay program, delay or closure for the airport, or TfL gives the line any status other than good service; a flight number is said to be unavailable"
+    sources: "FAA National Airspace System status; Transport for London line status"
   - name: url-lists
     module: url_lists
     slug: gantang-url-lists
@@ -854,8 +912,13 @@ servis:
     hidup: true
     register: URL_SAFE_GENERAL
     later: [URL_SCAN_VERDICT]
-    compute: "senarai dan penapis mana yang menandakan, umur domain"
-    sources: "Phishing.Database, DNS penapis (Cloudflare 1.1.1.2, Quad9), RDAP"
+    asks_opposite: ['malicious', 'dangerous', 'unsafe', 'an? (?:phishing|scam|malware)', 'flagged', 'blocked', 'blacklisted', 'infected', 'fraud\w*', 'risky', 'suspicious', 'bad', 'malware', 'phishing', 'spam\w*', 'listed', 'reported', 'appear\w*', 'show\w* up', '(?:block|black|threat)[ -]?(?:list|feed)s?', 'lists?', 'feeds?', 'not', '\w+n''t']
+    options:
+      shorteners: [bit.ly, tinyurl.com, t.co, goo.gl, is.gd, ow.ly, buff.ly, rebrand.ly, cutt.ly, rb.gy, t.ly, lnkd.in, shorturl.at, s.id, v.gd, tiny.cc, bl.ink, short.io]   # they hide where a link leads
+      young_days: 30      # a domain registered less than this many days ago is suspicious on its own
+      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]
+    compute: "detections = how many of five lists flag the host or its address (two filtering resolvers, Phishing.Database, Spamhaus DROP, Feodo Tracker); domain age = today - registration date in RDAP"
+    sources: "Phishing.Database, Cloudflare 1.1.1.2, Quad9, Spamhaus DROP, Feodo Tracker, registry RDAP through the IANA bootstrap file"
   - name: tx-receipt
     module: tx_receipt
     slug: gantang-tx-receipt
@@ -863,8 +926,12 @@ servis:
     hidup: true
     register: ONCHAIN_TX_LOOKUP_GENERAL
     later: [CRYPTO_TRANSFER_VERIFY_GENERAL]
-    compute: "status, pihak, yuran, pengesahan"
-    sources: "RPC awam"
+    asks_opposite: ['fail\w*', 'revert\w*', 'pending', 'stuck', 'dropped', 'not', '\w+n''t']
+    options:
+      tokens_max: 6        # token contracts read per transaction
+      not_tokens: [UTC, GMT, EST, EDT, CET, PST, GWEI, USD, JAN, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC, NFT, NFTS]   # capitals after a number that name no token
+    compute: "status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount and token compared with them"
+    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum"
   - name: endpoint-health
     module: endpoint_health
     slug: gantang-endpoint-health
@@ -872,8 +939,28 @@ servis:
     hidup: true
     register: SERVER_UPTIME_MONITOR_GENERAL
     later: [API_HEALTH_CHECK_GENERAL]
-    compute: "kod, latensi, bentuk JSON; bilangan lokasi ukur dinyatakan"
-    sources: "sambungan terus"
+    asks_opposite: ['down', 'offline', 'broken', 'unreachable', 'outage', 'failing', 'not', '\w+n''t']
+    options:
+      tries: 3
+      stop_after_s: 7      # no new try starts after this
+      fresh_s: 20          # a measurement is reused for this long
+      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]
+      services:            # a service named without an address -> the address asked
+        GitHub: https://github.com/
+        GitLab: https://gitlab.com/
+        Google: https://www.google.com/
+        Cloudflare: https://www.cloudflare.com/
+        Wikipedia: https://www.wikipedia.org/
+        Reddit: https://www.reddit.com/
+        YouTube: https://www.youtube.com/
+        Stripe: https://api.stripe.com/healthcheck
+        PyPI: https://pypi.org/simple/pip/
+        npm: https://registry.npmjs.org/-/ping
+        Docker Hub: https://hub.docker.com/
+        Slack: https://slack.com/
+        Netflix: https://www.netflix.com/
+    compute: "three timed GET requests: status code, median response time, JSON validity; healthy = every try 200-399; number of locations stated"
+    sources: "direct requests to the address in the question"
   - name: threat-ip
     module: threat_ip
     slug: gantang-threat-ip
@@ -881,8 +968,9 @@ servis:
     hidup: true
     register: THREAT_IP_REPUTATION_GENERAL
     later: [THREAT_INTELLIGENCE_INDICATOR]
-    compute: "senarai mana yang memuatkan IP, bilangan laporan serangan"
-    sources: "Feodo, Spamhaus DROP, Tor, blocklist.de, DNS penapis"
+    asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'not', '\w+n''t']
+    compute: "which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers"
+    sources: "Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9"
 # Reserve intents. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md).
 rizab:
   - STORM_ALERT_GENERAL

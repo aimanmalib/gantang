@@ -8,7 +8,7 @@ import pytest
 
 from app import run
 from teras import balasan, katalog
-from ukur import laluan_kedua
+from ukur import laluan_kedua, laluan_kedua_3c
 from ukur.gerbang import wrong
 from ukur.rakaman import Replay
 
@@ -40,10 +40,11 @@ def test_expected_values_come_from_the_second_path(name, case):
 
 
 def test_second_path_imports_nothing_from_the_services():
-    tree = ast.parse(Path(laluan_kedua.__file__).read_text(encoding="utf-8"))
-    names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
-    names |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    assert not {name for name in names if name.split(".")[0] in ("servis", "teras", "app", "ukur")}
+    for part, allowed in ((laluan_kedua, {"ukur.laluan_kedua_3c"}), (laluan_kedua_3c, set())):
+        tree = ast.parse(Path(part.__file__).read_text(encoding="utf-8"))
+        names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
+        names |= {f"{node.module}.{alias.name}" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) for alias in node.names}
+        assert not {name for name in names if name.split(".")[0] in ("servis", "teras", "app", "ukur")} - allowed
 
 
 def test_same_question_same_numbers():

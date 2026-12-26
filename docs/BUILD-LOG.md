@@ -436,3 +436,16 @@
 - Faults found on the way and repaired, each with a test: `sla-math` answered "Uptime was 99.9%" at confidence 0.99 to "Out of 500,000 requests last month, 750 failed. Did we hit
   99.9% availability?" (now 99.85%, not met), and doubted "50 minutes over a 30-day month"; `mail-auth` reported a revoked DKIM key as published, gave the wrong reason for two
   DMARC records, and did not name the servers when asked which mail servers a domain uses.
+
+## 26 December 2026: wave 3, part 3
+
+- Built `tvl`, `travel-disruption`, `url-lists`, `tx-receipt`, `endpoint-health` and `threat-ip` (decision D58), with 75 golden cases, 27 of them edge cases. The expected values come from a
+  second path (`ukur/laluan_kedua_3c.py`) that reads the output of `cast`, `dig` and `curl`, or the raw lists, and imports nothing from the services.
+- `endpoint-health` and `url-lists` take an address from the caller. `ujian/test_pagar_3c.py` sends them inside addresses in several notations, inside names, other ports, a login in the
+  link and a redirect that turns inside: every one is refused and no request leaves. The transport of the tests opens no socket; the guard is the real one.
+- 84 questions were written by an agent that had not seen the code, and asked live. Five habits were wrong, and each is repaired with a test:
+  - a shortened link (`bit.ly/...`) was called safe because bit.ly is; it is now "Unknown";
+  - a second link, address or endpoint in the question was passed over in silence; it is now named and the confidence is 0.5;
+  - "does paypal.com appear on any phishing list" was answered "Yes, paypal.com looks safe"; the yes is now dropped, also when the question has no question mark;
+  - "not Ethereum, the TVL of Polygon" gave Ethereum, and "tvl of hyperliquid" in small letters found nothing;
+  - "are any US airports closed?" asked for an airport; it now reads the whole FAA list.

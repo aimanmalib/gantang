@@ -11,7 +11,7 @@ import ssl
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import certifi
 import dns.asyncquery
@@ -20,7 +20,7 @@ import dns.message
 import httpx
 
 from teras import pagar
-from teras.tetapan import limits, sources
+from teras.tetapan import limits, resolvers, sources
 
 
 class SourceDown(Exception):
@@ -52,6 +52,17 @@ def slow_sources():
 
 def stamp(moment):
     return moment.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def shape(body):
+    """{"kind": "object", "keys": [...]} of a JSON body, or None when it is not JSON."""
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return None
+    if isinstance(data, dict):
+        return {"kind": "object", "keys": [str(key)[:40] for key in list(data)[:8]]}
+    return {"kind": "list", "items": len(data)} if isinstance(data, list) else {"kind": "value"}
 
 
 class Client:
@@ -211,6 +222,36 @@ class Client:
         """GET a link the caller names, through the guard: {url, status, body (base64), read_at}. Kept as long as a TLS outcome."""
         return await self._once(("named", url), limits()["guard"]["tls_cache_s"], lambda: self._guarded(url))
 
+    async def _probe(self, url):
+        """One timed GET through the guard: what a health check needs, without the body. A connection that fails is an outcome, not an exception."""
+        started = time.monotonic()
+        try:
+            final, status, headers, body, hops = await pagar.guarded_get(url, resolver=self._resolve, cut=True)
+        except httpx.TimeoutException:
+            return {"error": "timeout", "read_at": stamp(self.now())}
+        except (httpx.HTTPError, OSError) as reason:
+            return {"error": "tls" if "SSL" in str(reason) or "CERTIFICATE" in str(reason) else "connection", "read_at": stamp(self.now())}
+        whole = len(body) <= limits()["guard"]["max_body_bytes"]
+        return {"url": final, "status": status, "ms": round((time.monotonic() - started) * 1000), "redirects": len(hops) - 1, "type": headers.get("content-type", ""),
+                "bytes": len(body), "json": shape(body) if whole else None, "whole": whole, "read_at": stamp(self.now())}
+
+    async def probe(self, url, times, seconds, fresh_s):
+        """Up to `times` timed GETs of an address the caller names, one after another; no new one starts after `seconds`. The guard checks the first
+        address here, in recordings too, and every hop again on the way."""
+        parts = urlsplit(url)
+        try:
+            port = parts.port or (443 if parts.scheme == "https" else 80)
+        except ValueError:
+            raise pagar.Blocked("the port is not valid") from None
+        await pagar.public_addresses(parts.hostname or "", port, self._resolve)
+
+        async def read():
+            started, done = time.monotonic(), []
+            while len(done) < times and (not done or time.monotonic() - started < seconds):
+                done.append(await self._probe(url))
+            return done
+        return await self._once(("probe", url), fresh_s, read)
+
     async def crl(self, url):
         """The revocation list a certificate names: {url, status, body (base64), read_at}. Kept for `crl_cache_s`."""
         return await self._once(("crl", url), limits()["guard"]["crl_cache_s"], lambda: self._guarded(url))
@@ -231,3 +272,18 @@ class Client:
                 raise SourceDown(f"name server {address} did not answer") from None
 
         return await self._once(("ns", address, str(name), record_type), sources()["doh-cloudflare"]["cache_s"], read)
+
+    async def ask_resolver(self, source, name, record_type):
+        """Ask a public resolver from the configuration over UDP: (message, evidence). Used for a filtering resolver that has no JSON address."""
+        entry = resolvers()[source]
+        message = dns.message.make_query(name, record_type, use_edns=0, payload=1232)
+        message.id = 0
+
+        async def read():
+            try:
+                wire = await self._udp(entry["address"], message.to_wire())
+            except (dns.exception.DNSException, OSError):
+                raise SourceDown(f"{entry['label']} did not answer") from None
+            return dns.message.from_wire(wire), {"source": entry["label"], "url": f"{entry['url']}/{name}?type={record_type}", "retrieved_at": stamp(self.now())}
+
+        return await self._once((source, name, record_type), entry["cache_s"], read)

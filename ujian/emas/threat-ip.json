@@ -1,0 +1,15 @@
+[
+ {"id": "google-dns", "params": {"indicator": "8.8.8.8"}, "address": "8.8.8.8", "expected": {"malicious": false, "lists_flagging": 0}},
+ {"id": "cloudflare-dns", "params": {"indicator": "1.1.1.1"}, "address": "1.1.1.1", "expected": {"malicious": false, "lists_flagging": 0}},
+ {"id": "tor-exit-on-lists", "params": {"indicator": "185.220.101.4"}, "address": "185.220.101.4", "expected": {"malicious": true, "lists_flagging": 1}},
+ {"id": "test-domain", "params": {"indicator": "malware.wicar.org"}, "host": "malware.wicar.org", "expected": {"malicious": true, "lists_flagging": 2}},
+ {"id": "drop-block", "params": {"question": "Is 1.10.16.5 safe?"}, "address": "1.10.16.5", "expected": {"malicious": true, "lists_flagging": 1}},
+ {"id": "attacker", "params": {"question": "What is the reputation of 101.36.123.198?"}, "address": "101.36.123.198", "expected": {"malicious": true, "lists_flagging": 3}},
+ {"id": "botnet-server", "params": {"question": "Is the IP address 162.243.103.246 malicious?"}, "address": "162.243.103.246", "expected": {"malicious": true, "lists_flagging": 2}},
+ {"id": "defanged", "params": {"question": "Is 1[.]10[.]16[.]5 in any blocklist?"}, "address": "1.10.16.5", "edge": true, "expected": {"malicious": true, "lists_flagging": 1}},
+ {"id": "ipv6-in-drop", "params": {"question": "Check IP 2a14:c380:12::5"}, "address": "2a14:c380:12::5", "edge": true, "expected": {"malicious": true, "lists_flagging": 1}},
+ {"id": "clean-domain", "params": {"question": "Is example.com reported as malicious?"}, "host": "example.com", "expected": {"malicious": false, "lists_flagging": 0}},
+ {"id": "just-outside-the-block", "params": {"indicator": "1.10.32.0"}, "address": "1.10.32.0", "edge": true, "expected": {"malicious": false, "lists_flagging": 0}},
+ {"id": "private-address", "params": {"question": "Is 192.168.1.10 malicious?"}, "verdict": "not_public", "edge": true},
+ {"id": "a-hash", "params": {"indicator": "44d88612fea8a8f36de82e1278abb02f"}, "verdict": "insufficient_input", "edge": true}
+]

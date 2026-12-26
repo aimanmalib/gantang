@@ -663,3 +663,28 @@ scored value or the yes or no it decides (D55).
 - Recordings now keep the query string as words, `name value&name value` (`ukur/rakaman.py`), after a recorded search URL took the shape of a key to the secret scanner.
   Percent-encoding it was tried first and is not enough: the scanner decodes it. Old recordings still replay.
 - Not done here: judge sheets, the gate at the public address, release and registration (host, P3d).
+
+## D58. Wave 3, part 3: six services and their sources
+
+`tvl`, `travel-disruption`, `url-lists`, `tx-receipt`, `endpoint-health` and `threat-ip`, built on 26 December 2026 with 75 golden cases (27 edge cases). The answer opens with the
+scored value or the yes or no it decides (D55).
+
+- `tvl`: DefiLlama's `/protocols` list, not one call per protocol: a question may name a family ("Aave"), a member ("Aave V3"), a chain or everything, and the list answers all four.
+  A family is the sum of its members; amounts borrowed, staked or in treasuries are left out, as DefiLlama leaves them out of its headline. A token or pool question reads Uniswap
+  V2 and V3 pools at the chain itself (`teras/tasik.py`, shared with `depth-slippage`); other exchanges are not read, and `limits` says so. Protocols under $100,000 are matched only
+  when named in the parameter, because their names are often ordinary words.
+- `travel-disruption`: the FAA's status feed for US airports and TfL's for London lines. Neither covers single flights, so a flight number
+  alone gets `not_available`, and beside a route it is named as not checked. A closure notice that covers only private or military aircraft does not count as a disruption.
+- `url-lists`: five lists for the name or its addresses, and the registration date. Malicious = the name is in the phishing list, or two lists flag it. Suspicious = one flag, or a
+  domain less than 30 days old. A link shortener gets "Unknown": where it leads is not known. The link is never opened, so a bad page on an old, clean domain is not seen; `limits` says that the lists judge the host.
+- `threat-ip`: Spamhaus DROP, Feodo Tracker, blocklist.de and IPsum decide; a Tor exit is reported but does not make an address malicious. A list that did not answer lowers the
+  confidence of a "no", not of a "yes". A domain is asked at the phishing list
+  and the two filtering resolvers; file hashes and CVEs are not looked up here.
+- `tx-receipt`: the transaction and its receipt on Ethereum, Polygon, Base and Arbitrum. A hash without a chain is looked for on all four. A claim in the question (amount, token,
+  sender, receiver) is compared with the coin and the Transfer events. Transfers of the native coin inside a contract call are not in a receipt; `limits` says so.
+- `endpoint-health`: up to three GETs at the moment of the question, from one location. Healthy = every try gave 200 to 399; 4xx = up, not healthy; 5xx, timeout, TLS or connection
+  failure = down. It cannot tell past uptime and says so when asked. Every address and redirect passes the public-address guard.
+- A question that names two links, addresses or endpoints is answered for the first; `limits` opens by naming the others as not checked, and the confidence is 0.5.
+- The yes or no is also turned round when the question is typed without its question mark ("is this IP safe 8.8.4.4"); that rule is in `teras/arah.py`, so every service has it.
+- Quad9 is asked over UDP. Its JSON address does not answer our host and its HTTPS address needs HTTP/2, which our client does not speak.
+- Not done here: judge sheets, the gate at the public address, release and registration (host, P3d).

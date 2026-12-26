@@ -1,0 +1,271 @@
+{
+ "dns": {
+  "9.9.9.9 AAABAAABAAAAAAABA2J2MwhpbXBhY3QxMQN4eXoAAAEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-26T10:46:17Z",
+   "wire": "AACBgwABAAAAAQABA2J2MwhpbXBhY3QxMQN4eXoAAAEAAcAZAAYAAQAAAnkANQNuczAKY2VudHJhbG5pYwNuZXQACmhvc3RtYXN0ZXLAMrLdpIUAAAOEAAAHCABcSQAAAA4QAAApBNAAAAAAAAA="
+  },
+  "9.9.9.9 AAABAAABAAAAAAABA3d3dwNiYmMCY28CdWsAAAEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-26T10:46:19Z",
+   "wire": "AACBgAABAAYAAAABA3d3dwNiYmMCY28CdWsAAAEAAcAMAAUAAQAAJskAFAN3d3cDYmJjAmNvAnVrA3ByacAQwCsABQABAAAAzQAUA2JiYwNtYXAGZmFzdGx5A25ldADASwABAAEAAAA0AASXZQBRwEsAAQABAAAANAAEl2XAUcBLAAEAAQAAADQABJdlQFHASwABAAEAAAA0AASXZYBRAAApBNAAAAAAAAA="
+  },
+  "9.9.9.9 AAABAAABAAAAAAABA3d3dwZnb29nbGUDY29tAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-26T10:46:12Z",
+   "wire": "AACBgAABAAgAAAABA3d3dwZnb29nbGUDY29tAAABAAHADAABAAEAAAAJAASO+5l3wAwAAQABAAAACQAEjvuYd8AMAAEAAQAAAAkABI77m3fADAABAAEAAAAJAASO+5d3wAwAAQABAAAACQAEjvucd8AMAAEAAQAAAAkABI77mnfADAABAAEAAAAJAASO+513wAwAAQABAAAACQAEjvuWdwAAKQTQAAAAAAAA"
+  },
+  "9.9.9.9 AAABAAABAAAAAAABB21hbHdhcmUFd2ljYXIDb3JnAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-26T10:46:15Z",
+   "wire": "AACBAwABAAAAAAABB21hbHdhcmUFd2ljYXIDb3JnAAABAAEAACkE0AAAAAAABgAPAAIAEQ=="
+  },
+  "9.9.9.9 AAABAAABAAAAAAABB2R1Y2tkbnMDb3JnAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-26T10:46:21Z",
+   "wire": "AACBgAABAAEAAAABB2R1Y2tkbnMDb3JnAAABAAHADAABAAEAAAA8AAQPr3CgAAApAgAAAAAAAAA="
+  },
+  "9.9.9.9 AAABAAABAAAAAAABB2V4YW1wbGUDY29tAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-26T10:46:15Z",
+   "wire": "AACBgAABAAIAAAABB2V4YW1wbGUDY29tAAABAAHADAABAAEAAACQAASsQpPzwAwAAQABAAAAkAAEaBQXmgAAKQIAAAAAAAAA"
+  },
+  "9.9.9.9 AAABAAABAAAAAAABBmdpdGh1YgNjb20AAAEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-26T10:46:21Z",
+   "wire": "AACBgAABAAEAAAABBmdpdGh1YgNjb20AAAEAAcAMAAEAAQAAACUABBQGBxEAACkCAAAAAAAAAA=="
+  },
+  "9.9.9.9 AAABAAABAAAAAAABCmVrZ2t3bG1tZnkHZHVja2RucwNvcmcAAAEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-26T10:46:16Z",
+   "wire": "AACBgwABAAAAAQABCmVrZ2t3bG1tZnkHZHVja2RucwNvcmcAAAEAAcAXAAYAAQAAATwAJwNuczHAFwpob3N0bWFzdGVywBd4w7DOAAAXcAAAAHgAJOoAAAACWAAAKQTQAAAAAAAA"
+  },
+  "9.9.9.9 AAABAAABAAAAAAABFW5vcGUtbm90LWhlcmUteHl6LTEyMwNjb20AAAEAAQAAKQTQAAAAAAAA": {
+   "read_at": "2026-12-26T10:46:22Z",
+   "wire": "AACBgwABAAAAAQABFW5vcGUtbm90LWhlcmUteHl6LTEyMwNjb20AAAEAAcAiAAYAAQAAA4QAPQFhDGd0bGQtc2VydmVycwNuZXQABW5zdGxkDHZlcmlzaWduLWdyc8Aiay+a3QAABwgAAAOEAAk6gAAAA4QAACkE0AAAAAAAAA=="
+  }
+ },
+ "filters": {
+  "1.1.1.2 bv3.impact11.xyz": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 41941\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 16 (Censored)\n;; ANSWER SECTION:\nbv3.impact11.xyz.\t60\tIN\tA\t0.0.0.0",
+  "1.1.1.2 duckdns.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 33543\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nduckdns.org.\t\t60\tIN\tA\t15.157.202.164",
+  "1.1.1.2 ekgkwlmmfy.duckdns.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 52845\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 16 (Censored)\n;; ANSWER SECTION:\nekgkwlmmfy.duckdns.org.\t60\tIN\tA\t0.0.0.0",
+  "1.1.1.2 example.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1698\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nexample.com.\t\t15\tIN\tA\t172.66.147.243\nexample.com.\t\t15\tIN\tA\t104.20.23.154",
+  "1.1.1.2 github.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 22176\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\ngithub.com.\t\t59\tIN\tA\t20.6.7.17",
+  "1.1.1.2 malware.wicar.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40993\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 16 (Censored)\n;; ANSWER SECTION:\nmalware.wicar.org.\t60\tIN\tA\t0.0.0.0",
+  "1.1.1.2 www.bbc.co.uk": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 46041\n;; flags: qr rd ra; QUERY: 1, ANSWER: 6, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.bbc.co.uk.\t\t28444\tIN\tCNAME\twww.bbc.co.uk.pri.bbc.co.uk.\nwww.bbc.co.uk.pri.bbc.co.uk. 244 IN\tCNAME\tbbc.map.fastly.net.\nbbc.map.fastly.net.\t4\tIN\tA\t151.101.128.81\nbbc.map.fastly.net.\t4\tIN\tA\t151.101.192.81\nbbc.map.fastly.net.\t4\tIN\tA\t151.101.0.81\nbbc.map.fastly.net.\t4\tIN\tA\t151.101.64.81",
+  "1.1.1.2 www.google.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 23077\n;; flags: qr rd ra; QUERY: 1, ANSWER: 8, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.google.com.\t\t299\tIN\tA\t142.251.151.119\nwww.google.com.\t\t299\tIN\tA\t142.251.153.119\nwww.google.com.\t\t299\tIN\tA\t142.251.154.119\nwww.google.com.\t\t299\tIN\tA\t142.251.155.119\nwww.google.com.\t\t299\tIN\tA\t142.251.150.119\nwww.google.com.\t\t299\tIN\tA\t142.251.157.119\nwww.google.com.\t\t299\tIN\tA\t142.251.152.119\nwww.google.com.\t\t299\tIN\tA\t142.251.156.119",
+  "8.8.8.8 bv3.impact11.xyz": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 54756\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+  "8.8.8.8 duckdns.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 16594\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nduckdns.org.\t\t600\tIN\tA\t3.96.91.14",
+  "8.8.8.8 ekgkwlmmfy.duckdns.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 61926\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+  "8.8.8.8 example.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 36932\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nexample.com.\t\t249\tIN\tA\t104.20.23.154\nexample.com.\t\t249\tIN\tA\t172.66.147.243",
+  "8.8.8.8 github.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 13792\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\ngithub.com.\t\t10\tIN\tA\t20.247.166.64",
+  "8.8.8.8 malware.wicar.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 26246\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nmalware.wicar.org.\t3600\tIN\tCNAME\twicarmalware.nfshost.com.\nwicarmalware.nfshost.com. 3600\tIN\tA\t208.94.116.246",
+  "8.8.8.8 www.bbc.co.uk": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 59442\n;; flags: qr rd ra; QUERY: 1, ANSWER: 6, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.bbc.co.uk.\t\t20082\tIN\tCNAME\twww.bbc.co.uk.pri.bbc.co.uk.\nwww.bbc.co.uk.pri.bbc.co.uk. 300 IN\tCNAME\tbbc.map.fastly.net.\nbbc.map.fastly.net.\t15\tIN\tA\t151.101.0.81\nbbc.map.fastly.net.\t15\tIN\tA\t151.101.192.81\nbbc.map.fastly.net.\t15\tIN\tA\t151.101.64.81\nbbc.map.fastly.net.\t15\tIN\tA\t151.101.128.81",
+  "8.8.8.8 www.google.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 42375\n;; flags: qr rd ra; QUERY: 1, ANSWER: 8, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.google.com.\t\t300\tIN\tA\t142.251.153.119\nwww.google.com.\t\t300\tIN\tA\t142.251.152.119\nwww.google.com.\t\t300\tIN\tA\t142.251.150.119\nwww.google.com.\t\t300\tIN\tA\t142.251.154.119\nwww.google.com.\t\t300\tIN\tA\t142.251.151.119\nwww.google.com.\t\t300\tIN\tA\t142.251.157.119\nwww.google.com.\t\t300\tIN\tA\t142.251.155.119\nwww.google.com.\t\t300\tIN\tA\t142.251.156.119",
+  "9.9.9.9 bv3.impact11.xyz": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 28687\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+  "9.9.9.9 duckdns.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53398\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nduckdns.org.\t\t8\tIN\tA\t15.175.112.160",
+  "9.9.9.9 ekgkwlmmfy.duckdns.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 9430\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+  "9.9.9.9 example.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 44412\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nexample.com.\t\t132\tIN\tA\t172.66.147.243\nexample.com.\t\t132\tIN\tA\t104.20.23.154",
+  "9.9.9.9 github.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 5881\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\ngithub.com.\t\t2\tIN\tA\t20.247.166.64",
+  "9.9.9.9 malware.wicar.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 12173\n;; flags: qr rd ad; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 17 (Filtered)",
+  "9.9.9.9 www.bbc.co.uk": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 26994\n;; flags: qr rd ra; QUERY: 1, ANSWER: 6, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.bbc.co.uk.\t\t14892\tIN\tCNAME\twww.bbc.co.uk.pri.bbc.co.uk.\nwww.bbc.co.uk.pri.bbc.co.uk. 181 IN\tCNAME\tbbc.map.fastly.net.\nbbc.map.fastly.net.\t32\tIN\tA\t151.101.128.81\nbbc.map.fastly.net.\t32\tIN\tA\t151.101.64.81\nbbc.map.fastly.net.\t32\tIN\tA\t151.101.192.81\nbbc.map.fastly.net.\t32\tIN\tA\t151.101.0.81",
+  "9.9.9.9 www.google.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 26027\n;; flags: qr rd ra; QUERY: 1, ANSWER: 8, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.google.com.\t\t248\tIN\tA\t142.251.151.119\nwww.google.com.\t\t248\tIN\tA\t142.251.155.119\nwww.google.com.\t\t248\tIN\tA\t142.251.153.119\nwww.google.com.\t\t248\tIN\tA\t142.251.157.119\nwww.google.com.\t\t248\tIN\tA\t142.251.150.119\nwww.google.com.\t\t248\tIN\tA\t142.251.156.119\nwww.google.com.\t\t248\tIN\tA\t142.251.154.119\nwww.google.com.\t\t248\tIN\tA\t142.251.152.119"
+ },
+ "guarded": {
+  "https://rdap.centralnic.com/xyz/domain/bv3.impact11.xyz": {
+   "body": "eyJyZGFwQ29uZm9ybWFuY2UiOlsiaWNhbm5fcmRhcF9yZXNwb25zZV9wcm9maWxlXzEiLCJpY2Fubl9yZGFwX3RlY2huaWNhbF9pbXBsZW1lbnRhdGlvbl9ndWlkZV8xIiwicmRhcF9sZXZlbF8wIl0sImxhbmciOiJlbiIsIm9iamVjdENsYXNzTmFtZSI6ImVycm9yIiwibm90aWNlcyI6W3sidGl0bGUiOiJTdGF0dXMgQ29kZXMiLCJkZXNjcmlwdGlvbiI6WyJGb3IgbW9yZSBpbmZvcm1hdGlvbiBvbiBkb21haW4gc3RhdHVzIGNvZGVzLCBwbGVhc2UgdmlzaXQgaHR0cHM6XC9cL2ljYW5uLm9yZ1wvZXBwIl0sImxpbmtzIjpbeyJ0aXRsZSI6Ik1vcmUgaW5mb3JtYXRpb24gb24gZG9tYWluIHN0YXR1cyBjb2RlcyIsInJlbCI6Imdsb3NzYXJ5IiwidmFsdWUiOiJodHRwczpcL1wvcmRhcC5jZW50cmFsbmljLmNvbVwveHl6XC9kb21haW5cL2J2My5pbXBhY3QxMS54eXoiLCJocmVmIjoiaHR0cHM6XC9cL2ljYW5uLm9yZ1wvZXBwIn1dfSx7InRpdGxlIjoiVGVybXMgb2YgVXNlIiwiZGVzY3JpcHRpb24iOlsiRm9yIG1vcmUgaW5mb3JtYXRpb24gb24gV2hvaXMgc3RhdHVzIGNvZGVzLCBwbGVhc2UgdmlzaXQgaHR0cHM6XC9cL2ljYW5uLm9yZ1wvZXBwIiwiIiwiVGhlIHJlZ2lzdHJhdGlvbiBkYXRhIGF2YWlsYWJsZSBpbiB0aGlzIHNlcnZpY2UgaXMgbGltaXRlZC4gQWRkaXRpb25hbCIsImRhdGEgbWF5IGJlIGF2YWlsYWJsZSBhdCBodHRwczpcL1wvbG9va3VwLmljYW5uLm9yZyIsIiIsIlRoZSBXaG9pcyBhbmQgUkRBUCBzZXJ2aWNlcyBhcmUgcHJvdmlkZWQgYnkgQ2VudHJhbE5pYywgYW5kIGNvbnRhaW4iLCJpbmZvcm1hdGlvbiBwZXJ0YWluaW5nIHRvIEludGVybmV0IGRvbWFpbiBuYW1lcyByZWdpc3RlcmVkIGJ5IG91ciIsIm91ciBjdXN0b21lcnMuIEJ5IHVzaW5nIHRoaXMgc2VydmljZSB5b3UgYXJlIGFncmVlaW5nICgxKSBub3QgdG8gdXNlIGFueSIsImluZm9ybWF0aW9uIHByZXNlbnRlZCBoZXJlIGZvciBhbnkgcHVycG9zZSBvdGhlciB0aGFuIGRldGVybWluaW5nIiwib3duZXJzaGlwIG9mIGRvbWFpbiBuYW1lcywgKDIpIG5vdCB0byBzdG9yZSBvciByZXByb2R1Y2UgdGhpcyBkYXRhIGluIiwiYW55IHdheSwgKDMpIG5vdCB0byB1c2UgYW55IGhpZ2gtdm9sdW1lLCBhdXRvbWF0ZWQsIGVsZWN0cm9uaWMgcHJvY2Vzc2VzIiwidG8gb2J0YWluIGRhdGEgZnJvbSB0aGlzIHNlcnZpY2UuIEFidXNlIG9mIHRoaXMgc2VydmljZSBpcyBtb25pdG9yZWQgYW5kIiwiYWN0aW9ucyBpbiBjb250cmF2ZW50aW9uIG9mIHRoZXNlIHRlcm1zIHdpbGwgcmVzdWx0IGluIGJlaW5nIHBlcm1hbmVudGx5IiwiYmxhY2tsaXN0ZWQuIEFsbCBkYXRhIGlzIChjKSBDZW50cmFsTmljIEx0ZCAoaHR0cHM6XC9cL3d3dy5jZW50cmFsbmljcmVnaXN0cnkuY29tKSIsIiIsIkFjY2VzcyB0byB0aGUgV2hvaXMgYW5kIFJEQVAgc2VydmljZXMgaXMgcmF0ZSBsaW1pdGVkLiBGb3IgbW9yZSIsImluZm9ybWF0aW9uLCB2aXNpdCBodHRwczpcL1wvY2VudHJhbG5pY3JlZ2lzdHJ5LmNvbVwvcG9saWNpZXNcL3dob2lzLWd1aWRhbmNlLiJdLCJsaW5rcyI6W3sidGl0bGUiOiJUZXJtcyBvZiBVc2UiLCJyZWwiOiJ0ZXJtcy1vZi1zZXJ2aWNlIiwidmFsdWUiOiJodHRwczpcL1wvcmRhcC5jZW50cmFsbmljLmNvbVwveHl6XC9kb21haW5cL2J2My5pbXBhY3QxMS54eXoiLCJocmVmIjoiaHR0cHM6XC9cL3d3dy5jZW50cmFsbmljcmVnaXN0cnkuY29tXC8ifV19LHsidGl0bGUiOiJSRERTIEluYWNjdXJhY3kgQ29tcGxhaW50IEZvcm0iLCJkZXNjcmlwdGlvbiI6WyJVUkwgb2YgdGhlIElDQU5OIFJERFMgSW5hY2N1cmFjeSBDb21wbGFpbnQgRm9ybTogaHR0cHM6XC9cL2ljYW5uLm9yZ1wvd2ljZiJdLCJsaW5rcyI6W3sidGl0bGUiOiJJQ0FOTiBSRERTIEluYWNjdXJhY3kgQ29tcGxhaW50IEZvcm0iLCJyZWwiOiJoZWxwIiwidmFsdWUiOiJodHRwczpcL1wvcmRhcC5jZW50cmFsbmljLmNvbVwveHl6XC9kb21haW5cL2J2My5pbXBhY3QxMS54eXoiLCJocmVmIjoiaHR0cHM6XC9cL2ljYW5uLm9yZ1wvd2ljZiJ9XX1dLCJlcnJvckNvZGUiOjQwNCwidGl0bGUiOiJPYmplY3Qgbm90IGZvdW5kIiwiZGVzY3JpcHRpb24iOlsiT2JqZWN0IG5vdCBmb3VuZCJdfQ==",
+   "read_at": "2026-12-26T10:46:18Z",
+   "status": 404,
+   "url": "https://rdap.centralnic.com/xyz/domain/bv3.impact11.xyz"
+  },
+  "https://rdap.centralnic.com/xyz/domain/impact11.xyz": {
+   "body": "eyJyZGFwQ29uZm9ybWFuY2UiOlsiaWNhbm5fcmRhcF9yZXNwb25zZV9wcm9maWxlXzEiLCJpY2Fubl9yZGFwX3RlY2huaWNhbF9pbXBsZW1lbnRhdGlvbl9ndWlkZV8xIiwicmRhcF9sZXZlbF8wIl0sImxhbmciOiJlbiIsIm9iamVjdENsYXNzTmFtZSI6ImVycm9yIiwibm90aWNlcyI6W3sidGl0bGUiOiJTdGF0dXMgQ29kZXMiLCJkZXNjcmlwdGlvbiI6WyJGb3IgbW9yZSBpbmZvcm1hdGlvbiBvbiBkb21haW4gc3RhdHVzIGNvZGVzLCBwbGVhc2UgdmlzaXQgaHR0cHM6XC9cL2ljYW5uLm9yZ1wvZXBwIl0sImxpbmtzIjpbeyJ0aXRsZSI6Ik1vcmUgaW5mb3JtYXRpb24gb24gZG9tYWluIHN0YXR1cyBjb2RlcyIsInJlbCI6Imdsb3NzYXJ5IiwidmFsdWUiOiJodHRwczpcL1wvcmRhcC5jZW50cmFsbmljLmNvbVwveHl6XC9kb21haW5cL2ltcGFjdDExLnh5eiIsImhyZWYiOiJodHRwczpcL1wvaWNhbm4ub3JnXC9lcHAifV19LHsidGl0bGUiOiJUZXJtcyBvZiBVc2UiLCJkZXNjcmlwdGlvbiI6WyJGb3IgbW9yZSBpbmZvcm1hdGlvbiBvbiBXaG9pcyBzdGF0dXMgY29kZXMsIHBsZWFzZSB2aXNpdCBodHRwczpcL1wvaWNhbm4ub3JnXC9lcHAiLCIiLCJUaGUgcmVnaXN0cmF0aW9uIGRhdGEgYXZhaWxhYmxlIGluIHRoaXMgc2VydmljZSBpcyBsaW1pdGVkLiBBZGRpdGlvbmFsIiwiZGF0YSBtYXkgYmUgYXZhaWxhYmxlIGF0IGh0dHBzOlwvXC9sb29rdXAuaWNhbm4ub3JnIiwiIiwiVGhlIFdob2lzIGFuZCBSREFQIHNlcnZpY2VzIGFyZSBwcm92aWRlZCBieSBDZW50cmFsTmljLCBhbmQgY29udGFpbiIsImluZm9ybWF0aW9uIHBlcnRhaW5pbmcgdG8gSW50ZXJuZXQgZG9tYWluIG5hbWVzIHJlZ2lzdGVyZWQgYnkgb3VyIiwib3VyIGN1c3RvbWVycy4gQnkgdXNpbmcgdGhpcyBzZXJ2aWNlIHlvdSBhcmUgYWdyZWVpbmcgKDEpIG5vdCB0byB1c2UgYW55IiwiaW5mb3JtYXRpb24gcHJlc2VudGVkIGhlcmUgZm9yIGFueSBwdXJwb3NlIG90aGVyIHRoYW4gZGV0ZXJtaW5pbmciLCJvd25lcnNoaXAgb2YgZG9tYWluIG5hbWVzLCAoMikgbm90IHRvIHN0b3JlIG9yIHJlcHJvZHVjZSB0aGlzIGRhdGEgaW4iLCJhbnkgd2F5LCAoMykgbm90IHRvIHVzZSBhbnkgaGlnaC12b2x1bWUsIGF1dG9tYXRlZCwgZWxlY3Ryb25pYyBwcm9jZXNzZXMiLCJ0byBvYnRhaW4gZGF0YSBmcm9tIHRoaXMgc2VydmljZS4gQWJ1c2Ugb2YgdGhpcyBzZXJ2aWNlIGlzIG1vbml0b3JlZCBhbmQiLCJhY3Rpb25zIGluIGNvbnRyYXZlbnRpb24gb2YgdGhlc2UgdGVybXMgd2lsbCByZXN1bHQgaW4gYmVpbmcgcGVybWFuZW50bHkiLCJibGFja2xpc3RlZC4gQWxsIGRhdGEgaXMgKGMpIENlbnRyYWxOaWMgTHRkIChodHRwczpcL1wvd3d3LmNlbnRyYWxuaWNyZWdpc3RyeS5jb20pIiwiIiwiQWNjZXNzIHRvIHRoZSBXaG9pcyBhbmQgUkRBUCBzZXJ2aWNlcyBpcyByYXRlIGxpbWl0ZWQuIEZvciBtb3JlIiwiaW5mb3JtYXRpb24sIHZpc2l0IGh0dHBzOlwvXC9jZW50cmFsbmljcmVnaXN0cnkuY29tXC9wb2xpY2llc1wvd2hvaXMtZ3VpZGFuY2UuIl0sImxpbmtzIjpbeyJ0aXRsZSI6IlRlcm1zIG9mIFVzZSIsInJlbCI6InRlcm1zLW9mLXNlcnZpY2UiLCJ2YWx1ZSI6Imh0dHBzOlwvXC9yZGFwLmNlbnRyYWxuaWMuY29tXC94eXpcL2RvbWFpblwvaW1wYWN0MTEueHl6IiwiaHJlZiI6Imh0dHBzOlwvXC93d3cuY2VudHJhbG5pY3JlZ2lzdHJ5LmNvbVwvIn1dfSx7InRpdGxlIjoiUkREUyBJbmFjY3VyYWN5IENvbXBsYWludCBGb3JtIiwiZGVzY3JpcHRpb24iOlsiVVJMIG9mIHRoZSBJQ0FOTiBSRERTIEluYWNjdXJhY3kgQ29tcGxhaW50IEZvcm06IGh0dHBzOlwvXC9pY2Fubi5vcmdcL3dpY2YiXSwibGlua3MiOlt7InRpdGxlIjoiSUNBTk4gUkREUyBJbmFjY3VyYWN5IENvbXBsYWludCBGb3JtIiwicmVsIjoiaGVscCIsInZhbHVlIjoiaHR0cHM6XC9cL3JkYXAuY2VudHJhbG5pYy5jb21cL3h5elwvZG9tYWluXC9pbXBhY3QxMS54eXoiLCJocmVmIjoiaHR0cHM6XC9cL2ljYW5uLm9yZ1wvd2ljZiJ9XX1dLCJlcnJvckNvZGUiOjQwNCwidGl0bGUiOiJPYmplY3Qgbm90IGZvdW5kIiwiZGVzY3JpcHRpb24iOlsiT2JqZWN0IG5vdCBmb3VuZCJdfQ==",
+   "read_at": "2026-12-26T10:46:18Z",
+   "status": 404,
+   "url": "https://rdap.centralnic.com/xyz/domain/impact11.xyz"
+  },
+  "https://rdap.nominet.uk/uk/domain/bbc.co.uk": {
+   "body": "eyJsZGhOYW1lIjogImJiYy5jby51ayIsICJldmVudHMiOiBbeyJldmVudEFjdGlvbiI6ICJyZWdpc3RyYXRpb24iLCAiZXZlbnREYXRlIjogIjE5OTQtMTItMTNUMDM6NDk6NDhaIn0sIHsiZXZlbnRBY3Rpb24iOiAibGFzdCBjaGFuZ2VkIiwgImV2ZW50RGF0ZSI6ICIyMDI1LTEwLTI5VDAzOjUxOjExLjAwOTA5MVoifSwgeyJldmVudEFjdGlvbiI6ICJleHBpcmF0aW9uIiwgImV2ZW50RGF0ZSI6ICIyMDM0LTEyLTEzVDAzOjQ5OjQ4WiJ9LCB7ImV2ZW50QWN0aW9uIjogImxhc3QgdXBkYXRlIG9mIFJEQVAgZGF0YWJhc2UiLCAiZXZlbnREYXRlIjogIjIwMjYtMTItMjZUMTA6NDY6MjAuNzA2WiJ9XX0=",
+   "read_at": "2026-12-26T10:46:20Z",
+   "status": 200,
+   "url": "https://rdap.nominet.uk/uk/domain/bbc.co.uk"
+  },
+  "https://rdap.nominet.uk/uk/domain/co.uk": {
+   "body": "eyJsZGhOYW1lIjogImNvLnVrIiwgImV2ZW50cyI6IFt7ImV2ZW50QWN0aW9uIjogImxhc3QgdXBkYXRlIG9mIFJEQVAgZGF0YWJhc2UiLCAiZXZlbnREYXRlIjogIjIwMjYtMTItMjZUMTA6NDY6MTguMDI0WiJ9XX0=",
+   "read_at": "2026-12-26T10:46:20Z",
+   "status": 200,
+   "url": "https://rdap.nominet.uk/uk/domain/co.uk"
+  },
+  "https://rdap.publicinterestregistry.org/rdap/domain/duckdns.org": {
+   "body": "eyJsZGhOYW1lIjogImR1Y2tkbnMub3JnIiwgImV2ZW50cyI6IFt7ImV2ZW50QWN0aW9uIjogImV4cGlyYXRpb24iLCAiZXZlbnREYXRlIjogIjIwMjktMDQtMTJUMTk6NTg6NTYuNzEzWiJ9LCB7ImV2ZW50QWN0aW9uIjogInJlZ2lzdHJhdGlvbiIsICJldmVudERhdGUiOiAiMjAxMy0wNC0xMlQxOTo1ODo1Ni43MTNaIn0sIHsiZXZlbnRBY3Rpb24iOiAibGFzdCBjaGFuZ2VkIiwgImV2ZW50RGF0ZSI6ICIyMDI2LTA4LTEyVDAwOjU3OjAwLjM0NVoifSwgeyJldmVudEFjdGlvbiI6ICJsYXN0IHVwZGF0ZSBvZiBSREFQIGRhdGFiYXNlIiwgImV2ZW50RGF0ZSI6ICIyMDI2LTEyLTI2VDEwOjQ2OjE3LjE2MVoifV19",
+   "read_at": "2026-12-26T10:46:17Z",
+   "status": 200,
+   "url": "https://rdap.publicinterestregistry.org/rdap/domain/duckdns.org"
+  },
+  "https://rdap.publicinterestregistry.org/rdap/domain/wicar.org": {
+   "body": "eyJsZGhOYW1lIjogIndpY2FyLm9yZyIsICJldmVudHMiOiBbeyJldmVudEFjdGlvbiI6ICJ0cmFuc2ZlciIsICJldmVudERhdGUiOiAiMjAxMy0xMS0wOFQwMzo0Mjo0My4yOTZaIn0sIHsiZXZlbnRBY3Rpb24iOiAiZXhwaXJhdGlvbiIsICJldmVudERhdGUiOiAiMjAyNy0xMS0wN1QwNDoxNDo1Mi4yOTZaIn0sIHsiZXZlbnRBY3Rpb24iOiAicmVnaXN0cmF0aW9uIiwgImV2ZW50RGF0ZSI6ICIyMDEyLTExLTA3VDA0OjE0OjUyLjI5NloifSwgeyJldmVudEFjdGlvbiI6ICJsYXN0IGNoYW5nZWQiLCAiZXZlbnREYXRlIjogIjIwMjYtMDktMThUMDM6NDA6NDkuMDM0WiJ9LCB7ImV2ZW50QWN0aW9uIjogImxhc3QgdXBkYXRlIG9mIFJEQVAgZGF0YWJhc2UiLCAiZXZlbnREYXRlIjogIjIwMjYtMTItMjZUMTA6NDY6MTYuMTYzWiJ9XX0=",
+   "read_at": "2026-12-26T10:46:16Z",
+   "status": 200,
+   "url": "https://rdap.publicinterestregistry.org/rdap/domain/wicar.org"
+  },
+  "https://rdap.verisign.com/com/v1/domain/example.com": {
+   "body": "eyJsZGhOYW1lIjogIkVYQU1QTEUuQ09NIiwgImV2ZW50cyI6IFt7ImV2ZW50QWN0aW9uIjogInJlZ2lzdHJhdGlvbiIsICJldmVudERhdGUiOiAiMTk5NS0wOC0xNFQwNDowMDowMFoifSwgeyJldmVudEFjdGlvbiI6ICJleHBpcmF0aW9uIiwgImV2ZW50RGF0ZSI6ICIyMDI3LTA4LTEzVDA0OjAwOjAwWiJ9LCB7ImV2ZW50QWN0aW9uIjogImxhc3QgY2hhbmdlZCIsICJldmVudERhdGUiOiAiMjAyNi0wOC0xNFQwODowMTo0M1oifSwgeyJldmVudEFjdGlvbiI6ICJsYXN0IHVwZGF0ZSBvZiBSREFQIGRhdGFiYXNlIiwgImV2ZW50RGF0ZSI6ICIyMDI2LTEyLTI2VDEwOjQ1OjU4WiJ9XX0=",
+   "read_at": "2026-12-26T10:46:15Z",
+   "status": 200,
+   "url": "https://rdap.verisign.com/com/v1/domain/example.com"
+  },
+  "https://rdap.verisign.com/com/v1/domain/github.com": {
+   "body": "eyJsZGhOYW1lIjogIkdJVEhVQi5DT00iLCAiZXZlbnRzIjogW3siZXZlbnRBY3Rpb24iOiAicmVnaXN0cmF0aW9uIiwgImV2ZW50RGF0ZSI6ICIyMDA3LTEwLTA5VDE4OjIwOjUwWiJ9LCB7ImV2ZW50QWN0aW9uIjogImV4cGlyYXRpb24iLCAiZXZlbnREYXRlIjogIjIwMjgtMTAtMDlUMTg6MjA6NTBaIn0sIHsiZXZlbnRBY3Rpb24iOiAibGFzdCBjaGFuZ2VkIiwgImV2ZW50RGF0ZSI6ICIyMDI2LTA5LTA3VDA5OjIyOjUyWiJ9LCB7ImV2ZW50QWN0aW9uIjogImxhc3QgdXBkYXRlIG9mIFJEQVAgZGF0YWJhc2UiLCAiZXZlbnREYXRlIjogIjIwMjYtMTItMjZUMTA6NDY6MTNaIn1dfQ==",
+   "read_at": "2026-12-26T10:46:21Z",
+   "status": 200,
+   "url": "https://rdap.verisign.com/com/v1/domain/github.com"
+  },
+  "https://rdap.verisign.com/com/v1/domain/google.com": {
+   "body": "eyJsZGhOYW1lIjogIkdPT0dMRS5DT00iLCAiZXZlbnRzIjogW3siZXZlbnRBY3Rpb24iOiAicmVnaXN0cmF0aW9uIiwgImV2ZW50RGF0ZSI6ICIxOTk3LTA5LTE1VDA0OjAwOjAwWiJ9LCB7ImV2ZW50QWN0aW9uIjogImV4cGlyYXRpb24iLCAiZXZlbnREYXRlIjogIjIwMjgtMDktMTRUMDQ6MDA6MDBaIn0sIHsiZXZlbnRBY3Rpb24iOiAibGFzdCBjaGFuZ2VkIiwgImV2ZW50RGF0ZSI6ICIyMDE5LTA5LTA5VDE1OjM5OjA0WiJ9LCB7ImV2ZW50QWN0aW9uIjogImxhc3QgdXBkYXRlIG9mIFJEQVAgZGF0YWJhc2UiLCAiZXZlbnREYXRlIjogIjIwMjYtMTItMjZUMTA6NDU6NThaIn1dfQ==",
+   "read_at": "2026-12-26T10:46:14Z",
+   "status": 200,
+   "url": "https://rdap.verisign.com/com/v1/domain/google.com"
+  },
+  "https://rdap.verisign.com/com/v1/domain/nope-not-here-xyz-123.com": {
+   "body": "",
+   "read_at": "2026-12-26T10:46:22Z",
+   "status": 404,
+   "url": "https://rdap.verisign.com/com/v1/domain/nope-not-here-xyz-123.com"
+  }
+ },
+ "http": {
+  "GET https://cloudflare-dns.com/dns-query?name bv3.impact11.xyz&type A": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"bv3.impact11.xyz\",\"type\":1}],\"Authority\":[{\"name\":\"xyz\",\"type\":6,\"TTL\":900,\"data\":\"ns0.centralnic.net. hostmaster.centralnic.net. 3000870021 900 1800 6048000 3600\"}]}",
+   "read_at": "2026-12-26T10:46:17Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name duckdns.org&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"duckdns.org\",\"type\":1}],\"Answer\":[{\"name\":\"duckdns.org\",\"type\":1,\"TTL\":60,\"data\":\"15.157.202.164\"}]}",
+   "read_at": "2026-12-26T10:46:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name ekgkwlmmfy.duckdns.org&type A": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"ekgkwlmmfy.duckdns.org\",\"type\":1}],\"Authority\":[{\"name\":\"duckdns.org\",\"type\":6,\"TTL\":600,\"data\":\"ns1.duckdns.org. hostmaster.duckdns.org. 2026090702 6000 120 2419200 600\"}]}",
+   "read_at": "2026-12-26T10:46:17Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name example.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":1}],\"Answer\":[{\"name\":\"example.com\",\"type\":1,\"TTL\":88,\"data\":\"172.66.147.243\"},{\"name\":\"example.com\",\"type\":1,\"TTL\":88,\"data\":\"104.20.23.154\"}]}",
+   "read_at": "2026-12-26T10:46:15Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name github.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"github.com\",\"type\":1}],\"Answer\":[{\"name\":\"github.com\",\"type\":1,\"TTL\":39,\"data\":\"20.247.166.64\"}]}",
+   "read_at": "2026-12-26T10:46:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name malware.wicar.org&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"malware.wicar.org\",\"type\":1}],\"Answer\":[{\"name\":\"malware.wicar.org\",\"type\":5,\"TTL\":3600,\"data\":\"wicarmalware.nfshost.com.\"},{\"name\":\"wicarmalware.nfshost.com\",\"type\":1,\"TTL\":3600,\"data\":\"208.94.116.246\"}]}",
+   "read_at": "2026-12-26T10:46:16Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name nope-not-here-xyz-123.com&type A": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nope-not-here-xyz-123.com\",\"type\":1}],\"Authority\":[{\"name\":\"com\",\"type\":6,\"TTL\":900,\"data\":\"a.gtld-servers.net. nstld.verisign-grs.com. 1798281949 1800 900 604800 900\"}]}",
+   "read_at": "2026-12-26T10:46:22Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name www.bbc.co.uk&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.bbc.co.uk\",\"type\":1}],\"Answer\":[{\"name\":\"www.bbc.co.uk\",\"type\":5,\"TTL\":28454,\"data\":\"www.bbc.co.uk.pri.bbc.co.uk.\"},{\"name\":\"www.bbc.co.uk.pri.bbc.co.uk\",\"type\":5,\"TTL\":254,\"data\":\"bbc.map.fastly.net.\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.0.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.64.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.128.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.192.81\"}]}",
+   "read_at": "2026-12-26T10:46:19Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name www.google.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.google.com\",\"type\":1}],\"Answer\":[{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.154.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.156.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.152.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.155.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.150.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.157.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.153.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.151.119\"}]}",
+   "read_at": "2026-12-26T10:46:12Z",
+   "status": 200
+  },
+  "GET https://data.iana.org/rdap/dns.json": {
+   "body": "{\"services\":[[[\"xyz\"],[\"https://rdap.centralnic.com/xyz/\"]],[[\"uk\"],[\"https://rdap.nominet.uk/uk/\"]],[[\"charity\",\"foundation\",\"gives\",\"giving\",\"ngo\",\"ong\",\"org\",\"xn--c1avg\",\"xn--i1b6b1a6a2e\",\"xn--nqv7f\",\"xn--nqv7fs00ema\"],[\"https://rdap.publicinterestregistry.org/rdap/\"]],[[\"com\"],[\"https://rdap.verisign.com/com/v1/\"]]]}",
+   "read_at": "2026-12-26T10:46:12Z",
+   "status": 200
+  },
+  "GET https://feodotracker.abuse.ch/downloads/ipblocklist.txt": {
+   "body": "################################################################\r\n# abuse.ch Feodo Tracker Botnet C2 IP Blocklist (IPs only)     #\r\n# Last updated: 2026-03-04 14:28:39 UTC                        #\r\n#                                                              #\r\n# Terms Of Use: https://feodotracker.abuse.ch/blocklist/       #\r\n# For questions please contact feodotracker [at] abuse.ch      #\r\n################################################################\r\n#\r\n# DstIP\r\n162.243.103.246\r\n178.62.3.223\r\n27.133.154.218\r\n34.204.119.63\r\n50.16.16.211\r\n# END 5 entries",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE1.txt": {
+   "body": "00000000000000000000000000000000000000000.xyz\n00000000000000000000000000000000000000dfjjjhv.000webhostapp.com\n0000000000000000000000000.findyourjacket.com\n00000000000000000000000056000005-102299.weeblysite.com\n000000000000000000gg.000webhostapp.com\n00000000000000000update.emy.ba\n000000000000000ooooo.000webhostapp.com\n000-00-000-000000.pages.dev\n0000000000c0.x9xcax2a.workers.dev\n000000000a0uutlook.weebly.com\n00000000920.us-south.cf.appdomain.cloud\n0000000095.godaddysites.com\n00000002.c1.biz\n0000000666666.000webhostapp.com\n0000000o.weebly.com\n0000000wer.000webhostapp.com\n000000541840000.co.vu\n0000006738.vercel.app\n000000788-66666666.000webhostapp.com\n00000078uu7u8790090900.000webhostapp.com\n000000login.weebly.com\n000001010010104106.cloud\n000002456171.ml\n000002456180.ml\n000003.000000000013.repl.co\n0000091193.xyz\n00000--bancogeneral3.repl.co\n00000f.nuevaconfirma.repl.co\n00000microsof.tonohost.com\n00000wefv.000webhostapp.com\nbv3.impact11.xyz\nekgkwlmmfy.duckdns.org\n",
+   "read_at": "2026-12-26T10:46:14Z",
+   "status": 200
+  },
+  "GET https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE2.txt": {
+   "body": "rttyet55745653453g5g3g2363453w5v.pages.dev\nrtuuehs22100123.thermovita.com.br\nrtuynoip.ga\nrtuzf-kalsec.ghjigclbopy.es\nrtvof3l9n.duckdns.org\nrtwjrqocw.wcnv20.cn\nrtwl5ilx5xdiaemon3im9mzzg.53244ds.xyz\nrtx-908tpx.atwebpages.com\nrtxfpfezeuqwwgbm-dot-millinium.ey.r.appspot.com\nrtxlprsjdeuauasu-dot-millinium.ey.r.appspot.com\nrtxyc.co.vu\nrty-107136.weeblysite.com\nrty345wr4t.ga\nrty65cvfcomedicbilbyuqmy95147.uc.r.appspot.com\nrty.ap0p.cn\nrtydf.drg1.cn\nrtye45-resg-ry123darreeawdg42.000webhostapp.com\nrtyetrert.weeblysite.com\nrtyfsd43dsf43.duckdns.org\nrtyg.w3spaces.com\nrtyhjsh.wisuda.ump.ac.id\nrtyhp859tuye.duckdns.org\nrtyhyutrtyty.neocities.org\nrtyrb.blogspot.hr\nrtyrb.blogspot.md\nrtyrb.blogspot.sn\nrtyrb.blogspot.ug\nrtyreww5.pages.dev\nrtyseg.wwdzqb.cn\nrtytrewecurrently.weebly.com\n",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name bv3.impact11.xyz&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"bv3.impact11.xyz\",\"type\":1}],\"Answer\":[{\"name\":\"bv3.impact11.xyz\",\"type\":1,\"TTL\":60,\"data\":\"0.0.0.0\"}],\"Comment\":[\"EDE(16): Censored\"]}",
+   "read_at": "2026-12-26T10:46:17Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name duckdns.org&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"duckdns.org\",\"type\":1}],\"Answer\":[{\"name\":\"duckdns.org\",\"type\":1,\"TTL\":10,\"data\":\"15.157.202.164\"}]}",
+   "read_at": "2026-12-26T10:46:21Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name ekgkwlmmfy.duckdns.org&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"ekgkwlmmfy.duckdns.org\",\"type\":1}],\"Answer\":[{\"name\":\"ekgkwlmmfy.duckdns.org\",\"type\":1,\"TTL\":60,\"data\":\"0.0.0.0\"}],\"Comment\":[\"EDE(16): Censored\"]}",
+   "read_at": "2026-12-26T10:46:16Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name example.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":1}],\"Answer\":[{\"name\":\"example.com\",\"type\":1,\"TTL\":78,\"data\":\"172.66.147.243\"},{\"name\":\"example.com\",\"type\":1,\"TTL\":78,\"data\":\"104.20.23.154\"}]}",
+   "read_at": "2026-12-26T10:46:15Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name github.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"github.com\",\"type\":1}],\"Answer\":[{\"name\":\"github.com\",\"type\":1,\"TTL\":33,\"data\":\"57.155.223.240\"}]}",
+   "read_at": "2026-12-26T10:46:21Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name malware.wicar.org&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"malware.wicar.org\",\"type\":1}],\"Answer\":[{\"name\":\"malware.wicar.org\",\"type\":1,\"TTL\":60,\"data\":\"0.0.0.0\"}],\"Comment\":[\"EDE(16): Censored\"]}",
+   "read_at": "2026-12-26T10:46:15Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name nope-not-here-xyz-123.com&type A": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nope-not-here-xyz-123.com\",\"type\":1}],\"Authority\":[{\"name\":\"com\",\"type\":6,\"TTL\":900,\"data\":\"a.gtld-servers.net. nstld.verisign-grs.com. 1798281949 1800 900 604800 900\"}]}",
+   "read_at": "2026-12-26T10:46:22Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name www.bbc.co.uk&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.bbc.co.uk\",\"type\":1}],\"Answer\":[{\"name\":\"www.bbc.co.uk\",\"type\":5,\"TTL\":28426,\"data\":\"www.bbc.co.uk.pri.bbc.co.uk.\"},{\"name\":\"www.bbc.co.uk.pri.bbc.co.uk\",\"type\":5,\"TTL\":226,\"data\":\"bbc.map.fastly.net.\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":47,\"data\":\"151.101.192.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":47,\"data\":\"151.101.0.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":47,\"data\":\"151.101.64.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":47,\"data\":\"151.101.128.81\"}]}",
+   "read_at": "2026-12-26T10:46:19Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name www.google.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.google.com\",\"type\":1}],\"Answer\":[{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.154.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.152.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.151.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.157.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.155.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.156.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.153.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":273,\"data\":\"142.251.150.119\"}]}",
+   "read_at": "2026-12-26T10:46:12Z",
+   "status": 200
+  },
+  "GET https://www.spamhaus.org/drop/drop_v4.json": {
+   "body": "{\"cidr\":\"1.10.16.0/20\",\"sblid\":\"SBL256894\",\"rir\":\"apnic\"}\n{\"cidr\":\"1.19.0.0/16\",\"sblid\":\"SBL434604\",\"rir\":\"apnic\"}\n{\"cidr\":\"1.32.128.0/18\",\"sblid\":\"SBL286275\",\"rir\":\"apnic\"}\n{\"cidr\":\"2.26.75.0/24\",\"sblid\":\"SBL698389\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.27.5.0/24\",\"sblid\":\"SBL698390\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.27.62.0/24\",\"sblid\":\"SBL699649\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.56.192.0/22\",\"sblid\":\"SBL459831\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.57.122.0/24\",\"sblid\":\"SBL636050\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.57.232.0/23\",\"sblid\":\"SBL538946\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.57.234.0/23\",\"sblid\":\"SBL538947\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.58.56.0/24\",\"sblid\":\"SBL696366\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.59.152.0/24\",\"sblid\":\"SBL697455\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.59.153.0/24\",\"sblid\":\"SBL697501\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.42.92.0/24\",\"sblid\":\"SBL625300\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.101.86.0/24\",\"sblid\":\"SBL694579\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.105.220.0/24\",\"sblid\":\"SBL627956\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.169.0/24\",\"sblid\":\"SBL699722\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.182.0/24\",\"sblid\":\"SBL700511\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.189.0/24\",\"sblid\":\"SBL699033\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.253.0/24\",\"sblid\":\"SBL701126\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.183.60.0/22\",\"sblid\":\"SBL463004\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.188.236.0/23\",\"sblid\":\"SBL544034\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.230.201.0/24\",\"sblid\":\"SBL698393\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.231.63.0/24\",\"sblid\":\"SBL699034\",\"rir\":\"ripencc\"}\n{\"cidr\":\"9.247.19.0/24\",\"sblid\":\"SBL701845\",\"rir\":\"ripencc\"}\n{\"cidr\":\"9.247.26.0/24\",\"sblid\":\"SBL701846\",\"rir\":\"ripencc\"}\n{\"cidr\":\"14.128.32.0/20\",\"sblid\":\"SBL657011\",\"rir\":\"apnic\"}\n{\"cidr\":\"14.128.48.0/21\",\"sblid\":\"SBL656501\",\"rir\":\"apnic\"}\n{\"cidr\":\"14.152.94.0/24\",\"sblid\":\"SBL656012\",\"rir\":\"apnic\"}\n{\"cidr\":\"19.200.0.0/16\",\"sblid\":\"SBL698680\",\"rir\":\"arin\"}\n",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-26T10:46:10Z",
+ "resolve": {
+  "rdap.centralnic.com 443": [
+   "2a05:d018:1052:aa01:7bd9:3e28:14ef:707b",
+   "2a05:d018:1052:aa00:148c:c25b:71a0:a01e",
+   "108.133.80.95",
+   "18.202.135.133"
+  ],
+  "rdap.nominet.uk 443": [
+   "2a01:61c:2021:1::104:243",
+   "149.20.104.243"
+  ],
+  "rdap.publicinterestregistry.org 443": [
+   "2606:4700::6812:9e8",
+   "2606:4700::6812:8e8",
+   "104.18.9.232",
+   "104.18.8.232"
+  ],
+  "rdap.verisign.com 443": [
+   "2001:500:30ff::30",
+   "2001:500:7967::30",
+   "192.68.130.30",
+   "192.81.185.30"
+  ]
+ },
+ "tls": {}
+}

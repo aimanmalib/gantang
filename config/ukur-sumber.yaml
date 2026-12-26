@@ -152,6 +152,12 @@ probes:
   defillama-tvl:
     url: https://api.llama.fi/protocol/aave-v3
     expect: tvl
+  defillama-protocols:
+    source: defillama-protocols
+    expect: chainTvls
+  defillama-chains:
+    source: defillama-chains
+    expect: tvl
   defillama-yield:
     source: defillama-yields
     expect: apyBase
@@ -289,31 +295,44 @@ probes:
     url: https://raw.githubusercontent.com/iannuttall/binlist-data/master/binlist-data.csv
     expect: issuer
   faa:
-    url: https://nasstatus.faa.gov/api/airport-status-information
+    source: faa-status
     expect: AIRPORT
   tfl:
-    url: https://api.tfl.gov.uk/line/mode/tube/status
+    source: tfl-status
     expect: lineStatuses
   phishing-database:
-    url: https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE1.txt
+    source: phishing-domains-2
+  phishing-domains-1:
+    source: phishing-domains-1
   phishing-database-tree:
     url: https://api.github.com/repos/Phishing-Database/Phishing.Database/contents/phishing-domains-ACTIVE
     expect: name
   dns-filter:
-    url: https://security.cloudflare-dns.com/dns-query?name=malware.wicar.org&type=A
+    source: cloudflare-filter
+    query: name=malware.wicar.org&type=A
     expect: 0.0.0.0
     headers:
       Accept: application/dns-json
   feodo:
-    url: https://feodotracker.abuse.ch/downloads/ipblocklist.json
-    expect: ip_address
+    source: feodo
+    expect: DstIP
   spamhaus-drop:
-    url: https://www.spamhaus.org/drop/drop_v4.json
+    source: spamhaus-drop
     expect: cidr
+  spamhaus-drop-v6:
+    source: spamhaus-drop-v6
+    expect: cidr
+  ipsum:
+    source: ipsum
+    expect: IPsum
+  rdap-bootstrap:
+    source: rdap-bootstrap
+    expect: services
   tor:
-    url: https://check.torproject.org/torbulkexitlist
+    source: tor-exits
   blocklist-de:
-    url: https://api.blocklist.de/api.php?ip=8.8.8.8&format=json
+    source: blocklist-de
+    query: ip=8.8.8.8&format=json
     expect: attacks
   esplora:
     source: esplora

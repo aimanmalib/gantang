@@ -10,6 +10,8 @@ import re
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 
+from ukur import laluan_kedua_3c
+
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 
@@ -733,6 +735,14 @@ def policy_days(recording, case):
     assert any(case["quote"] in excerpt for excerpt in page["excerpts"]), case["quote"]
     return {"return_window_days": int(re.search(r"(\d+)[- ](?:calendar )?days?\b", case["quote"], re.I)[1])}
 
+
+def tvl(recording, case):
+    """A pool is the same sum as for depth-slippage; protocols and chains are read from the recorded lists."""
+    if "pool" in case:
+        return {"tvl_usd": pool_value(recording, case | {"chain": case["chain_read"]})["liquidity_usd"]}
+    return laluan_kedua_3c.value_locked(recording, case)
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
@@ -741,7 +751,7 @@ PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-che
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
          "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value, "delivery-window": transit,
          "payment-id": payment, "sla-math": uptime, "hashprice": block_hashprice, "wallet-balance": held_balance, "mail-auth": mail_lookup,
-         "return-window": policy_days}
+         "return-window": policy_days, "tvl": tvl} | laluan_kedua_3c.PATHS
 
 
 def expected(service, recording, case):

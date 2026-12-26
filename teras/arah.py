@@ -13,6 +13,9 @@ LEAD = re.compile(r"(?:Yes|No)(?:[,.:] )(?=\S)")
 OVER = re.compile(r"(?<!\bno )(?<!\bnot )\b(above|over|exceed\w*|(?:greater|higher|more|worse) than|below|under|(?:less|lower|better) than)\s+(\d+(?:\.\d+)?)", re.I)
 
 
+STARTS = re.compile(r"\W*(?:is|are|was|were|does|do|did|has|have|can|could|will|would|should|\w+n['’]t)\b", re.I)
+
+
 @cache
 def turning(words):
     return re.compile(r"(?<![\w-])(?:" + "|".join(words) + r")(?![\w-]|\.\w)", re.I)
@@ -28,12 +31,23 @@ def plain_lead(answer):
     return rest if "." in rest.split()[0].rstrip(".") else rest[0].upper() + rest[1:]  # a domain name keeps its small letter
 
 
+def led(question, text):
+    """`text` without its yes or no when the question is a what, which or how question ("What is the reputation of ...")."""
+    return plain_lead(text) if re.match(r"\W*(?:what|which|how|who|when|where|show|give|tell)\b", asked(question) or question, re.I) else text
+
+
 def facing(body, question, words):
     """The reply with its opening yes or no dropped when the question asks the opposite."""
     first = body.get("answer") or ""
-    if not words or not LEAD.match(first) or not turning(tuple(words)).search(asked(question)):
+    put = asked(question) or (question if STARTS.match(question) else "")   # "is this link safe" is often typed without its question mark
+    if not words or not LEAD.match(first) or not turning(tuple(words)).search(put):
         return body
     return {key: plain_lead(value) if isinstance(value, str) and value == first else value for key, value in body.items()}
+
+
+def only_first(checked, others):
+    """What to say, first in the limits, when a question names more subjects than the one that was checked."""
+    return [f"Only {checked} was checked. Ask separately about {', '.join(others[:5])}."] if others else []
 
 
 def compared(question, value):

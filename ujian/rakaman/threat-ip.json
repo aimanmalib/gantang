@@ -1,0 +1,108 @@
+{
+ "dns": {
+  "9.9.9.9 AAABAAABAAAAAAABB21hbHdhcmUFd2ljYXIDb3JnAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-26T10:46:16Z",
+   "wire": "AACBAwABAAAAAAABB21hbHdhcmUFd2ljYXIDb3JnAAABAAEAACkE0AAAAAAABgAPAAIAEQ=="
+  },
+  "9.9.9.9 AAABAAABAAAAAAABB2V4YW1wbGUDY29tAAABAAEAACkE0AAAAAAAAA==": {
+   "read_at": "2026-12-26T10:46:21Z",
+   "wire": "AACBgAABAAIAAAABB2V4YW1wbGUDY29tAAABAAHADAABAAEAAACjAASsQpPzwAwAAQABAAAAowAEaBQXmgAAKQTQAAAAAAAA"
+  }
+ },
+ "filters": {
+  "1.1.1.2 example.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 58442\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nexample.com.\t\t89\tIN\tA\t104.20.23.154\nexample.com.\t\t89\tIN\tA\t172.66.147.243",
+  "1.1.1.2 malware.wicar.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 17403\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 16 (Censored)\n;; ANSWER SECTION:\nmalware.wicar.org.\t60\tIN\tA\t0.0.0.0",
+  "8.8.8.8 example.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 32115\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nexample.com.\t\t247\tIN\tA\t172.66.147.243\nexample.com.\t\t247\tIN\tA\t104.20.23.154",
+  "8.8.8.8 malware.wicar.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53856\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nmalware.wicar.org.\t3600\tIN\tCNAME\twicarmalware.nfshost.com.\nwicarmalware.nfshost.com. 3600\tIN\tA\t208.94.116.246",
+  "9.9.9.9 example.com": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 10085\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nexample.com.\t\t158\tIN\tA\t104.20.23.154\nexample.com.\t\t158\tIN\tA\t172.66.147.243",
+  "9.9.9.9 malware.wicar.org": ";; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 14779\n;; flags: qr rd ad; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; EDE: 17 (Filtered)"
+ },
+ "http": {
+  "GET https://api.blocklist.de/api.php?ip 1.1.1.1&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:14Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 1.10.16.5&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:18Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 1.10.32.0&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:22Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 101.36.123.198&format json": {
+   "body": "{\"attacks\":\"28\",\"reports\":\"4\"}",
+   "read_at": "2026-12-26T10:46:19Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 162.243.103.246&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:20Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 185.220.101.4&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:15Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 2a14%3Ac380%3A12%3A%3A5&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:20Z",
+   "status": 200
+  },
+  "GET https://api.blocklist.de/api.php?ip 8.8.8.8&format json": {
+   "body": "{\"attacks\":0,\"reports\":0}",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://check.torproject.org/torbulkexitlist": {
+   "body": "171.25.193.25\n80.67.167.81\n109.70.100.4\n192.42.116.99\n192.42.116.44\n87.118.116.103\n192.42.116.12\n109.70.100.1\n179.43.182.232\n109.70.100.2\n195.176.3.23\n109.70.100.6\n192.42.116.42\n192.42.116.92\n192.42.116.14\n109.70.100.11\n109.70.100.7\n192.42.116.50\n192.42.116.43\n192.42.116.95\n192.42.116.94\n190.120.229.98\n192.42.116.46\n192.42.116.15\n87.118.122.51\n192.42.116.93\n171.25.193.79\n192.42.116.48\n195.176.3.24\n192.42.116.51\n185.220.101.4\n",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://feodotracker.abuse.ch/downloads/ipblocklist.txt": {
+   "body": "################################################################\r\n# abuse.ch Feodo Tracker Botnet C2 IP Blocklist (IPs only)     #\r\n# Last updated: 2026-03-04 14:28:39 UTC                        #\r\n#                                                              #\r\n# Terms Of Use: https://feodotracker.abuse.ch/blocklist/       #\r\n# For questions please contact feodotracker [at] abuse.ch      #\r\n################################################################\r\n#\r\n# DstIP\r\n162.243.103.246\r\n178.62.3.223\r\n27.133.154.218\r\n34.204.119.63\r\n50.16.16.211\r\n# END 5 entries",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE1.txt": {
+   "body": "00000000000000000000000000000000000000000.xyz\n00000000000000000000000000000000000000dfjjjhv.000webhostapp.com\n0000000000000000000000000.findyourjacket.com\n00000000000000000000000056000005-102299.weeblysite.com\n000000000000000000gg.000webhostapp.com\n00000000000000000update.emy.ba\n000000000000000ooooo.000webhostapp.com\n000-00-000-000000.pages.dev\n0000000000c0.x9xcax2a.workers.dev\n000000000a0uutlook.weebly.com\n00000000920.us-south.cf.appdomain.cloud\n0000000095.godaddysites.com\n00000002.c1.biz\n0000000666666.000webhostapp.com\n0000000o.weebly.com\n0000000wer.000webhostapp.com\n000000541840000.co.vu\n0000006738.vercel.app\n000000788-66666666.000webhostapp.com\n00000078uu7u8790090900.000webhostapp.com\n000000login.weebly.com\n000001010010104106.cloud\n000002456171.ml\n000002456180.ml\n000003.000000000013.repl.co\n0000091193.xyz\n00000--bancogeneral3.repl.co\n00000f.nuevaconfirma.repl.co\n00000microsof.tonohost.com\n00000wefv.000webhostapp.com\n",
+   "read_at": "2026-12-26T10:46:17Z",
+   "status": 200
+  },
+  "GET https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/phishing-domains-ACTIVE2.txt": {
+   "body": "rttyet55745653453g5g3g2363453w5v.pages.dev\nrtuuehs22100123.thermovita.com.br\nrtuynoip.ga\nrtuzf-kalsec.ghjigclbopy.es\nrtvof3l9n.duckdns.org\nrtwjrqocw.wcnv20.cn\nrtwl5ilx5xdiaemon3im9mzzg.53244ds.xyz\nrtx-908tpx.atwebpages.com\nrtxfpfezeuqwwgbm-dot-millinium.ey.r.appspot.com\nrtxlprsjdeuauasu-dot-millinium.ey.r.appspot.com\nrtxyc.co.vu\nrty-107136.weeblysite.com\nrty345wr4t.ga\nrty65cvfcomedicbilbyuqmy95147.uc.r.appspot.com\nrty.ap0p.cn\nrtydf.drg1.cn\nrtye45-resg-ry123darreeawdg42.000webhostapp.com\nrtyetrert.weeblysite.com\nrtyfsd43dsf43.duckdns.org\nrtyg.w3spaces.com\nrtyhjsh.wisuda.ump.ac.id\nrtyhp859tuye.duckdns.org\nrtyhyutrtyty.neocities.org\nrtyrb.blogspot.hr\nrtyrb.blogspot.md\nrtyrb.blogspot.sn\nrtyrb.blogspot.ug\nrtyreww5.pages.dev\nrtyseg.wwdzqb.cn\nrtytrewecurrently.weebly.com\n",
+   "read_at": "2026-12-26T10:46:16Z",
+   "status": 200
+  },
+  "GET https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt": {
+   "body": "# IPsum Threat Intelligence Feed\n# (https://github.com/stamparm/ipsum)\n#\n# Last update: Sat, 26 Dec 2026 03:00:04 +0100\n#\n# IP\tnumber of blacklists\n#\n85.217.140.26\t10\n193.47.62.149\t10\n193.47.62.153\t10\n64.62.197.77\t9\n66.132.172.207\t9\n85.217.140.36\t9\n193.32.162.159\t9\n193.47.62.152\t9\n2.26.145.136\t8\n2.57.121.25\t8\n2.57.121.112\t8\n2.57.122.164\t8\n3.130.168.2\t8\n35.210.89.32\t8\n35.210.125.55\t8\n35.210.152.25\t8\n35.210.222.67\t8\n46.151.178.14\t8\n62.60.130.235\t8\n64.62.197.32\t8\n64.62.197.92\t8\n65.49.1.10\t8\n65.49.1.24\t8\n101.36.123.198\t3\n185.220.101.4\t2\n162.243.103.246\t1\n",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name example.com&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":1}],\"Answer\":[{\"name\":\"example.com\",\"type\":1,\"TTL\":71,\"data\":\"104.20.23.154\"},{\"name\":\"example.com\",\"type\":1,\"TTL\":71,\"data\":\"172.66.147.243\"}]}",
+   "read_at": "2026-12-26T10:46:21Z",
+   "status": 200
+  },
+  "GET https://security.cloudflare-dns.com/dns-query?name malware.wicar.org&type A": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"malware.wicar.org\",\"type\":1}],\"Answer\":[{\"name\":\"malware.wicar.org\",\"type\":1,\"TTL\":60,\"data\":\"0.0.0.0\"}],\"Comment\":[\"EDE(16): Censored\"]}",
+   "read_at": "2026-12-26T10:46:16Z",
+   "status": 200
+  },
+  "GET https://www.spamhaus.org/drop/drop_v4.json": {
+   "body": "{\"cidr\":\"1.10.16.0/20\",\"sblid\":\"SBL256894\",\"rir\":\"apnic\"}\n{\"cidr\":\"1.19.0.0/16\",\"sblid\":\"SBL434604\",\"rir\":\"apnic\"}\n{\"cidr\":\"1.32.128.0/18\",\"sblid\":\"SBL286275\",\"rir\":\"apnic\"}\n{\"cidr\":\"2.26.75.0/24\",\"sblid\":\"SBL698389\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.27.5.0/24\",\"sblid\":\"SBL698390\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.27.62.0/24\",\"sblid\":\"SBL699649\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.56.192.0/22\",\"sblid\":\"SBL459831\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.57.122.0/24\",\"sblid\":\"SBL636050\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.57.232.0/23\",\"sblid\":\"SBL538946\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.57.234.0/23\",\"sblid\":\"SBL538947\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.58.56.0/24\",\"sblid\":\"SBL696366\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.59.152.0/24\",\"sblid\":\"SBL697455\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2.59.153.0/24\",\"sblid\":\"SBL697501\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.42.92.0/24\",\"sblid\":\"SBL625300\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.101.86.0/24\",\"sblid\":\"SBL694579\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.105.220.0/24\",\"sblid\":\"SBL627956\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.169.0/24\",\"sblid\":\"SBL699722\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.182.0/24\",\"sblid\":\"SBL700511\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.189.0/24\",\"sblid\":\"SBL699033\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.175.253.0/24\",\"sblid\":\"SBL701126\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.183.60.0/22\",\"sblid\":\"SBL463004\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.188.236.0/23\",\"sblid\":\"SBL544034\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.230.201.0/24\",\"sblid\":\"SBL698393\",\"rir\":\"ripencc\"}\n{\"cidr\":\"5.231.63.0/24\",\"sblid\":\"SBL699034\",\"rir\":\"ripencc\"}\n{\"cidr\":\"9.247.19.0/24\",\"sblid\":\"SBL701845\",\"rir\":\"ripencc\"}\n{\"cidr\":\"9.247.26.0/24\",\"sblid\":\"SBL701846\",\"rir\":\"ripencc\"}\n{\"cidr\":\"14.128.32.0/20\",\"sblid\":\"SBL657011\",\"rir\":\"apnic\"}\n{\"cidr\":\"14.128.48.0/21\",\"sblid\":\"SBL656501\",\"rir\":\"apnic\"}\n{\"cidr\":\"14.152.94.0/24\",\"sblid\":\"SBL656012\",\"rir\":\"apnic\"}\n{\"cidr\":\"19.200.0.0/16\",\"sblid\":\"SBL698680\",\"rir\":\"arin\"}\n{\"cidr\":\"101.36.96.0/19\",\"sblid\":\"SBL627127\",\"rir\":\"apnic\"}\n",
+   "read_at": "2026-12-26T10:46:13Z",
+   "status": 200
+  },
+  "GET https://www.spamhaus.org/drop/drop_v6.json": {
+   "body": "{\"cidr\":\"2001:678:254::/48\",\"sblid\":\"SBL697648\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:6c0::/48\",\"sblid\":\"SBL624855\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:6c4::/48\",\"sblid\":\"SBL626637\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:724::/48\",\"sblid\":\"SBL631364\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:738::/48\",\"sblid\":\"SBL635837\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:73c::/48\",\"sblid\":\"SBL618306\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:754::/48\",\"sblid\":\"SBL430383\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:758::/48\",\"sblid\":\"SBL618312\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:770::/48\",\"sblid\":\"SBL619324\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:780::/48\",\"sblid\":\"SBL619747\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:788::/48\",\"sblid\":\"SBL618311\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:c5c::/48\",\"sblid\":\"SBL634452\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:e38::/48\",\"sblid\":\"SBL619318\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:e4c::/48\",\"sblid\":\"SBL623571\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:678:11b8::/48\",\"sblid\":\"SBL699751\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:67c:508::/48\",\"sblid\":\"SBL679052\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:67c:f38::/48\",\"sblid\":\"SBL675589\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:67c:2dbc::/48\",\"sblid\":\"SBL675591\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2001:43f8:a21::/48\",\"sblid\":\"SBL694560\",\"rir\":\"afrinic\"}\n{\"cidr\":\"2401:1760::/48\",\"sblid\":\"SBL655827\",\"rir\":\"apnic\"}\n{\"cidr\":\"2401:c580::/32\",\"sblid\":\"SBL246818\",\"rir\":\"apnic\"}\n{\"cidr\":\"2402:6680::/32\",\"sblid\":\"SBL310886\",\"rir\":\"apnic\"}\n{\"cidr\":\"2405:9fc0:1::/48\",\"sblid\":\"SBL648396\",\"rir\":\"apnic\"}\n{\"cidr\":\"2405:b180::/32\",\"sblid\":\"SBL312915\",\"rir\":\"apnic\"}\n{\"cidr\":\"2405:e880::/32\",\"sblid\":\"SBL327648\",\"rir\":\"apnic\"}\n{\"cidr\":\"2602:f9bb::/36\",\"sblid\":\"SBL679675\",\"rir\":\"arin\"}\n{\"cidr\":\"2602:fa5d::/36\",\"sblid\":\"SBL701052\",\"rir\":\"arin\"}\n{\"cidr\":\"2602:ff84::/36\",\"sblid\":\"SBL700865\",\"rir\":\"arin\"}\n{\"cidr\":\"2602:ffa0::/36\",\"sblid\":\"SBL262027\",\"rir\":\"arin\"}\n{\"cidr\":\"2604:be0:fff0::/44\",\"sblid\":\"SBL683025\",\"rir\":\"ripencc\"}\n{\"cidr\":\"2a14:c380:12::/48\",\"sblid\":\"SBL688015\",\"rir\":\"ripencc\"}\n",
+   "read_at": "2026-12-26T10:46:20Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-26T10:46:11Z"
+}
