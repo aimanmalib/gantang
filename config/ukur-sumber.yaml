@@ -105,9 +105,14 @@ probes:
   gleif:
     source: gleif
     expect: legalName
-  sec-submissions:
-    url: https://data.sec.gov/submissions/CIK0001318605.json
+  edgar:
+    source: edgar
+    path: /CIK0001318605.json
     expect: Tesla
+  edgar-search:
+    source: edgar-search
+    query: keysTyped=tesla
+    expect: TSLA
   sec-companyfacts:
     url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001318605/us-gaap/Revenues.json
     expect: Tesla

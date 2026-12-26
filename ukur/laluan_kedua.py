@@ -595,13 +595,24 @@ def gas(recording, case):
     return {"gas_price_gwei": round(float(price), 9), "transfer_fee_usd": round(float(price * 21000 * usd / 10**9), 6)}
 
 
+def filings(recording, case):
+    """Rows of the recorded EDGAR record of the CIK typed into the case, filed between the two dates of the case ("today" = the day of the recording)."""
+    body = json.loads(next(held["body"] for key, held in recording["http"].items() if f"CIK{case['cik']:010d}.json" in key))
+    recent, today = body["filings"]["recent"], recording["recorded_at"][:10]
+    first = case["from"] if case["from"] != "365 days ago" else (datetime.fromisoformat(today) - timedelta(days=365)).date().isoformat()
+    last = today if case["to"] == "today" else case["to"]
+    count = sum(1 for form, day in zip(recent["form"], recent["filingDate"], strict=True)
+                if first <= day <= last and (not case.get("forms") or form.split("/")[0] in case["forms"]))
+    return {"filing_count": count}
+
+
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
          "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
          "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
          "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
          "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas}
+         "gas-fee": gas, "filing-watch": filings}
 
 
 def expected(service, recording, case):

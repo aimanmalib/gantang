@@ -614,8 +614,21 @@ servis:
     hidup: true
     register: REGULATORY_FILING_MONITOR_GENERAL
     later: []
-    compute: "penyata terkini ikut jenis, tarikh, pautan"
-    sources: "SEC EDGAR"
+    options:
+      default_days: 365          # the period counted when none is read
+      max_listed: 20             # filings listed (all are counted)
+      name_max_chars: 120
+      forms: [10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, S-3, S-4, S-8, F-1, 424B2, 424B3, 424B4, 424B5, DEF 14A, DEFA14A, PRE 14A, SC 13D, SC 13G, SC TO-T, 13F-HR, "3", "4", "5", "144", 11-K, N-CSR, N-PORT, D, CORRESP, UPLOAD, 25-NSE, 15-12G]
+      form_words: {annual report: 10-K, annual reports: 10-K, quarterly report: 10-Q, quarterly reports: 10-Q, current report: 8-K, current reports: 8-K,
+                   proxy statement: DEF 14A, insider: "4", insider trades: "4", registration statement: S-1, prospectus: 424B4}
+      frame_words:   # removed from a question, in this order, to leave the company's name; checked against every golden question
+        - '(?<![\w-])(?:10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A|13F-HR|Form)(?:/A)?(?![\w-])|\b(?:annual|quarterly|current|proxy|insider|trades?|statements?|registration|prospectus)\b'
+        - '\b(?:how many|number of|count|list|show|which|what|did|does|do|has|have|made|make|file[ds]?|filings?|submitted|reports?|documents?|forms?)\b'
+        - '\b(?:sec|edgar|u\.?s\.?|regulatory|with the|to the|by|in|during|over|for|of|the|a|an|any|all|since|from|to|and|between|this|so far|year to date|ytd)\b'
+        - '\b(?:last|past|previous|recent|trailing)\s+\S+\s*(?:days?|weeks?|months?|years?)?|\b(?:days?|weeks?|months?|years?|quarter)\b'
+        - '\bQ[1-4]\b|\b(?:19|20)\d\d(?:-\d\d-\d\d)?\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d+\b'
+    compute: "filings of the company in the EDGAR submissions record whose filing date falls inside the period, optionally of one form and its amendments"
+    sources: "SEC EDGAR company search and submissions record"
   - name: depth-slippage
     module: depth_slippage
     slug: gantang-depth-slippage

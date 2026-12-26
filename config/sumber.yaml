@@ -135,6 +135,14 @@ sources:
     label: arXiv API (Cornell University)
     url: https://export.arxiv.org/api/query
     cache_s: 86400
+  edgar:
+    label: US SEC EDGAR submissions record
+    url: https://data.sec.gov/submissions
+    cache_s: 3600
+  edgar-search:
+    label: US SEC EDGAR company search
+    url: https://efts.sec.gov/LATEST/search-index
+    cache_s: 86400
   worldbank:
     label: World Bank Indicators API
     url: https://api.worldbank.org/v2/country

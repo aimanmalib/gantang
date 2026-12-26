@@ -139,10 +139,20 @@ def slim_runs(http, cases):
         held["body"] = json.dumps(body, separators=(",", ":"))
 
 
+def slim_filings(http, cases):
+    """An EDGAR record carries 20 columns for up to 1,000 filings and the company's addresses: kept are the name, the older files and the four columns read."""
+    for key, held in http.items():
+        if "data.sec.gov/submissions" in key and held["status"] == 200:
+            body = json.loads(held["body"])
+            recent = body["filings"]["recent"]
+            columns = {name: recent[name] for name in ("form", "filingDate", "accessionNumber", "primaryDocument")}
+            held["body"] = json.dumps({"name": body.get("name"), "filings": {"recent": columns, "files": body["filings"].get("files", [])}}, separators=(",", ":"))
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
-PAUSE_S = {"vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
+PAUSE_S = {"filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
-        "patch-check": slim_runs}
+        "patch-check": slim_runs, "filing-watch": slim_filings}
 
 
 async def record(name):

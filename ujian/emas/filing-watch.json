@@ -1,0 +1,13 @@
+[
+ {"id": "apple-2025", "params": {"entity": "Apple", "period": "2025"}, "cik": 320193, "from": "2025-01-01", "to": "2025-12-31", "expected": {"filing_count": 80}},
+ {"id": "tesla-8k-quarter", "params": {"question": "How many 8-K filings did Tesla make in Q3 2026?"}, "cik": 1318605, "from": "2026-07-01", "to": "2026-09-30", "forms": ["8-K"], "expected": {"filing_count": 3}},
+ {"id": "microsoft-10q-year", "params": {"question": "Number of 10-Q reports by Microsoft in 2025"}, "cik": 789019, "from": "2025-01-01", "to": "2025-12-31", "forms": ["10-Q"], "expected": {"filing_count": 3}},
+ {"id": "cik-number", "params": {"entity": "CIK 1045810", "period": "Q1 2026"}, "cik": 1045810, "from": "2026-01-01", "to": "2026-03-31", "edge": true, "expected": {"filing_count": 45}},
+ {"id": "proxy-word", "params": {"question": "How many proxy statements did Exxon Mobil file in 2025?"}, "cik": 34088, "from": "2025-01-01", "to": "2025-12-31", "forms": ["DEF 14A"], "edge": true, "expected": {"filing_count": 1}},
+ {"id": "insider-between-dates", "params": {"question": "How many insider trades did Meta Platforms report between 1 March 2026 and 30 June 2026?"}, "cik": 1326801, "from": "2026-03-01", "to": "2026-06-30", "forms": ["4"], "expected": {"filing_count": 57}},
+ {"id": "since-date", "params": {"question": "How many filings did Berkshire Hathaway make since 2026-10-01?"}, "cik": 1067983, "from": "2026-10-01", "to": "today", "expected": {"filing_count": 26}},
+ {"id": "ticker-annual", "params": {"entity": "AMZN", "period": "since 2024-01-01", "question": "annual reports"}, "cik": 1018724, "from": "2024-01-01", "to": "today", "forms": ["10-K"], "expected": {"filing_count": 3}},
+ {"id": "coca-cola-8k", "params": {"question": "Coca-Cola 8-K filings in 2025"}, "cik": 21344, "from": "2025-01-01", "to": "2025-12-31", "forms": ["8-K"], "expected": {"filing_count": 9}},
+ {"id": "no-period", "params": {"entity": "Netflix"}, "cik": 1065280, "from": "365 days ago", "to": "today", "edge": true, "expected": {"filing_count": 265}},
+ {"id": "unknown-company", "params": {"question": "What did Zzqxv Corp file in 2025?"}, "verdict": "insufficient_input", "edge": true}
+]
