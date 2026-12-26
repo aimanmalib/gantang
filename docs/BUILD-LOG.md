@@ -513,3 +513,13 @@
   fees put the wrong answer above the right one in four of its ten pairs (all questions about the past or a refusal), so its score says little there. In the first sheet the two answers of a pair
   also differed in form; they now differ only in the figure.
 - `malware-hash` is switched on (`hidup: true`), the first reserve to be used.
+- Released from commit 7f4a6a7. The full gate passed before it (4,311 tests). Eight questions about the past were answered correctly at the public address.
+- Updated on Ethereum Sepolia under the same IDs: `reserve-ratio` 7256, `grid-price` 7258, `mail-auth` 7259, `wallet-balance` 7261, `return-window` 7264, `tvl` 7267, `url-lists` 7268, `gas-fee` 7271.
+  Registered: `malware-hash` 7298.
+- `tx-receipt` was asked for the same transaction twenty times at the public address, 64 seconds apart: twenty times "confirmed".
+
+## 26 December 2026: second release
+
+- `delivery-window` and `tx-receipt` are at 1.1.0: a window or a receipt that the question states is read (decision D61). Each has a new golden case with a second path.
+- `depth-slippage` 1.2.0, `defi-yield` 1.1.0 and `weather` 1.1.0 answer for a past block or day; `paper-search` 1.0.2 reads the title in "Who wrote ...?". Nine golden cases and a second path for each.
+- `fx-midrate` asks for three more intents: CAD, SEK and the general conversion.

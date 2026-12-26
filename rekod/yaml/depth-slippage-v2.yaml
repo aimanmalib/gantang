@@ -1,0 +1,121 @@
+version: '1'
+kind: miner
+slug: gantang-depth-slippage
+name: Gantang depth-slippage
+description: 'Liquidity = balanceOf(pool) of both tokens x their dollar prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool''s own price), at one block, today''s or a past one. Counts the tokens the pool contract actually holds at a numbered block and says how each token was priced; nothing comes from an indexer. Sources: Uniswap v2 and v3 contracts through the public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and BTC/USD feeds. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/depth-slippage
+  external_path: /m/depth-slippage
+  method: GET
+  description: 'The pool is the contract named, or the Uniswap pool of the two listed tokens named (v3 at the fee tier written, else every v3 tier and the v2 pair, the deepest taken). At one block: token0(), token1(), decimals() and balanceOf(pool) of each. Dollar prices: listed stablecoins = 1; ETH and BTC tokens from Chainlink''s ETH/USD and BTC/USD feeds on Ethereum; any other token from the pool''s own price against a priced token (v3 slot0, v2 balance ratio). liquidity_usd = the sum of both balances x their prices. A past block or day that the question names is read at that block from an archive node, with the feeds'' prices of the same moment.'
+  intents:
+  - LIQUIDITY_DEPTH_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: pool
+        type: string
+        intents:
+        - '*'
+        description: DEX pool address or name
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: Chain of the pool
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - pool
+  - chain
+  properties:
+    pool:
+      type: string
+      description: DEX pool address or name
+    chain:
+      type: string
+      description: Chain of the pool
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    liquidity_usd:
+      type: number
+      description: Total liquidity (reserve) in US dollars of the DEX pool {pool_name} on {chain}, pool address {address}
+intent_mapping:
+  LIQUIDITY_DEPTH_VERIFY_GENERAL:
+    endpoint: /m/depth-slippage
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      pool:
+        from: pool
+      chain:
+        from: chain
+    output:
+      liquidity_usd:
+        path: liquidity_usd
+semantics:
+  supported_intents:
+  - LIQUIDITY_DEPTH_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

@@ -10,5 +10,8 @@
  {"id": "lower-case", "edge": true, "params": {"question": "should i bring an umbrella in singapore tomorrow"}, "station": "WSSS", "at": [1.28967, 103.85007], "day": 1, "expected": {"temp_max_c": 28.2, "temp_min_c": 23.4, "temperature_c": 29}},
  {"id": "far-ahead-one-agency", "edge": true, "params": {"question": "Forecast for Madrid over the next 7 days"}, "station": "LEMD", "at": [40.4165, -3.70256], "hours": 168, "expected": {"temp_max_c": 14.0, "temp_min_c": 0.5, "temperature_c": -2}},
  {"id": "unknown-place", "edge": true, "params": {"location": "Qwzxtown Zz"}, "verdict": "insufficient_input"},
- {"id": "beyond-the-forecast", "edge": true, "params": {"question": "Weather in Oslo on 20 June 2027"}, "verdict": "partly_answered"}
+ {"id": "beyond-the-forecast", "edge": true, "params": {"question": "Weather in Oslo on 20 June 2027"}, "verdict": "partly_answered"},
+ {"id": "past-day", "params": {"question": "What was the maximum temperature in London on 1 December 2026?"}, "first": "2026-12-01", "last": "2026-12-01", "north": 51.509, "expected": {"temp_max_c": 13.0, "temp_min_c": 10.4, "precipitation_mm": 7.8}},
+ {"id": "past-month-rain", "params": {"question": "Did it rain in Paris in July 2025?"}, "first": "2025-07-01", "last": "2025-07-31", "north": 48.853, "expected": {"temp_max_c": 38.6, "temp_min_c": 11.2, "precipitation_mm": 162.8}},
+ {"id": "before-the-analysis", "params": {"question": "What was the high in London on 1 December 1900?"}, "edge": true, "verdict": "insufficient_input"}
 ]

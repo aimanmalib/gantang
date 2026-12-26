@@ -430,7 +430,7 @@ def product(recording, case):
 
 
 def pool_rate(recording, case):
-    rows = json.loads(next(held["body"] for key, held in recording["http"].items() if "yields.llama.fi" in key))["data"]
+    rows = json.loads(next(held["body"] for key, held in recording["http"].items() if key.endswith("yields.llama.fi/pools")))["data"]
     fits = [row for row in rows if all(row[name].upper() == value.upper() for name, value in case["pool"].items()) and row["apyBase"] is not None]
     top = max(fits, key=lambda row: row["tvlUsd"])
     return {"supply_apy": math.floor(Fraction(str(top["apyBase"])) * 10000 + Fraction(1, 2)) / 100, "tvl_usd": round(top["tvlUsd"])}

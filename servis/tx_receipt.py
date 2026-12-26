@@ -3,15 +3,16 @@ import asyncio
 import re
 from decimal import Decimal
 
-from teras import evm, lalu, resit
+from teras import evm, lalu, resit, resitteks
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
-METHOD = ("eth_getTransactionByHash and eth_getTransactionReceipt on the chain named, else on every chain read here until one knows the hash. Status is the "
-          "receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee on Base). Token movements are "
-          "the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a sender, a receiver or an amount, "
-          "each claim is compared with those movements.")
+VERSION = "1.1.0"
+METHOD = ("eth_getTransactionByHash and eth_getTransactionReceipt on the chain named (ten can be), else on Ethereum, Polygon, Base and Arbitrum until one "
+          "knows the hash. Status is the receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee where "
+          "the receipt has one). Token movements are the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a "
+          "sender, a receiver or an amount, each claim is compared with those movements. A receipt quoted in the question is read as quoted when its hash is not "
+          "whole or its chain is not read here.")
 WHY_DISTINCT = "Checks each claim of a payment (sender, receiver, amount, token) against the movements in the receipt, not only that the hash exists."
 EXAMPLE = "What is the status of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on Ethereum?"
 HASH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64}(?![0-9a-zA-Z])")
@@ -64,7 +65,7 @@ def moved(move, name=short):
 
 def described(found, tx_hash):
     """What the transaction did, in one sentence without a yes or no."""
-    place = f"{found.chain.capitalize()} block {found.block:,}" if found.block else found.chain.capitalize()
+    place = f"{lalu.label(found.chain)} block {found.block:,}" if found.block else lalu.label(found.chain)
     when = f" on {found.when.day} {found.when:%B %Y at %H:%M} UTC" if found.when else ""
     if found.status == "reverted":
         return f"reverted: transaction {short(tx_hash)} failed in {place}{when}, so nothing was transferred; only the fee was paid"
@@ -79,12 +80,12 @@ def described(found, tx_hash):
 
 def sentence(found, tx_hash, claims, match, asks):
     if found.status == "pending":
-        text = f"pending: transaction {short(tx_hash)} is known on {found.chain.capitalize()} but not in a block yet"
+        text = f"pending: transaction {short(tx_hash)} is known on {lalu.label(found.chain)} but not in a block yet"
         return f"{'No, it is ' if asks else ''}{text}." if asks else text[0].upper() + text[1:] + "."
     done = described(found, tx_hash)
     if found.status == "reverted":
         return (f"No, it {done}" if asks or claims else done[0].upper() + done[1:]) + "."
-    place = f"in {found.chain.capitalize()} block {found.block:,}" + (f" on {found.when.day} {found.when:%B %Y}" if found.when else "")
+    place = f"in {lalu.label(found.chain)} block {found.block:,}" + (f" on {found.when.day} {found.when:%B %Y}" if found.when else "")
     if claims and match:
         return f"Yes, the transfer is confirmed: {moved(match)}, {place}, with {found.confirmations:,} confirmations."
     if claims:
@@ -104,31 +105,48 @@ async def search(client, chains, tx_hash, most):
     return next((item for item in held if item.block), held[0] if held else None), down, done
 
 
+def from_text(held, ask):
+    """The reply for a receipt that the question quotes and that no hash leads to."""
+    named = lalu.chain_in(ask.question, ask.get("chain"))
+    where = f"{lalu.label(named)} " if named else ""
+    said = {"confirmed": "Confirmed: the transaction is", "reverted": "It reverted: the transaction failed", None: "The transaction is"}[held["status"]]
+    fee = Decimal(held["fee_wei"]).scaleb(-18) if held["fee_wei"] is not None else None
+    return reply(f"{said} in {where}block {held['block']:,}, by the receipt quoted in the question.", verdict=held["status"] or "quoted", method=METHOD, confidence="partial",
+                 fields={"tx_hash": ask.get("tx_hash") or None, "status": held["status"], "from": None, "to": None, "block_number": held["block"], "value_eth": None},
+                 chain=named, fee_native=float(fee) if fee is not None else None,
+                 limitations=["Read from the text of the question; without a whole transaction hash on a chain read here, no node was asked."])
+
+
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("chain"), ask.question) if part)
     given = HASH.search(ask.get("tx_hash")) or HASH.search(ask.question)
+    held = resitteks.quoted(ask.question)
+    if not given and held:
+        return from_text(held, ask)
     if not given:
         return missing(["the transaction hash (0x followed by 64 hex digits)"], EXAMPLE, METHOD)
-    tx_hash, named, short_name = given.group().lower(), evm.chains_in(text), lalu.chain_in("", ask.get("chain"))
-    if not named and short_name in evm.settings()["chains"]:   # "eth", "eip155:1"
-        named = [short_name]
+    tx_hash, named, further = given.group().lower(), evm.chains_in(text), lalu.chain_in(HASH.sub(" ", ask.question), ask.get("chain"))
+    if not named and further:   # "eth", "eip155:1", or one of the further chains
+        named = [further]
     other = evm.other_chain(HASH.sub(" ", text)) if not named else None
     if other or (not named and ask.get("chain")):
-        return missing([f"a chain this service reads ({evm.chains()}; not {other or ask.get('chain')})"], EXAMPLE, METHOD)
+        if held:
+            return from_text(held, ask)
+        return missing([f"a chain this service reads ({lalu.labels()}; not {other or ask.get('chain')})"], EXAMPLE, METHOD)
     chains = named or list(evm.settings()["chains"])
     found, down, outcome = await search(client, chains, tx_hash, ask.options["tokens_max"])
     if not found and len(down) == len(chains):
         raise next(item for item in outcome if isinstance(item, SourceDown))
     empty = dict.fromkeys(("from", "to", "block_number", "value_eth"))
-    where = ", ".join(chain.capitalize() for chain in chains if chain not in down)
-    unread = [f"Not read: {', '.join(chain.capitalize() for chain in down)}."] if down else []
+    where = ", ".join(lalu.label(chain) for chain in chains if chain not in down)
+    unread = [f"Not read: {', '.join(lalu.label(chain) for chain in down)}."] if down else []
     asks = bool(YES_NO.search(ask.question))
     if not found:
         lead = "No, transaction" if asks else "Not found: transaction"
         return reply(f"{lead} {short(tx_hash)} does not exist on {where}.", verdict="not_found", method=METHOD, confidence="partial" if down else "single",
                      fields=empty | {"tx_hash": tx_hash, "status": "not_found"}, chains_searched=[c for c in chains if c not in down],
                      limitations=[*unread, "A hash can belong to a chain that is not read here, or to a transaction that was dropped before a block took it."])
-    native = evm.settings()["chains"][found.chain]["native"]
+    native = evm.entry(found.chain)["native"]
     symbols = {move.symbol.upper() for move in found.moves} | set(evm.listed(found.chain)) | {native}
     claims = claims_in(ask.question, symbols, native, ask.options["not_tokens"])
     match = next((move for move in found.moves if fits(move, claims)), None) if claims else None

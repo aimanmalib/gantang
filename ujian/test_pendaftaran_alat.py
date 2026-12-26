@@ -10,7 +10,7 @@ from app import run
 from teras import katalog, pantau, semak_pisah, tetapan, yaml_jana
 from teras.daftar import Records
 from teras.semak_pisah import SET_FILE
-from teras.tetapan import intent_sets
+from teras.tetapan import intent_sets, intents_of
 from ukur.rakaman import Replay
 
 # --- YAML --------------------------------------------------------------------------------------------------------------------------
@@ -21,7 +21,7 @@ def test_the_committed_yaml_is_what_the_writer_produces_now(name):
     existing = yaml_jana.versions(name)
     assert existing, f"run: uv run python -m teras.yaml_jana {name}"
     doc = yaml_jana.build(name)
-    yaml_jana.check(doc, [yaml_jana.entry(name)["register"]])
+    yaml_jana.check(doc, intents_of(yaml_jana.entry(name)))
     assert existing[-1][1].read_bytes() == yaml_jana.render(doc), f"{name} changed: write a new version with teras.yaml_jana"
 
 
@@ -46,7 +46,7 @@ def test_the_yaml_has_no_aliases_and_uses_the_leaf_id():
     (lambda d: d["intent_mapping"]["FX_NOW_EUR"].update(output={}), "non-empty|enough properties"),
 ])
 def test_a_yaml_the_node_would_refuse_is_refused_here(damage, reason):
-    doc = copy.deepcopy(yaml_jana.build("fx-midrate"))
+    doc = copy.deepcopy(yaml_jana.build("fx-midrate", ["FX_NOW_EUR"]))
     damage(doc)
     with pytest.raises(yaml_jana.Invalid, match=reason):
         yaml_jana.check(doc)
@@ -62,7 +62,7 @@ def test_the_descriptors_the_node_refused_are_refused_here(name):
 @pytest.mark.parametrize("name", sorted(katalog.live()))
 def test_the_mapping_names_real_parameters_and_fields_the_service_returns(name):
     row = yaml_jana.entry(name)
-    doc = yaml_jana.build(name, [row["register"], *row.get("later", [])])
+    doc = yaml_jana.build(name, intents_of(row, every=True))
     yaml_jana.check(doc)
     query = doc["endpoints"][0]["params"]["query"]
     sent = {param["name"] for group in query.values() for param in group}
@@ -79,7 +79,7 @@ def test_the_mapping_names_real_parameters_and_fields_the_service_returns(name):
 
 def test_every_intent_of_the_catalogue_has_a_mapping():
     for row in tetapan.services():
-        for intent in [row["register"], *row.get("later", [])]:
+        for intent in intents_of(row, every=True):
             params = yaml_jana.declared_params([intent])
             asked, given = yaml_jana.schemas([intent], params)
             assert yaml_jana.mapping([intent], "/m/x")[intent]["output"] and asked["properties"] and given["properties"]

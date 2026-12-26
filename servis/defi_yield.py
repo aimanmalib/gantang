@@ -3,14 +3,14 @@
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from teras import kolam
+from teras import kolam, lalu
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = (
     "The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY "
     "(paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only "
-    "rewards is given by its rewards, and that is said."
+    "rewards is given by its rewards, and that is said. For a past day, the last reading of that day in the pool's daily history at DefiLlama is given."
 )
 WHY_DISTINCT = "Separates the base yield from the reward tokens, gives the pool's size and 30-day mean next to the rate, and names every other pool that fits the question."
 EXAMPLE = "What is the current supply APY of the aave-v3 USDC pool on Ethereum?"
@@ -75,6 +75,28 @@ def rate_text(pool):
     return text + (f", plus {percent(pool.reward)} in reward tokens ({percent(pool.total)} together)" if pool.reward else "")
 
 
+async def was(client, pool, past, notes):
+    """The rate of one pool on a past day, from its daily history."""
+    rows, reading = await kolam.history(client, pool.id)
+    found, since = kolam.on_day(rows, past), f"; its history starts on {rows[0].at.day} {rows[0].at:%B %Y}" if rows else ""
+    day = f"{past.moment.day} {past.moment:%B %Y}"
+    evidence = [reading.evidence(pool_url=f"https://defillama.com/yields/pool/{pool.id}")]
+    known = {"project": pool.project, "symbol": pool.symbol, "chain": pool.chain, "pool": pool.id}
+    if found is None:
+        return reply(f"DefiLlama has no rate of the {called(pool)} for {day}{since}.", verdict="not_found", method=METHOD, confidence="single", fields={"supply_apy": None},
+                     evidence=evidence, limitations=[*notes, "No rate of a neighbouring day is given in its place."], **known)
+    whole = found.base is None
+    figure = found.total if whole else found.base
+    text = f"The supply APY of the {called(pool)} was {percent(figure)} ({points(figure):,f} basis points) on {day}."
+    if whole:
+        notes = [*notes, "The history gives only the whole rate for that day, rewards included."]
+    if found.reward:
+        text += f" Reward tokens paid {percent(found.reward)}{' of it' if whole else ' more'}."
+    return reply(text, value=points(figure), unit="basis points", method=METHOD, confidence="partial" if notes else "single", fields={"supply_apy": points(figure)},
+                 base_apy_pct=found.base, reward_apy_pct=found.reward, total_apy_pct=found.total, tvl_usd=round(found.tvl), as_of=found.at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 evidence=evidence, limitations=[*notes, *past.note(), "DefiLlama keeps one reading a day; the rate moved within the day."], **known)
+
+
 async def answer(ask, client):
     rule = ask.options
     text = " ".join([ask.question, *ask.params.values()])
@@ -107,6 +129,11 @@ async def answer(ask, client):
     else:
         found.sort(key=lambda pool: (pool.base is None, -pool.tvl))  # a pool with a base yield before a pure reward pool
     pool, others = found[0], found[1:]
+    past = lalu.asked(ask.question, client.now())
+    if past and past.block is None:
+        doubts = [f"{len(found)} pools fit; this is the {'one with the highest rate' if best else 'largest'} today."] if others else []
+        doubts += ["The question asks for a borrowing rate; the history holds what suppliers earned."] if BORROW.search(ask.question) else []
+        return await was(client, pool, past, doubts)
     lead = (
         f"The {'highest base' if best else 'current'} supply APY of the {called(pool)} is {rate_text(pool)}."
         if not best

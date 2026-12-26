@@ -3,6 +3,7 @@ services or their helpers. Every function reads the recorded replies by itself."
 import base64
 import io
 import json
+import re
 import zipfile
 from datetime import UTC, datetime
 from fractions import Fraction
@@ -100,11 +101,67 @@ def reserve(recording, case):
     return {"attested_reserve": float(Fraction(int(raw[66:130], 16), 100))}   # 8 decimals, in millionths of a coin
 
 
+def receipt_text(recording, case):
+    if "tx_hash_read" in case:
+        for key, row in recording["http"].items():
+            if key.startswith("POST ") and "eth_getTransactionReceipt" in key and case["tx_hash_read"] in key and (held := json.loads(row["body"]).get("result")):
+                fee = int(held["gasUsed"], 16) * int(held["effectiveGasPrice"], 16)
+                return {"block_number": int(held["blockNumber"], 16), "fee_native": float(Fraction(fee, 10**18))}
+    block, gas, price = (int(part, 16) for part in case["quoted"])
+    return {"block_number": block, "fee_native": float(Fraction(gas * price, 10**18))}
+
+
+def weekdays_taken(_, case):
+    """Monday to Friday between the two days, counted by the number of the day in its week."""
+    first, last = (datetime.fromisoformat(case[name]).toordinal() for name in ("shipped", "delivered"))
+    return {"transit_days_min": case["terms"][0], "transit_days_max": case["terms"][1], "days_taken": sum((day - 1) % 7 < 5 for day in range(first + 1, last + 1))}
+
+
 def days_used(_, case):
     return {"return_window_days": case["terms"], "days_used": (datetime.fromisoformat(case["back"]) - datetime.fromisoformat(case["bought"])).days}
 
 
-NEW = {"reserve-ratio": (("past", "stated"), reserve), "return-window": (("terms",), days_used),
+def old_pool(recording, case):
+    """balanceOf(pool) of the two tokens at the block of the case x their prices: 1 for a dollar token, else the answer of the feed at the Ethereum block of the case."""
+    total = Fraction(0)
+    for token, decimals, feed in case["sides"]:
+        wanted = "0x70a08231" + case["pool"].lower()[2:].rjust(64, "0")
+        raw = next(result for params, result in calls(recording, "eth_call", case["past"])
+                   if params[0]["to"].lower() == token.lower() and params[0]["data"] == wanted and result)
+        price = Fraction(1)
+        if feed:
+            round_data = next(result for params, result in calls(recording, "eth_call", case.get("feed_block", case["past"]))
+                              if params[0]["to"].lower() == feed.lower() and params[0]["data"] == "0xfeaf968c" and result)
+            price = Fraction(int(round_data[66:130], 16), 10**8)
+        total += Fraction(int(raw, 16), 10**decimals) * price
+    return {"liquidity_usd": round(float(total), 2)}
+
+
+def old_rate(recording, case):
+    """The last reading that carries the date of the case, percent x 100."""
+    rows = next(json.loads(held["body"])["data"] for key, held in recording["http"].items() if key.endswith(f"/chart/{case['chart']}"))
+    last = max((row for row in rows if row["timestamp"].startswith(case["day"])), key=lambda row: row["timestamp"])
+    return {"supply_apy": float(round(Fraction(str(last["apyBase"])) * 100, 2))}
+
+
+def old_sky(recording, case):
+    """Highest and lowest hour, and the sum of the precipitation, of the recorded table for the days of the case."""
+    table = next(json.loads(held["body"])["hourly"] for key, held in recording["http"].items()
+                 if f"start_date {case['first']}" in key and f"end_date {case['last']}" in key and f"latitude {case['north']}" in key)
+    return {"temp_max_c": max(table["temperature_2m"]), "temp_min_c": min(table["temperature_2m"]),
+            "precipitation_mm": float(round(sum(Fraction(str(part)) for part in table["precipitation"]), 1))}
+
+
+def found_by_title(recording, case):
+    """The largest count of the three indexes for exactly this title."""
+    held = [row["body"] for key, row in recording["http"].items() if re.search(rf"[ 2]{case['title']}(?:&|%22&)", key)]
+    counts = [re.search(r'(?:"total-results":|"hitCount":|totalResults>)(\d+)', body) for body in held]
+    return {"total_matches": max(int(count[1]) for count in counts if count)}
+
+
+NEW = {"paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool), "defi-yield": (("chart",), old_rate), "weather": (("first",), old_sky),
+       "reserve-ratio": (("past", "stated"), reserve), "return-window": (("terms",), days_used),
+       "tx-receipt": (("quoted", "tx_hash_read"), receipt_text), "delivery-window": (("terms",), weekdays_taken),
        "gas-fee": (("past", "sum", "wei"), fee), "wallet-balance": (("past", "raw", "bitcoin"), balance), "tvl": (("history",), past_value),
        "grid-price": (("node", "area", "parts"), price)}
 

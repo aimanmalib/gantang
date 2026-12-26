@@ -57,6 +57,10 @@ sources:
     label: Open-Meteo weather forecast
     url: https://api.open-meteo.com/v1/forecast
     cache_s: 3600
+  open-meteo-archive:   # weather: past days
+    label: Open-Meteo historical weather (ERA5 and ECMWF analysis)
+    url: https://archive-api.open-meteo.com/v1/archive
+    cache_s: 86400
   open-meteo-places:
     label: Open-Meteo geocoding (GeoNames)
     url: https://geocoding-api.open-meteo.com/v1/search
@@ -318,6 +322,10 @@ sources:
     label: DefiLlama historical prices, open API
     url: https://coins.llama.fi/prices/historical
     cache_s: 600
+  defillama-yield-chart:   # defi-yield: one reading a day of one pool
+    label: DefiLlama yield history, open API
+    url: https://yields.llama.fi/chart
+    cache_s: 21600
   defillama-protocol:   # tvl: the history of one protocol or family
     label: DefiLlama protocol history, open API
     url: https://api.llama.fi/protocol

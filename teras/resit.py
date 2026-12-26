@@ -4,7 +4,7 @@ import datetime as dt
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from teras import evm
+from teras import evm, lalu
 from teras.klien import SourceDown
 from teras.silang import checksum, moves_of
 
@@ -54,11 +54,11 @@ async def token_moves(client, chain, logs, most):
 async def find(client, chain, tx_hash):
     """(transaction, source that knows it, reading), the transaction None only when every node of the chain says so. Behind one public address stands a pool
     of nodes, and one that is behind answers null for a transaction that exists: so a null is asked again past the cache, then at the other nodes."""
-    first = evm.settings()["chains"][chain]["source"]
+    first = evm.entry(chain)["source"]
     sent, reading = await client.rpc(first, "eth_getTransactionByHash", [tx_hash])
     if sent:
         return sent, first, reading
-    asked = [(first, 2), *((source, 3) for source in evm.settings()["other_nodes"][chain])]
+    asked = [(first, 2), *((source, 3) for source in evm.entry(chain)["others"])]
     for source, mark in asked:   # `mark` passes the cache by
         try:
             sent, again = await client.rpc(source, "eth_getTransactionByHash", [tx_hash], mark=mark)
@@ -71,7 +71,7 @@ async def find(client, chain, tx_hash):
 
 async def look(client, chain, tx_hash, most):
     """The transaction on one chain, or None when no node of that chain knows it."""
-    native = evm.settings()["chains"][chain]["native"]
+    native = evm.entry(chain)["native"]
     sent, source, reading = await find(client, chain, tx_hash)
     if not sent:
         return None
@@ -84,7 +84,7 @@ async def look(client, chain, tx_hash, most):
     if not receipt:   # a pool of nodes: the one asked may be a moment behind; `mark` passes the cache by
         receipt, _ = await client.rpc(source, "eth_getTransactionReceipt", [tx_hash], mark=2)
     if not receipt:
-        raise SourceDown(f"the {chain.capitalize()} RPC gave the transaction without its receipt")
+        raise SourceDown(f"the {lalu.label(chain)} RPC gave the transaction without its receipt")
     number, good = int(sent["blockNumber"], 16), receipt.get("status") != "0x0"
     fee = int(receipt["gasUsed"], 16) * int(receipt.get("effectiveGasPrice") or sent["gasPrice"], 16) + int(receipt.get("l1Fee") or "0x0", 16)
     moves, left = await token_moves(client, chain, receipt.get("logs"), most) if receipt.get("logs") else ([], 0)

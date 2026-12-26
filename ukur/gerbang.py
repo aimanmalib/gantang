@@ -27,7 +27,7 @@ from teras import balasan, katalog, semak_pisah, yaml_jana
 from teras.daftar import FAILURES, download, published, reason
 from teras.kitar import queued
 from teras.semak_pisah import leaf_problems
-from teras.tetapan import ROOT, intent_sets, intent_specs, limits, registration, sources
+from teras.tetapan import ROOT, intent_sets, intent_specs, intents_of, limits, registration, sources
 from ukur import helaian, rujukan
 from ukur.rakaman import Replay
 
@@ -220,16 +220,16 @@ def check(name, conf, commit):
     if name not in katalog.live():
         raise Failed("not a live service of the catalogue")
     entry, ask = yaml_jana.entry(name), asker(name)
-    problems = leaf_problems([entry["register"]], intent_sets())
+    problems = leaf_problems(intents_of(entry), intent_sets())
     if problems:
         raise Failed("; ".join(problems))
     correct, used = golden(name, conf)
     judge = judged(name, ROOT / conf["judge_records"], [row["ours"] for row in helaian.rows(name)])
     documented(used, (ROOT / conf["sources_doc"]).read_text(encoding="utf-8"))
-    url, sha = published(name, [entry["register"]], download)
+    url, sha = published(name, intents_of(entry), download)
     return {"service": name, "passed": True, "checked_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "release": commit,
             "version": katalog.live()[name].module.VERSION, "register": entry["register"], "yaml": {"url": url, "sha256": sha}, "golden": correct,
-            "judge": judge, "scored_fields": scored_fields([entry["register"], *entry.get("later", [])], ask, conf), "sources": used,
+            "judge": judge, "scored_fields": scored_fields(intents_of(entry, every=True), ask, conf), "sources": used,
             "ssrf": guarded(name, ask, conf), "timing": timing(name, sourced(name, used, conf), conf), "intent_sets": "apart, checked against the node"}
 
 

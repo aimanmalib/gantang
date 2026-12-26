@@ -9,5 +9,6 @@
  {"id": "fedex-2day-new-year", "params": {"question": "FedEx 2Day shipped on 2026-12-31 from Seattle to Miami"}, "published": [2, 2], "quote": "FedEx 2Day® provides delivery by the end of the second business day.", "expected": {"transit_days_min": 2, "transit_days_max": 2}},
  {"id": "home-delivery-alaska", "params": {"carrier": "FedEx Home Delivery", "route": "Phoenix, AZ to Anchorage, Alaska"}, "published": [3, 7], "quote": "Shipping to and from Alaska and Hawaii is 3–7 days.", "edge": true, "expected": {"transit_days_min": 3, "transit_days_max": 7}},
  {"id": "outside-region", "params": {"carrier": "USPS Ground Advantage", "route": "New York to Germany"}, "verdict": "not_covered", "edge": true},
- {"id": "carrier-not-listed", "params": {"question": "How long does UPS Ground take from Texas to Ohio?"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "carrier-not-listed", "params": {"question": "How long does UPS Ground take from Texas to Ohio?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "window-stated-late", "params": {"carrier": "UPS Ground", "route": "Dallas to Boston", "question": "UPS Ground quotes 3-5 business days. Shipped on 2025-03-03 and delivered on 2025-03-11. Was it delivered within the window?"}, "terms": [3, 5], "shipped": "2025-03-03", "delivered": "2025-03-11", "edge": true, "expected": {"transit_days_min": 3, "transit_days_max": 5, "days_taken": 6}}
 ]

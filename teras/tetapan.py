@@ -80,6 +80,11 @@ def product_codes():
     return _yaml("kodproduk.yaml")
 
 
+def intents_of(entry, every=False):
+    """The intents a service is registered for: `register` first, then those of `also`. With `every`, the planned ones of `later` too."""
+    return [entry["register"], *entry.get("also", []), *(entry.get("later", []) if every else [])]
+
+
 @cache
 def intent_specs():
     """Specifications keyed by the leaf id used for registration (and by the family name when both are the same)."""

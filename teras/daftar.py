@@ -27,7 +27,7 @@ from skrip.semak_gas import wallet_address
 from teras import pintu, yaml_jana
 from teras.rantai import REGISTERED, Cast, Refused, intent_array, load_key, numbers, registration_id
 from teras.semak_pisah import leaf_problems
-from teras.tetapan import ROOT, intent_sets, limits, registration
+from teras.tetapan import ROOT, intent_sets, intents_of, limits, registration
 
 REGISTER = "registerMiner(string,bytes32,address,uint256,string[])"
 UPDATE = "updateMiner(uint256,string,bytes32,address,uint256,string[])"
@@ -156,7 +156,7 @@ def register(name, *, cast, address, records, intents=None, dry=False, fetch=dow
     """Returns (action, registration id). action: registered, updated, unchanged, dry-register, dry-update."""
     cfg = registration()
     entry = yaml_jana.entry(name)
-    intents = list(intents or [entry["register"]])
+    intents = list(intents or intents_of(entry))
     problems = leaf_problems(intents, intent_sets())
     if problems:
         raise Refused("; ".join(problems))
@@ -227,7 +227,7 @@ def main(argv=None):
     for name in args.names:
         try:
             entry = yaml_jana.entry(name)
-            intents = [entry["register"]] + (entry.get("later", []) if args.intents == "all" else [])
+            intents = intents_of(entry, every=args.intents == "all")
             action, found = register(name, cast=cast, address=address, records=records, intents=intents, dry=args.dry_run)
             print(f"{name}: {action} id {found}")
         except pintu.Stopped as error:

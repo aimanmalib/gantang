@@ -72,8 +72,13 @@ def slim_pools(http, cases):
     """13 MB of pools: kept are the pools of the projects and assets that the cases name, with the fields the service reads."""
     projects = {case["pool"]["project"] for case in cases if "pool" in case}
     symbols = {symbol for case in cases if "pool" in case for symbol in (case["pool"]["symbol"], case.get("asked"))}
-    for held in http.values():
+    days = [dt.datetime.fromisoformat(case["day"]).replace(tzinfo=dt.UTC) for case in cases if "day" in case]
+    for key, held in http.items():
         body = json.loads(held["body"])
+        if "/chart/" in key:   # kept are the first reading and those close to the days that the cases name
+            near = [row for row in body["data"] if any(abs(dt.datetime.fromisoformat(row["timestamp"]) - day) < dt.timedelta(days=3) for day in days)]
+            held["body"] = json.dumps({"data": [body["data"][0], *(row for row in near if row != body["data"][0])]}, separators=(",", ":"))
+            continue
         rows = [row for row in body["data"] if row["project"] in projects and row["symbol"].upper() in symbols]
         held["body"] = json.dumps({"data": [{field: row[field] for field in POOL_FIELDS} for row in rows]}, separators=(",", ":"))
 

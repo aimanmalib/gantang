@@ -1,0 +1,141 @@
+version: '1'
+kind: miner
+slug: gantang-delivery-window
+name: Gantang delivery-window
+description: 'The carrier''s published transit range for the service (quoted, dated), the far range for Alaska and Hawaii where published; with a ship date, days counted after it without the weekdays the carrier does not count and public holidays. Quotes the carrier''s own published range with its source and date, says whether it is guaranteed, and turns it into dates with public holidays. Sources: USPS, FedEx and Canada Post service pages (quoted in the configuration); Nager.Date public holidays. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/delivery-window
+  external_path: /m/delivery-window
+  method: GET
+  description: 'The carrier and service level are found by their listed names. The transit range is the one the carrier publishes for that service, quoted with its address and the date it was read (config/servis.yaml); a route to a place the service names separately (Alaska, Hawaii) takes that range. With a ship date, days are counted after it as the carrier counts them (business days, or days without Sundays, or every day), skipping the country''s public holidays (Nager.Date). A window the question itself states is used as stated: with the day shipped and the day delivered, the days between them are counted and compared with it.'
+  intents:
+  - DELIVERY_WINDOW_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: carrier
+        type: string
+        intents:
+        - '*'
+        description: Carrier and service level
+      - name: route
+        type: string
+        intents:
+        - '*'
+        description: Origin and destination
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - carrier
+  - route
+  properties:
+    carrier:
+      type: string
+      description: Carrier and service level
+    route:
+      type: string
+      description: Origin and destination
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    carrier:
+      type: string
+      description: Carrier and service level
+    transit_days_max:
+      type: number
+      description: Upper end of the delivery window, business days
+    transit_days_min:
+      type: number
+      description: Lower end of the delivery window, business days
+    route:
+      type: string
+      description: Origin and destination
+    is_estimate:
+      type: boolean
+      description: Whether the window is stated as an estimate
+intent_mapping:
+  DELIVERY_WINDOW_VERIFY_GENERAL:
+    endpoint: /m/delivery-window
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      carrier:
+        from: carrier
+      route:
+        from: route
+    output:
+      carrier:
+        path: carrier
+      transit_days_max:
+        path: transit_days_max
+      transit_days_min:
+        path: transit_days_min
+      route:
+        path: route
+      is_estimate:
+        path: is_estimate
+semantics:
+  supported_intents:
+  - DELIVERY_WINDOW_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

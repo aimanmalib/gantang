@@ -1,5 +1,5 @@
 # 48 services. One entry = one module servis/<module>.py. Turn a service off with hidup: false.
-# register = the single intent registered first; later = added with updateMiner after the service has been live for 6 hours.
+# register = the single intent registered first; later = planned, added with updateMiner after the service has been live for 6 hours; also = taken since then.
 # compute and sources are the build brief; replace them with the final English wording when the module lands.
 servis:
   - name: invoice-match
@@ -19,7 +19,8 @@ servis:
     wave: 0
     hidup: true
     register: FX_NOW_EUR
-    later: [FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]
+    also: [FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]   # taken on 26 December 2026, after a day of service
+    later: []
     options: {feed_max_age_h: 100, show_difference_pct: 0.3}  # 100 h covers a long weekend, when the market and the feeds stand still
     compute: "mid-market rate from on-chain price feeds, checked against central banks; differences above 0.3 % are shown"
     sources: "Chainlink feeds on Ethereum and Polygon, ECB, Sveriges Riksbank, Bank of Canada"
@@ -231,8 +232,8 @@ servis:
     hidup: true
     register: WEATHER_FORECAST_GENERAL
     later: []   # WEATHER_CHECK_TEMPERATURE is not claimed: the station reading and the reference differed by 2.1 °C in Karachi (limit 2)
-    compute: "high, low and rain chance of the period asked, from the hourly forecasts of two or three agencies side by side; current temperature = nearest station reading"
-    sources: "Open-Meteo, MET Norway, US National Weather Service, METAR station reports"
+    compute: "high, low and rain chance of the period asked, from the hourly forecasts of two or three agencies side by side; current temperature = nearest station reading; past days from a historical analysis"
+    sources: "Open-Meteo (forecast and historical analysis), MET Norway, US National Weather Service, METAR station reports"
   - name: validator-duty
     module: validator_duty
     slug: gantang-validator-duty
@@ -746,7 +747,7 @@ servis:
         BTC/USD: "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c"
       tiers: [500, 3000, 10000, 100]   # v3 fee tiers tried when none is written
       slot0: "0x3850c7bd"
-    compute: "liquidity = balanceOf(pool) of both tokens x their dollar prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price), at one block"
+    compute: "liquidity = balanceOf(pool) of both tokens x their dollar prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price), at one block, today's or a past one"
     sources: "Uniswap v2 and v3 contracts through the public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and BTC/USD feeds"
   - name: mail-auth
     module: mail_auth
@@ -961,7 +962,7 @@ servis:
       tokens_max: 6        # token contracts read per transaction
       not_tokens: [UTC, GMT, EST, EDT, CET, PST, GWEI, USD, JAN, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC, NFT, NFTS]   # capitals after a number that name no token
     compute: "status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount and token compared with them"
-    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum"
+    sources: "public RPC of Ethereum, Polygon, Base, Arbitrum and six further chains"
   - name: endpoint-health
     module: endpoint_health
     slug: gantang-endpoint-health

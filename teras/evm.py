@@ -22,6 +22,15 @@ def settings():
     return yaml.safe_load((ROOT / "config" / "token.yaml").read_text(encoding="utf-8"))
 
 
+@cache
+def entry(chain):
+    """{source, native, others} of a chain in the list, or of one of the further chains in config/nod.yaml: those are read only when a caller names them."""
+    if held := settings()["chains"].get(chain):
+        return {"source": held["source"], "native": held["native"], "others": settings()["other_nodes"][chain]}
+    further = yaml.safe_load((ROOT / "config" / "nod.yaml").read_text(encoding="utf-8"))["chains"][chain]
+    return {"source": further["past"][0], "native": further["native"], "others": [*further["past"][1:], *further["now"]]}   # the public node there has no old receipts
+
+
 @dataclass(frozen=True)
 class Target:
     chain: str
@@ -109,12 +118,12 @@ def text_of(result):
 
 async def head(client, chain):
     """(block number, reading) of the newest block the RPC knows."""
-    result, reading = await client.rpc(settings()["chains"][chain]["source"], "eth_blockNumber", [])
+    result, reading = await client.rpc(entry(chain)["source"], "eth_blockNumber", [])
     return int(result, 16), reading
 
 
 async def call(client, chain, to, data, block):
-    result, reading = await client.rpc(settings()["chains"][chain]["source"], "eth_call", [{"to": to, "data": data}, hex(block)])
+    result, reading = await client.rpc(entry(chain)["source"], "eth_call", [{"to": to, "data": data}, hex(block)])
     return result, reading
 
 

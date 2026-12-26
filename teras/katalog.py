@@ -3,7 +3,7 @@ import importlib
 import importlib.util
 from dataclasses import dataclass, field
 
-from teras.tetapan import intent_specs, reserves, services
+from teras.tetapan import intent_specs, intents_of, reserves, services
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class Service:
         return self.entry["name"]
 
     def intents(self):
-        return [self.entry["register"], *self.entry.get("later", [])]
+        return intents_of(self.entry, every=True)
 
     def params(self):
         """Parameters of every intent this service covers, first description wins."""

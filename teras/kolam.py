@@ -1,6 +1,7 @@
 """Yield pools as DefiLlama lists them, and the pools a question means: project, asset, chain."""
 
 import asyncio
+import datetime as dt
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -49,6 +50,32 @@ async def listed(client):
     """Every pool, and the reading. 13 MB of JSON: read in a thread, and once per reading."""
     reading = await client.fetch("defillama-yields")
     return await asyncio.to_thread(_rows, reading), reading
+
+
+@dataclass(frozen=True)
+class Day:
+    at: dt.datetime
+    base: float | None
+    reward: float | None
+    total: float
+    tvl: float
+
+
+async def history(client, pool_id):
+    """([Day], reading): one reading a day of one pool, oldest first."""
+    reading = await client.fetch("defillama-yield-chart", path=f"/{pool_id}")
+    rows = [
+        Day(dt.datetime.fromisoformat(row["timestamp"]), row.get("apyBase"), row.get("apyReward"), row.get("apy") or 0, row.get("tvlUsd") or 0)
+        for row in reading.json().get("data") or []
+    ]
+    return sorted(rows, key=lambda row: row.at), reading
+
+
+def on_day(rows, past):
+    """The last reading of the day named, or the last one in the 24 hours up to a time of day; None when there is none."""
+    end = past.until or past.moment
+    held = [row for row in rows if end - dt.timedelta(days=1) <= row.at < end]
+    return held[-1] if held else None
 
 
 def plain(text):

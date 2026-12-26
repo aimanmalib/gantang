@@ -51,6 +51,10 @@ stations: {
   YSSY: [-33.946, 151.173, "Sydney Intl"], ZBAA: [40.082, 116.603, "Beijing Intl"], ZGGG: [23.392, 113.307, "Guangzhou/Baiyun Intl"],
   ZGSZ: [22.639, 113.803, "Shenzhen/Boan Intl"], ZSSS: [31.209, 121.337, "Shanghai/Hongqiao Intl"]}
 night: {start: 18, hours: 12}
+analysis_from: [1940, 1, 1]    # first day of the historical analysis
+analysis_lag_days: 7           # days this recent are read from the forecast model's own past, because the analysis arrives later
+model_past_days: 90            # how far back the forecast address keeps its past (the documentation says 92)
+wet_mm: 0.2                    # from this much on, "it rained"
 not_places: [What, Will, Is, How, Should, Do, Does, Can, Weather, Forecast, Temperature, The, Today, Tomorrow, Tonight, Weekend, Celsius, Fahrenheit, UTC, GMT, Give, Tell, Show,
              Current, Please, Next, High, Low, Rain, Snow, C, F, I, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, January, February, March, April, May, June,
              July, August, September, October, November, December, Christmas, Degrees, Air, Hourly, Daily, Chance, Expected, Predicted, Which, When, Check, Get]

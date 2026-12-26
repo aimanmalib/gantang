@@ -3,14 +3,15 @@ import asyncio
 import datetime as dt
 from collections import Counter
 
-from teras import cuaca
+from teras import cuaca, cuacalalu
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = ("The place is looked up in GeoNames through Open-Meteo. High and low are the highest and lowest hourly temperature in the period asked, in local time, taken from "
           "each agency's own forecast; the figure given is the mean of the agencies and each one is shown. The current temperature is not a forecast: it is the latest METAR "
-          "reading of the nearest reporting station.")
+          "reading of the nearest reporting station. For past days: the highest, lowest and mean hourly temperature and the precipitation of those days "
+          "in Open-Meteo's historical analysis.")
 WHY_DISTINCT = "Shows two or three forecasting agencies side by side with their spread, and gives the current temperature as a dated station reading, not a model value."
 EXAMPLE = "What is the weather forecast for London tomorrow?"
 
@@ -66,6 +67,8 @@ async def answer(ask, client):
     place, found = await cuaca.find(client, name)
     if place is None:
         return missing([f"a location the gazetteer knows ({name[:60]} was not found)"], EXAMPLE, METHOD)
+    if days := cuacalalu.days_in(text, client.now()):
+        return await cuacalalu.reply_for(client, place, days, text, found, asks, METHOD)
     main, offset, observed, *others = await gather(client, place)
     if main is None and observed is None:
         raise SourceDown("neither the forecast nor a weather station near the place could be read")

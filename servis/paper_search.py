@@ -8,7 +8,7 @@ from teras import makalah
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and "
     "Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; "
@@ -19,6 +19,9 @@ WHY_DISTINCT = "Searches three open indexes at once, removes duplicates by DOI a
 EXAMPLE = "Find papers on CRISPR gene editing in sickle cell disease"
 TITLE = re.compile(r"[\"“]([^\"”]*\w+(?:\s+[^\"”\s]+){2,})[\"”]")  # a title in quotation marks is the query
 SINCE = re.compile(r",?\s*\b(?:that (?:were|are) )?(?:published |from |written )?(?:since|after) (\d{4})\b", re.I)
+ASIDE = re.compile(r"(?:,?\s*\b(?:and|or)|[,;?])\s+(?:in\s+|on\s+|by\s+)?(?:what|which|when|where|who|how many)\b[^,;?]*\??$"
+                   , re.I)  # "..., and in what year?" is no part of a title
+AUTHORS = re.compile(r"^\s*who (?:wrote|authored|(?:is|are|was|were) the authors? of)\s+(?=(?:\S+\s+){2})", re.I)  # what follows is a title, with or without quotation marks
 INDEXES = {"crossref": "Crossref", "europepmc": "Europe PMC", "arxiv": "arXiv"}
 
 
@@ -27,6 +30,7 @@ def query_of(ask, rule):
     if title := TITLE.search(text):
         return title[1].strip(" ?.!")
     text = SINCE.sub("", text)
+    text = ASIDE.sub("", text) if not ask.get("query") else text
     for lead in rule["lead_words"]:
         text = re.sub(rf"^\s*{lead}\b[\s:,-]*", "", text, flags=re.I)
     return text.strip(" ?.!\"'")
@@ -74,7 +78,7 @@ def brief_of(papers, most):
 async def answer(ask, client):
     rule = ask.options
     text = query_of(ask, rule)
-    title = not ask.get("query") and bool(TITLE.search(ask.question))
+    title = not ask.get("query") and bool(TITLE.search(ask.question) or AUTHORS.search(ask.question))
     rule = rule | {"title": title}
     if not makalah.doi_of(text) and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
         return missing(["the topic to search for"], EXAMPLE, METHOD)

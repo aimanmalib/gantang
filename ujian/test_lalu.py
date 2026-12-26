@@ -12,12 +12,14 @@ import pytest
 
 from app import run
 from servis import mail_auth, wallet_balance
-from teras import angkagas, katalog, klien, lalu, llama, pasaran, tanda
+from teras import angkagas, katalog, klien, lalu, llama, pasaran, resitteks, tanda
 from teras.ambang import decided
 from teras.klien import Client, Reading, SourceDown
 from teras.nisbah import stated
 from ujian.test_emas import ask
-from ukur.rakaman import Recorder
+from ukur.rakaman import FOLDER, Recorder
+
+CASES = json.loads((FOLDER.parent / "emas" / "tx-receipt.json").read_text(encoding="utf-8"))
 
 NOW = dt.datetime(2026, 12, 26, 20, tzinfo=dt.UTC)
 HOLDER = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
@@ -466,3 +468,49 @@ def test_new_readings_never_replace_the_older_ones():
     held.http = {"GET a": {"body": "new"}, "GET b": {"body": "new"}}
     held.keep({"recorded_at": "2026-12-26T10:00:00Z", "http": {"GET a": {"body": "old"}}})
     assert (held.http, held.started) == ({"GET a": {"body": "old"}, "GET b": {"body": "new"}}, dt.datetime(2026, 12, 26, 10, tzinfo=dt.UTC))
+
+
+@pytest.mark.parametrize(
+    ("carrier", "question", "start"),
+    [
+        ("UPS Ground", "UPS Ground quotes 1-5 business days. Shipped 2025-03-03, delivered 2025-03-10. In time?", "Yes, it took 5 business days, within the window of 1 to 5"),
+        ("UPS Ground", "UPS Ground takes 1 to 5 business days. If shipped on 2025-03-03, when is it due?", "Shipped on 2025-03-03, a parcel"),
+        ("UPS Ground", "The delivery window is 3 days. Shipped 2025-03-07, delivered 2025-03-11.", "No, it took 4 days, longer than the window of 3 days"),
+        ("USPS Priority Mail", "Is USPS Priority Mail delivered in 2 days?", "USPS Priority Mail takes 2 to 3 days"),
+        ("UPS Ground", "How long does UPS Ground take?", "Not enough input"),
+    ],
+)
+def test_a_delivery_window_stated_in_the_question(carrier, question, start):
+    assert ask("delivery-window", {"carrier": carrier, "question": question})["answer"].startswith(start)
+
+
+@pytest.mark.parametrize(
+    ("text", "block", "status"),
+    [
+        ('{"blockNumber": "0x10", "status": "0x1"}', 16, "confirmed"),
+        ("block number: 19,426,587, status: failed", 19426587, "reverted"),
+        ("| Block height | 5 |", 5, None),
+        ("blockNumber 5 and blockNumber 6", None, None),
+        ("What is the status of my transaction in block 5?", None, None),
+        ("the status is unknown", None, None),
+        ("Transaction 0x5c50 was successful in block 19,000,000.", 19000000, "confirmed"),
+        ("Transaction 0x5c50 reverted in block 19000000.", 19000000, "reverted"),
+        ("Was transaction 0x5c50 in block 19000000 successful?", None, None),
+        ("It was confirmed or reverted in block 19000000.", None, None),
+    ],
+)
+def test_a_receipt_quoted_in_the_question(text, block, status):
+    held = resitteks.quoted(text)
+    assert (held and (held["block"], held["status"])) == (block and (block, status))
+
+
+@pytest.mark.parametrize(("chain", "said"), [("avalanche", "Confirmed: transaction"), ("solana", "Not enough input: a chain"), ("near", "Not enough input: a chain")])
+def test_a_receipt_on_a_further_chain(chain, said):
+    tx_hash = next(case["tx_hash_read"] for case in CASES if "tx_hash_read" in case)
+    assert ask("tx-receipt", {"tx_hash": tx_hash, "chain": chain})["answer"].startswith(said)
+
+
+def test_a_quoted_receipt_on_a_chain_that_is_not_read():
+    question = f"Transaction 0x{'5c' * 32} was successful in block 7,000,000."
+    body = ask("tx-receipt", {"question": question, "chain": "sepolia"})
+    assert (body["block_number"], body["status"], body["confidence"]) == (7000000, "confirmed", 0.5)

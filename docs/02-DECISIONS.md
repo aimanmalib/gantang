@@ -759,10 +759,20 @@ Six of the eighteen services of wave 3 and earlier were refused on 26 December 2
   | `grid-price` | California, which the intent describes; New York days older than the daily files | CAISO nodes and hubs, the monthly New York archive, the Baltic area and Finland, the sum of the three parts of an LMP |
   | `url-lists` | a finding stated in the question; a link that is listed without its host | the stated count is the answer; the exact link is looked up; signs of a copied brand name are said |
 
-- **Three more services were repaired before the network decided on them.** The same log shows answers of "not enough input" or "not listed" to questions of the network:
+- **Five more services were repaired before the network decided on them.** The same log shows answers of "not enough input" or "not listed" to questions of the network:
   - `reserve-ratio` reads the attestation at the block or day asked (its intent speaks of a "pinned block"), and computes the ratio when the question states a reserve and a supply;
   - `mail-auth` refused SPF, DMARC and DKIM as a record type. They are read as TXT at the name that holds them, and a name written in full (`_dmarc.example.com`) is looked up as it is;
-  - `return-window` applies a policy that the question states, also for a shop whose own page we do not hold, and marks it `verified: false`.
+  - `return-window` applies a policy that the question states, also for a shop whose own page we do not hold, and marks it `verified: false`;
+  - `delivery-window` counts the days against a window that the question states. For a carrier whose page we hold, the published window still decides, unless two dates are given;
+  - `tx-receipt` reads the hash, the block and the status of a receipt that is quoted in the question, and says that they were stated and not read from the chain. It also
+    reads six more chains when one is named (Optimism, BNB Chain, Avalanche, Gnosis, Linea, Scroll): the log shows two of four questions of the network refused.
+- **Four more, found by asking them about the past.** `depth-slippage` and `defi-yield` answered a question about a past day with today's figure, and `weather` with the present temperature.
+  - `depth-slippage` reads the pool at the block or day asked, from an archive node, with the price feeds at the Ethereum block of the same moment;
+  - `defi-yield` gives the last reading of the day asked from the pool's daily history, and no neighbouring day when that day is missing;
+  - `weather` gives high, low, mean and precipitation of past days from Open-Meteo's historical analysis;
+  - `paper-search` took "and in what year" for part of a title. A question that asks who wrote something now searches by title.
+- **A second intent is safe for a live miner.** The network's documentation says that an update of a live miner goes live at once and that validation "grades it afterwards and only records the result". The
+  three intents of `fx-midrate` that were kept for later (CAD, SEK and the general conversion) are now asked for, after a day of service. `also` in `config/servis.yaml` lists the intents a service asks for.
 - **The wording for the past was measured.** Thirteen wordings of three past-block questions and three past-day questions were scored by the active adapters, each against two references. "The base fee was
   18.19 gwei." scores 19 points more in sum than the sentence with the block and the chain, and "Lido: $32.21 billion on 1 January 2025." 9 more than "The total value locked in Lido on ...". The block and
   the chain stay in the fields and in `limits`. The bare figure scored highest for `tvl` but says less than an answer should, so it is not used.

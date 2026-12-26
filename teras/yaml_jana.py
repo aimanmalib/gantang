@@ -18,7 +18,7 @@ from functools import cache
 import yaml
 
 from teras import balasan, katalog
-from teras.tetapan import ROOT, intent_specs, limits, registration, services
+from teras.tetapan import ROOT, intent_specs, intents_of, limits, registration, services
 
 VERSIONED = re.compile(r"^(?P<name>[a-z0-9-]+)-v(?P<n>[0-9]+)\.yaml$")
 
@@ -90,7 +90,7 @@ def build(name, intents=None):
     row = entry(name)
     module = importlib.import_module(f"servis.{row['module']}")
     cfg = registration()
-    intents = list(intents or [row["register"]])
+    intents = list(intents or intents_of(row))
     path = f"/m/{name}"
     size = limits()["max_question_chars"]
     params = declared_params(intents)
@@ -191,14 +191,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Write registration YAML files.")
     parser.add_argument("names", nargs="*")
     parser.add_argument("--all", action="store_true", help="every live service")
-    parser.add_argument("--intents", choices=["register", "all"], default="register", help="register = the first intent only; all = with `later`")
+    parser.add_argument("--intents", choices=["register", "all"], default="register", help="register = `register` and `also`; all = with `later`")
     args = parser.parse_args(argv)
     names = sorted(katalog.live()) if args.all else args.names
     if not names:
         parser.error("name a service or pass --all")
     for name in names:
         row = entry(name)
-        intents = [row["register"]] + (row.get("later", []) if args.intents == "all" else [])
+        intents = intents_of(row, every=args.intents == "all")
         try:
             path = write(name, intents)
         except Invalid as error:

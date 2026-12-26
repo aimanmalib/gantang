@@ -72,6 +72,10 @@ probes:
     source: open-meteo
     query: latitude=51.922&longitude=4.215&daily=wind_gusts_10m_max&timezone=UTC&forecast_days=16
     expect: wind_gusts_10m_max
+  open-meteo-archive:
+    source: open-meteo-archive
+    query: latitude=51.508&longitude=-0.126&start_date=2026-11-01&end_date=2026-11-01&hourly=temperature_2m
+    expect: temperature_2m
   open-meteo-places:
     source: open-meteo-places
     query: name=London&count=1
@@ -160,6 +164,10 @@ probes:
     expect: tvl
   defillama-yield:
     source: defillama-yields
+    expect: apyBase
+  defillama-yield-chart:
+    source: defillama-yield-chart
+    path: /aa70268e-4b52-42bf-a116-608b370f9501
     expect: apyBase
   cisa-kev:
     source: cisa-kev

@@ -10,5 +10,7 @@
  {"id": "aave-usdc-optimism", "edge": true, "params": {"project": "aave v3", "symbol": "usdc", "chain": "Optimism"}, "pool": {"project": "aave-v3", "symbol": "USDC", "chain": "OP Mainnet"}, "expected": {"supply_apy": 247.07, "tvl_usd": 1728760}},
  {"id": "aave-weth-base", "params": {"question": "Supply APY of the WETH pool of aave-v3 on Base?"}, "pool": {"project": "aave-v3", "symbol": "WETH", "chain": "Base"}, "expected": {"supply_apy": 142.45, "tvl_usd": 29186622}},
  {"id": "no-such-pool", "edge": true, "params": {"project": "lido", "symbol": "USDC", "chain": "Ethereum"}, "verdict": "not_found"},
- {"id": "nothing-named", "edge": true, "params": {"question": "What is a good yield?"}, "verdict": "insufficient_input"}
+ {"id": "nothing-named", "edge": true, "params": {"question": "What is a good yield?"}, "verdict": "insufficient_input"},
+ {"id": "past-day", "params": {"question": "What was the supply APY for USDC on Aave V3 Ethereum on 1 December 2026?"}, "chart": "aa70268e-4b52-42bf-a116-608b370f9501", "day": "2026-12-01", "expected": {"supply_apy": 378.3}},
+ {"id": "day-before-the-history", "params": {"question": "What was the supply APY for USDC on Aave V3 Ethereum on 1 December 2020?"}, "edge": true, "verdict": "not_found"}
 ]

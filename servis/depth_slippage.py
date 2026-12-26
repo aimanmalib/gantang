@@ -1,13 +1,14 @@
 """Liquidity of a Uniswap pool in dollars: the two tokens the pool contract holds, priced by Chainlink feeds or by the pool's own price, at one block."""
-from teras import evm
+from teras import arkib, evm, lalu
 from teras.balasan import missing, reply
 from teras.tasik import candidates, read_pool
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("The pool is the contract named, or the Uniswap pool of the two listed tokens named (v3 at the fee tier written, else every v3 tier and the v2 "
           "pair, the deepest taken). At one block: token0(), token1(), decimals() and balanceOf(pool) of each. Dollar prices: listed stablecoins = 1; "
           "ETH and BTC tokens from Chainlink's ETH/USD and BTC/USD feeds on Ethereum; any other token from the pool's own price against a priced token "
-          "(v3 slot0, v2 balance ratio). liquidity_usd = the sum of both balances x their prices.")
+          "(v3 slot0, v2 balance ratio). liquidity_usd = the sum of both balances x their prices. A past block or day that the question names is "
+          "read at that block from an archive node, with the feeds' prices of the same moment.")
 WHY_DISTINCT = "Counts the tokens the pool contract actually holds at a numbered block and says how each token was priced; nothing comes from an indexer."
 EXAMPLE = "How much liquidity is in the WETH/USDC 0.05% pool on Ethereum?"
 
@@ -23,9 +24,17 @@ async def answer(ask, client):
     if goal.other_chain:
         return missing([f"a chain this service reads ({evm.chains()}); {goal.other_chain} is not one of them"], EXAMPLE, METHOD)
     chain = goal.chain
-    block, head_reading = await evm.head(client, chain)
+    past, today = lalu.asked(ask.question, client.now()), client
+    try:
+        client, block, head_reading = await arkib.at(today, chain, past) if past else (today, *await evm.head(today, chain))
+    except arkib.NotYet as reason:
+        return missing([str(reason)], EXAMPLE, METHOD)
     written = evm.ADDRESS.search(text)  # a symbol alone is a token, not a pool
     pools = [written[0]] if written else await candidates(client, chain, text, block, rule)
+    if not pools and past and await candidates(today, chain, text, (await evm.head(today, chain))[0], rule):
+        return reply(f"No Uniswap pool of this pair existed on {chain.capitalize()} {lalu.written(past, block)}. No liquidity is given.", verdict="not_a_pool",
+                     method=METHOD, confidence="single", fields={"liquidity_usd": None}, evidence=[head_reading.evidence(block=block)],
+                     limitations=["The pool was opened later."])
     if not pools:
         return missing(["the pool: its contract address, or two listed tokens and the chain (WETH/USDC 0.05% on Ethereum)"], EXAMPLE, METHOD)
     read = [(pool, await read_pool(client, chain, pool, block, rule)) for pool in pools]
@@ -44,7 +53,9 @@ async def answer(ask, client):
     if "the pool's own price" in found["priced_by"]:
         notes.append("One token is priced by the pool's own price, which a thin pool can distort.")
     value = found["liquidity_usd"]
-    text = f"The {names} pool on {chain.capitalize()} holds ${show(value)} USD of liquidity as of block {block:,}."
+    text = (f"The {names} pool on {chain.capitalize()} held ${show(value)} USD of liquidity {lalu.written(past, block)}." if past
+            else f"The {names} pool on {chain.capitalize()} holds ${show(value)} USD of liquidity as of block {block:,}.")
+    notes += past.note() if past else []
     return reply(text, value=float(round(value, 2)), unit="USD", method=METHOD, confidence="partial" if notes else "single",
                  fields={"liquidity_usd": float(round(value, 2))}, pool=pool, chain=chain, block=block,
                  tokens=[{"symbol": symbol, "address": address, "balance": float(balance), "usd_price": float(price), "priced_by": how}
