@@ -1,18 +1,18 @@
 {
  "service": "reserve-ratio",
  "passed": true,
- "checked_at": "2026-12-26T15:55:37Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T20:09:29Z",
+ "release": "7f4a6a765447",
+ "version": "1.1.0",
  "register": "ASSET_RESERVE_ATTESTATION_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/reserve-ratio-v1.yaml",
-  "sha256": "0x042ba7be1ef71e341669f95876dccefc6345d4ef98e2923730e1433a0dc61abf"
+  "url": "https://gantang.aimanmalib.com/yaml/reserve-ratio-v2.yaml",
+  "sha256": "0xacbfad602ad22ce07a497b2a09b17cad48a6853e4a1e0921ad425549dce2efb4"
  },
  "golden": {
-  "cases": 11,
-  "edge": 4,
-  "correct": 11
+  "cases": 13,
+  "edge": 5,
+  "correct": 13
  },
  "judge": {
   "record": "2026-12-26.json",
@@ -20,19 +20,20 @@
    {
     "judge": "adapter 1446",
     "cases": 10,
-    "passed": 9
+    "passed": 10
    }
   ]
  },
  "scored_fields": [],
  "sources": [
+  "archive-ethereum",
   "ethereum"
  ],
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.21,
-  "max_s": 1.36,
+  "p95_s": 0.72,
+  "max_s": 0.77,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -5,6 +5,7 @@ cannot pass the gate.
 """
 import csv
 import datetime as dt
+import hashlib
 import io
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -103,6 +104,15 @@ def reported(urls):
     return {key: listed[key] if key in numbers else blocked(key, urls["cleanbrowsing"]) for key in keys}
 
 
+def known_files(_):
+    """{SHA-256: whether it is flagged}, for the files the network asks about, hashed here from their contents: the EICAR test text, which antivirus products are
+    meant to flag (eicar.org), and the empty file, in which there is nothing to flag. Any other key has no reference and stops the gate."""
+    eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + "EICAR-STANDARD-" + "ANTIVIRUS-TEST-FILE!" + "$H+H*"   # in parts, so that no scanner takes this file for the test file
+    files = {hashlib.sha256(text.encode()).hexdigest(): flagged for text, flagged in ((eicar, True), ("", False))}
+    return {key: files[key] for key in intent_specs()["MALWARE_DETECTION_HASH"]["penilai"]["question_keys"]}
+
+
 REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars,
               "WEATHER_CHECK_TEMPERATURE": thermometers, "CVE_LOOKUP_CVSS": vector_scores,
-              "URL_SCAN_VERDICT": safe_links, "THREAT_INTELLIGENCE_INDICATOR": reported}
+              "URL_SCAN_VERDICT": safe_links, "THREAT_INTELLIGENCE_INDICATOR": reported,
+              "MALWARE_DETECTION_HASH": known_files}

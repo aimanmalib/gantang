@@ -253,3 +253,11 @@ def test_the_certificate_reference_reads_openssl(monkeypatch, said, valid):
 def test_a_service_that_waits_for_the_named_host_has_the_limit_of_a_sourced_one():
     assert gerbang.sourced("tls-cert", [], CONF) and gerbang.sourced("fx-midrate", ["ecb"], CONF)
     assert not gerbang.sourced("po-check", [], CONF)
+
+
+def test_the_reference_for_file_hashes_is_computed_from_the_files(monkeypatch):
+    keys = intent_specs()["MALWARE_DETECTION_HASH"]["penilai"]["question_keys"]
+    assert rujukan.known_files({}) == dict(zip(keys, (True, False), strict=True))
+    monkeypatch.setitem(intent_specs()["MALWARE_DETECTION_HASH"]["penilai"], "question_keys", ["ab" * 32])
+    with pytest.raises(KeyError):   # a key we hold no file for has no reference
+        rujukan.known_files({})

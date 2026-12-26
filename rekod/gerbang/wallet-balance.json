@@ -1,18 +1,18 @@
 {
  "service": "wallet-balance",
  "passed": true,
- "checked_at": "2026-12-26T15:55:41Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T20:09:24Z",
+ "release": "7f4a6a765447",
+ "version": "2.0.0",
  "register": "WALLET_BALANCE_CHECK_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/wallet-balance-v1.yaml",
-  "sha256": "0x6b13df3ac043838680e3d321c74403198fd0ea6d0ebe059d0c0c3748d07b0da7"
+  "url": "https://gantang.aimanmalib.com/yaml/wallet-balance-v2.yaml",
+  "sha256": "0x913bedef27a1270a71035329ad01d18aaf8a2d2de943e1f64fa0c6d02fc5829a"
  },
  "golden": {
-  "cases": 11,
-  "edge": 4,
-  "correct": 11
+  "cases": 15,
+  "edge": 5,
+  "correct": 15
  },
  "judge": {
   "record": "2026-12-26.json",
@@ -27,15 +27,18 @@
  "scored_fields": [],
  "sources": [
   "arbitrum",
+  "archive-base",
+  "archive-ethereum",
   "base",
+  "esplora-address",
   "ethereum",
   "polygon"
  ],
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.87,
-  "max_s": 1.09,
+  "p95_s": 1.37,
+  "max_s": 1.52,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1,18 +1,18 @@
 {
  "service": "mail-auth",
  "passed": true,
- "checked_at": "2026-12-26T15:55:39Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T20:09:29Z",
+ "release": "7f4a6a765447",
+ "version": "1.1.0",
  "register": "EMAIL_SECURITY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/mail-auth-v1.yaml",
-  "sha256": "0xd0df126e234822281f4866fd1e9e77e9925d01fd9c2b38464fd0ebfdc57573ce"
+  "url": "https://gantang.aimanmalib.com/yaml/mail-auth-v2.yaml",
+  "sha256": "0xfd577228897cd6e18bda56a9ed23eeaf65d68a0e8a1d05927a0b4245a3658fa9"
  },
  "golden": {
-  "cases": 12,
-  "edge": 4,
-  "correct": 12
+  "cases": 14,
+  "edge": 5,
+  "correct": 14
  },
  "judge": {
   "record": "2026-12-26.json",
@@ -35,8 +35,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.38,
-  "max_s": 0.39,
+  "p95_s": 0.32,
+  "max_s": 0.42,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

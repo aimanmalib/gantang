@@ -1,18 +1,18 @@
 {
  "service": "url-lists",
  "passed": true,
- "checked_at": "2026-12-26T15:58:45Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T20:09:23Z",
+ "release": "7f4a6a765447",
+ "version": "2.0.0",
  "register": "URL_SAFE_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/url-lists-v1.yaml",
-  "sha256": "0xa57dee89fa7172f7e16cf18d621ac7799157ebff5cdeb703883626a20fa6d939"
+  "url": "https://gantang.aimanmalib.com/yaml/url-lists-v2.yaml",
+  "sha256": "0x14764aac9347a35d265e251f02d651a326850e7e621aab161a2ff0c625aa94e9"
  },
  "golden": {
-  "cases": 12,
-  "edge": 5,
-  "correct": 12
+  "cases": 13,
+  "edge": 6,
+  "correct": 13
  },
  "judge": {
   "record": "2026-12-26.json",
@@ -86,6 +86,7 @@
   "feodo",
   "phishing-domains-1",
   "phishing-domains-2",
+  "phishing-links",
   "rdap-bootstrap",
   "spamhaus-drop"
  ],
@@ -95,8 +96,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.29,
-  "max_s": 1.76,
+  "p95_s": 1.4,
+  "max_s": 1.71,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
