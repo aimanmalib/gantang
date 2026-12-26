@@ -17,7 +17,7 @@ ADDRESS = re.compile(r"\b0x[0-9a-fA-F]{40}\b")
 def asset_of(text, rule):
     """(symbol, entry) of the asset the text names: a token contract, else the longest listed symbol or name; None when none is listed."""
     if m := ADDRESS.search(text):
-        return next(((symbol, entry) for symbol, entry in rule["assets"].items() if entry.get("token", "").lower() == m[0].lower()), (m[0], None))
+        return next(((symbol, entry) for symbol, entry in rule["assets"].items() if entry.get("contract", "").lower() == m[0].lower()), (m[0], None))
     found = []
     for symbol, entry in rule["assets"].items():
         for name in [symbol, *entry["names"]]:
