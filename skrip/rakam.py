@@ -36,8 +36,11 @@ def witnesses(name, cases):
         more["dig"] = {case["origin"]: saksi.dig_txt(case["origin"]) for case in cases if "origin" in case}
     calls = {(("code", case["code"]), chain) for case in cases if "code" in case for chain in case["on"]}
     calls |= {(("receipt", tx, "--json"), chain) for case in cases for tx, chain in case.get("receipts", [])}
-    calls |= {(("tx", tx, "--json"), chain) for case in cases if name == "tx-receipt" for tx, chain in case.get("receipts", [])}
+    calls |= {(("tx", tx, "--json"), chain) for case in cases if name in ("tx-receipt", "tx-risk") for tx, chain in case.get("receipts", [])}
     calls |= {(("block", str(case["block"]), "--json"), "ethereum") for case in cases if "block" in case}
+    past = [case["held"] for case in cases if "held" in case]
+    calls |= {((what, address, "--block", str(block)), chain) for address, block, chain in past for what in ("balance", "nonce")}
+    calls |= {(("call", case["code"], "owner()(address)"), chain) for case in cases if "owner" in case for chain in case["on"]}
     if any("curl" in case for case in cases):
         more["curl"] = {case["curl"]: saksi.curl(case["curl"]) for case in cases if "curl" in case}
     if any("host" in case for case in cases):
@@ -230,18 +233,42 @@ def slim_registry(client):
             held["body"] = base64.b64encode(json.dumps({"ldhName": body.get("ldhName"), "events": body.get("events", [])}).encode()).decode()
 
 
+def slim_ships(http, cases):
+    """The ship register and the list of positions name some 900 ships: kept are those of the cases and, for a port, those at anchor near it or close to the shore."""
+    asked = {case["mmsi"] for case in cases if "mmsi" in case}
+    for key, held in http.items():
+        body = json.loads(held["body"])
+        if key.endswith("/vessels"):
+            kept = [ship for ship in body if ship["mmsi"] in asked or "BAM" in ship["name"]]
+            held["body"] = json.dumps([{field: ship.get(field) for field in ("mmsi", "imo", "name", "destination")} for ship in kept])
+        elif key.endswith("/locations"):
+            held["body"] = json.dumps({"features": [{"mmsi": row["mmsi"], "geometry": row["geometry"], "properties": {field: row["properties"][field] for field in
+                                       ("sog", "cog", "navStat", "timestampExternal")}} for row in body["features"] if abs(row["geometry"]["coordinates"][1] - 60.15) < 0.6
+                                       and abs(row["geometry"]["coordinates"][0] - 24.95) < 1.2]}, separators=(",", ":"))
+
+
+def slim_lookups(http, cases):
+    """A lookup lists the packages that hold the file: kept are the marks the service reads."""
+    for held in http.values():
+        body = json.loads(held["body"])
+        if "MD5" in body:
+            fields = ("FileName", "FileSize", "KnownMalicious", "MD5", "SHA-1", "SHA-256", "hashlookup:trust")
+            held["body"] = json.dumps({field: body[field] for field in fields if field in body})
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
-PAUSE_S = {"filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
+PAUSE_S = {"route-eta": 1.1, "onchain-metric": 0.5, "filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
 TOGETHER = {"endpoint-health"}   # every case asks another host, three times each
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
         "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones,
-        "sla-math": slim_incidents, "tvl": slim_protocols, "travel-disruption": slim_lines, "url-lists": slim_lists, "threat-ip": slim_lists}
+        "sla-math": slim_incidents, "tvl": slim_protocols, "travel-disruption": slim_lines, "url-lists": slim_lists, "threat-ip": slim_lists,
+        "vessel-position": slim_ships, "port-congestion": slim_ships, "malware-hash": slim_lookups}
 
 
 async def record(name):
     path = ROOT / "ujian" / "emas" / f"{name}.json"
     cases = json.loads(path.read_text(encoding="utf-8"))
-    client, more, service = Recorder(), {}, katalog.live()[name]
+    client, more, service = Recorder(), {}, (katalog.live() | katalog.spare())[name]
     if name in TOGETHER:
         await asyncio.gather(*(run(service, case["params"], client) for case in cases))
     for case in cases if name not in TOGETHER else []:
@@ -259,6 +286,9 @@ async def record(name):
     if hosts:
         more["openssl"] = {host: openssl(host) for host in hosts}
     more |= witnesses(name, cases)
+    if name == "malware-hash":
+        held = [json.loads(reply["body"]) for key, reply in client.http.items() if "hashlookup" in key]
+        more["mhr"] = saksi.registry(sorted({body["MD5"].lower() for body in held if "MD5" in body} | {case["digest"] for case in cases if len(case.get("digest", "")) == 32}))
     if name == "validator-duty":
         slim(client.http)
     if name in SLIM:

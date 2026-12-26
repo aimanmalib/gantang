@@ -3,7 +3,7 @@ import importlib
 import importlib.util
 from dataclasses import dataclass, field
 
-from teras.tetapan import intent_specs, services
+from teras.tetapan import intent_specs, reserves, services
 
 
 @dataclass(frozen=True)
@@ -46,10 +46,18 @@ def built(entry):
     return importlib.util.find_spec(f"servis.{entry['module']}") is not None
 
 
+def _loaded(entries):
+    return {entry["name"]: Service(entry, importlib.import_module(f"servis.{entry['module']}")) for entry in entries}
+
+
 def live():
     """Services that are switched on and have a module. The rest of the catalogue is reported as pending."""
-    return {entry["name"]: Service(entry, importlib.import_module(f"servis.{entry['module']}"))
-            for entry in services() if entry["hidup"] and built(entry)}
+    return _loaded(entry for entry in services() if entry["hidup"] and built(entry))
+
+
+def spare():
+    """Reserves that have a module and are switched off. They are tested with the live services and answer nobody."""
+    return _loaded(entry for entry in reserves() if built(entry))
 
 
 def pending():

@@ -311,6 +311,60 @@ sources:
     label: IPsum, addresses on public blocklists
     url: https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt
     cache_s: 21600
+  # Reserves (config/servis.yaml, `rizab`)
+  portwatch-daily:
+    label: IMF PortWatch daily ship calls by port
+    url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query
+    cache_s: 21600
+  ais-locations:
+    label: Fintraffic Digitraffic AIS positions
+    url: https://meri.digitraffic.fi/api/ais/v1/locations
+    cache_s: 60
+  ais-vessels:
+    label: Fintraffic Digitraffic AIS ship register
+    url: https://meri.digitraffic.fi/api/ais/v1/vessels
+    cache_s: 600
+  archive-ethereum:
+    label: Ethereum archive node, dRPC public endpoint (read only)
+    url: https://eth.drpc.org
+    cache_s: 3600
+  archive-ethereum-2:
+    label: Ethereum archive node, Tenderly public gateway (read only)
+    url: https://mainnet.gateway.tenderly.co
+    cache_s: 3600
+  archive-polygon:
+    label: Polygon archive node, dRPC public endpoint (read only)
+    url: https://polygon.drpc.org
+    cache_s: 3600
+  archive-polygon-2:
+    label: Polygon archive node, Tenderly public gateway (read only)
+    url: https://polygon.gateway.tenderly.co
+    cache_s: 3600
+  archive-arbitrum:
+    label: Arbitrum archive node, Blast public endpoint (read only)
+    url: https://arbitrum-one.public.blastapi.io
+    cache_s: 3600
+  archive-arbitrum-2:
+    label: Arbitrum archive node, Nodies public endpoint (read only)
+    url: https://arb-pokt.nodies.app
+    cache_s: 3600
+  hashlookup:
+    label: CIRCL hashlookup
+    url: https://hashlookup.circl.lu/lookup
+    cache_s: 86400
+  ofac-addresses:
+    label: OFAC sanctioned digital currency addresses (published list, updated from the OFAC file)
+    url: https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists
+    cache_s: 21600
+  sourcify:
+    label: Sourcify verified contract sources
+    url: https://sourcify.dev/server/v2/contract
+    cache_s: 21600
+  osrm:
+    label: OSRM routing on OpenStreetMap roads (FOSSGIS)
+    url: https://router.project-osrm.org/route/v1/driving
+    fallback: [https://routing.openstreetmap.de/routed-car/route/v1/driving]
+    cache_s: 86400
 # Asked over UDP (Client.ask_resolver), so not part of the list above.
 resolvers:
   quad9:      # it answers 9.9.9.9 on port 53; its JSON address on port 5053 does not answer this host

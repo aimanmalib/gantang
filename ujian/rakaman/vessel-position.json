@@ -1,0 +1,51 @@
+{
+ "dns": {},
+ "http": {
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 230628000": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:27:01Z\",\n  \"features\" : [ {\n    \"mmsi\" : 230628000,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 24.713632, 59.734508 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 230628000,\n      \"sog\" : 21.2,\n      \"cog\" : 28.5,\n      \"navStat\" : 0,\n      \"rot\" : -9,\n      \"posAcc\" : true,\n      \"raim\" : false,\n      \"heading\" : 28,\n      \"timestamp\" : 58,\n      \"timestampExternal\" : 1798306020493\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:39Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 230713000": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:27:39Z\",\n  \"features\" : [ {\n    \"mmsi\" : 230713000,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 23.97243, 59.768847 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 230713000,\n      \"sog\" : 18.5,\n      \"cog\" : 253.1,\n      \"navStat\" : 0,\n      \"rot\" : -5,\n      \"posAcc\" : true,\n      \"raim\" : false,\n      \"heading\" : 250,\n      \"timestamp\" : 37,\n      \"timestampExternal\" : 1798306058221\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:39Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 230992580": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:27:19Z\",\n  \"features\" : [ {\n    \"mmsi\" : 230992580,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 20.29657, 60.117988 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 230992580,\n      \"sog\" : 0.0,\n      \"cog\" : 263.8,\n      \"navStat\" : 0,\n      \"rot\" : 0,\n      \"posAcc\" : true,\n      \"raim\" : false,\n      \"heading\" : 359,\n      \"timestamp\" : 16,\n      \"timestampExternal\" : 1798306038001\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:37Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 248550000": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:26:31Z\",\n  \"features\" : [ {\n    \"mmsi\" : 248550000,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 26.050347, 59.857417 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 248550000,\n      \"sog\" : 0.3,\n      \"cog\" : 305.0,\n      \"navStat\" : 1,\n      \"rot\" : 0,\n      \"posAcc\" : true,\n      \"raim\" : true,\n      \"heading\" : 239,\n      \"timestamp\" : 46,\n      \"timestampExternal\" : 1798305990329\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:39Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 255805594": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:25:48Z\",\n  \"features\" : [ {\n    \"mmsi\" : 255805594,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 21.101402, 61.184918 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 255805594,\n      \"sog\" : 0.5,\n      \"cog\" : 157.7,\n      \"navStat\" : 1,\n      \"rot\" : 7,\n      \"posAcc\" : false,\n      \"raim\" : false,\n      \"heading\" : 183,\n      \"timestamp\" : 48,\n      \"timestampExternal\" : 1798305947498\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:40Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 265004000": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:27:37Z\",\n  \"features\" : [ {\n    \"mmsi\" : 265004000,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 23.829402, 59.74909 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 265004000,\n      \"sog\" : 17.4,\n      \"cog\" : 253.5,\n      \"navStat\" : 0,\n      \"rot\" : 0,\n      \"posAcc\" : true,\n      \"raim\" : false,\n      \"heading\" : 250,\n      \"timestamp\" : 35,\n      \"timestampExternal\" : 1798306056514\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:38Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 311001906": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:27:38Z\",\n  \"features\" : [ {\n    \"mmsi\" : 311001906,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 27.030263, 59.991142 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 311001906,\n      \"sog\" : 18.8,\n      \"cog\" : 269.7,\n      \"navStat\" : 0,\n      \"rot\" : 0,\n      \"posAcc\" : false,\n      \"raim\" : false,\n      \"heading\" : 268,\n      \"timestamp\" : 36,\n      \"timestampExternal\" : 1798306056967\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:40Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/locations?mmsi 636027434": {
+   "body": "{\n  \"type\" : \"FeatureCollection\",\n  \"dataUpdatedTime\" : \"2026-12-26T17:23:16Z\",\n  \"features\" : [ {\n    \"mmsi\" : 636027434,\n    \"type\" : \"Feature\",\n    \"geometry\" : {\n      \"type\" : \"Point\",\n      \"coordinates\" : [ 28.403297, 59.856788 ]\n    },\n    \"properties\" : {\n      \"mmsi\" : 636027434,\n      \"sog\" : 0.1,\n      \"cog\" : 284.4,\n      \"navStat\" : 1,\n      \"rot\" : 0,\n      \"posAcc\" : false,\n      \"raim\" : false,\n      \"heading\" : 204,\n      \"timestamp\" : 14,\n      \"timestampExternal\" : 1798305794848\n    }\n  } ]\n}",
+   "read_at": "2026-12-26T17:27:41Z",
+   "status": 200
+  },
+  "GET https://meri.digitraffic.fi/api/ais/v1/vessels": {
+   "body": "[{\"mmsi\": 265004000, \"imo\": 8803769, \"name\": \"SILJA SYMPHONY\", \"destination\": \"SESTO<>FIMHQ<>FIHEL\"}, {\"mmsi\": 255805594, \"imo\": 9454230, \"name\": \"SVENDBORG\", \"destination\": \"FI RAU\"}, {\"mmsi\": 636027434, \"imo\": 9517549, \"name\": \"BAM DESPINA\", \"destination\": \"RUULU\"}, {\"mmsi\": 636024336, \"imo\": 9393084, \"name\": \"BAM BAM\", \"destination\": \"FRLEH -> RUULU\"}, {\"mmsi\": 230992580, \"imo\": 7902609, \"name\": \"GUDINGEN\", \"destination\": \"LANGNAS<->KOKAR\"}, {\"mmsi\": 248550000, \"imo\": 9583550, \"name\": \"PERTH I\", \"destination\": \"GULF OF FINLAND\"}, {\"mmsi\": 311001906, \"imo\": 9765847, \"name\": \"STAR SPIRIT\", \"destination\": \"PACTB\"}, {\"mmsi\": 230628000, \"imo\": 9214379, \"name\": \"FINLANDIA\", \"destination\": \"EEVAN<>FIHEL\"}, {\"mmsi\": 230713000, \"imo\": 8719188, \"name\": \"VIKING CINDERELLA\", \"destination\": \"FIHEL<>FIMHQ<>SESTO\"}]",
+   "read_at": "2026-12-26T17:27:37Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-26T17:27:32Z"
+}

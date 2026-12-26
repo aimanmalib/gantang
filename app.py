@@ -81,9 +81,9 @@ def openapi_params(service):
     return described
 
 
-def create_app(client=None):
+def create_app(client=None, services=None):
     logging.getLogger("uvicorn.access").disabled = True
-    services = katalog.live()
+    services = katalog.live() if services is None else services
     source_client = client or Client()
 
     @asynccontextmanager

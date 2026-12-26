@@ -392,3 +392,54 @@ probes:
   status-reddit:
     source: status-reddit
     expect: incidents
+  # Read by the reserves only.
+  portwatch-daily:
+    source: portwatch-daily
+    query: where=portid%3D%27port1114%27&outFields=date,portcalls&orderByFields=date%20DESC&resultRecordCount=3&returnGeometry=false&f=json
+    expect: portcalls
+  ais-locations:
+    source: ais-locations
+    expect: navStat
+  ais-vessels:
+    source: ais-vessels
+    expect: destination
+  archive-ethereum:
+    source: archive-ethereum
+    expect: '"result":"0x'
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0x28C6c06298d514Db089934071355E5743bf21d60', '0x112a880']}
+  archive-ethereum-2:
+    source: archive-ethereum-2
+    expect: '"result":"0x'
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0x28C6c06298d514Db089934071355E5743bf21d60', '0x112a880']}
+  archive-polygon:
+    source: archive-polygon
+    expect: '"result":"0x'
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0x28C6c06298d514Db089934071355E5743bf21d60', '0x2faf080']}
+  archive-polygon-2:
+    source: archive-polygon-2
+    expect: '"result":"0x'
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0x28C6c06298d514Db089934071355E5743bf21d60', '0x2faf080']}
+  archive-arbitrum:
+    source: archive-arbitrum
+    expect: '"result":"0x'
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0x28C6c06298d514Db089934071355E5743bf21d60', '0x10000000']}
+  archive-arbitrum-2:
+    source: archive-arbitrum-2
+    expect: '"result":"0x'
+    body: {jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['0x28C6c06298d514Db089934071355E5743bf21d60', '0x10000000']}
+  hashlookup:
+    source: hashlookup
+    path: /md5/D41D8CD98F00B204E9800998ECF8427E
+    expect: SHA-256
+  ofac-addresses:
+    source: ofac-addresses
+    path: /sanctioned_addresses_ETH.txt
+    expect: '0x'
+  sourcify:
+    source: sourcify
+    path: /1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+    expect: match
+  osrm:
+    source: osrm
+    path: /13.38886,52.51704;13.39763,52.52941?overview=false
+    expect: '"Ok"'

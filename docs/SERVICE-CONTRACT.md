@@ -62,6 +62,8 @@ sentence; and a service that opens with yes or no lists the words that turn its 
   runs the queue every 10 minutes and `teras/pantau.py` keeps `state/status.jsonl`. Addresses and limits are in `config/daftar.yaml`.
 - A rejected registration is read, fixed within 6 hours and updated on the same id. After three failures the service is withdrawn and a reserve takes its
   place.
+- A reserve (`rizab` in `config/servis.yaml`, decision D60) is built and tested with the others but not served. To use one: set `hidup: true`, run the gate for it, judge its wording,
+  release, then register it like any other service.
 - A new YAML is tested on a copy before `updateMiner`: a rejected YAML takes down a service that was live.
 
 ## Sources

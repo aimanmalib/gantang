@@ -485,3 +485,13 @@
 - The five questions were asked again after the release (`e08aad8`) and are read as meant. The ten judged answers of each of the three services are unchanged; the three passed the gate again.
 - The eighteen services were registered on Ethereum Sepolia between 16:04 and 16:08 UTC (IDs 7256 to 7273), and the repaired `vuln-triage` is queued again. All 48 services are
   registered; that is not a pass: the network's own scoring of the new ones is still to come.
+
+## 26 December 2026: eight reserves
+
+- `storm-alert`, `port-congestion`, `onchain-metric`, `malware-hash`, `tx-risk`, `route-eta`, `contract-audit` and `vessel-position` are built, with 99 golden cases (35 edge
+  cases). They are switched off: not served, not registered (decision D60).
+- The expected values come from `ukur/laluan_kedua_r.py`, which reads the recordings on its own, `cast` at other nodes and `dig` at another resolver.
+- Found by the second path while recording: ships at anchor off Porvoo were counted for Helsinki; "the port of Santos. What ..." was read as one name; "Is Port of Spain congested?" found no
+  port; a load of exactly 0.8125 was rounded two ways.
+- `cast` in `ukur/saksi.py` asks once more, at a node that keeps old data, when the first answer is an error.
+- `ujian/test_kontrak.py` holds the reserves to the reply contract, and `ujian/test_rizab.py` tests the switch and the branches of each one.

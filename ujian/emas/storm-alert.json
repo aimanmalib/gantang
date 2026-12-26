@@ -1,0 +1,14 @@
+[
+ {"id": "miami-48h", "params": {"question": "What is the storm risk in Miami over the next 48 hours?"}, "near": [25.77, -80.19], "ahead": 48, "expected": {"peak_gust_kmh": 38.5, "precipitation_mm": 0.4, "risk_score": 0.1, "risk_level": "LOW"}},
+ {"id": "params-only", "params": {"location": "Reykjavik", "window_hours": "24"}, "near": [64.14, -21.9], "ahead": 24, "expected": {"peak_gust_kmh": 75.6, "precipitation_mm": 8.2, "risk_score": 0.48, "risk_level": "MODERATE"}},
+ {"id": "tomorrow", "params": {"question": "Is there a storm risk in Tokyo tomorrow?"}, "near": [35.69, 139.69], "day": 1, "expected": {"peak_gust_kmh": 14.0, "precipitation_mm": 0.0, "risk_score": 0.04, "risk_level": "LOW"}},
+ {"id": "default-window", "params": {"question": "Any storm warning for Wellington, New Zealand?"}, "near": [-41.29, 174.78], "ahead": 24, "expected": {"peak_gust_kmh": 63.0, "precipitation_mm": 0.0, "risk_score": 0.36, "risk_level": "MODERATE"}},
+ {"id": "five-days", "params": {"question": "How high is the hurricane risk in Honolulu over the next 5 days?"}, "near": [21.31, -157.86], "ahead": 120, "expected": {"peak_gust_kmh": 60.5, "precipitation_mm": 5.5, "risk_score": 0.33, "risk_level": "MODERATE"}},
+ {"id": "coordinates", "params": {"question": "Storm risk at 61.99,-6.77 for the next 72 hours"}, "near": [61.99, -6.77], "ahead": 72, "expected": {"peak_gust_kmh": 106.6, "precipitation_mm": 17.1, "risk_score": 0.75, "risk_level": "HIGH"}},
+ {"id": "bergen", "params": {"question": "Will there be a severe storm in Bergen, Norway in the next 72 hours?"}, "near": [60.39, 5.32], "ahead": 72, "expected": {"peak_gust_kmh": 72.4, "precipitation_mm": 54.1, "risk_score": 0.45, "risk_level": "MODERATE"}},
+ {"id": "safe-question", "params": {"question": "Is it safe from typhoons in Manila tomorrow?"}, "near": [14.6, 120.98], "day": 1, "expected": {"peak_gust_kmh": 33.5, "precipitation_mm": 5.5, "risk_score": 0.09, "risk_level": "LOW"}},
+ {"id": "half-hour-zone", "params": {"question": "What is the cyclone risk in Chennai over the next 24 hours?"}, "near": [13.09, 80.28], "ahead": 24, "edge": true, "expected": {"peak_gust_kmh": 38.2, "precipitation_mm": 0.0, "risk_score": 0.1, "risk_level": "LOW"}},
+ {"id": "too-far", "params": {"question": "Storm risk in Miami on 15 March 2027?"}, "verdict": "not_covered", "edge": true},
+ {"id": "no-place", "params": {"question": "Is a storm coming?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "unknown-place", "params": {"location": "Xqzzvtown"}, "verdict": "insufficient_input", "edge": true}
+]

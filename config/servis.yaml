@@ -974,13 +974,129 @@ servis:
     asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'not', '\w+n''t']
     compute: "which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers"
     sources: "Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9"
-# Reserve intents. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md).
+# Reserves. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md). It is built and tested like the others, but it answers
+# nobody and is not registered until its `hidup` is true; then it belongs to the catalogue above.
 rizab:
-  - STORM_ALERT_GENERAL
-  - LIVE_PORT_CONGESTION_GENERAL
-  - ONCHAIN_METRIC_VERIFY_GENERAL
-  - MALWARE_DETECTION_HASH
-  - TRANSACTION_RISK_GENERAL
-  - ROUTE_ETA_GENERAL
-  - SMART_CONTRACT_AUDIT_GENERAL
-  - VESSEL_TELEMETRY_VERIFY_GENERAL
+  - name: storm-alert
+    module: storm_alert
+    slug: gantang-storm-alert
+    wave: R
+    hidup: false
+    register: STORM_ALERT_GENERAL
+    later: []
+    asks_opposite: [safe, calm, clear, fair, quiet, 'not', '\w+n''t']
+    options:
+      # [value, score] points, straight lines between them. Gusts: 62 = Beaufort 8 (gale), 89 = 10 (storm), 118 = hurricane force, 154 = category 2.
+      gust_kmh: [[0, 0], [39, 0.1], [62, 0.35], [89, 0.6], [118, 0.85], [154, 1]]
+      rain_mm_24h: [[0, 0], [10, 0.1], [30, 0.35], [60, 0.6], [100, 0.8], [200, 1]]
+      thunder: {95: 0.35, 96: 0.5, 99: 0.6}      # WMO weather codes: thunderstorm, with slight hail, with heavy hail
+      alert_floor: {Extreme: 0.85, Severe: 0.6, Moderate: 0.35, Minor: 0.3}   # severity words of the US National Weather Service
+      alert_words: [storm, hurricane, tornado, typhoon, wind, gale, flood, blizzard, squall]
+      levels: [[LOW, 0.3], [MODERATE, 0.6], [HIGH, 0.8], [SEVERE, 1.01]]
+      storm_words: '(?i)\b(?:storms?|hurricanes?|typhoons?|cyclones?|tornado(?:es)?|thunderstorms?|severe|risk|alerts?|warnings?|tropical)\b'   # capitalised in questions, never a place
+      asks_yes_no: '\W*(?:is|are|will|does|do|has|should|could|can)\b'
+    compute: "risk_score = highest of three fixed tables (strongest gust, precipitation per 24 h, thunder) over the window, raised by an active US National Weather Service warning"
+    sources: "Open-Meteo hourly forecast; US National Weather Service alerts"
+  - name: port-congestion
+    module: port_congestion
+    slug: gantang-port-congestion
+    wave: R
+    hidup: false
+    register: LIVE_PORT_CONGESTION_GENERAL
+    later: []
+    options:
+      load: [0.8, 0.95, 1.1]       # lower limits of moderate, high, severe: the last week against the 95th percentile of the year's weeks
+      wait_h: [8, 24, 72]          # the same steps for the waiting time
+      ais_countries: [Finland, Estonia]   # where Fintraffic's receivers hear the anchorages
+      anchor_km: 15               # at 30 the anchorage of Porvoo was counted for Helsinki
+      names: {long beach: Los Angeles, shenzhen: Shekou, nhava sheva: Mumbai, jakarta: Tanjung Priok, ho chi minh city: Cat Lai, saigon: Cat Lai, haiphong: Hai Phong,
+              new jersey: New York, pusan: Busan, genoa: Genova}   # names in questions -> how a name in the list begins
+      heard_min: 5                 # fewer ships than this near the port = not covered
+    compute: "load = ship calls a day in the last week / 95th percentile of the year's weeks; wait_hours = ships waiting / calls a day x 24"
+    sources: "IMF PortWatch daily port calls; Fintraffic Digitraffic AIS"
+  - name: onchain-metric
+    module: onchain_metric
+    slug: gantang-onchain-metric
+    wave: R
+    hidup: false
+    register: ONCHAIN_METRIC_VERIFY_GENERAL
+    later: []
+    options:
+      nodes: {ethereum: [archive-ethereum, archive-ethereum-2], polygon: [archive-polygon, archive-polygon-2], arbitrum: [archive-arbitrum, archive-arbitrum-2]}
+    compute: "balance_gwei = eth_getBalance at the block / 10^9; tx_count = eth_getTransactionCount at the block; a claimed balance is compared with it"
+    sources: "public archive nodes of Ethereum, Polygon and Arbitrum"
+  - name: malware-hash
+    module: malware_hash
+    slug: gantang-malware-hash
+    wave: R
+    hidup: false
+    register: MALWARE_DETECTION_HASH
+    later: []
+    asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'known good', 'not', '\w+n''t']
+    options:
+      trust_min: 50        # CIRCL hashlookup trust from which a file counts as known from a software release
+      common: [e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, da39a3ee5e6b4b0d3255bfef95601890afd80709, d41d8cd98f00b204e9800998ecf8427e]   # the empty file; its recorded names mean nothing
+      test_files: [275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f, 3395856ce81f2b7382dee72602f798b642f14140, 44d88612fea8a8f36de82e1278abb02f]   # EICAR
+    compute: "malicious = a malware collection marks the hash in CIRCL hashlookup, or antivirus engines detect it in the Malware Hash Registry and it is not known from a release"
+    sources: "CIRCL hashlookup; Team Cymru Malware Hash Registry over DNS"
+  - name: tx-risk
+    module: tx_risk
+    slug: gantang-tx-risk
+    wave: R
+    hidup: false
+    register: TRANSACTION_RISK_GENERAL
+    later: []
+    options:
+      bands: [[LOW, 0.3], [MEDIUM, 0.6], [HIGH, 0.85], [CRITICAL, 1.01]]
+      weights: {sanctioned_address: 0.95, poisoning: 0.6, approval_for_all: 0.5, unlimited_approval: 0.35, unpublished_code: 0.25, just_under_limit: 0.35, large_value: 0.2, failed: 0.1}
+      currencies: [ETH, USDT, USDC, ARB, BSC, ETC]   # files of the OFAC address list that hold 0x addresses
+      chain_ids: {ethereum: 1, polygon: 137, base: 8453, arbitrum: 42161}
+      large_native: {ETH: 100, POL: 1000000}
+      large_amount: 50000
+      just_under: [9000, 10000]
+      red_flags:   # words in a description -> weight; a "no" shortly before a word switches it off
+        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|device)', 'never (?:paid|used|seen) before']}
+        urgency: {weight: 0.25, says: "pressure to act fast", words: ['urgent(?:ly)?', 'immediately', 'right away', 'act now', 'asap']}
+        gift_or_crypto: {weight: 0.4, says: "a payment that cannot be called back", words: ['gift cards?', 'crypto (?:exchange|wallet|atm)', 'bitcoin atm', 'wire to an? individual', 'western union', 'moneygram']}
+        odd_hour: {weight: 0.15, says: "an unusual hour", words: ['[1-4](?::\d\d)? ?am', '0[1-4]:\d\d', 'middle of the night', 'midnight', 'unusual (?:hour|time)']}
+        odd_place: {weight: 0.3, says: "an unusual place", words: ['(?:foreign|different|new|unusual|high[- ]risk) (?:country|location|jurisdiction|city)', 'vpn', 'tor', 'mismatch\w*', 'ip address (?:in|from)']}
+        many_tries: {weight: 0.35, says: "many tries in a short time", words: ['(?:multiple|several|repeated|many) (?:\w+ )?(?:attempts|declines|declined|failed|transactions|transfers|payments|purchases)', 'declined (?:twice|\d+ times)', 'within (?:minutes|an hour|the hour)', 'rapid(?:ly)?', 'split into']}
+        unusual_size: {weight: 0.3, says: "an amount out of pattern", words: ['(?:unusually|much) (?:large|larger|high|higher)', '\d+ ?x (?:the|their|his|her) (?:usual|average|normal)', '\d+ times (?:the|their|his|her|larger|higher)', 'out of (?:pattern|character)']}
+        known_bad: {weight: 0.9, says: "a link to a known bad party", words: ['mixer', 'tornado cash', 'sanctioned', 'blacklisted', 'darknet', 'dark web', 'stolen', 'hacked', 'phishing', 'scam(?:mer)?', 'ransom\w*']}
+    compute: "risk_score = 1 - product of (1 - weight) over the signals found: sanctioned address, open approvals, poisoned transfers, unpublished code, failure, size, or red flags in a description"
+    sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; OFAC sanctioned addresses; Sourcify"
+  - name: route-eta
+    module: route_eta
+    slug: gantang-route-eta
+    wave: R
+    hidup: false
+    register: ROUTE_ETA_GENERAL
+    later: []
+    options: {snap_max_m: 5000}   # an end farther than this from any road gets no figure
+    compute: "duration = driving time in seconds of the fastest car route between the coordinates of the two places, with the distance and how far each end lies from a road"
+    sources: "OSRM on OpenStreetMap roads (FOSSGIS); GeoNames through Open-Meteo"
+  - name: contract-audit
+    module: contract_audit
+    slug: gantang-contract-audit
+    wave: R
+    hidup: false
+    register: SMART_CONTRACT_AUDIT_GENERAL
+    later: []
+    options:
+      keep_spacing: true
+      told_max: 4
+      source_max: 60000
+      chain_ids: {ethereum: 1, polygon: 137, base: 8453, arbitrum: 42161}
+      powers: '(?i)(?:_?mint|issue|pause|unpause|upgrade\w*|blacklist|addBlackList|removeBlackList|destroyBlackFunds|freeze\w*|setOwner|transferOwnership|setFee\w*|setParams|setTax\w*|changeAdmin|deprecate|configureMinter|updateMasterMinter|rescue\w*|sweep\w*|withdrawAll|emergency\w*)$'
+    compute: "eleven rules on Solidity source with SWC numbers and lines; for an address: published source, compiler, proxy, owner and privileged functions"
+    sources: "source in the question; public RPC of Ethereum, Polygon, Base and Arbitrum; Sourcify"
+  - name: vessel-position
+    module: vessel_position
+    slug: gantang-vessel-position
+    wave: R
+    hidup: false
+    register: VESSEL_TELEMETRY_VERIFY_GENERAL
+    later: []
+    options: {fresh_min: 60, speed_close_kn: 1.0}
+    compute: "speed over ground, course and position from the newest AIS report of the ship; a claimed speed agrees within 1 knot"
+    sources: "Fintraffic Digitraffic AIS (northern Baltic Sea)"

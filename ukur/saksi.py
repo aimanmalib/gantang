@@ -17,6 +17,7 @@ import certifi
 
 RPC = {"ethereum": "https://ethereum-rpc.publicnode.com", "polygon": "https://polygon-bor-rpc.publicnode.com", "base": "https://base-rpc.publicnode.com",
        "arbitrum": "https://arb1.arbitrum.io/rpc"}
+ARCHIVE = {"ethereum": "https://rpc.mevblocker.io", "polygon": "https://polygon.gateway.tenderly.co", "arbitrum": "https://arb-pokt.nodies.app"}   # state of old blocks
 LIST_FILES = ("sdn.csv", "sdn-alias.csv", "consolidated.csv", "consolidated-alias.csv", "eu.csv", "uk.csv")
 
 
@@ -57,8 +58,18 @@ def dig_txt(name):
 
 
 def cast(arguments, chain):
-    """`cast` with its arguments, on one chain. The answer is kept word for word."""
-    return output(os.path.expanduser(os.environ.get("CAST", "~/.foundry/bin/cast")), *arguments, "--rpc-url", RPC[chain])
+    """`cast` with its arguments, on one chain. The answer is kept word for word; an error is asked once more, at the node that keeps old data."""
+    command, text = os.path.expanduser(os.environ.get("CAST", "~/.foundry/bin/cast")), ""
+    for node in (ARCHIVE[chain],) * 2 if "--block" in arguments else (RPC[chain], ARCHIVE.get(chain, RPC[chain])):
+        text = output(command, *arguments, "--rpc-url", node)
+        if not text.startswith("Error") and '"success":false' not in text:
+            break
+    return text
+
+
+def registry(digests):
+    """{hash: what `dig` prints for it at the Team Cymru Malware Hash Registry}, asked at Google's resolver; the service asks Cloudflare's."""
+    return {value: output("dig", "+short", "TXT", f"{value}.malware.hash.cymru.com", "@8.8.8.8") for value in digests}
 
 
 def filtered(host):

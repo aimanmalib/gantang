@@ -717,3 +717,26 @@ eighteen services of wave 3 met the local judge (the grading model of the networ
 - `skrip/pantau_luar.py` checks the public address from a machine outside the host every five minutes. An outside machine that cannot be reached is no reading, not a failure of the service.
 - `URL_SCAN_VERDICT` and `THREAT_INTELLIGENCE_INDICATOR` are scored on a yes or no, so the gate needs a second publisher for them: CleanBrowsing's security filter for names and Stop Forum
   Spam for addresses. All seven keys the network asks about agree with `url-lists` and `threat-ip`.
+
+## D60. Eight reserves are built, tested and switched off
+
+A service that the network refuses three times is withdrawn, and a reserve takes its place. A replacement written on that day would be written in a hurry, so the eight are built now.
+
+- **The switch.** The `rizab` list in `config/servis.yaml` has the fields of a service and `hidup: false`. `services()` gives the catalogue plus the reserves that are switched on;
+  `katalog.spare()` gives the rest to the tests. A reserve that is off is not in `/healthz`, answers 404 and has no YAML. No reserve shares an intent with a service.
+- **What each one computes**
+
+  | Reserve | Answer | Limit that is said in the reply |
+  |---|---|---|
+  | `storm-alert` | the highest of three fixed tables (gust, precipitation, thunder), raised by a US warning in force | official warnings are read for the United States only |
+  | `port-congestion` | last week's ship calls against the port's own year; the wait from ships stated as waiting and calls a day | no public source counts waiting ships, so the wait is empty unless the question gives the count |
+  | `onchain-metric` | native balance and transaction count at a past block, and whether a claimed balance agrees | Ethereum, Polygon and Arbitrum only |
+  | `malware-hash` | two registries; a file known from a software release is not malware, whatever the detection rate | an unknown hash is unknown, not clean |
+  | `tx-risk` | 1 - product of (1 - weight) over named signals in the receipt, or red flags in a description | the weights are our own rules, not a probability |
+  | `route-eta` | driving time of the fastest car route | no live traffic |
+  | `contract-audit` | eleven rules on Solidity source; for an address: source, compiler, proxy, owner, powers | rules find known patterns and do not replace an audit |
+  | `vessel-position` | the newest AIS report, and whether a claimed speed agrees | the northern Baltic Sea only; a ship elsewhere is "not heard" |
+
+- **The empty file.** The Malware Hash Registry gives the empty file a detection rate of 91 %. This is why a file known from releases outranks the registry.
+- **The anchorage.** The first radius around a port was 30 km, and the second path showed ships of Porvoo counted for Helsinki. It is 15 km now.
+- **Not done here.** The reserves have not met the local judge, and their wording may change when one is needed. The terms of two node operators could not be read (`docs/SOURCES.md`).

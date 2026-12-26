@@ -33,8 +33,21 @@ def resolvers():
 
 
 @cache
+def _catalogue():
+    return _yaml("servis.yaml")
+
+
+@cache
 def services():
-    return _yaml("servis.yaml")["servis"]
+    """The catalogue: the 48 services, then every reserve that has been switched on."""
+    held = _catalogue()
+    return held["servis"] + [entry for entry in held["rizab"] if entry["hidup"]]
+
+
+@cache
+def reserves():
+    """Reserves still switched off: built and tested like the others, but not served and not registered."""
+    return [entry for entry in _catalogue()["rizab"] if not entry["hidup"]]
 
 
 @cache

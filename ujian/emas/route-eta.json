@@ -1,0 +1,14 @@
+[
+ {"id": "london-manchester", "params": {"question": "How long does it take to drive from London to Manchester?"}, "ends": [[51.51, -0.13], [53.48, -2.24]], "expected": {"duration": 14759, "distance_km": 321.8}},
+ {"id": "params-only", "params": {"origin": "Berlin", "destination": "Munich"}, "ends": [[52.524, 13.411], [48.137, 11.575]], "expected": {"duration": 21329, "distance_km": 586.3}},
+ {"id": "reversed-order", "params": {"question": "Can I get to Boston from New York in 3 hours?"}, "ends": [[40.71, -74.01], [42.36, -71.06]], "expected": {"duration": 16951, "distance_km": 344.3}},
+ {"id": "penang", "params": {"question": "Driving time from Kuala Lumpur to Ipoh?"}, "ends": [[3.14, 101.69], [4.58, 101.08]], "expected": {"duration": 8821, "distance_km": 196.4}},
+ {"id": "between", "params": {"question": "What is the driving time between Paris and Lyon?"}, "ends": [[48.85, 2.35], [45.75, 4.85]], "expected": {"duration": 17779, "distance_km": 465.3}},
+ {"id": "coordinates", "params": {"question": "ETA from 52.5200,13.4050 to 48.1370,11.5750"}, "ends": [[52.52, 13.405], [48.137, 11.575]], "expected": {"duration": 21233, "distance_km": 585.6}},
+ {"id": "sydney-canberra", "params": {"question": "How many hours is the drive from Sydney to Canberra, Australia?"}, "ends": [[-33.87, 151.21], [-35.28, 149.13]], "expected": {"duration": 12792, "distance_km": 292.4}},
+ {"id": "channel-tunnel", "params": {"question": "Drive time from London to Brussels"}, "ends": [[51.51, -0.13], [50.85, 4.35]], "edge": true, "expected": {"duration": 16660, "distance_km": 371.6}},
+ {"id": "return-way", "params": {"question": "How long to drive from Manchester to London?"}, "ends": [[53.48, -2.24], [51.51, -0.13]], "edge": true, "expected": {"duration": 14672, "distance_km": 321.9}},
+ {"id": "over-the-ocean", "params": {"question": "ETA from Paris, France to New York by car"}, "verdict": "no_route", "edge": true},
+ {"id": "one-end", "params": {"question": "How long is the drive to Manchester?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "unknown-place", "params": {"origin": "Xqzzvtown", "destination": "London"}, "verdict": "insufficient_input", "edge": true}
+]

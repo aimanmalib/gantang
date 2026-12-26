@@ -8,7 +8,7 @@ import pytest
 
 from app import run
 from teras import balasan, katalog
-from ukur import laluan_kedua, laluan_kedua_3c
+from ukur import laluan_kedua, laluan_kedua_3c, laluan_kedua_r
 from ukur.gerbang import wrong
 from ukur.rakaman import Replay
 
@@ -16,13 +16,15 @@ FOLDER = Path(__file__).resolve().parent / "emas"
 FILES = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted(FOLDER.glob("*.json"))}
 CASES = [pytest.param(name, case, id=f"{name}:{case['id']}") for name, cases in FILES.items() for case in cases]
 
+BUILT = katalog.live() | katalog.spare()
+
 
 def ask(name, params, drop=()):
-    return asyncio.run(run(katalog.live()[name], params, Replay(name, drop)))
+    return asyncio.run(run(BUILT[name], params, Replay(name, drop)))
 
 
-def test_every_live_service_has_golden_cases():
-    assert set(katalog.live()) <= set(FILES)
+def test_every_built_service_has_golden_cases():
+    assert set(BUILT) <= set(FILES)
     for name, cases in FILES.items():
         assert len(cases) >= 10 and sum(bool(case.get("edge")) for case in cases) >= 3, name
         assert len({case["id"] for case in cases}) == len(cases), name
@@ -40,7 +42,7 @@ def test_expected_values_come_from_the_second_path(name, case):
 
 
 def test_second_path_imports_nothing_from_the_services():
-    for part, allowed in ((laluan_kedua, {"ukur.laluan_kedua_3c"}), (laluan_kedua_3c, set())):
+    for part, allowed in ((laluan_kedua, {"ukur.laluan_kedua_3c", "ukur.laluan_kedua_r"}), (laluan_kedua_3c, set()), (laluan_kedua_r, set())):
         tree = ast.parse(Path(part.__file__).read_text(encoding="utf-8"))
         names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         names |= {f"{node.module}.{alias.name}" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) for alias in node.names}

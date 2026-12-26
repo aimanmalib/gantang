@@ -1,0 +1,207 @@
+"""Risk of one transaction: named signals with fixed weights, read from the receipt on chain or from the details written in the question."""
+
+import asyncio
+import re
+
+from teras import evm
+from teras.balasan import missing, reply
+from teras.klien import SourceDown
+from teras.silang import checksum
+
+VERSION = "1.0.0"
+METHOD = (
+    "With a hash: the transaction, its receipt and the code of its receiver are read on the chain that holds it, and tested for an address on the OFAC sanctions list, "
+    "unlimited token approvals, approvals for a whole NFT collection, zero-value token transfers in the name of somebody else (address poisoning), a receiver contract "
+    "without published source, a failed call and a large value. With details in words: red flags from a fixed list. Each signal has a fixed weight; risk_score = 1 - "
+    "product of (1 - weight), and LOW, MEDIUM, HIGH and CRITICAL are fixed bands of it."
+)
+WHY_DISTINCT = "Names every signal with the weight it carries, so the score can be worked out by hand, and reads approvals and poisoned transfers from the receipt itself."
+EXAMPLE = "What is the risk of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on Ethereum?"
+HASH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64}(?![0-9a-zA-Z])")
+HEXISH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]+")
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
+FOR_ALL = "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31"
+AMOUNT = re.compile(
+    r"(?:(?:US)?[$€£]|\b(?:USD|EUR|GBP)\s?)\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\b"
+    r"|(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\s?(?:USD|EUR|GBP|USDC|USDT|dollars|euros|pounds)\b",
+    re.I,
+)
+SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6}
+DENIED = re.compile(r"\b(?:no|not|never|without|none|isn't|wasn't|nothing)\s+(?:\w+\s+){0,2}$", re.I)
+
+
+def short(address):
+    return f"{address[:6]}…{address[-4:]}"
+
+
+def grade(signals, bands):
+    """(score, level) of the signals [(name, weight, detail)]."""
+    left = 1.0
+    for _, weight, _ in signals:
+        left *= 1 - weight
+    score = round(1 - left, 2)
+    return score, next(label for label, upper in bands if score < upper)
+
+
+async def find(client, chains, tx_hash):
+    """(chain, transaction, receipt, evidence) or (None, chains that did not answer). A null is asked again past the cache before it counts."""
+
+    async def one(chain):
+        source = evm.settings()["chains"][chain]["source"]
+        sent, reading = await client.rpc(source, "eth_getTransactionByHash", [tx_hash])
+        if not sent:
+            return None
+        receipt, _ = await client.rpc(source, "eth_getTransactionReceipt", [tx_hash])
+        if not receipt and sent.get("blockNumber"):
+            receipt, _ = await client.rpc(source, "eth_getTransactionReceipt", [tx_hash], mark=2)
+        return chain, sent, receipt, reading.evidence()
+
+    done = await asyncio.gather(*(one(chain) for chain in chains), return_exceptions=True)
+    for item in done:
+        if isinstance(item, Exception) and not isinstance(item, SourceDown):
+            raise item
+    held = next((item for item in done if isinstance(item, tuple)), None)
+    return held, [chain for chain, item in zip(chains, done, strict=True) if isinstance(item, SourceDown)]
+
+
+async def sanctioned(client, currencies):
+    """({address in lower case}, [evidence]) of the EVM addresses in the published copy of the OFAC list, one file per currency."""
+    readings = await asyncio.gather(*(client.fetch("ofac-addresses", path=f"/sanctioned_addresses_{code}.txt") for code in currencies))
+    held = {line.strip().lower() for reading in readings for line in reading.body.decode("ascii", "replace").splitlines()}
+    return {line for line in held if evm.ADDRESS.fullmatch(line)}, [readings[0].evidence()]
+
+
+def from_logs(logs, sender):
+    """What the receipt's events show: [(signal, detail)], and every address in a transfer or approval."""
+    found, parties = [], set()
+    for log in logs:
+        topics = [topic.lower() for topic in log["topics"]]
+        if len(topics) < 3 or topics[0] not in (TRANSFER, APPROVAL, FOR_ALL):
+            continue
+        first, second = f"0x{topics[1][-40:]}", f"0x{topics[2][-40:]}"
+        parties |= {first, second}
+        value = int(log["data"], 16) if len(log["data"]) > 2 else 0
+        token = short(checksum(log["address"][2:]))
+        if topics[0] == APPROVAL and len(topics) == 3 and value >= 2**255:
+            found.append(("unlimited_approval", f"unlimited approval of token {token} to {short(checksum(second[2:]))}"))
+        elif topics[0] == FOR_ALL and value:
+            found.append(("approval_for_all", f"control over every NFT of {token} given to {short(checksum(second[2:]))}"))
+        elif topics[0] == TRANSFER and len(topics) == 3 and value == 0 and first != sender and int(first, 16):
+            found.append(("poisoning", f"a zero-value transfer of token {token} in the name of {short(checksum(first[2:]))}, who did not send it"))
+    kept = {}
+    for name, detail in found:
+        kept.setdefault(name, detail)  # one signal of a kind counts once, however many events repeat it
+    return list(kept.items()), parties
+
+
+async def on_chain(ask, client, tx_hash):
+    rule, text = ask.options, " ".join((ask.get("transaction"), ask.question))
+    named = evm.chains_in(HEXISH.sub(" ", text))
+    chains = named or list(evm.settings()["chains"])
+    held, down = await find(client, chains, tx_hash)
+    if held is None:
+        if len(down) == len(chains):
+            raise SourceDown("none of the chains could be read")
+        where = ", ".join(chain.capitalize() for chain in chains if chain not in down)
+        return reply(
+            f"No risk grade: transaction {short(tx_hash)} was not found on {where}.",
+            verdict="not_found",
+            method=METHOD,
+            confidence="none",
+            fields=dict.fromkeys(("risk_level", "risk_score", "summary")) | {"signals": []},
+            limitations=[*([f"Not read: {', '.join(down)}."] if down else []), "It may be on a chain that is not read here, or not yet in a block."],
+        )
+    chain, sent, receipt, evidence = held
+    source, native = evm.settings()["chains"][chain]["source"], evm.settings()["chains"][chain]["native"]
+    sender, receiver, value = sent["from"].lower(), (sent.get("to") or "").lower(), int(sent["value"], 16) / 1e18
+    seen, parties = from_logs((receipt or {}).get("logs") or [], sender)
+    signals, evidence, notes = [(name, rule["weights"][name], detail) for name, detail in seen], [evidence], []
+    try:
+        listed, sources = await sanctioned(client, rule["currencies"])
+        evidence += sources
+        hits = sorted(({sender, receiver} | parties) & listed)
+        if hits:
+            signals.insert(0, ("sanctioned_address", rule["weights"]["sanctioned_address"], f"{checksum(hits[0][2:])} is on the OFAC sanctions list"))
+    except SourceDown as reason:
+        notes.append(f"The sanctions list was not read: {reason}.")
+    code = (await client.rpc(source, "eth_getCode", [receiver, "latest"]))[0] if receiver else "0x"
+    if code and len(code) > 2 and not code.startswith("0xef0100"):
+        published = await client.fetch("sourcify", path=f"/{rule['chain_ids'][chain]}/{checksum(receiver[2:])}", empty=404)
+        evidence.append(published.evidence())
+        if not published.json().get("match"):
+            signals.append(
+                (
+                    "unpublished_code",
+                    rule["weights"]["unpublished_code"],
+                    f"the receiving contract {short(checksum(receiver[2:]))} has no published source on Sourcify",
+                )
+            )
+    if receipt and receipt.get("status") == "0x0":
+        signals.append(("failed", rule["weights"]["failed"], "the transaction failed on chain"))
+    if value >= rule["large_native"][native]:
+        signals.append(("large_value", rule["weights"]["large_value"], f"a large value, {value:,.4g} {native}"))
+    if not sent.get("blockNumber"):
+        notes.append("The transaction is not in a block yet, so its events could not be read.")
+    subject = f"transaction {short(tx_hash)} on {chain.capitalize()}"
+    return graded(
+        subject,
+        signals,
+        rule,
+        evidence,
+        notes,
+        ["Only what the chain records is judged. Whether the person behind an address is honest is not on the chain."],
+        chain=chain,
+        tx_hash=tx_hash,
+        sender=checksum(sender[2:]),
+        receiver=checksum(receiver[2:]) if receiver else None,
+        value_native=value,
+    )
+
+
+def in_words(text, rule):
+    """[(signal, weight, detail)] for the red flags written in a description."""
+    lowered, found = text.lower(), []
+    for name, flag in rule["red_flags"].items():
+        for pattern in flag["words"]:
+            hit = next((m for m in re.finditer(rf"\b(?:{pattern})\b", lowered) if not DENIED.search(lowered[max(0, m.start() - 40) : m.start()])), None)
+            if hit:
+                found.append((name, flag["weight"], f'{flag["says"]} ("{hit.group()}")'))
+                break
+    amounts = [float((m[1] or m[3]).replace(",", "")) * SCALE.get((m[2] or m[4] or "").lower(), 1) for m in AMOUNT.finditer(text)]
+    low, high = rule["just_under"]
+    if any(low <= amount < high for amount in amounts):
+        found.append(("just_under_limit", rule["weights"]["just_under_limit"], f"an amount just under the usual reporting limit of {high:,}"))
+    if any(amount >= rule["large_amount"] for amount in amounts):
+        found.append(("large_value", rule["weights"]["large_value"], f"a large amount, {max(amounts):,.0f}"))
+    return found, amounts
+
+
+def graded(subject, signals, rule, evidence, notes, limits_, **details):
+    score, level = grade(signals, rule["bands"])
+    listed = "; ".join(detail for _, _, detail in signals)
+    summary = f"{level} risk (score {score:g} of 1) for {subject}: {listed or 'none of the risk signals tested is present'}."
+    return reply(
+        summary,
+        verdict=level,
+        method=METHOD,
+        confidence="partial" if notes else "single" if evidence else "computed",
+        fields={"risk_level": level, "risk_score": score, "signals": [detail for _, _, detail in signals], "summary": summary},
+        weights={name: weight for name, weight, _ in signals},
+        evidence=evidence,
+        limitations=[*notes, *limits_, "The weights are fixed rules of this service, not a probability."],
+        **details,
+    )
+
+
+async def answer(ask, client):
+    text = " ".join(part for part in (ask.get("transaction"), ask.question) if part)
+    if found := HASH.search(text):
+        return await on_chain(ask, client, found.group().lower())
+    if odd := next((m for m in HEXISH.finditer(text) if len(m.group()) not in (42,) and len(m.group()) > 20), None):
+        return missing([f"a whole transaction hash (0x and 64 hex digits; {odd.group()[:10]}… has {len(odd.group()) - 2})"], EXAMPLE, METHOD)
+    signals, amounts = in_words(text, ask.options)
+    if not signals and not amounts:
+        return missing(["the transaction hash (0x followed by 64 hex digits), or its details: amount, receiver, what is unusual"], EXAMPLE, METHOD)
+    notes = ["Judged from the description alone: only red flags written in it can be seen. Nothing was looked up."]
+    return graded("the transaction described", signals, ask.options, [], notes, [])

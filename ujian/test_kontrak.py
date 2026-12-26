@@ -1,4 +1,4 @@
-"""The reply contract over HTTP, for every service that is switched on and built."""
+"""The reply contract over HTTP, for every service that is built: the ones switched on and the reserves."""
 import json
 import logging
 import time
@@ -13,6 +13,8 @@ from teras.tetapan import intent_specs, limits, services
 from ukur.rakaman import Replay
 
 LIVE = sorted(katalog.live())
+SERVED = katalog.live() | katalog.spare()
+BUILT = sorted(SERVED)
 SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "fx-midrate": {"rate", "converted_amount"}, "dns-records": {"has_record"},
                "po-check": {"po_number", "verified", "status", "amount", "vendor"}, "patch-check": {"conclusion", "passed", "commit", "pipeline"},
                "test-regression": {"regression_found", "verdict", "failing_tests", "summary"},
@@ -42,12 +44,17 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "tvl": {"protocol_or_chain", "tvl_usd", "chain_tvl_usd", "as_of"},
                "travel-disruption": {"route_or_flight", "disrupted", "status", "delay_minutes", "reason"},
                "url-lists": {"url", "verdict", "detections", "summary", "safe"}, "threat-ip": {"malicious"}, "endpoint-health": set(),
-               "tx-receipt": {"tx_hash", "status", "from", "to", "block_number", "value_eth"}}
+               "tx-receipt": {"tx_hash", "status", "from", "to", "block_number", "value_eth"},
+               "storm-alert": {"location", "risk_score", "risk_level", "peak_gust_kmh", "precipitation_mm", "window"},
+               "port-congestion": {"port", "vessels_waiting", "wait_hours", "congestion_level", "as_of"},
+               "onchain-metric": {"balance_gwei", "address", "block", "chain", "tx_count"}, "malware-hash": {"malicious"},
+               "tx-risk": {"risk_level", "risk_score", "signals", "summary"}, "route-eta": {"duration"}, "contract-audit": set(),
+               "vessel-position": {"vessel", "speed_knots", "latitude", "longitude", "course_deg", "observed_at"}}
 
 
 @pytest.fixture(scope="module")
 def http():
-    return {name: TestClient(create_app(Replay(name)), raise_server_exceptions=False) for name in LIVE}
+    return {name: TestClient(create_app(Replay(name), SERVED if name in katalog.spare() else None), raise_server_exceptions=False) for name in BUILT}
 
 
 def test_healthz_names_the_running_commit(http, monkeypatch):
@@ -60,7 +67,7 @@ def test_healthz_lists_the_live_services(http):
     assert body["ok"] and body["live"] == LIVE and len(LIVE) + body["pending"] == sum(entry["hidup"] for entry in services())
 
 
-@pytest.mark.parametrize("name", LIVE)
+@pytest.mark.parametrize("name", BUILT)
 def test_a_question_alone_is_enough(http, name):
     case = next(c for c in golden(name) if "question" in c["params"] and "expected" in c)
     reply = http[name].get(f"/m/{name}", params=case["params"])
@@ -69,14 +76,14 @@ def test_a_question_alone_is_enough(http, name):
     assert body["service"] == name and body["version"]
 
 
-@pytest.mark.parametrize("name", [name for name in LIVE if katalog.live()[name].params()])  # one intent names no parameters
+@pytest.mark.parametrize("name", [name for name in BUILT if SERVED[name].params()])  # one intent names no parameters
 def test_parameters_alone_are_enough(http, name):
     case = next(c for c in golden(name) if "question" not in c["params"] and "expected" in c)
     reply = http[name].get(f"/m/{name}", params=case["params"])
     assert reply.status_code == 200 and balasan.problems(reply.json()) == [] and reply.json()["confidence"] > 0
 
 
-@pytest.mark.parametrize("name", LIVE)
+@pytest.mark.parametrize("name", BUILT)
 def test_missing_input_is_a_200_that_names_the_field(http, name):
     for params in ({}, {"question": ""}, {"question": "???"}, {"unknown": "x"}):
         reply = http[name].get(f"/m/{name}", params=params)
@@ -85,7 +92,7 @@ def test_missing_input_is_a_200_that_names_the_field(http, name):
         assert body["verdict"] == "insufficient_input" and body["missing"] and body["missing"][0] in body["answer"]
 
 
-@pytest.mark.parametrize("name", LIVE)
+@pytest.mark.parametrize("name", BUILT)
 def test_odd_input_never_breaks_the_reply(http, name):
     odd = ["\x00\ud7ff", "9" * 400, "$" * 50, "1/0 -- 2/2/2 %%%", "a." * 300, "::::", "(((" * 40, "x" * (limits()["max_question_chars"] + 1), "€1e999 USD EUR"]
     for text in odd:
@@ -97,10 +104,11 @@ def test_odd_input_never_breaks_the_reply(http, name):
 REPEATED = ["1 units ", "invoice 5 units at $5 ledger ,", "1" + " " * 50, "a.", "1,", "$5 in of for ", "a-", "how many euro per ", "received the ",
             "$5 total ", "1 has been ", "A-1 $5 and ", "invoice 1001 $5 ", "$5 for ", "We paid $5. ", ". ", '"', "a:", "we paid $5 more ", "the payment of $5 cleared, ",
             "8% tax added in the ledger ", "word ", "the credit left $5 and ", "Acme ", "the ledger was $5 now ",
-            "the $5 credit applies ", "the $5 credit is applied on the invoice ", "on Friday we got the $5 credit issued on the invoice "]
+            "the $5 credit applies ", "the $5 credit is applied on the invoice ", "on Friday we got the $5 credit issued on the invoice ",
+            "contract A { ", "function f() public { ", "x.call{value: 1}(\"\"); ", "Port of ", "from A to ", "0x", "/* ", "A B ", "25 ships ", "wire $5 to a new "]
 
 
-@pytest.mark.parametrize("name", LIVE)
+@pytest.mark.parametrize("name", BUILT)
 def test_long_repetitive_questions_do_not_hold_the_server(http, name):
     """Processor time, not wall time, so a busy machine does not change the result."""
     size = limits()["max_question_chars"]
@@ -110,10 +118,10 @@ def test_long_repetitive_questions_do_not_hold_the_server(http, name):
         assert time.process_time() - started < 1.5, part
 
 
-@pytest.mark.parametrize("name", LIVE)
+@pytest.mark.parametrize("name", BUILT)
 def test_parameters_and_fields_match_the_specification(http, name):
     described = {p["name"]: p for p in http[name].get("/openapi.json").json()["paths"][f"/m/{name}"]["get"]["parameters"]}
-    service = katalog.live()[name]
+    service = SERVED[name]
     specs = [intent_specs()[intent] for intent in service.intents()]
     for spec in specs:
         for param in spec["param"]:

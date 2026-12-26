@@ -1,0 +1,14 @@
+[
+ {"id": "by-mmsi", "params": {"question": "What is the current speed of the vessel with MMSI 230992580?"}, "mmsi": 230992580, "expected": {"speed_knots": 0.0, "latitude": 60.117988, "longitude": 20.29657, "observed_at": "2026-12-26T17:27:18Z", "mmsi": 230992580}},
+ {"id": "params-only", "params": {"vessel": "265004000"}, "mmsi": 265004000, "expected": {"speed_knots": 17.4, "latitude": 59.74909, "longitude": 23.829402, "observed_at": "2026-12-26T17:27:36Z", "mmsi": 265004000}},
+ {"id": "by-name", "params": {"question": "How fast is the ferry Silja Symphony moving?"}, "mmsi": 265004000, "expected": {"speed_knots": 17.4, "latitude": 59.74909, "longitude": 23.829402, "observed_at": "2026-12-26T17:27:36Z", "mmsi": 265004000}},
+ {"id": "by-imo", "params": {"question": "Where is the ship with IMO 9214379?"}, "mmsi": 230628000, "expected": {"speed_knots": 21.2, "latitude": 59.734508, "longitude": 24.713632, "observed_at": "2026-12-26T17:27:00Z", "mmsi": 230628000}},
+ {"id": "cinderella", "params": {"question": "Position and speed of Viking Cinderella"}, "mmsi": 230713000, "expected": {"speed_knots": 18.5, "latitude": 59.768847, "longitude": 23.97243, "observed_at": "2026-12-26T17:27:38Z", "mmsi": 230713000}},
+ {"id": "at-anchor", "params": {"question": "Is the vessel PERTH I moving?"}, "mmsi": 248550000, "expected": {"speed_knots": 0.3, "latitude": 59.857417, "longitude": 26.050347, "observed_at": "2026-12-26T17:26:30Z", "mmsi": 248550000}},
+ {"id": "claim-false", "params": {"question": "Is the vessel SVENDBORG moving at 14 knots?"}, "mmsi": 255805594, "claimed": 14, "expected": {"speed_knots": 0.5, "latitude": 61.184918, "longitude": 21.101402, "observed_at": "2026-12-26T17:25:47Z", "mmsi": 255805594, "matches_claim": false}},
+ {"id": "param-name", "params": {"vessel": "STAR SPIRIT"}, "mmsi": 311001906, "expected": {"speed_knots": 18.8, "latitude": 59.991142, "longitude": 27.030263, "observed_at": "2026-12-26T17:27:36Z", "mmsi": 311001906}},
+ {"id": "name-in-name", "params": {"question": "What is the speed of the ship BAM DESPINA?"}, "mmsi": 636027434, "edge": true, "expected": {"speed_knots": 0.1, "latitude": 59.856788, "longitude": 28.403297, "observed_at": "2026-12-26T17:23:14Z", "mmsi": 636027434}},
+ {"id": "bad-imo", "params": {"question": "Where is the vessel IMO 9214378?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "elsewhere", "params": {"question": "How fast is the MV Ever Given moving?"}, "verdict": "not_in_range", "edge": true},
+ {"id": "nothing-given", "params": {"question": "How fast is the ship going?"}, "verdict": "insufficient_input", "edge": true}
+]
