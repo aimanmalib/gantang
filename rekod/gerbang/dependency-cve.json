@@ -1,13 +1,13 @@
 {
  "service": "dependency-cve",
  "passed": true,
- "checked_at": "2026-12-25T21:48:34Z",
- "release": "dbdabcf13f32",
- "version": "1.1.0",
+ "checked_at": "2026-12-26T06:31:00Z",
+ "release": "6c42fc80b32c",
+ "version": "1.2.0",
  "register": "SECURITY_REVIEW_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/dependency-cve-v3.yaml",
-  "sha256": "0xce452367c1710af599fbe7bf5d64945bd2641d4902edbf346d6ec51ef3daa54c"
+  "url": "https://gantang.aimanmalib.com/yaml/dependency-cve-v4.yaml",
+  "sha256": "0x443b8dccb1d0f54f21a73f1d5bd60ea288cc4bbebf0444471d4fe4868a7cca2f"
  },
  "golden": {
   "cases": 11,
@@ -15,12 +15,12 @@
   "correct": 11
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-26.json",
   "runs": [
    {
     "judge": "adapter 1059",
     "cases": 10,
-    "passed": 9
+    "passed": 10
    }
   ]
  },
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.6,
-  "max_s": 3.7,
+  "p95_s": 1.05,
+  "max_s": 1.09,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

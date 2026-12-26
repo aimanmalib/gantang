@@ -1,13 +1,13 @@
 {
  "service": "sanctions-screen",
  "passed": true,
- "checked_at": "2026-12-25T21:47:58Z",
- "release": "dbdabcf13f32",
- "version": "1.0.3",
+ "checked_at": "2026-12-26T06:31:00Z",
+ "release": "6c42fc80b32c",
+ "version": "1.1.0",
  "register": "SANCTIONS_SCREENING_MATCH_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/sanctions-screen-v1.yaml",
-  "sha256": "0x7d8f2a5e73de207e3ee5246a66b5839c8cbedff2b1aa261418c635bd3e9b7e94"
+  "url": "https://gantang.aimanmalib.com/yaml/sanctions-screen-v2.yaml",
+  "sha256": "0x0325ab3819d25b3f9e355681b852777be1a449630a3fe2e4b161b28a0d339463"
  },
  "golden": {
   "cases": 15,
@@ -15,12 +15,12 @@
   "correct": 15
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-26.json",
   "runs": [
    {
     "judge": "adapter 1982",
     "cases": 10,
-    "passed": 8
+    "passed": 9
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.31,
-  "max_s": 1.6,
+  "p95_s": 0.61,
+  "max_s": 0.76,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

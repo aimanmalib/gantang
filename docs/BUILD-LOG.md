@@ -395,3 +395,21 @@
 - The previous push was refused by the secret scanner for an EDGAR search URL in a recording (`keysTyped=...`). Percent-encoding the query string did not
   help, because the scanner decodes it; recordings now keep it as words without `=`, and `ujian/test_rakaman.py` scans every recorded request, plain and decoded.
 - Sources refused on the day: Bose (403 to the refresh script), Best Buy, Home Depot, Lowe's, H&M, Sephora, Bunnings, Decathlon, Adidas (403). None is used.
+
+## 26 December 2026: the two refused services released again
+
+- Released `6c42fc80b32c`. It is the first release that holds the repairs of decision D55 and the code of wave 3, parts 1 and 2. The twelve wave-3 services answer at the public address,
+  but they have no judge sheets and no gate record yet, and none is registered.
+- Judge, on the answers the services give now (`rekod/hakim/2026-12-26.json`): `sanctions-screen` 9 of 10 (the miss is `company-suffix-other-way`), `dependency-cve` 10 of 10.
+  In one `dependency-cve` case (`no-advisory`) the judge ranked the bad answer above the good one, so that case says little.
+- Gate (`rekod/gerbang/`): both pass. Golden 15 of 15 and 11 of 11; p95 0.61 s and 1.05 s.
+- Both descriptors now say what the answer holds, which gives them a new version and hash. `updateMiner` on the same ids:
+
+  | Service | Id | Descriptor | Sent (UTC) | tx_hash |
+  |---|---|---|---|---|
+  | `sanctions-screen` | 7169 | v2 | 06:36:06 | `0xffbfc2731dc2c4e56053e8177a2d730b4234d0a02ff7f8460129b8e709daddf1` |
+  | `dependency-cve` | 7184 | v4 | 06:36:34 | `0x9b5f156bf4ae0cf068898e3a1f33213c4aef020de4b3daf5397834679258a143` |
+
+- At 06:45 UTC the node had read both new descriptors: `pending`, waiting for their scoring round.
+- `sla-math` listed the titles of the incidents it counted. It now lists the impact, start and end of each, which is what the sum needs, and the recording keeps no titles. Two breakages
+  in a temporary copy (a wrong end time, a product name removed from the list) each turned a test red; the untouched copy passed.
