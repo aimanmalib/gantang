@@ -74,6 +74,13 @@ def txt(*records, at=D):
     (f"What is selector k9 at {D}?", txt(), f"The TXT lookup for {D} succeeded (NOERROR) with 0 records. No SPF record is published. No DMARC record is "
      "published. No MX record is published."),
     ({"domain": D, "record_type": "A"}, {(D, "A"): ["192.0.2.1"]}, f"The A lookup for {D} succeeded (NOERROR) with 1 record."),
+    ({"domain": f"_dmarc.{D}", "record_type": "TXT"}, txt(DMARC, at=f"_dmarc.{D}"),
+     f"The TXT lookup for _dmarc.{D} succeeded (NOERROR) with 1 record: {DMARC}. DMARC policy is p=reject."),
+    ({"domain": f"k9._domainkey.{D}", "record_type": "TXT"}, txt("v=DKIM1; p=" + "M" * 300, at=f"k9._domainkey.{D}") | txt("v=DKIM1; p=MIGf", at=f"google._domainkey.{D}"),
+     f"The TXT lookup for k9._domainkey.{D} succeeded (NOERROR) with 1 record. DKIM keys are published for selector k9."),
+    ({"domain": D, "record_type": "MX"}, {(D, "MX"): ["10 a.example"]}, f"The MX lookup for {D} succeeded (NOERROR) with 1 record. Mail goes to a.example."),
+    ({"domain": D, "record_type": "ALL"}, txt(SPF), f"The TXT lookup for {D} succeeded (NOERROR) with 1 record. SPF ends -all and needs 1 of the 10 DNS lookups "
+     "allowed. No DMARC record is published. No MX record is published."),
     (f"Check the mail setup of {D}", txt(SPF) | txt(DMARC, at=f"_dmarc.{D}") | {(D, "MX"): ["10 a.example"]},
      f"The TXT lookup for {D} succeeded (NOERROR) with 1 record. SPF ends -all and needs 1 of the 10 DNS lookups allowed. DMARC policy is p=reject. "
      "Mail goes to a.example.")])

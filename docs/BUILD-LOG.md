@@ -565,3 +565,18 @@
 - Between 22:50 and 23:03 UTC the network approved four of the services it had refused or not yet decided: `gas-fee` 3 of 5, `grid-price` 3 of 3, `reserve-ratio` 4 of 5 and `wallet-balance` 5 of 5. That
   supports the cause in D61. The descriptors of `reserve-ratio`, `gas-fee`, `wallet-balance` and `tx-receipt` on chain still carry the texts of version 2: an update would put an approved service back in the
   queue for a change of wording. `endpoint-health` 7269 was updated under the same ID.
+
+## 26 December 2026: sixth release
+
+- The round of plain questions went on to services that are live. `token-supply` 1.1.0 read the newest block when the question named a past one, and said so only in the block number; it now reads that block
+  from an archive node, and knows the longer list of tokens. `hashprice` 1.1.0 computes from a hashrate, difficulty, reward and price that the question states instead of reading the newest block.
+  `payment-id` 1.0.1 takes an IBAN or a routing number in its one parameter; a routing number there used to be called a card number that is too short.
+- At 23:09 UTC the network refused `url-lists` a second time (1 of 4; the first time also 1 of 4). It answered all four and the verdicts were as meant, so the cause is taken to be the wording: the answer named
+  only the host ("github.com looks safe to visit") when the question gave a whole link, and put the age of the domain where the verdict and the number of detections were expected. Five wordings were each read
+  by the local judge on six kinds of link; the clearest one won on five. 2.1.0 names the link, the verdict and the detections; the age of the domain moved to a field and a note.
+- `weather` 1.1.1 finds "Phoenix, AZ", "Springfield, IL, USA" (it gave Missouri), airports by code or name, landmarks in a town, and coordinates written with degrees or labels: `teras/tempat.py`.
+- `mail-auth` 1.1.1 says what it found when asked for the TXT record at `_dmarc.` or `_domainkey.`, names the mail host for an MX lookup, and takes "ALL" and "dmarc_policy" as record types.
+- `depth-slippage` finds pools on Arbitrum by the names of the two tokens.
+- `depth-slippage` (3 of 3) and `wash-trading` (3 of 5) were approved at about 23:15 UTC, `tvl` (4 of 5), `defi-yield` (3 of 4) and `weather` (4 of 5) before that.
+- Local judge, ten cases each: `url-lists`, `token-supply` and `payment-id` 10; `weather`, `hashprice` and `depth-slippage` 9. Thirteen new guards were each broken in a copy; a test turned red every time.
+- The full gate caught a fault in the new place lookup: "How long is the drive to Manchester?" was tried as the name of a landmark. Only names written with capitals are shortened now.

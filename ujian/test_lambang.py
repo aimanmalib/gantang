@@ -266,3 +266,36 @@ def test_a_pair_of_coins_has_no_order(asked, found):
     rule = katalog.live()["defi-yield"].entry["options"]
     pools = [SimpleNamespace(project="p", chain="c", symbol=symbol) for symbol in ("USDC-WETH", "ETH-USDC", "USDC", "WETH")]
     assert [pool.symbol for pool in defi_yield.fitting(pools, {"project": set(), "symbol": {asked}, "chain": set()}, rule)] == found
+
+
+@pytest.mark.parametrize(
+    ("params", "start"),
+    [
+        ({"bin": "021000021", "question": "Which bank has this routing number?"}, "Yes, the routing number 021000021"),
+        ({"bin": "021000021"}, "Yes, the routing number 021000021"),
+        ({"bin": "GB82 WEST 1234 5698 7654 32", "question": "Is it valid?"}, "Yes, the IBAN"),
+        ({"bin": "411111", "question": "Which network?"}, "Yes, BIN 411111"),
+        ({"bin": "4111111111111111"}, "Yes, the card number"),
+    ],
+)
+def test_the_one_parameter_of_payment_id_holds_any_identifier(params, start):
+    assert said("payment-id", **params)["answer"].startswith(start)
+
+
+@pytest.mark.parametrize(
+    ("question", "sats", "usd"),
+    [
+        ("Hashprice at a network hashrate of 800 EH/s and BTC at $100,000?", 56250, 56.25),
+        ("Block reward 3.125 BTC plus 0.05 BTC in fees, hashrate 1 ZH/s, BTC at $50k. Hashprice?", 45720, 22.86),
+        ("Reward 3.125 BTC at difficulty 100 T: hashprice?", 62864.27, None),
+    ],
+)
+def test_the_hashprice_of_stated_figures(question, sats, usd):
+    body = said("hashprice", question=question)
+    assert (round(body["value"], 2), body["hashprice_usd_per_ph_day"]) == (sats, usd)
+
+
+def test_the_supply_of_a_day_and_of_a_token_by_its_full_name():
+    assert said("token-supply", token="Pax Gold", question="On Ethereum at block 900?")["answer"].startswith("The total supply of TOK on Ethereum was 4 tokens at block 900 ")
+    assert " is 4 tokens at block 1,000 " in said("token-supply", token="USDC")["answer"]
+    assert said("token-supply", token="USDC", question="Supply at block 2000?")["verdict"] == "insufficient_input"

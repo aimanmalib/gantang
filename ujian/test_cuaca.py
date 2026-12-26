@@ -9,7 +9,7 @@ import pytest
 
 from app import run
 from servis import ip_location, weather
-from teras import cuaca, katalog
+from teras import cuaca, katalog, tempat
 from teras.klien import SourceDown
 from ukur import rujukan
 from ukur.rakaman import Replay
@@ -200,3 +200,64 @@ def test_the_country_of_registration_is_never_called_the_place():
 def test_the_place_alone_when_routing_cannot_be_read():
     body = ask("ip-location", {"ip": "175.139.142.25"}, Replay("ip-location", drop=("cloudflare-dns",)))
     assert body["country_code"] == "MY" and body["isp"] is None and body["confidence_rule"] == "single"
+
+
+def test_coordinates_as_people_write_them():
+    assert tempat.by_figures("51.5074\u00b0 N, 0.1278\u00b0 W") == (51.5074, -0.1278) and tempat.by_figures("33.87 S 151.21 E") == (-33.87, 151.21)
+    assert tempat.by_figures("lat 35.68, lon 139.69") == (35.68, 139.69) and tempat.by_figures("latitude: -1.29 and longitude: 36.82") == (-1.29, 36.82)
+    assert tempat.by_figures("40.7, -74.0") == (40.7, -74.0) and tempat.by_figures("near 40.7, -74.0") is None
+    assert tempat.by_figures("near 40.7, -74.0", whole=False) == (40.7, -74.0) and tempat.by_figures("Paris, Texas") is None
+
+
+@pytest.mark.parametrize(("rest", "state"), [(["AZ"], "arizona"), (["IL", "USA"], "illinois"), (["Texas"], "texas"), (["USA"], None), (["France"], None),
+                                              (["Washington", "US"], "washington")])
+def test_the_state_after_a_town(rest, state):
+    assert tempat.state_in(rest) == state
+
+
+def test_a_landmark_falls_back_to_its_town():
+    assert tempat.shorter("Denver International Airport") == ["Denver"] and tempat.shorter("San Francisco Bay Area") == ["San Francisco"]
+    assert tempat.shorter("New York Central Park")[-1] == "New York" and tempat.shorter("London") == []
+    assert tempat.shorter("How long is the drive") == []
+
+
+TOWNS = {"springfield": [("Missouri", "US", 169176), ("Illinois", "US", 114394)], "phoenix": [("Arizona", "US", 1608139)], "denver": [("Colorado", "US", 715522)],
+        "baku": [("Baku City", "AZ", 1116513)], "new york": [("New York", "US", 8804190)], "tokyo": [("Tokyo", "JP", 9733276)]}
+
+
+class TownList:
+    """Answers the place search from TOWNS; the client of a test, not a recording."""
+
+    async def fetch(self, name, params=None, **_):
+        lands = {"US": "United States", "AZ": "Azerbaijan", "JP": "Japan"}
+        rows = [{"name": params["name"], "admin1": region, "country_code": code, "country": lands[code], "population": people, "feature_code": "PPL",
+                 "latitude": 1.0, "longitude": 2.0} for region, code, people in TOWNS.get(params["name"].lower(), [])]
+        return Told({"results": rows})
+
+
+class Told:
+    def __init__(self, data):
+        self.data = data
+
+    def json(self):
+        return self.data
+
+
+@pytest.mark.parametrize(("name", "place"), [
+    ("Phoenix, AZ", "Phoenix, Arizona, United States"),
+    ("Springfield, IL, USA", "Springfield, Illinois, United States"),
+    ("Springfield, IL", "Springfield, Illinois, United States"),
+    ("Springfield, USA", "Springfield, Missouri, United States"),
+    ("Baku, AZ", "Azerbaijan"),                                # not Arizona: no such town there
+    ("Denver International Airport", "Denver, Colorado, United States"),
+    ("Denver International Airport (KDEN)", "Denver Intl (KDEN)"),
+    ("KLAX", "Los Angeles Intl (KLAX)"),
+    ("New York Central Park", "New York, New York, United States"),
+])
+def test_the_place_that_is_meant(name, place):
+    found = asyncio.run(cuaca.find(TownList(), name))[0]
+    assert found.name.endswith(place), found.name
+
+
+def test_a_place_nobody_knows_stays_unknown():
+    assert asyncio.run(cuaca.find(TownList(), "Nowhere Such Place"))[0] is None

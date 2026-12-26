@@ -12,7 +12,7 @@ from teras.klien import SourceDown
 from teras.pagar import Blocked, is_public
 from teras.rdap import registered
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 METHOD = ("The link itself is looked up in Phishing.Database (active phishing links), its host in the same project's phishing domains and in two filtering "
           "resolvers (Cloudflare 1.1.1.2 and Quad9); "
           "the address it resolves to is looked up in Spamhaus DROP and Feodo Tracker. detections = how many of them flag it. The registration date comes "
@@ -20,7 +20,8 @@ METHOD = ("The link itself is looked up in Phishing.Database (active phishing li
           "younger than the limit in the configuration, or a sign in the link (a brand's name on another domain, a name before an @, a program on a bare "
           "address); Safe when nothing flags it; Unknown when the name does not exist or has no address, "
           "and for a link shortener. A name that points to an address that is not public is refused. A scan result "
-          "given in the question is read as given: Malicious from two detections, Suspicious on one, else Safe.")
+          "given in the question is read as given: Malicious from two detections, Suspicious on one, else Safe. "
+          "The answer names the link, the verdict and the number of detections.")
 WHY_DISTINCT = "Never opens the link: counts the named lists that flag the link, its host or its address, and gives the domain's age from the registry itself."
 EXAMPLE = "Is https://example.com/ safe to visit?"
 URL = re.compile(r"\bh(?:tt|xx)ps?://[^\s<>\"'`]+", re.I)
@@ -92,11 +93,21 @@ def aged(days):
     return f"{days // 365} years ago" if days >= 730 else f"{days} day{'s' * (days != 1)} ago"
 
 
+def named(written, host):
+    """The link as the question wrote it, so that it is clear what was judged; the host alone for a very long one."""
+    return written if len(written) <= 160 else f"the link on {host}"
+
+
+def detections(count):
+    return f"{count} detection{'s' * (count != 1)}"
+
+
 def stated(written, host, count, engines):
     """The verdict on a scan result that the question gives."""
     verdict = "Malicious" if count > 1 else "Suspicious" if count else "Safe"
     by = f"{count} of {engines} engines flag it" if engines else f"{count} engine{'s' * (count != 1)} flag{'s' * (count == 1)} it"
-    text = f"Yes, {host} looks safe: {by}." if verdict == "Safe" else f"No, {host} is {verdict.lower()}: {by}."
+    shown = named(written, host)
+    text = f"{f'Yes, {shown} looks safe' if verdict == 'Safe' else f'No, {shown} is not safe'}. Verdict: {verdict}, {detections(count)}; {by}."
     return reply(text, verdict=verdict, method=METHOD, confidence="computed", host=host,
                  fields={"url": written, "detections": count, "summary": text, "safe": verdict == "Safe"},
                  limitations=["The number of detections is the one in the question; no list was asked.",
@@ -143,10 +154,11 @@ async def answer(ask, client):
     else:
         verdict = "Safe" if reached and not short else "Unknown"
     born = f"{birth[0]} was registered on {birth[1].day} {birth[1]:%B %Y}, {aged(days)}" if birth else ""
+    shown = named(written, host)
     if hits:
-        text = f"No, {host} is not safe to visit: {len(hits)} of {len(rows)} lists flag it, {senarai.sentence(hits)}."
+        text = f"No, {shown} is not safe. Verdict: {verdict}, {detections(len(hits))} on {len(rows)} lists ({senarai.sentence(hits)})."
     elif odd:
-        text = f"No, {host} looks suspicious: {odd[0]}. 0 of {len(rows)} lists flag it."
+        text = f"No, {shown} looks suspicious: {odd[0]}. Verdict: Suspicious, 0 detections on {len(rows)} lists."
     elif not exists:
         text = f"Unknown: {host} does not exist in DNS, and 0 of {len(rows)} lists flag it."
     elif not reached:
@@ -156,10 +168,10 @@ async def answer(ask, client):
     elif young:
         text = f"Be careful with {host}: 0 of {len(rows)} lists flag it, but {born}, and new domains are often used for phishing."
     else:
-        text = f"Yes, {host} looks safe to visit: 0 of {len(rows)} lists flag it for phishing or malware" + (f", and {born}." if born else ".")
+        text = f"Yes, {shown} looks safe. Verdict: Safe, 0 detections; none of the {len(rows)} phishing and malware lists read flags it."
     left = others(re.sub(r"\[(?:\.|dot)\]", ".", ask.question, flags=re.I), written_host)
     notes = [*only_first(host, left), *(f"Not read: {reason}." for reason in unread), "The lists judge the host, and one of them the exact link; the page was not opened.",
-             *([] if birth else ["The registry gave no registration date, so the age of the domain is not known."])]
+             *([f"{born}."] if birth else ["The registry gave no registration date, so the age of the domain is not known."])]
     open_to_all = tanda.on_shared(host, ask.options)
     notes += [f"Anybody can put a page on {host}; only a link that a list names is known to be bad."] if open_to_all and not hits else []
     if left or ((unread or short or (open_to_all and not odd)) and not hits):

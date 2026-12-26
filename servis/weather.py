@@ -7,7 +7,7 @@ from teras import cuaca, cuacalalu
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The place is looked up in GeoNames through Open-Meteo. High and low are the highest and lowest hourly temperature in the period asked, in local time, taken from "
           "each agency's own forecast; the figure given is the mean of the agencies and each one is shown. The current temperature is not a forecast: it is the latest METAR "
           "reading of the nearest reporting station. For past days: the highest, lowest and mean hourly temperature and the precipitation of those days "

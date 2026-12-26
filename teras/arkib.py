@@ -46,15 +46,17 @@ async def moment_of(client, chain, block):
     return int(header["timestamp"], 16), reading
 
 
-async def at(client, chain, past):
-    """(a client of that moment, block, reading) for the past point a question names."""
+async def at(client, chain, past, feeds=True):
+    """(a client of that moment, block, reading) for the past point a question names. Without `feeds` no Ethereum block is looked up for price feeds."""
     if past.block is None:
         block, reading = await lalu.block_of(client, chain, past.moment)
-        same = block if chain == "ethereum" else (await lalu.block_of(client, "ethereum", past.moment))[0]
+        same = block if chain == "ethereum" or not feeds else (await lalu.block_of(client, "ethereum", past.moment))[0]
         return Then(client, chain, same), block, reading
     newest, _ = await lalu.head(client, chain)
     if past.block > newest:
         raise NotYet(f"a block that exists (the newest on {lalu.label(chain)} is {newest:,}; {past.block:,} is not there yet)")
+    if not feeds:
+        return Then(client, chain, None), past.block, None
     seconds, reading = await moment_of(client, chain, past.block)
     same = past.block if chain == "ethereum" else (await lalu.block_of(client, "ethereum", dt.datetime.fromtimestamp(seconds, dt.UTC)))[0]
     return Then(client, chain, same), past.block, reading

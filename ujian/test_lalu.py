@@ -463,7 +463,7 @@ def test_a_policy_stated_for_a_listed_shop_is_marked_as_stated():
 @pytest.mark.parametrize(
     ("given", "kind", "use"),
     [("TXT", "TXT", None), ("mx record", "MX", None), ("DMARC", "TXT", "dmarc"), ("TXT (SPF)", "TXT", "spf"), ("dkim", "TXT", "dkim"), ("MTA-STS", "TXT", "mta-sts"),
-     ("AAAA", "AAAA", None), ("BOGUS", "", None), ("", "", None)],
+     ("AAAA", "AAAA", None), ("TXT _dmarc", "TXT", "dmarc"), ("dmarc_policy", "TXT", "dmarc"), ("BOGUS", "", None), ("", "", None)],
 )
 def test_a_mail_record_named_by_its_use(given, kind, use):
     assert mail_auth.type_of(given) == (kind, use)

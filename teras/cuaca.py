@@ -8,11 +8,12 @@ from functools import cache
 
 import yaml
 
-from teras import syarikat
+from teras import syarikat, tempat
 from teras.klien import SourceDown
+from teras.tempat import COORDS as COORDS
+from teras.tempat import Place
 from teras.tetapan import ROOT
 
-COORDS = re.compile(r"(?<![\d.])(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?![\d.])")
 WORD = r"[^\W\d_a-z][\w'’.-]*"
 NAME = rf"{WORD}(?:\s+(?:(?:de|la|le|el|of|upon|am|an|der|du|sur|da|do|di|des|del|los|las)\s+){{0,2}}{WORD}){{0,4}}"
 AFTER = re.compile(rf"\b(?:[Ii]n|[Ff]or|[Aa]t|[Nn]ear|[Aa]round|[Oo]f)\s+(?:the\s+)?(?:city\s+of\s+)?({NAME}(?:,\s*{NAME}){{0,2}})")
@@ -56,24 +57,18 @@ def place_name(text):
     return None
 
 
-@dataclass(frozen=True)
-class Place:
-    name: str
-    lat: float
-    lon: float
-    country: str = ""
-
-
 def fold(text):
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if c.isalnum())
 
 
 async def find(client, name):
     """(Place, reading) for a name or "latitude,longitude"; (None, reading) when the gazetteer has none."""
-    coords = COORDS.fullmatch(name.strip())
-    if coords:
-        lat, lon = float(coords[1]), float(coords[2])
+    if coords := tempat.by_figures(name) or tempat.by_figures(" ".join(re.findall(r"\(([^)]*)\)", name)), whole=False):
+        lat, lon = coords
         return (Place(f"{lat}, {lon}", lat, lon) if abs(lat) <= 90 and abs(lon) <= 180 else None), None
+    if station := tempat.by_station(name, settings()["stations"]):
+        return station, None
+    name = re.sub(r"\s*\([^)]*\)", "", name).strip()
     name = settings()["same_place"].get(name.lower().rstrip("."), name)
     city, _, rest = (part.strip() for part in name.partition(","))
     country, region, written = syarikat.place(rest or city)
@@ -82,9 +77,22 @@ async def find(client, name):
         if shorter == city:
             country = region = None
         city = shorter
+    place, reading = await looked_up(client, city, country, region, rest)
+    for name in tempat.shorter(city) if place is None else []:
+        place, reading = await looked_up(client, name, country, region, rest)
+        if place:
+            break
+    return place, reading
+
+
+async def looked_up(client, city, country, region, rest):
+    """(Place, reading) of the gazetteer's best row for a town, held against the country, state or region given."""
     reading = await client.fetch("open-meteo-places", params={"name": city, "count": 20})
     rows = [row for row in reading.json().get("results") or [] if row.get("feature_code", "").startswith(("PPL", "ADM", "PCL", "ISL"))]
-    if country:
+    named = tempat.state_in([part.strip() for part in rest.split(",")]) if rest else None
+    if named and (at_home := [row for row in rows if row.get("country_code") == "US" and (row.get("admin1") or "").lower() == named]):
+        rows = at_home
+    elif country:
         rows = [row for row in rows if row.get("country_code") == country]
         state = syarikat.settings()["us_states"].get(region.partition("-")[2]) if region else None
         rows = [row for row in rows if not state or (row.get("admin1") or "").lower() == state]

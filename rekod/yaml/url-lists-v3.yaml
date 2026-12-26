@@ -1,0 +1,122 @@
+version: '1'
+kind: miner
+slug: gantang-url-lists
+name: Gantang url-lists
+description: 'Detections = how many of six lists flag the link, its host or its address (two filtering resolvers, Phishing.Database domains and links, Spamhaus DROP, Feodo Tracker); domain age = today - registration date in RDAP. Never opens the link: counts the named lists that flag the link, its host or its address, and gives the domain''s age from the registry itself. Sources: Phishing.Database, Cloudflare 1.1.1.2, Quad9, Spamhaus DROP, Feodo Tracker, registry RDAP through the IANA bootstrap file. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/url-lists
+  external_path: /m/url-lists
+  method: GET
+  description: 'The link itself is looked up in Phishing.Database (active phishing links), its host in the same project''s phishing domains and in two filtering resolvers (Cloudflare 1.1.1.2 and Quad9); the address it resolves to is looked up in Spamhaus DROP and Feodo Tracker. detections = how many of them flag it. The registration date comes from the registry over RDAP. Verdict: Malicious from two detections, or one on Phishing.Database; Suspicious on one detection, a domain younger than the limit in the configuration, or a sign in the link (a brand''s name on another domain, a name before an @, a program on a bare address); Safe when nothing flags it; Unknown when the name does not exist or has no address, and for a link shortener. A name that points to an address that is not public is refused. A scan result given in the question is read as given: Malicious from two detections, Suspicious on one, else Safe. The answer names the link, the verdict and the number of detections.'
+  intents:
+  - URL_SAFE_GENERAL
+  params:
+    query:
+      required:
+      - name: url
+        type: string
+        intents:
+        - '*'
+        description: The URL
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - url
+  properties:
+    url:
+      type: string
+      description: The URL
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Safety verdict
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    url:
+      type: string
+      description: The URL checked
+    detections:
+      type: number
+      description: Number of engines or databases flagging the URL
+    summary:
+      type: string
+      description: One- or two-sentence summary of the check
+intent_mapping:
+  URL_SAFE_GENERAL:
+    endpoint: /m/url-lists
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      url:
+        from: url
+    output:
+      url:
+        path: url
+      verdict:
+        path: verdict
+      detections:
+        path: detections
+      summary:
+        path: summary
+semantics:
+  supported_intents:
+  - URL_SAFE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

@@ -781,6 +781,7 @@ servis:
     later: []
     options:
       halving_interval: 210000
+      subsidy_now_btc: "3.125"   # since block 840,000; the next halving is at 1,050,000
       first_subsidy_sats: 5000000000
       block_words: '\b(?:block|height|block height)\s*(?:#|no\.?|number)?\s*(\d[\d,]{0,9})\b'
       topic_words: '\bhash ?price\b|\b(?:mining|miner)s? (?:revenue|income|earnings|reward)'   # without a height, only such a question is given the newest block

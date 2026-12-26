@@ -4,7 +4,7 @@ import re
 from teras import bayaran
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("Arithmetic on the identifier, nothing looked up: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network "
           "publishes; a BIN (first 6 to 8 digits) must fall in a network's published IIN range, the longest matching prefix deciding; an IBAN must have "
           "its country's length in the SWIFT IBAN Registry and leave 1 under ISO 7064 mod 97-10; an ABA routing number must pass the 3-7-1 checksum and "
@@ -96,9 +96,12 @@ def aba_reply(digits):
 async def answer(ask, client):
     text, rule = ask.question, bayaran.settings()
     given = plain(ask.get("bin"))
-    if m := IBAN.search(text):
-        if re.search(rule["iban_words"], text, re.I) or m.group()[:2] in rule["iban_lengths"]:
+    sent = ask.get("bin").strip()   # an IBAN or a routing number may be sent in the only parameter there is
+    if m := IBAN.fullmatch(sent.upper()) or IBAN.search(text):
+        if m.group() == sent.upper() or re.search(rule["iban_words"], text, re.I) or m.group()[:2] in rule["iban_lengths"]:
             return iban_reply(m.group())
+    if len(given) == 9 and (re.search(rule["aba_words"], text, re.I) or not CARD_WORDS.search(text)):
+        return aba_reply(given)
     if len(given) > rule["bin_digits"][1]:
         return card_reply(given, True)
     cards = [plain(m.group()) for m in CARD.finditer(text)]

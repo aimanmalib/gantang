@@ -101,6 +101,13 @@ def archived_zone(recording, case):
     return {"lmp_usd_per_mwh": float(line.split(",")[3])}
 
 
+def past_supply(recording, case):
+    """totalSupply() of the contract at the block of the case; the decimals are typed into the case."""
+    raw = next(result for params, result in calls(recording, "eth_call", case["past"])
+               if params[0]["to"].lower() == case["contract"].lower() and params[0]["data"] == "0x18160ddd" and result)
+    return {"total_supply": float(Fraction(int(raw, 16), 10 ** case["decimals"]))}
+
+
 def reserve(recording, case):
     """The round of the feed at the block of the case, or the two figures typed into the case."""
     if "stated" in case:
@@ -177,7 +184,7 @@ def by_facts(_, case):
 
 NEW = {"wash-trading": (("facts",), by_facts),
        "paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool), "defi-yield": (("chart",), old_rate), "weather": (("first",), old_sky),
-       "reserve-ratio": (("past", "stated", "raw"), reserve), "return-window": (("terms",), days_used),
+       "token-supply": (("past",), past_supply), "reserve-ratio": (("past", "stated", "raw"), reserve), "return-window": (("terms",), days_used),
        "tx-receipt": (("quoted", "tx_hash_read"), receipt_text), "delivery-window": (("terms",), weekdays_taken),
        "gas-fee": (("past", "sum", "wei"), fee), "wallet-balance": (("past", "raw", "bitcoin", "tron", "solana_token"), balance), "tvl": (("history",), past_value),
        "grid-price": (("node", "area", "parts"), price)}

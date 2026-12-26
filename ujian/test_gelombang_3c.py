@@ -87,7 +87,7 @@ def test_link_to_an_address_and_unread_registry():
     client = Typed(names(feodo=f"{IP}\n"))
     body = ask("url-lists", f"Is http://{IP}/x safe?", client)
     assert (body["verdict"], body["lists_read"], body["registered"]) == ("Suspicious", 3, None) and "phishing-domains-1" not in client.asked
-    assert body["answer"] == f"No, {IP} is not safe to visit: 1 of 3 lists flag it, Feodo Tracker (a botnet control server)."
+    assert body["answer"] == f"No, http://{IP}/x is not safe. Verdict: Suspicious, 1 detection on 3 lists (Feodo Tracker (a botnet control server))."
     known = ask("url-lists", "Is https://firm.example/ safe?", Typed(names(), registry=OLD))
     assert (known["registered"], known["domain_age_days"]) == ("2015-03-04", 4315) and any("rdap.test" in str(item) for item in known["evidence"])
     assert ask("url-lists", "Is https://firm.example/ safe?", Typed({"rdap-bootstrap": "{}"}, filters=None))["verdict"] == "source_unavailable"
@@ -104,7 +104,7 @@ def test_only_the_worst_address_of_a_name_counts_once():
 @pytest.mark.parametrize(("day", "age"), [("2024-12-26", "2 years ago"), ("2024-12-27", "729 days ago"), ("2026-10-26", "61 days ago")])
 def test_age_in_words(day, age):
     from test_jawapan_3c import born
-    assert ask("url-lists", "Is https://firm.example/ safe?", Typed(names(), registry=born(day)))["answer"].endswith(f"{age}.")
+    assert ask("url-lists", "Is https://firm.example/ safe?", Typed(names(), registry=born(day)))["limits"][-1].endswith(f"{age}.")
 
 
 def test_registry_faults():
@@ -457,7 +457,8 @@ def test_reverted_value_and_named_chains():
 @pytest.mark.parametrize("question", ["Should I be worried about clicking https://firm.example/tracking?", "Is it a risk to open https://firm.example/a?",
                                       "Should I avoid https://firm.example/?", "Is firm.example hacked?"])
 def test_a_worried_question_gets_no_yes(question):
-    assert ask("url-lists", question, Typed(names(), registry=OLD))["answer"].startswith("firm.example looks safe to visit")
+    said = ask("url-lists", question, Typed(names(), registry=OLD))["answer"]
+    assert "firm.example" in said.split(" looks safe. Verdict: Safe, 0 detections")[0] and not said.startswith(("Yes", "No"))
 
 
 @pytest.mark.parametrize(("question", "status", "start"), [

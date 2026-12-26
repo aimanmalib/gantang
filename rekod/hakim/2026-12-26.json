@@ -441,152 +441,6 @@
    ]
   },
   {
-   "service": "hashprice",
-   "judge": "adapter 1020",
-   "adapter_hash": "257e00644d86b555c8d29a5336d984b8460b68cee9114410f86548138cbe2e21",
-   "answers_sha256": "3f261353107e6969be3dedc738cddfb87c1fc68ce73e07b35796f0ab8b982920",
-   "load_s": 3.8,
-   "seconds_per_text": 1.08,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 8,
-   "rows": [
-    {
-     "case": "block-880000",
-     "ours": 10.2619,
-     "good": 10.5129,
-     "bad": 10.3471
-    },
-    {
-     "case": "block-900000-question",
-     "ours": 10.5223,
-     "good": 10.5109,
-     "bad": -2.3119
-    },
-    {
-     "case": "halving-block-840000",
-     "ours": 10.4024,
-     "good": 10.139,
-     "bad": 10.187
-    },
-    {
-     "case": "last-block-before-halving",
-     "ours": 10.3218,
-     "good": 10.0381,
-     "bad": 6.532
-    },
-    {
-     "case": "block-800000",
-     "ours": 10.3453,
-     "good": 10.3915,
-     "bad": 10.2231
-    },
-    {
-     "case": "block-750000",
-     "ours": 10.24,
-     "good": 10.0964,
-     "bad": 10.2764
-    },
-    {
-     "case": "block-700000",
-     "ours": 10.347,
-     "good": 10.3059,
-     "bad": 10.287
-    },
-    {
-     "case": "block-600000",
-     "ours": 10.3703,
-     "good": 10.3632,
-     "bad": 10.0736
-    },
-    {
-     "case": "block-925000",
-     "ours": 10.3966,
-     "good": 10.6423,
-     "bad": 5.9981
-    },
-    {
-     "case": "block-960000",
-     "ours": 10.5205,
-     "good": 10.494,
-     "bad": -8.8773
-    }
-   ]
-  },
-  {
-   "service": "payment-id",
-   "judge": "adapter 1717",
-   "adapter_hash": "881593ef517de138f1db0dc2aae8dd7c45f35c09e026d29e5a0e0697e25e416e",
-   "answers_sha256": "08d43b8e2674cf980e458513cdfc959b831c66d404902f980ed904daffae42da",
-   "load_s": 3.8,
-   "seconds_per_text": 0.87,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "bin-visa",
-     "ours": -3.3922,
-     "good": -2.1574,
-     "bad": -10.728
-    },
-    {
-     "case": "bin-mastercard",
-     "ours": -3.3088,
-     "good": 3.5066,
-     "bad": -11.2225
-    },
-    {
-     "case": "bin-mastercard-2-series",
-     "ours": 1.7227,
-     "good": 3.0994,
-     "bad": -1.2565
-    },
-    {
-     "case": "bin-outside-every-range",
-     "ours": 3.4651,
-     "good": 0.9285,
-     "bad": -3.3728
-    },
-    {
-     "case": "card-visa-luhn",
-     "ours": 1.1451,
-     "good": 3.5594,
-     "bad": -8.16
-    },
-    {
-     "case": "card-luhn-fails",
-     "ours": 3.7418,
-     "good": -1.2895,
-     "bad": -6.284
-    },
-    {
-     "case": "card-amex",
-     "ours": -1.8959,
-     "good": -1.8764,
-     "bad": -4.1373
-    },
-    {
-     "case": "iban-gb",
-     "ours": 1.9595,
-     "good": -3.0318,
-     "bad": -7.1349
-    },
-    {
-     "case": "iban-de-check-digits-wrong",
-     "ours": 8.9431,
-     "good": -2.8266,
-     "bad": -6.8461
-    },
-    {
-     "case": "aba-routing",
-     "ours": 9.9345,
-     "good": 5.87,
-     "bad": -7.0372
-    }
-   ]
-  },
-  {
    "service": "endpoint-health",
    "judge": "adapter 1431",
    "adapter_hash": "8a2568d704578d42ca395152f5db7f89512416f18b99e474c4429dfa42bc0c74",
@@ -806,79 +660,6 @@
    ]
   },
   {
-   "service": "url-lists",
-   "judge": "adapter 1790",
-   "adapter_hash": "62cf7abdb3208409667e045507432d035bbf7fffb6077bf0f8fb504cd6c8f660",
-   "answers_sha256": "a94b475f1646407776e1abfcd24f654c73ed23985870ca96a6d7f2b749cb5766",
-   "load_s": 4.1,
-   "seconds_per_text": 0.89,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "google",
-     "ours": 4.4058,
-     "good": 3.8198,
-     "bad": -5.3152
-    },
-    {
-     "case": "example",
-     "ours": 4.0327,
-     "good": 3.4522,
-     "bad": -5.1118
-    },
-    {
-     "case": "wicar",
-     "ours": 2.8271,
-     "good": -0.5962,
-     "bad": -3.9754
-    },
-    {
-     "case": "phishing-host",
-     "ours": 0.4933,
-     "good": 0.5791,
-     "bad": -3.528
-    },
-    {
-     "case": "phishing-domain",
-     "ours": 4.0301,
-     "good": 3.0097,
-     "bad": -4.5074
-    },
-    {
-     "case": "co-uk",
-     "ours": 4.8635,
-     "good": 3.6011,
-     "bad": -5.3037
-    },
-    {
-     "case": "github-path",
-     "ours": 4.0251,
-     "good": 2.6168,
-     "bad": -5.1989
-    },
-    {
-     "case": "address-in-drop",
-     "ours": 4.9885,
-     "good": 3.9836,
-     "bad": -4.485
-    },
-    {
-     "case": "no-such-name",
-     "ours": 3.2139,
-     "good": 3.391,
-     "bad": -3.081
-    },
-    {
-     "case": "scan-given",
-     "ours": 0.0728,
-     "good": 3.2708,
-     "bad": -4.2602
-    }
-   ]
-  },
-  {
    "service": "malware-hash",
    "judge": "foundation",
    "adapter_hash": null,
@@ -1021,79 +802,6 @@
      "ours": 8.233,
      "good": -1.3406,
      "bad": -12.6196
-    }
-   ]
-  },
-  {
-   "service": "mail-auth",
-   "judge": "adapter 947",
-   "adapter_hash": "2b87ce882cfd20caceaf0749a1e8013d29dc6ad913cb33ca20b9db9cbd7faaf5",
-   "answers_sha256": "275398d2d8dbbe9a93e243b2af0f8277cea57677c316f4b10dfe23a1af1744a5",
-   "load_s": 4.4,
-   "seconds_per_text": 1.54,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "google-dmarc",
-     "ours": 1.0246,
-     "good": 1.0762,
-     "bad": -2.4674
-    },
-    {
-     "case": "github-txt-params",
-     "ours": 0.6637,
-     "good": 0.7317,
-     "bad": -3.7984
-    },
-    {
-     "case": "microsoft-spf",
-     "ours": -0.9322,
-     "good": 0.4412,
-     "bad": -2.4839
-    },
-    {
-     "case": "example-overall",
-     "ours": 2.0733,
-     "good": 1.4683,
-     "bad": -3.721
-    },
-    {
-     "case": "gmail-mx",
-     "ours": 0.6927,
-     "good": 1.179,
-     "bad": -3.9183
-    },
-    {
-     "case": "nxdomain-mx",
-     "ours": 0.3324,
-     "good": 0.8739,
-     "bad": -0.9837
-    },
-    {
-     "case": "cloudflare-spf",
-     "ours": 0.3727,
-     "good": 1.3341,
-     "bad": -0.9936
-    },
-    {
-     "case": "outlook-dmarc",
-     "ours": 0.724,
-     "good": 0.1694,
-     "bad": -0.5002
-    },
-    {
-     "case": "google-dkim-selector",
-     "ours": 0.6202,
-     "good": 1.1381,
-     "bad": -4.3158
-    },
-    {
-     "case": "dmarc-as-type",
-     "ours": 0.6613,
-     "good": -0.4597,
-     "bad": -0.2161
     }
    ]
   },
@@ -1390,152 +1098,6 @@
    ]
   },
   {
-   "service": "weather",
-   "judge": "adapter 980",
-   "adapter_hash": "33bb4a2ff50f26a6da9069028a305b43cbb0bfe30ca7e7b0aec5e71a674c3926",
-   "answers_sha256": "1c9648c9903e12e3642723212ebe33efc6447c41f69356016d9ad63f5fcc5441",
-   "load_s": 6.0,
-   "seconds_per_text": 1.17,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "london-default-window",
-     "ours": 3.3167,
-     "good": -0.9418,
-     "bad": -7.2316
-    },
-    {
-     "case": "tokyo-now",
-     "ours": 2.0978,
-     "good": -0.9917,
-     "bad": -7.1157
-    },
-    {
-     "case": "karachi-now",
-     "ours": 0.6379,
-     "good": 0.9576,
-     "bad": -7.3762
-    },
-    {
-     "case": "kuala-lumpur-tomorrow",
-     "ours": -1.4908,
-     "good": 1.2455,
-     "bad": -5.1098
-    },
-    {
-     "case": "new-york-48-hours",
-     "ours": 5.0537,
-     "good": -5.071,
-     "bad": -5.4592
-    },
-    {
-     "case": "past-day",
-     "ours": 2.9956,
-     "good": -0.5752,
-     "bad": -7.3082
-    },
-    {
-     "case": "past-month-rain",
-     "ours": -0.5086,
-     "good": 1.2003,
-     "bad": -7.9369
-    },
-    {
-     "case": "accent-reykjavik",
-     "ours": -0.9491,
-     "good": 1.0945,
-     "bad": -6.7212
-    },
-    {
-     "case": "lower-case",
-     "ours": -1.0153,
-     "good": 3.0142,
-     "bad": -5.0873
-    },
-    {
-     "case": "far-ahead-one-agency",
-     "ours": -3.4094,
-     "good": 0.8372,
-     "bad": -4.8094
-    }
-   ]
-  },
-  {
-   "service": "depth-slippage",
-   "judge": "adapter 948",
-   "adapter_hash": "d97e47d035cac37e66be5824c2ba7cb0d6d015d774582f9b73c30b56c14d62c7",
-   "answers_sha256": "47495f55ff939da805ac04c1e468d5987e80f9e0c186e2a35da6ea87bf6355a2",
-   "load_s": 6.0,
-   "seconds_per_text": 1.18,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 7,
-   "rows": [
-    {
-     "case": "weth-usdc-005-name",
-     "ours": -0.4115,
-     "good": 0.1884,
-     "bad": -2.2579
-    },
-    {
-     "case": "pool-address-param",
-     "ours": -1.9044,
-     "good": -2.2007,
-     "bad": -4.1403
-    },
-    {
-     "case": "base-deepest-tier",
-     "ours": -1.9018,
-     "good": -3.613,
-     "bad": -3.7718
-    },
-    {
-     "case": "wbtc-weth",
-     "ours": -0.8128,
-     "good": -2.2504,
-     "bad": -1.7595
-    },
-    {
-     "case": "uni-priced-by-pool",
-     "ours": -0.5208,
-     "good": -1.8558,
-     "bad": -1.7911
-    },
-    {
-     "case": "polygon-usdc-weth",
-     "ours": -0.568,
-     "good": -1.4994,
-     "bad": 0.179
-    },
-    {
-     "case": "past-block",
-     "ours": -0.8802,
-     "good": -0.3573,
-     "bad": -1.1241
-    },
-    {
-     "case": "past-day",
-     "ours": 0.1931,
-     "good": -1.3233,
-     "bad": -1.3429
-    },
-    {
-     "case": "v2-pair-address",
-     "ours": -2.2095,
-     "good": -3.0125,
-     "bad": -3.4973
-    },
-    {
-     "case": "token-not-pool",
-     "ours": 0.6435,
-     "good": 0.6713,
-     "bad": -2.4835
-    }
-   ]
-  },
-  {
    "service": "defi-yield",
    "judge": "adapter 1041",
    "adapter_hash": "df73399950e84fbb8d8d0cd6eaf42d8a11c2009cfae62a91f9e301525c3f4023",
@@ -1824,6 +1386,517 @@
      "ours": 6.1653,
      "good": 3.9719,
      "bad": 3.4838
+    }
+   ]
+  },
+  {
+   "service": "url-lists",
+   "judge": "adapter 1790",
+   "adapter_hash": "62cf7abdb3208409667e045507432d035bbf7fffb6077bf0f8fb504cd6c8f660",
+   "answers_sha256": "113e552a6c9a3533746bf229c2bc66be994ccf0d3c19eb306812ae59ef97046e",
+   "load_s": 6.3,
+   "seconds_per_text": 1.11,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "google",
+     "ours": 4.4245,
+     "good": 3.8198,
+     "bad": -5.3152
+    },
+    {
+     "case": "example",
+     "ours": 4.1747,
+     "good": 3.4522,
+     "bad": -5.1118
+    },
+    {
+     "case": "wicar",
+     "ours": 3.9194,
+     "good": -0.5962,
+     "bad": -3.9754
+    },
+    {
+     "case": "phishing-host",
+     "ours": 3.9934,
+     "good": 0.5791,
+     "bad": -3.528
+    },
+    {
+     "case": "phishing-domain",
+     "ours": 4.5884,
+     "good": 3.0097,
+     "bad": -4.5074
+    },
+    {
+     "case": "co-uk",
+     "ours": 4.4601,
+     "good": 3.6011,
+     "bad": -5.3037
+    },
+    {
+     "case": "github-path",
+     "ours": 4.2477,
+     "good": 2.6168,
+     "bad": -5.1989
+    },
+    {
+     "case": "address-in-drop",
+     "ours": 4.8763,
+     "good": 3.9836,
+     "bad": -4.485
+    },
+    {
+     "case": "no-such-name",
+     "ours": 3.2139,
+     "good": 3.391,
+     "bad": -3.081
+    },
+    {
+     "case": "scan-given",
+     "ours": 3.8973,
+     "good": 3.2708,
+     "bad": -4.2602
+    }
+   ]
+  },
+  {
+   "service": "weather",
+   "judge": "adapter 980",
+   "adapter_hash": "33bb4a2ff50f26a6da9069028a305b43cbb0bfe30ca7e7b0aec5e71a674c3926",
+   "answers_sha256": "1c9648c9903e12e3642723212ebe33efc6447c41f69356016d9ad63f5fcc5441",
+   "load_s": 6.3,
+   "seconds_per_text": 1.26,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "london-default-window",
+     "ours": 3.3167,
+     "good": -0.9418,
+     "bad": -7.2316
+    },
+    {
+     "case": "tokyo-now",
+     "ours": 2.0978,
+     "good": -0.9917,
+     "bad": -7.1157
+    },
+    {
+     "case": "karachi-now",
+     "ours": 0.6379,
+     "good": 0.9576,
+     "bad": -7.3762
+    },
+    {
+     "case": "kuala-lumpur-tomorrow",
+     "ours": -1.4908,
+     "good": 1.2455,
+     "bad": -5.1098
+    },
+    {
+     "case": "new-york-48-hours",
+     "ours": 5.0537,
+     "good": -5.071,
+     "bad": -5.4592
+    },
+    {
+     "case": "past-day",
+     "ours": 2.9956,
+     "good": -0.5752,
+     "bad": -7.3082
+    },
+    {
+     "case": "past-month-rain",
+     "ours": -0.5086,
+     "good": 1.2003,
+     "bad": -7.9369
+    },
+    {
+     "case": "accent-reykjavik",
+     "ours": -0.9491,
+     "good": 1.0945,
+     "bad": -6.7212
+    },
+    {
+     "case": "lower-case",
+     "ours": -1.0153,
+     "good": 3.0142,
+     "bad": -5.0873
+    },
+    {
+     "case": "far-ahead-one-agency",
+     "ours": -3.4094,
+     "good": 0.8372,
+     "bad": -4.8094
+    }
+   ]
+  },
+  {
+   "service": "token-supply",
+   "judge": "adapter 1070",
+   "adapter_hash": "adc249f8f94ac7493c29a4a1f21b7477d442c6629ea2e3f2bfe3626bf70e24f6",
+   "answers_sha256": "4cb67ba9b5cdb43835f5099e3a97cb096097a65482e54df4f3bf54de39b85f61",
+   "load_s": 6.3,
+   "seconds_per_text": 1.42,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "usdc-ethereum",
+     "ours": -2.3437,
+     "good": -1.8904,
+     "bad": -3.9264
+    },
+    {
+     "case": "question-shib-no-chain",
+     "ours": 0.9402,
+     "good": -4.2793,
+     "bad": -9.6449
+    },
+    {
+     "case": "usdt-polygon",
+     "ours": -0.2078,
+     "good": -3.7674,
+     "bad": -10.7486
+    },
+    {
+     "case": "weth-base",
+     "ours": -0.8868,
+     "good": -2.2499,
+     "bad": -5.5909
+    },
+    {
+     "case": "arb-arbitrum",
+     "ours": -2.1321,
+     "good": -1.8428,
+     "bad": -5.8277
+    },
+    {
+     "case": "address-only",
+     "ours": -0.969,
+     "good": -4.4736,
+     "bad": -7.003
+    },
+    {
+     "case": "bytes32-symbol",
+     "ours": 0.5465,
+     "good": -2.6954,
+     "bad": -8.3869
+    },
+    {
+     "case": "lower-case-steth",
+     "ours": -4.2036,
+     "good": -4.2719,
+     "bad": -8.7976
+    },
+    {
+     "case": "dai-mainnet",
+     "ours": -3.1526,
+     "good": -4.8602,
+     "bad": -6.908
+    },
+    {
+     "case": "usdc-arbitrum-address-and-chain",
+     "ours": -0.8783,
+     "good": -6.1131,
+     "bad": -7.8506
+    }
+   ]
+  },
+  {
+   "service": "hashprice",
+   "judge": "adapter 1020",
+   "adapter_hash": "257e00644d86b555c8d29a5336d984b8460b68cee9114410f86548138cbe2e21",
+   "answers_sha256": "3f261353107e6969be3dedc738cddfb87c1fc68ce73e07b35796f0ab8b982920",
+   "load_s": 6.3,
+   "seconds_per_text": 1.13,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "block-880000",
+     "ours": 10.2619,
+     "good": 10.5129,
+     "bad": 10.3471
+    },
+    {
+     "case": "block-900000-question",
+     "ours": 10.5223,
+     "good": 10.5109,
+     "bad": -2.3119
+    },
+    {
+     "case": "halving-block-840000",
+     "ours": 10.4024,
+     "good": 10.139,
+     "bad": 10.187
+    },
+    {
+     "case": "last-block-before-halving",
+     "ours": 10.3218,
+     "good": 10.0381,
+     "bad": 6.532
+    },
+    {
+     "case": "block-800000",
+     "ours": 10.3453,
+     "good": 10.3915,
+     "bad": 10.2231
+    },
+    {
+     "case": "block-750000",
+     "ours": 10.24,
+     "good": 10.0964,
+     "bad": 10.2764
+    },
+    {
+     "case": "block-700000",
+     "ours": 10.347,
+     "good": 10.3059,
+     "bad": 10.287
+    },
+    {
+     "case": "block-600000",
+     "ours": 10.3703,
+     "good": 10.3632,
+     "bad": 10.0736
+    },
+    {
+     "case": "block-925000",
+     "ours": 10.3966,
+     "good": 10.6423,
+     "bad": 5.9981
+    },
+    {
+     "case": "block-960000",
+     "ours": 10.5205,
+     "good": 10.494,
+     "bad": -8.8773
+    }
+   ]
+  },
+  {
+   "service": "depth-slippage",
+   "judge": "adapter 948",
+   "adapter_hash": "d97e47d035cac37e66be5824c2ba7cb0d6d015d774582f9b73c30b56c14d62c7",
+   "answers_sha256": "47495f55ff939da805ac04c1e468d5987e80f9e0c186e2a35da6ea87bf6355a2",
+   "load_s": 6.3,
+   "seconds_per_text": 1.12,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 7,
+   "rows": [
+    {
+     "case": "weth-usdc-005-name",
+     "ours": -0.4115,
+     "good": 0.1884,
+     "bad": -2.2579
+    },
+    {
+     "case": "pool-address-param",
+     "ours": -1.9044,
+     "good": -2.2007,
+     "bad": -4.1403
+    },
+    {
+     "case": "base-deepest-tier",
+     "ours": -1.9018,
+     "good": -3.613,
+     "bad": -3.7718
+    },
+    {
+     "case": "wbtc-weth",
+     "ours": -0.8128,
+     "good": -2.2504,
+     "bad": -1.7595
+    },
+    {
+     "case": "uni-priced-by-pool",
+     "ours": -0.5208,
+     "good": -1.8558,
+     "bad": -1.7911
+    },
+    {
+     "case": "polygon-usdc-weth",
+     "ours": -0.568,
+     "good": -1.4994,
+     "bad": 0.179
+    },
+    {
+     "case": "past-block",
+     "ours": -0.8802,
+     "good": -0.3573,
+     "bad": -1.1241
+    },
+    {
+     "case": "past-day",
+     "ours": 0.1931,
+     "good": -1.3233,
+     "bad": -1.3429
+    },
+    {
+     "case": "v2-pair-address",
+     "ours": -2.2095,
+     "good": -3.0125,
+     "bad": -3.4973
+    },
+    {
+     "case": "token-not-pool",
+     "ours": 0.6435,
+     "good": 0.6713,
+     "bad": -2.4835
+    }
+   ]
+  },
+  {
+   "service": "payment-id",
+   "judge": "adapter 1717",
+   "adapter_hash": "881593ef517de138f1db0dc2aae8dd7c45f35c09e026d29e5a0e0697e25e416e",
+   "answers_sha256": "08d43b8e2674cf980e458513cdfc959b831c66d404902f980ed904daffae42da",
+   "load_s": 6.3,
+   "seconds_per_text": 0.83,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "bin-visa",
+     "ours": -3.3922,
+     "good": -2.1574,
+     "bad": -10.728
+    },
+    {
+     "case": "bin-mastercard",
+     "ours": -3.3088,
+     "good": 3.5066,
+     "bad": -11.2225
+    },
+    {
+     "case": "bin-mastercard-2-series",
+     "ours": 1.7227,
+     "good": 3.0994,
+     "bad": -1.2565
+    },
+    {
+     "case": "bin-outside-every-range",
+     "ours": 3.4651,
+     "good": 0.9285,
+     "bad": -3.3728
+    },
+    {
+     "case": "card-visa-luhn",
+     "ours": 1.1451,
+     "good": 3.5594,
+     "bad": -8.16
+    },
+    {
+     "case": "card-luhn-fails",
+     "ours": 3.7418,
+     "good": -1.2895,
+     "bad": -6.284
+    },
+    {
+     "case": "card-amex",
+     "ours": -1.8959,
+     "good": -1.8764,
+     "bad": -4.1373
+    },
+    {
+     "case": "iban-gb",
+     "ours": 1.9595,
+     "good": -3.0318,
+     "bad": -7.1349
+    },
+    {
+     "case": "iban-de-check-digits-wrong",
+     "ours": 8.9431,
+     "good": -2.8266,
+     "bad": -6.8461
+    },
+    {
+     "case": "aba-routing",
+     "ours": 9.9345,
+     "good": 5.87,
+     "bad": -7.0372
+    }
+   ]
+  },
+  {
+   "service": "mail-auth",
+   "judge": "adapter 947",
+   "adapter_hash": "2b87ce882cfd20caceaf0749a1e8013d29dc6ad913cb33ca20b9db9cbd7faaf5",
+   "answers_sha256": "eb5ac92da958737c4e917ce70b5e4fcf5771337aa9651896865eb266ffd17e10",
+   "load_s": 3.9,
+   "seconds_per_text": 1.02,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "google-dmarc",
+     "ours": 1.0246,
+     "good": 1.0762,
+     "bad": -2.4674
+    },
+    {
+     "case": "github-txt-params",
+     "ours": 0.6637,
+     "good": 0.7317,
+     "bad": -3.7984
+    },
+    {
+     "case": "microsoft-spf",
+     "ours": -0.9322,
+     "good": 0.4412,
+     "bad": -2.4839
+    },
+    {
+     "case": "example-overall",
+     "ours": 2.0733,
+     "good": 1.4683,
+     "bad": -3.721
+    },
+    {
+     "case": "gmail-mx",
+     "ours": 2.2347,
+     "good": 1.179,
+     "bad": -3.9183
+    },
+    {
+     "case": "nxdomain-mx",
+     "ours": 0.3324,
+     "good": 0.8739,
+     "bad": -0.9837
+    },
+    {
+     "case": "cloudflare-spf",
+     "ours": 0.3727,
+     "good": 1.3341,
+     "bad": -0.9936
+    },
+    {
+     "case": "outlook-dmarc",
+     "ours": 0.724,
+     "good": 0.1694,
+     "bad": -0.5002
+    },
+    {
+     "case": "google-dkim-selector",
+     "ours": 0.6202,
+     "good": 1.1381,
+     "bad": -4.3158
+    },
+    {
+     "case": "dmarc-as-type",
+     "ours": 0.6613,
+     "good": -0.4597,
+     "bad": -0.2161
     }
    ]
   }

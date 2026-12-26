@@ -5,11 +5,12 @@ from decimal import Decimal
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = ("The block at the height asked is read from the mempool.space Esplora API (Blockstream's as fallback): its difficulty, time and coinbase "
           "transaction. reward = the coinbase outputs (subsidy + the block's fees, in sats). hashprice = reward x 86,400 s x 10^15 / (difficulty x 2^32), "
           "the sats one PH/s earns in a day when every block pays that reward at that difficulty. Implied hashrate = difficulty x 2^32 / 600 s. USD = "
-          "hashprice x the BTC/USD price mempool.space reports for the block's hour.")
+          "hashprice x the BTC/USD price mempool.space reports for the block's hour. With a network hashrate or difficulty stated in the question, no block is "
+          "read: hashprice = reward x blocks per day (144, or 86,400 x hashrate / (difficulty x 2^32)) / hashrate.")
 WHY_DISTINCT = ("Computes hashprice from the block itself (coinbase outputs and difficulty), shows the subsidy and fee parts, the implied hashrate and "
                 "the USD value at that hour.")
 EXAMPLE = "What was the Bitcoin hashprice at block 880000?"
@@ -20,6 +21,41 @@ PH_DAY = Decimal(86400) * Decimal(10) ** 15
 def show(value, places=2):
     text = f"{value:,.{places}f}"
     return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+NUMBER = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+HASHRATE = re.compile(rf"{NUMBER}\s*(EH|ZH)(?:/s|ash)?", re.I)
+DIFFICULTY = re.compile(rf"\bdifficulty\b\D{{0,20}}{NUMBER}\s*(T|trillion)?\b", re.I)
+PRICE = re.compile(rf"[$]\s?{NUMBER}\s*(k)?\b", re.I)
+REWARD = re.compile(rf"\b(?:reward|subsidy)\b\D{{0,20}}{NUMBER}\s*BTC|{NUMBER}\s*BTC\s+(?:block\s+)?(?:reward|subsidy)|{NUMBER}\s*BTC\s+per\s+block", re.I)
+FEES = re.compile(rf"\bfees?\b\D{{0,20}}{NUMBER}\s*BTC|{NUMBER}\s*BTC\s+(?:in\s+|of\s+)?(?:\w+\s+)?fees?\b", re.I)
+
+
+def number(match):
+    return Decimal(next(part for part in match.groups() if part and part[0].isdigit()).replace(",", ""))
+
+
+def from_figures(question, rule):
+    """The reply for a network hashrate or difficulty that the question states, or None."""
+    rate, hard = HASHRATE.search(question), DIFFICULTY.search(question)
+    if not rate and not hard:
+        return None
+    if rate:
+        petahash = number(rate) * (10**6 if rate[2].upper() == "ZH" else 1000)
+    else:
+        petahash = number(hard) * (10**12 if hard[2] else 1) * TWO_32 / 600 / Decimal(10) ** 15
+    paid, fees, dollars = REWARD.search(question), FEES.search(question), PRICE.search(question)
+    reward = (number(paid) if paid else Decimal(rule["subsidy_now_btc"])) + (number(fees) if fees else 0)
+    sats = reward * 10**8 * 144 / petahash
+    usd = sats * number(dollars) * (1000 if dollars[2] else 1) / 10**8 if dollars else None
+    text = f"The hashprice is {show(sats)} sats per PH/s per day" + (f" (${show(usd)})" if usd is not None else "") + (
+        f": {show(reward, 8)} BTC per block x 144 blocks a day over {show(petahash / 1000)} EH/s.")
+    notes = ([] if paid else [f"No block reward was given, so the subsidy of {rule['subsidy_now_btc']} BTC is used."])
+    notes += ([] if fees else ["No fees were given; none are counted."])
+    return reply(text, value=float(round(sats, 6)), unit="sats per PH/s per day", method=METHOD, confidence="partial" if not paid else "computed",
+                 fields={"hashprice_sats_per_ph_day": float(round(sats, 6)), "block_height": None, "hashrate_eh_s": float(round(petahash / 1000, 6)),
+                         "hashprice_usd_per_ph_day": None if usd is None else float(round(usd, 6))},
+                 limitations=[*notes, "Computed from the figures in the question at 144 blocks a day; no block was read."])
 
 
 def height_in(ask, rule):
@@ -35,6 +71,8 @@ def height_in(ask, rule):
 async def answer(ask, client):
     rule = ask.options
     height = height_in(ask, rule)
+    if height in ("", "tip") and (computed := from_figures(ask.question, rule)):
+        return computed
     if height is None:
         return missing([f"a block height written in digits ({ask.get('block_height')} is not one)"], EXAMPLE, METHOD)
     if height == "":

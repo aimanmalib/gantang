@@ -7,7 +7,7 @@ from teras import namadomain, surel
 from teras.balasan import missing, refused, reply
 from teras.pagar import is_public
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The record asked is looked up at two public resolvers over HTTPS (Cloudflare and Google); lookup_ok is true when the DNS status is NOERROR "
           "(RFC 1035), whether or not records of that type exist. SPF is the domain's TXT record that starts v=spf1; its DNS-querying terms (include, a, "
           "mx, ptr, exists, redirect) are counted through every include against the limit of 10 (RFC 7208). DMARC is the TXT record at _dmarc.<domain> "
@@ -18,6 +18,7 @@ EXAMPLE = "Does example.com have a DMARC record?"
 FOCUS = {"dmarc": r"\bdmarc\b", "spf": r"\bspf\b|sender policy", "dkim": r"\bdkim\b|domainkey", "mx": r"\bmx\b|mail (?:server|exchanger)s?",
          "mta-sts": r"\bmta[- ]?sts\b", "tls-rpt": r"\btls[- ]?rpt\b", "bimi": r"\bbimi\b"}
 TYPES = ("AAAA", "CNAME", "TXT", "SOA", "CAA", "SRV", "PTR", "MX", "NS", "DS", "A")
+MARKS = {"dmarc": r"^_dmarc\.", "dkim": r"\._domainkey\."}
 HELD_AT = {"dmarc": "_dmarc", "mta-sts": "_mta-sts", "tls-rpt": "_smtp._tls", "bimi": "default._bimi"}   # names that hold a TXT record of their own
 
 PREFIX = re.compile(r"^(?:_dmarc|_mta-sts|_smtp\._tls|[\w-]+\._bimi|[\w-]+\._domainkey)\.", re.I)
@@ -37,6 +38,7 @@ def subject(ask):
 
 def type_of(given):
     """(DNS type or "", what the record is for or None) of the parameter: "TXT", "mx record", "DMARC", "TXT (SPF)"; ("", None) when none is known."""
+    given = given.replace("_", " ")   # "TXT _dmarc", "dmarc_policy"
     use = next((key for key, pattern in FOCUS.items() if key != "mx" and re.search(pattern, given, re.I)), None)
     return next((kind for kind in TYPES if re.search(rf"\b{kind}\b", given, re.I)), "TXT" if use else ""), use
 
@@ -77,11 +79,14 @@ async def answer(ask, client):
         domain = namadomain.ascii_name(domain)
     except namadomain.NotAName:
         return missing([f"a valid domain name ({domain} is not one)"], EXAMPLE, METHOD)
-    asked_type, use = type_of(ask.get("record_type"))
-    if ask.get("record_type") and not asked_type:
+    every = re.fullmatch(r"\s*(?:all|any|every|\*)\s*", ask.get("record_type"), re.I)
+    asked_type, use = type_of("" if every else ask.get("record_type"))
+    if ask.get("record_type") and not (asked_type or every):
         return missing([f"a record type this service reads ({', '.join(TYPES)}, SPF, DMARC, DKIM; not {ask.get('record_type')[:40]})"], EXAMPLE, METHOD)
-    focus = list(dict.fromkeys([use, *focus] if use else focus))
+    held = next((key for key in ("dmarc", "dkim") if whole and re.search(MARKS[key], whole, re.I)), None)   # _dmarc.example.com asks about DMARC
+    focus = list(dict.fromkeys([*filter(None, (use, held, "mx" if asked_type == "MX" else None)), *focus]))
     selector = next((m[1] for m in re.finditer(r"\bselector\s+[\"']?([\w-]+)", ask.question, re.I)), None)
+    selector = re.split(MARKS["dkim"], whole, flags=re.I)[0] if held == "dkim" else selector
     name, kind = (whole.lower().rstrip("."), asked_type or "TXT") if whole else lookup_name(domain, focus, asked_type, selector)
     seen = await views(client, name, kind)
     status = seen[0].status
@@ -89,7 +94,8 @@ async def answer(ask, client):
     notes = [] if len({view.status for view in seen}) == 1 else [f"The resolvers differ: {', '.join(f'{v.who} {v.status}' for v in seen)}."]
     records = seen[0].records
     found = {"lookup": {"name": name, "type": kind, "status": status, "records": records}}
-    parts = [f"The {kind} lookup for {name} {'succeeded' if ok else 'failed'} ({status})" + (f" with {len(records)} record{'s' * (len(records) != 1)}."
+    first = f": {records[0]}" if whole and len(records) == 1 and len(records[0]) <= 200 else ""
+    parts = [f"The {kind} lookup for {name} {'succeeded' if ok else 'failed'} ({status})" + (f" with {len(records)} record{'s' * (len(records) != 1)}{first}."
                                                                                            if ok else ".")]
     wanted = focus or (["spf", "dmarc", "mx"] if not asked_type else [])
     if ok or name != domain:
