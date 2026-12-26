@@ -677,6 +677,7 @@ scored value or the yes or no it decides (D55).
   alone gets `not_available`, and beside a route it is named as not checked. A closure notice that covers only private or military aircraft does not count as a disruption.
 - `url-lists`: five lists for the name or its addresses, and the registration date. Malicious = the name is in the phishing list, or two lists flag it. Suspicious = one flag, or a
   domain less than 30 days old. A link shortener gets "Unknown": where it leads is not known. The link is never opened, so a bad page on an old, clean domain is not seen; `limits` says that the lists judge the host.
+  A name with any address that is not public, IPv4 or IPv6, is refused, even when a list flags it; a name without an address gets "Unknown".
 - `threat-ip`: Spamhaus DROP, Feodo Tracker, blocklist.de and IPsum decide; a Tor exit is reported but does not make an address malicious. A list that did not answer lowers the
   confidence of a "no", not of a "yes". A domain is asked at the phishing list
   and the two filtering resolvers; file hashes and CVEs are not looked up here.

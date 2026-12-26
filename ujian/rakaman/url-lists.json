@@ -131,9 +131,19 @@
    "read_at": "2026-12-26T10:46:17Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name bv3.impact11.xyz&type AAAA": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"bv3.impact11.xyz\",\"type\":28}],\"Authority\":[{\"name\":\"xyz\",\"type\":6,\"TTL\":900,\"data\":\"ns0.centralnic.net. hostmaster.centralnic.net. 3000870032 900 1800 6048000 3600\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name duckdns.org&type A": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"duckdns.org\",\"type\":1}],\"Answer\":[{\"name\":\"duckdns.org\",\"type\":1,\"TTL\":60,\"data\":\"15.157.202.164\"}]}",
    "read_at": "2026-12-26T10:46:21Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name duckdns.org&type AAAA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"duckdns.org\",\"type\":28}],\"Authority\":[{\"name\":\"duckdns.org\",\"type\":6,\"TTL\":511,\"data\":\"ns1.duckdns.org. hostmaster.duckdns.org. 2026090702 6000 120 2419200 600\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
    "status": 200
   },
   "GET https://cloudflare-dns.com/dns-query?name ekgkwlmmfy.duckdns.org&type A": {
@@ -141,9 +151,19 @@
    "read_at": "2026-12-26T10:46:17Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name ekgkwlmmfy.duckdns.org&type AAAA": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"ekgkwlmmfy.duckdns.org\",\"type\":28}],\"Authority\":[{\"name\":\"duckdns.org\",\"type\":6,\"TTL\":600,\"data\":\"ns1.duckdns.org. hostmaster.duckdns.org. 2026090702 6000 120 2419200 600\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name example.com&type A": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":1}],\"Answer\":[{\"name\":\"example.com\",\"type\":1,\"TTL\":88,\"data\":\"172.66.147.243\"},{\"name\":\"example.com\",\"type\":1,\"TTL\":88,\"data\":\"104.20.23.154\"}]}",
    "read_at": "2026-12-26T10:46:15Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name example.com&type AAAA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"example.com\",\"type\":28}],\"Answer\":[{\"name\":\"example.com\",\"type\":28,\"TTL\":258,\"data\":\"2606:4700:10::6814:179a\"},{\"name\":\"example.com\",\"type\":28,\"TTL\":258,\"data\":\"2606:4700:10::ac42:93f3\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
    "status": 200
   },
   "GET https://cloudflare-dns.com/dns-query?name github.com&type A": {
@@ -151,9 +171,19 @@
    "read_at": "2026-12-26T10:46:21Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name github.com&type AAAA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"github.com\",\"type\":28}],\"Authority\":[{\"name\":\"github.com\",\"type\":6,\"TTL\":3284,\"data\":\"dns1.p08.nsone.net. hostmaster.nsone.net. 1656468023 43200 7200 1209600 3600\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name malware.wicar.org&type A": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"malware.wicar.org\",\"type\":1}],\"Answer\":[{\"name\":\"malware.wicar.org\",\"type\":5,\"TTL\":3600,\"data\":\"wicarmalware.nfshost.com.\"},{\"name\":\"wicarmalware.nfshost.com\",\"type\":1,\"TTL\":3600,\"data\":\"208.94.116.246\"}]}",
    "read_at": "2026-12-26T10:46:16Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name malware.wicar.org&type AAAA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"malware.wicar.org\",\"type\":28}],\"Answer\":[{\"name\":\"malware.wicar.org\",\"type\":5,\"TTL\":3600,\"data\":\"wicarmalware.nfshost.com.\"},{\"name\":\"wicarmalware.nfshost.com\",\"type\":28,\"TTL\":3600,\"data\":\"2607:ff18:80:6::6a08\"}]}",
+   "read_at": "2026-12-26T13:31:47Z",
    "status": 200
   },
   "GET https://cloudflare-dns.com/dns-query?name nope-not-here-xyz-123.com&type A": {
@@ -161,14 +191,29 @@
    "read_at": "2026-12-26T10:46:22Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name nope-not-here-xyz-123.com&type AAAA": {
+   "body": "{\"Status\":3,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nope-not-here-xyz-123.com\",\"type\":28}],\"Authority\":[{\"name\":\"com\",\"type\":6,\"TTL\":900,\"data\":\"a.gtld-servers.net. nstld.verisign-grs.com. 1798291879 1800 900 604800 900\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name www.bbc.co.uk&type A": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.bbc.co.uk\",\"type\":1}],\"Answer\":[{\"name\":\"www.bbc.co.uk\",\"type\":5,\"TTL\":28454,\"data\":\"www.bbc.co.uk.pri.bbc.co.uk.\"},{\"name\":\"www.bbc.co.uk.pri.bbc.co.uk\",\"type\":5,\"TTL\":254,\"data\":\"bbc.map.fastly.net.\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.0.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.64.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.128.81\"},{\"name\":\"bbc.map.fastly.net\",\"type\":1,\"TTL\":14,\"data\":\"151.101.192.81\"}]}",
    "read_at": "2026-12-26T10:46:19Z",
    "status": 200
   },
+  "GET https://cloudflare-dns.com/dns-query?name www.bbc.co.uk&type AAAA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.bbc.co.uk\",\"type\":28}],\"Answer\":[{\"name\":\"www.bbc.co.uk\",\"type\":5,\"TTL\":28083,\"data\":\"www.bbc.co.uk.pri.bbc.co.uk.\"},{\"name\":\"www.bbc.co.uk.pri.bbc.co.uk\",\"type\":5,\"TTL\":201,\"data\":\"bbc.map.fastly.net.\"}],\"Authority\":[{\"name\":\"fastly.net\",\"type\":6,\"TTL\":30,\"data\":\"ns1.fastly.net. hostmaster.fastly.com. 2017052201 3600 600 604800 30\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
+   "status": 200
+  },
   "GET https://cloudflare-dns.com/dns-query?name www.google.com&type A": {
    "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.google.com\",\"type\":1}],\"Answer\":[{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.154.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.156.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.152.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.155.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.150.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.157.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.153.119\"},{\"name\":\"www.google.com\",\"type\":1,\"TTL\":296,\"data\":\"142.251.151.119\"}]}",
    "read_at": "2026-12-26T10:46:12Z",
+   "status": 200
+  },
+  "GET https://cloudflare-dns.com/dns-query?name www.google.com&type AAAA": {
+   "body": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"www.google.com\",\"type\":28}],\"Answer\":[{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:4829:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:482a:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:4828:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:4827:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:482c:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:482d:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:4826:7700::\"},{\"name\":\"www.google.com\",\"type\":28,\"TTL\":233,\"data\":\"2001:4860:482b:7700::\"}]}",
+   "read_at": "2026-12-26T13:31:46Z",
    "status": 200
   },
   "GET https://data.iana.org/rdap/dns.json": {

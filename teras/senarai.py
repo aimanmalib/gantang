@@ -7,7 +7,7 @@ import asyncio
 import ipaddress
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import dns.edns
 import dns.rcode
@@ -125,9 +125,9 @@ async def name_rows(client, host):
 
 
 async def addresses_of(client, host):
-    """(DNS status, public addresses) of a name at a resolver that filters nothing."""
-    view, _ = await namadomain.resolver_view(client, "doh-cloudflare", host, "A")
-    return view
+    """The view of a name at a resolver that filters nothing: every address it has, IPv4 first. Inside addresses are kept; the caller judges them."""
+    (four, _), (six, _) = await asyncio.gather(*(namadomain.resolver_view(client, "doh-cloudflare", host, kind) for kind in ("A", "AAAA")))
+    return replace(four, records=[*four.records, *six.records])
 
 
 def sentence(rows):

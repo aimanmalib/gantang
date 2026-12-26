@@ -23,7 +23,7 @@ endpoints:
 - path: /m/url-lists
   external_path: /m/url-lists
   method: GET
-  description: 'The host of the link is looked up in Phishing.Database (active phishing domains) and in two filtering resolvers (Cloudflare 1.1.1.2 and Quad9); the address it resolves to is looked up in Spamhaus DROP and Feodo Tracker. detections = how many of them flag it. The registration date comes from the registry over RDAP. Verdict: Malicious from two detections, or one on Phishing.Database; Suspicious on one detection or a domain younger than the limit in the configuration; Safe when nothing flags it; Unknown when the name does not exist.'
+  description: 'The host of the link is looked up in Phishing.Database (active phishing domains) and in two filtering resolvers (Cloudflare 1.1.1.2 and Quad9); the address it resolves to is looked up in Spamhaus DROP and Feodo Tracker. detections = how many of them flag it. The registration date comes from the registry over RDAP. Verdict: Malicious from two detections, or one on Phishing.Database; Suspicious on one detection or a domain younger than the limit in the configuration; Safe when nothing flags it; Unknown when the name does not exist or has no address, and for a link shortener. A name that points to an address that is not public is refused.'
   intents:
   - URL_SAFE_GENERAL
   params:

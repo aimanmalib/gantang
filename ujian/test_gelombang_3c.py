@@ -95,12 +95,10 @@ def test_link_to_an_address_and_unread_registry():
 
 
 def test_only_the_worst_address_of_a_name_counts_once():
-    two = json.dumps({"Status": 0, "Answer": [{"name": "x", "type": 1, "TTL": 60, "data": address} for address in ("93.184.215.14", "198.41.0.4", "10.0.0.1")]})
+    two = json.dumps({"Status": 0, "Answer": [{"name": "x", "type": 1, "TTL": 60, "data": address} for address in ("93.184.215.14", "198.41.0.4")]})
     for bad in ("93.184.215.14", "198.41.0.4"):
         body = ask("url-lists", "Is https://firm.example/ safe?", Typed(names(**{"doh-cloudflare": two, "feodo": f"{bad}\n"}), registry=OLD))
         assert (body["detections"], body["lists_read"], body["verdict"]) == (1, 5, "Suspicious")
-    inside = ask("url-lists", "Is https://firm.example/ safe?", Typed(names(**{"doh-cloudflare": two, "feodo": "10.0.0.1\n"}), registry=OLD))
-    assert inside["detections"] == 0
 
 
 @pytest.mark.parametrize(("day", "age"), [("2024-12-26", "2 years ago"), ("2024-12-27", "729 days ago"), ("2026-10-26", "61 days ago")])
@@ -341,6 +339,21 @@ class Odd(Chain):
         return (None if method in self.gone else result), reading
 
 
+def test_a_receipt_that_comes_late_is_asked_for_once_more():
+    class Late(Chain):
+        marks = ()
+
+        async def rpc(self, chain, method, params, mark=None):
+            result, reading = await super().rpc(chain, method, params, mark)
+            if method == "eth_getTransactionReceipt":
+                self.marks += (mark,)
+                return (result if len(self.marks) > 1 else None), reading
+            return result, reading
+    client = Late()
+    assert ask("tx-receipt", f"Status of {TX} on Ethereum", client)["verdict"] == "confirmed"
+    assert client.marks[0] is None and client.marks[1] is not None and len(client.marks) == 2   # a marked call is never read from the cache
+
+
 def test_a_node_that_leaves_something_out():
     client = Odd()
     client.gone = ("eth_getTransactionReceipt",)
@@ -439,3 +452,16 @@ def test_an_amount_in_wei_is_a_claim():
 def test_reverted_value_and_named_chains():
     assert ask("tx-receipt", f"Status of {TX}", Chain("0x0", value=10**18))["transfers"] == []
     assert ask("tx-receipt", f"Is {TX} on Base or Ethereum?", Chain(down=("base",)))["confidence"] == 0.85
+
+
+@pytest.mark.parametrize("question", ["Should I be worried about clicking https://firm.example/tracking?", "Is it a risk to open https://firm.example/a?",
+                                      "Should I avoid https://firm.example/?", "Is firm.example hacked?"])
+def test_a_worried_question_gets_no_yes(question):
+    assert ask("url-lists", question, Typed(names(), registry=OLD))["answer"].startswith("firm.example looks safe to visit")
+
+
+@pytest.mark.parametrize(("question", "status", "start"), [
+    ("Does https://api.firm.example/ return an error?", 503, "api.firm.example is not healthy"), ("Did https://api.firm.example/ fail?", 200, "api.firm.example is up"),
+    ("Is https://api.firm.example/x a working page?", 404, "api.firm.example is up and answering"), ("Is https://api.firm.example/ up?", 503, "No, api.firm.example is not")])
+def test_a_question_about_errors_gets_no_yes_or_no(question, status, start):
+    assert ask("endpoint-health", question, Typed(tries=[good(status)]))["answer"].startswith(start)

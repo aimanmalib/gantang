@@ -63,6 +63,8 @@ async def look(client, chain, tx_hash, most):
         return Found(chain, "pending", evidence=reading.evidence(), **parties)
     (receipt, _), (block, _), (head, _) = await asyncio.gather(client.rpc(source, "eth_getTransactionReceipt", [tx_hash]),
                                                                client.rpc(source, "eth_getBlockByNumber", [sent["blockNumber"], False]), evm.head(client, chain))
+    if not receipt:   # a pool of nodes: the one asked may be a moment behind; `mark` passes the cache by
+        receipt, _ = await client.rpc(source, "eth_getTransactionReceipt", [tx_hash], mark=2)
     if not receipt:
         raise SourceDown(f"the {chain.capitalize()} RPC gave the transaction without its receipt")
     number, good = int(sent["blockNumber"], 16), receipt.get("status") != "0x0"

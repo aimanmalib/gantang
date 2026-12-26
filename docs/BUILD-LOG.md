@@ -441,8 +441,9 @@
 
 - Built `tvl`, `travel-disruption`, `url-lists`, `tx-receipt`, `endpoint-health` and `threat-ip` (decision D58), with 75 golden cases, 27 of them edge cases. The expected values come from a
   second path (`ukur/laluan_kedua_3c.py`) that reads the output of `cast`, `dig` and `curl`, or the raw lists, and imports nothing from the services.
-- `endpoint-health` and `url-lists` take an address from the caller. `ujian/test_pagar_3c.py` sends them inside addresses in several notations, inside names, other ports, a login in the
-  link and a redirect that turns inside: every one is refused and no request leaves. The transport of the tests opens no socket; the guard is the real one.
+- `endpoint-health` and `url-lists` take an address from the caller. `ujian/test_pagar_3c.py` sends `endpoint-health` inside addresses in several notations, a public name that points
+  inside, other ports, a login in the link and a redirect that turns inside: each is refused before any connection inside. For `url-lists` this build tested only written addresses,
+  `localhost` and `.local`; public names that point inside were called safe (corrected in the next section). The tests open no socket; the guard is the real one.
 - 84 questions were written by an agent that had not seen the code, and asked live. Five habits were wrong, and each is repaired with a test:
   - a shortened link (`bit.ly/...`) was called safe because bit.ly is; it is now "Unknown";
   - a second link, address or endpoint in the question was passed over in silence; it is now named and the confidence is 0.5;
@@ -454,3 +455,16 @@
   Most of the 83 left change no reply (for example a default for a field the source always sends); they were read, not proven, one by one.
 - Eleven named breakages of the address guard and of the five repairs above each turned a test red; the untouched copy passed.
 - Known limits: `endpoint-health` measures from one place; the first `url-lists` or `tvl` question after a start waits for lists of about 10 MB.
+
+## 26 December 2026: url-lists refuses names that point inside
+
+- A review found that `url-lists` answered "Yes ... looks safe to visit" at confidence 0.97 for public names that resolve to inside addresses (`127.0.0.1.nip.io`, `10.0.0.1.nip.io`,
+  `169.254.169.254.nip.io`, `localtest.me`). No connection inside was made, but the answer was wrong: such addresses were dropped without a word. The name is now resolved first, for
+  IPv4 and IPv6, and one address that is not public is enough for a refusal; nothing else is then asked. Asked live after the repair, the four names are refused.
+- In the same place: `127.1`, `0x7f.0.0.1`, `0177.0.0.1` and `127.0.0.1.` are read as the address a browser makes of them, and refused; a name without any address is "Unknown", not
+  safe; a host with IPv6 only is looked up in the IPv6 list.
+- "Should I be worried about clicking ...?" no longer opens with "Yes, ... looks safe", and `endpoint-health` drops the yes or no when a question asks about errors or a working page.
+- `tx-receipt` asks once more, past the cache, when a node gives a transaction without its receipt.
+- Each of these repairs was broken in a temporary copy, 11 breakages in all, and each turned a test red; the untouched copy passed.
+- The descriptor of `url-lists` was written again (still version 1: it was never released or registered), because its method now names these cases.
+- The IPv6 readings of the nine names in the `url-lists` recording were added on their own; the other readings and the expected values are unchanged.
