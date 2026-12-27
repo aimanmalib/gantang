@@ -152,9 +152,9 @@
    "service": "route-eta",
    "judge": "adapter 1102",
    "adapter_hash": "98fc23e7b426440567691f29ea3fdfbc24b1ef49026a2f217e4b31c4dc2701c1",
-   "answers_sha256": "2c2e4d6e3c19fe15b0706d9227c48e79bfab6a0119665bbb31d33c109321083e",
-   "load_s": 11.0,
-   "seconds_per_text": 2.89,
+   "answers_sha256": "3612fc265f915fc2bf589180189e1ebf8e0ec2e0fdd82e14f85f764c6308cea7",
+   "load_s": 7.2,
+   "seconds_per_text": 1.52,
    "cases": 10,
    "passed": 9,
    "good_above_bad": 6,
@@ -203,9 +203,9 @@
     },
     {
      "case": "which-route",
-     "ours": 8.5941,
-     "good": 1.749,
-     "bad": 2.3944
+     "ours": 4.2479,
+     "good": 1.8862,
+     "bad": 3.1193
     },
     {
      "case": "how-far",
