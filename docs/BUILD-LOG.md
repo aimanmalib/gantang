@@ -619,3 +619,12 @@
 - `route-eta` was registered as 7326 at 04:05 UTC on 27 December 2026. `python -m teras.pantau --open` then read two services with a refusal, both replaced, and none without an action.
 - Not sent yet: the second intents of `tx-receipt` and `endpoint-health`.
 - The network approved the hash lookup of `malware-hash` (2 of 2) and the Canadian dollar of `fx-midrate`, whose four intents are now all approved.
+
+## 27 December 2026: the catalogue page at its public address
+
+- Checked in WebKit at the public address: eight combinations of width, language and theme from 320 to 1440 pixels, no overflow, no script error, and the box "Try it" returned an answer in English and in Malay.
+- The check found that the preview image showed the red field without the measure. The picture hides the caption, and the drawing took the height of a hidden caption as the height left for itself. The drawing
+  now uses the whole field in that case, and `ujian/test_laman.py` counts the wood and grain colours in the committed picture: the old picture has none of either and turns the test red.
+- The leveller came to rest partly behind the phone on wide screens; it now stops beside it. The layout check opened one service before it measured; it now opens all of them.
+- Each of the 50 offered questions was sent to the public address, before and after the release, and each was answered. The questions are the same on the English and the Malay page.
+- Released from commit fe10885 after the full gate on a clean copy (4,662 tests).
