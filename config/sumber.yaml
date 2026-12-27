@@ -536,6 +536,11 @@ sources:
     label: Sourcify verified contract sources
     url: https://sourcify.dev/server/v2/contract
     cache_s: 21600
+  valhalla:
+    label: Valhalla routing on OpenStreetMap roads (FOSSGIS)
+    url: https://valhalla1.openstreetmap.de/route
+    cache_s: 86400
+    gap_s: 1           # the operator allows one request a second
   osrm:
     label: OSRM routing on OpenStreetMap roads (FOSSGIS)
     url: https://router.project-osrm.org/route/v1/driving

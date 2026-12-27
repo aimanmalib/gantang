@@ -1,0 +1,121 @@
+version: '1'
+kind: miner
+slug: gantang-route-eta
+name: Gantang route-eta
+description: 'Duration = time in seconds of the fastest way between the coordinates of the two places by car, on foot or by bicycle, with the distance, the main roads and the hour of arrival; distance / speed when the question states both. States the two coordinates it measured between, the engine and the main roads, so the same route can be asked again, and refuses pairs no road joins. Sources: Valhalla on OpenStreetMap roads (FOSSGIS), OSRM for long ways; GeoNames through Open-Meteo; OurAirports; Wikipedia; Photon on OpenStreetMap for street addresses. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/route-eta
+  external_path: /m/route-eta
+  method: GET
+  description: Towns are looked up in GeoNames through Open-Meteo, airports in OurAirports, landmarks in Wikipedia and street addresses on OpenStreetMap; latitude,longitude is taken as given. duration is the time in seconds of the fastest way between those two points by car, or on foot or by bicycle when the question says so, computed by Valhalla on OpenStreetMap roads with their speed limits and road classes; ferries that carry cars count. OSRM computes the way by car when Valhalla does not answer or the way is longer than it accepts, and the faster of the two is given when a ferry is on the way. No traffic, stops or closures of the day are in it. An end that lies far from any road, or a pair that no road joins, gets no figure. The distance, the main roads and the clock time of arrival are told when asked. When the question states both a distance and a speed, duration is distance / speed.
+  intents:
+  - ROUTE_ETA_GENERAL
+  params:
+    query:
+      required:
+      - name: origin
+        type: string
+        intents:
+        - '*'
+        description: Start point
+      - name: destination
+        type: string
+        intents:
+        - '*'
+        description: End point
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - origin
+  - destination
+  properties:
+    origin:
+      type: string
+      description: Start point
+    destination:
+      type: string
+      description: End point
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    duration:
+      type: number
+      description: Driving time in seconds from {from} ({from_coords}) to {to} ({to_coords})
+intent_mapping:
+  ROUTE_ETA_GENERAL:
+    endpoint: /m/route-eta
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      origin:
+        from: origin
+      destination:
+        from: destination
+    output:
+      duration:
+        path: duration
+semantics:
+  supported_intents:
+  - ROUTE_ETA_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

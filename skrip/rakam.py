@@ -281,13 +281,22 @@ def slim_lookups(http, cases):
             held["body"] = json.dumps({field: body[field] for field in fields if field in body})
 
 
+def slim_ways(http, cases):
+    """A way of Valhalla describes every turn: kept are the length, time and road of each step."""
+    for key, held in http.items():
+        if "valhalla1." in key and "trip" in (body := json.loads(held["body"])):
+            fields = ("type", "length", "time", "street_names")
+            legs = [{"maneuvers": [{field: step[field] for field in fields if field in step} for step in leg["maneuvers"]]} for leg in body["trip"]["legs"]]
+            held["body"] = json.dumps({"trip": {"summary": body["trip"]["summary"], "legs": legs}}, ensure_ascii=False, separators=(",", ":"))
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
 PAUSE_S = {"route-eta": 1.1, "onchain-metric": 0.5, "filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
 TOGETHER = {"endpoint-health"}   # every case asks another host, three times each
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
         "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones,
         "sla-math": slim_incidents, "tvl": slim_protocols, "travel-disruption": slim_lines, "url-lists": slim_lists, "threat-ip": slim_lists,
-        "vessel-position": slim_ships, "port-congestion": slim_ships, "malware-hash": slim_lookups}
+        "vessel-position": slim_ships, "port-congestion": slim_ships, "malware-hash": slim_lookups, "route-eta": slim_ways}
 
 
 async def record(name, add=False):

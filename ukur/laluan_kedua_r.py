@@ -122,20 +122,30 @@ def risk(recording, case):
     return {"risk_score": score, "risk_level": "LOW" if score < 0.3 else "MEDIUM" if score < 0.6 else "HIGH" if score < 0.85 else "CRITICAL"}
 
 
-# --- route-eta: the recorded route whose ends lie at the places typed in the case, tested against the straight line between them ---
+# --- route-eta: the recorded way whose ends lie at the places typed in the case, added up step by step and tested against the straight line between them ---
+def ways(recording):
+    """(ends, seconds, km) of every recorded way of both engines."""
+    for key, body in replies(recording, "/driving/"):
+        if body.get("routes"):
+            ends = [[float(part) for part in point.split(",")][::-1] for point in key.split("/driving/")[1].split("?")[0].split(";")]
+            yield ends, body["routes"][0]["duration"], body["routes"][0]["distance"] / 1000
+    for key, body in replies(recording, "valhalla1."):
+        numbers = [float(part) for part in re.findall(r"(?:lat|lon)%22%3A(-?[\d.]+)", key)]
+        steps = [step for leg in body["trip"]["legs"] for step in leg["maneuvers"]]
+        yield [numbers[:2], numbers[2:4]], sum(step["time"] for step in steps), sum(step["length"] for step in steps)
+
+
 def route(recording, case):
     if "stated" in case:
         km, speed = map(Fraction, case["stated"])
         return {"duration": int(km * 3600 / speed + Fraction(1, 2)), "distance_km": float(km)}
     start, stop = case["ends"]
-    near = []
-    for key, body in replies(recording, "/driving/"):
-        ends = [[float(part) for part in point.split(",")][::-1] for point in key.split("/driving/")[1].split("?")[0].split(";")]
-        near.append((apart_km(ends[0], start) + apart_km(ends[1], stop), body))
-    off, body = min(near, key=lambda pair: pair[0])
-    seconds, km = body["routes"][0]["duration"], body["routes"][0]["distance"] / 1000
-    if off > 10 or km < apart_km(start, stop) * 0.97 or not 30 < km / seconds * 3600 < 130:
-        raise ValueError(f"{case['id']}: {km:.0f} km in {seconds:.0f} s, {off:.0f} km from the places asked about, cannot be the drive")
+    slow, fast = case.get("pace", (30, 130))
+    near = [(round(apart_km(ends[0], start) + apart_km(ends[1], stop), 1), seconds, km) for ends, seconds, km in ways(recording)
+            if km >= apart_km(start, stop) * 0.97 and slow < km / seconds * 3600 < fast]
+    if not near or min(near)[0] > 10:
+        raise ValueError(f"{case['id']}: no recorded way between the two places has a possible speed")
+    _, seconds, km = min(near)   # the ends closest to the places typed in; of two engines with the same ends, the faster way
     return {"duration": round(seconds), "distance_km": round(km, 1)}
 
 

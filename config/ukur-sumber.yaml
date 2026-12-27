@@ -447,6 +447,10 @@ probes:
     source: sourcify
     path: /1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
     expect: match
+  valhalla:
+    source: valhalla
+    path: '?json={"locations":[{"lat":52.51704,"lon":13.38886},{"lat":52.52941,"lon":13.39763}],"costing":"auto","shape_format":"no_shape"}'
+    expect: '"summary"'
   osrm:
     source: osrm
     path: /13.38886,52.51704;13.39763,52.52941?overview=false

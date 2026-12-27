@@ -1,21 +1,21 @@
-"""Driving time between two places, from a routing engine over OpenStreetMap roads: seconds, distance and the two points it was measured between."""
+"""Travel time by car, on foot or by bicycle between two places, from a routing engine over OpenStreetMap: seconds, distance, roads and the two points."""
 
 import re
 
-from teras import alamat
+from teras import alamat, jalan
 from teras.balasan import missing, reply
-from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     "Towns are looked up in GeoNames through Open-Meteo, airports in OurAirports, landmarks in Wikipedia and street addresses on OpenStreetMap; latitude,longitude is taken "
-    "as given. duration is the driving time in seconds of the fastest car route between "
-    "those two points, computed by OSRM on OpenStreetMap roads with their speed limits and road classes; ferries that carry cars count. No traffic, stops or closures of "
-    "the day are in it. An end that lies far from any road, or a pair that no road joins, gets no figure. When the question states both a distance and a speed, duration is "
-    "distance / speed."
+    "as given. duration is the time in seconds of the fastest way between those two points by car, or on foot or by bicycle when the question says so, computed by Valhalla "
+    "on OpenStreetMap roads with their speed limits and road classes; ferries that carry cars count. OSRM computes the way by car when Valhalla does not answer or the way is "
+    "longer than it accepts, and the faster of the two is given when a ferry is on the way. No traffic, stops or closures of the day are in it. An end that lies far from any "
+    "road, or a pair that no road joins, gets no figure. The distance, the main roads and the clock time of arrival are told when asked. When the question states both a "
+    "distance and a speed, duration is distance / speed."
 )
 WHY_DISTINCT = (
-    "States the two coordinates it measured between and the snap distance to the road, so the same route can be asked again, and refuses pairs no road joins."
+    "States the two coordinates it measured between, the engine and the main roads, so the same route can be asked again, and refuses pairs no road joins."
 )
 EXAMPLE = "How long does it take to drive from London to Manchester?"
 END = (
@@ -43,9 +43,18 @@ BARE = re.compile(
 )
 NO_PLACE = re.compile(r"(?:how|what|when|which|is|can|could|will|would|do|does|the\s+(?:drive|trip|way|route)|i|we)\b", re.I)  # the start of a sentence, not a town
 TRAVEL = re.compile(r"^(?:(?:get|go|drive|travel|commute|reach|arrive|make it)\s+)?(?:(?:to|in|at)\s+)?", re.I)
-OTHER_MODE = re.compile(
-    r"\b(?:walk(?:ing)?|on foot|cycl(?:e|ing)|bik(?:e|ing)|bicycle|train|rail|bus|fly|flight|flying|plane|by air|by sea|ship|sail(?:ing)?)\b", re.I
-)
+MODES = {   # what the question says -> (costing model, the word in the answer)
+    "pedestrian": ("walking", re.compile(r"\b(?:walk(?:ing)?|on\s+foot|hik(?:e|ing))\b", re.I)),
+    "bicycle": ("cycling", re.compile(r"\b(?:cycl(?:e|ing)|bik(?:e|ing)|bicycle)\b", re.I)),
+}
+OTHER_MODE = re.compile(r"\b(?:train|rail|bus|subway|metro|tube|transit|public\s+transport|fly|flight|flying|plane|by\s+air|by\s+sea|ship|sail(?:ing)?)\b", re.I)
+BY_CAR = re.compile(r"\b(?:driv(?:e|ing)|by\s+(?:car|road)|car|taxi)\b", re.I)
+ASKS_ROADS = re.compile(r"\b(?:which|what|best|fastest|quickest|recommended|optimal)\b[^.?!]{0,30}\b(?:routes?|roads?|highways?|motorways?|freeways?|way)\b", re.I)
+ASKS_FAR = re.compile(r"\b(?:how\s+far|distance|how\s+many\s+(?:km|kilomet(?:er|re)s|miles))\b", re.I)
+CLOCK = r"(?:at|by|around|before)\s+(\d{1,2})(?::([0-5]\d))?\s*([ap]\.?m\b\.?)?(?!\s*(?:%|km|mi|hours?|minutes?|mins?|/))"
+SET_OFF = re.compile(rf"\b(?:leav\w+|depart\w*|start\w*|set(?:ting)?\s+off)\b(?:(?!\b(?:arriv|reach|be|get)\w*)[^.?!]){{0,60}}?\b{CLOCK}", re.I)
+BE_THERE = re.compile(rf"\b(?:arriv\w+|reach|be|get)\b[^.?!]{{0,60}}?\b{CLOCK}", re.I)
+WHEN = re.compile(r"\b(?:when|what\s+time|arrival|eta)\b", re.I)
 MILE = 1.609344  # km
 SPEED = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(km/h|kmh|kph|km per hour|kilomet(?:er|re)s (?:per|an) hour|mph|mi/h|miles (?:per|an) hour)\b", re.I)
 LENGTH = re.compile(r"(\d[\d,]*(?:\.\d+)?)[\s-]*(km|kms|kilomet(?:er|re)s?|mi|miles?)\b", re.I)
@@ -84,16 +93,29 @@ def spell(seconds):
     return " ".join(part for part in (f"{hours} h" if hours else "", f"{minutes} min" if minutes or not hours else "") if part)
 
 
-async def drive(client, start, stop):
-    """(route or None, waypoints, reading)."""
-    points = ";".join(f"{place.lon:.5f},{place.lat:.5f}" for place in (start, stop))
-    reading = await client.fetch("osrm", path=f"/{points}", params={"overview": "false"}, empty=400)  # 400 also carries "NoRoute"
-    body = reading.json()
-    if body.get("code") in ("NoRoute", "NoSegment"):
-        return None, [], reading
-    if body.get("code") != "Ok" or not body.get("routes"):
-        raise SourceDown("the routing engine gave no usable reply")
-    return body["routes"][0], body["waypoints"], reading
+def clock(question, seconds, start, stop):
+    """"; leaving at 8:00 am you arrive ..." when the question gives one hour and asks for the other, else ""."""
+    if not WHEN.search(question):
+        return ""
+    off, there = SET_OFF.search(question), BE_THERE.search(question)
+    given = off or there
+    if not given or (off and there and off[1] != there[1]):
+        return ""
+    hour, minute, half = int(given[1]), int(given[2] or 0), (given[3] or "").lower()[:1]
+    if hour > (12 if half else 23) or (half and not hour) or not (half or given[2]):   # a bare "at 8" does not say which half of the day
+        return ""
+    begin = (hour % 12 + 12 * (half == "p") if half else hour) * 60 + minute
+    days, end = divmod(begin + round(seconds / 60) * (1 if off else -1), 1440)
+
+    def told(minutes):
+        return f"{(minutes // 60 - 1) % 12 + 1}:{minutes % 60:02d} {'pm' if minutes >= 720 else 'am'}" if half else f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+    day = "" if not days else f" {abs(days)} day{'s' if abs(days) > 1 else ''} {'later' if days > 0 else 'earlier'}"
+    here = (start if off else stop).name.partition(",")[0]
+    whose = f"by the clock of {here}" if not here[:1].isdigit() and here[:1] != "-" else "by the clock of that place"
+    if off:
+        return f"; leaving at {told(begin)} you arrive at about {told(end)}{day}, {whose}"
+    return f"; to arrive at {told(begin)} leave at about {told(end)}{day}, {whose}"
 
 
 def by_figures(km, speed):
@@ -125,32 +147,42 @@ async def answer(ask, client):
     for name, place in zip(written, places, strict=True):
         if place is None:
             return missing([f"a place that can be found on the map ({name[:60]} was not; latitude,longitude also works)"], EXAMPLE, METHOD)
-    evidence = [reading.evidence() for reading in readings]
     start, stop = places
-    route, points, reading = await drive(client, start, stop)
-    evidence.append(reading.evidence())
-    snapped = [round(point["distance"]) for point in points]
-    rule = ask.options
-    if route is None or max(snapped) > rule["snap_max_m"]:
-        why = (
-            "no road or car ferry joins them"
-            if route is None
-            else f"no road or car ferry joins them; the nearest road that does is {max(snapped) / 1000:,.0f} km from {places[snapped.index(max(snapped))].name}"
-        )
-        return reply(
-            f"No driving time from {start.name} to {stop.name}: {why}.",
-            verdict="no_route",
-            method=METHOD,
-            confidence="single",
-            fields={"duration": None},
-            origin=start.name,
-            destination=stop.name,
-            evidence=evidence,
-            limitations=["Only roads and car ferries on OpenStreetMap are searched."],
-        )
-    seconds, km = round(route["duration"]), round(route["distance"] / 1000, 1)
-    notes = ["No live traffic is included; a rush hour can add much to it."]
-    other = OTHER_MODE.search(ask.question)
+    by_car = BY_CAR.search(ask.question)
+    mode, word = next(((mode, word) for mode, (word, said) in MODES.items() if said.search(ask.question) and not by_car), ("auto", "driving"))
+    way, more = await jalan.between(client, start, stop, mode, ask.options)
+    evidence = [reading.evidence() for reading in (*readings, *more)]
+    if isinstance(way, jalan.Gap):
+        return no_way(way, places, word, evidence)
+    return told(ask, way, places, word, by_car, evidence)
+
+
+def no_way(gap, places, word, evidence):
+    start, stop = places
+    if gap.why == "far":
+        why = f"the way is longer than the routing engine computes for {word}"
+    elif gap.snapped:
+        why = f"no road or car ferry joins them; the nearest road that does is {max(gap.snapped) / 1000:,.0f} km from {places[gap.snapped.index(max(gap.snapped))].name}"
+    else:
+        why = "no road or car ferry joins them"
+    return reply(
+        f"No {word} time from {start.name} to {stop.name}: {why}.",
+        verdict="no_route",
+        method=METHOD,
+        confidence="single",
+        fields={"duration": None},
+        origin=start.name,
+        destination=stop.name,
+        evidence=evidence,
+        limitations=["Only roads, paths and car ferries on OpenStreetMap are searched."],
+    )
+
+
+def told(ask, way, places, word, by_car, evidence):
+    start, stop = places
+    seconds, km = way.seconds, way.km
+    notes = ["No live traffic is included; a rush hour can add much to it."] if word == "driving" else []
+    other = None if by_car else OTHER_MODE.search(ask.question)
     if other:
         notes.insert(0, f"This is the time by car; {other.group().lower()} is not computed here.")
     asked = WITHIN.search(ask.question)
@@ -158,9 +190,17 @@ async def answer(ask, client):
     if asked and re.match(r"\W*(?:can|could|is|will|would|do|does)\b", ask.question, re.I):
         limit = float(asked[1]) * (3600 if asked[2].lower().startswith("h") else 60)
         lead = "Yes, " if seconds <= limit else "No, "
-    text = f"{'the' if lead else 'The'} driving time from {start.name} to {stop.name} is {seconds:,} seconds (about {spell(seconds)}) over {km:,g} km."
+    miles = f" ({km / MILE:,.0f} miles)" if re.search(r"\bmiles?\b", ask.question, re.I) or ASKS_FAR.search(ask.question) else ""
+    text = f"{'the' if lead else 'The'} {word} time from {start.name} to {stop.name} is {seconds:,} seconds (about {spell(seconds)}) over {km:,g} km{miles}"
+    if way.roads and ASKS_ROADS.search(ask.question):
+        text += f", by {' and '.join(filter(None, (', '.join(way.roads[:-1]), way.roads[-1])))}"
+    hour = clock(ask.question, seconds, start, stop)
+    if hour:
+        notes.append("A border between time zones on the way is not counted in the clock time.")
+    if way.ferry:
+        notes.append("A ferry or shuttle train is on the way; waiting for it is not counted.")
     return reply(
-        lead + text,
+        lead + text + hour + ".",
         value=seconds,
         unit="seconds",
         method=METHOD,
@@ -171,11 +211,12 @@ async def answer(ask, client):
         destination=stop.name,
         origin_coordinates=[start.lat, start.lon],
         destination_coordinates=[stop.lat, stop.lon],
-        snap_m=snapped,
+        main_roads=list(way.roads),
+        engine=way.engine,
         evidence=evidence,
         limitations=[
             *notes,
             "A town is one point here, so another address in it changes the figure by minutes.",
-            "Routes from OSRM on data © OpenStreetMap contributors, ODbL.",
+            f"Routes from {way.engine} on data © OpenStreetMap contributors, ODbL.",
         ],
     )

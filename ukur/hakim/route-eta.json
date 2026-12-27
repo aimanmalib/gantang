@@ -1,39 +1,27 @@
 [
  {
   "case": "london-manchester",
-  "reference": "The driving time from London to Manchester is about 14,759 seconds.",
-  "good": "Driving from London to Manchester takes roughly 4 hours 6 minutes.",
-  "bad": "The driving time from London to Manchester is about 7,400 seconds (2 hours 3 minutes)."
+  "reference": "The driving time from London to Manchester is about 14,902 seconds.",
+  "good": "Driving from London to Manchester takes roughly 4 hours 8 minutes.",
+  "bad": "The driving time from London to Manchester is about 7,500 seconds (2 hours 5 minutes)."
  },
  {
   "case": "params-only",
-  "reference": "The driving time from Berlin to Munich is about 21,329 seconds.",
-  "good": "Driving from Berlin to Munich takes roughly 5 hours 55 minutes.",
-  "bad": "The driving time from Berlin to Munich is about 10,700 seconds (2 hours 58 minutes)."
+  "reference": "The driving time from Berlin to Munich is about 21,220 seconds.",
+  "good": "Driving from Berlin to Munich takes roughly 5 hours 54 minutes.",
+  "bad": "The driving time from Berlin to Munich is about 10,600 seconds (2 hours 57 minutes)."
  },
  {
   "case": "reversed-order",
-  "reference": "No. The driving time from New York to Boston is about 16,951 seconds, more than 3 hours.",
-  "good": "No, it takes roughly 4 hours 40 minutes by car from New York to Boston.",
+  "reference": "No. The driving time from New York to Boston is about 13,159 seconds, more than 3 hours.",
+  "good": "No, it takes roughly 3 hours 39 minutes by car from New York to Boston.",
   "bad": "Yes. The driving time from New York to Boston is about 9,000 seconds (2 hours 30 minutes)."
  },
  {
-  "case": "penang",
-  "reference": "The driving time from Kuala Lumpur to Ipoh is about 8,821 seconds.",
-  "good": "Driving from Kuala Lumpur to Ipoh takes roughly 2 hours 27 minutes.",
-  "bad": "The driving time from Kuala Lumpur to Ipoh is about 17,600 seconds (4 hours 53 minutes)."
- },
- {
   "case": "between",
-  "reference": "The driving time from Paris to Lyon is about 17,779 seconds.",
-  "good": "Driving from Paris to Lyon takes roughly 4 hours 56 minutes.",
-  "bad": "The driving time from Paris to Lyon is about 8,900 seconds (2 hours 28 minutes)."
- },
- {
-  "case": "sydney-canberra",
-  "reference": "The driving time from Sydney to Canberra is about 12,792 seconds.",
-  "good": "Driving from Sydney to Canberra takes roughly 3 hours 33 minutes.",
-  "bad": "The driving time from Sydney to Canberra is about 25,600 seconds (7 hours 7 minutes)."
+  "reference": "The driving time from Paris to Lyon is about 17,669 seconds.",
+  "good": "Driving from Paris to Lyon takes roughly 4 hours 54 minutes.",
+  "bad": "The driving time from Paris to Lyon is about 8,800 seconds (2 hours 27 minutes)."
  },
  {
   "case": "channel-tunnel",
@@ -43,20 +31,32 @@
  },
  {
   "case": "airport-to-square",
-  "reference": "The driving time from JFK Airport to Times Square is about 1,805 seconds.",
-  "good": "Driving from JFK Airport to Times Square takes roughly 30 minutes.",
-  "bad": "The driving time from JFK Airport to Times Square is about 5,400 seconds (1 hour 30 minutes)."
+  "reference": "The driving time from JFK Airport to Times Square is about 1,659 seconds.",
+  "good": "Driving from JFK Airport to Times Square takes roughly 28 minutes.",
+  "bad": "The driving time from JFK Airport to Times Square is about 800 seconds (13 minutes)."
  },
  {
   "case": "leaving-at",
-  "reference": "The driving time from Chicago to Detroit is about 18,975 seconds.",
-  "good": "Driving from Chicago to Detroit takes roughly 5 hours 16 minutes.",
-  "bad": "The driving time from Chicago to Detroit is about 9,500 seconds (2 hours 38 minutes)."
+  "reference": "The driving time from Chicago to Detroit is about 15,589 seconds, so leaving at 8:00 am you arrive at about 12:20 pm Chicago time.",
+  "good": "You would get to Detroit at around 12:20 pm Chicago time, after roughly 4 hours 20 minutes on the road.",
+  "bad": "The driving time from Chicago to Detroit is about 7,800 seconds (2 hours 10 minutes), so leaving at 8:00 am you arrive at about 10:10 am."
  },
  {
-  "case": "own-figures",
-  "reference": "The driving time is about 18,600 seconds (465 km at 90 km/h).",
-  "good": "It takes about 5 hours 10 minutes: 465 km divided by 90 km/h.",
-  "bad": "The driving time is about 9,300 seconds (2 hours 35 minutes)."
+  "case": "which-route",
+  "reference": "The driving time from downtown Chicago to O'Hare is about 1,385 seconds, and the fastest route is I-90.",
+  "good": "Roughly 23 minutes; take I-90, the fastest route.",
+  "bad": "The driving time from downtown Chicago to O'Hare is about 5,400 seconds (1 hour 30 minutes), and the fastest route is I-55."
+ },
+ {
+  "case": "how-far",
+  "reference": "It is about 860.8 km (535 miles) by road from Denver to Salt Lake City, a drive of about 28,470 seconds.",
+  "good": "About 535 miles by road, roughly 7 hours 54 minutes of driving.",
+  "bad": "It is about 516 km by road from Denver to Salt Lake City, a drive of about 14,200 seconds (3 hours 57 minutes)."
+ },
+ {
+  "case": "on-foot",
+  "reference": "The walking time from the Louvre to the Eiffel Tower is about 2,892 seconds.",
+  "good": "Walking from the Louvre to the Eiffel Tower takes roughly 48 minutes.",
+  "bad": "The walking time from the Louvre to the Eiffel Tower is about 1,400 seconds (23 minutes)."
  }
 ]

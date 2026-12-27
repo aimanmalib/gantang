@@ -1129,8 +1129,11 @@ rizab:
       snap_max_m: 5000   # an end farther than this from any road gets no figure
       around_km: 60      # a landmark "in Chicago" lies within this of the town
       reach_km: 1500     # of several places with one name, one within this of the other end is meant
-    compute: "duration = driving time in seconds of the fastest car route between the coordinates of the two places, with the distance and how far each end lies from a road; distance / speed when the question states both"
-    sources: "OSRM on OpenStreetMap roads (FOSSGIS); GeoNames through Open-Meteo; OurAirports; Wikipedia; Photon on OpenStreetMap for street addresses"
+      road_share: 0.1    # a road is named when it carries this part of the way
+      roads_max: 3
+      costing: {auto: {use_rail_ferry: 1}}   # the shuttle trains that carry cars, such as the Channel Tunnel, are no detour
+    compute: "duration = time in seconds of the fastest way between the coordinates of the two places by car, on foot or by bicycle, with the distance, the main roads and the hour of arrival; distance / speed when the question states both"
+    sources: "Valhalla on OpenStreetMap roads (FOSSGIS), OSRM for long ways; GeoNames through Open-Meteo; OurAirports; Wikipedia; Photon on OpenStreetMap for street addresses"
   - name: contract-audit
     module: contract_audit
     slug: gantang-contract-audit
