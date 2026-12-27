@@ -824,5 +824,5 @@ cause named then (the wording) is refuted. It is not repaired a fourth time.
 - **Own figures.** A question that states one distance and one speed gets distance / speed.
 - **url-lists stays online and refused**, like `datacenter-pue` (D54). `replaces` in `config/servis.yaml` names the refused service that a reserve stands for.
 - **Open refusals.** `python -m teras.pantau --open` lists each refused intent whose service was neither updated after the decision nor replaced by a registered service, and exits with 1 when there is one.
-- **Second intents.** `tx-receipt` also asks for CRYPTO_TRANSFER_VERIFY_GENERAL and `endpoint-health` for API_HEALTH_CHECK_GENERAL (D61: an update of a live service leaves it live). Before that
-  `tx-receipt` learned amounts with a bound: "at least 10 USDC" was answered with no when 13 had arrived.
+- **Second intents.** The descriptors released with this decision add CRYPTO_TRANSFER_VERIFY_GENERAL to `tx-receipt` and API_HEALTH_CHECK_GENERAL to `endpoint-health` (D61: an update of a live service
+  leaves it live). The two updates are sent once six hours have passed since the first intent was approved. Before that `tx-receipt` learned amounts with a bound: "at least 10 USDC" was answered with no when 13 had arrived.

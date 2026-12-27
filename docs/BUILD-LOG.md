@@ -611,3 +611,11 @@
 - Local judge, ten cases each: `route-eta` 9, `tx-receipt` 10, `endpoint-health` 9. The judge that the network uses for ROUTE_ETA preferred the good answer to the bad one in only six of the ten cases,
   so its 9 says less than the others.
 - `python -m teras.pantau --open` lists the refusals without an action.
+- The full gate found that one new sentence pattern of `route-eta` took more than 1.5 seconds of processor time on a long repetitive question. The pattern was split in two, and only the first and the last
+  600 characters are searched. After that the gate passed on a clean copy (4,661 tests), and `ujian/test_kontrak.py` passed alone in one process.
+- Thirteen faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
+- Released from commit 12e62ad, together with the catalogue page of D62. Three questions, one for each changed service, were answered as meant at the public address in three rounds. The three services passed
+  the gate per service: p95 3.1 s, 2.4 s and 2.3 s, limit 8 s.
+- `route-eta` was registered as 7326 at 04:05 UTC on 27 December 2026. `python -m teras.pantau --open` then read two services with a refusal, both replaced, and none without an action.
+- Not sent yet: the second intents of `tx-receipt` and `endpoint-health`.
+- The network approved the hash lookup of `malware-hash` (2 of 2) and the Canadian dollar of `fx-midrate`, whose four intents are now all approved.
