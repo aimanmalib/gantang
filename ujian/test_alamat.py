@@ -1,4 +1,6 @@
 """route-eta: which two places a sentence names, and where they are. Sources are typed in; no network."""
+import time
+
 import pytest
 from test_rizab import BUILT, ENDS, ask, osrm
 
@@ -40,6 +42,20 @@ def world(**more):
     ("How long is the drive to Manchester?", None), ("How long is the trip to Leeds?", None)])
 def test_the_two_ends_of_a_sentence(question, pair):
     assert route_eta.ends_in(question) == pair
+
+
+def test_the_ends_of_a_long_text_are_searched_at_its_start_and_its_end():
+    filler = "The parcel is blue and the box is heavy. " * 60
+    asked = "How long is the drive from Paris to Lyon?"
+    assert route_eta.ends_in(asked + " " + filler) == route_eta.ends_in(filler + asked) == ("Paris", "Lyon")
+    assert route_eta.ends_in(filler + asked + " " + filler) is None   # in the middle of a long text it is not looked for
+
+
+@pytest.mark.parametrize("part", ["leave a at b ", "I'm in a and ", "from a to ", "to a from ", "between a and ", "1,2,3,"])
+def test_repetition_is_read_quickly(part):
+    started = time.process_time()
+    route_eta.ends_in((part * 8000)[:8000])
+    assert time.process_time() - started < 0.5
 
 
 @pytest.mark.parametrize(("written", "name"), [

@@ -1125,6 +1125,7 @@ rizab:
     register: ROUTE_ETA_GENERAL
     later: []
     options:
+      read_chars: 600    # the start and the end of a question that are searched for the two places
       snap_max_m: 5000   # an end farther than this from any road gets no figure
       around_km: 60      # a landmark "in Chicago" lies within this of the town
       reach_km: 1500     # of several places with one name, one within this of the other end is meant

@@ -28,8 +28,11 @@ PAIRS = [re.compile(rf"\bfrom\s+{PLACE}\s+to\s+{PLACE}{END}", re.I), re.compile(
 REVERSED = re.compile(rf"\b(?:to|reach|get\s+to|arrive\s+(?:in|at))\s+{PLACE}\s+from\s+{PLACE}{END}", re.I)
 LEAVING = re.compile(
     rf"\b(?:leav(?:e|es|ing)|depart(?:s|ing)?(?:\s+from)?|start(?:s|ing)?\s+(?:in|from|at)"
-    rf"|set(?:s|ting)?\s+off\s+from|(?:I['\u2019]?m|I\s+am|we['\u2019]?re|we\s+are)\s+(?:in|at))"
-    rf"\s+{PLACE}{PAUSE}[^?\n]{{0,80}}?\b(?:arriv(?:e|es|ing)\s+(?:in|at)|reach(?:es|ing)?|get(?:s|ting)?\s+to|be\s+(?:in|at)|bound\s+for|(?:heading|going|drive|driving)\s+to|for|to)"
+    rf"|set(?:s|ting)?\s+off\s+from|(?:I['\u2019]?m|I\s+am|we['\u2019]?re|we\s+are)\s+(?:in|at))\s+{PLACE}{PAUSE}",
+    re.I,
+)
+BOUND_FOR = re.compile(
+    r"\b(?:arriv(?:e|es|ing)\s+(?:in|at)|reach(?:es|ing)?|get(?:s|ting)?\s+to|be\s+(?:in|at)|bound\s+for|(?:heading|going|drive|driving)\s+to|for|to)"
     rf"\s+(?!be\b|get\b|reach\b|arrive\b|drive\b|go\b){PLACE}{END}",
     re.I,
 )
@@ -49,15 +52,23 @@ LENGTH = re.compile(r"(\d[\d,]*(?:\.\d+)?)[\s-]*(km|kms|kilomet(?:er|re)s?|mi|mi
 WITHIN = re.compile(r"\b(?:in|within|under|less than)\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)\b", re.I)
 
 
-def ends_in(question):
-    """(origin, destination) as written, or None."""
+def ends_in(question, size=600):
+    """(origin, destination) as written, or None. Of a long text the first and the last `size` characters are read: the patterns are slow on more."""
     text = question.strip()
+    return ends_of(text[:size]) or (ends_of(text[-size:]) if len(text) > size else None)
+
+
+def ends_of(text):
     found = REVERSED.search(text)
     if found and not re.search(r"\bto\b", found[2], re.I):  # "to drive from A to B" is the usual order after all
         return found[2].strip(" ,"), TRAVEL.sub("", found[1]).strip(" ,")
-    for pattern in (*PAIRS, LEAVING, BARE):
-        if (found := pattern.search(text)) and not (pattern is BARE and NO_PLACE.match(found[1])):
+    for pattern in PAIRS:
+        if found := pattern.search(text):
             return found[1].strip(" ,"), found[2].strip(" ,")
+    if (left := LEAVING.search(text)) and (right := BOUND_FOR.search(text, left.end(), left.end() + 200)):   # in two steps: one pattern for both is slow on long text
+        return left[1].strip(" ,"), right[1].strip(" ,")
+    if (found := BARE.search(text)) and not NO_PLACE.match(found[1]):
+        return found[1].strip(" ,"), found[2].strip(" ,")
     return None
 
 
@@ -101,9 +112,10 @@ def by_figures(km, speed):
 
 
 async def answer(ask, client):
-    if given := stated(ask.question):
+    size = ask.options["read_chars"]
+    if len(ask.question) <= size and (given := stated(ask.question)):
         return by_figures(*given)
-    pair = ends_in(ask.question)
+    pair = ends_in(ask.question, size)
     origin, destination = ask.get("origin") or (pair[0] if pair else ""), ask.get("destination") or (pair[1] if pair else "")
     lost = [label for label, value in (("the origin", origin), ("the destination", destination)) if not value]
     if lost:

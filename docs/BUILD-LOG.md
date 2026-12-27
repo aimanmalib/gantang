@@ -600,3 +600,14 @@
   their colour, a caption hidden behind the drawing, and a policy that refused the script's own style.
 - `ujian/test_laman.py` holds 35 tests. Seven faults put into copies turned it red. An eighth, a page that is not rebuilt after a newer reading, stayed green at first: the test asked each language
   once. It now asks the same address twice.
+
+## 27 December 2026: seventh release
+
+- The network refused `url-lists` a third time (0 good answers of 4, decided 01:55 UTC). `route-eta` takes its place (decision D63).
+- Thirty-odd plain questions were put to `route-eta` before it was switched on. Towns were right; airports, landmarks and street addresses were not found or were put in another country, and the ends of
+  sentences such as "If I leave Chicago at 8am, when will I arrive in Detroit?" were not read. 1.1.0 repairs both; the towns, airports, landmarks and sentences are in `ujian/test_alamat.py`.
+- Four golden cases were added and the readings of all sixteen recorded again; the second path gives the expected figures.
+- `tx-receipt` 1.1.1 reads "at least", "more than", "at most", "less than" and "about" before an amount. `endpoint-health` 1.2.1 knows seven more public APIs by name.
+- Local judge, ten cases each: `route-eta` 9, `tx-receipt` 10, `endpoint-health` 9. The judge that the network uses for ROUTE_ETA preferred the good answer to the bad one in only six of the ten cases,
+  so its 9 says less than the others.
+- `python -m teras.pantau --open` lists the refusals without an action.
