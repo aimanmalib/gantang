@@ -850,7 +850,7 @@ The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:0
 
 - **What the log shows.** Six questions, each with `question`, `origin` and `destination`. Every one was answered with a time from the map. Two of the six hold digits and an hour of the day, one of them
   a past day, the other the word "now". The log keeps no text, so what follows is an inference from the shapes.
-- **The cause found.** Thirteen services were repaired in D61 because the network gives the figures itself. `route-eta` read one such form only, a distance with a speed. Asked "the drive normally takes 80
+- **The cause found.** Services were repaired in D61 because the network asks about the past or gives the figures itself. `route-eta` read one such form only, a distance with a speed. Asked "the drive normally takes 80
   minutes, traffic adds 25, it is now 2:30 pm, when do I arrive?", version 1.2.0 threw the figures away and gave 78 minutes from the map. A stop, a delay, legs to add, the rest of a way and a deadline were lost too.
 - **The repair is a rule, not a list of sentences.** `teras/tiba.py` puts each time of the question in one class: the journey, something added to it or taken from it, or the limit that is asked about. A time
   that fits none is named in `limits`, no figure of the question is then used, and the confidence falls to partial. Figures that time the whole journey need no map; a stop or a percentage without such a
