@@ -13,12 +13,12 @@
     "ms": "Pada {read_at} UTC nod awam melaporkan {registered} pendaftaran daripada dompet saya: {active} aktif, {waiting} menunggu keputusan dan {refused} ditolak. Nod menguji setiap servis dengan soalannya sendiri. {approved} pasangan servis dan intent lulus. Bagi {inconclusive} lagi nod menulis \"inconclusive\" dengan {asked} soalan ditanya, dan {queued} masih dalam giliran. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu."
   },
   "checks": {
-    "en": "Together the {services} services have {cases} test cases, and at the last check {correct} came out right. For {adapter_only} services only an adapter judged the wording, not the foundation model.",
-    "ms": "Kesemua {services} servis mempunyai {cases} kes ujian, dan pada semakan terakhir {correct} betul. Bagi {adapter_only} servis hanya adapter yang menilai ayat jawapan, bukan model asas."
+    "en": "Together the {services} services have {cases} test cases, and at the last check {correct} came out right. Those checks ran between {first} and {last} UTC. For {adapter_only} services only an adapter judged the wording, not the foundation model.",
+    "ms": "Kesemua {services} servis mempunyai {cases} kes ujian, dan pada semakan terakhir {correct} betul. Semakan itu berjalan antara {first} dan {last} UTC. Bagi {adapter_only} servis hanya adapter yang menilai ayat jawapan, bukan model asas."
   },
   "table": {
-    "en": "| Service | Intent | Registration | Node's test | My check before registration |",
-    "ms": "| Servis | Intent | Pendaftaran | Ujian nod | Semakan saya sebelum pendaftaran |"
+    "en": "| Service | Intent | Registration | Node's test | My latest check |",
+    "ms": "| Servis | Intent | Pendaftaran | Ujian nod | Semakan terakhir saya |"
   },
   "tests": {
     "en": {"approved": "approved, {passed} of {graded}", "inconclusive": "inconclusive, {asked} asked", "queued": "queued", "rejected": "refused, {passed} of {graded}", "waiting": "waiting"},

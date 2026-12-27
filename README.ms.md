@@ -35,7 +35,7 @@ Pada 27 Disember 2026, 20:54 UTC nod awam melaporkan 50 pendaftaran daripada dom
 <!-- /figures -->
 
 <!-- figures:table -->
-| Servis | Intent | Pendaftaran | Ujian nod | Semakan saya sebelum pendaftaran |
+| Servis | Intent | Pendaftaran | Ujian nod | Semakan terakhir saya |
 |---|---|---|---|---|
 | **`bin-stock`**<br>Mengira stok yang ada, baki yang boleh dijanjikan dan masa untuk memesan semula. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1484 8/10 |
 | **`chain-proof`**<br>Membuktikan akaun pada setiap rantaian dengan cincangan blok yang dikira semula. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1022 9/10 |
@@ -92,8 +92,9 @@ Pada 27 Disember 2026, 20:54 UTC nod awam melaporkan 50 pendaftaran daripada dom
 Servis yang ditolak kekal dalam jadual. Saya tidak menuntutnya.
 
 - **Ujian nod** ialah kata nod sendiri. "Lulus, 3 daripada 4" bermaksud empat jawapan dinilai dan tiga cukup baik. Nombor pendaftaran membuka rekod nod.
-- **Semakan saya** mengira kes ujian yang hasilnya betul, kemudian hakim tempatan. Hakim itu model asas rangkaian, atau adapter yang aktif bagi intent itu. Ia menilai jawapan saya di antara
-  satu jawapan baik dan satu jawapan buruk, dan 8 daripada 10 kes mesti jatuh di separuh atas.
+- **Semakan terakhir saya** mengira kes ujian yang hasilnya betul, kemudian hakim tempatan. Saya menjalankannya sebelum servis didaftarkan dan sekali lagi apabila servis diubah, jadi kebanyakan
+  larian ini lebih lewat daripada pendaftaran. Masa setiap larian ada dalam [`rekod/gerbang/`](rekod/gerbang/). Hakim itu model asas rangkaian, atau adapter
+  yang aktif bagi intent itu. Ia menilai jawapan saya di antara satu jawapan baik dan satu jawapan buruk, dan 8 daripada 10 kes mesti jatuh di separuh atas.
 - Fakta yang sama sebagai data: [`rekod/inventori.json`](rekod/inventori.json).
 
 ## Cara jawapan dibuat
@@ -112,7 +113,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 50 servis mempunyai 723 kes ujian, dan pada semakan terakhir 723 betul. Bagi 36 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 50 servis mempunyai 723 kes ujian, dan pada semakan terakhir 723 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 27 Disember 2026, 19:07 UTC. Bagi 36 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 ## Had

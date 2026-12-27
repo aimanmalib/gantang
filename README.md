@@ -43,7 +43,7 @@ On 27 December 2026, 20:54 UTC the public node reported 50 registrations from my
 <!-- /figures -->
 
 <!-- figures:table -->
-| Service | Intent | Registration | Node's test | My check before registration |
+| Service | Intent | Registration | Node's test | My latest check |
 |---|---|---|---|---|
 | **`bin-stock`**<br>Works out what is on hand, what is free to promise and when to reorder. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 asked | 15 of 15 cases; adapter 1484 8/10 |
 | **`chain-proof`**<br>Proves an account on each chain against a block hash it recomputes. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1022 9/10 |
@@ -100,8 +100,9 @@ On 27 December 2026, 20:54 UTC the public node reported 50 registrations from my
 The refused services stay in the table. I do not claim them.
 
 - **Node's test** is the node's own word. "Approved, 3 of 4" means that four answers were graded and three were good enough. The registration number opens the node's record.
-- **My check** counts the test cases with the right result, then the local judge. That judge is the network's foundation model, or the adapter that was active for the intent. It scores my answer
-  between a good and a bad one, and 8 of 10 cases have to land in the upper half. When a service has two or more intents, the check covers the service.
+- **My latest check** counts the test cases with the right result, then the local judge. I run it before a service is registered and again when I change the service, so most of these runs are
+  later than the registration. The time of each run is in [`rekod/gerbang/`](rekod/gerbang/). The judge is the network's foundation model, or the adapter that was active for the intent. It scores
+  my answer between a good and a bad one, and 8 of 10 cases have to land in the upper half. When a service has two or more intents, the check covers the service.
 - The same facts as data, with the newest score of each pair: [`rekod/inventori.json`](rekod/inventori.json).
 
 ## How an answer is made
@@ -135,7 +136,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 50 services have 723 test cases, and at the last check 723 came out right. For 36 services only an adapter judged the wording, not the foundation model.
+Together the 50 services have 723 test cases, and at the last check 723 came out right. Those checks ran between 25 December 2026, 21:47 and 27 December 2026, 19:07 UTC. For 36 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

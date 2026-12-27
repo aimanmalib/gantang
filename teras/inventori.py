@@ -52,7 +52,7 @@ def reader(cfg, client=None, sleep=time.sleep):
 
 
 def gate_record(name):
-    """Our own check of the service before registration. It covers the service, not one intent."""
+    """The latest run of our own check. It is repeated after a change, so it is often later than the registration. It covers the service, not one intent."""
     file = f"rekod/gerbang/{name}.json"
     if not (ROOT / file).is_file():
         return None

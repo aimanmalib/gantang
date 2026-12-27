@@ -672,3 +672,9 @@
 - Community files, issue forms and a CI workflow were added.
 - The page was opened at the public address in eight views from 320 to 1440 px: no overflow and no script error. Two of the pictures stand in the README.
 - The full gate passed on a clean copy of the commit (4,800 tests), and the ten deploy tests on the host. 12 faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
+
+## 28 December 2026: the last column of the README
+
+- The column was called "My check before registration", but `rekod/gerbang/` keeps the newest run. For 47 of the 50 services that run is later than the first registration in our own record, so the heading was wrong.
+- It is now "My latest check". The text below the table says when the check is repeated, and the README gives the time of the first and the last of these runs. A test turns red when the older wording comes back.
+- No figure of the table changed and nothing was released.

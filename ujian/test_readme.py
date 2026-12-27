@@ -67,6 +67,25 @@ def test_a_case_that_went_wrong_shows_in_the_sum():
     assert f" {total - 1} came out right" in readme.checks(other, "en")
 
 
+@pytest.mark.parametrize("name", readme.FILES)
+def test_the_check_is_called_the_latest_one(name):
+    """The records hold the newest run, which is often later than the registration: the column must not claim the opposite."""
+    language = readme.FILES[name]
+    heading = readme.table(FOUND, language).splitlines()[0].split("|")[-2].strip()
+    assert heading == {"en": "My latest check", "ms": "Semakan terakhir saya"}[language]
+    assert heading in TEXTS[name] and f"- **{heading}** " in TEXTS[name]
+    assert not re.search(r"check(?:s|ed)? before (?:the )?registration|semakan (?:\w+ )?sebelum (?:pen)?daftar", TEXTS[name], re.I)
+
+
+@pytest.mark.parametrize("language", ["en", "ms"])
+def test_the_times_of_the_checks_are_the_oldest_and_the_newest_run(language):
+    other = copy.deepcopy(FOUND)
+    held = [one["pasangan"][0]["rekod_gerbang"] for one in other["units"]]
+    held[3]["checked_at"], held[5]["checked_at"] = "2025-02-03T04:05:06Z", "2028-07-08T09:10:11Z"
+    said = readme.checks(other, language)
+    assert said.index("2025, 04:05") < said.index("2028, 09:10")
+
+
 def test_check_reports_a_figure_that_was_typed_and_a_run_repairs_it(tmp_path, monkeypatch, capsys):
     copied = tmp_path / "README.md"
     copied.write_text(TEXTS["README.md"].replace(f"{FOUND['counts']['active']} active", "99 active"), encoding="utf-8")

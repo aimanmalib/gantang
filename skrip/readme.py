@@ -76,7 +76,9 @@ def table(found, language):
 
 def checks(found, language):
     held = [pairs[0]["rekod_gerbang"] for _, _, pairs in rows(found)]
-    return WORDS["checks"][language].format(services=len(held), cases=sum(one["golden_cases"] for one in held), correct=sum(one["golden_correct"] for one in held),
+    ran = sorted(one["checked_at"] for one in held)
+    return WORDS["checks"][language].format(services=len(held), first=moment(ran[0], language), last=moment(ran[-1], language),
+                                            cases=sum(one["golden_cases"] for one in held), correct=sum(one["golden_correct"] for one in held),
                                             adapter_only=sum(all(run["judge"] != "foundation" for run in one["judges"]) for one in held))
 
 

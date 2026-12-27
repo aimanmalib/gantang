@@ -886,6 +886,8 @@ The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:0
 `config/readme.json`. `ujian/test_readme.py` turns red when a figure on the page is not the one of the records, so a new inventory and the README go into one commit.
 
 - **All registrations have a row**, those that wait and those that were refused too. The reader sees the node's word and the number of answers behind it: "approved, 3 of 5" is written as such.
+- **The last column is the latest check**, not the one before registration. `rekod/gerbang/` keeps the newest run, and a check is repeated after a change, so most runs are later than the registration.
+  The heading says "latest", the text below the table says why, and the sum gives the first and the last time. A test keeps the older wording out.
 - **Waiting** covers a first test and a service that was sent again after a refusal. The text says "waiting for a decision", because `route-eta` has been tested before.
 - **The pictures are real replies** of the public page, taken by `skrip/gambar_laman.py`. The page counts services and the README counts pairs of service and intent, so 22 and 25 approved do not contradict each other.
 - **The logo is the mark of the page** (`laman/aset/tanda.svg`); a test keeps the two the same.
