@@ -843,3 +843,25 @@ next release. What could be measured was the answers to plain questions, and thr
 - **Not done.** Live traffic, trains and buses: no source without a key. A question for them gets the time by car, and `limits` says so.
 - **What would refute the cause.** A second refusal. Then the figure and the wording are not the reason, and the next step is to read the outlines in the log saved before each release.
 - **Second intents.** The two updates of D63 were sent at 05:27 UTC. The network put the first intent of each service back in its queue and kept both services active.
+
+## D65. route-eta adds up the figures a question brings, and three places were wrong
+
+The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:03 UTC: 2 of 5 again. D64 named that as the sign that its cause was wrong. The routing engine was not the reason.
+
+- **What the log shows.** Six questions, each with `question`, `origin` and `destination`. Every one was answered with a time from the map. Two of the six hold digits and an hour of the day, one of them
+  a past day, the other the word "now". The log keeps no text, so what follows is an inference from the shapes.
+- **The cause found.** Thirteen services were repaired in D61 because the network gives the figures itself. `route-eta` read one such form only, a distance with a speed. Asked "the drive normally takes 80
+  minutes, traffic adds 25, it is now 2:30 pm, when do I arrive?", version 1.2.0 threw the figures away and gave 78 minutes from the map. A stop, a delay, legs to add, the rest of a way and a deadline were lost too.
+- **The repair is a rule, not a list of sentences.** `teras/tiba.py` puts each time of the question in one class: the journey, something added to it or taken from it, or the limit that is asked about. A time
+  that fits none is named in `limits`, no figure of the question is then used, and the confidence falls to partial. Figures that time the whole journey need no map; a stop or a percentage without such a
+  time is added to the way on the map. The hour of arrival follows from the hour of departure or from "it is now".
+- **Seconds first was the second fault.** The active judge scored the old sentence, "is 14,902 seconds (about 4 h 8 min)", and "is about 4 hours 8 minutes (14,902 seconds)" on four routes. Against a
+  reference written in seconds the new one loses at most 0.6 points on three routes and gains 0.2 on one. Against a reference written in hours it gains 7.5 to 9.3. D64 only tried references in seconds, so this did not show.
+  A question that asks for seconds still gets them first. For a journey timed by the question "The trip takes ..." scored 5 to 10 points above the sentence with both places.
+  A question about the distance keeps the time first: four sentences were measured for it, and the three that put the distance first scored lower.
+- **Three places.** "The White House" beside Union Station was a town in Tennessee, "Mumbai Airport" was Navi Mumbai, and "London Airport" was not Heathrow. A small town more than 300 km from the other end
+  now gives way to a landmark of exactly its name near that end; an airport in a town of the name asked for comes first; six cities with several airports have a main one in `config/servis.yaml`.
+- **Flights.** A question about a flight got the time by car. It now gets an estimate, the great circle at 850 km/h plus 30 minutes, and the reply calls it one.
+- **Not done.** Trains and buses without stated figures, live or past traffic: still no source without a key.
+- **What would refute the cause.** A third refusal. At most two of the logged questions carry figures of their own, so this repair and the places together have to turn one more answer. After a third refusal
+  the service is not repaired again.

@@ -642,3 +642,12 @@
   inhabitants a city needs, stayed green at first and got its own test.
 - Released from commit bbd5bbc (image tag 583e2f709084, same files). `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 21 of 21 golden cases, p95 5.2 s, limit 8 s.
 - `route-eta` was sent again to the network (update of 7326) at 06:19 UTC. `python -m teras.pantau --open` then read three services with a refusal and none without an action.
+
+## 27 December 2026: ninth release
+
+- The network refused `route-eta` a second time at 08:03 UTC (2 good answers of 5). Version 1.3.0 is the repair (decision D65): the figures a question brings are added up instead of dropped, hours and
+  minutes come before the seconds, a flight gets an estimate by air, and three places are found where they are.
+- Forty-odd plain questions with the parameters of the intent filled in were put to the working tree, before and after the change.
+- Six golden cases were added (27 now). The second path adds the minutes read from the sentence by hand, or the steps of the recorded way.
+- Local judge: 14 of 15. Five cases are new and three references are now written in hours. The case that failed asks for the distance; three sentences that put the distance first scored lower still.
+- The full gate passed on a copy of the working tree (4,757 tests), and the nine deploy tests on the host. 21 faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.

@@ -152,72 +152,102 @@
    "service": "route-eta",
    "judge": "adapter 1102",
    "adapter_hash": "98fc23e7b426440567691f29ea3fdfbc24b1ef49026a2f217e4b31c4dc2701c1",
-   "answers_sha256": "3612fc265f915fc2bf589180189e1ebf8e0ec2e0fdd82e14f85f764c6308cea7",
-   "load_s": 7.2,
-   "seconds_per_text": 1.52,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 6,
+   "answers_sha256": "2b64d67343bff34698542d45270e62038180b9b8cb6b00ade467715e8df04f29",
+   "load_s": 3.6,
+   "seconds_per_text": 0.9,
+   "cases": 15,
+   "passed": 14,
+   "good_above_bad": 10,
    "rows": [
     {
      "case": "london-manchester",
-     "ours": 3.4764,
-     "good": -0.787,
-     "bad": 0.7703
+     "ours": 8.2496,
+     "good": -0.7528,
+     "bad": -5.4374
     },
     {
      "case": "params-only",
-     "ours": 2.5617,
-     "good": -0.4908,
-     "bad": -1.2536
+     "ours": 6.932,
+     "good": -1.3582,
+     "bad": -6.836
     },
     {
      "case": "reversed-order",
-     "ours": 3.0012,
+     "ours": 7.8473,
      "good": 0.3855,
      "bad": -8.0281
     },
     {
      "case": "between",
-     "ours": 6.592,
-     "good": 2.3333,
-     "bad": 0.8943
+     "ours": 8.403,
+     "good": 3.3948,
+     "bad": -5.8742
     },
     {
      "case": "channel-tunnel",
-     "ours": 4.9124,
+     "ours": 4.8705,
      "good": -0.5258,
      "bad": -1.2681
     },
     {
      "case": "airport-to-square",
-     "ours": 1.6967,
+     "ours": 1.9036,
      "good": -6.224,
      "bad": -1.0086
     },
     {
      "case": "leaving-at",
-     "ours": 8.3167,
+     "ours": 8.5233,
      "good": 5.3216,
      "bad": -1.1962
     },
     {
      "case": "which-route",
-     "ours": 4.2479,
+     "ours": 5.4224,
      "good": 1.8862,
      "bad": 3.1193
     },
     {
      "case": "how-far",
-     "ours": 4.8646,
+     "ours": 1.8144,
      "good": 6.1642,
      "bad": 2.8851
     },
     {
      "case": "on-foot",
-     "ours": -0.4522,
+     "ours": 2.6667,
      "good": 0.4101,
      "bad": 2.7305
+    },
+    {
+     "case": "stated-time-and-delay",
+     "ours": 6.6522,
+     "good": 2.7698,
+     "bad": 0.7802
+    },
+    {
+     "case": "rest-of-the-way",
+     "ours": 8.6376,
+     "good": -6.923,
+     "bad": -0.4333
+    },
+    {
+     "case": "legs-added",
+     "ours": 7.8283,
+     "good": 3.574,
+     "bad": 5.9779
+    },
+    {
+     "case": "stop-on-the-way",
+     "ours": 9.1789,
+     "good": 9.078,
+     "bad": -6.2703
+    },
+    {
+     "case": "by-air",
+     "ours": 5.0388,
+     "good": 7.5575,
+     "bad": -3.464
     }
    ]
   }

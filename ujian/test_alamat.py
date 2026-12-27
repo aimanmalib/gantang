@@ -168,4 +168,23 @@ def test_of_two_places_with_one_name_the_one_within_reach_is_meant(question, end
 
 def test_every_airport_known_by_a_plain_name_is_in_the_file():
     for name, code in BUILT["route-eta"].entry["options"]["airport_names"].items():
-        assert name in alamat.cuaca.fold(alamat.airports()[code]["name"]) or name == "klia"
+        row = alamat.airports()[code]
+        assert name.removesuffix("airport") in alamat.cuaca.fold(row["name"] + row["town"]) or name == "klia"
+
+
+def test_the_airport_of_a_city_is_not_the_one_of_its_neighbour():
+    assert alamat.airport("Mumbai Airport").name.startswith("Chhatrapati Shivaji") and alamat.airport("Navi Mumbai Airport").name.startswith("Navi Mumbai")
+
+
+@pytest.mark.parametrize(("title", "people", "where"), [
+    ("White House", 13000, [38.9, -77.04]), ("White House", 500000, [36.47, -86.65]), ("White House Farm", 13000, [36.47, -86.65])])
+def test_a_small_town_gives_way_to_the_landmark_of_its_name(title, people, where):
+    towns = lambda params, path, payload: {"results": [row("White House", 36.47, -86.65, "US", people=people)] if params["name"] == "White House" else []}  # noqa: E731
+    pages = articles((1, title, 38.9, -77.04))
+    body = ask("route-eta", {"origin": "38.90,-77.01", "destination": "the White House"}, world(**{"open-meteo-places": towns, "wikipedia": pages}))
+    assert body["destination_coordinates"] == where
+
+
+def test_a_landmark_register_that_is_down_leaves_the_small_town():
+    towns = {"results": [row("White House", 36.47, -86.65, "US")]}
+    assert ask("route-eta", {"origin": "38.90,-77.01", "destination": "White House"}, world(**{"open-meteo-places": towns}))["destination_coordinates"] == [36.47, -86.65]

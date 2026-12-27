@@ -286,7 +286,7 @@ ENDS = "from 60.0,25.0 to 60.5,25.5"
     (f"Can I drive {ENDS} in 30 minutes?", "No, the driving time", 0.85), (f"How long by train {ENDS}?", "The driving time from ", 0.5)])
 def test_route_sentence(question, start, confidence):
     body = ask("route-eta", question, {"osrm": osrm()})
-    assert body["answer"].startswith(start) and "3,600 seconds (about 1 h) over 88 km" in body["answer"] and (body["duration"], body["confidence"]) == (3600, confidence)
+    assert body["answer"].startswith(start) and "1 hour (3,600 seconds) over 88 km" in body["answer"] and (body["duration"], body["confidence"]) == (3600, confidence)
 
 
 @pytest.mark.parametrize("reply", [osrm("NoRoute"), osrm(snap=(10, 9000))])

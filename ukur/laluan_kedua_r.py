@@ -139,6 +139,10 @@ def route(recording, case):
     if "stated" in case:
         km, speed = map(Fraction, case["stated"])
         return {"duration": int(km * 3600 / speed + Fraction(1, 2)), "distance_km": float(km)}
+    if "minutes" in case:      # read from the sentence by hand
+        return {"duration": 60 * sum(case["minutes"])}
+    if "by_air" in case:       # 850 km/h and half an hour, as the method says; whole minutes, because the two paths differ by metres
+        return {"minutes_by_air": round(apart_km(*case["by_air"]) / 850 * 60 + 30)}
     start, stop = case["ends"]
     slow, fast = case.get("pace", (30, 130))
     near = [(round(apart_km(ends[0], start) + apart_km(ends[1], stop), 1), seconds, km) for ends, seconds, km in ways(recording)
@@ -146,7 +150,7 @@ def route(recording, case):
     if not near or min(near)[0] > 10:
         raise ValueError(f"{case['id']}: no recorded way between the two places has a possible speed")
     _, seconds, km = min(near)   # the ends closest to the places typed in; of two engines with the same ends, the faster way
-    return {"duration": round(seconds), "distance_km": round(km, 1)}
+    return {"duration": round(seconds) + 60 * case.get("plus_minutes", 0), "distance_km": round(km, 1)}
 
 
 # --- contract-audit: the weakness put into the source by hand; for a deployed contract what `cast` read ---

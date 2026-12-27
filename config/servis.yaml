@@ -1130,11 +1130,14 @@ rizab:
       around_km: 60      # a landmark "in Chicago" lies within this of the town
       reach_km: 1500     # of several places with one name, one within this of the other end is meant
       city_people: 100000   # "central London" is the city when it has as many inhabitants; "Central Park" is no town
+      sight_km: 300      # a small town farther than this from the other end gives way to a landmark of exactly its name nearer by: the White House, not the town in Tennessee
       namesake_people: 20000   # a town of the same name near the other end is meant when it has as many inhabitants and the ends lie more than reach_km apart
       airport_names: {heathrow: LHR, gatwick: LGW, stansted: STN, laguardia: LGA, ohare: ORD, dulles: IAD, schiphol: AMS, charlesdegaulle: CDG, orly: ORY,
-                      changi: SIN, haneda: HND, narita: NRT, klia: KUL, suvarnabhumi: BKK, pearson: YYZ, fiumicino: FCO, malpensa: MXP}   # said without "airport"
+                      changi: SIN, haneda: HND, narita: NRT, klia: KUL, suvarnabhumi: BKK, pearson: YYZ, fiumicino: FCO, malpensa: MXP,
+                      londonairport: LHR, parisairport: CDG, newyorkairport: JFK, tokyoairport: HND, romeairport: FCO, milanairport: MXP}   # said without "airport", or a city with several
       road_share: 0.1    # a road is named when it carries this part of the way
       roads_max: 3
+      flight: {speed_kmh: 850, ground_min: 30, reach_km: 21000}   # an estimate; reach_km is more than half the way round the Earth, so no namesake is sought
       costing: {auto: {use_rail_ferry: 1}}   # the shuttle trains that carry cars, such as the Channel Tunnel, are no detour
     compute: "duration = time in seconds of the fastest way between the coordinates of the two places by car, on foot or by bicycle, with the distance, the main roads and the hour of arrival; distance / speed when the question states both"
     sources: "Valhalla on OpenStreetMap roads (FOSSGIS), OSRM for long ways; GeoNames through Open-Meteo; OurAirports; Wikipedia; Photon on OpenStreetMap for street addresses"

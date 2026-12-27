@@ -33,7 +33,7 @@ def airport(written):
         held = [row for row in airports().values() if words and all(word in cuaca.fold(row["name"] + row["town"]) for word in words)]
         if not held:
             return None
-        found = min(held, key=lambda row: (row["size"] != "large", len(row["name"])))
+        found = min(held, key=lambda row: (row["size"] != "large", cuaca.fold(row["town"].partition("(")[0]) != "".join(words), len(row["name"])))
     else:
         return None
     town = "" if found["town"] in found["name"] else f", {found['town']}"
@@ -74,13 +74,14 @@ def alike(written, text):
     return bool(words) and 2 * sum(word in held for word in words) >= len(words)
 
 
-async def landmark(client, written, near, reach):
+async def landmark(client, written, near, reach, exact=False):
     """(Place, reading) of the first article Wikipedia finds that has a position and such a title, within `reach` km of `near`."""
     query = {"action": "query", "generator": "search", "gsrsearch": written, "gsrlimit": 8, "prop": "coordinates", "colimit": "max", "format": "json", "formatversion": 2}
     reading = await client.fetch("wikipedia", params=query)
     for page in sorted(reading.json().get("query", {}).get("pages", []), key=lambda page: page["index"]):
         at = next(((spot["lat"], spot["lon"]) for spot in page.get("coordinates", [])), None)
-        if at and alike(written, page["title"]) and (not near or cuaca.distance_km(near.lat, near.lon, *at) <= reach):
+        same = cuaca.fold(page["title"].partition("(")[0]) == cuaca.fold(written) if exact else alike(written, page["title"])
+        if at and same and (not near or cuaca.distance_km(near.lat, near.lon, *at) <= reach):
             return Place(page["title"], *(round(figure, 6) for figure in at)), reading
     return None, reading
 
@@ -125,13 +126,35 @@ def rows_of(reading):
     return (reading.json().get("results") or []) if reading and reading.source == "open-meteo-places" else []
 
 
+def people_of(place, reading):
+    """The number of inhabitants of a town the gazetteer gave."""
+    return next((row.get("population") or 0 for row in rows_of(reading) if (row["latitude"], row["longitude"]) == (place.lat, place.lon)), 0)
+
+
+async def sight(client, written, ends, found, rule):
+    """The two ends, a small town moved to the landmark of its name near the other end: Union Station to the White House stays in Washington."""
+    if None in ends or cuaca.distance_km(*(figure for place in ends for figure in (place.lat, place.lon))) <= rule["sight_km"]:
+        return ends, None
+    for index, text in enumerate(written):
+        if "," in text or " " not in text or not rows_of(found[index]) or people_of(ends[index], found[index]) >= rule["namesake_people"]:
+            continue
+        try:
+            place, reading = await landmark(client, text, ends[1 - index], rule["sight_km"], exact=True)
+        except SourceDown:
+            continue
+        if place:
+            return [place if at == index else end for at, end in enumerate(ends)], reading
+    return ends, None
+
+
 async def nearer(client, written, ends, found, rule):
-    """The two ends, one of them moved when they lie farther apart than anyone drives: Boston to Manchester is meant in New Hampshire, JFK to Central Park in New York."""
+    """The two ends, one of them moved when they lie farther apart than anyone drives: Boston to Manchester is meant in New Hampshire, JFK to Central Park in New York.
+    A small town some hundred kilometres away gives way only to a landmark of exactly its name."""
     def far(place, other):
         return cuaca.distance_km(place.lat, place.lon, other.lat, other.lon) > rule["reach_km"]
 
     if None in ends or not far(*ends):
-        return ends, None
+        return await sight(client, written, ends, found, rule)
     bare = [index for index, text in enumerate(written) if "," not in text and rows_of(found[index])]
     others = [(row["population"], index, cuaca.placed(row)) for index in bare for row in rows_of(found[index]) if cuaca.fold(row["name"]) == cuaca.fold(written[index])
               and (row.get("population") or 0) >= rule["namesake_people"] and not far(cuaca.placed(row), ends[1 - index])]
@@ -139,8 +162,7 @@ async def nearer(client, written, ends, found, rule):
         _, index, place = max(others, key=lambda other: other[0])
         return [place if at == index else end for at, end in enumerate(ends)], None
     for index in bare:
-        people = next((row.get("population") or 0 for row in rows_of(found[index]) if (row["latitude"], row["longitude"]) == (ends[index].lat, ends[index].lon)), 0)
-        if people < rule["city_people"]:
+        if people_of(ends[index], found[index]) < rule["city_people"]:
             try:
                 place, reading = await landmark(client, written[index], ends[1 - index], rule["reach_km"])
             except SourceDown:
@@ -166,5 +188,7 @@ async def both(client, origin, destination, rule):
     for index, text in enumerate(written):
         if ends[index] is None and re.search(r"\w{2}", text):
             ends[index], reading = await spot(client, text, ends[1 - index], rule)
+            readings += [reading] if reading else []
+            ends, reading = await sight(client, written, ends, found, rule)
             readings += [reading] if reading else []
     return ends, readings

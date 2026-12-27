@@ -2,17 +2,18 @@
 
 import re
 
-from teras import alamat, jalan
+from teras import alamat, cuaca, jalan, tiba
 from teras.balasan import missing, reply
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = (
-    "Towns are looked up in GeoNames through Open-Meteo, airports in OurAirports, landmarks in Wikipedia and street addresses on OpenStreetMap; latitude,longitude is taken "
-    "as given. duration is the time in seconds of the fastest way between those two points by car, or on foot or by bicycle when the question says so, computed by Valhalla "
-    "on OpenStreetMap roads with their speed limits and road classes; ferries that carry cars count. OSRM computes the way by car when Valhalla does not answer or the way is "
-    "longer than it accepts, and the faster of the two is given when a ferry is on the way. No traffic, stops or closures of the day are in it. An end that lies far from any "
-    "road, or a pair that no road joins, gets no figure. The distance, the main roads and the clock time of arrival are told when asked. When the question states both a "
-    "distance and a speed, duration is distance / speed."
+    "Towns are looked up in GeoNames through Open-Meteo, airports in OurAirports, landmarks in Wikipedia and street addresses on OpenStreetMap; latitude,longitude is "
+    "taken as given. duration is the time in seconds of the fastest way between those two points by car, or on foot or by bicycle when the question says so, computed by "
+    "Valhalla on OpenStreetMap roads with their speed limits and road classes; ferries that carry cars count. OSRM computes the way by car when Valhalla does not answer "
+    "or the way is longer than it accepts, and the faster of the two is given when a ferry is on the way. No traffic, stops or closures of the day are in it. An end that "
+    "lies far from any road, or a pair that no road joins, gets no figure. The distance, the main roads and the clock time of arrival are told when asked. When the "
+    "question states the time of the journey, or a distance and a speed, duration is computed from those figures; stops, delays and percentages stated in it are added. A "
+    "flight is estimated from the great circle, and the reply says so."
 )
 WHY_DISTINCT = (
     "States the two coordinates it measured between, the engine and the main roads, so the same route can be asked again, and refuses pairs no road joins."
@@ -49,17 +50,11 @@ MODES = {   # what the question says -> (costing model, the word in the answer)
     "bicycle": ("cycling", re.compile(r"\b(?:cycl(?:e|ing)|bik(?:e|ing)|bicycle)\b", re.I)),
 }
 OTHER_MODE = re.compile(r"\b(?:train|rail|bus|subway|metro|tube|transit|public\s+transport|fly|flight|flying|plane|by\s+air|by\s+sea|ship|sail(?:ing)?)\b", re.I)
+FLIES = re.compile(r"\b(?:fly|flights?|flying|plane|by\s+air)\b", re.I)
 BY_CAR = re.compile(r"\b(?:driv(?:e|ing)|by\s+(?:car|road)|car|taxi)\b", re.I)
 ASKS_ROADS = re.compile(r"\b(?:which|what|best|fastest|quickest|recommended|optimal)\b[^.?!]{0,30}\b(?:routes?|roads?|highways?|motorways?|freeways?|way)\b", re.I)
 ASKS_FAR = re.compile(r"\b(?:how\s+far|distance|how\s+many\s+(?:km|kilomet(?:er|re)s|miles))\b", re.I)
-CLOCK = r"(?:at|by|around|before)\s+(\d{1,2})(?::([0-5]\d))?\s*([ap]\.?m\b\.?)?(?!\s*(?:%|km|mi|hours?|minutes?|mins?|/))"
-SET_OFF = re.compile(rf"\b(?:leav\w+|depart\w*|start\w*|set(?:ting)?\s+off)\b(?:(?!\b(?:arriv|reach|be|get)\w*)[^.?!]){{0,60}}?\b{CLOCK}", re.I)
-BE_THERE = re.compile(rf"\b(?:arriv\w+|reach|be|get)\b[^.?!]{{0,60}}?\b{CLOCK}", re.I)
-WHEN = re.compile(r"\b(?:when|what\s+time|arrival|eta)\b", re.I)
-MILE = 1.609344  # km
-SPEED = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(km/h|kmh|kph|km per hour|kilomet(?:er|re)s (?:per|an) hour|mph|mi/h|miles (?:per|an) hour)\b", re.I)
-LENGTH = re.compile(r"(\d[\d,]*(?:\.\d+)?)[\s-]*(km|kms|kilomet(?:er|re)s?|mi|miles?)\b", re.I)
-WITHIN = re.compile(r"\b(?:in|within|under|less than)\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)\b", re.I)
+MILE = tiba.MILE
 
 
 def ends_in(question, size=600):
@@ -84,80 +79,86 @@ def ends_of(text):
     return None
 
 
-def stated(question):
-    """(km, km/h) when the question gives exactly one distance and one speed, else None."""
-    speeds = {float(number.replace(",", "")) * (MILE if unit[0] in "mM" else 1) for number, unit in SPEED.findall(question)}
-    lengths = {float(number.replace(",", "")) * (MILE if unit[0:2].lower() == "mi" else 1) for number, unit in LENGTH.findall(SPEED.sub(" ", question))}
-    return (*lengths, *speeds) if len(speeds) == len(lengths) == 1 and min(*speeds, *lengths) > 0 else None
+def named(place):
+    """A place as the question or a parameter wrote it, when it is short enough to repeat."""
+    return place if place and len(place) <= 40 and not re.match(r"[\d{\[-]", place) else ""
 
 
-def spell(seconds):
-    hours, minutes = divmod(round(seconds / 60), 60)
-    return " ".join(part for part in (f"{hours} h" if hours else "", f"{minutes} min" if minutes or not hours else "") if part)
-
-
-def clock(question, seconds, start, stop):
-    """"; leaving at 8:00 am you arrive ..." when the question gives one hour and asks for the other, else ""."""
-    if not WHEN.search(question):
-        return ""
-    off, there = SET_OFF.search(question), BE_THERE.search(question)
-    given = off or there
-    if not given or (off and there and off[1] != there[1]):
-        return ""
-    hour, minute, half = int(given[1]), int(given[2] or 0), (given[3] or "").lower()[:1]
-    if hour > (12 if half else 23) or (half and not hour) or not (half or given[2]):   # a bare "at 8" does not say which half of the day
-        return ""
-    begin = (hour % 12 + 12 * (half == "p") if half else hour) * 60 + minute
-    days, end = divmod(begin + round(seconds / 60) * (1 if off else -1), 1440)
-
-    def told(minutes):
-        return f"{(minutes // 60 - 1) % 12 + 1}:{minutes % 60:02d} {'pm' if minutes >= 720 else 'am'}" if half else f"{minutes // 60:02d}:{minutes % 60:02d}"
-
-    day = "" if not days else f" {abs(days)} day{'s' if abs(days) > 1 else ''} {'later' if days > 0 else 'earlier'}"
-    here = (start if off else stop).name.partition(",")[0]
-    whose = f"by the clock of {here}" if not here[:1].isdigit() and here[:1] != "-" else "by the clock of that place"
-    if off:
-        return f"; leaving at {told(begin)} you arrive at about {told(end)}{day}, {whose}"
-    return f"; to arrive at {told(begin)} leave at about {told(end)}{day}, {whose}"
-
-
-def by_figures(km, speed):
-    """The arithmetic a question asks for when it brings its own distance and speed."""
-    seconds = round(km / speed * 3600)
+def by_figures(ask, own, pair):
+    """The arithmetic a question asks for when it brings the figures of its own journey."""
+    seconds = own.total(own.base)
+    start, stop = (named(place) for place in pair)
+    days = f", {seconds / 86400:,.1f} days" if re.search(r"\bdays\b", ask.question, re.I) else ""
+    lead = tiba.in_time(ask.question, seconds, own.ahead) or within(ask.question, seconds)
+    trip = f"{'the' if lead else 'The'} {'rest of the ' if own.ahead else ''}trip takes {tiba.in_words(seconds, ask.question)}{days}: {own.told}{own.added()}."
+    hour = tiba.clock(ask.question, seconds, start, stop, own.ahead).removeprefix("; ")
     return reply(
-        f"The driving time is {seconds:,} seconds (about {spell(seconds)}): {km:,.4g} km at {speed:,.4g} km/h.",
+        lead + trip + (f" {hour[0].upper()}{hour[1:]}." if hour else ""),
         value=seconds,
         unit="seconds",
         method=METHOD,
         confidence="computed",
         fields={"duration": seconds},
-        distance_km=round(km, 1),
-        limitations=["Distance and speed are taken from the question; stops and traffic are not included."],
+        distance_km=round(own.km, 1) if own.km else None,
+        limitations=["The figures are taken from the question; no map was asked, and stops and traffic that it does not state are not included."],
     )
+
+
+def by_air(question, places, rule, evidence):
+    """A flight: the great circle at a cruising speed, with time for taking off and landing."""
+    start, stop = places
+    km = round(cuaca.distance_km(start.lat, start.lon, stop.lat, stop.lon))
+    seconds = round((km / rule["speed_kmh"] * 60 + rule["ground_min"]) * 60)
+    return reply(
+        f"The flight time from {start.name} to {stop.name} is {tiba.in_words(seconds, question)} over {km:,} km, by estimate.",
+        value=seconds,
+        unit="seconds",
+        method=METHOD,
+        confidence="partial",
+        fields={"duration": seconds},
+        distance_km=km,
+        minutes_by_air=round(seconds / 60),
+        origin=start.name,
+        destination=stop.name,
+        evidence=evidence,
+        limitations=[f"An estimate: the great circle at {rule['speed_kmh']} km/h plus {rule['ground_min']} minutes. No timetable, wind or connection is in it."],
+    )
+
+
+def within(question, seconds):
+    """"Yes, " or "No, " for "can I get there in 3 hours?", else ""."""
+    asked = tiba.WITHIN.search(question)
+    if not asked or not re.match(r"\W*(?:can|could|is|will|would|do|does)\b", question, re.I):
+        return ""
+    return "Yes, " if seconds <= float(asked[1]) * (3600 if asked[2].lower().startswith("h") else 60) else "No, "
 
 
 async def answer(ask, client):
     size = ask.options["read_chars"]
-    if len(ask.question) <= size and (given := stated(ask.question)):
-        return by_figures(*given)
+    own = tiba.read(ask.question) if len(ask.question) <= size else tiba.Own()
     pair = ends_in(ask.question, size)
     origin, destination = ask.get("origin") or (pair[0] if pair else ""), ask.get("destination") or (pair[1] if pair else "")
+    if own.base:
+        return by_figures(ask, own, (origin, destination))
     lost = [label for label, value in (("the origin", origin), ("the destination", destination)) if not value]
     if lost:
         return missing(lost, EXAMPLE, METHOD)
     written = [re.sub(r"^(?:the\s+)?(?:city\s+of\s+)?", "", name, flags=re.I) for name in (origin, destination)]
-    places, readings = await alamat.both(client, *written, ask.options)
+    by_car = BY_CAR.search(ask.question)
+    flies = FLIES.search(ask.question) and not by_car
+    places, readings = await alamat.both(client, *written, ask.options | ({"reach_km": ask.options["flight"]["reach_km"]} if flies else {}))
     for name, place in zip(written, places, strict=True):
         if place is None:
             return missing([f"a place that can be found on the map ({name[:60]} was not; latitude,longitude also works)"], EXAMPLE, METHOD)
     start, stop = places
-    by_car = BY_CAR.search(ask.question)
+    if flies:
+        return by_air(ask.question, places, ask.options["flight"], [reading.evidence() for reading in readings])
     mode, word = next(((mode, word) for mode, (word, said) in MODES.items() if said.search(ask.question) and not by_car), ("auto", "driving"))
     way, more = await jalan.between(client, start, stop, mode, ask.options)
     evidence = [reading.evidence() for reading in (*readings, *more)]
     if isinstance(way, jalan.Gap):
         return no_way(way, places, word, evidence)
-    return told(ask, way, places, word, by_car, evidence)
+    return told(ask, own, way, places, word, by_car, evidence)
 
 
 def no_way(gap, places, word, evidence):
@@ -181,23 +182,24 @@ def no_way(gap, places, word, evidence):
     )
 
 
-def told(ask, way, places, word, by_car, evidence):
+def told(ask, own, way, places, word, by_car, evidence):
     start, stop = places
-    seconds, km = way.seconds, way.km
+    km = way.km
+    seconds = own.total(km / own.speed * 3600 if own.speed else way.seconds)
     notes = ["No live traffic is included; a rush hour can add much to it."] if word == "driving" else []
     other = None if by_car else OTHER_MODE.search(ask.question)
     if other:
         notes.insert(0, f"This is the time by car; {other.group().lower()} is not computed here.")
-    asked = WITHIN.search(ask.question)
-    lead = ""
-    if asked and re.match(r"\W*(?:can|could|is|will|would|do|does)\b", ask.question, re.I):
-        limit = float(asked[1]) * (3600 if asked[2].lower().startswith("h") else 60)
-        lead = "Yes, " if seconds <= limit else "No, "
+    if own.unread:
+        notes.insert(0, f"Not used, because their part in the journey is not clear: {', '.join(own.unread)}.")
+    lead = tiba.in_time(ask.question, seconds) or within(ask.question, seconds)
     miles = f" ({km / MILE:,.0f} miles)" if re.search(r"\bmiles?\b", ask.question, re.I) or ASKS_FAR.search(ask.question) else ""
-    text = f"{'the' if lead else 'The'} {word} time from {start.name} to {stop.name} is {seconds:,} seconds (about {spell(seconds)}) over {km:,g} km{miles}"
+    text = f"{'the' if lead else 'The'} {word} time from {start.name} to {stop.name} is {tiba.in_words(seconds, ask.question)} over {km:,g} km{miles}"
+    if own.changes:
+        text += f"{f' at {own.speed:,.4g} km/h' if own.speed else ''}{own.added()}"
     if way.roads and ASKS_ROADS.search(ask.question):
         text += f", by {' and '.join(filter(None, (', '.join(way.roads[:-1]), way.roads[-1])))}"
-    hour = clock(ask.question, seconds, start, stop)
+    hour = tiba.clock(ask.question, seconds, start.name, stop.name)
     if hour:
         notes.append("A border between time zones on the way is not counted in the clock time.")
     if way.ferry:
@@ -207,7 +209,7 @@ def told(ask, way, places, word, by_car, evidence):
         value=seconds,
         unit="seconds",
         method=METHOD,
-        confidence="partial" if other else "single",
+        confidence="partial" if other or own.unread else "single",
         fields={"duration": seconds},
         distance_km=km,
         origin=start.name,

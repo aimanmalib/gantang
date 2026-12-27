@@ -1,14 +1,14 @@
 [
  {
   "case": "london-manchester",
-  "reference": "The driving time from London to Manchester is about 14,902 seconds.",
-  "good": "Driving from London to Manchester takes roughly 4 hours 8 minutes.",
+  "reference": "About 4 hours 8 minutes by car.",
+  "good": "The drive takes roughly 4 hours 8 minutes without traffic.",
   "bad": "The driving time from London to Manchester is about 7,500 seconds (2 hours 5 minutes)."
  },
  {
   "case": "params-only",
-  "reference": "The driving time from Berlin to Munich is about 21,220 seconds.",
-  "good": "Driving from Berlin to Munich takes roughly 5 hours 54 minutes.",
+  "reference": "About 5 hours 54 minutes by car.",
+  "good": "The drive takes roughly 5 hours 54 minutes without traffic.",
   "bad": "The driving time from Berlin to Munich is about 10,600 seconds (2 hours 57 minutes)."
  },
  {
@@ -19,8 +19,8 @@
  },
  {
   "case": "between",
-  "reference": "The driving time from Paris to Lyon is about 17,669 seconds.",
-  "good": "Driving from Paris to Lyon takes roughly 4 hours 54 minutes.",
+  "reference": "About 4 hours 54 minutes by car.",
+  "good": "The drive takes roughly 4 hours 54 minutes without traffic.",
   "bad": "The driving time from Paris to Lyon is about 8,800 seconds (2 hours 27 minutes)."
  },
  {
@@ -58,5 +58,35 @@
   "reference": "The walking time from the Louvre to the Eiffel Tower is about 2,892 seconds.",
   "good": "Walking from the Louvre to the Eiffel Tower takes roughly 48 minutes.",
   "bad": "The walking time from the Louvre to the Eiffel Tower is about 1,400 seconds (23 minutes)."
+ },
+ {
+  "case": "stated-time-and-delay",
+  "reference": "With 80 minutes of driving plus 25 minutes of traffic the trip takes 105 minutes, so you arrive at about 4:15 PM.",
+  "good": "You should get there around 4:15 PM, 1 hour 45 minutes after setting off.",
+  "bad": "With 80 minutes of driving the trip takes 80 minutes, so you arrive at about 3:50 PM."
+ },
+ {
+  "case": "rest-of-the-way",
+  "reference": "120 miles at 60 mph takes 2 hours, so the truck arrives at about 1:30 PM.",
+  "good": "The truck should reach Houston in two hours, around 1:30 PM.",
+  "bad": "120 miles at 60 mph takes 1 hour, so the truck arrives at about 12:30 PM."
+ },
+ {
+  "case": "legs-added",
+  "reference": "The total travel time is 2 hours 20 minutes.",
+  "good": "Altogether it takes 140 minutes.",
+  "bad": "The total travel time is 2 hours 5 minutes."
+ },
+ {
+  "case": "stop-on-the-way",
+  "reference": "The drive from Paris to Lyon with a 30 minute stop takes about 5 hours 24 minutes.",
+  "good": "Roughly 5 hours 24 minutes, the lunch stop included.",
+  "bad": "The drive from Paris to Lyon with a 30 minute stop takes about 2 hours 57 minutes."
+ },
+ {
+  "case": "by-air",
+  "reference": "The flight from London to New York takes about 7 hours.",
+  "good": "Around seven hours in the air.",
+  "bad": "The flight from London to New York takes about 3 hours 30 minutes."
  }
 ]
