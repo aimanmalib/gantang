@@ -664,3 +664,11 @@
 - `route-eta` counted as refused in the ninth release's entry; since it was sent again it waits.
 - `ujian/test_tiba.py` has two cases that mix knots with kilometres and nautical miles with km/h. Before, both figures of the only case in knots used the same constant, so a wrong one cancelled out.
 - The full gate passed on a copy of the working tree (4,773 tests), and the nine deploy tests on the host. 15 faults put into copies, one at a time, each turned a test red.
+
+## 27 December 2026: the README
+
+- `README.md` and `README.ms.md` are written for the judges, with a row for each of the 50 registrations. `skrip/readme.py` fills the figures from the records (decision D67). Nothing was released: the API does not read them.
+- Reading of 20:54 UTC: 44 active, 4 waiting, 2 refused; 25 pairs approved, 20 inconclusive with no question asked, 4 in the queue.
+- Community files, issue forms and a CI workflow were added.
+- The page was opened at the public address in eight views from 320 to 1440 px: no overflow and no script error. Two of the pictures stand in the README.
+- The full gate passed on a clean copy of the commit (4,800 tests), and the ten deploy tests on the host. 12 faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
