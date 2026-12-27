@@ -584,3 +584,10 @@
   updated under the same ID at 23:54 UTC (its third attempt).
 - By then the network had also approved `tx-receipt` (3 of 4), `endpoint-health` (5 of 5) and the euro intent of `fx-midrate`. Of the services with a decision, 23 are approved and two refused: `url-lists`,
   sent again, and `datacenter-pue`, replaced by `malware-hash`.
+
+## 27 December 2026: the slow contract check gets its own file
+
+- `ujian/test_kontrak.py`, run alone and in one process, did not finish in five minutes on a busy machine. One check took 429 of its 508 seconds of test time: the long repetitive questions, 38 per service.
+- That check moved unchanged to `ujian/test_soalan_panjang.py`. The full gate still runs both files, so no test was dropped, and the limit of 1.5 seconds of processor time per question is the same.
+- Measured on this change: the full gate passed with the same 4,542 tests; the contract file alone, in one process, passed 281 tests in 59 seconds. With 1.6 seconds of work added to every reply in a copy, the moved check turned red.
+- No service, configuration or release changed.
