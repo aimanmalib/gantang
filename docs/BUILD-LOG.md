@@ -638,7 +638,7 @@
 - Plain questions put to the working tree found three more faults in placing, all repaired: airports said without the word, the middle of a city, and places that share a name.
 - Five golden cases were added and all 21 recorded again; the second path adds up the steps of the recorded way itself.
 - Local judge: 9 of 10. It preferred the good answer to the bad one in six of the ten cases, so this says little, as before.
-- The full gate passed on a copy of commit 3af366c (4,716 tests). Seventeen faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green. One of them, the number of
+- The full gate passed on a copy of commit 2ca67d2 (4,716 tests). Seventeen faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green. One of them, the number of
   inhabitants a city needs, stayed green at first and got its own test.
-- Released from commit 583e2f7. `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 21 of 21 golden cases, p95 5.2 s, limit 8 s.
+- Released from commit bbd5bbc (image tag 583e2f709084, same files). `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 21 of 21 golden cases, p95 5.2 s, limit 8 s.
 - `route-eta` was sent again to the network (update of 7326) at 06:19 UTC. `python -m teras.pantau --open` then read three services with a refusal and none without an action.
