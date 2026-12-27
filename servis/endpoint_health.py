@@ -9,7 +9,7 @@ from teras.arah import led, only_first
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "

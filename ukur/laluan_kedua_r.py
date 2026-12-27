@@ -124,6 +124,9 @@ def risk(recording, case):
 
 # --- route-eta: the recorded route whose ends lie at the places typed in the case, tested against the straight line between them ---
 def route(recording, case):
+    if "stated" in case:
+        km, speed = map(Fraction, case["stated"])
+        return {"duration": int(km * 3600 / speed + Fraction(1, 2)), "distance_km": float(km)}
     start, stop = case["ends"]
     near = []
     for key, body in replies(recording, "/driving/"):

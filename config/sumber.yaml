@@ -541,6 +541,15 @@ sources:
     url: https://router.project-osrm.org/route/v1/driving
     fallback: [https://routing.openstreetmap.de/routed-car/route/v1/driving]
     cache_s: 86400
+  wikipedia:
+    label: Wikipedia (Wikimedia Foundation), positions of articles
+    url: https://en.wikipedia.org/w/api.php
+    cache_s: 86400
+  photon:
+    label: Photon search on OpenStreetMap (komoot)
+    url: https://photon.komoot.io/api/
+    cache_s: 86400
+    gap_s: 1           # our own limit: the operator asks for fair use
 # Asked over UDP (Client.ask_resolver), so not part of the list above.
 resolvers:
   quad9:      # it answers 9.9.9.9 on port 53; its JSON address on port 5053 does not answer this host

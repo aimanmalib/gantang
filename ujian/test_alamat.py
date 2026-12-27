@@ -1,0 +1,108 @@
+"""route-eta: which two places a sentence names, and where they are. Sources are typed in; no network."""
+import pytest
+from test_rizab import BUILT, ENDS, ask, osrm
+
+from servis import route_eta
+from teras import alamat
+from teras.tetapan import services
+
+
+def row(name, lat, lon, land="GB", kind="PPL", people=1000):
+    return {"name": name, "latitude": lat, "longitude": lon, "country_code": land, "country": land, "feature_code": kind, "population": people}
+
+
+TOWNS = {"Big Ben": [row("Big Bend", 42.88, -88.2, "US")], "London": [row("London", 51.51, -0.13)], "Heathrow": [row("Heathrow", 28.77, -81.37, "US")],
+         "Washington": [row("Washington D.C.", 38.9, -77.04, "US")], "New York City": [row("New York", 40.71, -74.01, "US")]}
+
+
+def articles(*held):
+    return {"query": {"pages": [{"index": index, "title": title} | ({"coordinates": [{"lat": lat, "lon": lon}]} if lat else {}) for index, title, lat, lon in held]}}
+
+
+HILL, CLOCK, HORSE = (1, "Big Ben (hill)", -43.4, 171.7), (3, "Big Ben", 51.5, -0.12), (2, "Big Ben (horse)", None, None)
+
+
+def street(**about):
+    return {"features": [{"properties": about, "geometry": {"coordinates": [-122.08, 37.42]}}]}
+
+
+def world(**more):
+    return {"osrm": osrm(), "open-meteo-places": lambda params, path, payload: {"results": TOWNS.get(params["name"], [])}} | more
+
+
+@pytest.mark.parametrize(("question", "pair"), [
+    ("If I leave Chicago at 8am, when will I arrive in Detroit?", ("Chicago", "Detroit")),
+    ("A truck leaves Denver at 6:30 am heading to Salt Lake City. ETA?", ("Denver", "Salt Lake City")),
+    ("I'm in Austin, Texas and need to be in San Antonio. How long is the drive?", ("Austin, Texas", "San Antonio")),
+    ("Route: Seattle -> Portland, ETA?", ("Seattle", "Portland")),
+    ("NYC to Boston ETA", ("NYC", "Boston")), ("Washington, DC to Philadelphia, PA driving time", ("Washington, DC", "Philadelphia, PA")),
+    ("I need to reach Melbourne from Sydney by car, how long?", ("Sydney", "Melbourne")),
+    ("How long is the drive to Manchester?", None), ("How long is the trip to Leeds?", None)])
+def test_the_two_ends_of_a_sentence(question, pair):
+    assert route_eta.ends_in(question) == pair
+
+
+@pytest.mark.parametrize(("written", "name"), [
+    ("JFK", "John F. Kennedy"),
+    ("LAX airport", "Los Angeles"), ("Heathrow Airport", "London Heathrow"), ("the Heathrow airport terminal 5", "London Heathrow"),
+    ("Changi Airport", "Singapore Changi"), ("NYC", None), ("Heathrow", None), ("Xqzz Airport", None), ("airport", None), ("Big Ben", None)])
+def test_airports(written, name):
+    found = alamat.airport(written)
+    assert (found and found.name.startswith(name)) if name else found is None
+
+
+@pytest.mark.parametrize(("written", "town", "same"), [
+    ("Boston", "Boston, Massachusetts, United States", True), ("London UK", "London, United Kingdom", True), ("Washington, DC", "Washington D.C., District of Columbia", True),
+    ("New York City", "New York, New York", True), ("Big Ben", "Big Bend, Wisconsin", False), ("Heathrow Airport", "Heathrow, Florida", False)])
+def test_a_town_is_taken_only_by_its_own_name(written, town, same):
+    assert alamat.same_town(written, town) is same
+
+
+def test_the_other_end_tells_which_landmark_is_meant():
+    body = ask("route-eta", "ETA from Heathrow Airport to Big Ben by car", world(wikipedia=articles(CLOCK, HORSE, HILL)))
+    assert body["duration"] == 3600 and body["destination_coordinates"] == [51.5, -0.12] and body["origin"] == "London Heathrow Airport"
+
+
+def test_the_town_after_a_comma_places_a_landmark():
+    body = ask("route-eta", {"origin": "Big Ben, London", "destination": "-43.0,171.0"}, world(wikipedia=articles(HILL, HORSE, CLOCK)))
+    assert body["origin_coordinates"] == [51.5, -0.12]
+
+
+def test_a_street_address_goes_to_the_map_and_never_to_another_name():
+    asked = {"origin": "1600 Amphitheatre Parkway, Mountain View", "destination": "JFK"}
+    body = ask("route-eta", asked, world(photon=street(housenumber="1600", street="Amphitheatre Parkway", city="Mountain View", country="United States")))
+    assert body["origin"].startswith("1600 Amphitheatre Parkway, Mountain View") and body["duration"] == 3600
+    assert ask("route-eta", asked, world(photon=street(name="Car park", city="Oslo")))["verdict"] == "insufficient_input"
+    assert ask("route-eta", asked, world())["verdict"] == "source_unavailable"
+
+
+def test_an_article_about_something_else_is_no_place():
+    body = ask("route-eta", "ETA from JFK to Xqzz Tower Hall", world(wikipedia=articles((1, "London", 51.5, -0.12)), photon={"features": []}))
+    assert body["verdict"] == "insufficient_input"
+    assert ask("route-eta", "ETA from JFK to Xqzz Tower Hall", world(wikipedia=articles()))["verdict"] == "insufficient_input"   # the map search is down
+
+
+def test_a_landmark_register_that_is_down_leaves_the_map_search():
+    body = ask("route-eta", "ETA from JFK to Big Ben", world(photon=street(name="Big Ben", city="London", country="United Kingdom")))
+    assert body["destination"] == "Big Ben, London, United Kingdom"
+
+
+def test_coordinates_as_an_object():
+    assert ask("route-eta", {"origin": '{"lat": 60.0, "lng": 25.0}', "destination": "[60.5, 25.5]"}, {"osrm": osrm()})["origin_coordinates"] == [60.0, 25.0]
+
+
+@pytest.mark.parametrize(("question", "seconds"), [
+    ("A van leaves Paris for Lyon averaging 90 km/h over 465 km. ETA?", 18600),
+    ("How long is a 300 mile drive at 60 mph?", 18000), ("I drive 1,200 km at 100 kph. How long?", 43200)])
+def test_distance_and_speed_of_the_question(question, seconds):
+    body = ask("route-eta", question, {})
+    assert (body["duration"], body["confidence"], body["evidence"]) == (seconds, 0.99, [])
+
+
+@pytest.mark.parametrize("more", ["The limit is 100 km/h.", "It is 88 km.", "At 90 km/h or 100 km/h over 465 km.", "At 0 km/h over 5 km."])
+def test_figures_that_do_not_make_a_pair_change_nothing(more):
+    assert ask("route-eta", f"How long is the drive {ENDS}? {more}", {"osrm": osrm()})["duration"] == 3600
+
+
+def test_the_reserve_names_what_it_replaces():
+    assert BUILT["route-eta"].entry["replaces"] in {entry["name"] for entry in services()}

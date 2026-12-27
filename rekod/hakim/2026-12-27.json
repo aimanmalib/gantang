@@ -1,0 +1,225 @@
+{
+ "date": "2026-12-27",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
+ "runs": [
+  {
+   "service": "route-eta",
+   "judge": "adapter 1102",
+   "adapter_hash": "98fc23e7b426440567691f29ea3fdfbc24b1ef49026a2f217e4b31c4dc2701c1",
+   "answers_sha256": "192d8e5b835829b04e4c7a560aa54ce276da96ce844ca5339e97cd83e8329b3c",
+   "load_s": 8.1,
+   "seconds_per_text": 0.92,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 6,
+   "rows": [
+    {
+     "case": "london-manchester",
+     "ours": 4.7654,
+     "good": -1.0979,
+     "bad": 1.9323
+    },
+    {
+     "case": "params-only",
+     "ours": 2.2972,
+     "good": -0.388,
+     "bad": -1.4206
+    },
+    {
+     "case": "reversed-order",
+     "ours": 1.8362,
+     "good": 3.3018,
+     "bad": -6.7882
+    },
+    {
+     "case": "penang",
+     "ours": 0.1264,
+     "good": -3.8494,
+     "bad": -2.0256
+    },
+    {
+     "case": "between",
+     "ours": 6.9617,
+     "good": 2.2191,
+     "bad": 1.4445
+    },
+    {
+     "case": "sydney-canberra",
+     "ours": 0.6834,
+     "good": 2.4572,
+     "bad": -0.2654
+    },
+    {
+     "case": "channel-tunnel",
+     "ours": 4.9124,
+     "good": -0.5258,
+     "bad": -1.2681
+    },
+    {
+     "case": "airport-to-square",
+     "ours": 3.6382,
+     "good": 0.1203,
+     "bad": -1.434
+    },
+    {
+     "case": "leaving-at",
+     "ours": 2.0785,
+     "good": -1.3489,
+     "bad": 0.9146
+    },
+    {
+     "case": "own-figures",
+     "ours": 0.1837,
+     "good": -2.8216,
+     "bad": 0.8842
+    }
+   ]
+  },
+  {
+   "service": "tx-receipt",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "88233a78de2a66be0620308117faaf17bda4973032ed81524108689a6f94059f",
+   "load_s": 8.1,
+   "seconds_per_text": 1.68,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "first-transaction",
+     "ours": 6.0481,
+     "good": 5.7904,
+     "bad": 3.4318
+    },
+    {
+     "case": "params-only",
+     "ours": 5.9304,
+     "good": 5.9042,
+     "bad": 1.4445
+    },
+    {
+     "case": "claim-true",
+     "ours": 6.0726,
+     "good": 6.0706,
+     "bad": 0.381
+    },
+    {
+     "case": "claim-wrong-amount",
+     "ours": 6.0907,
+     "good": 6.0483,
+     "bad": 5.149
+    },
+    {
+     "case": "claim-wrong-way-round",
+     "ours": 6.0531,
+     "good": 6.0228,
+     "bad": -5.698
+    },
+    {
+     "case": "reverted",
+     "ours": 5.9986,
+     "good": 6.0301,
+     "bad": 0.9258
+    },
+    {
+     "case": "contract-created",
+     "ours": 5.7802,
+     "good": 5.8774,
+     "bad": 3.8442
+    },
+    {
+     "case": "base-usdc",
+     "ours": 6.0045,
+     "good": 5.8635,
+     "bad": 4.8248
+    },
+    {
+     "case": "arbitrum-reverted",
+     "ours": 5.9953,
+     "good": 5.9749,
+     "bad": 2.9237
+    },
+    {
+     "case": "unknown-hash",
+     "ours": 5.8647,
+     "good": 5.7396,
+     "bad": 0.7031
+    }
+   ]
+  },
+  {
+   "service": "endpoint-health",
+   "judge": "adapter 1431",
+   "adapter_hash": "8a2568d704578d42ca395152f5db7f89512416f18b99e474c4429dfa42bc0c74",
+   "answers_sha256": "98a9b73c7a197a9eabd83b2ea0b0a285907636c2527a47c76baa6649780d4ffe",
+   "load_s": 8.1,
+   "seconds_per_text": 0.79,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "api-up",
+     "ours": 5.7328,
+     "good": 2.3969,
+     "bad": -11.8688
+    },
+    {
+     "case": "json-body",
+     "ours": 4.2144,
+     "good": -0.4717,
+     "bad": -11.0006
+    },
+    {
+     "case": "domain-only",
+     "ours": 8.2559,
+     "good": 1.8483,
+     "bad": -13.2744
+    },
+    {
+     "case": "service-by-name",
+     "ours": 5.4254,
+     "good": 0.8396,
+     "bad": -13.2226
+    },
+    {
+     "case": "not-found-page",
+     "ours": 2.4606,
+     "good": -3.3693,
+     "bad": -0.6924
+    },
+    {
+     "case": "status-asked",
+     "ours": 7.5781,
+     "good": 9.0702,
+     "bad": -6.0245
+    },
+    {
+     "case": "server-error",
+     "ours": 0.4443,
+     "good": 2.7025,
+     "bad": -9.9788
+    },
+    {
+     "case": "json-status",
+     "ours": 7.352,
+     "good": 5.1865,
+     "bad": -12.9285
+    },
+    {
+     "case": "wikipedia",
+     "ours": 8.4553,
+     "good": -0.1656,
+     "bad": -12.4573
+    },
+    {
+     "case": "no-such-name",
+     "ours": -4.1745,
+     "good": -11.1027,
+     "bad": 4.7484
+    }
+   ]
+  }
+ ]
+}

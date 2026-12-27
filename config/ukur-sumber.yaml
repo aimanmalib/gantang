@@ -451,6 +451,14 @@ probes:
     source: osrm
     path: /13.38886,52.51704;13.39763,52.52941?overview=false
     expect: '"Ok"'
+  wikipedia:
+    source: wikipedia
+    path: '?action=query&titles=Big_Ben&prop=coordinates&format=json&formatversion=2'
+    expect: coordinates
+  photon:
+    source: photon
+    path: '?q=Eiffel+Tower&limit=1&lang=en'
+    expect: Eiffel
   optimism:
     source: optimism
     expect: result

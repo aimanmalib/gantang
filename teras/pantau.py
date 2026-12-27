@@ -1,12 +1,14 @@
 """Read how the node judges each registration and keep a line whenever that changes.
 
-    uv run python -m teras.pantau
+    uv run python -m teras.pantau              # read the node once
+    uv run python -m teras.pantau --open       # refusals nobody has acted on, from the record alone; exit 1 when there is one (also --terbuka)
 
 For every id in `state/daftar.jsonl` it reads `GET /api/miners/<id>` (activation status, rejection reason) and
 `GET /api/miners/<id>/validation` (state of each intent). A line goes into `state/status.jsonl` only when something other than the
 queue position changed, so the file stays short and every line is news. A 429 skips the id until the next round; the node caches
 for 10 seconds anyway.
 """
+import argparse
 import datetime as dt
 import json
 import sys
@@ -16,7 +18,7 @@ import httpx
 
 from teras.daftar import Records
 from teras.papan import last_lines, publish
-from teras.tetapan import ROOT, limits, registration
+from teras.tetapan import ROOT, limits, registration, services
 
 KEPT = ("intent_id", "state", "basis", "reason", "decided_at", "attempts", "routable")
 
@@ -80,8 +82,45 @@ def poll(records, status_path, get=http_get, out=print, board=None):
     return written
 
 
-def main():
+def open_refusals(rows, sent, replacements):
+    """[(service, intent, reason)] for every refused intent without an answer: no update of the service after the decision, and no registered service that
+    replaces it. `rows` = the newest status line of each service, `sent` = the lines of the registration log, `replacements` = {service: its replacement}."""
+    results = [line for line in sent if line["kind"] == "result" and line.get("service")]
+    registered = {line["service"] for line in results}
+    found = []
+    for name, row in sorted(rows.items()):
+        if replacements.get(name) in registered:
+            continue
+        refused = [intent for intent in row["intents"] if intent["state"] == "rejected"]
+        if row["activation_status"] == "rejected" and not refused:   # refused as a whole, for its descriptor
+            refused = [{"intent_id": "-", "reason": row["rejection_reason"]}]
+        for intent in refused:
+            when = dt.datetime.fromisoformat(intent.get("decided_at") or row["at"])
+            if not any(line["service"] == name and dt.datetime.fromisoformat(line["at"]) > when for line in results):
+                found.append((name, intent["intent_id"], intent.get("reason")))
+    return found
+
+
+def show_open(records, status_path):
+    rows = last_lines(Path(status_path))
+    replacements = {entry["replaces"]: entry["name"] for entry in services() if "replaces" in entry}
+    refused = sorted(name for name, row in rows.items() if row["activation_status"] == "rejected" or any(i["state"] == "rejected" for i in row["intents"]))
+    found = open_refusals(rows, records.lines(), replacements)
+    for name in refused:
+        print(f"refused: {name}" + (f", replaced by {replacements[name]}" if name in replacements else ""))
+    for name, intent, why in found:
+        print(f"OPEN: {name} {intent}: {why}")
+    print(f"{len(rows)} registrations read, {len(refused)} with a refusal, {len(found)} without an action")
+    return 1 if found else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Read the network's verdict on each registration.")
+    parser.add_argument("--open", "--terbuka", dest="open", action="store_true", help="only list refusals without an action; asks the node nothing")
+    args = parser.parse_args(argv)
     cfg = registration()
+    if args.open:
+        return show_open(Records(ROOT / cfg["records"]), ROOT / cfg["status"])
     poll(Records(ROOT / cfg["records"]), ROOT / cfg["status"], board=ROOT / cfg["board"])
     return 0
 

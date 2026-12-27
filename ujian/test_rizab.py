@@ -17,7 +17,7 @@ from teras.tetapan import sources
 
 SPARE = katalog.spare()
 BUILT = katalog.live() | SPARE
-TAKEN = {"malware-hash"}   # reserves that have taken the place of a refused service
+TAKEN = {"malware-hash", "route-eta"}   # reserves that have taken the place of a refused service
 
 
 class Typed(Lists):
@@ -53,10 +53,10 @@ def test_eight_reserves_are_built_and_only_those_taken_are_served():
 
 def test_a_reserve_that_is_switched_on_joins_the_catalogue(monkeypatch):
     held = copy.deepcopy(tetapan._catalogue())
-    next(entry for entry in held["rizab"] if entry["name"] == "route-eta")["hidup"] = True
+    next(entry for entry in held["rizab"] if entry["name"] == "storm-alert")["hidup"] = True
     monkeypatch.setattr(tetapan, "_catalogue", lambda: held)
-    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["malware-hash", "route-eta"]
-    assert "route-eta" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 6
+    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["storm-alert", "malware-hash", "route-eta"]
+    assert "storm-alert" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 5
 
 
 def test_no_reserve_shares_an_intent_or_an_address_with_a_service():

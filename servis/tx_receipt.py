@@ -7,7 +7,7 @@ from teras import evm, lalu, resit, resitteks
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("eth_getTransactionByHash and eth_getTransactionReceipt on the chain named (ten can be), else on Ethereum, Polygon, Base and Arbitrum until one "
           "knows the hash. Status is the receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee where "
           "the receipt has one). Token movements are the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a "
@@ -17,6 +17,8 @@ WHY_DISTINCT = "Checks each claim of a payment (sender, receiver, amount, token)
 EXAMPLE = "What is the status of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on Ethereum?"
 HASH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64}(?![0-9a-zA-Z])")
 CLAIMED = re.compile(r"(?<![\w.,])\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*([A-Za-z][A-Za-z.]{1,9}\d?)\b")
+BOUND = re.compile(r"\b(?:(at least|no less than|a minimum of|minimum)|(more than|over|above)|(at most|no more than|up to)|(less than|under|below)"
+                   r"|(about|around|approximately|roughly))\s*[$~]?$", re.I)
 YES_NO = re.compile(r"(?:^|[.!?]\s+|,\s*)(?:please\s+)?(?:did|was|is|has|have|does|do|were|can you (?:confirm|verify)|confirm|verify|check (?:if|whether|that))\b", re.I)
 
 
@@ -49,14 +51,23 @@ def claims_in(text, symbols, native, not_tokens):
         word = match[2].rstrip(".")   # "7 FOO" is a claim about a token that did not move; "12 UTC" is no claim
         if word.upper() in symbols or (re.fullmatch(r"[A-Z]{3,6}", word) and word not in not_tokens):
             found |= {"amount": Decimal(match[1].replace(",", "")), "symbol": match[2].upper().rstrip(".")}
+            if bound := BOUND.search(evm.ADDRESS.sub(" ", rest)[:match.start()].rstrip()):
+                found["bound"] = ("least", "more", "most", "less", "about")[bound.lastindex - 1]
             break
     return found
+
+
+def amount_fits(amount, claims):
+    """Exactly the claimed amount, or on the right side of it: "at least 10 USDC", "more than", "at most", "less than", "about" (within 1 %)."""
+    said = claims.get("amount", amount)
+    return {"least": amount >= said, "more": amount > said, "most": amount <= said, "less": amount < said, "about": abs(amount - said) * 100 <= said}.get(
+        claims.get("bound"), amount == said)
 
 
 def fits(move, claims):
     return (claims.get("sender", move.sender) == move.sender and claims.get("receiver", move.receiver) == move.receiver
             and claims.get("party", move.sender) in (move.sender, move.receiver)
-            and claims.get("symbol", move.symbol.upper()) == move.symbol.upper() and claims.get("amount", move.amount) == move.amount)
+            and claims.get("symbol", move.symbol.upper()) == move.symbol.upper() and amount_fits(move.amount, claims))
 
 
 def moved(move, name=short):

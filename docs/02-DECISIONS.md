@@ -809,3 +809,20 @@ Six of the eighteen services of wave 3 and earlier were refused on 26 December 2
 - **The direct call is labelled as one.** It goes to this server and not through Telegraph. The page sends no question by itself; the example reply is computed on the server.
 - **Safety.** The content policy allows this address only, replies are written as text, and only files in `laman/aset/` are served.
 - **How to undo.** Remove the call of `laman.mount` in `app.py`; no service depends on the page.
+
+## D63. route-eta takes the place of url-lists, and a refusal stays open until something was done
+
+The network refused `url-lists` (7268) a third time on 27 December 2026 at 01:55 UTC: it answered 4 of 4, and none of the four answers was good enough. The rewording of the sixth release did not help, so the
+cause named then (the wording) is refuted. It is not repaired a fourth time.
+
+- **Which reserve.** `route-eta`. Its answer is one figure in seconds that a routing engine computes, while the score of `storm-alert`, the other candidate, comes from a table of our own.
+- **What had to change first.** Asked plain questions, the reserve put Heathrow Airport in Florida and Big Ben in Wisconsin, because the gazetteer holds towns and gave its nearest name. A town is now
+  taken only by its own name. Airports come from a file of OurAirports, landmarks from the positions of Wikipedia articles, street addresses from Photon. The town after a comma, or the other end of the
+  journey, tells which of several places is meant.
+- **Sources tried and left.** The public Nominatim server excludes services whose main function is related to geocoding, so it is not used. Wikidata needs two requests per landmark and allows ten a
+  minute. Photon stopped answering this host after some forty requests in a few minutes, so only street addresses, and names that Wikipedia does not know, depend on it.
+- **Own figures.** A question that states one distance and one speed gets distance / speed.
+- **url-lists stays online and refused**, like `datacenter-pue` (D54). `replaces` in `config/servis.yaml` names the refused service that a reserve stands for.
+- **Open refusals.** `python -m teras.pantau --open` lists each refused intent whose service was neither updated after the decision nor replaced by a registered service, and exits with 1 when there is one.
+- **Second intents.** `tx-receipt` also asks for CRYPTO_TRANSFER_VERIFY_GENERAL and `endpoint-health` for API_HEALTH_CHECK_GENERAL (D61: an update of a live service leaves it live). Before that
+  `tx-receipt` learned amounts with a bound: "at least 10 USDC" was answered with no when 13 had arrived.

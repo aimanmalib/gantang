@@ -1,0 +1,124 @@
+"""One end of a journey: coordinates as written, a town, an airport, a landmark or a street address."""
+
+import csv
+import re
+from functools import cache
+
+from teras import cuaca, syarikat
+from teras.klien import SourceDown
+from teras.tempat import Place
+from teras.tetapan import ROOT
+
+AIRPORT = re.compile(r"\b(?:air\s?port|aerodrome|airfield)\b", re.I)
+CODE = re.compile(r"^([A-Z]{3})(?:\s+(?i:(?:international\s+)?airport))?$")
+NOT_NAMED = re.compile(r"\b(?:the|air\s?port|aerodrome|airfield|international|intl|terminal\s+\w+)\b", re.I)
+JSON_MARKS = re.compile(r"[{}\"'\[\]]")
+
+
+@cache
+def airports():
+    with open(ROOT / "config" / "lapangan.csv", encoding="utf-8", newline="") as handle:
+        return {row["iata"]: row for row in csv.DictReader(handle)}
+
+
+def airport(written):
+    """The airport of a three-letter code ("JFK", "SFO airport") or of a name that says airport ("Heathrow Airport"), or None."""
+    text = written.partition(",")[0].strip()
+    code = CODE.match(text)
+    if code and code[1] in airports() and (AIRPORT.search(text) or code[1].lower() not in cuaca.settings()["same_place"]):
+        found = airports()[code[1]]
+    elif AIRPORT.search(text):
+        words = [fold for word in re.split(r"[\s/-]+", NOT_NAMED.sub(" ", text)) if (fold := cuaca.fold(word))]
+        held = [row for row in airports().values() if words and all(word in cuaca.fold(row["name"] + row["town"]) for word in words)]
+        if not held:
+            return None
+        found = min(held, key=lambda row: (row["size"] != "large", len(row["name"])))
+    else:
+        return None
+    town = "" if found["town"] in found["name"] else f", {found['town']}"
+    return Place(f"{found['name']}{town}", float(found["lat"]), float(found["lon"]), found["country"])
+
+
+def same_town(written, name):
+    """Whether the gazetteer's town is the one written: "Boston", "Springfield, IL", "London UK"; not Big Bend for "Big Ben"."""
+    city, first = written.partition(",")[0].strip(), cuaca.fold(name.partition(",")[0])
+    land = syarikat.place(city)[2]
+    shorter = re.sub(rf"\s+{re.escape(land)}\.?$", "", city, flags=re.I) if land else city
+    known = cuaca.settings()["same_place"].get(written.lower().rstrip("."), city)
+    plain = re.sub(r"\s+city$", "", city, flags=re.I)   # "New York City"
+    return first in {cuaca.fold(text) for text in (city, shorter, plain, known.partition(",")[0], written)}
+
+
+async def town(client, written):
+    """(Place, reading) when the text gives coordinates or is the name of a town; (None, None) otherwise."""
+    place, reading = await cuaca.find(client, written)
+    return (place, reading) if place and (reading is None or same_town(written, place.name)) else (None, None)
+
+
+def alike(written, text):
+    """Whether the text holds at least half of the words asked for. Both searches are lenient, and a word they did not know must not become a place."""
+    held = cuaca.fold(text)
+    words = [fold for word in re.split(r"[\s-]+", written.partition(",")[0]) if (fold := cuaca.fold(word))]
+    return bool(words) and 2 * sum(word in held for word in words) >= len(words)
+
+
+async def landmark(client, written, near, reach):
+    """(Place, reading) of the first article Wikipedia finds that has a position and such a title, within `reach` km of `near`."""
+    query = {"action": "query", "generator": "search", "gsrsearch": written, "gsrlimit": 8, "prop": "coordinates", "colimit": "max", "format": "json", "formatversion": 2}
+    reading = await client.fetch("wikipedia", params=query)
+    for page in sorted(reading.json().get("query", {}).get("pages", []), key=lambda page: page["index"]):
+        at = next(((spot["lat"], spot["lon"]) for spot in page.get("coordinates", [])), None)
+        if at and alike(written, page["title"]) and (not near or cuaca.distance_km(near.lat, near.lon, *at) <= reach):
+            return Place(page["title"], *(round(figure, 6) for figure in at)), reading
+    return None, reading
+
+
+async def address(client, written, near):
+    """(Place, reading) of a street address or another name on OpenStreetMap."""
+    params = {"q": written, "limit": 5, "lang": "en"} | ({"lat": round(near.lat, 2), "lon": round(near.lon, 2)} if near else {})
+    try:
+        reading = await client.fetch("photon", params=params)
+    except SourceDown:
+        raise SourceDown(f"the map search that places {written[:60]} did not answer") from None
+    for row in reading.json().get("features") or []:
+        about, (lon, lat) = row["properties"], row["geometry"]["coordinates"]
+        if alike(written, " ".join(str(value) for value in about.values())):
+            street = " ".join(part for part in (about.get("housenumber"), about.get("street")) if part)
+            parts = (about.get("name") or street or written, about.get("city"), about.get("country"))
+            return Place(", ".join(dict.fromkeys(part for part in parts if part)), round(lat, 6), round(lon, 6), about.get("countrycode", "")), reading
+    return None, reading
+
+
+async def spot(client, written, near, rule):
+    """(Place or None, reading or None) of a name that is neither a town nor an airport."""
+    rest = written.partition(",")[2].strip()
+    hint = (await town(client, rest))[0] if rest else None
+    searched = None
+    if not written[:1].isdigit():
+        try:
+            place, searched = await landmark(client, written, hint or near, rule["around_km"] if hint else rule["reach_km"])
+            if place:
+                return place, searched
+        except SourceDown:   # the map search can still know the place
+            pass
+    try:
+        return await address(client, written, hint or near)
+    except SourceDown:
+        if searched:         # one search was made and knows no such place
+            return None, searched
+        raise
+
+
+async def both(client, origin, destination, rule):
+    """([Place or None, Place or None], readings). Towns and airports are settled first: they help to tell which "Big Ben" is meant."""
+    written = [JSON_MARKS.sub(" ", text).replace("lng", "lon").strip() if text[:1] in "{[" else text for text in (origin, destination)]
+    ends, readings = [], []
+    for text in written:
+        place, reading = (field, None) if (field := airport(text)) else await town(client, text)
+        ends.append(place)
+        readings += [reading] if reading else []
+    for index, text in enumerate(written):
+        if ends[index] is None and re.search(r"\w{2}", text):
+            ends[index], reading = await spot(client, text, ends[1 - index], rule)
+            readings += [reading] if reading else []
+    return ends, readings
