@@ -1,0 +1,18 @@
+name: Wrong answer
+description: A service gave an answer that is not right
+body:
+  - type: input
+    id: service
+    attributes: {label: Service, placeholder: invoice-match}
+    validations: {required: true}
+  - type: textarea
+    id: question
+    attributes: {label: The question, word for word}
+    validations: {required: true}
+  - type: textarea
+    id: reply
+    attributes: {label: The reply, description: "The whole JSON is best: it carries the version and the time of the reading."}
+    validations: {required: true}
+  - type: textarea
+    id: right
+    attributes: {label: "The right answer, and where it can be read"}

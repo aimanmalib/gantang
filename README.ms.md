@@ -1,0 +1,130 @@
+<p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="Gantang"></p>
+
+<h1 align="center">Gantang</h1>
+
+<p align="center"><b>Servis kecil yang mengira jawapannya dan menunjukkan caranya.</b><br>
+<a href="https://gantang.aimanmalib.com/ms/">Demo langsung</a> · <a href="#tanya-satu">Tanya satu</a> · <a href="#keputusan-rangkaian">Servis</a> · <a href="#had">Had</a> · <a href="docs/SOURCES.md">Sumber</a> · <a href="README.md">English</a><br>
+Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+
+<!-- figures:headline -->
+50 servis kecil untuk rangkaian Telegraph. Setiap satu mengira jawapannya daripada angka dalam soalan, atau membacanya daripada rekod awam yang dinamakan.
+
+Setiap balasan memberi kaedah dan apa yang tidak diliputi. Balasan yang dibaca daripada rekod turut menamakan sumber dan masa ia dibaca.
+<!-- /figures -->
+
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Laman pada desktop: soalan tentang invois, sukatan kayu dengan sebutir padi bagi setiap servis, dan balasan langsung bahawa invois itu sepadan"> <img src="docs/images/screenshot-mobile.png" width="185" alt="Soalan dan balasan yang sama pada telefon"></p>
+
+Penyertaan **Telegraph Season II Hackathon: Part 2**, trek Miners / Providers.
+
+## Tanya satu
+
+Tanpa kunci dan tanpa dompet. Soalan ditulis dalam bahasa Inggeris:
+
+```sh
+curl -sG https://gantang.aimanmalib.com/m/invoice-match --data-urlencode \
+  'question=Invoice INV-1042 is for $12,500.00. The ledger shows $12,000.00 posted and a credit memo for $500. Does it reconcile?'
+```
+
+Balasannya JSON: jawapan dalam satu ayat, kaedah, bukti dan had. Setiap servis dalam jadual menjawab di `/m/<servis>` dengan cara yang sama, dan [laman](https://gantang.aimanmalib.com/ms/)
+menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegraph_ask_miner` pada pelayan MCP Telegraph dan namakan pendaftarannya, contohnya 7138.
+
+## Keputusan rangkaian
+
+<!-- figures:node -->
+Pada 27 Disember 2026, 20:54 UTC nod awam melaporkan 50 pendaftaran daripada dompet saya: 44 aktif, 4 menunggu keputusan dan 2 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 25 pasangan servis dan intent lulus. Bagi 20 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 4 masih dalam giliran. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+<!-- /figures -->
+
+<!-- figures:table -->
+| Servis | Intent | Pendaftaran | Ujian nod | Semakan saya sebelum pendaftaran |
+|---|---|---|---|---|
+| **`bin-stock`**<br>Mengira stok yang ada, baki yang boleh dijanjikan dan masa untuk memesan semula. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1484 8/10 |
+| **`chain-proof`**<br>Membuktikan akaun pada setiap rantaian dengan cincangan blok yang dikira semula. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1022 9/10 |
+| **`company-enrich`**<br>Memberi bilangan pekerja bersama tarikhnya, industri dan ibu pejabat. | `B2B_IDENTITY_ENRICHMENT_GENERAL` | [7186](https://devnode.telegraphprotocol.com/api/miners/7186/validation) | inconclusive, 0 ditanya | 10 daripada 10 kes; adapter 1804 9/10 |
+| **`company-register`**<br>Memberi nama sah, nombor, status dan alamat dalam daftar. | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | [7150](https://devnode.telegraphprotocol.com/api/miners/7150/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1434 10/10 |
+| **`cve-score`**<br>Mengira semula skor keterukan kelemahan yang diketahui daripada vektornya. | `CVE_LOOKUP_CVSS` | [7181](https://devnode.telegraphprotocol.com/api/miners/7181/validation) | lulus, 2 daripada 2 | 11 daripada 11 kes; model asas 10/10 |
+| **`datacenter-pue`**<br>Mengira penggunaan kuasa dan had daripada bacaan yang diberi. | `DATACENTER_TELEMETRY_VERIFY_GENERAL` | [7146](https://devnode.telegraphprotocol.com/api/miners/7146/validation) | ditolak, 1 daripada 5 | 27 daripada 27 kes; adapter 1898 9/10 |
+| **`defi-yield`**<br>Memisahkan hasil kolam kepada asas dan ganjaran, bersama saiznya. | `CRYPTO_YIELD_RATE_GENERAL` | [7175](https://devnode.telegraphprotocol.com/api/miners/7175/validation) | lulus, 3 daripada 4 | 14 daripada 14 kes; adapter 1041 9/10 |
+| **`delivery-window`**<br>Membaca tempoh penghantaran yang diterbitkan syarikat penghantar dan mengira harinya. | `DELIVERY_WINDOW_VERIFY_GENERAL` | [7257](https://devnode.telegraphprotocol.com/api/miners/7257/validation) | menunggu | 12 daripada 12 kes; adapter 1873 8/10 |
+| **`dependency-cve`**<br>Mencari kelemahan yang diketahui bagi satu versi pakej dan versi yang membaikinya. | `SECURITY_REVIEW_GENERAL` | [7184](https://devnode.telegraphprotocol.com/api/miners/7184/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1059 10/10 |
+| **`depth-slippage`**<br>Menjumlahkan kedua-dua belah kolam dagangan dalam dolar pada satu blok. | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | [7273](https://devnode.telegraphprotocol.com/api/miners/7273/validation) | lulus, 3 daripada 3 | 14 daripada 14 kes; adapter 948 9/10 |
+| **`dns-records`**<br>Bertanya pelayan zon itu sendiri dan dua penyelesai awam, dan menunjukkan sebarang beza. | `DNS_RECORD_LOOKUP_GENERAL` | [7140](https://devnode.telegraphprotocol.com/api/miners/7140/validation) | lulus, 3 daripada 3 | 14 daripada 14 kes; adapter 1023 9/10, model asas 10/10 |
+| **`document-seal`**<br>Mengira semula cincangan teks atau fail dan menyemak tandatangannya. | `DOCUMENT_AUTHENTICITY_GENERAL` | [7173](https://devnode.telegraphprotocol.com/api/miners/7173/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1528 9/10 |
+| **`endpoint-health`**<br>Membuat tiga permintaan bermasa dan melaporkan kod serta masa balas. | `SERVER_UPTIME_MONITOR_GENERAL`<br>`API_HEALTH_CHECK_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | dalam giliran<br>dalam giliran | 13 daripada 13 kes; adapter 1431 9/10 |
+| **`fare-rules`**<br>Membaca syarat tiket dan peraturan 24 jam AS, kemudian menyatakan jumlah yang dipulangkan. | `FARE_RULE_VERIFY_GENERAL` | [7177](https://devnode.telegraphprotocol.com/api/miners/7177/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; model asas 10/10 |
+| **`filing-watch`**<br>Menyenaraikan penyata syarikat kepada pengawal selia AS bagi satu tempoh. | `REGULATORY_FILING_MONITOR_GENERAL` | [7272](https://devnode.telegraphprotocol.com/api/miners/7272/validation) | lulus, 3 daripada 4 | 11 daripada 11 kes; adapter 1445 10/10 |
+| **`fx-midrate`**<br>Membaca kadar pertengahan pasaran dan membandingkannya dengan bank pusat. | `FX_NOW_EUR`<br>`FX_NOW_CAD`<br>`FX_NOW_SEK`<br>`CURRENCY_EXCHANGE_CONVERT` | [7139](https://devnode.telegraphprotocol.com/api/miners/7139/validation) | lulus, 1 daripada 1<br>lulus, 1 daripada 1<br>lulus, 1 daripada 1<br>lulus, 2 daripada 2 | 12 daripada 12 kes; model asas 10/10 |
+| **`gas-fee`**<br>Memberi yuran pada empat belas rantaian, sekarang atau pada blok lampau. | `GAS_PRICE_GENERAL` | [7271](https://devnode.telegraphprotocol.com/api/miners/7271/validation) | lulus, 3 daripada 5 | 16 daripada 16 kes; adapter 1611 8/10 |
+| **`grid-price`**<br>Membaca harga borong elektrik bagi satu zon dan jam. | `GRID_POWER_PRICE_GENERAL` | [7258](https://devnode.telegraphprotocol.com/api/miners/7258/validation) | lulus, 3 daripada 3 | 16 daripada 16 kes; adapter 901 8/10 |
+| **`hashprice`**<br>Mengira pendapatan seunit kuasa perlombongan pada blok tertentu. | `MINING_HASHPRICE_VERIFY_GENERAL` | [7260](https://devnode.telegraphprotocol.com/api/miners/7260/validation) | lulus, 3 daripada 3 | 12 daripada 12 kes; adapter 1020 9/10 |
+| **`invoice-match`**<br>Membandingkan invois dengan lejar dan nota kredit, dan memberi angka bagi setiap beza. | `INVOICE_LEDGER_RECONCILE_GENERAL` | [7138](https://devnode.telegraphprotocol.com/api/miners/7138/validation) | lulus, 5 daripada 5 | 24 daripada 24 kes; adapter 1442 10/10, model asas 10/10 |
+| **`ip-location`**<br>Memberi tempat, rangkaian dan pengendali sesuatu alamat. | `IP_GEOLOCATION_GENERAL` | [7172](https://devnode.telegraphprotocol.com/api/miners/7172/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1883 10/10 |
+| **`macro-print`**<br>Memberi angka sesebuah negara bagi satu tahun, bersama tarikh ia diterbitkan. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | lulus, 3 daripada 4 | 11 daripada 11 kes; adapter 1585 9/10 |
+| **`mail-auth`**<br>Membaca rekod yang menghalang orang lain menghantar e-mel atas nama domain. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | menunggu | 14 daripada 14 kes; adapter 947 10/10 |
+| **`malware-hash`**<br>Mencari cincangan fail dalam dua daftar perisian hasad. | `MALWARE_DETECTION_HASH` | [7298](https://devnode.telegraphprotocol.com/api/miners/7298/validation) | lulus, 2 daripada 2 | 12 daripada 12 kes; model asas 10/10 |
+| **`paper-search`**<br>Menggabungkan tiga indeks kertas kajian dan membuang pendua. | `ACADEMIC_SEARCH_GENERAL` | [7183](https://devnode.telegraphprotocol.com/api/miners/7183/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1197 10/10 |
+| **`patch-check`**<br>Membaca keputusan ujian yang direkod bagi satu perubahan; kod tidak pernah dijalankan. | `CODE_PATCH_VERIFY_GENERAL` | [7144](https://devnode.telegraphprotocol.com/api/miners/7144/validation) | inconclusive, 0 ditanya | 22 daripada 22 kes; model asas 10/10, adapter 1557 10/10 |
+| **`payment-id`**<br>Menguji nombor kad, IBAN dan nombor bank dengan digit semakannya. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1717 10/10 |
+| **`po-check`**<br>Menyemak pesanan dengan rekod: nombor, pembekal, jumlah, status dan had. | `PURCHASE_ORDER_VERIFY_GENERAL` | [7143](https://devnode.telegraphprotocol.com/api/miners/7143/validation) | lulus, 4 daripada 4 | 13 daripada 13 kes; adapter 1480 8/10, model asas 10/10 |
+| **`product-code`**<br>Menyemak digit kod bar, nombor buku, telefon atau kenderaan, dan mencari notis panggil balik. | `PRODUCT_AUTHENTICITY_GENERAL` | [7174](https://devnode.telegraphprotocol.com/api/miners/7174/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1049 8/10 |
+| **`reserve-ratio`**<br>Membaca rizab yang diakui bagi sesuatu aset dan membandingkannya dengan bekalan. | `ASSET_RESERVE_ATTESTATION_GENERAL` | [7256](https://devnode.telegraphprotocol.com/api/miners/7256/validation) | lulus, 4 daripada 5 | 15 daripada 15 kes; adapter 1446 10/10 |
+| **`return-window`**<br>Memetik polisi kedai itu sendiri dan mengira hari terakhir untuk memulangkan barang. | `RETURN_POLICY_VERIFY_GENERAL` | [7264](https://devnode.telegraphprotocol.com/api/miners/7264/validation) | menunggu | 15 daripada 15 kes; model asas 10/10 |
+| **`route-eta`**<br>Memberi jarak dan masa memandu antara dua tempat. | `ROUTE_ETA_GENERAL` | [7326](https://devnode.telegraphprotocol.com/api/miners/7326/validation) | menunggu | 27 daripada 27 kes; adapter 1102 14/15 |
+| **`sanctions-screen`**<br>Membandingkan nama dengan senarai AS, EU, UK dan PBB. | `SANCTIONS_SCREENING_MATCH_GENERAL` | [7169](https://devnode.telegraphprotocol.com/api/miners/7169/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1982 9/10 |
+| **`shipment-delay`**<br>Memberi peluang terlepas tarikh akhir daripada masa lebihan dan risiko yang dinamakan. | `SHIPMENT_DELAY_RISK_GENERAL` | [7147](https://devnode.telegraphprotocol.com/api/miners/7147/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1641 9/10 |
+| **`sla-math`**<br>Mengira masa hidup, masa henti yang dibenarkan dan minit yang melebihinya. | `SLA_COMPLIANCE_GENERAL` | [7263](https://devnode.telegraphprotocol.com/api/miners/7263/validation) | lulus, 3 daripada 5 | 13 daripada 13 kes; adapter 1795 9/10 |
+| **`test-regression`**<br>Membandingkan dua larian ujian demi ujian dan menamakan yang rosak. | `REGRESSION_VERIFY_GENERAL` | [7145](https://devnode.telegraphprotocol.com/api/miners/7145/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; model asas 9/10, adapter 1429 8/10 |
+| **`text-overlap`**<br>Mengukur berapa banyak teks yang sama perkataan demi perkataan dengan teks lain. | `PLAGIARISM_DETECTION_GENERAL` | [7176](https://devnode.telegraphprotocol.com/api/miners/7176/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1476 10/10 |
+| **`threat-ip`**<br>Menamakan senarai sekat yang memuatkan alamat dan serangan yang dilaporkan. | `THREAT_IP_REPUTATION_GENERAL` | [7270](https://devnode.telegraphprotocol.com/api/miners/7270/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; model asas 10/10 |
+| **`tls-cert`**<br>Menyambung ke laman dan menyemak rantaian sijil, tarikh dan nama. | `SSL_VERIFICATION_CERT` | [7151](https://devnode.telegraphprotocol.com/api/miners/7151/validation) | lulus, 2 daripada 2 | 14 daripada 14 kes; model asas 10/10 |
+| **`token-supply`**<br>Membaca jumlah bekalan pada blok bernombor bersama bahagian yang telah dibakar. | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | [7149](https://devnode.telegraphprotocol.com/api/miners/7149/validation) | lulus, 5 daripada 5 | 15 daripada 15 kes; adapter 1070 10/10 |
+| **`travel-disruption`**<br>Membaca henti darat di lapangan terbang AS dan status laluan London. | `TRAVEL_DISRUPTION_GENERAL` | [7265](https://devnode.telegraphprotocol.com/api/miners/7265/validation) | inconclusive, 0 ditanya | 12 daripada 12 kes; model asas 8/10 |
+| **`tvl`**<br>Memberi nilai yang dipegang protokol, rantaian atau kolam, hari ini atau pada hari lampau. | `TVL_LOOKUP_GENERAL` | [7267](https://devnode.telegraphprotocol.com/api/miners/7267/validation) | lulus, 4 daripada 5 | 17 daripada 17 kes; adapter 1014 9/10 |
+| **`tx-receipt`**<br>Menyatakan sama ada transaksi berjaya, apa yang dipindahkan dan kosnya. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | dalam giliran<br>dalam giliran | 14 daripada 14 kes; model asas 10/10 |
+| **`url-lists`**<br>Mencari pautan dalam enam senarai dan memberi umur domainnya. | `URL_SAFE_GENERAL` | [7268](https://devnode.telegraphprotocol.com/api/miners/7268/validation) | ditolak, 0 daripada 4 | 13 daripada 13 kes; adapter 1790 10/10 |
+| **`validator-duty`**<br>Membaca status, baki dan denda pengesah Ethereum. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | lulus, 3 daripada 3 | 11 daripada 11 kes; adapter 1089 9/10 |
+| **`vendor-check`**<br>Menguji nombor VAT, nama berdaftar dan senarai sekatan. | `VENDOR_VERIFY_GENERAL` | [7180](https://devnode.telegraphprotocol.com/api/miners/7180/validation) | inconclusive, 0 ditanya | 12 daripada 12 kes; adapter 1432 9/10 |
+| **`vuln-triage`**<br>Menyusun kelemahan mengikut tertib pembaikan, dengan jadual tetap. | `VULNERABILITY_TRIAGE_GENERAL` | [7182](https://devnode.telegraphprotocol.com/api/miners/7182/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1439 10/10 |
+| **`wallet-balance`**<br>Menyelesaikan nama dan membaca baki pada blok bernombor. | `WALLET_BALANCE_CHECK_GENERAL` | [7261](https://devnode.telegraphprotocol.com/api/miners/7261/validation) | lulus, 5 daripada 5 | 20 daripada 20 kes; adapter 965 9/10 |
+| **`wash-trading`**<br>Mencari bahagian dagangan yang hanya berpusing antara pihak yang sama. | `WASH_TRADING_DETECTION_GENERAL` | [7148](https://devnode.telegraphprotocol.com/api/miners/7148/validation) | lulus, 3 daripada 5 | 20 daripada 20 kes; adapter 981 9/10 |
+| **`weather`**<br>Meletakkan ramalan dua atau tiga agensi sebelah-menyebelah. | `WEATHER_FORECAST_GENERAL` | [7185](https://devnode.telegraphprotocol.com/api/miners/7185/validation) | lulus, 4 daripada 5 | 15 daripada 15 kes; adapter 980 9/10 |
+<!-- /figures -->
+
+Servis yang ditolak kekal dalam jadual. Saya tidak menuntutnya.
+
+- **Ujian nod** ialah kata nod sendiri. "Lulus, 3 daripada 4" bermaksud empat jawapan dinilai dan tiga cukup baik. Nombor pendaftaran membuka rekod nod.
+- **Semakan saya** mengira kes ujian yang hasilnya betul, kemudian hakim tempatan. Hakim itu model asas rangkaian, atau adapter yang aktif bagi intent itu. Ia menilai jawapan saya di antara
+  satu jawapan baik dan satu jawapan buruk, dan 8 daripada 10 kes mesti jatuh di separuh atas.
+- Fakta yang sama sebagai data: [`rekod/inventori.json`](rekod/inventori.json).
+
+## Cara jawapan dibuat
+
+Tiada model bahasa berjalan semasa servis menjawab. Kod pelayan (`app.py`, `teras/` dan `servis/`) tidak mengimport klien model. Jawapan jangkaan bagi kes ujian datang daripada laluan kedua yang
+tidak memakai servis itu. Jika angka atau nama tiada, balasan menyebut yang mana. Jika sumber tidak menjawab, balasan mengatakannya dan tidak meneka.
+
+## Jalankan dan ulang ujian
+
+Anda perlukan [uv](https://docs.astral.sh/uv/) dan git. Tiada ujian menyentuh rangkaian.
+
+```sh
+bash scripts/gate.sh                                       # semuanya: lebih 4,700 ujian dan pemeriksa gaya kod
+uv run pytest ujian/test_emas.py -k invoice-match          # satu servis dengan kes ujiannya
+uv run uvicorn app:app --port 8000                         # pelayan yang sama pada mesin anda
+```
+
+<!-- figures:checks -->
+Kesemua 50 servis mempunyai 723 kes ujian, dan pada semakan terakhir 723 betul. Bagi 36 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+<!-- /figures -->
+
+## Had
+
+- **Soalan bahasa Inggeris sahaja.** Laman ada dalam bahasa Inggeris dan Melayu; servis membaca bahasa Inggeris.
+- **Soalan boleh ditulis dengan cara yang servis tidak kenal.** Ia sepatutnya menyebut apa yang terlepas, dengan keyakinan rendah. Sesetengah ayat masih akan disalah baca.
+- **Satu pelayan.** Jika ia mati, semua servis mati.
+- **Sesetengah jawapan bergantung pada sumber awam** yang mesti hidup dan yang mengehadkan bilangan bacaan.
+- **Bukan nasihat.** Hasil tentang sekatan, keterukan atau penipuan menamakan senarai atau peraturan di belakangnya. Manusia masih perlu membuat keputusan.
+- **Rangkaian ujian.** Pendaftaran di Ethereum Sepolia dan harganya USDC ujian tanpa nilai.
+
+## Sumber dan lesen
+
+Setiap sumber ada dalam [`docs/SOURCES.md`](docs/SOURCES.md) bersama alamat, syaratnya dan cara servis mematuhinya. Kod di bawah [Apache-2.0](LICENSE). Kerja orang lain dinamakan dalam
+[`THIRD_PARTY.md`](THIRD_PARTY.md).

@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: The script of the README parses under bash 3.2, the one of macOS
+        run: docker run --rm -v "$PWD/scripts:/scripts:ro" bash:3.2 bash -n /scripts/gate.sh
+      - name: Tests and lint
+        run: bash scripts/gate.sh
+        env:
+          GATE_WORKERS: 4
+      - name: The README says what the records say
+        run: uv run --frozen python skrip/readme.py --check

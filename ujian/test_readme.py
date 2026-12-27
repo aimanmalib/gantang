@@ -1,0 +1,112 @@
+"""The figures of the README, in both languages, are the figures of the records."""
+import asyncio
+import copy
+import json
+import re
+
+import pytest
+
+from app import run
+from skrip import readme
+from teras import katalog
+from teras.tetapan import page
+
+FOUND = readme.records()
+TEXTS = {name: (readme.ROOT / name).read_text(encoding="utf-8") for name in readme.FILES}
+PAGES = [*readme.FILES, "THIRD_PARTY.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"]
+
+
+@pytest.mark.parametrize("name", readme.FILES)
+def test_the_file_says_what_the_records_say(name):
+    assert readme.filled(TEXTS[name], FOUND, readme.FILES[name]) == TEXTS[name], "run: uv run python skrip/readme.py"
+
+
+@pytest.mark.parametrize("name", readme.FILES)
+def test_the_file_has_every_block_once(name):
+    assert sorted(block[1] for block in readme.BLOCK.findall(TEXTS[name])) == sorted(readme.BLOCKS)
+
+
+@pytest.mark.parametrize("name", readme.FILES)
+def test_every_registration_has_its_row(name):
+    lines = [line for line in TEXTS[name].splitlines() if line.startswith("| **`")]
+    numbers = {re.search(r"\[(\d+)\]", line)[1] for line in lines}
+    assert len(lines) == len(numbers) == FOUND["counts"]["registered"]
+    assert numbers == {one["id"] for one in FOUND["units"]} | {said.split()[0] for said in FOUND["waiting"].values()}
+
+
+@pytest.mark.parametrize("language", ["en", "ms"])
+def test_another_inventory_gives_another_text(language):
+    other = copy.deepcopy(FOUND)
+    other["counts"] |= {"active": 901, "waiting": 902, "refused": 903, "registered": 904}
+    other["counts"]["pairs_by_test"] = {"approved": 905, "inconclusive": 906}
+    other["read_at"] = "2026-12-31T12:34:00+08:00"
+    said = readme.node(other, language)
+    assert all(str(number) in said for number in range(901, 907)) and "2026, 04:34 UTC" in said
+    assert "904" in readme.headline(other, language)
+
+
+@pytest.mark.parametrize(("state", "word"), [("approved", "approved, 3 of 5"), ("rejected", "refused, 3 of 5"), ("inconclusive", "inconclusive, 6 asked"),
+                                             ("queued", "queued"), ("waiting", "waiting")])
+def test_the_word_of_the_node_is_kept(state, word):
+    assert readme.tested({"ujian_nod": state, "lulus": 3, "dinilai": 5, "ditanya": 6}, "en") == word
+
+
+def test_questions_asked_in_an_undecided_test_are_counted():
+    other = copy.deepcopy(FOUND)
+    row = next(row for one in other["units"] if one["dituntut"] for row in one["pasangan"] if row["ujian_nod"] != "rejected")
+    before = sum(pair["ditanya"] for one in other["units"] if one["dituntut"] for pair in one["pasangan"] if pair["ujian_nod"] == "inconclusive" and pair is not row)
+    row |= {"ujian_nod": "inconclusive", "ditanya": 777}
+    assert f"with {before + 777} questions asked" in readme.node(other, "en")
+
+
+def test_a_case_that_went_wrong_shows_in_the_sum():
+    other = copy.deepcopy(FOUND)
+    record = other["units"][0]["pasangan"][0]["rekod_gerbang"]
+    total = sum(pairs[0]["rekod_gerbang"]["golden_correct"] for _, _, pairs in readme.rows(FOUND))
+    record["golden_correct"] -= 1
+    assert f" {total - 1} came out right" in readme.checks(other, "en")
+
+
+def test_check_reports_a_figure_that_was_typed_and_a_run_repairs_it(tmp_path, monkeypatch, capsys):
+    copied = tmp_path / "README.md"
+    copied.write_text(TEXTS["README.md"].replace(f"{FOUND['counts']['active']} active", "99 active"), encoding="utf-8")
+    monkeypatch.setattr(readme, "FILES", {str(copied): "en"})
+    assert readme.main(["--check"]) == 1 and "99 active" in copied.read_text(encoding="utf-8")
+    assert "not what the records say" in capsys.readouterr().out
+    assert readme.main([]) == 0 and copied.read_text(encoding="utf-8") == TEXTS["README.md"]
+    assert readme.main(["--check"]) == 0
+
+
+def test_both_languages_have_every_word():
+    for name, words in readme.WORDS.items():
+        if name != "note":
+            assert set(words) == {"en", "ms"}, name
+    assert set(readme.WORDS["tests"]["en"]) == set(readme.WORDS["tests"]["ms"])
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_every_file_that_is_linked_exists(name):
+    text = (readme.ROOT / name).read_text(encoding="utf-8")
+    for target in re.findall(r"""(?:\]\(|(?:href|src)=")([^)"#]+)""", text):
+        assert "://" in target or (readme.ROOT / target).exists(), f"{name}: {target}"
+
+
+def test_the_example_is_answered_as_the_readme_says():
+    service = page()["first_service"]
+    question = next(group[service] for group in page()["groups"].values() if service in group)
+    text = TEXTS["README.md"]
+    assert f"/m/{service} " in text and f"'question={question}'" in text and f"'question={question}'" in TEXTS["README.ms.md"]
+    assert f"\n> {asyncio.run(run(katalog.live()[service], {'question': question}, None))['answer']}\n" in text
+
+
+def test_the_event_and_the_track_are_named():
+    assert all("Telegraph Season II Hackathon: Part 2" in text and "Miners / Providers" in text for text in TEXTS.values())
+
+
+def test_the_mark_of_the_page_is_the_logo():
+    drawn = [re.sub(r"^<svg[^>]*>", "", (readme.ROOT / name).read_text(encoding="utf-8")) for name in ("brand/logo.svg", "laman/aset/tanda.svg")]
+    assert drawn[0] == drawn[1]
+
+
+def test_words_of_the_file_are_json():
+    assert json.loads((readme.ROOT / "config" / "readme.json").read_text(encoding="utf-8")) == readme.WORDS

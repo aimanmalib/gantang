@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use these services or their test cases, please cite this repository."
+title: "Gantang"
+type: software
+abstract: "Small services for the Telegraph network that compute an answer or read it from a named public record, with recorded test cases."
+license: Apache-2.0
+repository-code: "https://github.com/aimanmalib/gantang"
+url: "https://gantang.aimanmalib.com/"
+authors:
+  - given-names: Aiman
+    family-names: Malib
+    affiliation: Sasa Teguh

@@ -1,0 +1,29 @@
+{
+  "note": "Words of the blocks that skrip/readme.py writes into README.md and README.ms.md. {names} are filled from rekod/inventori.json and rekod/gerbang/.",
+  "months": {
+    "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "ms": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
+  },
+  "headline": {
+    "en": "{services} small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.\n\nEvery reply gives the method and what the answer leaves out. A reply read from a record also names the source and the time it was read.",
+    "ms": "{services} servis kecil untuk rangkaian Telegraph. Setiap satu mengira jawapannya daripada angka dalam soalan, atau membacanya daripada rekod awam yang dinamakan.\n\nSetiap balasan memberi kaedah dan apa yang tidak diliputi. Balasan yang dibaca daripada rekod turut menamakan sumber dan masa ia dibaca."
+  },
+  "node": {
+    "en": "On {read_at} UTC the public node reported {registered} registrations from my wallet: {active} active, {waiting} waiting for a decision and {refused} refused. The node tests each service with its own questions. {approved} pairs of service and intent passed. For {inconclusive} more the node wrote \"inconclusive\" with {asked} questions asked, and {queued} are in its queue. Those services are active and can be routed to, and the table gives my own check for each.",
+    "ms": "Pada {read_at} UTC nod awam melaporkan {registered} pendaftaran daripada dompet saya: {active} aktif, {waiting} menunggu keputusan dan {refused} ditolak. Nod menguji setiap servis dengan soalannya sendiri. {approved} pasangan servis dan intent lulus. Bagi {inconclusive} lagi nod menulis \"inconclusive\" dengan {asked} soalan ditanya, dan {queued} masih dalam giliran. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu."
+  },
+  "checks": {
+    "en": "Together the {services} services have {cases} test cases, and at the last check {correct} came out right. For {adapter_only} services only an adapter judged the wording, not the foundation model.",
+    "ms": "Kesemua {services} servis mempunyai {cases} kes ujian, dan pada semakan terakhir {correct} betul. Bagi {adapter_only} servis hanya adapter yang menilai ayat jawapan, bukan model asas."
+  },
+  "table": {
+    "en": "| Service | Intent | Registration | Node's test | My check before registration |",
+    "ms": "| Servis | Intent | Pendaftaran | Ujian nod | Semakan saya sebelum pendaftaran |"
+  },
+  "tests": {
+    "en": {"approved": "approved, {passed} of {graded}", "inconclusive": "inconclusive, {asked} asked", "queued": "queued", "rejected": "refused, {passed} of {graded}", "waiting": "waiting"},
+    "ms": {"approved": "lulus, {passed} daripada {graded}", "inconclusive": "inconclusive, {asked} ditanya", "queued": "dalam giliran", "rejected": "ditolak, {passed} daripada {graded}", "waiting": "menunggu"}
+  },
+  "check": {"en": "{correct} of {cases} cases; {judges}", "ms": "{correct} daripada {cases} kes; {judges}"},
+  "foundation": {"en": "foundation", "ms": "model asas"}
+}

@@ -879,3 +879,14 @@ The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:0
   stops the run, and the older file stays.
 - **Our own check covers the service, not the intent.** `rekod_gerbang` is the same for both intents of a service. The judge in it is the foundation model or the adapter that was active for the first intent; the name is given.
 - **Draft and final.** The draft marker may be written at any time. The final one is refused before the hour in `config/inventori.yaml`.
+
+## D67. The README is filled from the records, and the refused services stay in it
+
+`skrip/readme.py` writes four blocks of `README.md` and `README.ms.md` from `rekod/inventori.json`: the number of services, what the node said, the table, and the sum of our own checks. The words are in
+`config/readme.json`. `ujian/test_readme.py` turns red when a figure on the page is not the one of the records, so a new inventory and the README go into one commit.
+
+- **All registrations have a row**, those that wait and those that were refused too. The reader sees the node's word and the number of answers behind it: "approved, 3 of 5" is written as such.
+- **Waiting** covers a first test and a service that was sent again after a refusal. The text says "waiting for a decision", because `route-eta` has been tested before.
+- **The pictures are real replies** of the public page, taken by `skrip/gambar_laman.py`. The page counts services and the README counts pairs of service and intent, so 22 and 25 approved do not contradict each other.
+- **The logo is the mark of the page** (`laman/aset/tanda.svg`); a test keeps the two the same.
+- **CI** runs the gate, parses the script of the README under bash 3.2 and compares the README with the records. It needs no key.
