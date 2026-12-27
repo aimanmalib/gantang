@@ -1,0 +1,72 @@
+# The catalogue page (teras/laman.py). Words are in mesej/<language>.json.
+default_language: en
+languages: {en: /, ms: /ms/}
+status_record: rekod/status.jsonl       # used when GANTANG_STATUS names no readable file
+first_service: invoice-match            # chosen when the page opens; its reply is computed from the question, so the example needs no network
+question_timeout_s: 30
+states: [approved, active, waiting, refused, unregistered]   # order of the legend and of the grains, bottom to top
+# Services by group, each with the question the page offers. A reserve is shown once it is switched on in servis.yaml.
+groups:
+  trade:
+    invoice-match: "Invoice INV-1042 is for $12,500.00. The ledger shows $12,000.00 posted and a credit memo for $500. Does it reconcile?"
+    po-check: "Vendor Oscorp presents PO-1200 for $15,000. Our records show PO-1200 for vendor Oscorp, $15,000, open. Does it match?"
+    bin-stock: "Dallas warehouse: on hand 75, allocated 15. How many units can we promise?"
+    shipment-delay: "Rail shipment, 5 days of slack, public holiday at the border crossing. How likely is it to miss the deadline?"
+    delivery-window: "How long does FedEx Ground take from Texas to Ohio?"
+    return-window: "I bought a jacket at Target on 1 December 2026. What is the last day to return it?"
+    fare-rules: "Is this fare refundable? Economy Flex: fully refundable, free changes."
+    product-code: "Is VIN 1M8GDM9AXKP042788 valid?"
+    payment-id: "Is the IBAN GB82 WEST 1234 5698 7654 32 valid?"
+  market:
+    fx-midrate: "How much is 100 US dollars in EUR right now?"
+    macro-print: "What was the GDP growth of India in 2022?"
+    grid-price: "What was the CAISO day-ahead price at SP15 on 2025-06-01 at 18:00?"
+    gas-fee: "What is the gas price on Polygon right now?"
+    hashprice: "What was the hashprice at block 750000?"
+    defi-yield: "What yield does Lido stETH pay?"
+    tvl: "What is the TVL of Aave?"
+  chain:
+    token-supply: "What is the total supply of USDC on Base?"
+    wallet-balance: "What is the ETH balance of vitalik.eth?"
+    tx-receipt: "Did 0xa2AF15e55f89096f993e36bB8012EAF3e8A8E435 send 13 USDC to 0x5545d54eB5570A5A0827553548e8dEd54b3f97a7 in transaction 0xd260890d6cc4d2876af002754627a6ae21fd0d5261a4a2513e5b783b896611d8 on Ethereum?"
+    validator-duty: "Is validator 1 active or slashed?"
+    chain-proof: "Is 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 deployed on both Ethereum and Polygon?"
+    reserve-ratio: "What reserves are attested for WBTC?"
+    depth-slippage: "How much liquidity is in the USDC/WETH 0.05% pool on Polygon?"
+    wash-trading: "A sold 10 ETH to B at 12:00 and B sold 10 ETH back to A at 12:05. Is this wash trading?"
+    onchain-metric: "What was the balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 on Ethereum at block 18000000?"
+    tx-risk: "What is the risk of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on Ethereum?"
+  company:
+    company-register: "What is the registration status of Siemens Aktiengesellschaft in Germany?"
+    company-enrich: "How many employees does Stripe have?"
+    vendor-check: "Is the VAT number IE6388047V valid for Google Ireland?"
+    sanctions-screen: "Is Rosneft on a sanctions list?"
+    filing-watch: "Which 10-K filings did Apple make in 2025?"
+    paper-search: "Find papers on graph neural networks for molecules"
+    document-seal: "Is the document \"hello\" authentic? Its SHA-256 is 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+    text-overlap: "How much of the first text is copied? First: \"The river rose two metres overnight and closed the bridge.\" Second: \"Officials said the river rose two metres overnight and closed the bridge to traffic.\""
+  net:
+    dns-records: "What are the MX records of gmail.com?"
+    tls-cert: "Does example.com have a valid SSL certificate?"
+    mail-auth: "Does google.com have a DMARC record?"
+    endpoint-health: "Is https://pypi.org up?"
+    ip-location: "Where is 193.0.6.139?"
+    threat-ip: "Is 1.10.16.5 a known threat?"
+    url-lists: "Is www.bbc.co.uk safe?"
+    malware-hash: "Is SHA-1 3395856ce81f2b7382dee72602f798b642f14140 malware?"
+  code:
+    patch-check: "CI on the pull request: lint passed, unit tests passed, integration tests failed. Can the patch be merged?"
+    test-regression: "Before the patch: test_login passed, test_cart failed. After the patch: test_login failed, test_cart passed. Is there a regression?"
+    cve-score: "What is the CVSS score of CVE-2022-22965?"
+    dependency-cve: "Does minimist 0.0.8 on npm have known vulnerabilities?"
+    vuln-triage: "How urgent is CVE-2022-25883?"
+    datacenter-pue: "The facility draws 1,200 kW and the IT load is 800 kW. What is the PUE?"
+    sla-math: "We had 50 minutes of downtime in a 30-day month. Did we meet 99.9%?"
+    contract-audit: "contract Wallet { address owner; function kill() public { selfdestruct(payable(msg.sender)); } }"
+  world:
+    weather: "What is the weather forecast for Kuala Lumpur tomorrow?"
+    travel-disruption: "Is there a ground stop at JFK?"
+    storm-alert: "What is the storm risk in Miami over the next 48 hours?"
+    port-congestion: "How congested is the port of Rotterdam right now?"
+    route-eta: "How long does it take to drive from London to Manchester?"
+    vessel-position: "How fast is the ferry Silja Symphony moving?"

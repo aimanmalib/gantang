@@ -591,3 +591,12 @@
 - That check moved unchanged to `ujian/test_soalan_panjang.py`. The full gate still runs both files, so no test was dropped, and the limit of 1.5 seconds of processor time per question is the same.
 - Measured on this change: the full gate passed with the same 4,542 tests; the contract file alone, in one process, passed 281 tests in 59 seconds. With 1.6 seconds of work added to every reply in a copy, the moved check turned red.
 - No service, configuration or release changed.
+
+## 27 December 2026: the catalogue page
+
+- `teras/laman.py`, `teras/papan.py`, `laman/`, `mesej/` and `config/laman.yaml` (decision D62). Not released yet: it goes out with the next release.
+- Each offered question was sent to the public address before it was written down. Five gave a poor example (a missing date, a transaction that does not exist, a source that did not answer) and were replaced.
+- `skrip/gambar_laman.py` opens eight combinations of width, language and theme in WebKit, from 320 to 1440 pixels, measures overflow, asks a question and takes the pictures. It found legend grains without
+  their colour, a caption hidden behind the drawing, and a policy that refused the script's own style.
+- `ujian/test_laman.py` holds 35 tests. Seven faults put into copies turned it red. An eighth, a page that is not rebuilt after a newer reading, stayed green at first: the test asked each language
+  once. It now asks the same address twice.

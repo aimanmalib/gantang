@@ -43,7 +43,7 @@ def cycle(root, make_tools, *, check=semak_pisah.main, get=pantau.http_get, send
             cast, address = make_tools()
         except Refused as error:
             out(f"kitar: refused: {error}")
-            pantau.poll(records, root / cfg["status"], get=get, out=out)
+            pantau.poll(records, root / cfg["status"], get=get, out=out, board=root / cfg["board"])
             return 2
         code = check(["--address", address])
         if code != 0:
@@ -59,7 +59,7 @@ def cycle(root, make_tools, *, check=semak_pisah.main, get=pantau.http_get, send
                 break
             except FAILURES as error:
                 out(f"kitar: {name} refused: {reason(error)}")
-    pantau.poll(records, root / cfg["status"], get=get, out=out)
+    pantau.poll(records, root / cfg["status"], get=get, out=out, board=root / cfg["board"])
     return ended
 
 

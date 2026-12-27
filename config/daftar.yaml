@@ -19,6 +19,7 @@ records: state/daftar.jsonl    # intent before every send, result after it
 lock: state/dompet.lock        # one sender at a time for every project that uses the wallet
 queue: state/sedia-daftar.json # services that passed the local judge (written by a host step, read by kitar)
 status: state/status.jsonl     # one line each time a registration changes state on the node
+board: state/data/status.json    # the newest reading in short, for the catalogue page (state/data is mounted into the API as /data)
 gas_marker: state/gas-sepolia.txt
 stop_file: ~/.local/state/peranan/henti   # while it exists, no transaction is sent
 

@@ -12,6 +12,7 @@ services:
       GANTANG_CH_DB: /data/ch.sqlite   # Companies House summary (skrip/ch_sqlite.py); while the file is missing company-register reads GLEIF alone
       GANTANG_SANCTIONS_DB: /data/sanctions.sqlite   # sanctions lists (skrip/sekatan_sqlite.py), refreshed daily; without it sanctions-screen answers "unavailable"
       GANTANG_GEO_DB: /data/dbip-city-lite.mmdb      # DB-IP City Lite, published monthly; without it ip-location gives the routing facts alone
+      GANTANG_STATUS: /data/status.json              # how the network judged each service, written by teras/pantau.py; without it the page shows the committed record
     volumes:
       - ${DATA_DIR:?set by deploy.sh}:/data:ro
     labels:

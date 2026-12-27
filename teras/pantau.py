@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 
 from teras.daftar import Records
+from teras.papan import last_lines, publish
 from teras.tetapan import ROOT, limits, registration
 
 KEPT = ("intent_id", "state", "basis", "reason", "decided_at", "attempts", "routable")
@@ -52,30 +53,21 @@ def read(service, registration_id, get):
     }
 
 
-def last_lines(path):
-    found = {}
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                row = json.loads(line)
-                found[row["service"]] = row
-    return found
-
-
 def same(old, new):
     return old is not None and {k: v for k, v in old.items() if k != "at"} == new
 
 
-def poll(records, status_path, get=http_get, out=print):
-    """Read every registration once; returns the number of new status lines."""
+def poll(records, status_path, get=http_get, out=print, board=None):
+    """Read every registration once; returns the number of new status lines. `board` = the file the catalogue page reads."""
     status_path = Path(status_path)
-    before, written = last_lines(status_path), 0
+    before, written, read_any = last_lines(status_path), 0, False
     for service, registration_id in sorted(records.registered().items()):
         try:
             row = read(service, registration_id, get)
         except (Skip, httpx.HTTPError, ValueError) as error:
             out(f"{service} ({registration_id}): not read this round ({type(error).__name__} {error})")
             continue
+        read_any = True
         states = ", ".join(f"{i['intent_id']} {i['state']}" for i in row["intents"]) or "no validation rows"
         out(f"{service} ({registration_id}): {row['activation_status']}; {states}" + (f"; {row['rejection_reason']}" if row["rejection_reason"] else ""))
         if not same(before.get(service), row):
@@ -83,12 +75,14 @@ def poll(records, status_path, get=http_get, out=print):
             with open(status_path, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps({"at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), **row}, sort_keys=True) + "\n")
             written += 1
+    if board and read_any:
+        publish(board, last_lines(status_path), dt.datetime.now(dt.UTC).isoformat(timespec="seconds"))
     return written
 
 
 def main():
     cfg = registration()
-    poll(Records(ROOT / cfg["records"]), ROOT / cfg["status"])
+    poll(Records(ROOT / cfg["records"]), ROOT / cfg["status"], board=ROOT / cfg["board"])
     return 0
 
 

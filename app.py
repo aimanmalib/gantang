@@ -1,4 +1,4 @@
-"""HTTP entry point: /healthz, /m/<name>, /yaml/<file>.
+"""HTTP entry point: the catalogue page at /, and /healthz, /m/<name>, /yaml/<file>.
 
     uv run python app.py            # listens on 0.0.0.0:8080 (HOST and PORT override it)
 
@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
-from teras import arah, balasan, katalog
+from teras import arah, balasan, katalog, laman
 from teras.klien import Client, SourceDown
 from teras.pagar import Blocked
 from teras.tetapan import ROOT, limits
@@ -121,6 +121,10 @@ def create_app(client=None, services=None):
         # The address carries the version, so its bytes never change.
         return Response(path.read_bytes(), media_type="application/yaml", headers={"Cache-Control": "public, max-age=31536000, immutable, no-transform"})
 
+    async def ask(name, question):
+        return await run(services[name], {"question": question}, source_client)
+
+    laman.mount(app, services, ask)
     return app
 
 

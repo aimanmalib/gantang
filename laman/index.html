@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#fffcf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1010" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="{{lang}}" href="{{url}}">
+<link rel="alternate" hreflang="{{other_lang}}" href="{{other_url}}">
+<link rel="alternate" hreflang="x-default" href="{{url_default}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{og_image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{scene_text}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="{{icon}}">
+<link rel="preload" as="font" type="font/woff2" href="{{font}}" crossorigin>
+<link rel="stylesheet" href="{{css}}">
+<script type="application/json" id="data">{{{data}}}</script>
+<script src="{{scene_script}}" defer></script>
+<script src="{{script}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#services">{{skip}}</a>
+<header class="top">
+  <a class="mark" href="{{home}}">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-grain" d="M6 9C9 3 23 3 26 9z"/><path d="M4 9h24l-2 20H6z"/><path class="mark-band" d="M4.7 13.5h22.6M5.7 24h20.6"/></svg>
+    <span>{{brand}}</span>
+  </a>
+  <nav aria-label="{{nav_label}}">
+    <a href="#services">{{nav_services}}</a>
+    <a href="#sets">{{nav_sets}}</a>
+    <a href="#check">{{nav_check}}</a>
+  </nav>
+  <a class="language" href="{{other_path}}" hreflang="{{other_lang}}" lang="{{other_lang}}" aria-label="{{other_language}}">{{other_language_short}}</a>
+</header>
+<main>
+  <section class="hero" id="ask">
+    <div class="pitch">
+      <h1 id="headline">{{headline}}</h1>
+      <p class="lede">{{lede}}</p>
+      <form id="form" action="/m/{{first}}" method="get" aria-label="{{form_label}}">
+        <label for="service">{{field_service}}</label>
+        <select id="service">{{{options}}}</select>
+        <label for="question">{{field_question}}</label>
+        <textarea id="question" name="question" rows="4" maxlength="{{max}}" lang="en" aria-describedby="note problem">{{first_question}}</textarea>
+        <p id="problem" class="problem" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="send">{{ask}}</button>
+          <a class="second" href="#services">{{see_services}}</a>
+        </div>
+        <p id="note" class="note">{{direct}} {{language_note}}</p>
+      </form>
+    </div>
+    <div class="stage">
+      <figure class="scene">
+        <canvas id="scene" role="img" aria-label="{{scene_label}}"></canvas>
+        <figcaption>
+          <p id="grain" class="grain" aria-hidden="true">{{scene_hint}}</p>
+          <ul class="legend">{{{legend}}}</ul>
+        </figcaption>
+      </figure>
+      <div class="phone">
+        <div class="screen" id="reply" role="region" aria-label="{{reply_label}}" aria-live="polite" tabindex="0">
+          <p class="kind" id="kind">{{reply_sample}}</p>
+          <p class="asked" id="asked" lang="en">{{first_question}}</p>
+          <div id="answer" lang="en"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="services">
+    <div class="intro">
+      <h2>{{services_heading}}</h2>
+      <p>{{services_text}}</p>
+      <p>{{states_text}}</p>
+      <div class="find" hidden>
+        <label for="filter">{{filter_label}}</label>
+        <input id="filter" type="search" autocomplete="off" spellcheck="false">
+      </div>
+      <p id="none" role="status"><span hidden>{{filter_none}}</span></p>
+    </div>
+    <div class="shelves">{{{shelves}}}</div>
+  </section>
+
+  <section class="band" id="sets">
+    <div class="intro">
+      <h2>{{sets_heading}}</h2>
+      <p>{{sets_text}}</p>
+    </div>
+    <div class="sets">{{{sets}}}</div>
+  </section>
+
+  <section class="band" id="check">
+    <div class="intro">
+      <h2>{{check_heading}}</h2>
+      <p>{{check_text}}</p>
+    </div>
+    <div class="proof">
+      <pre tabindex="0"><code id="curl">{{curl}}</code></pre>
+      <button type="button" id="copy" class="second" hidden>{{copy}}</button>
+      <p>{{check_node}} <a href="{{node_url}}">{{check_link}}</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>{{scene_text}}</p>
+  <p>{{footer_model}} {{footer}}</p>
+</footer>
+</body>
+</html>

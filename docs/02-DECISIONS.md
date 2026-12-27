@@ -795,3 +795,17 @@ Six of the eighteen services of wave 3 and earlier were refused on 26 December 2
 - **What would refute the cause.** If the repaired services are refused again with past questions answered, the reason is another one, and the next repair starts from the log and not from this section.
 - Fifth release: an asset, token or chain that a service does not know is no missing input. `reserve-ratio` answers with who attests the asset, or says that no feed is listed; `wallet-balance` lists more tokens and
   chains. The symbols that are also words (LINK, HEX, ENS) count in a question only next to a word about a holding.
+
+## D62. One catalogue page, filled by the API itself
+
+- **What.** `/` (English) and `/ms/` (Malay) list the services that are switched on, with the network's verdict on each, a box that calls a service directly, and the three intent sets. No front-end framework
+  and no build step: `teras/laman.py` fills three small templates in `laman/`. The page is complete without a script; two scripts add the direct call and the drawing.
+- **Nothing to change in code.** Words are in `mesej/en.json` and `mesej/ms.json`; groups, their order and the offered questions are in `config/laman.yaml`. The seven reserves have their words already, so
+  switching one on in `config/servis.yaml` is enough. Numbers on the page are counted from the catalogue, never written.
+- **The verdict comes from the node's own record.** `teras/pantau.py` publishes its newest reading to a file that the container sees (`GANTANG_STATUS`); without it the committed `rekod/status.jsonl` is used.
+  The page prints the time of the reading. A round in which nothing could be read publishes nothing.
+- **"Approved" needs one graded pass.** A service that is live although the check gave no decision is shown as undecided, and a refused one as refused.
+- **The drawing carries data.** A gantang is the Malay rice measure. Each grain is one service: polished when approved, husked when undecided, green while waiting, burnt when refused.
+- **The direct call is labelled as one.** It goes to this server and not through Telegraph. The page sends no question by itself; the example reply is computed on the server.
+- **Safety.** The content policy allows this address only, replies are written as text, and only files in `laman/aset/` are served.
+- **How to undo.** Remove the call of `laman.mount` in `app.py`; no service depends on the page.

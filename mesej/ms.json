@@ -1,0 +1,306 @@
+{
+ "ui": {
+  "title": "Gantang: servis kecil yang menyukat jawapan",
+  "description": "{count} servis kecil di rangkaian Telegraph. Setiap satu mengira jawapan atau membacanya daripada rekod awam bernama, dan menunjukkan sumber, masa dan had.",
+  "brand": "Gantang",
+  "skip": "Terus ke senarai servis",
+  "nav_label": "Bahagian halaman",
+  "nav_ask": "Tanya",
+  "nav_services": "Servis",
+  "nav_sets": "Tiga set",
+  "nav_check": "Semak sendiri",
+  "other_language": "English",
+  "other_language_short": "EN",
+  "headline": "Setiap jawapan disukat.",
+  "lede": "Gantang ialah {count} servis kecil di rangkaian Telegraph. Setiap satu mengira daripada angka yang anda beri, atau membaca rekod awam bernama. Anda dapat sumbernya, masa ia dibaca dan apa yang tidak diliputi.",
+  "form_label": "Tanya satu servis",
+  "field_service": "Servis",
+  "field_question": "Soalan",
+  "ask": "Tanya",
+  "asking": "Menyukat",
+  "see_services": "Lihat semua servis",
+  "direct": "Panggilan terus, bukan melalui Telegraph. Soalan dihantar ke pelayan ini dan tidak disimpan.",
+  "language_note": "Servis membaca soalan dalam bahasa Inggeris.",
+  "reply_label": "Balasan",
+  "reply_sample": "Contoh balasan",
+  "reply_live": "Balasan dalam {ms} ms",
+  "confidence": "Keyakinan {value} ikut peraturan",
+  "sources": "Sumber",
+  "no_sources": "Dikira daripada angka dalam soalan.",
+  "limits": "Apa yang tidak diliputi",
+  "raw": "Balasan penuh (JSON)",
+  "read_at": "dibaca {time}",
+  "error_empty": "Tulis soalan dahulu.",
+  "error_long": "Soalan melebihi {max} aksara. Pendekkannya.",
+  "error_network": "Servis tidak menjawab. Semak sambungan dan tanya semula.",
+  "scene_label": "Sukatan beras kayu berisi satu butir bagi setiap servis: {approved} diluluskan, {active} hidup dan belum diputuskan, {waiting} menunggu, {refused} ditolak.",
+  "scene_text": "Gantang ialah sukatan beras Melayu: isi, ratakan, dan semua orang bersetuju dengan jumlahnya. Setiap butir di sini ialah satu servis.",
+  "scene_hint": "Pilih sebutir untuk bertanya servisnya.",
+  "state_approved": "Diluluskan",
+  "state_active": "Hidup, belum diputuskan",
+  "state_waiting": "Menunggu semakan",
+  "state_refused": "Ditolak",
+  "state_unregistered": "Belum didaftar",
+  "states_text": "Rangkaian Telegraph menguji setiap servis dengan soalannya sendiri. Status dibaca daripada nod awamnya pada {time} UTC.",
+  "services_heading": "Apa yang boleh ditanya",
+  "services_text": "Buka satu servis untuk melihat cara ia mengira jawapan, sumber bacaannya dan keputusan rangkaian.",
+  "filter_label": "Cari servis",
+  "filter_none": "Tiada servis sepadan. Cuba perkataan yang lebih pendek.",
+  "row_how": "Cara ia mengira",
+  "row_reads": "Membaca",
+  "row_intents": "Intent",
+  "row_registration": "Pendaftaran",
+  "row_descriptor": "Deskriptor",
+  "row_ask": "Tanya servis ini",
+  "sets_heading": "Tiga set yang tidak bertemu",
+  "sets_text": "Penyertaan ini menjawab soalan, menambah soalan ujian dan melatih penilai. Satu intent hanya berada dalam satu set, jadi tiada servis diuji atau diberi skor oleh kerja kami sendiri. Intent yang dikongsi: {shared}.",
+  "set_m": "Servis menjawab",
+  "set_k": "Soalan ujian",
+  "set_a": "Penilai memberi skor",
+  "set_count": "{n} intent",
+  "set_reserve": "termasuk {n} simpanan",
+  "check_heading": "Semak sendiri",
+  "check_text": "Setiap servis menjawab permintaan web biasa. Tanya dua kali dengan angka anda sendiri dan hasil kiraannya sama.",
+  "check_node": "Rangkaian menyimpan rekodnya sendiri bagi setiap pendaftaran. Buka satu untuk membaca keputusannya.",
+  "check_link": "Pendaftaran {id} di nod",
+  "copy": "Salin",
+  "copied": "Disalin",
+  "footer": "Penyertaan Telegraph Season II Hackathon, Part 2. Rangkaian ujian sahaja; tiada wang sebenar bergerak.",
+  "footer_model": "Tiada model bahasa menulis jawapan."
+ },
+ "groups": {
+  "trade": "Pesanan, stok dan penghantaran",
+  "market": "Kadar dan harga",
+  "chain": "Atas rantaian blok",
+  "company": "Syarikat dan dokumen",
+  "net": "Laman dan alamat internet",
+  "code": "Kod dan sistem",
+  "world": "Cuaca, jalan dan perjalanan"
+ },
+ "services": {
+  "invoice-match": {
+   "title": "Padanan invois",
+   "does": "Membandingkan invois dengan lejar dan nota kredit, dan memberi angka bagi setiap beza."
+  },
+  "po-check": {
+   "title": "Semakan pesanan belian",
+   "does": "Menyemak pesanan dengan rekod: nombor, pembekal, jumlah, status dan had."
+  },
+  "bin-stock": {
+   "title": "Stok dalam gudang",
+   "does": "Mengira stok yang ada, baki yang boleh dijanjikan dan masa untuk memesan semula."
+  },
+  "shipment-delay": {
+   "title": "Kelewatan kiriman",
+   "does": "Memberi peluang terlepas tarikh akhir daripada masa lebihan dan risiko yang dinamakan."
+  },
+  "delivery-window": {
+   "title": "Tetingkap penghantaran",
+   "does": "Membaca tempoh penghantaran yang diterbitkan syarikat penghantar dan mengira harinya."
+  },
+  "return-window": {
+   "title": "Tempoh pemulangan",
+   "does": "Memetik polisi kedai itu sendiri dan mengira hari terakhir untuk memulangkan barang."
+  },
+  "fare-rules": {
+   "title": "Syarat tambang",
+   "does": "Membaca syarat tiket dan peraturan 24 jam AS, kemudian menyatakan jumlah yang dipulangkan."
+  },
+  "product-code": {
+   "title": "Kod produk",
+   "does": "Menyemak digit kod bar, nombor buku, telefon atau kenderaan, dan mencari notis panggil balik."
+  },
+  "payment-id": {
+   "title": "Nombor pembayaran",
+   "does": "Menguji nombor kad, IBAN dan nombor bank dengan digit semakannya."
+  },
+  "fx-midrate": {
+   "title": "Kadar tukaran",
+   "does": "Membaca kadar pertengahan pasaran dan membandingkannya dengan bank pusat."
+  },
+  "macro-print": {
+   "title": "Angka ekonomi",
+   "does": "Memberi angka sesebuah negara bagi satu tahun, bersama tarikh ia diterbitkan."
+  },
+  "grid-price": {
+   "title": "Harga elektrik",
+   "does": "Membaca harga borong elektrik bagi satu zon dan jam."
+  },
+  "gas-fee": {
+   "title": "Yuran rangkaian",
+   "does": "Memberi yuran pada empat belas rantaian, sekarang atau pada blok lampau."
+  },
+  "hashprice": {
+   "title": "Pendapatan perlombongan",
+   "does": "Mengira pendapatan seunit kuasa perlombongan pada blok tertentu."
+  },
+  "defi-yield": {
+   "title": "Hasil kolam",
+   "does": "Memisahkan hasil kolam kepada asas dan ganjaran, bersama saiznya."
+  },
+  "tvl": {
+   "title": "Nilai terkunci",
+   "does": "Memberi nilai yang dipegang protokol, rantaian atau kolam, hari ini atau pada hari lampau."
+  },
+  "token-supply": {
+   "title": "Bekalan token",
+   "does": "Membaca jumlah bekalan pada blok bernombor bersama bahagian yang telah dibakar."
+  },
+  "wallet-balance": {
+   "title": "Baki dompet",
+   "does": "Menyelesaikan nama dan membaca baki pada blok bernombor."
+  },
+  "tx-receipt": {
+   "title": "Resit transaksi",
+   "does": "Menyatakan sama ada transaksi berjaya, apa yang dipindahkan dan kosnya."
+  },
+  "validator-duty": {
+   "title": "Rekod pengesah",
+   "does": "Membaca status, baki dan denda pengesah Ethereum."
+  },
+  "chain-proof": {
+   "title": "Bukti antara rantaian",
+   "does": "Membuktikan akaun pada setiap rantaian dengan cincangan blok yang dikira semula."
+  },
+  "reserve-ratio": {
+   "title": "Semakan rizab",
+   "does": "Membaca rizab yang diakui bagi sesuatu aset dan membandingkannya dengan bekalan."
+  },
+  "depth-slippage": {
+   "title": "Kedalaman kolam",
+   "does": "Menjumlahkan kedua-dua belah kolam dagangan dalam dolar pada satu blok."
+  },
+  "wash-trading": {
+   "title": "Dagangan olok-olok",
+   "does": "Mencari bahagian dagangan yang hanya berpusing antara pihak yang sama."
+  },
+  "onchain-metric": {
+   "title": "Akaun pada satu blok",
+   "does": "Membaca baki dan bilangan transaksi akaun pada satu blok."
+  },
+  "tx-risk": {
+   "title": "Risiko transaksi",
+   "does": "Menjumlahkan tanda amaran bernama pada satu transaksi kepada satu skor."
+  },
+  "company-register": {
+   "title": "Daftar syarikat",
+   "does": "Memberi nama sah, nombor, status dan alamat dalam daftar."
+  },
+  "company-enrich": {
+   "title": "Profil syarikat",
+   "does": "Memberi bilangan pekerja bersama tarikhnya, industri dan ibu pejabat."
+  },
+  "vendor-check": {
+   "title": "Semakan pembekal",
+   "does": "Menguji nombor VAT, nama berdaftar dan senarai sekatan."
+  },
+  "sanctions-screen": {
+   "title": "Saringan sekatan",
+   "does": "Membandingkan nama dengan senarai AS, EU, UK dan PBB."
+  },
+  "filing-watch": {
+   "title": "Pantauan penyata",
+   "does": "Menyenaraikan penyata syarikat kepada pengawal selia AS bagi satu tempoh."
+  },
+  "paper-search": {
+   "title": "Carian kertas kajian",
+   "does": "Menggabungkan tiga indeks kertas kajian dan membuang pendua."
+  },
+  "document-seal": {
+   "title": "Meterai dokumen",
+   "does": "Mengira semula cincangan teks atau fail dan menyemak tandatangannya."
+  },
+  "text-overlap": {
+   "title": "Pertindihan teks",
+   "does": "Mengukur berapa banyak teks yang sama perkataan demi perkataan dengan teks lain."
+  },
+  "dns-records": {
+   "title": "Rekod DNS",
+   "does": "Bertanya pelayan zon itu sendiri dan dua penyelesai awam, dan menunjukkan sebarang beza."
+  },
+  "tls-cert": {
+   "title": "Sijil laman",
+   "does": "Menyambung ke laman dan menyemak rantaian sijil, tarikh dan nama."
+  },
+  "mail-auth": {
+   "title": "Perlindungan e-mel",
+   "does": "Membaca rekod yang menghalang orang lain menghantar e-mel atas nama domain."
+  },
+  "endpoint-health": {
+   "title": "Kesihatan laman",
+   "does": "Membuat tiga permintaan bermasa dan melaporkan kod serta masa balas."
+  },
+  "ip-location": {
+   "title": "Lokasi IP",
+   "does": "Memberi tempat, rangkaian dan pengendali sesuatu alamat."
+  },
+  "threat-ip": {
+   "title": "Reputasi alamat",
+   "does": "Menamakan senarai sekat yang memuatkan alamat dan serangan yang dilaporkan."
+  },
+  "url-lists": {
+   "title": "Semakan pautan",
+   "does": "Mencari pautan dalam enam senarai dan memberi umur domainnya."
+  },
+  "malware-hash": {
+   "title": "Cap jari fail",
+   "does": "Mencari cincangan fail dalam dua daftar perisian hasad."
+  },
+  "patch-check": {
+   "title": "Semakan tampalan",
+   "does": "Membaca keputusan ujian yang direkod bagi satu perubahan; kod tidak pernah dijalankan."
+  },
+  "test-regression": {
+   "title": "Regresi ujian",
+   "does": "Membandingkan dua larian ujian demi ujian dan menamakan yang rosak."
+  },
+  "cve-score": {
+   "title": "Skor keterukan",
+   "does": "Mengira semula skor keterukan kelemahan yang diketahui daripada vektornya."
+  },
+  "dependency-cve": {
+   "title": "Semakan pakej",
+   "does": "Mencari kelemahan yang diketahui bagi satu versi pakej dan versi yang membaikinya."
+  },
+  "vuln-triage": {
+   "title": "Tertib pembaikan",
+   "does": "Menyusun kelemahan mengikut tertib pembaikan, dengan jadual tetap."
+  },
+  "datacenter-pue": {
+   "title": "Bacaan pusat data",
+   "does": "Mengira penggunaan kuasa dan had daripada bacaan yang diberi."
+  },
+  "sla-math": {
+   "title": "Sasaran masa hidup",
+   "does": "Mengira masa hidup, masa henti yang dibenarkan dan minit yang melebihinya."
+  },
+  "contract-audit": {
+   "title": "Peraturan kontrak",
+   "does": "Menguji kod sumber kontrak dengan sebelas peraturan dan menamakan barisnya."
+  },
+  "weather": {
+   "title": "Cuaca",
+   "does": "Meletakkan ramalan dua atau tiga agensi sebelah-menyebelah."
+  },
+  "travel-disruption": {
+   "title": "Gangguan perjalanan",
+   "does": "Membaca henti darat di lapangan terbang AS dan status laluan London."
+  },
+  "storm-alert": {
+   "title": "Amaran ribut",
+   "does": "Memberi skor angin, hujan dan guruh bagi jam yang mendatang."
+  },
+  "port-congestion": {
+   "title": "Kesesakan pelabuhan",
+   "does": "Membandingkan singgahan kapal minggu ini dengan setahun dan menganggar masa menunggu."
+  },
+  "route-eta": {
+   "title": "Masa memandu",
+   "does": "Memberi jarak dan masa memandu antara dua tempat."
+  },
+  "vessel-position": {
+   "title": "Kedudukan kapal",
+   "does": "Membaca laporan kedudukan terbaharu kapal di utara Laut Baltik."
+  }
+ }
+}

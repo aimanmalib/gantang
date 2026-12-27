@@ -98,6 +98,11 @@ def travel():
 
 
 @cache
+def page():
+    return _yaml("laman.yaml")
+
+
+@cache
 def registration():
     return _yaml("daftar.yaml")
 
