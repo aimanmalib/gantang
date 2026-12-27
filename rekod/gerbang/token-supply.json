@@ -1,21 +1,21 @@
 {
  "service": "token-supply",
  "passed": true,
- "checked_at": "2026-12-25T21:50:02Z",
- "release": "dbdabcf13f32",
- "version": "1.0.1",
+ "checked_at": "2026-12-26T23:52:09Z",
+ "release": "a61798776af4",
+ "version": "1.1.0",
  "register": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/token-supply-v1.yaml",
-  "sha256": "0xa8c0a5fb277499a680c2ca18d95bbb922e15fd83e719b617b3e879d35b7fccf9"
+  "url": "https://gantang.aimanmalib.com/yaml/token-supply-v2.yaml",
+  "sha256": "0x11501aa5779061ae9e3ab3a0c1e2ef7a32b3e0df9d38520cbda0460053c9f4c8"
  },
  "golden": {
-  "cases": 13,
-  "edge": 6,
-  "correct": 13
+  "cases": 15,
+  "edge": 7,
+  "correct": 15
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-26.json",
   "runs": [
    {
     "judge": "adapter 1070",
@@ -27,6 +27,8 @@
  "scored_fields": [],
  "sources": [
   "arbitrum",
+  "archive-arbitrum-2",
+  "archive-ethereum",
   "base",
   "ethereum",
   "polygon"
@@ -34,8 +36,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.29,
-  "max_s": 3.3,
+  "p95_s": 1.81,
+  "max_s": 1.87,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

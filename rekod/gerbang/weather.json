@@ -1,9 +1,9 @@
 {
  "service": "weather",
  "passed": true,
- "checked_at": "2026-12-26T21:00:57Z",
- "release": "883669c4c103",
- "version": "1.1.0",
+ "checked_at": "2026-12-26T23:52:09Z",
+ "release": "a61798776af4",
+ "version": "1.1.1",
  "register": "WEATHER_FORECAST_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/weather-v2.yaml",
@@ -15,7 +15,7 @@
   "correct": 15
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-26.json",
   "runs": [
    {
     "judge": "adapter 980",
@@ -37,8 +37,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 6.19,
-  "max_s": 7.3,
+  "p95_s": 5.71,
+  "max_s": 5.9,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

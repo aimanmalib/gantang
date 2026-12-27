@@ -573,10 +573,14 @@
   `payment-id` 1.0.1 takes an IBAN or a routing number in its one parameter; a routing number there used to be called a card number that is too short.
 - At 23:09 UTC the network refused `url-lists` a second time (1 of 4; the first time also 1 of 4). It answered all four and the verdicts were as meant, so the cause is taken to be the wording: the answer named
   only the host ("github.com looks safe to visit") when the question gave a whole link, and put the age of the domain where the verdict and the number of detections were expected. Five wordings were each read
-  by the local judge on six kinds of link; the clearest one won on five. 2.1.0 names the link, the verdict and the detections; the age of the domain moved to a field and a note.
+  by the local judge on six kinds of link; the chosen one scored highest on three and within 0.05 of the best on the others. 2.1.0 names the link, the verdict and the detections; the age of the domain moved to a field and a note.
 - `weather` 1.1.1 finds "Phoenix, AZ", "Springfield, IL, USA" (it gave Missouri), airports by code or name, landmarks in a town, and coordinates written with degrees or labels: `teras/tempat.py`.
 - `mail-auth` 1.1.1 says what it found when asked for the TXT record at `_dmarc.` or `_domainkey.`, names the mail host for an MX lookup, and takes "ALL" and "dmarc_policy" as record types.
 - `depth-slippage` finds pools on Arbitrum by the names of the two tokens.
 - `depth-slippage` (3 of 3) and `wash-trading` (3 of 5) were approved at about 23:15 UTC, `tvl` (4 of 5), `defi-yield` (3 of 4) and `weather` (4 of 5) before that.
-- Local judge, ten cases each: `url-lists`, `token-supply` and `payment-id` 10; `weather`, `hashprice` and `depth-slippage` 9. Thirteen new guards were each broken in a copy; a test turned red every time.
+- Local judge, ten cases each: `url-lists`, `token-supply`, `payment-id` and `mail-auth` 10; `weather`, `hashprice` and `depth-slippage` 9. Thirteen new guards were each broken in a copy; a test turned red every time.
 - The full gate caught a fault in the new place lookup: "How long is the drive to Manchester?" was tried as the name of a landmark. Only names written with capitals are shortened now.
+- Released from commit a617987 after the full gate (4,542 tests). Ten questions were answered as meant at the public address, the seven services touched passed the gate per service, and `url-lists` 7268 was
+  updated under the same ID at 23:54 UTC (its third attempt).
+- By then the network had also approved `tx-receipt` (3 of 4), `endpoint-health` (5 of 5) and the euro intent of `fx-midrate`. Of the services with a decision, 23 are approved and two refused: `url-lists`,
+  sent again, and `datacenter-pue`, replaced by `malware-hash`.

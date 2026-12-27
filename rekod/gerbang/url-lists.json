@@ -1,13 +1,13 @@
 {
  "service": "url-lists",
  "passed": true,
- "checked_at": "2026-12-26T20:09:23Z",
- "release": "7f4a6a765447",
- "version": "2.0.0",
+ "checked_at": "2026-12-26T23:52:09Z",
+ "release": "a61798776af4",
+ "version": "2.1.0",
  "register": "URL_SAFE_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/url-lists-v2.yaml",
-  "sha256": "0x14764aac9347a35d265e251f02d651a326850e7e621aab161a2ff0c625aa94e9"
+  "url": "https://gantang.aimanmalib.com/yaml/url-lists-v3.yaml",
+  "sha256": "0xebfe453a78307d88b4df5565099102ba7872c1420a66dddcce7a1b889d6cde05"
  },
  "golden": {
   "cases": 13,
@@ -96,8 +96,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.4,
-  "max_s": 1.71,
+  "p95_s": 1.5,
+  "max_s": 1.82,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

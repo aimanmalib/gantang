@@ -1,13 +1,13 @@
 {
  "service": "hashprice",
  "passed": true,
- "checked_at": "2026-12-26T15:55:41Z",
- "release": "f784190cab31",
- "version": "1.0.0",
+ "checked_at": "2026-12-26T23:52:17Z",
+ "release": "a61798776af4",
+ "version": "1.1.0",
  "register": "MINING_HASHPRICE_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/hashprice-v1.yaml",
-  "sha256": "0x88f631708ed4a1e4f3422d5a304c2b989c102c2d2b9f9025ba0a7335eefe9a4c"
+  "url": "https://gantang.aimanmalib.com/yaml/hashprice-v2.yaml",
+  "sha256": "0x8495945de94aaaed1999d5f596caa29a9af5d434685e0232749b1a85e0bbd3ab"
  },
  "golden": {
   "cases": 12,
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.7,
-  "max_s": 2.71,
+  "p95_s": 1.67,
+  "max_s": 1.7,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

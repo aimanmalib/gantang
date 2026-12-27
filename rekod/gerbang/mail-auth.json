@@ -1,9 +1,9 @@
 {
  "service": "mail-auth",
  "passed": true,
- "checked_at": "2026-12-26T20:09:29Z",
- "release": "7f4a6a765447",
- "version": "1.1.0",
+ "checked_at": "2026-12-26T23:52:32Z",
+ "release": "a61798776af4",
+ "version": "1.1.1",
  "register": "EMAIL_SECURITY_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/mail-auth-v2.yaml",
@@ -35,8 +35,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.32,
-  "max_s": 0.42,
+  "p95_s": 0.37,
+  "max_s": 0.59,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
