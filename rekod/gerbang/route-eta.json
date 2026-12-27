@@ -1,18 +1,18 @@
 {
  "service": "route-eta",
  "passed": true,
- "checked_at": "2026-12-27T04:01:49Z",
- "release": "12e62adfd775",
- "version": "1.1.0",
+ "checked_at": "2026-12-27T06:18:00Z",
+ "release": "583e2f709084",
+ "version": "1.2.0",
  "register": "ROUTE_ETA_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/route-eta-v1.yaml",
-  "sha256": "0x50c95ae30f71c7d34dd8cb1b6c69b53b0dfaf4444261b2e2f9deb5af4c01db3c"
+  "url": "https://gantang.aimanmalib.com/yaml/route-eta-v2.yaml",
+  "sha256": "0x34cd44a1d4477478fbea09981a5c3b51d15fd771f04fc75a58ebf3e03614ddce"
  },
  "golden": {
-  "cases": 16,
-  "edge": 6,
-  "correct": 16
+  "cases": 21,
+  "edge": 9,
+  "correct": 21
  },
  "judge": {
   "record": "2026-12-27.json",
@@ -29,13 +29,14 @@
   "open-meteo-places",
   "osrm",
   "photon",
+  "valhalla",
   "wikipedia"
  ],
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.1,
-  "max_s": 4.5,
+  "p95_s": 5.16,
+  "max_s": 5.81,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
