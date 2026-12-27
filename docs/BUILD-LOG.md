@@ -686,3 +686,4 @@
 - The first capacity run was thrown away because the tool was wrong: it computed the expected answer of `sla-math` without a client, failed, and counted 20 right replies as errors. The tool now stops when it
   cannot compute the answer itself, and a test holds that case.
 - The second run is the one in the record: 59 of 60 right, one request without a connection. It was not repeated for a better figure. The search for the cause is in D68.
+- The full gate passed on a clean copy of the commit (4,822 tests), and the ten deploy tests on the host. 16 faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
