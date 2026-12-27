@@ -1,0 +1,1897 @@
+{
+ "read_at": "2026-12-27T19:49:41+00:00",
+ "node": "https://devnode.telegraphprotocol.com",
+ "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
+ "active_on_node_list": 44,
+ "counts": {
+  "registered": 50,
+  "active": 44,
+  "waiting": 4,
+  "refused": 2,
+  "claimed_pairs": 49,
+  "pairs_by_test": {
+   "approved": 25,
+   "inconclusive": 20,
+   "queued": 4
+  }
+ },
+ "waiting": {
+  "delivery-window": "7257 pending",
+  "mail-auth": "7259 pending",
+  "return-window": "7264 pending",
+  "route-eta": "7326 pending"
+ },
+ "units": [
+  {
+   "id": "7178",
+   "nama": "bin-stock",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "WAREHOUSE_INVENTORY_GENERAL"
+   ],
+   "why_distinct": "Works out what is on hand, what is free to promise and when to reorder. How it is worked out: units on hand from the counts and movements given, less allocated and damaged units, plus stock on order; reorder point against lead-time demand. Read from: data in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/bin-stock",
+   "pasangan": [
+    {
+     "intent": "WAREHOUSE_INVENTORY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T19:24:49.515174Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/bin-stock.json",
+      "checked_at": "2026-12-25T21:47:56Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "adapter 1484",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7170",
+   "nama": "chain-proof",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "CROSS_CHAIN_STATE_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Proves an account on each chain against a block hash it recomputes. How it is worked out: account proven on each chain with a Merkle-Patricia proof against a recomputed block hash, code compared; a token transfer matched on both sides; headers and proofs written in the question. Read from: public RPCs (Ethereum, Polygon, Base, Arbitrum); data in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/chain-proof",
+   "pasangan": [
+    {
+     "intent": "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T19:33:01.692974Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/chain-proof.json",
+      "checked_at": "2026-12-26T23:00:40Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1022",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7186",
+   "nama": "company-enrich",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "B2B_IDENTITY_ENRICHMENT_GENERAL"
+   ],
+   "why_distinct": "Gives staff numbers with their date, industry and head office. How it is worked out: the Wikidata item of a company name or web domain (a domain must be the item's official website): employees with the date of the count, industry, headquarters; unknown fields stay empty. Read from: Wikidata.",
+   "access_url": "https://gantang.aimanmalib.com/m/company-enrich",
+   "pasangan": [
+    {
+     "intent": "B2B_IDENTITY_ENRICHMENT_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.0141,
+      "masa": "2026-12-27T18:10:54.578834Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/company-enrich.json",
+      "checked_at": "2026-12-25T21:47:43Z",
+      "golden_cases": 10,
+      "golden_correct": 10,
+      "judges": [
+       {
+        "judge": "adapter 1804",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7150",
+   "nama": "company-register",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+   ],
+   "why_distinct": "Gives the legal name, number, status and address on the register. How it is worked out: legal name, registry number, status, incorporation date and address from the LEI record found by LEI, number or name with the country; UK status from Companies House when mounted. Read from: GLEIF LEI records API; Companies House bulk data summary (dated, optional).",
+   "access_url": "https://gantang.aimanmalib.com/m/company-register",
+   "pasangan": [
+    {
+     "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.5,
+      "masa": "2026-12-27T18:14:05.029388Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/company-register.json",
+      "checked_at": "2026-12-25T21:50:22Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 1434",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7181",
+   "nama": "cve-score",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "CVE_LOOKUP_CVSS"
+   ],
+   "why_distinct": "Recomputes the severity score of a known vulnerability from its vector. How it is worked out: CVSS v3 base score with vector and version from every publisher, each one recomputed from its vector; the NVD's own score is reported, the CNA's when the NVD has none. Read from: NVD, CVE records (CVE Program).",
+   "access_url": "https://gantang.aimanmalib.com/m/cve-score",
+   "pasangan": [
+    {
+     "intent": "CVE_LOOKUP_CVSS",
+     "ujian_nod": "approved",
+     "lulus": 2,
+     "dinilai": 2,
+     "ditanya": 2,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 1,
+      "masa": "2026-12-27T17:57:25.118133Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/cve-score.json",
+      "checked_at": "2026-12-25T21:48:07Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7146",
+   "nama": "datacenter-pue",
+   "keadaan": "rejected",
+   "dituntut": false,
+   "intent": [
+    "DATACENTER_TELEMETRY_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Works out power use and limits from the readings given. How it is worked out: Latest, average, peak or over-limit reading from telemetry rows; PUE, V × A, kVA, BTU/h, energy and load-against-limit formulas; inlet temperature against its range. Read from: readings written in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/datacenter-pue",
+   "pasangan": [
+    {
+     "intent": "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+     "ujian_nod": "rejected",
+     "lulus": 1,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/datacenter-pue.json",
+      "checked_at": "2026-12-25T21:47:43Z",
+      "golden_cases": 27,
+      "golden_correct": 27,
+      "judges": [
+       {
+        "judge": "adapter 1898",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7175",
+   "nama": "defi-yield",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "CRYPTO_YIELD_RATE_GENERAL"
+   ],
+   "why_distinct": "Splits a pool's yield into base and rewards, with its size. How it is worked out: base yield and reward yield of the pool apart, in basis points, with its size, its 30-day mean and the other pools that fit. Read from: DefiLlama open API.",
+   "access_url": "https://gantang.aimanmalib.com/m/defi-yield",
+   "pasangan": [
+    {
+     "intent": "CRYPTO_YIELD_RATE_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 4,
+     "ditanya": 4,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:13:14.30961Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/defi-yield.json",
+      "checked_at": "2026-12-26T23:00:31Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 1041",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7184",
+   "nama": "dependency-cve",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "SECURITY_REVIEW_GENERAL"
+   ],
+   "why_distinct": "Finds the known vulnerabilities of a package version and the version that fixes them. How it is worked out: known vulnerabilities of each package version named (OSV), counted once across aliases, with the CVSS v3 score recomputed from each vector and the version that fixes it; leaked secrets and a few known weaknesses in pasted code by fixed patterns. The answer opens with the number of known vulnerabilities and their ids, oldest first, and the version that fixes them. Read from: OSV (GitHub Advisory Database, PyPA, Go, RustSec and the other databases it collects).",
+   "access_url": "https://gantang.aimanmalib.com/m/dependency-cve",
+   "pasangan": [
+    {
+     "intent": "SECURITY_REVIEW_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0.5342,
+      "masa": "2026-12-27T16:20:03.023852Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/dependency-cve.json",
+      "checked_at": "2026-12-26T06:31:00Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1059",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7273",
+   "nama": "depth-slippage",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Adds up both sides of a trading pool in dollars at one block. How it is worked out: liquidity = balanceOf(pool) of both tokens x their dollar prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price), at one block, today's or a past one. Read from: Uniswap v2 and v3 contracts through the public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and BTC/USD feeds.",
+   "access_url": "https://gantang.aimanmalib.com/m/depth-slippage",
+   "pasangan": [
+    {
+     "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 3,
+     "ditanya": 3,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T19:06:00.2152Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/depth-slippage.json",
+      "checked_at": "2026-12-26T23:52:29Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 948",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7140",
+   "nama": "dns-records",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "DNS_RECORD_LOOKUP_GENERAL"
+   ],
+   "why_distinct": "Asks the zone's own servers and two public resolvers, and shows any difference. How it is worked out: records from the zone's own name servers compared with two public resolvers; differences are shown. Read from: authoritative name servers, Cloudflare and Google public resolvers.",
+   "access_url": "https://gantang.aimanmalib.com/m/dns-records",
+   "pasangan": [
+    {
+     "intent": "DNS_RECORD_LOOKUP_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 3,
+     "ditanya": 3,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:40:51.605577Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/dns-records.json",
+      "checked_at": "2026-12-25T21:48:14Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 1023",
+        "passed": 9,
+        "total": 10
+       },
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7173",
+   "nama": "document-seal",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "DOCUMENT_AUTHENTICITY_GENERAL"
+   ],
+   "why_distinct": "Recomputes the hash of a text or file and checks its signature. How it is worked out: hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains checked link by link. Read from: data in the question; the linked file when a link is given.",
+   "access_url": "https://gantang.aimanmalib.com/m/document-seal",
+   "pasangan": [
+    {
+     "intent": "DOCUMENT_AUTHENTICITY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.5,
+      "masa": "2026-12-27T18:50:49.176141Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/document-seal.json",
+      "checked_at": "2026-12-25T21:48:10Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 1528",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7269",
+   "nama": "endpoint-health",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "SERVER_UPTIME_MONITOR_GENERAL",
+    "API_HEALTH_CHECK_GENERAL"
+   ],
+   "why_distinct": "Makes three timed requests and reports the code and response time. How it is worked out: three timed GET requests: status code, median response time, JSON validity; healthy = every try 200-399; number of locations stated. Read from: direct requests to the address in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/endpoint-health",
+   "pasangan": [
+    {
+     "intent": "SERVER_UPTIME_MONITOR_GENERAL",
+     "ujian_nod": "queued",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T16:13:59.905972Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/endpoint-health.json",
+      "checked_at": "2026-12-27T04:01:44Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1431",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    },
+    {
+     "intent": "API_HEALTH_CHECK_GENERAL",
+     "ujian_nod": "queued",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.1612,
+      "masa": "2026-12-27T19:31:08.883494Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/endpoint-health.json",
+      "checked_at": "2026-12-27T04:01:44Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1431",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7177",
+   "nama": "fare-rules",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "FARE_RULE_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Reads ticket conditions and the US 24-hour rule, then says what comes back. How it is worked out: refundability and fees from the ticket conditions given, the US 24-hour rule from booking and departure times, and the amount left after the fee. Read from: conditions in the question; 14 CFR 259.5(b)(4) and part 260 (US DOT).",
+   "access_url": "https://gantang.aimanmalib.com/m/fare-rules",
+   "pasangan": [
+    {
+     "intent": "FARE_RULE_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T16:43:14.539397Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/fare-rules.json",
+      "checked_at": "2026-12-26T23:00:30Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7272",
+   "nama": "filing-watch",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "REGULATORY_FILING_MONITOR_GENERAL"
+   ],
+   "why_distinct": "Lists a company's filings with the US regulator for a period. How it is worked out: filings of the company in the EDGAR submissions record whose filing date falls inside the period, optionally of one form and its amendments. Read from: SEC EDGAR company search and submissions record.",
+   "access_url": "https://gantang.aimanmalib.com/m/filing-watch",
+   "pasangan": [
+    {
+     "intent": "REGULATORY_FILING_MONITOR_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 4,
+     "ditanya": 4,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:46:47.208231Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/filing-watch.json",
+      "checked_at": "2026-12-26T16:18:23Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1445",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7139",
+   "nama": "fx-midrate",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "FX_NOW_EUR",
+    "FX_NOW_CAD",
+    "FX_NOW_SEK",
+    "CURRENCY_EXCHANGE_CONVERT"
+   ],
+   "why_distinct": "Reads the mid-market rate and compares it with central banks. How it is worked out: mid-market rate from on-chain price feeds, checked against central banks; differences above 0.3 % are shown. Read from: Chainlink feeds on Ethereum and Polygon, ECB, Sveriges Riksbank, Bank of Canada.",
+   "access_url": "https://gantang.aimanmalib.com/m/fx-midrate",
+   "pasangan": [
+    {
+     "intent": "FX_NOW_EUR",
+     "ujian_nod": "approved",
+     "lulus": 1,
+     "dinilai": 1,
+     "ditanya": 1,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0.75,
+      "masa": "2026-12-27T14:39:35.953417Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/fx-midrate.json",
+      "checked_at": "2026-12-26T21:00:48Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    },
+    {
+     "intent": "FX_NOW_CAD",
+     "ujian_nod": "approved",
+     "lulus": 1,
+     "dinilai": 1,
+     "ditanya": 1,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/fx-midrate.json",
+      "checked_at": "2026-12-26T21:00:48Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    },
+    {
+     "intent": "FX_NOW_SEK",
+     "ujian_nod": "approved",
+     "lulus": 1,
+     "dinilai": 1,
+     "ditanya": 1,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.84,
+      "masa": "2026-12-27T17:55:28.43294Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/fx-midrate.json",
+      "checked_at": "2026-12-26T21:00:48Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    },
+    {
+     "intent": "CURRENCY_EXCHANGE_CONVERT",
+     "ujian_nod": "approved",
+     "lulus": 2,
+     "dinilai": 2,
+     "ditanya": 2,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.48,
+      "masa": "2026-12-27T17:54:51.782778Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/fx-midrate.json",
+      "checked_at": "2026-12-26T21:00:48Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7271",
+   "nama": "gas-fee",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "GAS_PRICE_GENERAL"
+   ],
+   "why_distinct": "Gives the fee on fourteen chains, now or at a past block. How it is worked out: now: next block's base fee + median priority tip of the newest 20 blocks (eth_feeHistory); past block: its base fee + median tip; past day: mean of 12 blocks; transfer fee = 21,000 gas x price x native coin price. Read from: public and archive RPC of fourteen chains (Ethereum, Polygon, Base, Arbitrum, Optimism, BNB Chain, Avalanche, Gnosis, Linea, Scroll, zkSync Era, Celo, Mantle, Sonic) and the Sepolia test network; Chainlink ETH/USD and POL/USD feeds; DefiLlama block numbers and past prices.",
+   "access_url": "https://gantang.aimanmalib.com/m/gas-fee",
+   "pasangan": [
+    {
+     "intent": "GAS_PRICE_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.2221,
+      "masa": "2026-12-27T18:58:04.999135Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/gas-fee.json",
+      "checked_at": "2026-12-26T23:04:59Z",
+      "golden_cases": 16,
+      "golden_correct": 16,
+      "judges": [
+       {
+        "judge": "adapter 1611",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7258",
+   "nama": "grid-price",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "GRID_POWER_PRICE_GENERAL"
+   ],
+   "why_distinct": "Reads the wholesale price of power for a zone and hour. How it is worked out: NYISO zonal LBMP, CAISO LMP of a hub or node, or the Nord Pool price of Estonia, Latvia, Lithuania or Finland: day-ahead for the hour (or quarter hour) containing the time asked, real-time for the dispatch interval; LMP = energy + congestion + loss when the question gives the parts. Read from: NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices).",
+   "access_url": "https://gantang.aimanmalib.com/m/grid-price",
+   "pasangan": [
+    {
+     "intent": "GRID_POWER_PRICE_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 3,
+     "ditanya": 3,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T16:40:58.017653Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/grid-price.json",
+      "checked_at": "2026-12-26T23:00:30Z",
+      "golden_cases": 16,
+      "golden_correct": 16,
+      "judges": [
+       {
+        "judge": "adapter 901",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7260",
+   "nama": "hashprice",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "MINING_HASHPRICE_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Works out what a unit of mining power earned at a given block. How it is worked out: hashprice = coinbase outputs of the block (subsidy + fees, sats) x 86,400 x 10^15 / (difficulty x 2^32): sats one PH/s earns in a day at that block's reward and difficulty; implied hashrate = difficulty x 2^32 / 600; USD at the BTC price of the block's hour. Read from: mempool.space Esplora API (Blockstream Esplora as fallback); mempool.space historical BTC price.",
+   "access_url": "https://gantang.aimanmalib.com/m/hashprice",
+   "pasangan": [
+    {
+     "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 3,
+     "ditanya": 3,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.0008,
+      "masa": "2026-12-27T19:39:37.458269Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/hashprice.json",
+      "checked_at": "2026-12-26T23:52:17Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "adapter 1020",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7138",
+   "nama": "invoice-match",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "INVOICE_LEDGER_RECONCILE_GENERAL"
+   ],
+   "why_distinct": "Compares an invoice with the ledger and the credit notes, and puts a figure on every difference. How it is worked out: three-way match of invoice, order and goods received against the ledger, with every difference valued and explained. Read from: figures in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/invoice-match",
+   "pasangan": [
+    {
+     "intent": "INVOICE_LEDGER_RECONCILE_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 5,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T17:18:49.603048Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/invoice-match.json",
+      "checked_at": "2026-12-25T21:50:40Z",
+      "golden_cases": 24,
+      "golden_correct": 24,
+      "judges": [
+       {
+        "judge": "adapter 1442",
+        "passed": 10,
+        "total": 10
+       },
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7172",
+   "nama": "ip-location",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "IP_GEOLOCATION_GENERAL"
+   ],
+   "why_distinct": "Gives the place, network and operator of an address. How it is worked out: country, city and coordinates of the address, its announced prefix, network number and operator; the country of registration compared with the place. Read from: DB-IP City Lite (monthly file), Team Cymru IP to ASN mapping over DNS.",
+   "access_url": "https://gantang.aimanmalib.com/m/ip-location",
+   "pasangan": [
+    {
+     "intent": "IP_GEOLOCATION_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.9876,
+      "masa": "2026-12-27T19:10:11.095718Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/ip-location.json",
+      "checked_at": "2026-12-25T21:48:01Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1883",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7179",
+   "nama": "macro-print",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "MACRO_ECONOMIC_INDICATOR_GENERAL"
+   ],
+   "why_distinct": "Gives a country's figure for a year, with the date it was released. How it is worked out: the World Bank's value of an indicator for a country and year, or the newest year with a value, with the date of the release; a missing year stays missing. Read from: World Bank Indicators API.",
+   "access_url": "https://gantang.aimanmalib.com/m/macro-print",
+   "pasangan": [
+    {
+     "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 4,
+     "ditanya": 4,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.5,
+      "masa": "2026-12-27T19:03:19.936801Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/macro-print.json",
+      "checked_at": "2026-12-25T21:49:23Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1585",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7298",
+   "nama": "malware-hash",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "MALWARE_DETECTION_HASH"
+   ],
+   "why_distinct": "Looks up a file's hash in two malware registries. How it is worked out: malicious = a malware collection marks the hash in CIRCL hashlookup, or antivirus engines detect it in the Malware Hash Registry and it is not known from a release. Read from: CIRCL hashlookup; Team Cymru Malware Hash Registry over DNS.",
+   "access_url": "https://gantang.aimanmalib.com/m/malware-hash",
+   "pasangan": [
+    {
+     "intent": "MALWARE_DETECTION_HASH",
+     "ujian_nod": "approved",
+     "lulus": 2,
+     "dinilai": 2,
+     "ditanya": 2,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/malware-hash.json",
+      "checked_at": "2026-12-26T20:14:20Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7183",
+   "nama": "paper-search",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "ACADEMIC_SEARCH_GENERAL"
+   ],
+   "why_distinct": "Merges three indexes of research papers and removes doubles. How it is worked out: papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters. Read from: Crossref, Europe PMC (EMBL-EBI), arXiv.",
+   "access_url": "https://gantang.aimanmalib.com/m/paper-search",
+   "pasangan": [
+    {
+     "intent": "ACADEMIC_SEARCH_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.9955,
+      "masa": "2026-12-27T19:22:19.718865Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/paper-search.json",
+      "checked_at": "2026-12-26T21:01:02Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1197",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7144",
+   "nama": "patch-check",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "CODE_PATCH_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Reads the recorded test results of a change; it never runs the code. How it is worked out: The recorded CI result of a public run, commit or pull request, or the results in the question combined failure-first; a diff's hunks, fit and syntax; no code is run. Read from: GitHub REST API, GitLab.com REST API, or results and diff written in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/patch-check",
+   "pasangan": [
+    {
+     "intent": "CODE_PATCH_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 289,
+      "skor": 0,
+      "masa": "2026-12-27T13:33:47.036422Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/patch-check.json",
+      "checked_at": "2026-12-25T21:49:55Z",
+      "golden_cases": 22,
+      "golden_correct": 22,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       },
+       {
+        "judge": "adapter 1557",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7262",
+   "nama": "payment-id",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "PAYMENT_METHOD_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Tests card, IBAN and routing numbers with their check digits. How it is worked out: card number: Luhn check and a length its network publishes; BIN: inside a published IIN range (longest prefix wins); IBAN: registry length and ISO 7064 mod 97-10; ABA routing number: 3-7-1 checksum and an assigned routing symbol. Read from: figures in the question; published IIN ranges and the SWIFT IBAN Registry lengths (config/bayaran.yaml).",
+   "access_url": "https://gantang.aimanmalib.com/m/payment-id",
+   "pasangan": [
+    {
+     "intent": "PAYMENT_METHOD_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/payment-id.json",
+      "checked_at": "2026-12-26T23:52:27Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 1717",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7143",
+   "nama": "po-check",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "PURCHASE_ORDER_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Holds an order against the record: number, vendor, total, status and limits. How it is worked out: order as presented compared with the record: PO number, vendor (legal suffixes ignored), total, record status, budget, approval limit. Read from: figures and names written in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/po-check",
+   "pasangan": [
+    {
+     "intent": "PURCHASE_ORDER_VERIFY_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 4,
+     "dinilai": 4,
+     "ditanya": 4,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T15:06:54.576304Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/po-check.json",
+      "checked_at": "2026-12-25T21:50:32Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1480",
+        "passed": 8,
+        "total": 10
+       },
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7174",
+   "nama": "product-code",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "PRODUCT_AUTHENTICITY_GENERAL"
+   ],
+   "why_distinct": "Checks the digits of a barcode, book, phone or vehicle number, and looks for recalls. How it is worked out: check digit of a GTIN, ISBN, IMEI or VIN, the GS1 office behind the prefix, recall notices by number and by name, and the signs the question reports. Read from: US CPSC recalls, openFDA enforcement reports, GS1 prefix table.",
+   "access_url": "https://gantang.aimanmalib.com/m/product-code",
+   "pasangan": [
+    {
+     "intent": "PRODUCT_AUTHENTICITY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:48:08.602083Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/product-code.json",
+      "checked_at": "2026-12-25T21:48:13Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "adapter 1049",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7256",
+   "nama": "reserve-ratio",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "ASSET_RESERVE_ATTESTATION_GENERAL"
+   ],
+   "why_distinct": "Reads the reserve attested for an asset and compares it with the supply. How it is worked out: attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number. Read from: Chainlink Proof of Reserve feeds and token supplies on Ethereum, read through the public RPC; the reserve pages of Circle, Tether and Paxos, quoted.",
+   "access_url": "https://gantang.aimanmalib.com/m/reserve-ratio",
+   "pasangan": [
+    {
+     "intent": "ASSET_RESERVE_ATTESTATION_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 4,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.9958,
+      "masa": "2026-12-27T19:26:33.551229Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/reserve-ratio.json",
+      "checked_at": "2026-12-26T23:00:30Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "adapter 1446",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7169",
+   "nama": "sanctions-screen",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "SANCTIONS_SCREENING_MATCH_GENERAL"
+   ],
+   "why_distinct": "Compares a name with the US, EU, UK and UN lists. How it is worked out: name compared word by word with every name and alias on the lists (any order, accents and legal suffixes ignored, small spelling differences scored), then with the date of birth. The answer says only whether the name is on the lists; the listed entry, its reference and the score are in the fields. Read from: OFAC SDN and Consolidated lists, EU financial sanctions file, UK Sanctions List (which carries the UN designations).",
+   "access_url": "https://gantang.aimanmalib.com/m/sanctions-screen",
+   "pasangan": [
+    {
+     "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0.0352,
+      "masa": "2026-12-27T15:47:04.909734Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/sanctions-screen.json",
+      "checked_at": "2026-12-26T06:31:00Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "adapter 1982",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7147",
+   "nama": "shipment-delay",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "SHIPMENT_DELAY_RISK_GENERAL"
+   ],
+   "why_distinct": "Gives the chance of missing a deadline from the slack and the named risks. How it is worked out: P(miss) = P(late) × exp(−buffer / mean delay); odds of a late arrival multiplied by named factors, a PortWatch disruption near the port, or a gust forecast. Read from: IMF PortWatch port database and disruption events, Open-Meteo forecast, figures in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/shipment-delay",
+   "pasangan": [
+    {
+     "intent": "SHIPMENT_DELAY_RISK_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.0022,
+      "masa": "2026-12-27T19:35:16.837702Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/shipment-delay.json",
+      "checked_at": "2026-12-25T21:47:43Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1641",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7263",
+   "nama": "sla-math",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "SLA_COMPLIANCE_GENERAL"
+   ],
+   "why_distinct": "Works out uptime, the downtime allowed and the minutes over it. How it is worked out: uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period. Read from: figures in the question; public status pages (Atlassian Statuspage incident history) of 16 services.",
+   "access_url": "https://gantang.aimanmalib.com/m/sla-math",
+   "pasangan": [
+    {
+     "intent": "SLA_COMPLIANCE_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T15:26:07.747607Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/sla-math.json",
+      "checked_at": "2026-12-26T15:55:47Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1795",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7145",
+   "nama": "test-regression",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "REGRESSION_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Compares two runs test by test and names what broke. How it is worked out: two runs compared test by test: passed then failed, failed then passed, ran before but not after; counts compared when no names are given. Read from: results written in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/test-regression",
+   "pasangan": [
+    {
+     "intent": "REGRESSION_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0,
+      "masa": "2026-12-27T14:42:32.292524Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/test-regression.json",
+      "checked_at": "2026-12-25T21:50:26Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 9,
+        "total": 10
+       },
+       {
+        "judge": "adapter 1429",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7176",
+   "nama": "text-overlap",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "PLAGIARISM_DETECTION_GENERAL"
+   ],
+   "why_distinct": "Measures how much of one text stands word for word in another. How it is worked out: share of the checked text that stands word for word in the other one, winnowing fingerprints in common, and the longest shared passages. Read from: data in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/text-overlap",
+   "pasangan": [
+    {
+     "intent": "PLAGIARISM_DETECTION_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:00:18.074348Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/text-overlap.json",
+      "checked_at": "2026-12-25T21:47:58Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1476",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7270",
+   "nama": "threat-ip",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "THREAT_IP_REPUTATION_GENERAL"
+   ],
+   "why_distinct": "Names the blocklists that hold an address and the attacks reported. How it is worked out: which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers. Read from: Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9.",
+   "access_url": "https://gantang.aimanmalib.com/m/threat-ip",
+   "pasangan": [
+    {
+     "intent": "THREAT_IP_REPUTATION_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/threat-ip.json",
+      "checked_at": "2026-12-26T15:59:50Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7151",
+   "nama": "tls-cert",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "SSL_VERIFICATION_CERT"
+   ],
+   "why_distinct": "Connects to the site and checks the chain, the dates and the name. How it is worked out: direct TLS handshake on port 443 after the address guard: chain against the Mozilla roots, dates, host name; dates and names read from the certificate. Read from: direct connection to the host.",
+   "access_url": "https://gantang.aimanmalib.com/m/tls-cert",
+   "pasangan": [
+    {
+     "intent": "SSL_VERIFICATION_CERT",
+     "ujian_nod": "approved",
+     "lulus": 2,
+     "dinilai": 2,
+     "ditanya": 2,
+     "skor_epoch": {
+      "epoch": 289,
+      "skor": 1,
+      "masa": "2026-12-27T11:22:27.818993Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/tls-cert.json",
+      "checked_at": "2026-12-25T21:48:14Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7149",
+   "nama": "token-supply",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Reads the total supply at a numbered block and the burned part beside it. How it is worked out: total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it. Read from: token contracts through public RPCs (Ethereum, Polygon, Base, Arbitrum).",
+   "access_url": "https://gantang.aimanmalib.com/m/token-supply",
+   "pasangan": [
+    {
+     "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 5,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:45:03.993551Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/token-supply.json",
+      "checked_at": "2026-12-26T23:52:09Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "adapter 1070",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7265",
+   "nama": "travel-disruption",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "TRAVEL_DISRUPTION_GENERAL"
+   ],
+   "why_distinct": "Reads ground stops at US airports and the status of London lines. How it is worked out: disrupted = the FAA lists a ground stop, delay program, delay or closure for the airport, or TfL gives the line any status other than good service; a flight number is said to be unavailable. Read from: FAA National Airspace System status; Transport for London line status.",
+   "access_url": "https://gantang.aimanmalib.com/m/travel-disruption",
+   "pasangan": [
+    {
+     "intent": "TRAVEL_DISRUPTION_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/travel-disruption.json",
+      "checked_at": "2026-12-26T23:00:35Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7267",
+   "nama": "tvl",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "TVL_LOOKUP_GENERAL"
+   ],
+   "why_distinct": "Gives the value held in a protocol, chain or pool, today or on a past day. How it is worked out: protocol = the listed value, or the sum of its versions; on one chain = its part there; chain = the listed value of the chain; a past day = DefiLlama's daily history, and two days = the change between them; pool or token = balanceOf(pool) of both tokens x their dollar prices at one block. Read from: DefiLlama open API; Uniswap pool contracts through public RPC; Chainlink ETH/USD and BTC/USD feeds.",
+   "access_url": "https://gantang.aimanmalib.com/m/tvl",
+   "pasangan": [
+    {
+     "intent": "TVL_LOOKUP_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 4,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0.0083,
+      "masa": "2026-12-27T15:51:58.012058Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/tvl.json",
+      "checked_at": "2026-12-26T23:00:35Z",
+      "golden_cases": 17,
+      "golden_correct": 17,
+      "judges": [
+       {
+        "judge": "adapter 1014",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7266",
+   "nama": "tx-receipt",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "ONCHAIN_TX_LOOKUP_GENERAL",
+    "CRYPTO_TRANSFER_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Says whether a transaction went through, what it moved and what it cost. How it is worked out: status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount and token compared with them. Read from: public RPC of Ethereum, Polygon, Base, Arbitrum and eleven further chains.",
+   "access_url": "https://gantang.aimanmalib.com/m/tx-receipt",
+   "pasangan": [
+    {
+     "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+     "ujian_nod": "queued",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.5,
+      "masa": "2026-12-27T18:04:14.855301Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/tx-receipt.json",
+      "checked_at": "2026-12-27T04:01:50Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    },
+    {
+     "intent": "CRYPTO_TRANSFER_VERIFY_GENERAL",
+     "ujian_nod": "queued",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0.5,
+      "masa": "2026-12-27T19:49:41.368171Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/tx-receipt.json",
+      "checked_at": "2026-12-27T04:01:50Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7268",
+   "nama": "url-lists",
+   "keadaan": "rejected",
+   "dituntut": false,
+   "intent": [
+    "URL_SAFE_GENERAL"
+   ],
+   "why_distinct": "Looks a link up in six lists and gives the age of its domain. How it is worked out: detections = how many of six lists flag the link, its host or its address (two filtering resolvers, Phishing.Database domains and links, Spamhaus DROP, Feodo Tracker); domain age = today - registration date in RDAP. Read from: Phishing.Database, Cloudflare 1.1.1.2, Quad9, Spamhaus DROP, Feodo Tracker, registry RDAP through the IANA bootstrap file.",
+   "access_url": "https://gantang.aimanmalib.com/m/url-lists",
+   "pasangan": [
+    {
+     "intent": "URL_SAFE_GENERAL",
+     "ujian_nod": "rejected",
+     "lulus": 0,
+     "dinilai": 4,
+     "ditanya": 4,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/url-lists.json",
+      "checked_at": "2026-12-26T23:52:09Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1790",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7171",
+   "nama": "validator-duty",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Reads the status, balance and penalties of an Ethereum validator. How it is worked out: status, balance, effective balance and slashing from the beacon state; attestation efficiency = rewards received / ideal rewards for the newest finalized epoch. Read from: public beacon chain API (Ethereum mainnet).",
+   "access_url": "https://gantang.aimanmalib.com/m/validator-duty",
+   "pasangan": [
+    {
+     "intent": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 3,
+     "ditanya": 3,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0.5,
+      "masa": "2026-12-27T15:02:02.221502Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/validator-duty.json",
+      "checked_at": "2026-12-25T21:48:35Z",
+      "golden_cases": 11,
+      "golden_correct": 11,
+      "judges": [
+       {
+        "judge": "adapter 1089",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7180",
+   "nama": "vendor-check",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "VENDOR_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Tests the VAT number, the registered name and the sanctions lists. How it is worked out: VAT number validity from VIES, the registered name compared with the vendor, and the vendor screened against the sanctions lists; three results, one verdict. Read from: VIES (European Commission); the sanctions lists of sanctions-screen.",
+   "access_url": "https://gantang.aimanmalib.com/m/vendor-check",
+   "pasangan": [
+    {
+     "intent": "VENDOR_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": {
+      "epoch": 289,
+      "skor": 0,
+      "masa": "2026-12-27T12:33:39.402148Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/vendor-check.json",
+      "checked_at": "2026-12-25T21:47:43Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "adapter 1432",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7182",
+   "nama": "vuln-triage",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "VULNERABILITY_TRIAGE_GENERAL"
+   ],
+   "why_distinct": "Puts vulnerabilities in the order to fix them, by a fixed table. How it is worked out: priority from known exploitation, exploit probability, CVSS and the exposure of the asset named, by a fixed table; several CVEs in the order to fix them. Read from: CISA KEV, EPSS (FIRST), NVD, CVE records.",
+   "access_url": "https://gantang.aimanmalib.com/m/vuln-triage",
+   "pasangan": [
+    {
+     "intent": "VULNERABILITY_TRIAGE_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/vuln-triage.json",
+      "checked_at": "2026-12-26T15:58:43Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "adapter 1439",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7261",
+   "nama": "wallet-balance",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "WALLET_BALANCE_CHECK_GENERAL"
+   ],
+   "why_distinct": "Resolves the name and reads the balance at a numbered block. How it is worked out: ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent. Read from: public and archive RPC of fourteen EVM chains and Sepolia; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana and Tron RPC.",
+   "access_url": "https://gantang.aimanmalib.com/m/wallet-balance",
+   "pasangan": [
+    {
+     "intent": "WALLET_BALANCE_CHECK_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 5,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 290,
+      "skor": 0.5,
+      "masa": "2026-12-27T17:01:57.465231Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/wallet-balance.json",
+      "checked_at": "2026-12-26T23:04:59Z",
+      "golden_cases": 20,
+      "golden_correct": 20,
+      "judges": [
+       {
+        "judge": "adapter 965",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7148",
+   "nama": "wash-trading",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "WASH_TRADING_DETECTION_GENERAL"
+   ],
+   "why_distinct": "Finds the share of volume that only goes round in circles. How it is worked out: circular share of the volume: self-trades, two-party round trips and three-party cycles in the trades given; for a token or pool, round trips by non-contract recipients in Uniswap Swap events over a recent block window. Read from: trades written in the question; Uniswap v2 / v3 Swap events through public RPCs (Ethereum, Polygon, Base, Arbitrum).",
+   "access_url": "https://gantang.aimanmalib.com/m/wash-trading",
+   "pasangan": [
+    {
+     "intent": "WASH_TRADING_DETECTION_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 288,
+      "skor": 0,
+      "masa": "2026-12-27T09:25:52.57167Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/wash-trading.json",
+      "checked_at": "2026-12-26T21:10:21Z",
+      "golden_cases": 20,
+      "golden_correct": 20,
+      "judges": [
+       {
+        "judge": "adapter 981",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7185",
+   "nama": "weather",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "WEATHER_FORECAST_GENERAL"
+   ],
+   "why_distinct": "Sets the forecasts of two or three agencies side by side. How it is worked out: high, low and rain chance of the period asked, from the hourly forecasts of two or three agencies side by side; current temperature = nearest station reading; past days from a historical analysis. Read from: Open-Meteo (forecast and historical analysis), MET Norway, US National Weather Service, METAR station reports.",
+   "access_url": "https://gantang.aimanmalib.com/m/weather",
+   "pasangan": [
+    {
+     "intent": "WEATHER_FORECAST_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 4,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": {
+      "epoch": 291,
+      "skor": 0,
+      "masa": "2026-12-27T18:36:56.435974Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/weather.json",
+      "checked_at": "2026-12-26T23:52:09Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "adapter 980",
+        "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

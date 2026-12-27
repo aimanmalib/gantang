@@ -1,0 +1,20 @@
+# The inventory of registrations (teras/inventori.py): what the node says about each one, ready for the entry forms.
+file: rekod/inventori.json
+markers: {draft: state/inventori-draf, final: state/inventori-siap}   # tell the project that fills in the forms that the file is new
+final_from: "2026-12-31T12:00:00+08:00"   # --final is refused before this moment
+
+wallet: "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a"   # the public address that registered the services; test network only
+
+# Reading the node: public pages, no key.
+list: /api/miners?limit=5000              # every live registration; the default limit cuts the list short
+miner: /api/miners/{id}
+scores: /scores?miner={slug}&limit=100    # scoring rows of one service, newest first
+readers: 4                                # requests at the same time
+tries: 6
+pause_s: 5                                # after a 429 or a failed request, times the number of the try
+timeout_s: 60
+
+claimed: [active]                         # states of a registration that are entered in the forms
+listed: [active, rejected]                # states that get a unit; every other state is named under `waiting`
+refused: rejected                         # the node's word for a refused registration or intent
+why: "{does} How it is worked out: {compute}. Read from: {sources}."

@@ -1,0 +1,153 @@
+"""The inventory of registrations. No network: the node is a dictionary of recorded shapes."""
+import datetime as dt
+import json
+
+import httpx
+import pytest
+
+from teras import inventori
+from teras.tetapan import ROOT
+
+CFG = inventori.settings() | {"readers": 2}
+WALLET = CFG["wallet"]
+READ_AT = "2026-12-27T19:49:41+00:00"
+
+
+def checked(intent, state, asked=5, passed=0):
+    return {"intent_id": intent, "state": state, "basis": "graded", "asked": asked, "answered": asked, "graded": asked, "passed": passed}
+
+
+def miner(number, slug, status, *tests, wallet=WALLET):
+    return {"registration_id": number, "slug": slug, "miner_address": wallet.lower(), "activation_status": status,
+            "supported_intents": [row["intent_id"] for row in tests], "validation": list(tests)}
+
+
+def score(intent, epoch, value, why=""):
+    return {"intent_id": intent, "epoch_id": epoch, "score": value, "failure_reason": why, "scored_at": f"epoch {epoch}"}
+
+
+NODE = {
+    "invoice-match": (miner(1, "a", "active", checked("INVOICE", "approved", 5, 4)), [score("INVOICE", 289, 0.2), score("INVOICE", 291, 0.9), score("INVOICE", 290, 0.4)]),
+    "tls-cert": (miner(2, "b", "active", checked("CERT", "inconclusive", 0)), []),
+    "tx-receipt": (miner(3, "c", "active", checked("TX", "queued", 0), checked("TRANSFER", "rejected", 5, 1)), [score("TX", 291, 0, "timeout")]),
+    "url-lists": (miner(4, "d", "rejected", checked("URL", "rejected", 5, 2)), []),
+    "route-eta": (miner(5, "e", "pending", checked("ROUTE", "queued", 0)), []),
+}
+
+
+def node(changes=None, listed=(1, 2, 3)):
+    held = {**NODE, **(changes or {})}
+
+    def get(path):
+        if path == CFG["list"]:
+            others = [{"id": "9", "wallet_address": "0x" + "1" * 40, "activation_status": "active"}]
+            return others + [{"id": str(n), "wallet_address": WALLET.lower(), "activation_status": "active"} for n in listed]
+        for row, scores in held.values():
+            if path == CFG["miner"].format(id=row["registration_id"]):
+                return {"miner": row}
+            if path == CFG["scores"].format(slug=row["slug"]):
+                return {"scores": scores}
+        raise AssertionError(path)
+    return get
+
+
+def build(**more):
+    return inventori.build({name: row["registration_id"] for name, (row, _) in NODE.items()}, node(**more), CFG, READ_AT)
+
+
+def units(found):
+    return {one["nama"]: one for one in found["units"]}
+
+
+def test_an_undecided_pair_is_claimed_in_the_words_of_the_node():
+    one = units(build())["tls-cert"]
+    assert (one["dituntut"], one["intent"]) == (True, ["CERT"])
+    row = one["pasangan"][0]
+    assert (row["ujian_nod"], row["ditanya"], row["dinilai"], row["skor_epoch"]) == ("inconclusive", 0, 0, None)
+
+
+def test_a_refused_registration_is_listed_and_not_claimed():
+    found = build()
+    one = units(found)["url-lists"]
+    assert (one["keadaan"], one["dituntut"], one["pasangan"][0]["ujian_nod"]) == ("rejected", False, "rejected")
+    assert found["counts"]["active"] == 3 and found["counts"]["refused"] == 1
+
+
+def test_a_refused_intent_of_an_active_service_is_not_claimed():
+    one = units(build())["tx-receipt"]
+    assert one["intent"] == ["TX"] and [row["intent"] for row in one["pasangan"]] == ["TX", "TRANSFER"]
+
+
+def test_a_waiting_registration_is_named_and_is_no_unit():
+    found = build()
+    assert found["waiting"] == {"route-eta": "5 pending"} and "route-eta" not in units(found)
+
+
+def test_the_counts_add_up():
+    assert build()["counts"] == {"registered": 5, "active": 3, "waiting": 1, "refused": 1, "claimed_pairs": 3,
+                                 "pairs_by_test": {"approved": 1, "inconclusive": 1, "queued": 1, "rejected": 1}}
+
+
+def test_the_score_is_the_one_of_the_latest_epoch_and_a_failed_call_says_why():
+    found = units(build())
+    first = found["invoice-match"]["pasangan"][0]
+    assert (first["lulus"], first["dinilai"]) == (4, 5)
+    assert first["skor_epoch"] == {"epoch": 291, "skor": 0.9, "masa": "epoch 291"}
+    assert found["tx-receipt"]["pasangan"][0]["skor_epoch"] == {"epoch": 291, "skor": 0, "masa": "epoch 291", "gagal": "timeout"}
+
+
+def test_our_own_check_stands_beside_every_pair():
+    held = json.loads((ROOT / "rekod" / "gerbang" / "tls-cert.json").read_text(encoding="utf-8"))
+    ours = units(build())["tls-cert"]["pasangan"][0]["rekod_gerbang"]
+    assert ours["fail"] == "rekod/gerbang/tls-cert.json" and ours["golden_cases"] == held["golden"]["cases"]
+    assert ours["judges"] == [{"judge": run["judge"], "passed": run["passed"], "total": run["cases"]} for run in held["judge"]["runs"]]
+    assert inventori.gate_record("no-such-service") is None
+
+
+@pytest.mark.parametrize("listed", [(1, 2), (1, 2, 3, 7)])
+def test_a_count_that_differs_from_the_list_of_the_node_is_refused(listed):
+    with pytest.raises(inventori.Refused, match="different: [37]$"):
+        build(listed=listed)
+
+
+def test_a_registration_of_another_wallet_is_refused():
+    stranger = miner(2, "b", "active", checked("CERT", "approved"), wallet="0x" + "2" * 40)
+    with pytest.raises(inventori.Refused, match="another wallet.*tls-cert"):
+        build(changes={"tls-cert": (stranger, [])})
+
+
+def patient(*codes):
+    left, waits = list(codes), []
+    client = httpx.Client(base_url="https://node.example", transport=httpx.MockTransport(lambda _: httpx.Response(left.pop(0), json={"ok": 1})))
+    return inventori.reader(CFG | {"tries": 3, "pause_s": 5}, client, waits.append), waits
+
+
+def test_a_busy_node_is_asked_again_and_a_silent_one_stops_the_inventory():
+    get, waits = patient(429, 503, 200)
+    assert get("/x") == {"ok": 1} and waits == [5, 10]
+    get, _ = patient(429, 429, 429)
+    with pytest.raises(inventori.Refused, match="HTTP 429"):
+        get("/x")
+
+
+def test_only_the_marker_asked_for_is_written(tmp_path):
+    inventori.write(build(), CFG, tmp_path)
+    draft, final = (tmp_path / CFG["markers"][kind] for kind in ("draft", "final"))
+    assert json.loads(draft.read_text(encoding="utf-8"))["active"] == 3 and not final.exists()
+    inventori.write(build(), CFG, tmp_path, final=True)
+    assert final.exists()
+
+
+def test_the_final_marker_waits_for_its_hour():
+    hour = dt.datetime.fromisoformat(CFG["final_from"])
+    assert inventori.too_early(CFG, hour - dt.timedelta(seconds=1)) and not inventori.too_early(CFG, hour)
+
+
+def test_the_committed_inventory_agrees_with_itself():
+    found = json.loads((ROOT / CFG["file"]).read_text(encoding="utf-8"))
+    assert found["counts"] == inventori.counts(found["units"], found["waiting"], CFG)
+    assert found["active_on_node_list"] == found["counts"]["active"]
+    assert len({one["why_distinct"] for one in found["units"]}) == len(found["units"])
+    for one in found["units"]:
+        assert one["dituntut"] == (one["keadaan"] in CFG["claimed"])
+        assert all((ROOT / row["rekod_gerbang"]["fail"]).is_file() for row in one["pasangan"] if row["rekod_gerbang"])

@@ -655,3 +655,12 @@
 - `route-eta` was sent again to the network (update of 7326) at 19:09 UTC. `python -m teras.pantau --open` then read three services with a refusal and none without an action. The network has not decided yet.
 - Since the eighth release several services became live by a check that gave no decision, among them `vuln-triage`, `threat-ip`, `payment-id` and `travel-disruption`. Of 50 registrations 44 are active, three
   wait for their first decision and three are refused.
+
+## 27 December 2026: the inventory
+
+- `python -m teras.inventori` reads every registration, its test and its scores from the node and writes `rekod/inventori.json` (decision D66). Nothing was released: the API does not read the file.
+- Reading of 19:49 UTC: 50 registrations, 44 active, 4 waiting, 2 refused. The list of the node for the wallet also holds 44 active ones. Of the 49 claimed pairs of service and intent 25 are approved, 20
+  inconclusive with no question asked, and 4 in the queue.
+- `route-eta` counted as refused in the ninth release's entry; since it was sent again it waits.
+- `ujian/test_tiba.py` has two cases that mix knots with kilometres and nautical miles with km/h. Before, both figures of the only case in knots used the same constant, so a wrong one cancelled out.
+- The full gate passed on a copy of the working tree (4,773 tests), and the nine deploy tests on the host. 15 faults put into copies, one at a time, each turned a test red.

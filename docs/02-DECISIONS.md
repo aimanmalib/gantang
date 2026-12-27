@@ -865,3 +865,17 @@ The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:0
 - **Not done.** Trains and buses without stated figures, live or past traffic: still no source without a key.
 - **What would refute the cause.** A third refusal. At most two of the logged questions carry figures of their own, so this repair and the places together have to turn one more answer. After a third refusal
   the service is not repaired again.
+
+## D66. The inventory claims every active registration and says how the network tested it
+
+`rekod/inventori.json` is written by `python -m teras.inventori` from a fresh reading of the node, and it is the only source of the numbers in the entry forms, the README and the page.
+
+- **What is claimed.** Every registration the node calls `active`. Beside each intent stand the node's own word (`approved`, `inconclusive`, `queued`), the questions it asked, graded and passed, and the
+  score of the latest epoch. An `inconclusive` test asked no question; the service is live and can be routed to, and the documentation of the network says the state does not count against it. Leaving those out would hide
+  services that work; claiming them without the word would claim a test that never took place.
+- **What is not claimed.** A `rejected` registration is listed with `dituntut: false`. A refused intent of an active service stays under `pasangan` and is left out of `intent`. A registration that waits for
+  its first decision is only named under `waiting`.
+- **Two readings have to agree.** The active registrations of our own record are compared with those the node lists for the wallet. A difference, a registration under another wallet or a page that cannot be read
+  stops the run, and the older file stays.
+- **Our own check covers the service, not the intent.** `rekod_gerbang` is the same for both intents of a service. The judge in it is the foundation model or the adapter that was active for the first intent; the name is given.
+- **Draft and final.** The draft marker may be written at any time. The final one is refused before the hour in `config/inventori.yaml`.

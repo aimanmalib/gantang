@@ -22,7 +22,9 @@ NO_MAP = {}
     ("A truck has driven 120 miles of a 300 mile route at 60 mph. How long until it arrives?", 10800),
     ("A train covers 300 km in 2 hours 30 minutes with a 10 minute delay. How long is the trip?", 9600),
     ("The bus leaves Penang at 8:00 and arrives in Kuala Lumpur at 12:30. How long is the journey?", 16200),
-    ("By sea at 14 knots, distance 10,500 nautical miles: how many days?", 2700000)])
+    ("By sea at 14 knots, distance 10,500 nautical miles: how many days?", 2700000),
+    ("A ferry covers 185.2 km at 20 knots. How long is the trip?", 18000),                 # 20 knots = 37.04 km/h; both units, so the length of the
+    ("A ship sails 100 nautical miles at 37.04 km/h. How long is the trip?", 18000)])      # nautical mile no longer cancels out
 def test_the_journey_is_added_up(question, seconds):
     body = ask("route-eta", question, NO_MAP)
     assert (body["duration"], body["confidence"], body["evidence"]) == (seconds, 0.99, [])
