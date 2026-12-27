@@ -122,3 +122,26 @@ def test_figures_that_do_not_make_a_pair_change_nothing(more):
 
 def test_the_reserve_names_what_it_replaces():
     assert BUILT["route-eta"].entry["replaces"] in {entry["name"] for entry in services()}
+
+
+CITIES = {"London": [row("London", 51.51, -0.13, people=8961989)], "Park": [row("Park", 39.1, -100.3, "US", people=150)], "Heathrow": TOWNS["Heathrow"]}
+
+
+def cities(**more):
+    return world(**({"open-meteo-places": lambda params, path, payload: {"results": CITIES.get(params["name"], [])}} | more))
+
+
+@pytest.mark.parametrize("written", ["central London", "Central London", "the centre of London", "city center of London", "Inner London"])
+def test_the_middle_of_a_city_is_the_city(written):
+    body = ask("route-eta", f"How long does it take to get from Heathrow to {written} by car?", cities())
+    assert body["destination_coordinates"] == [51.51, -0.13] and body["origin"].startswith("London Heathrow Airport")
+
+
+def test_central_park_is_not_the_town_of_park():
+    body = ask("route-eta", "ETA from JFK to Central Park", cities(wikipedia=articles((1, "Central Park", 40.78, -73.97))))
+    assert body["destination"] == "Central Park"
+
+
+def test_every_airport_known_by_a_plain_name_is_in_the_file():
+    for name, code in BUILT["route-eta"].entry["options"]["airport_names"].items():
+        assert name in alamat.cuaca.fold(alamat.airports()[code]["name"]) or name == "klia"

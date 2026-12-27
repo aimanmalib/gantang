@@ -12,6 +12,7 @@ from teras.tetapan import ROOT
 AIRPORT = re.compile(r"\b(?:air\s?port|aerodrome|airfield)\b", re.I)
 CODE = re.compile(r"^([A-Z]{3})(?:\s+(?i:(?:international\s+)?airport))?$")
 NOT_NAMED = re.compile(r"\b(?:the|air\s?port|aerodrome|airfield|international|intl|terminal\s+\w+)\b", re.I)
+MIDDLE = re.compile(r"^(?:central|inner|(?:the\s+)?(?:city\s+)?cent(?:re|er)\s+of)\s+(?=\S)", re.I)
 JSON_MARKS = re.compile(r"[{}\"'\[\]]")
 
 
@@ -53,6 +54,17 @@ async def town(client, written):
     """(Place, reading) when the text gives coordinates or is the name of a town; (None, None) otherwise."""
     place, reading = await cuaca.find(client, written)
     return (place, reading) if place and (reading is None or same_town(written, place.name)) else (None, None)
+
+
+async def middle(client, written, people):
+    """(Place, reading) of the city in "central London". Only a city of `people` or more counts: "Central Park" is not the town of Park."""
+    city = MIDDLE.sub("", written)
+    if city == written:
+        return None, None
+    place, reading = await town(client, city)
+    rows = reading.json().get("results") or [] if place and reading else []
+    large = any((row.get("population") or 0) >= people and round(row["latitude"], 2) == round(place.lat, 2) for row in rows)
+    return (place, reading) if large else (None, None)
 
 
 def alike(written, text):
@@ -112,9 +124,12 @@ async def spot(client, written, near, rule):
 async def both(client, origin, destination, rule):
     """([Place or None, Place or None], readings). Towns and airports are settled first: they help to tell which "Big Ben" is meant."""
     written = [JSON_MARKS.sub(" ", text).replace("lng", "lon").strip() if text[:1] in "{[" else text for text in (origin, destination)]
+    written = [rule["airport_names"].get(cuaca.fold(text), text) for text in written]
     ends, readings = [], []
     for text in written:
-        place, reading = (field, None) if (field := airport(text)) else await town(client, text)
+        place, reading = (field, None) if (field := airport(text)) else await middle(client, text, rule["city_people"])
+        if place is None:
+            place, reading = await town(client, text)
         ends.append(place)
         readings += [reading] if reading else []
     for index, text in enumerate(written):

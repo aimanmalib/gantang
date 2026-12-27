@@ -1129,6 +1129,9 @@ rizab:
       snap_max_m: 5000   # an end farther than this from any road gets no figure
       around_km: 60      # a landmark "in Chicago" lies within this of the town
       reach_km: 1500     # of several places with one name, one within this of the other end is meant
+      city_people: 100000   # "central London" is the city when it has as many inhabitants; "Central Park" is no town
+      airport_names: {heathrow: LHR, gatwick: LGW, stansted: STN, laguardia: LGA, ohare: ORD, dulles: IAD, schiphol: AMS, charlesdegaulle: CDG, orly: ORY,
+                      changi: SIN, haneda: HND, narita: NRT, klia: KUL, suvarnabhumi: BKK, pearson: YYZ, fiumicino: FCO, malpensa: MXP}   # said without "airport"
       road_share: 0.1    # a road is named when it carries this part of the way
       roads_max: 3
       costing: {auto: {use_rail_ferry: 1}}   # the shuttle trains that carry cars, such as the Channel Tunnel, are no detour
