@@ -37,9 +37,9 @@ window.Gantang.scene = function (canvas, services, onPoint, onPick) {
     const phone = document.querySelector(".phone"), beside = phone.getBoundingClientRect(), own = canvas.getBoundingClientRect();
     const free = beside.top < own.bottom - 60 && beside.left > own.left + 120 ? (beside.left - own.left) / SCALE : W;
     const words = canvas.parentElement.querySelector("figcaption").getBoundingClientRect();
-    const low = Math.min(H, (words.top - own.top) / SCALE);  // the caption may lie over the scene
+    const low = words.height ? Math.min(H, (words.top - own.top) / SCALE) : H;  // the caption may lie over the scene, or be hidden
     const w = Math.round(Math.min(free * .84, low * .92, 150)), h = Math.round(Math.min(w * 1.06, low * .68));
-    box = { w, h, x: Math.round((free - w) / 2), y: Math.round(low - h - 14), wall: Math.max(5, Math.round(w * .075)) };
+    box = { w, h, free, x: Math.round((free - w) / 2), y: Math.round(low - h - 14), wall: Math.max(5, Math.round(w * .075)) };
     pile(); paint();
   }
 
@@ -88,7 +88,7 @@ window.Gantang.scene = function (canvas, services, onPoint, onPick) {
 
   // The leveller: a round stick drawn once across the rim when the measure is full.
   function stick(t) {
-    const long = box.w * .34, from = box.x - long * .4, to = box.x + box.w - long * .7, part = 1 - Math.pow(1 - Math.min(1, t), 3);
+    const long = box.w * .34, from = box.x - long * .4, to = Math.min(box.x + box.w - long * .7, box.free - long - 3), part = 1 - Math.pow(1 - Math.min(1, t), 3);
     const x = Math.round(from + (to - from) * part), y = box.y - Math.round(box.w * .06) - 5;
     block(brush, INK, x - 1, y - 1, long + 2, 7); block(brush, WOOD[2], x, y, long, 5); block(brush, WOOD[3], x, y + 1, long, 1); block(brush, WOOD[0], x, y + 4, long, 1);
     block(brush, BRASS[1], x + 3, y, 2, 5); block(brush, BRASS[1], x + long - 5, y, 2, 5);

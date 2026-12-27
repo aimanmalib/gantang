@@ -22,8 +22,9 @@ OVERFLOW = """() => { const wide = document.documentElement.clientWidth, seen = 
   for (const node of document.querySelectorAll('body *')) { const box = node.getBoundingClientRect();
     if (box.width && !node.closest('pre, .skip, svg') && (box.right > wide + 1 || box.left < -1)) seen.push(node.tagName + '.' + node.className); }
   return [document.documentElement.scrollWidth, wide, seen.slice(0, 5)]; }"""
+OPEN_ALL = "document.querySelectorAll('.row').forEach((row) => { row.open = true; })"
 PREVIEW = """.top nav, .language, form, .phone, figcaption { display: none !important } .hero { min-height: 566px !important }
-  .pitch { padding: 60px 40px 0 56px !important } .lede { font-size: 24px } h1 { font-size: 92px }"""
+  .pitch { padding: 60px 40px 0 56px !important } .lede { font-size: 23px } h1 { font-size: 84px }"""
 
 
 async def view(play, webkit, base, folder, wrong, size, language, theme):
@@ -43,6 +44,7 @@ async def view(play, webkit, base, folder, wrong, size, language, theme):
     await picture("")
     await page.locator(".row summary").first.click()
     await picture("-penuh", full_page=True)
+    await page.evaluate(OPEN_ALL)  # every service, not only the first
     scroll, wide, seen = await page.evaluate(OVERFLOW)
     if scroll > wide or seen:
         wrong.append(f"{name}: {scroll} > {wide} {seen}")

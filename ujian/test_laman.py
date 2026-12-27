@@ -1,6 +1,9 @@
 """The catalogue page: complete in both languages, true to the catalogue and to the network's verdicts, and safe to put on the public address."""
 import json
 import re
+import struct
+import zlib
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -101,6 +104,39 @@ def test_the_page_lists_what_is_live(pages, language):
     assert {attrs["href"][1:] for attrs in read.every("a") if attrs["href"].startswith("#")} <= set(names)
     ui = laman.words(language)["ui"]
     assert "Telegraph" in ui["direct"] and ui["direct"].split(".")[0] in pages[language]
+
+
+def colours(png):
+    """How often each colour occurs in an 8-bit PNG without interlace."""
+    width, height, depth, kind, _, _, interlace = struct.unpack(">IIBBBBB", png[16:29])
+    assert (depth, interlace) == (8, 0) and kind in (2, 6)
+    at, packed, step = 8, b"", 3 if kind == 2 else 4
+    while at < len(png):
+        size, name = struct.unpack(">I4s", png[at:at + 8])
+        packed += png[at + 8:at + 8 + size] if name == b"IDAT" else b""
+        at += size + 12
+    raw, line, above, count = zlib.decompress(packed), width * step, bytearray(width * step), Counter()
+    for row in range(height):
+        start = row * (line + 1)
+        rule, now = raw[start], bytearray(raw[start + 1:start + 1 + line])
+        for i in range(line) if rule else ():
+            left, up, corner = now[i - step] if i >= step else 0, above[i], above[i - step] if i >= step else 0
+            guess = left + up - corner
+            paeth = min((left, up, corner), key=lambda value: abs(guess - value))
+            now[i] = (now[i] + (0, left, up, (left + up) // 2, paeth)[rule]) & 255
+        count.update(bytes(now[i:i + 3]).hex() for i in range(0, line, step))
+        above = now
+    return count
+
+
+def test_the_preview_picture_shows_the_measure_with_grain():
+    found = colours((ROOT / "laman" / "aset" / "og.png").read_bytes())
+    scene = (ROOT / "laman" / "aset" / "sukat.js").read_text()
+    wood = re.search(r"WOOD = \[(.+?)\]", scene)[1]
+    grain = re.search(r"approved: \[(.+?)\]", scene)[1]
+    for name, tones, least in (("wood", wood, 5000), ("grain", grain, 5000)):
+        seen = sum(found[tone] for tone in re.findall(r"#(\w{6})", tones))
+        assert seen >= least, f"{name}: {seen} pixels"
 
 
 def test_the_preview_needs_no_script_and_every_file_answers(client, pages):
