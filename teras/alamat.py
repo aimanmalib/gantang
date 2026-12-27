@@ -62,7 +62,7 @@ async def middle(client, written, people):
     if city == written:
         return None, None
     place, reading = await town(client, city)
-    rows = reading.json().get("results") or [] if place and reading else []
+    rows = rows_of(reading) if place else []
     large = any((row.get("population") or 0) >= people and round(row["latitude"], 2) == round(place.lat, 2) for row in rows)
     return (place, reading) if large else (None, None)
 
@@ -121,17 +121,48 @@ async def spot(client, written, near, rule):
         raise
 
 
+def rows_of(reading):
+    return (reading.json().get("results") or []) if reading and reading.source == "open-meteo-places" else []
+
+
+async def nearer(client, written, ends, found, rule):
+    """The two ends, one of them moved when they lie farther apart than anyone drives: Boston to Manchester is meant in New Hampshire, JFK to Central Park in New York."""
+    def far(place, other):
+        return cuaca.distance_km(place.lat, place.lon, other.lat, other.lon) > rule["reach_km"]
+
+    if None in ends or not far(*ends):
+        return ends, None
+    bare = [index for index, text in enumerate(written) if "," not in text and rows_of(found[index])]
+    others = [(row["population"], index, cuaca.placed(row)) for index in bare for row in rows_of(found[index]) if cuaca.fold(row["name"]) == cuaca.fold(written[index])
+              and (row.get("population") or 0) >= rule["namesake_people"] and not far(cuaca.placed(row), ends[1 - index])]
+    if others:
+        _, index, place = max(others, key=lambda other: other[0])
+        return [place if at == index else end for at, end in enumerate(ends)], None
+    for index in bare:
+        people = next((row.get("population") or 0 for row in rows_of(found[index]) if (row["latitude"], row["longitude"]) == (ends[index].lat, ends[index].lon)), 0)
+        if people < rule["city_people"]:
+            try:
+                place, reading = await landmark(client, written[index], ends[1 - index], rule["reach_km"])
+            except SourceDown:
+                continue
+            if place:
+                return [place if at == index else end for at, end in enumerate(ends)], reading
+    return ends, None
+
+
 async def both(client, origin, destination, rule):
     """([Place or None, Place or None], readings). Towns and airports are settled first: they help to tell which "Big Ben" is meant."""
     written = [JSON_MARKS.sub(" ", text).replace("lng", "lon").strip() if text[:1] in "{[" else text for text in (origin, destination)]
     written = [rule["airport_names"].get(cuaca.fold(text), text) for text in written]
-    ends, readings = [], []
+    ends, found, readings = [], [], []
     for text in written:
         place, reading = (field, None) if (field := airport(text)) else await middle(client, text, rule["city_people"])
         if place is None:
             place, reading = await town(client, text)
         ends.append(place)
-        readings += [reading] if reading else []
+        found.append(reading)
+    ends, reading = await nearer(client, written, ends, found, rule)
+    readings += [held for held in (*found, reading) if held]
     for index, text in enumerate(written):
         if ends[index] is None and re.search(r"\w{2}", text):
             ends[index], reading = await spot(client, text, ends[1 - index], rule)

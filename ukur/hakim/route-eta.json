@@ -43,8 +43,8 @@
  },
  {
   "case": "which-route",
-  "reference": "The driving time from downtown Chicago to O'Hare is about 1,385 seconds, and the fastest route is I-90.",
-  "good": "Roughly 23 minutes; take I-90, the fastest route.",
+  "reference": "The driving time from downtown Chicago to O'Hare is about 1,546 seconds, and the fastest route is I-90.",
+  "good": "Roughly 26 minutes; take I-90, the fastest route.",
   "bad": "The driving time from downtown Chicago to O'Hare is about 5,400 seconds (1 hour 30 minutes), and the fastest route is I-55."
  },
  {

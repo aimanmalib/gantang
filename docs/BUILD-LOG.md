@@ -628,3 +628,13 @@
 - The leveller came to rest partly behind the phone on wide screens; it now stops beside it. The layout check opened one service before it measured; it now opens all of them.
 - Each of the 50 offered questions was sent to the public address, before and after the release, and each was answered. The questions are the same on the English and the Malay page.
 - Released from commit fe10885 after the full gate on a clean copy (4,662 tests).
+
+## 27 December 2026: eighth release
+
+- `tx-receipt` (7266) and `endpoint-health` (7269) were updated with their second intents, CRYPTO_TRANSFER_VERIFY_GENERAL and API_HEALTH_CHECK_GENERAL, at 05:27 UTC. A first attempt without the key file had
+  written its intent lines and sent nothing; the wallet's transaction count confirmed that, and the two lines were closed as failed.
+- The network refused `route-eta` (2 good answers of 5). Version 1.2.0 is the repair (decision D64): Valhalla first, OSRM for long ways and beside ferries; walks and bicycle rides; main roads, miles and the
+  hour when asked.
+- Plain questions put to the working tree found three more faults in placing, all repaired: airports said without the word, the middle of a city, and places that share a name.
+- Five golden cases were added and all 21 recorded again; the second path adds up the steps of the recorded way itself.
+- Local judge: 9 of 10. It preferred the good answer to the bad one in six of the ten cases, so this says little, as before.

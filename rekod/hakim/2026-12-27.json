@@ -3,79 +3,6 @@
  "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
  "runs": [
   {
-   "service": "route-eta",
-   "judge": "adapter 1102",
-   "adapter_hash": "98fc23e7b426440567691f29ea3fdfbc24b1ef49026a2f217e4b31c4dc2701c1",
-   "answers_sha256": "192d8e5b835829b04e4c7a560aa54ce276da96ce844ca5339e97cd83e8329b3c",
-   "load_s": 8.1,
-   "seconds_per_text": 0.92,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 6,
-   "rows": [
-    {
-     "case": "london-manchester",
-     "ours": 4.7654,
-     "good": -1.0979,
-     "bad": 1.9323
-    },
-    {
-     "case": "params-only",
-     "ours": 2.2972,
-     "good": -0.388,
-     "bad": -1.4206
-    },
-    {
-     "case": "reversed-order",
-     "ours": 1.8362,
-     "good": 3.3018,
-     "bad": -6.7882
-    },
-    {
-     "case": "penang",
-     "ours": 0.1264,
-     "good": -3.8494,
-     "bad": -2.0256
-    },
-    {
-     "case": "between",
-     "ours": 6.9617,
-     "good": 2.2191,
-     "bad": 1.4445
-    },
-    {
-     "case": "sydney-canberra",
-     "ours": 0.6834,
-     "good": 2.4572,
-     "bad": -0.2654
-    },
-    {
-     "case": "channel-tunnel",
-     "ours": 4.9124,
-     "good": -0.5258,
-     "bad": -1.2681
-    },
-    {
-     "case": "airport-to-square",
-     "ours": 3.6382,
-     "good": 0.1203,
-     "bad": -1.434
-    },
-    {
-     "case": "leaving-at",
-     "ours": 2.0785,
-     "good": -1.3489,
-     "bad": 0.9146
-    },
-    {
-     "case": "own-figures",
-     "ours": 0.1837,
-     "good": -2.8216,
-     "bad": 0.8842
-    }
-   ]
-  },
-  {
    "service": "tx-receipt",
    "judge": "foundation",
    "adapter_hash": null,
@@ -218,6 +145,79 @@
      "ours": -4.1745,
      "good": -11.1027,
      "bad": 4.7484
+    }
+   ]
+  },
+  {
+   "service": "route-eta",
+   "judge": "adapter 1102",
+   "adapter_hash": "98fc23e7b426440567691f29ea3fdfbc24b1ef49026a2f217e4b31c4dc2701c1",
+   "answers_sha256": "2c2e4d6e3c19fe15b0706d9227c48e79bfab6a0119665bbb31d33c109321083e",
+   "load_s": 11.0,
+   "seconds_per_text": 2.89,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 6,
+   "rows": [
+    {
+     "case": "london-manchester",
+     "ours": 3.4764,
+     "good": -0.787,
+     "bad": 0.7703
+    },
+    {
+     "case": "params-only",
+     "ours": 2.5617,
+     "good": -0.4908,
+     "bad": -1.2536
+    },
+    {
+     "case": "reversed-order",
+     "ours": 3.0012,
+     "good": 0.3855,
+     "bad": -8.0281
+    },
+    {
+     "case": "between",
+     "ours": 6.592,
+     "good": 2.3333,
+     "bad": 0.8943
+    },
+    {
+     "case": "channel-tunnel",
+     "ours": 4.9124,
+     "good": -0.5258,
+     "bad": -1.2681
+    },
+    {
+     "case": "airport-to-square",
+     "ours": 1.6967,
+     "good": -6.224,
+     "bad": -1.0086
+    },
+    {
+     "case": "leaving-at",
+     "ours": 8.3167,
+     "good": 5.3216,
+     "bad": -1.1962
+    },
+    {
+     "case": "which-route",
+     "ours": 8.5941,
+     "good": 1.749,
+     "bad": 2.3944
+    },
+    {
+     "case": "how-far",
+     "ours": 4.8646,
+     "good": 6.1642,
+     "bad": 2.8851
+    },
+    {
+     "case": "on-foot",
+     "ours": -0.4522,
+     "good": 0.4101,
+     "bad": 2.7305
     }
    ]
   }

@@ -26,6 +26,7 @@ PLACE = r"([^?;!\n]{2,80}?)"
 PAUSE = r"(?=\s+(?:at|on|around|by|now|and|for|to|heading|going|bound|right|today|tomorrow|this)\b|\s*(?-i:[;.]|,(?!\s*[A-Z])))"
 PAIRS = [re.compile(rf"\bfrom\s+{PLACE}\s+to\s+{PLACE}{END}", re.I), re.compile(rf"\bbetween\s+{PLACE}\s+and\s+{PLACE}{END}", re.I)]
 REVERSED = re.compile(rf"\b(?:to|reach|get\s+to|arrive\s+(?:in|at))\s+{PLACE}\s+from\s+{PLACE}{END}", re.I)
+APART = re.compile(rf"\bhow\s+far\s+(?:away\s+)?is\s+(?!it\b){PLACE}\s+(?:away\s+)?from\s+{PLACE}(?:,\s+(?=in\b|by\b)|{END})", re.I)
 LEAVING = re.compile(
     rf"\b(?:leav(?:e|es|ing)|depart(?:s|ing)?(?:\s+from)?|start(?:s|ing)?\s+(?:in|from|at)"
     rf"|set(?:s|ting)?\s+off\s+from|(?:I['\u2019]?m|I\s+am|we['\u2019]?re|we\s+are)\s+(?:in|at))\s+{PLACE}{PAUSE}",
@@ -68,6 +69,8 @@ def ends_in(question, size=600):
 
 
 def ends_of(text):
+    if found := APART.search(text):
+        return found[1].strip(" ,"), found[2].strip(" ,")
     found = REVERSED.search(text)
     if found and not re.search(r"\bto\b", found[2], re.I):  # "to drive from A to B" is the usual order after all
         return found[2].strip(" ,"), TRAVEL.sub("", found[1]).strip(" ,")

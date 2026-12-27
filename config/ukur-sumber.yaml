@@ -449,7 +449,7 @@ probes:
     expect: match
   valhalla:
     source: valhalla
-    path: '?json={"locations":[{"lat":52.51704,"lon":13.38886},{"lat":52.52941,"lon":13.39763}],"costing":"auto","shape_format":"no_shape"}'
+    path: '?json=%7B%22locations%22:%5B%7B%22lat%22:52.51704,%22lon%22:13.38886%7D,%7B%22lat%22:52.52941,%22lon%22:13.39763%7D%5D,%22costing%22:%22auto%22,%22shape_format%22:%22no_shape%22%7D'
     expect: '"summary"'
   osrm:
     source: osrm

@@ -104,10 +104,14 @@ async def looked_up(client, city, country, region, rest):
         return None, reading
     weight = settings()["city_weight"]  # Singapore the city, not the country; Penang the state, not a village elsewhere
     best = max(same, key=lambda row: ((row.get("population") or 0) * (weight if row["feature_code"].startswith("PPL") else 1), row["feature_code"].startswith("PPL")))
-    state = f", {best['admin1']}" if best.get("country_code") == "US" and best.get("admin1") else ""
-    land = best.get("country") or best.get("country_code", "")
-    return Place(", ".join(dict.fromkeys(part for part in (f"{best['name']}{state}", land) if part)), best["latitude"], best["longitude"],
-                 best.get("country_code", "")), reading
+    return placed(best), reading
+
+
+def placed(row):
+    """The Place of one row of the gazetteer."""
+    state = f", {row['admin1']}" if row.get("country_code") == "US" and row.get("admin1") else ""
+    land = row.get("country") or row.get("country_code", "")
+    return Place(", ".join(dict.fromkeys(part for part in (f"{row['name']}{state}", land) if part)), row["latitude"], row["longitude"], row.get("country_code", ""))
 
 
 @dataclass(frozen=True)

@@ -39,7 +39,8 @@ def world(**more):
     ("Route: Seattle -> Portland, ETA?", ("Seattle", "Portland")),
     ("NYC to Boston ETA", ("NYC", "Boston")), ("Washington, DC to Philadelphia, PA driving time", ("Washington, DC", "Philadelphia, PA")),
     ("I need to reach Melbourne from Sydney by car, how long?", ("Sydney", "Melbourne")),
-    ("How long is the drive to Manchester?", None), ("How long is the trip to Leeds?", None)])
+    ("How far is Manchester from Liverpool by road, in miles?", ("Manchester", "Liverpool")), ("How far is Leeds from York?", ("Leeds", "York")),
+    ("How far is it from Leeds to York?", ("Leeds", "York")), ("How long is the drive to Manchester?", None), ("How long is the trip to Leeds?", None)])
 def test_the_two_ends_of_a_sentence(question, pair):
     assert route_eta.ends_in(question) == pair
 
@@ -140,6 +141,29 @@ def test_the_middle_of_a_city_is_the_city(written):
 def test_central_park_is_not_the_town_of_park():
     body = ask("route-eta", "ETA from JFK to Central Park", cities(wikipedia=articles((1, "Central Park", 40.78, -73.97))))
     assert body["destination"] == "Central Park"
+
+
+def test_a_park_near_the_town_of_park_is_still_the_park():
+    body = ask("route-eta", {"origin": "39.0,-98.0", "destination": "Central Park"}, cities(wikipedia=articles((1, "Central Park", 39.5, -98.5))))
+    assert body["destination_coordinates"] == [39.5, -98.5]
+
+
+NAMES = {"Boston": [row("Boston", 42.36, -71.06, "US", people=650000), row("Boston", 52.97, -0.03, people=45000)],
+         "Manchester": [row("Manchester", 53.48, -2.24, people=550000), row("Manchester", 43.0, -71.45, "US", people=115000)],
+         "Central Park": [row("Central Park", 46.97, -123.69, "US", people=2685)], "New York": [row("New York", 40.71, -74.01, "US", people=8000000),
+                      row("New York", 53.08, -0.14)],
+         "Paris": [row("Paris", 48.85, 2.35, "FR", people=2100000)]}
+
+
+@pytest.mark.parametrize(("question", "ends"), [
+    ("ETA from Boston to Manchester", ([42.36, -71.06], [43.0, -71.45])), ("ETA from Manchester to Boston", ([43.0, -71.45], [42.36, -71.06])),
+    ("ETA from JFK to Central Park", ([40.639447, -73.779317], [40.78, -73.97])), ("ETA from Paris to New York", ([48.85, 2.35], [40.71, -74.01])),
+    ("ETA from Boston to Manchester, GB", ([52.97, -0.03], [53.48, -2.24]))])
+def test_of_two_places_with_one_name_the_one_within_reach_is_meant(question, ends):
+    """Boston to Manchester, GB starts at the English Boston: the other one is over the sea."""
+    held = world(wikipedia=articles((1, "Central Park", 40.78, -73.97)), **{"open-meteo-places": lambda params, path, payload: {"results": NAMES.get(params["name"], [])}})
+    body = ask("route-eta", question, held)
+    assert [[round(part, 2) for part in body[key]] for key in ("origin_coordinates", "destination_coordinates")] == [[round(part, 2) for part in end] for end in ends]
 
 
 def test_every_airport_known_by_a_plain_name_is_in_the_file():

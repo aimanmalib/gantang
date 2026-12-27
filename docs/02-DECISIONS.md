@@ -826,3 +826,20 @@ cause named then (the wording) is refuted. It is not repaired a fourth time.
 - **Open refusals.** `python -m teras.pantau --open` lists each refused intent whose service was neither updated after the decision nor replaced by a registered service, and exits with 1 when there is one.
 - **Second intents.** The descriptors released with this decision add CRYPTO_TRANSFER_VERIFY_GENERAL to `tx-receipt` and API_HEALTH_CHECK_GENERAL to `endpoint-health` (D61: an update of a live service
   leaves it live). The two updates are sent once six hours have passed since the first intent was approved. Before that `tx-receipt` learned amounts with a bound: "at least 10 USDC" was answered with no when 13 had arrived.
+
+## D64. route-eta computes with Valhalla first, and answers what was asked about the way
+
+The network refused `route-eta` (7326) on 27 December 2026 at 04:56 UTC: it answered 5 of 5 and 2 of the 5 were good enough. The five questions are not known, because the log of the container ended with the
+next release. What could be measured was the answers to plain questions, and three weaknesses were found.
+
+- **The figure.** OSRM's public server gave 16,951 seconds from New York to Boston, 25,660 from Los Angeles to San Francisco and 18,975 from Chicago to Detroit. Valhalla, run by the same association on the
+  same map, gives 13,159, 22,453 and 15,589 for almost the same distances. In Europe the two agree within minutes. We hold no measured travel times, so that Valhalla is nearer to the clock is a
+  judgement: 344 km at 73 km/h is slow for a motorway. The model is asked first; OSRM is asked when Valhalla does not answer or the way is longer than the 1,500 km it accepts.
+- **Ferries and shuttle trains.** Valhalla needs almost six hours from London to Brussels, OSRM four hours and 38 minutes. When such a step is on the way both are asked and the faster is given.
+- **What was asked.** The network describes the intent as "travel time, distance or the route itself". 1.2.0 names the main roads when the question asks for the route, gives miles when it asks how far, and gives
+  the hour of arrival or departure when it asks when. A walk or a bicycle ride is computed as one; before, both got the time of a car.
+- **Where a place is.** "Heathrow" was a town in Florida, "central London" a reef, "Central Park" a town in Washington. A short list in `config/servis.yaml` holds airports that are said without the word;
+  "central" before a city of 100,000 is the city; when two ends lie more than 1,500 km apart, a namesake near the other end is meant (Boston to Manchester stays in New England).
+- **Not done.** Live traffic, trains and buses: no source without a key. A question for them gets the time by car, and `limits` says so.
+- **What would refute the cause.** A second refusal. Then the figure and the wording are not the reason, and the next step is to read the outlines in the log saved before each release.
+- **Second intents.** The two updates of D63 were sent at 05:27 UTC. The network put the first intent of each service back in its queue and kept both services active.
