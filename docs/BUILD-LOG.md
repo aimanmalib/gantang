@@ -678,3 +678,11 @@
 - The column was called "My check before registration", but `rekod/gerbang/` keeps the newest run. For 47 of the 50 services that run is later than the first registration in our own record, so the heading was wrong.
 - It is now "My latest check". The text below the table says when the check is repeated, and the README gives the time of the first and the last of these runs. A test turns red when the older wording comes back.
 - No figure of the table changed and nothing was released.
+
+## 28 December 2026: the reliability record
+
+- `rekod/kebolehpercayaan.json` and a block under Limits in both README files (decision D68). Nothing was released: the API does not read the file.
+- Monitor, 26 December 15:05 to 27 December 23:28 UTC: 390 rounds, 390 up, 95% of the requests within 0.25 s.
+- The first capacity run was thrown away because the tool was wrong: it computed the expected answer of `sla-math` without a client, failed, and counted 20 right replies as errors. The tool now stops when it
+  cannot compute the answer itself, and a test holds that case.
+- The second run is the one in the record: 59 of 60 right, one request without a connection. It was not repeated for a better figure. The search for the cause is in D68.

@@ -1,0 +1,4 @@
+{
+ "record": "rekod/kebolehpercayaan.json",
+ "capacity": {"at_once": 20, "services": ["invoice-match", "sla-math", "test-regression"], "request_timeout_s": 25, "shell_timeout_s": 180}
+}

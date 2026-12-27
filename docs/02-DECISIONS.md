@@ -892,3 +892,16 @@ The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:0
 - **The pictures are real replies** of the public page, taken by `skrip/gambar_laman.py`. The page counts services and the README counts pairs of service and intent, so 22 and 25 approved do not contradict each other.
 - **The logo is the mark of the page** (`laman/aset/tanda.svg`); a test keeps the two the same.
 - **CI** runs the gate, parses the script of the README under bash 3.2 and compares the README with the records. It needs no key.
+
+## D68. Reliability is counted from the log, and the failed request stays in
+
+`skrip/kebolehpercayaan.py` writes `rekod/kebolehpercayaan.json` from the log of the outside monitor. `--check` counts the same period of the log again. `skrip/readme.py` puts the figures into both README files.
+
+- **A round without a reading is not a round that was up.** Rounds in which the outside machine could not be reached are counted apart, and the README names them when there are any. Percentages are rounded
+  down, so one failure never becomes 100.
+- **The capacity is one measurement** of 60 requests, 20 at once to each of three services. A reply is right only when its answer is word for word the one this repository computes.
+- **One of the 60 requests failed and the figure was kept.** It waited 25 seconds without a connection; the service had logged the other 19 of its 20. Further bursts of 20 from the same machine, on
+  27 December 2026 with `curl`, showed where: with the name looked up 7 of 480 connections failed, and with the address given 10 of 480, so it is not the name lookup. In the next run 9 of 280 failed on port 443, none
+  of 280 on port 80 of the same server, and none of 280 at another site. The fault lies before the services, on the way to or in the shared proxy at port 443. The cause is not known.
+- **What it means.** The monitor opens three connections at a time and had no failure in 1,170 requests. A caller that opens many at the same moment can lose a few of them.
+- **These requests went straight to the server.** They are not use through the network and are not counted as such.

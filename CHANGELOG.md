@@ -6,5 +6,6 @@
 - The catalogue page in English and Malay, with a question ready for every service.
 - The registration tool, the watch on the node's decisions and the inventory in `rekod/inventori.json`.
 - `skrip/readme.py` fills the figures of the README from the records.
+- `skrip/kebolehpercayaan.py` writes the reliability record from the log of the outside monitor, with one capacity measurement.
 
 What was released when, and what went wrong, is in the [build log](docs/BUILD-LOG.md).

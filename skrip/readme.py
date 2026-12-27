@@ -3,7 +3,7 @@
     uv run python skrip/readme.py           # writes the blocks between <!-- figures:NAME --> and <!-- /figures -->
     uv run python skrip/readme.py --check   # exit 1 when a file does not say what the records say
 
-Run it after `python -m teras.inventori`. The words are in config/readme.json; everything outside the blocks is written by hand.
+Run it after `python -m teras.inventori` or `python skrip/kebolehpercayaan.py`. The words are in config/readme.json; everything outside the blocks is written by hand.
 """
 import datetime as dt
 import json
@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import yaml  # noqa: E402
+
 from teras import inventori  # noqa: E402
 from teras.tetapan import intents_of, services  # noqa: E402
 
@@ -23,7 +25,12 @@ BLOCK = re.compile(r"(<!-- figures:(\w+) -->\n).*?(<!-- /figures -->)", re.S)
 
 
 def records():
-    return json.loads((ROOT / inventori.settings()["file"]).read_text(encoding="utf-8"))
+    """The inventory, with the reliability record and the limits of the server beside it."""
+    def held(name):
+        return json.loads((ROOT / name).read_text(encoding="utf-8"))
+    server = yaml.safe_load((ROOT / "deploy" / "compose.yml").read_text(encoding="utf-8"))["services"]["gantang-api"]
+    return held(inventori.settings()["file"]) | {"reliability": held(held("config/kebolehpercayaan.json")["record"]), "cpus": server["cpus"],
+                                                 "watch": held("config/pantau-luar.json")}
 
 
 def moment(text, language):
@@ -82,7 +89,20 @@ def checks(found, language):
                                             adapter_only=sum(all(run["judge"] != "foundation" for run in one["judges"]) for one in held))
 
 
-BLOCKS = {"headline": headline, "node": node, "table": table, "checks": checks}
+def reliability(found, language):
+    """What the monitor saw and the one measurement with many requests at once."""
+    words, seen, watch = WORDS["reliability"][language], found["reliability"], found["watch"]
+    load = seen["kapasiti"]
+    each = ", ".join(f"`{one['nama']}` {one['p95_s']:.2f} s" for one in load["servis"])
+    figures = {**seen, "first": moment(seen["dari"], language), "last": moment(seen["hingga"], language), "share": f"{seen['peratus']:g}", "p95": f"{seen['p95_s']:.2f}",
+               "addresses": len(watch["paths"]), "slow": watch["slow_s"], "cpus": found["cpus"], "measured": moment(load["pada"], language), "at_once": load["serentak"],
+               "asked": load["permintaan"], "wrong": load["ralat"], "services": len(load["servis"]), "each": each,
+               "slowest": f"{max(one['maks_s'] for one in load['servis']):.2f}"}
+    parts = ["server", "monitor", *(["blind"] if seen["tanpa_bacaan"] else []), "capacity"]
+    return "\n\n".join(words[part].format(**figures) for part in parts)
+
+
+BLOCKS = {"headline": headline, "node": node, "table": table, "checks": checks, "reliability": reliability}
 
 
 def filled(text, found, language):

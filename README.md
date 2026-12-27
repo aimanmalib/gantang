@@ -146,12 +146,22 @@ The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with 
 
 - **English questions only.** The page is in English and Malay; the services read English.
 - **A question can be worded in a way that a service does not know.** It should then say what it missed, with a low confidence. Some wordings will still be read wrongly.
-- **One server.** When it is down, every service is down.
 - **Some answers depend on a public source being up.** Free sources also limit how often they may be asked.
 - **Narrow where the records are narrow.** `travel-disruption` knows airports in the United States and lines in London, not past days. `depth-slippage` reads Uniswap pools on four chains and
   gives their depth, not the slippage of a trade. `delivery-window` has no windows for UPS, DHL and Royal Mail. `sanctions-screen` does not check wallet addresses.
 - **Not advice.** A sanctions, severity or fraud result names the list or rule behind it. Someone still has to decide.
 - **Test network.** The registrations are on Ethereum Sepolia and the prices are test USDC without value.
+
+<!-- figures:reliability -->
+**One server with 2 CPUs.** All services share it, so when that machine is down, every service is down.
+
+A monitor on another machine asks 3 addresses every 5 minutes. From 26 December 2026, 15:05 to 27 December 2026, 23:28 UTC it made 390 rounds and 390 were up (100%). A round is up when every address answers with HTTP 200 within 8 seconds. 95% of the requests took 0.25 s or less, and the longest time between two rounds was 6 minutes.
+
+The capacity comes from one measurement, on 27 December 2026, 23:28 UTC. Another machine sent 20 requests at the same moment to each of 3 services that compute their answer, one service after the other. Failed or wrong: 1 of 60. For each service 95% of the requests ended within: `invoice-match` 1.02 s, `sla-math` 0.89 s, `test-regression` 1.01 s. The slowest request took 25.00 s. These requests went straight to my server and do not count as use through the network.
+<!-- /figures -->
+
+When many connections are opened at the same moment, a few of them are never established, and those requests do not reach the services. I found no cause yet; decision D68 has the figures.
+The record is [`rekod/kebolehpercayaan.json`](rekod/kebolehpercayaan.json), written by [`skrip/kebolehpercayaan.py`](skrip/kebolehpercayaan.py).
 
 A copy on your own machine answers most questions. `ip-location`, `sanctions-screen`, `vendor-check` and the British part of `company-register` need data files that are too large for this repository; `skrip/`
 has the program that builds each one.

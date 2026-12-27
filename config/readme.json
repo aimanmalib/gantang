@@ -1,5 +1,5 @@
 {
-  "note": "Words of the blocks that skrip/readme.py writes into README.md and README.ms.md. {names} are filled from rekod/inventori.json and rekod/gerbang/.",
+  "note": "Words of the blocks that skrip/readme.py writes into README.md and README.ms.md. {names} are filled from rekod/inventori.json, rekod/gerbang/ and rekod/kebolehpercayaan.json.",
   "months": {
     "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     "ms": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
@@ -15,6 +15,20 @@
   "checks": {
     "en": "Together the {services} services have {cases} test cases, and at the last check {correct} came out right. Those checks ran between {first} and {last} UTC. For {adapter_only} services only an adapter judged the wording, not the foundation model.",
     "ms": "Kesemua {services} servis mempunyai {cases} kes ujian, dan pada semakan terakhir {correct} betul. Semakan itu berjalan antara {first} dan {last} UTC. Bagi {adapter_only} servis hanya adapter yang menilai ayat jawapan, bukan model asas."
+  },
+  "reliability": {
+    "en": {
+      "server": "**One server with {cpus} CPUs.** All services share it, so when that machine is down, every service is down.",
+      "monitor": "A monitor on another machine asks {addresses} addresses every {selang_min} minutes. From {first} to {last} UTC it made {pusingan} rounds and {up} were up ({share}%). A round is up when every address answers with HTTP 200 within {slow} seconds. 95% of the requests took {p95} s or less, and the longest time between two rounds was {jurang_terpanjang_min} minutes.",
+      "blind": "In {tanpa_bacaan} more rounds the other machine could not be reached, so there is no reading.",
+      "capacity": "The capacity comes from one measurement, on {measured} UTC. Another machine sent {at_once} requests at the same moment to each of {services} services that compute their answer, one service after the other. Failed or wrong: {wrong} of {asked}. For each service 95% of the requests ended within: {each}. The slowest request took {slowest} s. These requests went straight to my server and do not count as use through the network."
+    },
+    "ms": {
+      "server": "**Satu pelayan dengan {cpus} CPU.** Semua servis berkongsi pelayan itu, jadi jika ia mati, semua servis mati.",
+      "monitor": "Pemantau pada mesin lain bertanya {addresses} alamat setiap {selang_min} minit. Dari {first} hingga {last} UTC ia membuat {pusingan} pusingan dan {up} berjaya ({share}%). Satu pusingan berjaya apabila setiap alamat menjawab dengan HTTP 200 dalam {slow} saat. 95% daripada permintaan mengambil {p95} s atau kurang, dan jarak paling lama antara dua pusingan ialah {jurang_terpanjang_min} minit.",
+      "blind": "Dalam {tanpa_bacaan} pusingan lagi mesin lain itu tidak dapat dicapai, jadi tiada bacaan.",
+      "capacity": "Kapasiti datang daripada satu ukuran, pada {measured} UTC. Mesin lain menghantar {at_once} permintaan serentak kepada setiap satu daripada {services} servis yang mengira jawapannya, satu servis selepas yang lain. Gagal atau salah: {wrong} daripada {asked}. Bagi setiap servis, 95% daripada permintaan tamat dalam: {each}. Permintaan paling lambat mengambil {slowest} s. Permintaan ini terus ke pelayan saya dan tidak dikira sebagai penggunaan melalui rangkaian."
+    }
   },
   "table": {
     "en": "| Service | Intent | Registration | Node's test | My latest check |",

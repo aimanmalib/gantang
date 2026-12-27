@@ -1,0 +1,46 @@
+{
+ "dari": "2026-12-26T15:05:29Z",
+ "hingga": "2026-12-27T23:28:03Z",
+ "pusingan": 390,
+ "up": 390,
+ "peratus": 100.0,
+ "p95_s": 0.25,
+ "permintaan": 1170,
+ "tanpa_bacaan": 0,
+ "selang_min": 5,
+ "jurang_terpanjang_min": 6,
+ "kapasiti": {
+  "pada": "2026-12-27T23:28:04Z",
+  "dari_mesin": "another machine",
+  "serentak": 20,
+  "permintaan": 60,
+  "ralat": 1,
+  "kadar_ralat_peratus": 1.67,
+  "servis": [
+   {
+    "nama": "invoice-match",
+    "permintaan": 20,
+    "betul": 20,
+    "ralat": 0,
+    "p95_s": 1.02,
+    "maks_s": 1.03
+   },
+   {
+    "nama": "sla-math",
+    "permintaan": 20,
+    "betul": 19,
+    "ralat": 1,
+    "p95_s": 0.89,
+    "maks_s": 25.0
+   },
+   {
+    "nama": "test-regression",
+    "permintaan": 20,
+    "betul": 20,
+    "ralat": 0,
+    "p95_s": 1.01,
+    "maks_s": 1.02
+   }
+  ]
+ }
+}

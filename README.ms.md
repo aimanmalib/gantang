@@ -120,10 +120,20 @@ Kesemua 50 servis mempunyai 723 kes ujian, dan pada semakan terakhir 723 betul. 
 
 - **Soalan bahasa Inggeris sahaja.** Laman ada dalam bahasa Inggeris dan Melayu; servis membaca bahasa Inggeris.
 - **Soalan boleh ditulis dengan cara yang servis tidak kenal.** Ia sepatutnya menyebut apa yang terlepas, dengan keyakinan rendah. Sesetengah ayat masih akan disalah baca.
-- **Satu pelayan.** Jika ia mati, semua servis mati.
 - **Sesetengah jawapan bergantung pada sumber awam** yang mesti hidup dan yang mengehadkan bilangan bacaan.
 - **Bukan nasihat.** Hasil tentang sekatan, keterukan atau penipuan menamakan senarai atau peraturan di belakangnya. Manusia masih perlu membuat keputusan.
 - **Rangkaian ujian.** Pendaftaran di Ethereum Sepolia dan harganya USDC ujian tanpa nilai.
+
+<!-- figures:reliability -->
+**Satu pelayan dengan 2 CPU.** Semua servis berkongsi pelayan itu, jadi jika ia mati, semua servis mati.
+
+Pemantau pada mesin lain bertanya 3 alamat setiap 5 minit. Dari 26 Disember 2026, 15:05 hingga 27 Disember 2026, 23:28 UTC ia membuat 390 pusingan dan 390 berjaya (100%). Satu pusingan berjaya apabila setiap alamat menjawab dengan HTTP 200 dalam 8 saat. 95% daripada permintaan mengambil 0.25 s atau kurang, dan jarak paling lama antara dua pusingan ialah 6 minit.
+
+Kapasiti datang daripada satu ukuran, pada 27 Disember 2026, 23:28 UTC. Mesin lain menghantar 20 permintaan serentak kepada setiap satu daripada 3 servis yang mengira jawapannya, satu servis selepas yang lain. Gagal atau salah: 1 daripada 60. Bagi setiap servis, 95% daripada permintaan tamat dalam: `invoice-match` 1.02 s, `sla-math` 0.89 s, `test-regression` 1.01 s. Permintaan paling lambat mengambil 25.00 s. Permintaan ini terus ke pelayan saya dan tidak dikira sebagai penggunaan melalui rangkaian.
+<!-- /figures -->
+
+Apabila banyak sambungan dibuka serentak, beberapa daripadanya tidak terbentuk, dan permintaan itu tidak sampai kepada servis. Puncanya belum saya temui; keputusan D68 memberi angkanya.
+Rekodnya [`rekod/kebolehpercayaan.json`](rekod/kebolehpercayaan.json), ditulis oleh [`skrip/kebolehpercayaan.py`](skrip/kebolehpercayaan.py).
 
 ## Sumber dan lesen
 
