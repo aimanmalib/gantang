@@ -19,6 +19,7 @@ BETWEEN = re.compile(rf",?\s*\b{SAID}(?:between|from|in|during)\s+(?P<a>{DIGITS}
 SINCE = re.compile(rf",?\s*\b{SAID}(?P<w>since|after|from)\s+(?P<m>{MONTH})(?P<a>{YEAR})"
                    rf"(?P<on>\s+(?:on(?=\s*(?:[?.,!]|$))|onwards?|or later|to (?:date|now|today|the present)))?(?![\w-])", re.I)
 BEFORE = re.compile(rf",?\s*\b{SAID}(?P<w>before|until|up to|by|prior to|no later than)\s+(?P<m>{MONTH})(?P<a>{YEAR})", re.I)
+BARE = re.compile(rf",?\s*[(\[]?\b(?P<a>{DIGITS})\s*(?:[-–—]|to)\s*(?P<b>{YEAR})[)\]]?\s*[?.!]*$", re.I)   # "green roofs 2019-2021"
 LAST = re.compile(rf",?\s*\b{SAID}(?:in|within|over|during|from)\s+the\s+(?:last|past)\s+(?:(?P<n>\d{{1,2}}|{'|'.join(NUMBERS)})\s+years?|(?P<d>decade)|years?)\b", re.I)
 RELATIVE = re.compile(rf",?\s*\b{SAID}(?:in |from |during )?(?P<w>last|this) year\b", re.I)
 DECADE = re.compile(rf",?\s*\b{SAID}(?:in|from|during)\s+the\s+(?P<a>(?:19|20)\d)0['’]?s\b", re.I)
@@ -101,7 +102,7 @@ def years_of(text, today):
     def cut(match, keep=""):
         return " ".join((text[: match.start()] + keep + " " + text[match.end():]).split())
 
-    if (found := BETWEEN.search(text)) and int(found["a"]) <= int(found["b"]):
+    if (found := BETWEEN.search(text) or BARE.search(text)) and int(found["a"]) <= int(found["b"]):
         return replace(held, first=int(found["a"]), last=int(found["b"])), cut(found)
     if found := LAST.search(text):
         number = found["n"] or found["d"] or "1"
@@ -168,8 +169,9 @@ def around_title(words, today, rule):
     return Limits(held.first or (year and int(year[0])), held.last or (year and int(year[0])), journal or None, held.author)
 
 
-def fact_of(question):
-    return next((name for name, words in FACTS.items() if words.search(question)), None)
+def facts_of(question):
+    """The facts asked of a paper."""
+    return [name for name, words in FACTS.items() if words.search(question)]
 
 
 def named_title(question):
@@ -216,6 +218,8 @@ def stem(word):
     """A word without its ending; short words lose one letter at most, so that "India" is not "individual" and "child" is not "Chile"."""
     if word.isdigit() or len(word) < 4:
         return word
+    if word.endswith("ies") and len(word) > 6:   # "paddies" and "paddy"
+        return word[:-3]
     if len(word) < 6:
         return re.sub(r"s$" if len(word) == 4 else r"[sey]$", "", word)
     return word[: max(4, len(word) - (2 if len(word) < 8 else 3))]
@@ -301,6 +305,17 @@ def placed(paper, question, around):
     return f'{"Yes" if held else "No"}, "{paper.title}" was published {where}{"" if held else ", not in " + found[1]}.', True
 
 
+def of_the_design(papers, question, designs):
+    """The kind of study that is asked for ("a randomised trial of") first; comments on such a study last. The order is the indexes' own otherwise."""
+    wanted = next((row for row in designs if re.search(row["asked"], question, re.I)), None)
+    if not wanted:
+        return papers
+
+    def place(paper):
+        return 2 if re.search(wanted["about_one"], paper.title, re.I) else 0 if re.search(wanted["is"], f"{paper.title} {paper.abstract}", re.I) else 1
+    return sorted(papers, key=place)
+
+
 def singular_and_plural(word):
     """The forms of a word an index may hold: "colonies" and "colony", "pesticide" and "pesticides"."""
     if word.isdigit() or len(word) < 4 or word.endswith("ss"):
@@ -312,9 +327,9 @@ def singular_and_plural(word):
     return [word, word[:-1] + "ies" if word.endswith("y") and word[-2] not in "aeiou" else word + "s"]
 
 
-def opening(question, papers, named, fact, rule, around, counted, topic):
+def opening(question, papers, named, facts, rule, around, counted, topic):
     """(the first sentence, whether what was asked could be told). The sentence is empty when the list of papers is itself the answer."""
-    paper = papers[0] if papers else None
+    paper, fact = papers[0] if papers else None, next(iter(facts), None)
     elsewhere = re.search(rule["other_indexes"], question, re.I)
     if fact == "cited" and named:
         if elsewhere:
@@ -345,6 +360,11 @@ def opening(question, papers, named, fact, rule, around, counted, topic):
         "venue": paper.venue and f"{title} was published{where}{' in ' + paper.year if paper.year else ''}.",
         "year": paper.year and f"{title} was published in {paper.year}{where and ',' + where}.",
     }
+    if number := makalah.doi_of(question):   # the paper is asked by its number: all that names it
+        told = ", ".join(filter(None, [paper.venue, paper.year]))
+        return f"The paper with DOI {number} is {title}{f' ({told})' if told else ''}{', written by ' + people(paper) if paper.families() else ''}.", True
+    if len(facts) > 1 and all(said.get(one) for one in facts):
+        return " ".join(said[one] for one in facts), True
     if fact in said:
         return (said[fact], True) if said[fact] else (f"Cannot tell here the {'DOI' if fact == 'doi' else fact} of {title}: the record does not give it.", False)
     return "", True

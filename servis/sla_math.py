@@ -149,6 +149,10 @@ async def from_status_page(key, label, text, client, rule):
                               "of it; minor incidents are not counted.", "This is the provider's own record, not an outside measurement."])
 
 
+MET_ASKED = re.compile(r"(?:^|[.?!:;,]\s+|\band\s+)(?:did|does|do|was|were|have|has|are|is)\s+(?!there\b)(?:[^.?!]|\.(?=\d)){0,120}?\b"
+                       r"(?:meet|met|compliant|in\s+compliance|within|breach(?:ed)?|violat\w+|miss(?:ed)?|kept|keep|achieved?)\b[^?!]{0,160}\?", re.I)
+
+
 def allowed_requests(ask, target, total, label):
     """The reply when a number of requests is given and no number of failures: how many may fail when that is asked, else what is missing."""
     if not ALLOWED.search(ask.question):
@@ -200,8 +204,11 @@ async def answer(ask, client):
     if down is None and share is None and measured is None and target is not None and not named_page(text, rule)[0]:
         budget = (100 - target) / 100 * minutes
         size = f"{show(budget / 60, 2)} hours ({show(budget, 2)} minutes)" if HOURS_ASKED.search(asked) else f"{show(budget, 2)} minutes"
-        return reply(f"A {show(target)}% SLA allows {size} of downtime over {label}.", value=float(round(budget, 4)), unit="minutes",
-                     method=METHOD, confidence="unplaced" if unread else "partial" if assumed else "computed",
+        asked_if = MET_ASKED.search(asked)
+        cannot = "Cannot tell whether the SLA was met: no downtime is given. " if asked_if else ""
+        return reply(f"{cannot}A {show(target)}% SLA allows {size} of downtime over {label}.", verdict="unknown" if asked_if else None,
+                     value=float(round(budget, 4)), unit="minutes",
+                     method=METHOD, confidence="unplaced" if unread or asked_if else "partial" if assumed else "computed",
                      fields={"service": ask.get("service") or None, "uptime_pct": None, "sla_target_pct": float(target), "compliant": None,
                              "period": ask.get("period") or label}, error_budget_minutes=float(round(budget, 4)), period_minutes=float(minutes),
                      limitations=[*unread, *([f"No period length was given, so {label} is used."] if assumed else []),

@@ -257,3 +257,37 @@ def test_failed_requests_of_a_quarter_are_the_measure_not_its_days(question, upt
 def test_service_hours_a_day_over_working_days_are_the_whole_time():
     body = ask("sla-math", "Our support desk SLA covers 8 hours a day over 20 working days. It was down for 48 minutes in those hours. Uptime, and is the 99.6% target met?")
     assert body["uptime_pct"] == 99.5 and body["compliant"] is False
+
+
+@pytest.mark.parametrize(("question", "available", "opening"), [
+    ("We hold 60 crates with 20 bottles in each crate. 4 of the crates are damaged and 150 bottles are reserved. How many bottles can we still sell?", 970, "970 bottles"),
+    ("We hold 15 pallets of 40 boxes and three of the pallets are on hold. How many boxes are available?", 480, "480 boxes"),
+    ("We hold 60 crates of juice with 20 bottles in each crate. 5 of our crates are damaged. How many bottles are available?", 1100, "1,100 bottles")])
+def test_some_of_the_boxes_are_boxes_not_units(question, available, opening):
+    body = ask("bin-stock", question)
+    assert body["available"] == available and body["answer"].startswith(opening) and body["confidence"] == 0.99
+
+
+def test_goods_of_two_words_keep_both():
+    body = ask("bin-stock", "We had 300 angle grinders, received 40 and shipped 90. How many angle grinders are left?")
+    assert body["answer"].startswith("250 angle grinders are on hand.")
+    assert ask("bin-stock", "We had 300 grinders, received 40 and shipped 90. How many grinders can we ship?")["answer"].startswith("250 grinders are on hand.")
+
+
+@pytest.mark.parametrize("words", ["another 3 hours during announced scheduled maintenance", "3 hours in planned maintenance",
+                                   "3 hours because of the agreed maintenance"])
+def test_maintenance_that_does_not_count_is_left_out_however_it_is_told(words):
+    text = "The SLA is 99.9% per month, not counting scheduled maintenance. In June 2026 we were down for 45 minutes by a fault, and for "
+    body = ask("sla-math", f"{text}{words}. Was the SLA met?")
+    assert (body["downtime_minutes"], body["compliant"], body["confidence"]) == (45, False, 0.99) and "180 minutes of maintenance left out" in body["answer"]
+
+
+@pytest.mark.parametrize(("question", "cannot"), [
+    ("Did our intranet meet its 99.5% uptime SLA last month? The outage times are not in yet.", True),
+    ("Was the 99.9% SLA kept in June 2026?", True),
+    ("How much downtime does a 99.9% SLA allow in June 2026 to be met?", False),
+    ("How many minutes of downtime are allowed under a 99.9% SLA in a 30-day month?", False)])
+def test_whether_a_target_was_met_is_not_told_without_downtime(question, cannot):
+    body = ask("sla-math", question)
+    assert body["answer"].startswith("Cannot tell whether the SLA was met: no downtime is given. A 99.") is cannot
+    assert (body["confidence"] <= 0.5) is cannot and body["value"] > 0

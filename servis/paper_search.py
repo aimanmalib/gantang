@@ -106,10 +106,13 @@ async def read(client, index, text, rule, limits):
         found = makalah.europe_pmc(held.json())
         if text and not doi and not rule.get("title") and found[1] < rule["few"]:   # asked once more, with both forms of each word and without the general ones
             wide = every_word(text, rule | {"joining_words": [*rule["joining_words"], *rule["general_words"]], "forms": True})
-            again = await client.fetch("europepmc", params={"query": " AND ".join([f"TITLE_ABS:({wide})", *filter(None, parts[1:])]), "format": "json", "pageSize": size,
-                                                            "resultType": "core"})
-            wider = makalah.europe_pmc(again.json())
-            held, found = (again, wider) if wider[1] > found[1] else (held, found)
+            asked = {"query": " AND ".join([f"TITLE_ABS:({wide})", *filter(None, parts[1:])]), "format": "json", "pageSize": size, "resultType": "core"}
+            try:
+                again = await in_time(client.fetch("europepmc", params=asked), rule["again_wait_s"])
+                wider = makalah.europe_pmc(again.json())
+                held, found = (again, wider) if wider[1] > found[1] else (held, found)
+            except SourceDown:   # what the first request found stands
+                pass
         return held, found
     number = makalah.arxiv_number(doi)
     if (doi and not number) or limits.journal:
@@ -134,10 +137,11 @@ async def in_time(reading, seconds):
         raise SourceDown(f"no answer within {seconds} s") from None
 
 
-def brief_of(papers, most):
-    if not papers:
+def brief_of(papers, most, off=()):
+    if not papers and not off:
         return "No matching papers found."
-    lead = f"{len(papers)} paper{'s' if len(papers) > 1 else ''}; top: "
+    lead = f"{len(papers)} paper{'s' if len(papers) > 1 else ''}; top: " if papers else "Nearest: "
+    papers = papers or off
     title = papers[0].title
     room = most - len(lead) - 1
     return lead + (title if len(title) <= room else title[: room - 3].rstrip() + "...") + "."
@@ -163,7 +167,8 @@ def sorted_out(papers, topic, rule):
     names = carian.words_of(" ".join(re.findall(r"(?<!^)\b[A-Z][\w-]+", topic)), rule["joining_words"])
     named_too = [paper for paper in on if names and not carian.lacking(paper.title, names)]
     on = named_too if len(named_too) >= rule["named_enough"] else on
-    return on, [paper for paper in papers if paper not in on and lacks[paper.title] and len(lacks[paper.title]) <= len(words) / 2], lacks
+    off = [paper for paper in papers if paper not in on and lacks[paper.title] and len(lacks[paper.title]) <= len(words) / 2]
+    return on, sorted(off, key=lambda paper: len(lacks[paper.title])), lacks
 
 
 async def answer(ask, client):
@@ -172,7 +177,8 @@ async def answer(ask, client):
     if ask.get("query") and ask.question:   # a limit that only the question states holds as well
         asked, _ = carian.limits_of(ask.question, client.now(), rule)
         limits = carian.joined(limits, asked)
-    fact = carian.fact_of(ask.question)
+    facts = carian.facts_of(ask.question)
+    fact = bool(facts)
     quoted = title_in(ask.question) or (SHORT.search(ask.question) if fact or CLAIMED.search(ask.question) else None)
     name = quoted[1].strip(" ?.!,") if quoted else carian.named_title(ask.question)
     if not name and AUTHORS.search(ask.question):
@@ -213,8 +219,9 @@ async def answer(ask, client):
         on, off = same[:shown], [paper for paper in papers if paper not in same and share(paper.title, text) >= 0.5][: max(shown - len(same), 0)]
     else:
         on, off, lacks = sorted_out(papers, text, rule)
+        on = carian.of_the_design(on, ask.question, rule["designs"])
         on, off = on[:shown], off[: max(shown - len(on), 0)]
-    papers = on if claimed else [paper for paper in papers if paper in on or paper in off]
+    papers = on if claimed else [*on, *off]
     names = [INDEXES[index] for index in done]
     read_from = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     topic = " ".join(filter(None, [f'on "{text}"' if text else "", limits.said()]))
@@ -225,8 +232,7 @@ async def answer(ask, client):
     elif on:
         written = f"{count} {topic} from {read_from} (up to {total:,} matches in the largest index). {listed(on, lacks=lacks)}"
     else:
-        every = " with all of these words in title or abstract" if len(carian.words_of(text, rule["joining_words"])) >= rule["long_topic"] else ""
-        written = f"No paper {topic}{every} was found in {read_from}."
+        written = f"No paper {topic} was found in {read_from}."
     if down and not on:   # an index that was not read may hold it
         what = f'a paper titled "{text}"' if claimed else f"a paper {topic}"
         written = f"It cannot be told whether there is {what}: {' and '.join(down)} did not answer. {written.removeprefix(yes).removeprefix(no)}"
@@ -236,10 +242,12 @@ async def answer(ask, client):
         written += " Other records of the same title, with a DOI of their own: " + "; ".join(
             f"{row.kind or 'record'}{about(row)}{', doi:' + row.doi if row.doi else ''}" for row in on[0].others[:3])
         written += (f"; and {len(on[0].others) - 3} more" if len(on[0].others) > 3 else "") + "."
-    if off:
+    if off and not on and not claimed and not down:   # the nearest are not denied: only their words were compared
+        written = f"No paper holding every word {topic.replace('on ', 'of ', 1)} was found in {read_from}; the nearest are: {listed(off, 1, lacks)}"
+    elif off:
         written += f" {'Other works, with other titles' if claimed else 'Further off'}: {listed(off, len(on) + 1, lacks)}"
     counted = done["europepmc"][1][1] if limits.how_many and "europepmc" in done and not claimed else None
-    lead, sure = carian.opening(ask.question, on, claimed or bool(doi), fact, rule, around, counted, topic)
+    lead, sure = carian.opening(ask.question, on, claimed or bool(doi), facts, rule, around, counted, topic)
     if down and on and lead.startswith("No, ") and rule["journal"]:   # the paper of that journal may stand in the index that was not read
         lead, sure = f"It cannot be told whether {rule['journal']} has a paper of this title. The record found: {listed(on[:1])}", False
     written = " ".join(filter(None, [lead, written, limits.note]))
@@ -252,7 +260,7 @@ async def answer(ask, client):
         method=METHOD,
         confidence="partial" if weak else "agreed" if any(len(paper.found_in) > 1 for paper in papers) else "single",
         fields={"answer": written, "paper_titles": [paper.title for paper in papers], "dois": [paper.doi for paper in papers], "total_matches": total,
-                "brief": brief_of(on, rule["brief_chars"])},
+                "brief": brief_of(on, rule["brief_chars"], () if claimed else off)},
         query=text,
         papers=[
             {

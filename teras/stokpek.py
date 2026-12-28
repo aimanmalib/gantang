@@ -247,6 +247,9 @@ def until(text, today):
     return "".join(out), day, late
 
 
+OF_THE = re.compile(rf"\b({N}|{WORD}|one)\s+of\s+(?:the|these|those|our|its|your)\s+(?=(?:[a-z-]+\s+)?{BOX}\b)", re.I)   # "3 of the cartons are damaged"
+VERBS = (r"(?:are|is|were|was|do|does|did|can|could|will|would|should|must|have|has|had|remain|left|on|in|at|of|for|to|still|now|we|i|per|after|available|need|"
+         r"stay|may|might|shall|from|and|or|then|there)")
 GOODS = re.compile(rf"\bhow\s+many\s+((?!(?:{EXTRA}|{LOOSE}\s|more\s|spare\s|usable\s|total\s))[a-z-]+)\s+({BOX})\b", re.I)
 
 
@@ -266,6 +269,7 @@ def goods_named_as_boxes(text):
 
 
 def prepare(text):
+    text = OF_THE.sub(r"\1 ", text)
     text, goods = goods_named_as_boxes(text)
     question = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
     wanted = WANTED.search(question)
@@ -278,7 +282,8 @@ def prepare(text):
         ready.text = RECENT.sub(lambda m: f"daily {shown(number(m[1]) / number(m[2] or '1') / {'d': 1, 'w': 7, 'm': 30}[m[3][0].lower()])}", ready.text)
     ready.text, ready.unit = one_unit(parts(ready.text), asked, ready.doubts)
     if ready.unit == "units" and asked and not NO_GOODS.fullmatch(asked) and re.search(rf"\d\s+(?:[a-z-]+\s+){{0,2}}?{re.escape(asked)}\b", text, re.I):
-        ready.unit = asked.lower()   # "how many bottles": the answer counts bottles
+        named = re.search(rf"\b{re.escape(asked)}(?:\s+(?!{VERBS}\b)[a-z-]+)?", question[wanted.start():], re.I)
+        ready.unit = (named[0] if named else asked).lower()   # "how many cordless drills": the answer counts cordless drills
     ready.unit = goods or ready.unit
     shares(ready.text, ready)
     return ready

@@ -140,7 +140,7 @@ def test_a_place_of_the_topic_is_not_dropped_without_a_word():
     assert body["query"] == "carbon stocks of peat in Estonia" and match.startswith("1 paper on") and "10.1000/2" in match
     assert "no abstract to check, and the title does not hold: estonia" in further and "title and abstract do not hold: estonia" in further
     body = ask("paper-search", "Which papers report measured carbon stocks of peat in Estonia?", indexes(works[0], works[2]))
-    assert body["verdict"] == "nearest_only" and body["answer"].startswith('No paper on "carbon stocks of peat in Estonia"')
+    assert body["verdict"] == "nearest_only" and body["answer"].startswith('No paper holding every word of "carbon stocks of peat in Estonia" was found')
 
 
 def test_words_that_belong_together_are_looked_for_together():
@@ -172,7 +172,7 @@ def test_how_many_papers_there_are():
 def test_long_questions_are_read_quickly(text):
     start = time.process_time()
     carian.limits_of(text, TODAY, live()["paper-search"].entry["options"])
-    carian.named_title(text), carian.fact_of(text), carian.untold(text, live()["paper-search"].entry["options"]), carian.unmet([], text)
+    carian.named_title(text), carian.facts_of(text), carian.untold(text, live()["paper-search"].entry["options"]), carian.unmet([], text)
     assert time.process_time() - start < 1
 
 
@@ -269,9 +269,16 @@ def test_no_is_not_said_of_a_short_title_while_an_index_is_not_read():
 def test_a_long_topic_may_lack_a_general_word_which_is_named():
     near = work("10.1000/near", "Decline of tin mussels in the Orla estuary", abstract="Tin mussels of the Orla estuary fell in number.")
     body = ask("paper-search", "Find papers on the loss of tin mussels in the Orla estuary after dredging", indexes(near))
-    assert body["verdict"] == "nearest_only" and body["answer"].startswith("No paper on") and "with all of these words in title or abstract was found" in body["answer"]
+    assert body["verdict"] == "nearest_only" and body["brief"].startswith("Nearest: Decline of tin mussels") and body["dois"] == ["10.1000/near"]
+    assert body["answer"].startswith("No paper holding every word of ") and "; the nearest are: 1. Decline of tin mussels" in body["answer"]
     body = ask("paper-search", "Find papers on the loss of tin mussels in the Orla estuary", indexes(near))
     assert body["verdict"] == "found" and body["dois"] == ["10.1000/near"] and "do not hold: loss]" in body["answer"]
+
+
+def test_a_word_that_names_the_subject_is_never_left_out():
+    other = work("10.1000/other", "Copper mussels in the Orla estuary", abstract="Copper mussels of the Orla estuary.")
+    body = ask("paper-search", "Find papers on tin mussels in the Orla estuary", indexes(other))
+    assert body["verdict"] == "nearest_only" and "do not hold: tin]" in body["answer"]
 
 
 def test_few_matches_are_asked_once_more_in_both_forms_of_each_word():
@@ -282,3 +289,36 @@ def test_few_matches_are_asked_once_more_in_both_forms_of_each_word():
     client = indexes(hits=40)
     ask("paper-search", "Find papers on bumblebee colonies and the effect of tin pesticides", client)
     assert "colony" not in sent(client)
+
+
+@pytest.mark.parametrize(("question", "params", "first", "last"), [
+    ("Which papers from 2016 to 2018 looked at tin mussels in the Orla estuary?", {"query": "tin mussels Orla estuary 2016-2018"}, 2016, 2018),
+    ("Papers please", {"query": "tin mussels Orla estuary (2015 to 2017)"}, 2015, 2017)])
+def test_a_range_of_years_at_the_end_of_the_query_is_no_topic(question, params, first, last):
+    client = indexes(work("10.1000/tin", "Tin mussels in the Orla estuary", year=first + 1))
+    body = ask("paper-search", question, client, **params)
+    assert body["verdict"] == "found" and body["query"] == "tin mussels Orla estuary" and f"from-pub-date:{first},until-pub-date:{last}" in sent(client)
+
+
+def test_a_paper_asked_by_its_number_is_told_with_every_author():
+    paper = work("10.1000/xyz", "Tin cells at sea", "Nature") | {"author": [{"family": "Tamsin", "given": "Orla"}, {"family": "Quill", "given": "Ida"}]}
+    body = ask("paper-search", "What is the title of the paper with DOI 10.1000/xyz, and who wrote it?", Written({"crossref": {"message": paper}, "arxiv": "<feed/>"}))
+    assert body["answer"].startswith('The paper with DOI 10.1000/xyz is "Tin cells at sea" (Nature, 2020), written by Orla Tamsin and Ida Quill.')
+
+
+def test_two_facts_of_one_title_are_both_told():
+    body = ask("paper-search", f'Who wrote "{TITLE}" and in which year was it published?', indexes(work("10.1000/nature", TITLE, "Nature")))
+    assert body["answer"].startswith(f'"{TITLE}" was written by Orla Tamsin. "{TITLE}" was published in 2020, in Nature.')
+
+
+def test_the_kind_of_study_that_is_asked_for_comes_first():
+    papers = [work("10.1000/note", "Tin tablets for hay fever: comment on a randomised trial"), work("10.1000/plain", "Tin tablets for hay fever at school"),
+              work("10.1000/trial", "Tin tablets for hay fever", abstract="Toddlers were randomly assigned to tin tablets or placebo for hay fever.")]
+    body = ask("paper-search", "Is there a randomised controlled trial of tin tablets for hay fever, and what is the paper called?", indexes(*papers))
+    assert body["dois"] == ["10.1000/trial", "10.1000/plain", "10.1000/note"] and body["answer"].startswith('3 papers on "tin tablets for hay fever"')
+    body = ask("paper-search", "Find papers on tin tablets for hay fever", indexes(*papers))
+    assert body["dois"][0] == "10.1000/note"
+
+
+def test_a_plural_in_ies_is_the_word_in_y():
+    assert carian.lacking("Tin in paddy soil and a colony of moths", ["paddies", "colonies"]) == [] and carian.lacking("Tin in a pad", ["paddies"]) == ["paddies"]

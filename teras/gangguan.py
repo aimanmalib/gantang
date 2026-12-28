@@ -23,8 +23,9 @@ RATE = re.compile(rf"\b{UNIT}(?:{NEAR}{{0,2}}\s+(?:every|each|daily|weekly|hourl
 EACH = re.compile(r"\b(?:each(?!\s+(?:calendar\s+)?(?:day|week|month|quarter|year)\b)|apiece)\b", re.I)   # "uptime each week" is no count
 HOURS, MINUTES = r"(?:hours?|hrs?|h)\b", r"(?:minutes?|mins?|m)\b"
 SPAN = rf"(?<![\w.,-])(?:{FIGURE}\s*{HOURS}(?:\s+{FIGURE}\s*{MINUTES})?|{FIGURE}\s*{MINUTES})"
-UPKEEP = r"(?:(?:planned|scheduled)\s+(?:maintenance|downtime|work|outages?)|maintenance)"
-UPKEEP_TIME = re.compile(rf"({SPAN})\s+(?:(?:of|for|was|were)\s+)?(?:an?\s+)?{UPKEEP}\b|\b{UPKEEP}\s+(?:windows?\s+)?(?:of|took|lasted|for|was|:)\s+({SPAN})", re.I)
+UPKEEP = r"(?:(?:(?:pre-?)?announced\s+|agreed\s+|approved\s+|routine\s+)?(?:(?:planned|scheduled)\s+(?:maintenance|downtime|work|outages?)|maintenance))"
+UPKEEP_TIME = re.compile(rf"({SPAN})\s+(?:(?:of|for|was|were|during|in|due\s+to|because\s+of)\s+)?(?:(?:an?|the|our|their)\s+)?{UPKEEP}\b"
+                         rf"|\b{UPKEEP}\s+(?:windows?\s+)?(?:of|took|lasted|for|was|:)\s+({SPAN})", re.I)
 UPKEEP_OUT = re.compile(rf"\b{UPKEEP}[^.?!]{{0,40}}?\b(?:(?:does|do|is|are)(?:\s+not|n['’]t)\s+(?:count\w*|included)|not\s+counted|(?:is|are)\s+(?:excluded|exempt))"
                         r"(?:\s+as\s+downtime)?"
                         rf"|\b(?:exclud(?:es|ing|ed)|except(?:\s+for)?|(?:not|without)\s+counting)\s+(?:any\s+|all\s+|the\s+)?{UPKEEP}\b", re.I)

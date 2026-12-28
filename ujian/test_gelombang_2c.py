@@ -417,7 +417,7 @@ def test_one_index_down_still_answers_and_says_so():
     )
     epmc = {"hitCount": 7, "resultList": {"result": [{"title": "Coral reefs.", "doi": "10.1000/x", "pubYear": "2021", "source": "MED", "id": "1"}]}}
     body = ask("paper-search", None, Source({"crossref": 503, "europepmc": epmc, "arxiv": atom}), query="coral reef heat")
-    assert body["dois"] == ["10.1000/x", "10.48550/arxiv.2001.00001"] and body["total_matches"] == 7
+    assert body["dois"] == ["10.48550/arxiv.2001.00001", "10.1000/x"] and body["total_matches"] == 7
     assert body["confidence_rule"] == "partial" and "did not answer: Crossref" in body["answer"]
 
 
