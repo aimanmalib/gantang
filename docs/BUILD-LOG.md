@@ -824,4 +824,17 @@
 - Eight faults put into copies, one at a time: seven red. The eighth, a balance without its day, stayed green; the test now asks for the day.
 - The first release, commit a98ecfd (image tag `a98ecfd6c0ff`), changed answers only. An update needs a new description, so the rule for the count went into the method text and `onchain-metric-v2.yaml`: commit e0496a9, tag `e0496a942523`,
   6,236 tests off the host and the 10 of `ujian/test_deploy.py`. Its check passed (17 of 17 cases, 95% of 30 requests within 0.82 s), and registration 7424 was updated at 17:17 UTC, transaction
-  `0x8aba222c513b9e842a88b3525dda2ef792529493e938b187596700b0ac62d7e9`. The result of the new test is not known yet.
+  `0x8aba222c513b9e842a88b3525dda2ef792529493e938b187596700b0ac62d7e9`. The node refused it again at 17:29:55 UTC (next section).
+
+## 28 December 2026: a second refusal, and services with low epoch scores
+
+- `onchain-metric` was refused a second time at 17:29:55 UTC: answered 4 of 4, 1 of 4 graded answers good enough. The cause named in D77, the wording of the sentence, is refuted.
+- Found while looking further: `metric=account_balance` returned the number of transactions, because "count" was matched inside "account". Version 1.1.4 returns the balance; the case
+  (address `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045`, block 21640000) gives 295.213131 ETH. The update of the registration is a step of its own.
+- `fx-midrate` 1.1.0 gives the median of the feed and the newest central bank rates (D78). Its golden values were written again by the second path; `ukur/laluan_kedua.py` holds the rule on its own.
+- `po-check` 1.1.0, `bin-stock` 1.0.6 and `sla-math` 1.0.3 read registers, tables, line items, three papers, prices and clock times (D79).
+- `test-regression` 1.0.4: "341 passed, 1 failed (test_c)" now names the test. Before, a new failure beside a fixed one was reported as no regression.
+- A year that stands both in the parameter `period` and in the question was read as two years, that is as no period, so `filing-watch` counted the last 365 days instead of 2025.
+  `teras/tempoh.py` now takes a repeated year once. The node fills in `period` beside every question, so this may have touched many of them.
+  "1 to 15 October 2026" was read as 15 October alone, and is a span now.
+- `ujian/test_penilaian_nod.py` holds these forms. Each of the guards was broken in a copy, one at a time, and every one turned the tests red; two did so only after a case was added. The epoch scores read before the change are in `rekod/skor-epoch.json`.

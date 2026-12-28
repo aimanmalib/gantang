@@ -1,0 +1,161 @@
+version: '1'
+kind: miner
+slug: gantang-onchain-metric
+name: Gantang onchain-metric
+description: 'Balance_gwei = eth_getBalance at the block / 10^9; tx_count = eth_getTransactionCount at the block; a date is turned into its block, a claimed balance or limit is compared, and two blocks give the change. Reads the state as it was after the block asked, from an archive node, not today''s balance, and compares it with the figure the question claims. Sources: public archive nodes of Ethereum, Polygon and Arbitrum; block times from DefiLlama. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/onchain-metric
+  external_path: /m/onchain-metric
+  method: GET
+  description: eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the first has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block, and a question for the number of transactions gets it whatever `metric` holds, unless it names a balance too; a `metric` that holds the word balance, such as account_balance, asks for the balance. A date becomes the last block at or before it (UTC). Two blocks give the change between them. Without a block or a date the newest one is read and named.
+  intents:
+  - ONCHAIN_METRIC_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: address
+        type: string
+        intents:
+        - '*'
+        description: Wallet address
+      - name: block
+        type: integer
+        intents:
+        - '*'
+        description: Block number to read the balance at
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: 'Chain to read: ethereum (mainnet), polygon (PoS) or arbitrum (One)'
+      - name: metric
+        type: string
+        intents:
+        - '*'
+        description: 'What to read for the address at the block: balance (native-coin balance, in Gwei) or tx_count (its nonce)'
+input_schema:
+  type: object
+  required:
+  - address
+  - block
+  properties:
+    address:
+      type: string
+      description: Wallet address
+    block:
+      type: integer
+      description: Block number to read the balance at
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+    chain:
+      type: string
+      description: 'Chain to read: ethereum (mainnet), polygon (PoS) or arbitrum (One)'
+    metric:
+      type: string
+      description: 'What to read for the address at the block: balance (native-coin balance, in Gwei) or tx_count (its nonce)'
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    balance_gwei:
+      type: number
+      description: Native-coin balance of {key}, in Gwei (1 ETH or 1 POL = 1000000000 Gwei)
+    address:
+      type: string
+      description: The address whose balance is reported
+    block:
+      type: string
+      description: The block the balance was read at
+    chain:
+      type: string
+      description: The chain the balance is on
+    tx_count:
+      type: integer
+      description: Transactions the address has sent up to that block (its nonce)
+intent_mapping:
+  ONCHAIN_METRIC_VERIFY_GENERAL:
+    endpoint: /m/onchain-metric
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      address:
+        from: address
+      block:
+        from: block
+      chain:
+        from: chain
+      metric:
+        from: metric
+    output:
+      balance_gwei:
+        path: balance_gwei
+      address:
+        path: address
+      block:
+        path: block
+      chain:
+        path: chain
+      tx_count:
+        path: tx_count
+semantics:
+  supported_intents:
+  - ONCHAIN_METRIC_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

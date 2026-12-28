@@ -10,11 +10,12 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.1.3"
+VERSION = "1.1.4"
 METHOD = (
     "eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the "
     "first has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block, and a question for the number of transactions "
-    "gets it whatever `metric` holds, unless it names a balance too. A date becomes the last block at or before it (UTC). Two blocks give the change between them. "
+    "gets it whatever `metric` holds, unless it names a balance too; a `metric` that "
+    "holds the word balance, such as account_balance, asks for the balance. A date becomes the last block at or before it (UTC). Two blocks give the change between them. "
     "Without a block or a date the newest one is read and named."
 )
 WHY_DISTINCT = (
@@ -27,7 +28,7 @@ PAIR = re.compile(rf"\bblocks?\s+#?{HEIGHT}\s*(?:and|to|until|through|versus|vs\
 COUNT = re.compile(
     r"\b(?:nonce|tx[_ ]?count|(?:how many|number of|count of)\s+(?:\w+\s+){0,2}(?:transactions?|txs?|txns?)|transactions?\s+(?:count|sent|had))\b", re.I
 )
-COUNTS = re.compile(r"nonce|tx|trans|count", re.I)  # the parameter `metric`, in whatever words it comes
+COUNTS = re.compile(r"nonce|(?<![a-z])(?:tx|trans|count)", re.I)  # the parameter `metric`, in whatever words it comes; "account" holds no count
 CLAIM = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:(k|m|thousand|million|billion)\s*)?(gwei|wei|eth|ether|matic|pol)\b", re.I)
 SCALE = {"k": 10**3, "thousand": 10**3, "m": 10**6, "million": 10**6, "billion": 10**9}
 LEAST = ("at least", "no less than")
@@ -100,7 +101,8 @@ def balance_text(gwei, native, question):
 
 def counted(metric, question):
     """Whether the number of transactions is asked. A question that asks for it and names no balance wins over the parameter, which may hold only its default."""
-    return bool(COUNTS.search(metric) or COUNT.search(question) and not (metric and re.search(r"\bbalance", question, re.I)))
+    named = COUNTS.search(metric) and "balance" not in metric.lower()
+    return bool(named or COUNT.search(question) and not (metric and re.search(r"\bbalance", question, re.I)))
 
 
 def foreign_token(ask, chain, native):

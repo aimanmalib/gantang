@@ -37,8 +37,8 @@ FEEDS = {"0xb49f677943bc038e9857d61e7d053caa2c1734c1": "EUR", "0x73366fe0aa0ded3
 
 
 def dollars_per_unit(recording, currency):
-    """Newest feed round younger than 100 hours, else the ECB table. Every feed listed above has 8 decimals."""
-    now, rounds = datetime.fromisoformat(recording["recorded_at"]), []
+    """Median of the newest feed round younger than 100 hours and the central bank tables of the newest day. Every feed listed above has 8 decimals."""
+    now, rounds, banks = datetime.fromisoformat(recording["recorded_at"]), [], []
     for key, held in recording["http"].items():
         address = re.search(r'"to": "(0x\w+)"', key)
         if address and "0xfeaf968c" in key and FEEDS.get(address[1].lower()) == currency:
@@ -46,11 +46,20 @@ def dollars_per_unit(recording, currency):
             price, updated = int.from_bytes(raw[32:64]), int.from_bytes(raw[96:128])
             if now - datetime.fromtimestamp(updated, now.tzinfo) < timedelta(hours=100):
                 rounds.append((updated, Fraction(price, 10**8)))
-    if rounds:
-        return max(rounds)[1]
-    table = next(held["body"] for key, held in recording["http"].items() if "ecb.europa.eu" in key)
-    per_euro = {code: Fraction(rate) for code, rate in re.findall(r"currency='(\w{3})' rate='([\d.]+)'", table)}
-    return per_euro["USD"] / per_euro[currency]
+        elif "ecb.europa.eu" in key:
+            table = {code: Fraction(rate) for code, rate in re.findall(r"currency='(\w{3})' rate='([\d.]+)'", held["body"])} | {"EUR": Fraction(1)}
+            if currency in table:
+                banks.append((re.search(r"time='([\d-]+)'", held["body"])[1], table["USD"] / table[currency]))
+        elif "riksbank" in key and currency == "SEK":
+            row = json.loads(held["body"])
+            banks.append((row["date"], 1 / Fraction(str(row["value"]))))
+        elif "bankofcanada" in key:
+            row = max((row for row in json.loads(held["body"])["observations"] if "FXUSDCAD" in row), key=lambda row: row["d"])
+            per_cad = {name[2:5]: Fraction(cell["v"]) for name, cell in row.items() if name != "d"} | {"CAD": Fraction(1)}
+            if currency in per_cad:
+                banks.append((row["d"], per_cad[currency] / per_cad["USD"]))
+    values = sorted([rate for _, rate in sorted(rounds)[-1:]] + [rate for day, rate in banks if day == max(banks)[0]])
+    return (values[(len(values) - 1) // 2] + values[len(values) // 2]) / 2
 
 
 def fx(recording, case):

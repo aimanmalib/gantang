@@ -51,6 +51,23 @@ def without_upkeep(text, rule):
     return "".join(blank), out, inside
 
 
+CLOCK = re.compile(r"(?<![\d:.])([01]?\d|2[0-3])[:.]([0-5]\d)(?::[0-5]\d)?\s*(?:UTC|GMT|Z)?\s*(?:-|–|—|to|until|till)\s*([01]?\d|2[0-3])[:.]([0-5]\d)(?::[0-5]\d)?(?![\d:])"
+                   r"(?:\s*(?:UTC|GMT|Z)\b)?")
+CLOCK_DAY = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+MON|MON\s+\d{1,2}(?:st|nd|rd|th)?)\b(?!\s*(?:19|20)\d\d)(?=[^\n;]*\d\s+minutes)".replace(
+    "MON", r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*"))
+LEFT_OUT = re.compile(r"\b(?:planned|scheduled|maintenance)\b[^\n;]*\b(?:excluded|exempt|not\s+counted|does\s+not\s+count)\b", re.I)
+
+
+def clocked(text):
+    """An outage log with clock times as durations: "02:10-02:31 UTC" becomes "21 minutes", its day is dropped, and so is an entry that is marked as excluded."""
+    def length(m):
+        return f"{(int(m[3]) * 60 + int(m[4]) - int(m[1]) * 60 - int(m[2])) % 1440} minutes"
+    if not CLOCK.search(text):
+        return text
+    kept = [part for part in re.split(r"(?<=[\n;])", text) if not (CLOCK.search(part) and LEFT_OUT.search(part))]
+    return CLOCK_DAY.sub(" ", CLOCK.sub(length, "".join(kept)))
+
+
 class Reading(NamedTuple):
     minutes: Decimal | None
     seen: list

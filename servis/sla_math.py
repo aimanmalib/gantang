@@ -8,7 +8,7 @@ from teras import gangguan, sla
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = ("With figures in the question: uptime = 1 - downtime / length of the period (or 1 - failed / total requests); the error budget = (1 - target) x "
           "the period; the SLA is met when uptime is at or above the target. Without figures, for a service with a public status page: downtime = the "
           "union of the windows of its major and critical incidents inside the period, from the page's incident history (Atlassian Statuspage API).")
@@ -187,7 +187,7 @@ async def answer(ask, client):
     minutes = Decimal(days * 1440)
     if held := sla.service_hours(asked):
         asked, minutes, label, assumed = *held, False
-    told, out, inside = gangguan.without_upkeep(sla.told(asked), rule["reading"])   # maintenance that the text says is no downtime
+    told, out, inside = gangguan.without_upkeep(gangguan.clocked(sla.told(asked)), rule["reading"])   # maintenance that the text says is no downtime
     down, seen, doubts = gangguan.downtime(told, rule["reading"])
     if inside and (down or 0) >= inside:
         down -= inside

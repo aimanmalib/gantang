@@ -59,7 +59,7 @@ def test_same_question_same_numbers():
 def test_rate_falls_back_to_central_banks_when_the_chains_are_down():
     body = ask("fx-midrate", {"currency": "EUR"}, drop=("rpc", "drpc"))
     assert body["evidence"][0]["source"].startswith("European Central Bank")
-    assert body["rate"] == pytest.approx(1 / 1.0678, rel=1e-6)
+    assert body["rate"] == pytest.approx(2 / (1.0678 + 1.5344 / 1.4377), rel=1e-6)   # the mean of the two banks, ECB and Bank of Canada, both of 23 December
     assert any("No on-chain feed" in line for line in body["limits"])
 
 

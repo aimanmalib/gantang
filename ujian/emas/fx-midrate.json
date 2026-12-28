@@ -1,14 +1,14 @@
 [
  {"id": "eur", "params": {"question": "What is the current USD/EUR mid-market exchange rate?"}, "pair": ["USD", "EUR", 1], "expected": {"rate": 0.9367637622306219, "converted_amount": 0.9367637622306219}},
- {"id": "cad", "params": {"question": "What is the current USD/CAD mid-market exchange rate?"}, "pair": ["USD", "CAD", 1], "expected": {"rate": 1.4369000089303336, "converted_amount": 1.4369000089303336}},
- {"id": "sek", "params": {"question": "What is the current USD/SEK mid-market exchange rate?"}, "pair": ["USD", "SEK", 1], "expected": {"rate": 10.514400207091626, "converted_amount": 10.514400207091626}},
+ {"id": "cad", "params": {"question": "What is the current USD/CAD mid-market exchange rate?"}, "pair": ["USD", "CAD", 1], "expected": {"rate": 1.4377, "converted_amount": 1.4377}},
+ {"id": "sek", "params": {"question": "What is the current USD/SEK mid-market exchange rate?"}, "pair": ["USD", "SEK", 1], "expected": {"rate": 10.512631534868095, "converted_amount": 10.512631534868095}},
  {"id": "param-only", "params": {"currency": "EUR"}, "pair": ["USD", "EUR", 1], "expected": {"rate": 0.9367637622306219, "converted_amount": 0.9367637622306219}},
  {"id": "100-eur", "params": {"question": "How much is 100 US dollars in EUR right now?"}, "pair": ["USD", "EUR", 100], "expected": {"rate": 0.9367637622306219, "converted_amount": 93.67637622306219}},
  {"id": "100-gbp", "params": {"from_currency": "USD", "to_currency": "GBP", "amount": "100"}, "pair": ["USD", "GBP", 100], "expected": {"rate": 0.7839878386552087, "converted_amount": 78.39878386552087}},
  {"id": "100-jpy", "params": {"question": "How much is 100 US dollars in JPY right now?"}, "pair": ["USD", "JPY", 100], "expected": {"rate": 161.86310913134542, "converted_amount": 16186.310913134545}},
  {"id": "inverse-pair", "edge": true, "params": {"question": "What is the EUR/USD rate?"}, "pair": ["EUR", "USD", 1], "expected": {"rate": 1.067505, "converted_amount": 1.067505}},
  {"id": "cross-without-dollar", "edge": true, "params": {"question": "How many euros is 250 pounds?"}, "pair": ["GBP", "EUR", 250], "expected": {"rate": 1.1948702722703874, "converted_amount": 298.71756806759686}},
- {"id": "no-feed-central-bank", "edge": true, "params": {"question": "Convert $1,500 to Malaysian ringgit"}, "pair": ["USD", "MYR", 1500], "expected": {"rate": 4.16997565087095, "converted_amount": 6254.963476306424}},
+ {"id": "no-feed-central-bank", "edge": true, "params": {"question": "Convert $1,500 to Malaysian ringgit"}, "pair": ["USD", "MYR", 1500], "expected": {"rate": 4.1698196061392645, "converted_amount": 6254.729409208896}},
  {"id": "per-wording", "edge": true, "params": {"question": "How many yen per dollar?"}, "pair": ["USD", "JPY", 1], "expected": {"rate": 161.86310913134542, "converted_amount": 161.86310913134542}},
  {"id": "unknown-currency", "edge": true, "params": {"question": "What is the rate for XYZ?"}, "verdict": "insufficient_input"}
 ]

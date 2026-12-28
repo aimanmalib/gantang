@@ -1,4 +1,4 @@
-"""Mid-market exchange rates from on-chain price feeds, checked against central banks. A past day is answered from the dated series of a central bank."""
+"""Mid-market exchange rates: the median of an on-chain price feed and the central banks. A past day is answered from the dated series of a central bank."""
 import datetime as dt
 import re
 from decimal import Decimal
@@ -9,10 +9,10 @@ from teras.klien import SourceDown
 from teras.soalan import currency_words, tokens
 from teras.tetapan import currencies
 
-VERSION = "1.0.1"
-METHOD = ("Rate = USD value of one unit of the first currency / USD value of one unit of the second. The USD value is the newest on-chain feed round inside the age "
-          "limit, or the newest central bank rate when no feed exists. Every other reading is compared with it.")
-WHY_DISTINCT = "Derives the cross rate itself from price-feed rounds read on chain and reports how far each central bank is from it."
+VERSION = "1.1.0"
+METHOD = ("Rate = USD value of one unit of the first currency / USD value of one unit of the second. The USD value is the median of the "
+          "newest on-chain feed round inside the age limit and the rates of the newest day the central banks have published. Every reading is compared with it.")
+WHY_DISTINCT = "Derives the cross rate itself from price-feed rounds read on chain and central bank rates, takes the median, and reports how far each reading is from it."
 EXAMPLE = "What is the current USD/EUR exchange rate?"
 PAST_METHOD = ("Rate of a past day = USD value of one unit of the first currency / USD value of one unit of the second, both from the daily averages the Bank of Canada "
                "published for that day, or for the last working day before it.")
@@ -142,20 +142,23 @@ async def answer(ask, client):
         gone = ", ".join(code for code, found in rates.items() if not found)
         return unavailable(f"no source returned a rate for {gone}", METHOD)
 
+    middle = {code: kadar.middle(found) for code, found in rates.items()}
+
     def usd(code):
-        return Decimal(1) if code == "USD" else rates[code][0].usd_per_unit
+        return Decimal(1) if code == "USD" else middle[code][0]
 
     rate = usd(base) / usd(quote)
     checks, used, seen = [], [], []
     for code, found in rates.items():
-        used.append(found[0])
-        for other in found[1:]:
-            gap = (found[0].usd_per_unit / other.usd_per_unit - 1) * 100
+        used += middle[code][1]
+        for other in found if len(found) > 1 else []:
+            gap = (usd(code) / other.usd_per_unit - 1) * 100
             checks.append({"currency": code, "source": other.name, "as_of": other.as_of, "difference_pct": round(-gap if code == quote else gap, 3)})
-            seen.append(other)
+            seen += [other] if other not in middle[code][1] else []
     size = amount if amount is not None else Decimal(1)
     converted = size * rate
-    where = " and ".join(dict.fromkeys(f"{r.name}, {r.as_of}" for r in used)) or "same currency"
+    where = "; ".join(dict.fromkeys(f"{r.name}, {r.as_of}" for r in used)) or "same currency"
+    where = f"median of {where}" if any(len(votes) > 1 for _, votes in middle.values()) else where
     if amount is not None and amount != 1:
         head = f"{amount:,f} {base} = {converted:,.2f} {quote} at the mid-market rate of {show(rate)} {quote} per {base} ({where})."
     else:
@@ -165,12 +168,12 @@ async def answer(ask, client):
     if apart:
         head += " " + " ".join(f"{c['source']} ({c['as_of']}) differs by {abs(c['difference_pct']):.2f} % for {c['currency']}." for c in apart)
     elif checks:
-        head += f" {len(checks)} other reading{'s agree' if len(checks) > 1 else ' agrees'} within {settings['show_difference_pct']} %."
+        head += f" All {len(checks)} readings agree within {settings['show_difference_pct']} %."
     confidence = "differs" if apart else "agreed" if checks and all(len(found) > 1 for found in rates.values()) else "single" if rates else "computed"
     limitations = ["Mid-market reference, not a price a bank or card will give you.",
                    "On-chain feeds move when the price moves past a set step or once a day; central bank rates are set once per working day."]
-    if any(r.kind == "central-bank" for r in used):
-        limitations.append("No on-chain feed is configured or fresh for one of the currencies, so its rate is the latest daily central bank rate.")
+    if any(all(r.kind == "central-bank" for r in votes) for _, votes in middle.values()):
+        limitations.append("No on-chain feed is configured or fresh for one of the currencies, so its rate comes from the latest daily central bank rates.")
     return reply(head, method=METHOD, confidence=confidence, value=round(rate, 8), unit=f"{quote} per {base}",
                  fields={"rate": round(rate, 8), "converted_amount": round(converted, 6)}, base=base, quote=quote, amount=size, checks=checks,
                  evidence=[r.evidence for r in [*used, *seen]], limitations=limitations)

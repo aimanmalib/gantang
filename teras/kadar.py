@@ -1,6 +1,7 @@
 """Exchange-rate readings shared by the services. Every rate is held as USD per one unit of the currency."""
 import asyncio
 import datetime as dt
+import statistics
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -93,3 +94,12 @@ async def read(client, codes, feed_max_age_h):
                 banks.setdefault(code, []).append(rate)
     newest = {code: sorted(rates, key=lambda r: r.as_of, reverse=True) for code, rates in feeds.items()}
     return {code: newest.get(code, []) + sorted(banks.get(code, []), key=lambda r: r.as_of, reverse=True) for code in codes}
+
+
+def middle(found):
+    """(median, the readings it is taken from): the newest feed round and every central bank rate of the newest day a bank has published. An older rate, or a
+    second feed of the same publisher, is no vote of its own. With two readings the median is their mean."""
+    feeds, banks = [r for r in found if r.kind == "feed"], [r for r in found if r.kind == "central-bank"]
+    day = max((r.as_of for r in banks), default="")
+    votes = [*feeds[:1], *(r for r in banks if r.as_of == day)]
+    return statistics.median(r.usd_per_unit for r in votes), votes

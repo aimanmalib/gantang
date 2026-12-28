@@ -7,7 +7,7 @@ from teras import arah, stok, stokpek
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
@@ -158,6 +158,16 @@ def cannot_tell(ask, read, known, unsure, sku):
                               "Write each figure with what it counts, for example 300 on hand, 40 received, 25 shipped."])
 
 
+def worth(text, price, held, total):
+    """A sentence with the value of the stock, or of the gap between count and system, when the question asks for it and names one unit price."""
+    if price is None or not re.search(r"\b(?:value|worth|cost)\b", arah.asked(text), re.I):
+        return ""
+    book = held.get("system", held.get("on_hand")) if "counted" in held else None
+    if book is not None and re.search(r"\b(?:variance|difference|discrepanc\w+|gap)\b", arah.asked(text), re.I):
+        return f" The gap is worth {abs(held['counted'] - book) * price:,.2f} at {price:,.2f} a unit."
+    return f" The stock on hand is worth {total * price:,.2f} at {price:,.2f} a unit."
+
+
 def counted(held, rule):
     if "counted" not in held or not (book := held.get("system", held.get("on_hand"))):
         return ""
@@ -173,6 +183,7 @@ def counted(held, rule):
 
 async def answer(ask, client):
     text = ask.question or ". ".join(ask.params.values())
+    text, price = stokpek.cost(text)
     text, until, late = stokpek.until(text, client.now().date())
     read = stok.read(text, ask.get("sku") if ask.question else "")
     sku, place = (ask.get("sku") if ask.question else read.sku or ask.get("sku")) or read.sku, ask.get("warehouse")
@@ -247,6 +258,7 @@ async def answer(ask, client):
             single = re.search(r"\b(?:single|one)\s+(?:warehouse|depot|location|site|store)\b", arah.asked(text), re.I)
             first = f"{'No' if 'not enough' in alone else 'Yes'}, {alone}." if single else facing(can)
             body = in_order(text, body, {"needed": (f"{can} {alone}.", first + (f" {can}" if single else f" {alone}."))})
+    body += worth(text, price, held, total["quantity"])
     if total["available"] < 0:
         body += f" More units are promised than exist: {plain(-total['available'])} short."
     if absent:

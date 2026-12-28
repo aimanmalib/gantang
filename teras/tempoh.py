@@ -57,12 +57,24 @@ def in_months(text, today):
     return between(first, end, today, f"{first:%B} {year}" if len(found) == 1 else span(first, min(end, today)))
 
 
+NAMED_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+DAY_SPAN = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s*(?:to|and|through|until|-|–)\s*(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({NAMED_MONTH})\s+((?:19|20)\d\d)\b", re.I)
+MONTH_SPAN = re.compile(rf"\b({NAMED_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?\s*(?:to|and|through|until|-|–)\s*(\d{{1,2}})(?:st|nd|rd|th)?,?\s+((?:19|20)\d\d)\b", re.I)
+
+
+def both_ends(text):
+    """"1 to 15 October 2026" and "October 1-15, 2026" with the month and the year at both ends."""
+    text = DAY_SPAN.sub(r"\1 \3 \4 to \2 \3 \4", text)
+    return MONTH_SPAN.sub(r"\2 \1 \4 to \3 \1 \4", text)
+
+
 def period(text, today, one_day=False):
     """The period the text names, or None. A single date is a period of one day only for a caller that asks for `one_day`."""
-    text = text or ""
+    text = both_ends(text or "")
     found = sorted(tarikh.dates(text, today))
-    if len(found) >= 2:
-        start, end = sorted([found[0][1], found[1][1]])
+    days = list(dict.fromkeys(day for _, day in found))   # a filled-in period repeats its dates
+    if len(days) >= 2:
+        start, end = sorted(days[:2])
         return Period(start, end, span(start, end))
     if found and SINCE.search(text[:found[0][0]]):
         return Period(found[0][1], today, f"since {found[0][1].isoformat()}")
@@ -98,7 +110,7 @@ def period(text, today, one_day=False):
         first = dt.date(today.year - (month > today.month), month, 1)
         since = m[1].lower() == "since"
         return Period(first, today, f"since {first.isoformat()}") if since else between(first, month_end(first.year, month), today, f"{first:%B} {first.year}")
-    years = [int(y) for y in YEAR.findall(text) if 1990 <= int(y) <= today.year]
+    years = list(dict.fromkeys(int(y) for y in YEAR.findall(text) if 1990 <= int(y) <= today.year))   # a filled-in period repeats the year
     if len(years) == 1 and (word := SINCE.search(text[:text.index(str(years[0]))])):
         start = dt.date(years[0] + (word.group().lower() == "after"), 1, 1)
         return between(start, today, today, f"since {start.isoformat()}")

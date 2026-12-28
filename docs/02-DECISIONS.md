@@ -1015,4 +1015,32 @@ The node does not publish its questions, so the cause below is what a local meas
 - **Six decimals instead of two.** The scored field has six, so the sentence shows the same figure.
 - **The question wins over a parameter that holds its default.** "How many transactions had X sent?" with `metric` = `balance` got a balance. It now gets the count, unless the question itself names a balance.
 - **The published description says so too.** The method text now holds the rule for the count. With that new text registration 7424 is updated, and the node tests it again.
-- **What would refute the cause.** A second refusal with the same reason means that the wording is not it.
+- **Refuted on the same day.** At 17:29:55 UTC the node refused the new sentence too, again with 1 of 4. So the wording was not the cause, and this decision no longer
+  claims that it was. The sentence stays, because it is shorter and the local judge reads it at least as well.
+- **What was found next.** The code looked for "count" anywhere in the parameter `metric`, so `account_balance` ("ac-count") returned the number of transactions. All four
+  questions fill in `metric`, but the node does not show its value, so this is a fault that was found and repaired (version 1.1.4), not a proven cause.
+
+## D78. The present exchange rate is the median of the feed and the central banks
+
+Replaces the order in D5: the newest on-chain feed no longer decides alone.
+
+- **What was measured.** Over epochs 288 to 296 `fx-midrate` scored 0.75 to 0.99 for the euro. Services that pass on the ECB reference rate scored 1.00 in seven of those nine
+  epochs, and services on live exchange prices about 0.83 to 0.97. A fresher source was the first idea, and these figures speak against it.
+- **The rule.** For each currency: the newest feed round inside its age limit, and the rate of every central bank that has published for the newest day any of them has. The median
+  of those is the rate; of two, the mean. A second feed of the same publisher, or a bank rate of an earlier day, has no vote and stays visible as a check.
+- **Why this is right apart from the score.** One feed that is late or wrong no longer decides the answer. The answer names every reading in the median with its time.
+- **No new source.** The central banks of Norway and Denmark publish suitable rates, but no terms for their use were found, so they are not read.
+- **The published descriptions** of `fx-midrate` and `po-check` on chain are older than the ones in the repository. No registration is updated for a change of method alone, because
+  that would send an approved service back into the queue.
+
+## D79. Low scores are traced to forms of question, not to wording
+
+The node publishes a score for each epoch and no questions. `po-check` scored 0 in every epoch while a third of its field scored above 0.9, and the local judge passed its golden
+cases. So new questions of the size and shape that the service log outlines (several lines, tables, 600 characters) were written by hand and asked.
+
+- **What failed.** `po-check` took the first row of a register for the order asked for, never added up the lines of an order, and had no answer for ordered against received against
+  billed. `bin-stock` stopped at a unit price. `sla-math` did not read an outage log with clock times. In all of these the answer was "no record" or "cannot tell".
+  `filing-watch` lost a year that was both in `period` and in the question, and `test-regression` did not read failed tests named in brackets: both gave a wrong answer.
+- **What changed.** Those forms are read now, in `teras/pesanan.py`, `teras/stokpek.py`, `teras/gangguan.py`, `teras/tempoh.py` and `servis/test_regression.py`. What is still not understood is named, as before.
+- **Not claimed.** That this lifts the scores. The scores before the change are in `rekod/skor-epoch.json`; later epochs will show it.
+- **Left alone.** `weather`: at most one of about 40 services scored above 0.3 in each of the last six epochs, so nothing in our answer stands out as the reason.

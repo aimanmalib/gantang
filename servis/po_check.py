@@ -2,21 +2,23 @@
 import re
 from decimal import Decimal
 
-from teras import arah, sisi
+from teras import arah, pesanan, sisi
 from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = ("The question is split into the order as presented and the record (ERP, system, file), at words such as 'record', 'system' or 'on file'. From each "
           "side the PO number, vendor, total and status are read, and from the record a budget or approval limit. Verified = the record exists, the PO number "
           "and vendor are the same (legal suffixes such as Inc or Ltd ignored), the totals agree, the record's status is an open one, and the total is "
-          "inside the budget and the approval limit. A field given on one side only is named as not compared.")
+          "inside the budget and the approval limit. A field given on one side only is named as not compared. In a register the row of the order asked for "
+          "is the record. An order on its own is checked by adding up its lines; ordered, received and billed quantities are compared when all are given.")
 WHY_DISTINCT = "Compares the order with the record field by field and names each mismatch, the budget or limit it breaks, and every field it could not compare."
 EXAMPLE = "Verify PO-4471 from Acme Corp for $12,000. Our ERP record shows PO-4471, vendor Acme Corporation, $12,000, approved."
 PO = re.compile(r"(?<![\w-])(?:(PO[-#]?\s?(?=[\w/-]*\d)[A-Z0-9](?:[\w/-]*[A-Z0-9])?)|(?i:purchase\s+order|P\.O\.|PO)\s*(?i:no\.?|number|num|#|ref)?\s*[:#=]?\s*"
                 r"(?=[\w/-]*\d)([A-Z0-9](?:[\w/-]*[A-Z0-9])?))")
 NAME = r"((?:[A-Z0-9][\w&.'’-]*)(?:\s+(?:&\s+)?(?:[A-Z][\w&.'’-]*|of|and|de|und))*)"
 VENDOR = re.compile(rf"\b(?:(?i:vendor|supplier|seller|payee|from|issued\s+to|made\s+out\s+to)(?:\s+(?i:name|is|was))*\s*:?\s*{NAME}|for\s+(?=[A-Z][a-z]){NAME})")
+NO_STATUS = r"(?![\w-]|\s+to\s+(?-i:[A-Z])|\s+(?:vendor|supplier)s?\b)"   # "issued to Acme" and "approved vendors" say nothing about the order
 BUDGET = re.compile(r"\b(?:budget|remaining|available|left)\b[^$€£\d]{0,30}$", re.I)
 LIMIT = re.compile(r"\b(?:limit|authori[sz]ed\s+up\s+to|authority|threshold|cap)\b[^$€£\d]{0,30}$", re.I)
 
@@ -39,7 +41,7 @@ def status_of(text, opts):
     found = []
     for kind in ("bad", "ok"):
         for word in opts["statuses"][kind]:
-            for m in re.finditer(rf"(?<![\w-])(?:(not|un)\s*)?{re.escape(word)}(?![\w-])", text, re.I):
+            for m in re.finditer(rf"(?<![\w-])(?:(not|un)\s*)?{re.escape(word)}{NO_STATUS}", text, re.I):
                 found.append((m.start(), "bad" if m.group(1) and kind == "ok" else kind, m.group().lower()))
     return max(found)[1:] if found else (None, None)
 
@@ -91,12 +93,49 @@ def money(value):
     return f"{value:,.2f}"
 
 
+def worked(ask, text):
+    """The reply for an order whose lines are to be added up, or whose papers give quantities; None for any other question."""
+    po, vendor = ask.get("po_number") or next((m[1] or m[2] for m in PO.finditer(text)), None), ask.get("vendor") or None
+    name = f"Purchase order {po}" if po else "The purchase order"
+    total = pesanan.added(text)
+    if total:
+        limit = next((t.value for t in tokens(text) if t.kind == "money" and LIMIT.search(text[max(0, t.start - 40):t.start])), None)
+        gap, over = total.total - total.due, limit is not None and total.total > limit
+        fits = abs(gap) <= Decimal(str(ask.options["amount_tolerance"]))
+        steps = f"the lines come to {money(total.lines)}" + "".join(f", {'less' if key == 'discount' else 'plus'} {key} {money(value)}" for key, value in total.extras)
+        said = f"{name} {'adds up' if fits else 'does not add up'}: {steps}" + (f", which is {money(total.due)}" if total.extras else "")
+        said += f"; the stated total is {money(total.total)}" + ("" if fits else f", {money(abs(gap))} {'too high' if gap > 0 else 'too low'}")
+        ok, head = fits and not over, said + (f". The total is over the approval limit of {money(limit)}" if over else "") + "."
+        head, compared = f"{'Verified' if ok else 'Not verified'}: {head}", ["line items", "total"]
+    elif found := pesanan.quantities(text):
+        (ok, head), compared = pesanan.three_way(name, found), list(found)
+    else:
+        return None
+    return reply(head, verdict="verified" if ok else "not_verified", method=METHOD, confidence="partial", compared=compared,
+                 fields={"po_number": po, "verified": ok, "status": "matched" if ok else "mismatch", "amount": total.total if total else None, "vendor": vendor},
+                 limitations=["Works on the figures written in the question; it does not look the order up in any system."])
+
+
 async def answer(ask, client):
-    opts = ask.options
-    plain = without_asked_status(ask.question, opts)
+    opts, text = ask.options, pesanan.rows(ask.question)
+    row = pesanan.register(text, ask.get("po_number") or next((m.group() for m in PO.finditer(arah.asked(text))), ""), PO)
+    if row == "":
+        return reply(f"Not verified: purchase order {ask.get('po_number') or 'asked for'} is not in the list given.", verdict="not_verified",
+                     method=METHOD, confidence="partial",
+                     fields={"po_number": ask.get("po_number") or None, "verified": False, "status": "not_listed", "amount": None, "vendor": ask.get("vendor") or None},
+                     limitations=["Only the list in the question was read."])
+    if not row and (body := worked(ask, text)):
+        return body
+    if row:
+        seller = norm_vendor(ask.get("vendor"), set(opts["vendor_suffixes"]))
+        named = f" Vendor: {ask.get('vendor')}." if seller and re.search(rf"\b{re.escape(seller)}\b", norm_vendor(row, ()) or "") else ""
+        text = f"{arah.asked(text)}\nRecord: {pesanan.ITEM.sub(' ', row)}.{named}"
+    elif text != ask.question and not sisi.split(text, opts["sides"])["record"]:   # a table of the order beside other papers is the record
+        text = f"Record: {text}"
+    plain = without_asked_status(text, opts)
     parts = sisi.split(plain, opts["sides"])
     claim, record = read_side(parts["claim"], opts), read_side(parts["record"], opts)
-    if plain != ask.question and set(record) <= {"po", "vendor"}:   # "Does our ERP show PO-7 as approved?" names the order, not what the record says
+    if plain != text and set(record) <= {"po", "vendor"}:   # "Does our ERP show PO-7 as approved?" names the order, not what the record says
         claim, record = record | claim, {}
     if ask.get("po_number"):
         claim["po"] = ask.get("po_number")

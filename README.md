@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 28 December 2026, 17:18 UTC the public node reported 55 registrations from my wallet: 51 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 28 December 2026, 18:00 UTC the public node reported 55 registrations from my wallet: 51 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->

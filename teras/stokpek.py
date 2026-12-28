@@ -268,6 +268,18 @@ def goods_named_as_boxes(text):
     return re.sub(rf"\b{re.escape(singular(found[2]))}(?:e?s)?\b", "units", text, flags=re.I), f"{found[1]} {plural(found[2])}".lower()
 
 
+PER_ONE = r"(?:unit|item|piece|one|pc)"
+COST = re.compile(rf"(?:\b(?:(?:unit|average|standard|purchase)\s+)?(?:cost|price|value|worth|valued)\b(?:\s+(?:per|of|a|each)\s+{PER_ONE})?"
+                  rf"\s*(?:is|was|of|at|:|=)?\s*)?(?:(?:at|of|for|worth)\s+)?(?:[$€£]|\b(?:USD|EUR|GBP|MYR|RM)\s?)({NUM})"
+                  rf"(?:\s*(?:/|per|each|a|an)\s*{PER_ONE}?\b)?", re.I)
+
+
+def cost(text):
+    """(text without the prices, the one price of a unit or None): money counts no goods."""
+    found = {m[1] for m in COST.finditer(text)}
+    return COST.sub(" ", text), number(found.pop()) if len(found) == 1 else None
+
+
 def prepare(text):
     text = OF_THE.sub(r"\1 ", text)
     text, goods = goods_named_as_boxes(text)

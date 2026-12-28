@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-28T17:18:07+00:00",
+ "read_at": "2026-12-28T18:00:31+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
  "active_on_node_list": 51,
@@ -73,9 +73,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 293,
+      "epoch": 296,
       "skor": 0,
-      "masa": "2026-12-28T06:15:23.731887Z"
+      "masa": "2026-12-28T17:51:59.333704Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/chain-proof.json",
@@ -187,9 +187,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.5,
-      "masa": "2026-12-28T14:15:25.807067Z"
+      "epoch": 296,
+      "skor": 0,
+      "masa": "2026-12-28T17:20:15.538745Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/contract-audit.json",
@@ -637,7 +637,7 @@
     "FX_NOW_SEK",
     "CURRENCY_EXCHANGE_CONVERT"
    ],
-   "why_distinct": "Reads the mid-market rate and compares it with central banks. How it is worked out: mid-market rate from on-chain price feeds, checked against central banks; differences above 0.3 % are shown. Read from: Chainlink feeds on Ethereum and Polygon, ECB, Sveriges Riksbank, Bank of Canada.",
+   "why_distinct": "Reads the mid-market rate and compares it with central banks. How it is worked out: mid-market rate as the median of the newest on-chain price feed and the newest central bank rates; differences above 0.3 % are shown. Read from: Chainlink feeds on Ethereum and Polygon, ECB, Sveriges Riksbank, Bank of Canada.",
    "access_url": "https://gantang.aimanmalib.com/m/fx-midrate",
    "pasangan": [
     {
@@ -756,9 +756,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 295,
+      "epoch": 296,
       "skor": 0,
-      "masa": "2026-12-28T14:24:31.532725Z"
+      "masa": "2026-12-28T17:46:26.361948Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/gas-fee.json",
@@ -794,9 +794,9 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.9091,
-      "masa": "2026-12-28T14:56:36.283128Z"
+      "epoch": 296,
+      "skor": 0,
+      "masa": "2026-12-28T17:30:41.187367Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/grid-price.json",
@@ -913,9 +913,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0,
-      "masa": "2026-12-28T13:53:06.718137Z"
+      "epoch": 296,
+      "skor": 0.0414,
+      "masa": "2026-12-28T17:22:52.045367Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/ip-location.json",
@@ -951,9 +951,9 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "epoch": 294,
-      "skor": 0.8958,
-      "masa": "2026-12-28T12:13:38.842667Z"
+      "epoch": 296,
+      "skor": 0.8994,
+      "masa": "2026-12-28T17:58:25.325692Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/macro-print.json",
@@ -1097,9 +1097,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0,
-      "masa": "2026-12-28T13:39:26.839325Z"
+      "epoch": 296,
+      "skor": 0.5,
+      "masa": "2026-12-28T17:58:46.742948Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/paper-search.json",
@@ -1135,9 +1135,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0,
-      "masa": "2026-12-28T14:01:28.921462Z"
+      "epoch": 296,
+      "skor": 0.5,
+      "masa": "2026-12-28T17:53:07.645006Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/patch-check.json",
@@ -1178,9 +1178,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 293,
-      "skor": 0.999,
-      "masa": "2026-12-28T05:04:22.725875Z"
+      "epoch": 296,
+      "skor": 0.9993,
+      "masa": "2026-12-28T17:22:39.820707Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/payment-id.json",
@@ -1206,7 +1206,7 @@
    "intent": [
     "PURCHASE_ORDER_VERIFY_GENERAL"
    ],
-   "why_distinct": "Holds an order against the record: number, vendor, total, status and limits. How it is worked out: order as presented compared with the record: PO number, vendor (legal suffixes ignored), total, record status, budget, approval limit. Read from: figures and names written in the question.",
+   "why_distinct": "Holds an order against the record: number, vendor, total, status and limits. How it is worked out: order as presented compared with the record or its row in a register: PO number, vendor (legal suffixes ignored), total, status, budget, approval limit; line items added up; ordered, received and billed quantities compared. Read from: figures and names written in the question.",
    "access_url": "https://gantang.aimanmalib.com/m/po-check",
    "pasangan": [
     {
@@ -1297,9 +1297,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.0547,
-      "masa": "2026-12-28T13:51:29.276366Z"
+      "epoch": 296,
+      "skor": 0,
+      "masa": "2026-12-28T17:38:24.696896Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/reserve-ratio.json",
@@ -1407,9 +1407,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 295,
+      "epoch": 296,
       "skor": 0,
-      "masa": "2026-12-28T15:10:40.692191Z"
+      "masa": "2026-12-28T17:22:45.67016Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sanctions-screen.json",
@@ -1445,9 +1445,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 294,
-      "skor": 0,
-      "masa": "2026-12-28T11:20:30.037379Z"
+      "epoch": 296,
+      "skor": 0.0325,
+      "masa": "2026-12-28T17:31:21.939209Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/shipment-delay.json",
@@ -1483,9 +1483,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.0083,
-      "masa": "2026-12-28T13:48:37.884922Z"
+      "epoch": 296,
+      "skor": 0,
+      "masa": "2026-12-28T17:57:20.631718Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sla-math.json",
@@ -1602,9 +1602,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 295,
+      "epoch": 296,
       "skor": 0,
-      "masa": "2026-12-28T13:31:01.417077Z"
+      "masa": "2026-12-28T17:24:19.814905Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/text-overlap.json",
@@ -1754,9 +1754,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.9998,
-      "masa": "2026-12-28T14:10:29.896573Z"
+      "epoch": 296,
+      "skor": 0.5,
+      "masa": "2026-12-28T17:29:45.830089Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/travel-disruption.json",
@@ -1856,9 +1856,9 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.9959,
-      "masa": "2026-12-28T14:22:14.579945Z"
+      "epoch": 296,
+      "skor": 0,
+      "masa": "2026-12-28T17:53:35.720047Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tx-receipt.json",
@@ -2041,7 +2041,11 @@
      "lulus": 3,
      "dinilai": 3,
      "ditanya": 3,
-     "skor_epoch": null,
+     "skor_epoch": {
+      "epoch": 296,
+      "skor": 0,
+      "masa": "2026-12-28T17:48:58.317036Z"
+     },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/vessel-position.json",
       "checked_at": "2026-12-28T08:09:08Z",

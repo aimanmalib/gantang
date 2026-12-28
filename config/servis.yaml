@@ -22,7 +22,7 @@ servis:
     also: [FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT]   # taken on 26 December 2026, after a day of service
     later: []
     options: {feed_max_age_h: 100, show_difference_pct: 0.3}  # 100 h covers a long weekend, when the market and the feeds stand still
-    compute: "mid-market rate from on-chain price feeds, checked against central banks; differences above 0.3 % are shown"
+    compute: "mid-market rate as the median of the newest on-chain price feed and the newest central bank rates; differences above 0.3 % are shown"
     sources: "Chainlink feeds on Ethereum and Polygon, ECB, Sveriges Riksbank, Bank of Canada"
   - name: dns-records
     module: dns_records
@@ -54,7 +54,7 @@ servis:
       vendor_suffixes: [inc, incorporated, corp, corporation, co, company, ltd, limited, llc, llp, plc, gmbh, ag, sa, sas, srl, bv, nv, pty, pte, sdn, bhd,
                         kk, oy, ab, as, spa, lp]
       amount_tolerance: 0.01  # currency units
-    compute: "order as presented compared with the record: PO number, vendor (legal suffixes ignored), total, record status, budget, approval limit"
+    compute: "order as presented compared with the record or its row in a register: PO number, vendor (legal suffixes ignored), total, status, budget, approval limit; line items added up; ordered, received and billed quantities compared"
     sources: "figures and names written in the question"
   - name: patch-check
     module: patch_check
