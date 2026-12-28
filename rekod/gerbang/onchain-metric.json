@@ -1,0 +1,45 @@
+{
+ "service": "onchain-metric",
+ "passed": true,
+ "checked_at": "2026-12-28T08:09:12Z",
+ "release": "ad55eb025a3f",
+ "version": "1.1.0",
+ "register": "ONCHAIN_METRIC_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/onchain-metric-v1.yaml",
+  "sha256": "0x1afc27f004823917f7695a3181c443c8623f871dcebf9f48c3f033d57cc7cf11"
+ },
+ "golden": {
+  "cases": 17,
+  "edge": 6,
+  "correct": 17
+ },
+ "judge": {
+  "record": "2026-12-28.json",
+  "runs": [
+   {
+    "judge": "adapter 1012",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "arbitrum",
+  "archive-arbitrum",
+  "archive-ethereum",
+  "archive-polygon",
+  "block-at",
+  "ethereum",
+  "polygon"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.84,
+  "max_s": 2.01,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

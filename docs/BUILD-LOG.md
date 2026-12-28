@@ -760,3 +760,14 @@
 - That source reports the used-up quota with status 200. It was read as "this port is not in the list" and kept for a day, in `shipment-delay` too. Fixed, with a test.
 - `storm-alert` reads warnings issued up to 14 days before the day asked about (decision D74). A golden case holds Fort Myers on 28 September 2022 with its Hurricane Warning.
 - Local judge, ten cases each: `tx-risk` and `contract-audit` 10, `vessel-position` 8. `onchain-metric` passed 7 with "X held ..."; three other wordings were scored, and "The balance of X ... was ..." passed 9 and was taken.
+- 27 faults put into copies, one at a time, each turned a test red. The unchanged copy stayed green.
+- The full gate passed off the host (5,031 tests), and the ten deploy tests on it. Released from commit ad55eb0, image tag `ad55eb025a3f`. At the public address the question about Fort Myers now lists the Hurricane Warning.
+- Their own check before registration: `onchain-metric`, `tx-risk` and `contract-audit` 17 of 17 cases, `vessel-position` 15 of 15; 95% of 30 timed requests within 1.84, 2.97, 1.32 and 1.80 s.
+- Registered on Ethereum Sepolia between 08:15 and 08:17 UTC:
+
+| Service | ID | Transaction |
+|---|---|---|
+| `onchain-metric` | 7424 | `0xc04a811035c602186cd50c1f3f45bab5b5bee2dd88417f9227bc87e1ec2fdb56` |
+| `tx-risk` | 7425 | `0x9ac9f5fd152ad7c69671a437392703d587589742459a973e6baf85ae4bd89fe5` |
+| `contract-audit` | 7426 | `0xddf524d7ed0fce58d8e9d5cc42356e1ba06cdb75239e89cfc38c1f4ed7f7cd5e` |
+| `vessel-position` | 7427 | `0x7edec396d6484765a42b7bea5584fdd73e1c7f1bf01de84062fdf69d1992c091` |

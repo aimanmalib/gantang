@@ -1,0 +1,40 @@
+{
+ "service": "vessel-position",
+ "passed": true,
+ "checked_at": "2026-12-28T08:09:08Z",
+ "release": "ad55eb025a3f",
+ "version": "1.1.0",
+ "register": "VESSEL_TELEMETRY_VERIFY_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/vessel-position-v1.yaml",
+  "sha256": "0x5d5b102ef3703acca0b10949ebe7734e7784d90eae675439bf6010cdf774c3ce"
+ },
+ "golden": {
+  "cases": 15,
+  "edge": 5,
+  "correct": 15
+ },
+ "judge": {
+  "record": "2026-12-28.json",
+  "runs": [
+   {
+    "judge": "adapter 1103",
+    "cases": 10,
+    "passed": 8
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "ais-locations",
+  "ais-vessels"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.8,
+  "max_s": 2.39,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}
