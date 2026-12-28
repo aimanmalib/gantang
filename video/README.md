@@ -13,6 +13,7 @@ One film for the whole entry, 1920 × 1080, with captions. The page in it is the
 | `index.tmpl` | The pictures and their movement |
 | `render.sh` | Checks and renders the film on another machine |
 | `JANA.json` | What the finished file measured: length, loudness, peak, checksum |
+| `demo.vtt` | The captions as a file |
 | `youtube.md` | Title and description |
 
 Order: `rakam.py --facts`, `rakam.py`, voice, `susun.py`, `render.sh check`, `render.sh render`, loudness. Beside the takes, `video/assets/` needs the two fonts and

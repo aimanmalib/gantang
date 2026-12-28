@@ -1,0 +1,220 @@
+WEBVTT
+
+00:00:00.650 --> 00:00:02.370
+A gantang is the Malay rice measure.
+
+00:00:02.380 --> 00:00:03.330
+You fill it,
+
+00:00:03.340 --> 00:00:03.940
+you level it,
+
+00:00:03.820 --> 00:00:05.570
+and everyone agrees on the amount.
+
+00:00:05.580 --> 00:00:08.130
+Each grain here is one small service on the
+
+00:00:08.140 --> 00:00:09.750
+Telegraph network.
+
+00:00:10.430 --> 00:00:11.530
+I give this one an invoice,
+
+00:00:11.540 --> 00:00:13.840
+a ledger amount and a credit memo.
+
+00:00:13.850 --> 00:00:15.770
+Does it reconcile?
+
+00:00:16.750 --> 00:00:17.350
+No.
+
+00:00:16.750 --> 00:00:19.750
+$12,500, less the credit of $500,
+
+00:00:19.760 --> 00:00:20.550
+is $12,000.
+
+00:00:20.560 --> 00:00:22.310
+The ledger shows $11,800,
+
+00:00:22.320 --> 00:00:24.060
+so $200 is missing.
+
+00:00:24.070 --> 00:00:26.150
+Then it says how sure it is,
+
+00:00:26.160 --> 00:00:27.670
+and what it leaves out.
+
+00:00:27.680 --> 00:00:31.050
+No language model writes this answer.
+
+00:00:31.720 --> 00:00:34.080
+The same question works from a terminal,
+
+00:00:34.090 --> 00:00:35.470
+with no key and no wallet.
+
+00:00:35.480 --> 00:00:37.350
+The reply is plain JSON,
+
+00:00:37.360 --> 00:00:39.220
+and the method is in it.
+
+00:00:39.910 --> 00:00:41.420
+Others read a public record.
+
+00:00:41.430 --> 00:00:44.290
+This one gives India's growth in 2022,
+
+00:00:44.300 --> 00:00:45.360
+names the World Bank,
+
+00:00:45.370 --> 00:00:47.330
+and gives the time it was read.
+
+00:00:48.100 --> 00:00:49.270
+They do different work.
+
+00:00:49.280 --> 00:00:51.010
+One counts the days left to return a jacket.
+
+00:00:51.020 --> 00:00:54.410
+One recomputes how severe a vulnerability is.
+
+00:00:54.420 --> 00:00:57.200
+One sets weather forecasts side by side.
+
+00:00:57.880 --> 00:01:01.740
+On 28 December the public node listed 51 registrations
+
+00:01:01.750 --> 00:01:02.710
+from my wallet.
+
+00:01:02.720 --> 00:01:04.090
+47 were active,
+
+00:01:04.100 --> 00:01:05.110
+1 was waiting,
+
+00:01:05.120 --> 00:01:06.450
+and 3 were refused.
+
+00:01:06.460 --> 00:01:08.390
+The refused ones stay in my table.
+
+00:01:08.400 --> 00:01:09.700
+I do not claim them.
+
+00:01:10.870 --> 00:01:14.190
+The network tests every service with its own questions.
+
+00:01:14.200 --> 00:01:15.640
+This is the node's record,
+
+00:01:15.650 --> 00:01:16.250
+not mine.
+
+00:01:16.110 --> 00:01:18.930
+The invoice service passed 5 of 5.
+
+00:01:19.630 --> 00:01:22.630
+For 22 pairs the node wrote inconclusive,
+
+00:01:22.640 --> 00:01:24.160
+with no question asked.
+
+00:01:24.170 --> 00:01:25.180
+They are active,
+
+00:01:25.190 --> 00:01:27.690
+and my own check stands beside each one.
+
+00:01:28.390 --> 00:01:32.770
+Another machine checks the server every five minutes.
+
+00:01:32.780 --> 00:01:34.510
+In the first 32 hours,
+
+00:01:34.520 --> 00:01:37.170
+390 of 390 checks were answered.
+
+00:01:37.860 --> 00:01:41.180
+This request went through the Telegraph MCP server,
+
+00:01:41.190 --> 00:01:43.210
+on the Sepolia test network.
+
+00:01:43.220 --> 00:01:45.690
+My DNS service was asked for the mail servers
+
+00:01:45.700 --> 00:01:46.490
+of a domain.
+
+00:01:46.500 --> 00:01:48.930
+It cost one cent in test dollars,
+
+00:01:48.940 --> 00:01:50.140
+and here is the receipt.
+
+00:01:50.150 --> 00:01:51.130
+That was my own test,
+
+00:01:51.140 --> 00:01:52.960
+not a customer.
+
+00:01:54.250 --> 00:01:56.210
+Somebody has to judge the answers too.
+
+00:01:56.220 --> 00:01:57.260
+Here, 7 rooms are left.
+
+00:01:57.270 --> 00:01:59.940
+The general judge prefers the answer that says 9.
+
+00:01:59.950 --> 00:02:02.950
+My adapter prefers the right one.
+
+00:02:03.630 --> 00:02:06.000
+I registered 14 of these adapters.
+
+00:02:06.010 --> 00:02:07.840
+The node has not decided on any of them
+
+00:02:07.850 --> 00:02:08.450
+yet.
+
+00:02:08.230 --> 00:02:09.660
+You can repeat my test of all 14 from
+
+00:02:09.670 --> 00:02:10.400
+the repository.
+
+00:02:10.410 --> 00:02:12.230
+It took 5 seconds here,
+
+00:02:12.240 --> 00:02:14.490
+and every figure came out the same.
+
+00:02:15.890 --> 00:02:19.820
+The last part is rows for the evaluation pool.
+
+00:02:19.830 --> 00:02:21.110
+I sent 16,473.
+
+00:02:21.120 --> 00:02:24.950
+On 28 December the node had counted more than
+
+00:02:24.960 --> 00:02:26.000
+5,300 of them.
+
+00:02:26.010 --> 00:02:28.180
+About 10,200 were waiting,
+
+00:02:28.190 --> 00:02:30.270
+and 906 were held back.
+
+00:02:31.900 --> 00:02:34.400
+Gantang. Every answer is measured.
