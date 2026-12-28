@@ -687,3 +687,11 @@
   cannot compute the answer itself, and a test holds that case.
 - The second run is the one in the record: 59 of 60 right, one request without a connection. It was not repeated for a better figure. The search for the cause is in D68.
 - The full gate passed on a clean copy of the commit (4,822 tests), and the ten deploy tests on the host. 16 faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
+
+## 28 December 2026: a refused intent, and the package for the judges
+
+- The node refused the second intent of `endpoint-health` at 00:02 UTC (2 of 5). It was dropped (decision D69) and the registration updated at 00:46 UTC, transaction
+  `0xfc8460202861240e7d9fad94a6ee941c70e5597c75dc9a319f17a7d387b1ef0a`. Released from commit b4bd802; the service answers as before, with 13 of 13 cases and 9 of 10 from adapter 1431.
+- `skrip/readme.py` stopped on a pair that the node was testing at that moment. It now has words for that state, and it names refused intents of active services. Tests hold both.
+- Two probes in `config/ukur-sumber.yaml` asked for a fixed day in the past. They now ask for yesterday, like the other probes, so they keep testing what the services need. Both sources answered.
+- The inventory was read again: 44 active, 4 waiting, 2 refused, as before.

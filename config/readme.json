@@ -9,8 +9,12 @@
     "ms": "{services} servis kecil untuk rangkaian Telegraph. Setiap satu mengira jawapannya daripada angka dalam soalan, atau membacanya daripada rekod awam yang dinamakan.\n\nSetiap balasan memberi kaedah dan apa yang tidak diliputi. Balasan yang dibaca daripada rekod turut menamakan sumber dan masa ia dibaca."
   },
   "node": {
-    "en": "On {read_at} UTC the public node reported {registered} registrations from my wallet: {active} active, {waiting} waiting for a decision and {refused} refused. The node tests each service with its own questions. {approved} pairs of service and intent passed. For {inconclusive} more the node wrote \"inconclusive\" with {asked} questions asked, and {queued} are in its queue. Those services are active and can be routed to, and the table gives my own check for each.",
-    "ms": "Pada {read_at} UTC nod awam melaporkan {registered} pendaftaran daripada dompet saya: {active} aktif, {waiting} menunggu keputusan dan {refused} ditolak. Nod menguji setiap servis dengan soalannya sendiri. {approved} pasangan servis dan intent lulus. Bagi {inconclusive} lagi nod menulis \"inconclusive\" dengan {asked} soalan ditanya, dan {queued} masih dalam giliran. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu."
+    "en": "On {read_at} UTC the public node reported {registered} registrations from my wallet: {active} active, {waiting} waiting for a decision and {refused} refused. The node tests each service with its own questions. {approved} pairs of service and intent passed. For {inconclusive} more the node wrote \"inconclusive\" with {asked} questions asked, and {queued} are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.",
+    "ms": "Pada {read_at} UTC nod awam melaporkan {registered} pendaftaran daripada dompet saya: {active} aktif, {waiting} menunggu keputusan dan {refused} ditolak. Nod menguji setiap servis dengan soalannya sendiri. {approved} pasangan servis dan intent lulus. Bagi {inconclusive} lagi nod menulis \"inconclusive\" dengan {asked} soalan ditanya, dan {queued} masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu."
+  },
+  "node_refused": {
+    "en": " Refused intents of active services, which I do not claim: {intents}.",
+    "ms": " Intent yang ditolak pada servis aktif, yang tidak saya tuntut: {intents}."
   },
   "checks": {
     "en": "Together the {services} services have {cases} test cases, and at the last check {correct} came out right. Those checks ran between {first} and {last} UTC. For {adapter_only} services only an adapter judged the wording, not the foundation model.",
@@ -35,8 +39,8 @@
     "ms": "| Servis | Intent | Pendaftaran | Ujian nod | Semakan terakhir saya |"
   },
   "tests": {
-    "en": {"approved": "approved, {passed} of {graded}", "inconclusive": "inconclusive, {asked} asked", "queued": "queued", "rejected": "refused, {passed} of {graded}", "waiting": "waiting"},
-    "ms": {"approved": "lulus, {passed} daripada {graded}", "inconclusive": "inconclusive, {asked} ditanya", "queued": "dalam giliran", "rejected": "ditolak, {passed} daripada {graded}", "waiting": "menunggu"}
+    "en": {"approved": "approved, {passed} of {graded}", "inconclusive": "inconclusive, {asked} asked", "queued": "queued", "running": "being tested", "rejected": "refused, {passed} of {graded}", "waiting": "waiting"},
+    "ms": {"approved": "lulus, {passed} daripada {graded}", "inconclusive": "inconclusive, {asked} ditanya", "queued": "dalam giliran", "running": "sedang diuji", "rejected": "ditolak, {passed} daripada {graded}", "waiting": "menunggu"}
   },
   "check": {"en": "{correct} of {cases} cases; {judges}", "ms": "{correct} daripada {cases} kes; {judges}"},
   "foundation": {"en": "foundation", "ms": "model asas"}

@@ -31,7 +31,7 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 27 Disember 2026, 20:54 UTC nod awam melaporkan 50 pendaftaran daripada dompet saya: 44 aktif, 4 menunggu keputusan dan 2 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 25 pasangan servis dan intent lulus. Bagi 20 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 4 masih dalam giliran. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 28 Disember 2026, 00:48 UTC nod awam melaporkan 50 pendaftaran daripada dompet saya: 44 aktif, 4 menunggu keputusan dan 2 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 26 pasangan servis dan intent lulus. Bagi 20 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 2 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu. Intent yang ditolak pada servis aktif, yang tidak saya tuntut: `API_HEALTH_CHECK_GENERAL` (`endpoint-health`).
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -49,7 +49,7 @@ Pada 27 Disember 2026, 20:54 UTC nod awam melaporkan 50 pendaftaran daripada dom
 | **`depth-slippage`**<br>Menjumlahkan kedua-dua belah kolam dagangan dalam dolar pada satu blok. | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | [7273](https://devnode.telegraphprotocol.com/api/miners/7273/validation) | lulus, 3 daripada 3 | 14 daripada 14 kes; adapter 948 9/10 |
 | **`dns-records`**<br>Bertanya pelayan zon itu sendiri dan dua penyelesai awam, dan menunjukkan sebarang beza. | `DNS_RECORD_LOOKUP_GENERAL` | [7140](https://devnode.telegraphprotocol.com/api/miners/7140/validation) | lulus, 3 daripada 3 | 14 daripada 14 kes; adapter 1023 9/10, model asas 10/10 |
 | **`document-seal`**<br>Mengira semula cincangan teks atau fail dan menyemak tandatangannya. | `DOCUMENT_AUTHENTICITY_GENERAL` | [7173](https://devnode.telegraphprotocol.com/api/miners/7173/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1528 9/10 |
-| **`endpoint-health`**<br>Membuat tiga permintaan bermasa dan melaporkan kod serta masa balas. | `SERVER_UPTIME_MONITOR_GENERAL`<br>`API_HEALTH_CHECK_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | dalam giliran<br>dalam giliran | 13 daripada 13 kes; adapter 1431 9/10 |
+| **`endpoint-health`**<br>Membuat tiga permintaan bermasa dan melaporkan kod serta masa balas. | `SERVER_UPTIME_MONITOR_GENERAL`<br>`API_HEALTH_CHECK_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | sedang diuji<br>ditolak, 2 daripada 5 | 13 daripada 13 kes; adapter 1431 9/10 |
 | **`fare-rules`**<br>Membaca syarat tiket dan peraturan 24 jam AS, kemudian menyatakan jumlah yang dipulangkan. | `FARE_RULE_VERIFY_GENERAL` | [7177](https://devnode.telegraphprotocol.com/api/miners/7177/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; model asas 10/10 |
 | **`filing-watch`**<br>Menyenaraikan penyata syarikat kepada pengawal selia AS bagi satu tempoh. | `REGULATORY_FILING_MONITOR_GENERAL` | [7272](https://devnode.telegraphprotocol.com/api/miners/7272/validation) | lulus, 3 daripada 4 | 11 daripada 11 kes; adapter 1445 10/10 |
 | **`fx-midrate`**<br>Membaca kadar pertengahan pasaran dan membandingkannya dengan bank pusat. | `FX_NOW_EUR`<br>`FX_NOW_CAD`<br>`FX_NOW_SEK`<br>`CURRENCY_EXCHANGE_CONVERT` | [7139](https://devnode.telegraphprotocol.com/api/miners/7139/validation) | lulus, 1 daripada 1<br>lulus, 1 daripada 1<br>lulus, 1 daripada 1<br>lulus, 2 daripada 2 | 12 daripada 12 kes; model asas 10/10 |
@@ -79,7 +79,7 @@ Pada 27 Disember 2026, 20:54 UTC nod awam melaporkan 50 pendaftaran daripada dom
 | **`token-supply`**<br>Membaca jumlah bekalan pada blok bernombor bersama bahagian yang telah dibakar. | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | [7149](https://devnode.telegraphprotocol.com/api/miners/7149/validation) | lulus, 5 daripada 5 | 15 daripada 15 kes; adapter 1070 10/10 |
 | **`travel-disruption`**<br>Membaca henti darat di lapangan terbang AS dan status laluan London. | `TRAVEL_DISRUPTION_GENERAL` | [7265](https://devnode.telegraphprotocol.com/api/miners/7265/validation) | inconclusive, 0 ditanya | 12 daripada 12 kes; model asas 8/10 |
 | **`tvl`**<br>Memberi nilai yang dipegang protokol, rantaian atau kolam, hari ini atau pada hari lampau. | `TVL_LOOKUP_GENERAL` | [7267](https://devnode.telegraphprotocol.com/api/miners/7267/validation) | lulus, 4 daripada 5 | 17 daripada 17 kes; adapter 1014 9/10 |
-| **`tx-receipt`**<br>Menyatakan sama ada transaksi berjaya, apa yang dipindahkan dan kosnya. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | dalam giliran<br>dalam giliran | 14 daripada 14 kes; model asas 10/10 |
+| **`tx-receipt`**<br>Menyatakan sama ada transaksi berjaya, apa yang dipindahkan dan kosnya. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | lulus, 3 daripada 4<br>dalam giliran | 14 daripada 14 kes; model asas 10/10 |
 | **`url-lists`**<br>Mencari pautan dalam enam senarai dan memberi umur domainnya. | `URL_SAFE_GENERAL` | [7268](https://devnode.telegraphprotocol.com/api/miners/7268/validation) | ditolak, 0 daripada 4 | 13 daripada 13 kes; adapter 1790 10/10 |
 | **`validator-duty`**<br>Membaca status, baki dan denda pengesah Ethereum. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | lulus, 3 daripada 3 | 11 daripada 11 kes; adapter 1089 9/10 |
 | **`vendor-check`**<br>Menguji nombor VAT, nama berdaftar dan senarai sekatan. | `VENDOR_VERIFY_GENERAL` | [7180](https://devnode.telegraphprotocol.com/api/miners/7180/validation) | inconclusive, 0 ditanya | 12 daripada 12 kes; adapter 1432 9/10 |
@@ -113,7 +113,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 50 servis mempunyai 723 kes ujian, dan pada semakan terakhir 723 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 27 Disember 2026, 19:07 UTC. Bagi 36 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 50 servis mempunyai 723 kes ujian, dan pada semakan terakhir 723 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 28 Disember 2026, 00:45 UTC. Bagi 36 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 ## Had

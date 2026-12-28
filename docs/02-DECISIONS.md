@@ -913,4 +913,5 @@ On 28 December 2026 the node refused `API_HEALTH_CHECK_GENERAL` for `endpoint-he
 
 - **Dropped, not repaired.** A second intent is an extra. The service stays registered for the intent it was built for, and the registration is updated with that one intent.
 - **The cost is a new test.** An update puts the first intent in the queue again. It was already there since the update of 27 December, so nothing is lost.
-- **The refusal stays on record** in `rekod/status.jsonl`. No figure of the README counts the dropped pair.
+- **The refusal stays on record** in `rekod/status.jsonl`. The README names a refused intent of an active service, says that it is not claimed, and counts it in no figure of what passed.
+- **A pair the node is testing at that moment** is counted with the queued ones. The program that fills the README did not know that state and stopped on it.

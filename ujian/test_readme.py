@@ -46,9 +46,22 @@ def test_another_inventory_gives_another_text(language):
 
 
 @pytest.mark.parametrize(("state", "word"), [("approved", "approved, 3 of 5"), ("rejected", "refused, 3 of 5"), ("inconclusive", "inconclusive, 6 asked"),
-                                             ("queued", "queued"), ("waiting", "waiting")])
+                                             ("queued", "queued"), ("running", "being tested"), ("waiting", "waiting")])
 def test_the_word_of_the_node_is_kept(state, word):
     assert readme.tested({"ujian_nod": state, "lulus": 3, "dinilai": 5, "ditanya": 6}, "en") == word
+
+
+@pytest.mark.parametrize("language", ["en", "ms"])
+def test_a_pair_under_test_counts_as_undecided_and_a_refused_one_is_named(language):
+    other = copy.deepcopy(FOUND)
+    for one in other["units"]:
+        for row in one["pasangan"]:
+            row["ujian_nod"] = "approved"
+    other["counts"]["pairs_by_test"] = {"queued": 300, "running": 41, "rejected": 1}
+    assert "341" in readme.node(other, language) and "`X_GENERAL`" not in readme.node(other, language)
+    name = next(one for one in other["units"] if one["dituntut"])
+    name["pasangan"].append(name["pasangan"][0] | {"intent": "X_GENERAL", "ujian_nod": "rejected"})
+    assert readme.node(other, language).endswith(f": `X_GENERAL` (`{name['nama']}`).")
 
 
 def test_questions_asked_in_an_undecided_test_are_counted():

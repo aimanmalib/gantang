@@ -66,9 +66,13 @@ def headline(found, language):
 def node(found, language):
     counts = found["counts"]
     tests = {name: counts["pairs_by_test"].get(name, 0) for name in ("approved", "inconclusive", "queued")}
-    asked = sum(row["ditanya"] for one in found["units"] if one["dituntut"] for row in one["pasangan"] if row["ujian_nod"] == "inconclusive")
-    return WORDS["node"][language].format(read_at=moment(found["read_at"], language), asked=asked, **tests,
+    tests["queued"] += counts["pairs_by_test"].get("running", 0)
+    claimed = [(one["nama"], row) for one in found["units"] if one["dituntut"] for row in one["pasangan"]]
+    asked = sum(row["ditanya"] for _, row in claimed if row["ujian_nod"] == "inconclusive")
+    said = WORDS["node"][language].format(read_at=moment(found["read_at"], language), asked=asked, **tests,
                                           **{name: counts[name] for name in ("registered", "active", "waiting", "refused")})
+    refused = ", ".join(f"`{row['intent']}` (`{name}`)" for name, row in claimed if row["ujian_nod"] == "rejected")
+    return said + (WORDS["node_refused"][language].format(intents=refused) if refused else "")
 
 
 def table(found, language):
