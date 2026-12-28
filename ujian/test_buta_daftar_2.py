@@ -1,0 +1,235 @@
+"""Faults that a second blind check found in paper-search and company-register: the questions reworded, their neighbours, and ones that stay as they were.
+
+The papers and companies are invented; nothing is read from the network."""
+
+import asyncio
+import datetime as dt
+import time
+from urllib.parse import unquote_plus
+
+import pytest
+
+from teras import carian, makalah
+from teras.katalog import live
+from ujian.test_buta_daftar import Written, ask
+
+TODAY = dt.date(2026, 12, 28)
+TITLE = "Lead capture on the device in tin solar cells"
+
+
+def work(doi, title, venue=None, year=2020, family="Tamsin", kind="journal-article", abstract="", cited=3):
+    return {"DOI": doi, "title": [title], "container-title": [venue] if venue else [], "issued": {"date-parts": [[year]]}, "author": [{"family": family, "given": "Orla"}],
+            "type": kind, "abstract": abstract, "is-referenced-by-count": cited}
+
+
+def indexes(*works, epmc=(), hits=None):
+    return Written({"crossref": {"message": {"total-results": len(works), "items": list(works)}}, "arxiv": "<feed/>",
+                    "europepmc": {"hitCount": len(epmc) if hits is None else hits, "resultList": {"result": list(epmc)}}})
+
+
+def two_records():
+    return indexes(work("10.1000/talk", TITLE, "Autumn meeting", family="Quill", kind="proceedings-article"), work("10.1000/nature", TITLE, "Nature"),
+                   work("10.1000/lancet", TITLE, "The Lancet", year=2018, family="Orme"))
+
+
+def sent(client):
+    return " ".join(map(unquote_plus, client.asked))
+
+
+# --- paper-search: records of one title -----------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("question", "doi"), [
+    (f'What is the DOI of the Nature paper "{TITLE}"?', "10.1000/nature"),
+    (f'What is the DOI of the Lancet paper "{TITLE}"?', "10.1000/lancet"),
+    (f'What is the DOI of the 2018 paper "{TITLE}"?', "10.1000/lancet"),
+    (f'What is the DOI of the paper "{TITLE}" by Quill?', "10.1000/talk"),
+    (f'What is the DOI of the paper "{TITLE}"?', "10.1000/nature"),
+])
+def test_the_record_that_fits_the_question_stands_for_the_title(question, doi):
+    body = ask("paper-search", question, two_records())
+    assert body["answer"].startswith(f'The DOI of "{TITLE}" (') and f") is {doi}. " in body["answer"] and body["dois"] == [doi]
+    assert {row["doi"] for row in body["papers"][0]["other_records"]} == {"10.1000/nature", "10.1000/lancet", "10.1000/talk"} - {doi}
+
+
+def test_a_journal_that_no_record_has_is_said_first():
+    body = ask("paper-search", f'What is the DOI of the Science paper "{TITLE}"?', two_records())
+    assert body["answer"].startswith('No record of this title fits "Science"') and body["confidence"] <= 0.5
+
+
+def test_titles_in_another_script_are_not_one_paper():
+    assert makalah.title_key("深度学习") != makalah.title_key("图像识别")
+
+
+@pytest.mark.parametrize(("question", "start"), [
+    (f'Who wrote "{TITLE}"?', f'"{TITLE}" was written by Orla Tamsin.'),
+    (f'Which journal published "{TITLE}"?', f'"{TITLE}" was published in Nature in 2020.'),
+    (f'How many times has "{TITLE}" been cited?', f'"{TITLE}": Crossref counts 3 citations.'),
+])
+def test_the_one_fact_asked_of_a_paper_comes_first(question, start):
+    assert ask("paper-search", question, two_records())["answer"].startswith(start)
+
+
+# --- paper-search: what no index holds ------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("question", "start"), [
+    (f'According to Scopus, how many times has "{TITLE}" been cited?', "Cannot tell here how many citations Scopus counts: it is not read. Crossref counts 3 citations"),
+    (f'How many citations does "{TITLE}" have on Google Scholar?', "Cannot tell here how many citations Google Scholar counts"),
+    (f'Is the paper "{TITLE}" peer-reviewed?', "Cannot tell here whether it was peer reviewed. What is held: it is listed as a journal article in Nature."),
+    (f'Please send the full text of "{TITLE}".', "Cannot tell here what the full text says"),
+    ("What are the most cited papers on tin solar cells?", "Cannot tell here which papers are the most cited"),
+])
+def test_what_is_not_held_is_said_first(question, start):
+    body = ask("paper-search", question, two_records())
+    assert body["answer"].startswith(start) and body["confidence"] <= 0.5
+
+
+def test_peer_reviewed_papers_on_a_topic_are_a_plain_search():
+    assert ask("paper-search", "Find peer-reviewed papers on tin solar cells", two_records())["answer"].startswith('1 paper on "tin solar cells" from')
+
+
+# --- paper-search: the topic and its limits -------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("question", "topic", "first", "last"), [
+    ("Which papers published in 2019 looked at hay fever in toddlers?", "hay fever in toddlers", 2019, 2019),
+    ("Which papers on hay fever in toddlers were published in 2019?", "hay fever in toddlers", 2019, 2019),
+    ("What was published between 2017 and 2019 on hay fever in toddlers?", "hay fever in toddlers", 2017, 2019),
+    ("Give me studies about hay fever in toddlers from the last 3 years", "hay fever in toddlers", 2023, 2026),
+    ("2019 articles on hay fever in toddlers", "hay fever in toddlers", 2019, 2019),
+    ("Find studies on hay fever in toddlers after 2019", "hay fever in toddlers", 2020, None),
+    ("What research was there before 2000 on hay fever in toddlers?", "hay fever in toddlers", None, 1999),
+    ("Are there studies from 2019 on hay fever in toddlers?", "hay fever in toddlers", 2019, 2019),
+    ("How many papers on hay fever in toddlers came out in 2019?", "hay fever in toddlers", 2019, 2019),
+    ("Is there a published study on the effect of hay fever in toddlers from 2019?", "hay fever in toddlers", 2019, 2019),
+    ("Are there any studies on whether hay fever in toddlers lowers sleep?", "hay fever in toddlers lowers sleep", None, None),
+    ("Find papers on the 2008 financial crisis", "the 2008 financial crisis", None, None),
+    ("Find papers on climate targets for 2050", "climate targets for 2050", None, None),
+])
+def test_years_limit_the_search_and_leave_the_topic(question, topic, first, last):
+    client = indexes()
+    body = ask("paper-search", question, client)
+    assert body["query"] == topic
+    asked = sent(client)
+    assert (f"from-pub-date:{first}" in asked) == bool(first) and (f"until-pub-date:{last}" in asked) == bool(last)
+    assert ("PUB_YEAR:[" in asked) == ("submittedDate:[" in asked) == bool(first or last)
+    if first == last == 2019:
+        assert f'No paper on "{topic}" published in 2019 was found' in body["answer"]
+
+
+def test_a_verb_of_the_question_need_not_stand_in_the_paper():
+    client = indexes(work("10.1000/1", "Hay fever and the sleep of toddlers", year=2019))
+    assert ask("paper-search", "Are there any studies on whether hay fever lowers sleep in toddlers?", client)["dois"] == ["10.1000/1"]
+
+
+@pytest.mark.parametrize("question", [f'What is the DOI of the paper "{TITLE}"?', f'Has a paper titled "{TITLE}" been published?',
+                                      "Which papers looked at hay fever in toddlers?"])
+def test_nothing_found_is_no_denial_while_an_index_did_not_answer(question):
+    client = Written({"arxiv": "<feed/>"})
+    body = ask("paper-search", question, client)
+    assert body["answer"].startswith("It cannot be told whether there is a paper ") and "Crossref and Europe PMC did not answer. No paper " in body["answer"]
+    assert (body["verdict"], body["confidence"]) == ("none_found", 0.5)
+    assert "cannot be told" not in ask("paper-search", question, indexes())["answer"]
+
+
+def test_a_paper_of_another_year_is_not_given():
+    client = indexes(work("10.1000/1", "Hay fever in toddlers", year=2019), work("10.1000/2", "Hay fever in toddlers: a survey", year=2022))
+    assert ask("paper-search", "Which papers published in 2019 looked at hay fever in toddlers?", client)["dois"] == ["10.1000/1"]
+
+
+def test_a_place_of_the_topic_is_not_dropped_without_a_word():
+    works = (work("10.1000/1", "Peat carbon stocks of the world"), work("10.1000/2", "Peat carbon stocks of a northern bog", abstract="We cored six sites in Estonia."),
+             work("10.1000/3", "Peat carbon stocks in Chile", abstract="Cores from Chile."))
+    body = ask("paper-search", "Which papers report measured carbon stocks of peat in Estonia?", indexes(*works))
+    match, further = body["answer"].split("Further off: ")
+    assert body["query"] == "carbon stocks of peat in Estonia" and match.startswith("1 paper on") and "10.1000/2" in match
+    assert "no abstract to check, and the title does not hold: estonia" in further and "title and abstract do not hold: estonia" in further
+    body = ask("paper-search", "Which papers report measured carbon stocks of peat in Estonia?", indexes(works[0], works[2]))
+    assert body["verdict"] == "nearest_only" and body["answer"].startswith('No paper on "carbon stocks of peat in Estonia"')
+
+
+def test_words_that_belong_together_are_looked_for_together():
+    works = (work("10.1000/1", "Children, robots and Covid", abstract="A long study."), work("10.1000/2", "Long Covid in children"))
+    assert ask("paper-search", "Find papers on long Covid in children", indexes(*works))["dois"] == ["10.1000/2"]
+
+
+def test_a_word_for_children_finds_the_other_words_for_them():
+    client = indexes(work("10.1000/1", "Hay fever in children of Chile"), work("10.1000/2", "Hay fever in the elderly of Chile"))
+    body = ask("paper-search", "Find papers on childhood hay fever in Chile", client)
+    assert body["answer"].startswith("1 paper on") and body["dois"][0] == "10.1000/1" and "OR pediatric" in sent(client)
+
+
+def test_journal_author_and_number_limit_the_search():
+    client = indexes(work("10.1000/1", "Tin cells", "Nature"), work("10.1000/2", "Tin cells again", "Nature Energy"))
+    body = ask("paper-search", "Which papers in Nature by Orla Tamsin are about tin cells?", client)
+    assert body["dois"] == ["10.1000/1"] and "container-title:Nature" in sent(client) and "arxiv" not in sent(client)
+    limits, topic = carian.limits_of("Give me two papers by Orla Tamsin on tin cells", TODAY, live()["paper-search"].entry["options"])
+    assert (limits.count, limits.author, topic) == (2, "Orla Tamsin", "Give me papers on tin cells")
+
+
+def test_how_many_papers_there_are():
+    body = ask("paper-search", "How many papers on tin cells were published in 2020?", indexes(work("10.1000/1", "Tin cells"), hits=1204))
+    assert body["answer"].startswith('Europe PMC counts 1,204 papers on "tin cells" published in 2020')
+
+
+@pytest.mark.parametrize("text", ["published in 2021 " * 440, "the Nature " * 720, " " * 7990 + "x", "how many times has A " * 380, "between 2001 " * 600,
+                                  "A" * 8000, "by A " * 1600])
+def test_long_questions_are_read_quickly(text):
+    start = time.process_time()
+    carian.limits_of(text, TODAY, live()["paper-search"].entry["options"])
+    carian.named_title(text), carian.fact_of(text), carian.untold(text, live()["paper-search"].entry["options"]), carian.unmet([], text)
+    assert time.process_time() - start < 1
+
+
+# --- company-register -----------------------------------------------------------------------------------------------------------------------------
+def company(name="Zorblax Oy", country="FI", created="1978-03-13T22:00:00Z", ended=None, reason=None):
+    entity = {"legalName": {"name": name}, "otherNames": [], "legalAddress": {"addressLines": ["Main street 1"], "city": "Town", "country": country}, "jurisdiction": country,
+              "registeredAs": "0000001-1", "status": "INACTIVE" if ended else "ACTIVE", "creationDate": created, "expiration": {"date": ended, "reason": reason}}
+    row = {"id": "74370053IOY42B9YJ350", "attributes": {"entity": entity, "registration": {"status": "ISSUED", "lastUpdateDate": "2026-01-01T00:00:00Z"}}}
+    return Written({"gleif": {"data": [row]}})
+
+
+@pytest.mark.parametrize(("question", "start"), [
+    ("Who sits on the board of Zorblax Oy in Finland?", "Cannot tell here who its directors or officers are"),
+    ("Who owns Zorblax Oy in Finland?", "Cannot tell here who owns or controls it"),
+    ("What was the turnover of Zorblax Oy in Finland?", "Cannot tell here its accounts"),
+    ("Is Zorblax Oy in Finland an active company?", "Yes. Zorblax Oy (FI, registration 0000001-1) is active."),
+    ("When was Zorblax Oy in Finland incorporated?", "Zorblax Oy was incorporated on 1978-03-14."),
+])
+def test_what_the_registers_do_not_hold_is_said_first(question, start):
+    assert ask("company-register", question, company())["answer"].startswith(start)
+
+
+@pytest.mark.parametrize(("country", "code", "created", "day"), [
+    ("Finland", "FI", "2007-09-13T21:00:00Z", "2007-09-14"), ("Germany", "DE", "1996-08-27T22:00:00Z", "1996-08-28"), ("Japan", "JP", "1937-08-26T15:00:00Z", "1937-08-27"),
+    ("United States", "US", "1965-10-20T05:00:00Z", "1965-10-20"), ("United Kingdom", "GB", "1999-12-31T00:00:00Z", "1999-12-31"),
+    ("United States", "US", "1965-10-20T23:00:00Z", "1965-10-20"),
+])
+def test_the_day_of_incorporation_is_the_day_in_the_country(country, code, created, day):
+    assert ask("company-register", None, company("Zorblax", code, created), company="Zorblax", jurisdiction=country)["incorporated"] == day
+
+
+def test_when_a_company_was_dissolved():
+    question = "When was Zorblax Oy in Finland dissolved?"
+    assert ask("company-register", question, company(ended="2021-05-30T21:00:00Z", reason="DISSOLVED"))["answer"].startswith("Zorblax Oy was dissolved on 2021-05-31.")
+    assert ask("company-register", question, company())["answer"].startswith("Zorblax Oy has no end date: the record has it as active.")
+
+
+def test_a_short_title_is_searched_with_the_words_around_it():
+    client = indexes(work("10.1000/other", "Tin cells", "Cell", 2021), work("10.1000/nature", "Tin cells", "Nature", 2015))
+    body = ask("paper-search", 'What is the DOI of the 2015 Nature review "Tin cells" by Tamsin and Orme?', client)
+    assert body["answer"].startswith('The DOI of "Tin cells" (Tamsin, Nature, 2015) is 10.1000/nature.')
+    assert all(part in sent(client) for part in ("container-title:Nature", "from-pub-date:2015", "query.author=Tamsin"))
+
+
+def test_a_reprint_does_not_stand_for_the_first_paper():
+    rows = [makalah.Paper("Tin", "10.1/a", "2025", "Reader", "Bee", kind="book chapter"), makalah.Paper("Tin", "10.48550/arxiv.1", "2017", "arXiv", "Ash", kind="preprint")]
+    assert makalah.merged({"crossref": rows}, 60)[0].doi == "10.48550/arxiv.1"
+
+
+def test_an_index_that_is_too_slow_does_not_hold_up_the_answer(monkeypatch):
+    class Slow(Written):
+        async def _http(self, method, url, headers, body):
+            if "crossref" in url:
+                await asyncio.sleep(5)
+            return await super()._http(method, url, headers, body)
+
+    monkeypatch.setitem(live()["paper-search"].entry["options"], "index_wait_s", 0.2)
+    row = {"title": "Tin cells", "doi": "10.1000/1", "pubYear": "2020", "source": "MED", "id": "1"}
+    body = ask("paper-search", "Find papers on tin cells", Slow(indexes(epmc=[row]).replies))
+    assert body["dois"] == ["10.1000/1"] and "did not answer: Crossref" in body["answer"]

@@ -3,10 +3,10 @@ import datetime as dt
 import re
 from dataclasses import replace
 
-from teras import arah, lalu, tarikh
+from teras import arah, lalu, tarikh, zonkanada
 from teras.balasan import missing, reply
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 METHOD = ("The carrier and service level are found by their listed names. The transit range is the one the carrier publishes for that service, quoted "
           "with its address and the date it was read (config/servis.yaml); a route to a place the service names separately (Alaska, Hawaii) takes that "
           "range. With a ship date, days are counted after it as the carrier counts them (business days, or days without Sundays, or every day), "
@@ -21,6 +21,9 @@ HOW_MANY = re.compile(r"\b(?:how\s+(?:many|long)|(?:longest|maximum|minimum|shor
 ARRIVED = re.compile(r"\b(?:arrived|came|(?:was|were|been)\s+delivered|delivered\s+on)\b", re.I)
 DUE = re.compile(r"\b(?:by|before|until)\s+(?:\w+day,?\s+)?$", re.I)   # "arrive by 12 January": the day it must be there, not the day it left
 NO_SERVICE = re.compile(r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|from|to|what|when|how)", re.I)
+ZONES = {"local": "Local: origin and destination are the same town.",
+         "regional": "Regional: origin and destination lie in the same region of Canada Post (Atlantic, Central or Western).",
+         "national": "National: origin and destination lie in different regions of Canada Post (Atlantic, Central, Western)."}
 
 
 STATED = re.compile(
@@ -194,11 +197,19 @@ async def answer(ask, client):
     far = service.get("far")
     remote = far and any(region in named for region in far["regions"])
     low, high = (far["min"], far["max"]) if remote else (service["min"], service["max"])
+    zones, zone = service.get("zones"), ""
+    if zones:
+        zone = zonkanada.zone(ask.get("route") or ask.question, rule["ca_regions"]) or zonkanada.zone(ask.question, rule["ca_regions"])
+        low, high = zones.get(zone, (low, high))
     notes = [] if named else [f"No place of the route was recognised, so the range for {service['scope']} is given."]
     kind = service["day_kind"].split(" (")[0]
     span = f"{low} {kind.rstrip('s')}" if low == high == 1 else f"{low} {kind}" if low == high else f"{low} to {high} {kind}"
     where = f" ({ask.get('route')})" if ask.get("route") else ""
     text = f"{service['label']}{where} takes {span}" + ("" if service["guaranteed"] else ", as an estimate") + "."
+    if zones:
+        text = text[:-1] + (f", the {zone} standard for {service['scope']}." if zone else f": {zonkanada.spread(zones)}.")
+        notes += [ZONES[zone]] if zone else ["The route does not show whether the parcel stays in one town (local), in one region (Atlantic, Central, Western) or "
+                                             "crosses regions (national), so the whole range is given."]
     evidence = [{"source": service["carrier"], "url": service["url"], "retrieved_at": service["read"], "quote": service["quote"]}]
     window, asked = {}, arah.asked(ask.question)
     days_named = tarikh.dates(route, client.now().date())
@@ -215,7 +226,7 @@ async def answer(ask, client):
         window = {"shipped": start, "earliest": add_days(start, low, days, skipped), "latest": add_days(start, high, days, skipped)}
         text = dated(ask.question, text, window, others)
         evidence += [reading.evidence() for reading in readings]
-    return reply(text, value=high, unit=kind, method=METHOD, confidence="partial" if notes else "single",
+    return reply(text, value=high, unit=kind, method=METHOD, confidence="partial" if notes and not zone else "single",
                  fields={"carrier": service["label"], "transit_days_max": high, "transit_days_min": low, "route": ask.get("route") or (", ".join(
                      name for names in named.values() for name in names) or None), "is_estimate": not service["guaranteed"]},
                  service_key=key, delivery_window=window or None, evidence=evidence,

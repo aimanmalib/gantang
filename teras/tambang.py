@@ -21,7 +21,8 @@ NO_CHANGE = re.compile(
     re.I,
 )
 FREE_CHANGE = re.compile(
-    r"\b(?:no|zero|without\s+a?)\s*change\s+fees?\b|\bfree\s+(?:of\s+charge\s+)?changes?\b|\bchanges?\s+(?:are\s+)?(?:(?:allowed|permitted)\s+)?free\b|\bfreely\s+changeable\b|\bchange\s+fees?\s+(?:(?:is|are)\s+)?waived\b",
+    r"\b(?:no|zero|without\s+a?)\s*change\s+fees?\b|\bfree\s+(?:of\s+charge\s+)?changes?\b|\bchanges?\s+(?:are\s+)?(?:(?:allowed|permitted)\s+)?free\b"
+    r"|\bfreely\s+changeable\b|\bchange\s+fees?\s+(?:(?:is|are)\s+)?waived\b",
     re.I,
 )
 KINDS = {
@@ -29,7 +30,8 @@ KINDS = {
     "change_fee": r"(?:change|changes|rebooking|reissue|exchange|modification)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to"
     r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
     "cancel_fee": r"(?:cancel\w*|refund)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to|per)\s+(?:a\s+)?(?:cancel\w*|refund\w*)"
-    r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refunds?\s+(?:is\s+|are\s+)?(?:allowed|permitted|possible)\s+(?:less|minus|with|for|at)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",
+    r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refunds?\s+(?:is\s+|are\s+)?(?:allowed"
+    r"|permitted|possible)\s+(?:less|minus|with|for|at)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",
     "difference": r"more|extra|fare\s+difference|difference\s+in\s+fare|price\s+difference",
     "new_fare": r"new\s+(?:fare|flight|ticket)",
     "fare": r"fare|ticket|paid|price|booked|bought|purchased|costs?",
@@ -40,7 +42,8 @@ COUNT = rf"(\d{{1,4}}(?:\.\d+)?|(?i:{'|'.join(sorted(WORDS, key=len, reverse=Tru
 UNIT_H = {"minute": 1 / 60, "hour": 1, "day": 24, "week": 168, "month": 720}
 SPAN = rf"{COUNT}[\s-]*(minute|hour|day|week|month)s?"
 BOOKED = re.compile(
-    rf"\b(?:book\w*|bought|purchas\w*|made|reserved|issued|within|only|just)\b[^.?!]{{0,40}}?\b{SPAN}\s+(?:ago|earlier)\b|\b{SPAN}\s+(?:after|of)\s+(?:the\s+|my\s+)?(?:booking|purchase|buying|i\s+booked|i\s+bought)"
+    rf"\b(?:book\w*|bought|purchas\w*|made|reserved|issued|within|only|just)\b[^.?!]{{0,40}}?\b{SPAN}\s+(?:ago|earlier)\b|\b{SPAN}\s+(?:after|of)\s+(?:the\s+"
+    rf"|my\s+)?(?:booking|purchase|buying|i\s+booked|i\s+bought)"
     rf"|\bcancel\w*\s+(?:it\s+)?(?:within\s+)?{SPAN}\s+(?:after|of)\b",
     re.I,
 )
@@ -48,7 +51,8 @@ JUST = re.compile(r"\b(?:just\s+(?:booked|bought|purchased)|(?:booked|bought|pur
 YESTERDAY = re.compile(r"\b(?:booked|bought|purchased)\b[^.?!]{0,20}\b(?:yesterday|last\s+night)\b", re.I)
 DOMESTIC = re.compile(r"\bdomestic\b", re.I)
 LEAVES = re.compile(
-    rf"\b(?:depart\w*|leav\w*|flight|travel\w*|fly\w*|trip)\b[^.?!]{{0,40}}?\b(?:in|is|within)\s+{SPAN}\b(?!\s+(?:late|delay))|\b{SPAN}\s+(?:before|prior\s+to|until|ahead\s+of)\s+(?:the\s+)?(?:departure|flight|travel)"
+    rf"\b(?:depart\w*|leav\w*|flight|travel\w*|fly\w*|trip)\b[^.?!]{{0,40}}?\b(?:in|is|within)\s+{SPAN}\b(?!\s+(?:late|delay))|\b{SPAN}\s+(?:before|prior\s+to|until"
+    rf"|ahead\s+of)\s+(?:the\s+)?(?:departure|flight|travel)"
     rf"|\b{SPAN}\s+(?:away|from\s+now)\b",
     re.I,
 )
@@ -72,7 +76,8 @@ SAME_DAY = re.compile(r"\b(?:the\s+|that\s+)?same\s+(?:day|evening|afternoon|nig
 NEXT_DAY = re.compile(r"\b(?:the\s+)?(?:next|following)\s+(?:day|morning)\b|\bthe\s+day\s+after\b", re.I)
 NOTICED = re.compile(r"\binternational\b", re.I)
 SUBJECT = re.compile(
-    r"\b(?:[A-Z][\w-]+\s+){0,3}(?:[Bb]asic|[Ee]conomy|[Bb]usiness|[Ff]irst|[Ff]lex\w*|[Ss]aver|[Ll]ight|[Aa]nytime|[Rr]efundable|[Nn]on-?refundable)(?:\s+(?:[Ee]conomy|[Cc]lass|[Ff]lex|[Ll]ight|[Ss]aver|[Ff]are|[Tt]icket))*"
+    r"\b(?:[A-Z][\w-]+\s+){0,3}(?:[Bb]asic|[Ee]conomy|[Bb]usiness|[Ff]irst|[Ff]lex\w*|[Ss]aver|[Ll]ight|[Aa]nytime|[Rr]efundable|[Nn]on-?refundable)(?:\s+(?:[Ee]conomy"
+    r"|[Cc]lass|[Ff]lex|[Ll]ight|[Ss]aver|[Ff]are|[Tt]icket))*"
 )
 BASIS = re.compile(r"\bfare\s+basis(?:\s+code)?\s*(?:is|of|:)?\s*([A-Z][A-Z0-9]{2,14})\b", re.I)
 
@@ -114,7 +119,7 @@ def labelled(text):
             found[kind] = token.value
         else:
             loose.append(token.value)
-    return found, currency, loose
+    return found, currency, [value for value in loose if value not in found.values()]   # an amount written twice was used once
 
 
 ASKED_WHETHER = re.compile(r"(?:^|[,;:]\s*)\s*(?:so\s+|and\s+)?(?:is|are|was|isn't|aren't)\b[^,;:]*$", re.I)  # "Is the ticket" before "non-refundable?"
@@ -188,6 +193,21 @@ def by_dates(text, today):
     return (apart * 24.0, f"the cancellation is {apart} days after the booking", until, until_said) if apart > 1 else (None, None, until, until_said)
 
 
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+WEEKDAY = r"(mon|tue|wed|thu|fri|sat|sun)[a-z]{0,6}"
+BY_WEEKDAY = re.compile(rf"\b(?:booked|bought|purchased)\b[^.?!]{{0,60}}?\b(?:on\s+|this\s+|last\s+){WEEKDAY}\b[^.?!]{{0,60}}?\b(?:flight|flying|departing|departure"
+    rf"|leaving|travel\w*|trip)"
+                        rf"\b[^.?!]{{0,40}}?\b(?:this|the\s+same|the\s+coming|that)\s+(?:week['’]s\s+)?{WEEKDAY}\b", re.I)
+
+
+def by_weekdays(text):
+    """(days, as said) from "booked on Monday for a flight this Friday"; "next Friday" can be either of two and is not read."""
+    if not (m := BY_WEEKDAY.search(text)):
+        return None, None
+    apart = (WEEKDAYS.index(m[2].lower()) - WEEKDAYS.index(m[1].lower())) % 7
+    return float(apart), f"departure was {apart} day{'' if apart == 1 else 's'} after the booking"
+
+
 def understand(text, today, rule):
     low = " " + re.sub(r"[^a-z.]+", " ", text.lower()) + " "
     found = {
@@ -208,6 +228,8 @@ def understand(text, today, rule):
         found["since"] = since
     if until is not None and until >= 0:
         found["until"] = float(until)
+    if found["until"] is None:
+        found["until"], found["until_said"] = by_weekdays(text)
     for at, day in dates(text, today):
         near = text[max(0, at - 40) : at].lower()
         if found["until"] is None and day >= today and re.search(r"depart|leav|flight|travel|fly", near):

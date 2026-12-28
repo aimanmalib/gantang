@@ -1,0 +1,382 @@
+# return-window, second part of config/peruncit.yaml: same entry form and same rules (read there); 23 more retailers. No key appears in both files.
+# proper: names that are also ordinary words (boots, next, gap); they count only when written this way. A holiday rule can have its own `url`, as an exception can.
+retailers:
+  zara:
+    label: Zara
+    names: [Zara, Zara.com, Zara Home]
+    country: US
+    days: 30
+    note: An online order counts from the shipment date. The page names no holiday extension.
+    quote: 'Online purchase: you have 30 days from the shipment date of your order. Purchase at a store: you have 30 days from the purchase date.'
+    exceptions: []
+    conditions: ['original condition, all labels', same market as the purchase]
+    fee: $4.95 for a return at a drop-off point (store returns free)
+    fee_quote: The cost per return request is $ 4.95 which will be subtracted from your refund.
+    url: https://www.zara.com/us/en/help-center/HowToReturn
+    read: '2026-12-28'
+  h-and-m:
+    label: H&M
+    names: [H&M, H & M, H and M, HM.com, Hennes & Mauritz]
+    country: US
+    days: 30
+    quote: You have 30 days to decide if an item is right for you.
+    exceptions:
+    - {what: 'hosiery, underwear, opened cosmetics, earrings, face masks and items marked Final Sale', words: 'final sale|hosiery|tights|underwear|panties|briefs|(?:opened|used) (?:cosmetics?|make-?up)|earrings?|face masks?', days: null, quote: 'This includes hosiery, underwear (excluding bras), swimwear without the hygenic seal (excluding bikini tops), opened cosmetics, earrings, and face masks.'}
+    holiday:
+    - {from: 2026-11-01, to: 2026-12-25, until: 2027-01-31, not: final sale, quote: 'Our extended holiday return policy applies to all items purchased between Sunday, November 1, 2026, and Friday, December 25, 2026, unless marked as ''Final Sale''. Eligible items may be returned with a valid receipt through Sunday, January 31, 2027'}
+    conditions: [valid receipt, tags attached]
+    fee: $5.99 for a return by mail (store returns free)
+    fee_quote: A flat fee of $5.99 will be deducted from all mail-in returns of online purchases.
+    url: https://www2.hm.com/en_us/customer-service/returns.html
+    read: '2026-12-28'
+  asos:
+    label: ASOS
+    names: [ASOS, Asos.com]
+    country: US
+    days: 28
+    note: Items sold and shipped by an ASOS Brand Partner follow that brand's own policy.
+    quote: If you return an item within 28 days of the item being delivered to you or made available for collection at your nominated store or collection point, we'll give you a refund
+    exceptions:
+    - {what: items marked Final Sale, words: final sale, days: null, quote: 'Items marked Final Sale have been heavily discounted and are not eligible for returns, exchanges or refunds'}
+    holiday:
+    - {from: 2026-11-16, to: 2026-12-18, until: 2027-01-18, not: final sale, quote: Orders placed between 16 November 2026 and 18 December 2026 can be returned to us up until 18 January 2027.}
+    conditions: [original condition, hygiene seals intact]
+    fee: $4.95 when the order was placed as a guest
+    fee_quote: If you checked out as a guest, a $4.95 returns fee applies to all returns
+    url: https://www.asos.com/us/customer-care/returns-refunds/what-is-your-returns-policy/
+    read: '2026-12-28'
+  lululemon:
+    label: lululemon
+    names: [lululemon, lululemon athletica, lululemon.com, lulu lemon]
+    country: US
+    days: 30
+    note: Members can return sale items for a lululemon gift card.
+    quote: Your product is eligible for return within 30 days of the delivery date (for online purchases) or purchase date (for in-store purchases).
+    exceptions:
+    - {what: customized products (final sale), words: 'customi[sz]ed|personali[sz]ed', days: null, quote: Customized product is final sale}
+    - {what: 'gift cards and sale items ("We Made Too Much") without membership', words: 'gift ?cards?|sale items?|final sale|we made too much', days: null, url: 'https://shop.lululemon.com/help/returns-and-refunds/policy', quote: 'Some items like gift cards are final sale, and sale items (product from "We Made Too Much") are final sale and can''t be returned or exchanged unless you''re a member.'}
+    holiday:
+    - {from: 2026-10-13, to: 2026-12-24, until: 2027-01-23, quote: 'If you made a purchase between October 13 and December 24, you have until January 23 to return or exchange it.'}
+    conditions: ['unwashed, unworn', hang tags, proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://shop.lululemon.com/help/returns-and-refunds
+    read: '2026-12-28'
+  crate-and-barrel:
+    label: Crate & Barrel
+    names: [Crate & Barrel, Crate and Barrel, Crate&Barrel, CrateandBarrel.com, Crate & Kids]
+    country: US
+    days: 30
+    quote: We will accept returns and exchanges of eligible items in new and unused/resalable condition, in our sole discretion within 30 days of receipt with a valid proof of purchase.
+    exceptions:
+    - {what: 'personalized items, custom or made-to-order furniture, final sale items, floor samples, live botanicals and cut fabric', words: 'personali[sz]ed|custom|made[- ]to[- ]order|final sale|floor samples?|botanicals?|live plants?|fabric by the yard', days: null, quote: 'Certain items cannot be modified, canceled, exchanged or returned, including: personalized items, Custom or Made to Order Furniture, NFL items, items purchased as final sale'}
+    - {what: gift registry items other than furniture (from the event date), words: registry, days: 90, quote: 'Eligible purchases from a Gift Registry are eligible for return through 90 days from event date, excluding Furniture items.'}
+    holiday:
+    - {from: 2026-10-15, to: 2026-12-25, until: 2027-01-31, not: 'furniture|sofas?|couch(?:es)?|sectionals?|armchairs?|chairs?|(?:dining|coffee|side) tables?|beds?|dressers?|desks?|bookcases?', quote: 'eligible items purchased from 10/15/26 through 12/25/26 can be returned up to January 31, 2027, excluding furniture items.'}
+    conditions: ['new, unused', proof of purchase]
+    fee: the customer pays the return shipping
+    fee_quote: Customers are responsible for return shipping costs.
+    url: https://www.crateandbarrel.com/customer-service/faq-returns-exchanges
+    read: '2026-12-28'
+  next-uk:
+    label: Next (UK)
+    names: [Next UK, Next (UK), Next.co.uk, Next plc, Next Retail]
+    proper: [Next, NEXT]
+    country: GB
+    days: 28
+    then: ' for a refund, and gives an eVoucher instead after that'
+    note: The sentence is about online orders. Other sites report that Next takes Christmas purchases back until 5 January 2027; the page read does not state it, so it is not used.
+    quote: You may cancel or return your online order/purchase within 28 days, starting from the day after the goods were delivered
+    exceptions:
+    - {what: gift cards and vouchers, words: 'e?-?gift ?cards?|e?vouchers?', days: null, quote: Gift cards/ eGiftcards/vouchers cannot be returned or exchanged for cash.}
+    conditions: ['new, unused', original packaging where possible]
+    fee: £2.50 for a return by courier, parcel shop or post (store returns free)
+    fee_quote: Returns via courier, Evri Parcel shop and post are charged at £2.50 per return/collection.
+    url: https://www.next.co.uk/terms
+    read: '2026-12-28'
+  john-lewis:
+    label: John Lewis
+    names: [John Lewis, John Lewis & Partners, John Lewis and Partners, JohnLewis.com]
+    country: GB
+    days: 30
+    quote: If you've changed your mind about keeping your purchase, please return it within 30 days in its original condition with proof of purchase.
+    exceptions:
+    - {what: 'underwear, earrings, bedding, mattresses, face coverings, toilet seats and brushes (hygiene)', words: 'underwear|lingerie|briefs|stick-on bras?|earrings?|bedding|duvets?|pillows?|mattress(?:es)?|face coverings?|toilet (?:seats?|brush(?:es)?)|electric razors?|breast pumps?', days: null, quote: 'Products that can’t be returned for hygiene reasons:'}
+    - {what: 'live plants, perishable food, made-to-measure and personalised products', words: 'live plants?|plants?|hampers?|personali[sz]ed|made[- ]to[- ](?:measure|order)|cut to size', days: null, quote: Products made or cut to your own specifications Products that have been personalised for you}
+    holiday:
+    - {from: 2026-10-01, to: 2026-12-24, until: 2027-01-23, gives: a gift that is unwanted or unsuitable, quote: 'Any gift bought between 1st October 2026 and 24 December 2026 can be returned up until 23 January 2027, if it’s unwanted or unsuitable.'}
+    conditions: ['unused, original packaging and labels', proof of purchase]
+    fee: £29.95 for the collection of a large item that is not faulty (small items free)
+    fee_quote: If not, we charge a £29.95 collection fee.
+    url: https://www.johnlewis.com/customer-services/returns/our-refund-policy
+    read: '2026-12-28'
+  decathlon:
+    label: Decathlon
+    names: [Decathlon, Decathlon.com, Decathlon US, Decathlon USA]
+    country: US
+    days: 30
+    note: This is the policy of the US shop (decathlon.com); Decathlon shops in other countries have their own, which are not held here. The page names no holiday extension.
+    quote: you can return it HERE for an exchange or refund within 30 days of purchase
+    exceptions:
+    - {what: 'helmets, life jackets, climbing gear and other safety equipment', words: 'helmets?|life ?(?:jackets?|vests?)|climbing (?:gear|harness(?:es)?|ropes?)|harness(?:es)?|safety equipment', days: null, quote: 'Safety and lifesaving equipment can’t be returned.'}
+    - {what: 'clearance and final sale items, undergarments and gift cards', words: 'clearance|final sale|under ?garments?|underwear|boxers?|gift ?cards?', days: null, quote: Clearance and final sale items cannot be returned}
+    conditions: ['unused, tags attached', original packaging]
+    fee: null
+    fee_quote: null
+    url: https://www.decathlon.com/pages/return-policy
+    read: '2026-12-28'
+  b-and-m:
+    label: B&M
+    names: [B&M, B & M, B and M, B&M Stores, B&M Bargains, bmstores.co.uk]
+    country: GB
+    days: 30
+    note: The page names no Christmas extension.
+    quote: simply return the product in its original condition with proof of purchase within 30 days and we’ll give you a full refund or replacement.
+    exceptions:
+    - {what: 'cosmetics, underwear and swimwear', words: 'cosmetics?|make-?up|underwear|swimwear|swimsuits?|bikinis?', days: null, quote: 'we do not accept returns on cosmetics, underwear, or swimwear.'}
+    - {what: 'audio, DVDs and computer games (unless faulty)', words: 'dvds?|cds?|(?:computer|video) games?', days: null, quote: 'Audio/DVD and Computer Games: Refunds and exchanges are not available for these items.'}
+    - {what: 'food, drink and pet food', words: 'food|drinks?|perishables?', days: null, quote: 'Perishable Goods (Food and Drink, including Pet Food/Drink)'}
+    - {what: plants (unless faulty), words: 'plants?', days: null, quote: Plant products cannot be returned unless they are proven to be faulty by the supplier.}
+    - {what: gift cards, words: 'gift ?cards?', days: null, quote: Returns are not accepted for gift cards.}
+    conditions: [original condition and packaging, proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.bmstores.co.uk/returns-policy
+    read: '2026-12-28'
+  tu-sainsburys:
+    label: Tu (Sainsbury's)
+    names: [Tu Clothing, Tu at Sainsbury's, Sainsbury's Tu, Sainsburys Tu, Sainsbury's Tu Clothing, Sainsbury's clothing, Tu.co.uk]
+    country: GB
+    days: 30
+    note: The sentence is about clothing bought online from Tu.co.uk; other Sainsbury's goods are not covered here.
+    quote: 'If you’ve changed your mind about an item bought online from Tu.co.uk, you can return it within 30 days of receiving it for a full refund.'
+    exceptions:
+    - {what: school uniform (quality guarantee), words: 'school (?:uniforms?|shoes?|wear)', days: 150, quote: 'If you''re not satisfied with the quality of any school uniform, including footwear, you can exchange it or get a refund within 150 days'}
+    holiday:
+    - {from: 2026-09-23, to: 2026-12-25, until: 2027-01-31, quote: Items bought between 23 September and 25 December 2026 can be returned up to 31 January 2027.}
+    conditions: ['unworn, tags and labels', original packaging where possible]
+    fee: null
+    fee_quote: null
+    url: https://tuclothing.sainsburys.co.uk/help/returns-and-refunds
+    read: '2026-12-28'
+  tesco:
+    label: Tesco
+    names: [Tesco, Tesco.com, 'Tesco F&F', F&F Clothing, F&F at Tesco, 'F&F']
+    country: GB
+    days: 30
+    note: F&F clothing has the same 30 days. Tesco Marketplace sellers are not covered. The pages read name no Christmas extension with dates of this season.
+    quote: 'if you change your mind, you can return the product with your proof of purchase within 30 days, and we’ll happily offer a replacement or refund.'
+    exceptions:
+    - {what: F&F school uniform (quality guarantee), words: 'school (?:uniforms?|shoes?)', days: 365, url: &ff 'https://www.tesco.com/help/pages/return-and-refund-faqs/returning-f-f-clothing-electronics-home-entertainment-and-mobile-products/returning-f-f-clothing', quote: all our school uniform products - including school shoes - come with a 1-year quality guarantee.}
+    - {what: F&F clothing, words: 'cloth(?:es|ing)|jackets?|coats?|dress(?:es)?|shirts?|t-shirts?|jumpers?|jeans|trousers|pyjamas|underwear', days: 30, url: *ff, quote: You can return F&F Clothing bought in-store within 30 days of purchase to any of our larger stores.}
+    - {what: chilled and frozen products, words: 'chilled|frozen', days: null, url: 'https://www.tesco.com/help/pages/return-and-refund-faqs/returning-online-and-store-purchases/returning-store-purchases', quote: we don't accept returns for chilled and frozen products if you've changed your mind.}
+    - {what: gaming software cards, words: '(?:gaming|game) (?:software )?cards?', days: null, url: 'https://www.tesco.com/help/pages/return-and-refund-faqs/returning-f-f-clothing-electronics-home-entertainment-and-mobile-products/returning-home-entertainment-products', quote: 'Gaming software cards If you''ve changed your mind about your purchase, unfortunately we can''t accept any returns.'}
+    conditions: [proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://www.tesco.com/help/pages/return-and-refund-faqs/what-to-know-if-you-change-your-mind-about-a-purchase/getting-a-refund-if-you-ve-changed-your-mind
+    read: '2026-12-28'
+  gap:
+    label: Gap
+    names: [Gap.com, Gap US, Gap Inc]
+    proper: [Gap, GAP]
+    country: US
+    days: 30
+    note: Gap Factory has its own rules, which are not held here.
+    quote: Returns and exchanges within 30 days of the delivery date (online) or purchase date (in store), with your sales receipt.
+    exceptions:
+    - {what: final sale and Encore Market items, words: 'final sale|encore market', days: null, quote: Final sale and Encore Market items can't be returned or exchanged.}
+    - {what: Encore Premier members (a merchandise card instead of a refund after day 30), member: true, words: 'premier members?|encore premier', days: 45, quote: Encore Premier members signed in online or identified by phone at purchase get up to 45 days}
+    - {what: Encore All-Access Cardmembers (a merchandise card instead of a refund after day 30), member: true, words: 'all-access|gap (?:credit )?card|cardmembers?', days: 60, quote: All-Access Cardmembers up to 60.}
+    holiday:
+    - {from: 2026-10-15, to: 2026-12-24, until: 2027-01-15, quote: 'Bought online or in stores October 15 – December 24? Returnable through January 15 of the next year, or 30 days from delivery/purchase — whichever is later.'}
+    conditions: ['unwashed, unworn', proof of purchase]
+    fee: $6 for a return by mail without Encore membership (store returns free)
+    fee_quote: Mail returns are free for Encore members; nonmembers pay $6.
+    url: https://receiptreaper.com/gap-return-policy/
+    own_url: https://www.gap.com/customerService/info.do?cid=81264
+    also: {url: 'https://returnclerk.com/stores/gap/return-policy', quote: Gap accepts returns and exchanges within 30 days of the delivery date for online orders or the purchase date for store purchases}
+    read: '2026-12-28'
+  uniqlo:
+    label: Uniqlo
+    names: [Uniqlo, Uniqlo.com, Uniqlo US]
+    country: US
+    days: 30
+    note: An online order counts from the ship date, which is day 1. The two sites disagree about a holiday extension, so none is used.
+    quote: Return to any UNIQLO store within 30 days of purchase, with your original receipt.
+    exceptions:
+    - {what: 'final sale items, altered or hemmed items and RE.UNIQLO clothing', words: 'final sale|altered|hemmed|re\.uniqlo', days: null, quote: 'Used, washed, damaged, hemmed or altered items, final sale items, undergarments, items missing accessories, and RE.UNIQLO used or repaired clothing.'}
+    conditions: ['unwashed, unworn, tags attached', original receipt]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/uniqlo-return-policy/
+    own_url: https://faq-us.uniqlo.com/articles/en_US/FAQ/Return-Policy
+    also: {url: 'https://thereturnguide.com/blogs/retail-store-returns/uniqlo-return-policy-refund-guide', quote: Return Window 30 days from the purchase date (in-store) or order date (online).}
+    read: '2026-12-28'
+  bath-and-body-works:
+    label: Bath & Body Works
+    names: [Bath & Body Works, Bath and Body Works, Bath&Body Works, BBW, BathandBodyWorks.com]
+    country: US
+    days: 90
+    then: ' for a refund, and gives merchandise credit after that'
+    note: No holiday extension is named.
+    quote: 'With your original receipt, within 90 days of purchase, you get a refund to your original payment (cash, card or PayPal).'
+    exceptions:
+    - {what: gift cards, words: 'gift ?cards?', days: null, quote: 'Gift cards, and products showing excessive wear or with an intentionally defaced label.'}
+    conditions: [original receipt, 'new, gently used or defective']
+    fee: the customer pays the postage of a return by mail
+    fee_quote: Mail return shipping is on you
+    url: https://receiptreaper.com/bath-and-body-works-return-policy/
+    own_url: https://www.bathandbodyworks.com/customer-care/returns.html
+    also: {url: 'https://returnclerk.com/stores/bath-and-body-works/return-policy', quote: 'With the original receipt, a return within 90 days of the purchase date is refunded based on the original tender'}
+    read: '2026-12-28'
+  victorias-secret:
+    label: Victoria's Secret
+    names: [Victoria's Secret, Victorias Secret, Victoria Secret, VictoriasSecret.com]
+    country: US
+    days: 30
+    then: ' for a refund, and after that only an exchange'
+    note: An online order counts from the ship date. Only one site names a holiday extension for this season, so it is not used; the shop can take holiday purchases back later than the day given here.
+    quote: 'Store purchases: within 30 days of purchase with a valid receipt, you get a refund to your original payment or an exchange.'
+    exceptions:
+    - {what: gift cards, words: 'gift ?cards?', days: null, quote: Gift cards can't be returned or cashed out unless the balance is under $10.}
+    conditions: ['unwashed, unworn', valid receipt]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/victorias-secret-return-policy/
+    own_url: https://www.victoriassecret.com/us/customer-care/returns
+    also: {url: 'https://returnclerk.com/stores/victorias-secret/return-policy', quote: 'Online orders have 30 days from the date the order ships 1, and store purchases 30 days from the purchase date with a valid receipt'}
+    read: '2026-12-28'
+  tj-maxx:
+    label: TJ Maxx
+    names: [TJ Maxx, T.J. Maxx, T.J.Maxx, TJMaxx, TJMaxx.com]
+    country: US
+    days: 30
+    then: ' for a refund, and gives merchandise credit after that'
+    quote: 'Store purchases: return with your register receipt within 30 days for an exchange or a refund to your original payment.'
+    exceptions:
+    - {what: online orders (from the order date), words: &web 'online|website|web ?site', days: 40, quote: 'Online orders: 40 days from your order date, unless your shipping confirmation email says otherwise.'}
+    holiday:
+    - {words: *web, from: 2026-10-04, to: 2026-12-24, until: 2027-02-04, quote: 'Online purchases made October 4 – December 24, 2026: returnable through February 4, 2027.'}
+    - {from: 2026-10-04, to: 2026-12-24, until: 2027-01-25, not: *web, quote: 'Store purchases made October 4 – December 24, 2026: returnable through January 25, 2027.'}
+    conditions: [register receipt, unused]
+    fee: $11.99 for a return by mail (store returns free)
+    fee_quote: Mail returns cost $11.99 per package, taken out of your refund
+    url: https://receiptreaper.com/tj-maxx-return-policy/
+    own_url: https://tjmaxx.tjx.com/store/jump/topic/return-policy/2400009
+    also: {url: 'https://returnclerk.com/stores/tj-maxx/return-policy', quote: 'TJ Maxx refunds store purchases returned with a valid register receipt within 30 days, and online orders returned within 40 days of the order date'}
+    read: '2026-12-28'
+  marshalls:
+    label: Marshalls
+    names: [Marshalls, Marshall's, Marshalls.com]
+    country: US
+    days: 30
+    then: ' for a refund, and gives merchandise credit after that'
+    quote: 'Store purchases: return with your register receipt within 30 days for an exchange or a refund to your original payment.'
+    exceptions:
+    - {what: online orders (from the order date), words: *web, days: 40, quote: 'Online orders: 40 days from your order date, unless your shipping confirmation email says otherwise.'}
+    holiday:
+    - {words: *web, from: 2026-10-04, to: 2026-12-24, until: 2027-02-04, quote: 'Online purchases made October 4 – December 24, 2026: returnable through February 4, 2027.'}
+    - {from: 2026-10-04, to: 2026-12-24, until: 2027-01-25, not: *web, quote: 'Store purchases made October 4 – December 24, 2026: returnable through January 25, 2027.'}
+    conditions: [register receipt, unused]
+    fee: $11.99 for a return by mail (store returns free)
+    fee_quote: Mail returns cost $11.99, taken out of your refund
+    url: https://receiptreaper.com/marshalls-return-policy/
+    own_url: https://www.marshalls.com/us/store/jump/topic/return-policy/2400009
+    also: {url: 'https://returnclerk.com/stores/marshalls/return-policy', quote: 'Marshalls gives a refund for store purchases returned with a valid register receipt within 30 days, and for online orders returned within 40 days of the order date'}
+    read: '2026-12-28'
+  adidas:
+    label: adidas
+    names: [adidas, adidas.com, adidas US]
+    country: US
+    days: 30
+    note: adiClub members can have a longer window, depending on their tier. No holiday extension of this season is quoted for the US.
+    quote: You can return most online orders within 30 days from the date of receipt (7 or 14 days for certain Hype products, and some items may be final sale).
+    exceptions:
+    - {what: Hype products bought through the Confirmed app, words: 'hype|yeezys?|confirmed app', days: 7, url: &adi 'https://thereturnguide.com/blogs/retail-store-returns/adidas-return-policy-refund-guide', quote: you only have 7 days from delivery to return them.}
+    conditions: ['unworn, tags attached']
+    fee: null
+    fee_quote: null
+    url: https://pricemend.com/retailers/adidas
+    own_url: https://www.adidas.com/us/help/returns-refunds/what-is-the-return-policy
+    also: {url: *adi, quote: The adidas return policy allows customers 30 days from the date of delivery to return most items for a full refund.}
+    read: '2026-12-28'
+  newegg:
+    label: Newegg
+    names: [Newegg, Newegg.com, New Egg]
+    country: US
+    days: 30
+    note: Counted from the invoice date, not the delivery. Opened goods that are not defective can carry a restocking fee. Marketplace sellers can set their own terms. Only one site gives dates of a holiday extension, so it is not used.
+    quote: 'Standard Window: 30 days from the invoice date (not the delivery date).'
+    exceptions:
+    - {what: opened software, words: 'opened (?:\w+ )?software', days: null, quote: Software (Opened) Non-Returnable}
+    conditions: [original UPC barcode, all accessories]
+    fee: null
+    fee_quote: null
+    url: https://thereturnguide.com/blogs/electronics-tech-returns/newegg-return-policy-guide
+    own_url: https://kb.newegg.com/knowledge-base/return-policy/
+    also: {url: 'https://shopsavvy.com/retailers/newegg', quote: Return window 30 days}
+    read: '2026-12-28'
+  chewy:
+    label: Chewy
+    names: [Chewy, Chewy.com]
+    country: US
+    days: 365
+    quote: Return Window 365 days from the date of purchase.
+    exceptions:
+    - {what: prescription medications and personalized items, words: '(?:prescription )?(?:medications?|medicines?|meds)|personali[sz]ed', days: null, quote: Non-returnable Items Prescription medications (Chewy Pharmacy) and personalized items.}
+    conditions: []
+    fee: null
+    fee_quote: null
+    url: https://thereturnguide.com/blogs/online-retailers-returns/chewy-return-refund-policy-guide
+    own_url: https://www.chewy.com/customer-care/returns/return-policy/chewy-return-policy
+    also: {url: 'https://querysprout.com/chewy-return-policy/', quote: Chewy has a return policy in place that allows you to return items up to 365 days after buying it if you’re not satisfied.}
+    read: '2026-12-28'
+  currys:
+    label: Currys
+    names: [Currys, Curry's, Currys PC World, Currys.co.uk]
+    country: GB
+    days: 30
+    quote: Currys return policy allows customers to return or exchange items within 30 days of purchase or delivery.
+    exceptions: []
+    holiday:
+    - {from: 2026-10-28, to: 2026-12-24, until: 2027-01-23, gives: eligible products, url: 'https://www.hotukdeals.com/magazine/christmas-returns-15627', quote: Currys takes back eligible products bought from 28 October to 24 December 2026 until close of business on 23 January 2027}
+    conditions: [unused, original condition]
+    fee: null
+    fee_quote: null
+    url: https://returnspolicy.info/currys-return-policy/
+    own_url: https://www.currys.co.uk/services/returns-and-cancellations.html
+    also: {url: 'https://www.parcel2go.com/returns/currys', quote: The Currys returns policy says that you have 30 days to return your order from the date of purchase.}
+    read: '2026-12-28'
+  boots:
+    label: Boots
+    names: [Boots UK, Boots.com, Boots the Chemist, Boots Pharmacy]
+    proper: [Boots, BOOTS]
+    country: GB
+    days: 35
+    note: The sites read disagree about a Christmas extension for online orders, so none is used.
+    quote: 'Boots: 35 days, with no extra time for Christmas on its returns page.'
+    exceptions:
+    - {what: 'medicines, opened cosmetics, personalised gifts and perishable items', words: 'medicines?|medications?|(?:opened|used) (?:cosmetics?|make-?up)|personali[sz]ed|baby milk|food', days: null, url: &boo 'https://returnspolicy.info/boots-return-policy/', quote: Personalized Gifts Medicines Opened Cosmetic Products Perishable items (e.g. food and baby milk)}
+    conditions: ['unused, original condition', seals intact]
+    fee: null
+    fee_quote: null
+    url: https://coolcuration.com/return-unwanted-christmas-gifts
+    own_url: https://www.boots.com/customer-services/returns
+    also: {url: *boo, quote: Boots allows you to return for most of their products within 35 days of purchase.}
+    read: '2026-12-28'
+  tk-maxx:
+    label: TK Maxx
+    names: [TK Maxx, T.K. Maxx, T.K.Maxx, TKMaxx, TKMaxx.com]
+    country: GB
+    days: 28
+    note: An online order counts from its despatch. Only one site gives dates of a Christmas extension (an exchange or gift card after day 28), so it is not used.
+    quote: The TK Maxx UK returns policy for items bought in store is 28 days from purchase, with the receipt as proof of purchase.
+    exceptions: []
+    conditions: ['unused, original condition and packaging', receipt or despatch note]
+    fee: null
+    fee_quote: null
+    url: https://www.parcel2go.com/returns/tkmaxx
+    own_url: https://www.tkmaxx.com/uk/en/help/returns
+    also: {url: 'https://returnspolicy.info/tk-maxx-return-policy/', quote: The return window at TK Maxx is 28 days from the purchase or delivery date.}
+    read: '2026-12-28'

@@ -12,7 +12,7 @@ from teras.klien import SourceDown
 from teras.soalan import number
 from teras.tetapan import limits
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 METHOD = ("For an address: each chain's RPC gives a Merkle-Patricia proof of the account; the proof is checked against the state root of a block whose hash is "
           "recomputed from its header, and the proven code hashes are compared. For a transaction: its receipt is read on the chains named, and the token that left the "
           "sender is looked for on the destination chain, same token, same address, amount less a small fee. For a header or proof written in the question: "
@@ -190,15 +190,17 @@ async def transfer_check(ask, client, hashes, chains):
         bad = next(r for r in found if not r.ok)
         return say(f"No. Transaction {bad.tx_hash} failed on {title(bad.chain)} (block {bad.block:,}), so the transfer did not complete.", "failed", False, "single")
     if len(hashes) > 1:
+        if wrong := jambatan.swapped(ask.question, hashes, {r.tx_hash: r.chain for r in found}):
+            return say(f"{wrong} {seen}", "chains swapped", False, "single")
         absent = [h for h in hashes if h not in {r.tx_hash for r in found}]
         if absent:
             return say(f"No. {absent[0]} was not found on {listed(chains)}. {seen}", "one side not found", None if down else False)
-        second = max(found, key=lambda r: r.time)
+        second = next(r for r in found if r.tx_hash != first.tx_hash)   # both can stand in blocks of the same second
         if first.chain == second.chain:
             return say(f"No. Both transactions are on {title(first.chain)}, so they do not show a transfer between chains. {seen}", "same chain", False, "single")
-        match = silang.same_transfer(first, second, ask.options["fee_max_pct"])
-        if match:
-            return say(f"Yes. The transfer completed: {words(match, second.chain)}, {second.time - first.time} s later. {seen}", "completed", True, "single")
+        for one, other in ((first, second), (second, first))[:2 if first.time == second.time else 1]:   # equal times do not tell which side came first
+            if match := silang.same_transfer(one, other, ask.options["fee_max_pct"]):
+                return say(f"Yes. The transfer completed: {words(match, other.chain)}, {other.time - one.time} s later. {seen}", "completed", True, "single")
         for one, other in ((first, second), (second, first)):
             if bridged := await jambatan.follow(client, one, [other.chain], jambatan.taker(ask.question, one.sender), ask.options, other.tx_hash):
                 return say(f"{bridged.pop('head')} {seen}", **bridged)

@@ -132,6 +132,11 @@ sources:
     label: Wikidata (Wikimedia Foundation)
     url: https://www.wikidata.org/w/api.php
     cache_s: 86400
+    busy_wait_s: 3       # ten requests a minute without contact details; with 429 it says how long to wait. A longer wait: the query service is asked
+  wikidata-query:
+    label: Wikidata (Wikimedia Foundation)
+    url: https://query.wikidata.org/sparql
+    cache_s: 86400
   crossref:
     label: Crossref REST API
     url: https://api.crossref.org/works

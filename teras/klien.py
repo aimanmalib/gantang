@@ -11,6 +11,7 @@ import ssl
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
+from functools import cache
 from urllib.parse import urlencode, urlsplit
 
 import certifi
@@ -50,6 +51,12 @@ def slow_sources():
     return {entry["url"].split("/")[2]: entry["timeout_s"] for entry in sources().values() if "timeout_s" in entry}
 
 
+@cache
+def patient_sources():
+    """{host: longest wait in seconds, all waits of one request together} for sources that say with status 429 when to come back (`busy_wait_s`)."""
+    return {entry["url"].split("/")[2]: entry["busy_wait_s"] for entry in sources().values() if entry.get("busy_wait_s")}
+
+
 def stamp(moment):
     return moment.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -83,8 +90,14 @@ class Client:
     async def _http(self, method, url, headers, body):
         if self._pool is None:
             self._pool = httpx.AsyncClient(trust_env=False, headers={"User-Agent": limits()["user_agent"]})
-        seconds = slow_sources().get(url.split("?")[0].split("/")[2], limits()["upstream_timeout_s"])
+        host = url.split("?")[0].split("/")[2]
+        seconds = slow_sources().get(host, limits()["upstream_timeout_s"])
         reply = await self._pool.request(method, url, headers=headers, content=body, timeout=seconds)
+        left = patient_sources().get(host, -1)
+        while reply.status_code == 429 and (later := reply.headers.get("retry-after", "")).isdigit() and max(int(later), 1) <= left:
+            left -= max(int(later), 1)   # asked again at the moment the source names, as long as the waits fit in the time set for it
+            await self._pause(int(later) + 0.5)
+            reply = await self._pool.request(method, url, headers=headers, content=body, timeout=seconds)
         return reply.status_code, reply.content
 
     async def _udp(self, address, query):

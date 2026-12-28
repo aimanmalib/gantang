@@ -105,8 +105,8 @@ def test_a_list_that_shares_one_unit_is_added_up_in_the_answer():
 
 @pytest.mark.parametrize("text", [
     "Downtime was between 10 and 20 minutes", "Downtime was 10-20 minutes", "Over 24 hours we had 20 minutes of downtime", "down 1 day and 3 hours",
-    "We were down twelve minutes", "down 5 minutes a day", "50 minutes of downtime, 20 of them planned", "It allows 43 minutes and we used 20 minutes",
-    "three outages of 20 minutes", "In region 3, 20 minutes of downtime", "down an hour and 20 minutes", "2 outages of 5 minutes and 9 minutes each"])
+    "down 5 minutes a day", "50 minutes of downtime, 20 of them planned", "It allows 43 minutes and we used 20 minutes",
+    "three outages of 20 minutes", "In region 3, 20 minutes of downtime", "2 outages of 5 minutes and 9 minutes each"])
 def test_a_wording_that_is_not_understood_lowers_the_confidence(text):
     body = ask("sla-math", {"question": f"{text} in November. SLA 99.9%?"})
     assert body["confidence"] < 0.9 and body["limits"][0].startswith("Not sure of the reading: ")
@@ -251,7 +251,7 @@ def test_the_spf_answer_says_which_side_of_the_limit_it_is_on(monkeypatch, looku
     assert body["answer"].endswith(f"SPF ends -all and needs {lookups} of the 10 DNS lookups allowed{ending}"), body["answer"]
 
 
-@pytest.mark.parametrize(("records", "words"), [([], "No SPF record is published."), (["v=spf1 -all", "v=spf1 mx ~all"],
+@pytest.mark.parametrize(("records", "words"), [([], ": no SPF record is published."), (["v=spf1 -all", "v=spf1 mx ~all"],
                                                 "2 SPF records are published; RFC 7208 allows one (permerror).")])
 def test_only_a_single_spf_record_is_counted(monkeypatch, records, words):
     body = spf_reply(monkeypatch, records)
@@ -263,8 +263,8 @@ def test_only_a_single_spf_record_is_counted(monkeypatch, records, words):
 TABLE = return_window.table()
 
 
-def test_forty_retailers_each_quoted_with_address_and_date():
-    assert len(TABLE) == 40
+def test_every_retailer_is_quoted_with_address_and_date():
+    assert len(TABLE) == 75
     for key, entry in TABLE.items():
         assert entry["url"].startswith("https://") and dt.date.fromisoformat(entry["read"]), key
         if entry["days"] is not None:
@@ -275,7 +275,8 @@ def test_every_quote_is_on_the_recorded_page():
     pages = json.loads((FOLDER / "return-window.json").read_text(encoding="utf-8"))["pages"]
     assert set(pages) == set(TABLE)
     for key, entry in TABLE.items():
-        quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"]), *([entry["fee_quote"]] if entry["fee_quote"] else [])]
+        quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"]), *([entry["fee_quote"]] if entry["fee_quote"] else []),
+                  *(rule["quote"] for rule in entry.get("holiday", [])), *([entry["also"]["quote"]] if entry.get("also") else [])]
         for quote in quotes:
             assert any(quote in excerpt for excerpt in pages[key]["excerpts"]), (key, quote)
 

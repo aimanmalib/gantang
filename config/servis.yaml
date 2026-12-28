@@ -164,6 +164,10 @@ servis:
       likely_share_pct: 20      # at or above this = likely_wash_trading; below = organic
       min_trades: 2             # fewer trades in the question = inconclusive (a round trip needs two)
       min_swaps: 20             # fewer swaps in the block window = inconclusive
+      quiet:                    # a pool with fewer swaps is read further back: blocks per step (what the public node accepts), steps (a day; 7 hours on Polygon), steps read at once, seconds after the question when it stops
+        ethereum: {step: 6900, steps: 1, together: 1, until_s: 11, block_s: 12}
+        base: {step: 20700, steps: 2, together: 2, until_s: 11, block_s: 2}
+        polygon: {step: 1000, steps: 12, together: 4, until_s: 11, block_s: 2}
       max_parties: 40           # above this many parties, three-party cycles are not searched
       concentration_share: 0.5  # one pair carrying this share of the volume is named as a signal
       max_code_checks: 80       # recipients checked for code in one call
@@ -191,6 +195,14 @@ servis:
     register: CORPORATE_REGISTRY_LOOKUP_GENERAL
     later: []
     asks_opposite: [dissolved, inactive, closed, struck off, 'liquidat\w+', 'bankrupt\w*', insolvent, fake, 'not', '\w+n''t']
+    options:
+      not_held:              # what a question asks that neither GLEIF nor the Companies House summary holds -> how to say so
+        - {name: "who its directors or officers are", words: '\bdirectors?\b|\bboard\b|\bofficers?\b|\bCEO\b|\bCFO\b|\bchief executive|\bchair(?:man|woman|person)?\b|\bcompany secretary\b|\bwho (?:runs|heads|leads|manages)\b'}
+        - {name: "who owns or controls it", words: '\bshareholders?\b|\bbeneficial owners?\b|\bowners?\b|\bwho (?:owns|controls)\b(?! (?:the |this )?(?:\w+ ){0,2}(?:number|LEI|no\.))|\bowned by\b|\bparent company\b|\bsubsidiar'}
+        - {name: "its accounts or other money figures", words: '\bannual (?:accounts|report)\b|\baccounts\b|\brevenues?\b|\bturnover\b|\bprofits?\b|\bbalance sheet\b|\bshare capital\b|\bcredit (?:rating|score)\b'}
+        - {name: "how many people it employs", words: '\bemployees\b|\bheadcount\b|\bstaff\b|\bemploy\b'}
+        - {name: "its phone number, e-mail address or website", words: '\bphone\b|\btelephone\b|\be-?mail\b|\bwebsite\b'}
+        - {name: "its VAT or tax number", words: '\bVAT\b|\btax (?:number|id)\b'}
     compute: "legal name, registry number, status, incorporation date and address from the LEI record found by LEI, number or name with the country; UK status from Companies House when mounted"
     sources: "GLEIF LEI records API; Companies House bulk data summary (dated, optional)"
   - name: token-supply
@@ -496,8 +508,9 @@ servis:
       candidates: 5          # Wikidata search results read in full
       town_kinds: [Q515, Q1549591, Q3957, Q532, Q15284, Q1093829, Q1637706, Q200250, Q5119, Q262166, Q42744322, Q22865, Q70208, Q484170, Q747074]   # city, town, village, municipality: a place of these kinds needs no larger one beside it
       max_industries: 3
-      not_given: ['found(?:er|ers|ed)\b', revenue, turnover, '\bCEO\b', chief executive, funding, valuation, owner, phone number, 'e-?mail']
-      not_names: [how, many, employees, employee, staff, people, work, works, working, at, for, does, do, did, is, are, the, a, an, company, what, which, who, where, has, have, size, of, in, headcount, industry, headquarters, headquartered, based, tell, me, about, profile, enrich, info, information, on, and, its]
+      max_companies: 3       # looked up for one question; each takes a search of its own
+      not_given: ['\bfound(?:er|ers|ed)\b', '\brevenues?\b', turnover, '\bCEO\b', chief executive, funding, valuation, '\bowners?\b', phone number, 'e-?mail', '\bsalar(?:y|ies)\b', '\bwages?\b', '\b(?:share|stock) price\b', market cap\w*, '\bprofits?\b', '\bcontact\w*']
+      not_names: [we, our, compare, could, please, give, show, list, were, when, between, both, since, during, before, after, there, how, many, employees, employee, staff, people, work, works, working, at, for, does, do, did, is, are, the, a, an, company, what, which, who, where, has, have, size, of, in, headcount, industry, headquarters, headquartered, based, tell, me, about, profile, enrich, info, information, on, and, its]
     compute: "the Wikidata item of a company name or web domain (a domain must be the item's official website): employees with the date of the count, industry, headquarters; unknown fields stay empty"
     sources: "Wikidata"
   - name: paper-search
@@ -509,15 +522,34 @@ servis:
     later: []
     timeout_s: 14          # Crossref's public pool takes 2-11 s (its own limit in sumber.yaml); the other two answer in about 1 s
     options:
-      per_index: 5           # records read from each index
-      shown: 5               # papers in the answer
-      on_topic: 0.8          # share of the query's words a title must hold to be given as an answer; the others are listed as further off
+      per_index: 20          # records read from each index
+      shown: 5               # papers in the answer, unless the question says how many
+      shown_most: 10
+      index_wait_s: 12       # an index that takes longer counts as not read; the whole request has timeout_s
+      on_topic: 0.5          # a match holds every word of the topic in title or abstract, and this share of them in the title
       fusion_smoothing: 60   # reciprocal rank fusion: 1 / (60 + place)
       arxiv_words: 6         # arXiv requires every word, so long questions are cut to the first words
       brief_chars: 80        # the intent's limit for brief
       skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
+      same_words:            # words that stand for each other in a topic
+        - [children, child, childhood, pediatric, paediatric]
+      named_enough: 3        # with this many titles that hold the names in the topic (a country), papers that have them in the abstract only are left out
+      joining_words: [the, and, for, are, was, were, has, had, its, 'not', but, can, may, who, why, how, any, all, new, use, via, per, did, our, out, you, one, two, with, from, that, this, these, those, their, about, using, between, among, within, during, effect, effects, impact, impacts, role, does, have, been, into, over, under, than, there, when, what, which, how, papers, paper, articles, article, studies, study, research, published, evidence, measured, reported, whether, lower, lowers, reduce, reduces, raise, raises, increase, increases, affect, affects, influence, influences, improve, improves, help, helps, cause, causes]  # a paper need not hold them
+      journals: {Nature: Nature, Science: Science, Cell: Cell, The Lancet: The Lancet, Lancet: The Lancet, JAMA: JAMA, BMJ: BMJ, eLife: eLife, PLOS ONE: PLOS ONE, PLoS ONE: PLOS ONE, NEJM: New England Journal of Medicine, PNAS: Proceedings of the National Academy of Sciences}  # names that are enough without the word journal
+      europepmc_journals: {Proceedings of the National Academy of Sciences: Proc Natl Acad Sci U S A, New England Journal of Medicine: N Engl J Med, The Lancet: Lancet, PLOS ONE: PLoS One}
+      not_journals: [English, Spanish, French, German, Chinese, Europe, Africa, Asia, Latin America, Southeast Asia]   # "published in English"
+      other_indexes: '\bScopus\b|\bGoogle Scholar\b|\bWeb of Science\b|\bSemantic Scholar\b'
+      not_held:              # what the question asks -> how to say that no index read here tells it
+        - {name: "whether it was peer reviewed", words: 'peer[- ]review(?:ed)?\W*$|peer[- ]review status|^\W*(?:is|was|were|are|has|have)\b[^?]{0,300}\bpeer[- ]reviewed\b(?! (?:papers|articles|studies|research|evidence|literature))'}
+        - {name: "what the full text says or where it is free to read", words: '\bfull[- ]text\b|\bpdf\b|\bopen access\?|\bfree to read\b|\bpaywall'}
+        - {name: "whether it was retracted", words: '^\W*(?:is|was|has|have)\b[^?]{0,300}\bretracted\b'}
+        - {name: "impact factors or h-indexes", words: '\bimpact factor|\bh-?index'}
+        - {name: "which papers are the most cited: they are not ranked by citations", words: '\b(?:most|highest|highly)[- ](?:cited|citations|influential)\b'}
+        - {name: "which paper was the first: only titles and abstracts are compared", words: '\b(?:which|what) (?:paper|article|study) (?:first |originally )?(?:introduced|proposed|described|discovered|invented)\b'}
+        - {name: "who paid for the work", words: '\bwho (?:funded|paid for|sponsored)\b'}
+        - {name: "what a paper found: no text is read for its findings", words: '\bwhat (?:did|does|do|were|was|are|is) (?:the |this |that |its )?(?:main |key )?(?:paper|study|article|authors|findings|conclusions?|results|sample size)\b'}
       request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
-      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer[- ]reviewed|\\d+) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "(?:which|what) (?:papers|articles|studies|research|authors) (?:have |has )?(?:measured|examined|investigated|studied|tested|reported|compared|assessed|evaluated|analy[sz]ed|reviewed|looked at)", "who wrote", "who (?:are|is|were|was) the authors? of (?:the )?(?:paper )?", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "is there (?:a |any )?(?:systematic review|meta-analysis|review|study|research|paper) (?:of|on|about)", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer[- ]reviewed|\\d+) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "(?:which|what) (?:papers|articles|studies|research|authors) (?:have |has )?(?:measured|examined|investigated|studied|tested|reported|compared|assessed|evaluated|analy[sz]ed|reviewed|looked at)", "who wrote", "who (?:are|is|were|was) the authors? of (?:the )?(?:paper )?", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "(?:is|are) there (?:a |an |any |some )?(?:[\\w-]+ )?(?:systematic reviews?|meta-analys[ie]s|reviews?|study|studies|research|papers?) (?:of|on|about|into)(?: the (?:effects?|impact|influence) of)?", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)", "(?:what|which|are|is|do|does|has|have|find|give|show|list|can|could|please|i|we|i'm|any|how|search|look|looking|need|name|tell|get) (?:[\\w'-]+ ){0,6}?(?:papers|articles|studies|publications|preprints|literature|research) (?:(?:that|which) )?(?:(?:are|is|was|were|there|exist|published|written|available|been|has|have|done) ){0,4}(?:on|about|regarding|concerning|into|covering|discussing|examining|investigating|measuring)", "(?:how many|which|what|are there(?: any)?|is there(?: any)?|do any|have any|any|find|show me|list) (?:[\\w-]+ ){0,3}?(?:papers?|articles?|studies|study|research|publications?|preprints?) (?:(?:have|has|been|were|was|are|is|do|does|that|which) ){0,3}(?:measured?|examined?|investigated?|stud(?:y|ied)|tested|test|report(?:ed)?(?: measured)?|compared?|assess(?:ed)?|evaluated?|analy[sz]ed?|review(?:ed)?|look(?:ed|ing)? (?:at|into)|deal(?:ing)? with|cover(?:ed)?|discuss(?:ed)?|describe[sd]?|estimated?|show(?:n|ed)?(?: that)?|address(?:ed)?|focus(?:ed)? on|explored?|link(?:ed)?|used?)", "what (?:(?:has|have|is|was) (?:been )?(?:published|written|known|there) )?(?:on|about)", "whether", "has (?:anyone|anybody|someone) (?:ever )?(?:published|written|studied|looked at)(?: (?:anything|papers|a paper))?(?: (?:on|about))?", "(?:which|what) (?:paper|article|study) (?:first )?(?:introduced|proposed|described|discovered|invented)", "(?:papers|articles|studies|research) published in"]
     compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
     sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print
@@ -659,12 +691,16 @@ servis:
         canada-post-priority: {label: Canada Post Priority, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 1, day_kind: business days,
                                guaranteed: true, names: [Canada Post Priority], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "Next day / Next day / Next day (major urban centres)"}
         canada-post-xpresspost: {label: Canada Post Xpresspost, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 2, day_kind: business days,
-                                 guaranteed: true, names: [Xpresspost], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "Next day / Next day / 2 days (major urban centres)"}
+                                 zones: {local: [1, 1], regional: [1, 1], national: [2, 2]}, guaranteed: true, names: [Xpresspost], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "Next day / Next day / 2 days (major urban centres)"}
         canada-post-regular: {label: Canada Post Regular Parcel, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 10, day_kind: business days,
-                              guaranteed: false, names: [Regular Parcel, Canada Post Regular], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "1 - 3 days / 3 - 6 days / 4 - 10 days (major urban centres)"}
+                              zones: {local: [1, 3], regional: [3, 6], national: [4, 10]}, guaranteed: false, names: [Regular Parcel, Canada Post Regular], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "1 - 3 days / 3 - 6 days / 4 - 10 days (major urban centres)"}
         canada-post-expedited: {label: Canada Post Expedited Parcel, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 8, day_kind: business days,
-                                guaranteed: false, names: [Expedited Parcel, Canada Post Expedited], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-28", quote: "1 - 2 days / 1 - 4 days / 2 - 8 days (major urban centres)"}
+                                zones: {local: [1, 2], regional: [1, 4], national: [2, 8]}, guaranteed: false, names: [Expedited Parcel, Canada Post Expedited], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-28", quote: "1 - 2 days / 1 - 4 days / 2 - 8 days (major urban centres)"}
       other_carriers: [UPS, DHL, Royal Mail, DPD, Evri, Purolator, Australia Post, Deutsche Post, GLS, TNT, Aramex, OnTrac]   # named in questions, no page of theirs is held
+      ca_regions:   # Canada Post: same town = local, same region = regional, between regions = national (delivery standards page, "Canadian regions", read 28 Dec 2026)
+        Atlantic: {Newfoundland: [NL, "St. John's"], Prince Edward Island: [PE, PEI, Charlottetown], Nova Scotia: [NS, Halifax, Sydney], New Brunswick: [NB, Moncton, Fredericton, Saint John]}
+        Central: {Quebec: [QC, Québec, Montreal, Montréal, Quebec-City, Laval, Gatineau, Sherbrooke], Ontario: ["ON", Toronto, Ottawa, Mississauga, Hamilton, Kitchener, Windsor, Brampton]}
+        Western: {British Columbia: [BC, Vancouver, Victoria, Surrey, Burnaby, Kelowna], Alberta: [AB, Calgary, Edmonton], Saskatchewan: [SK, Regina, Saskatoon], Manitoba: [MB, Winnipeg]}
       places:   # region -> names; names of two letters are matched in capitals only
         US: [United States, USA, U.S., US, Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, Florida, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas,
              Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, Nevada, New Hampshire, New Jersey, New Mexico,
@@ -673,7 +709,9 @@ servis:
              TX, OH, NY, CA, FL, IL, PA, GA, NC, MI, NJ, WA, AZ, MA, TN, CO, MN, WI, MO, OR, NV, UT]
         AK: [Alaska, Anchorage, Fairbanks, Juneau, AK]
         HI: [Hawaii, Honolulu, HI]
-        CA: [Canada, Toronto, Montreal, Vancouver, Calgary, Ottawa, Edmonton, Winnipeg, Halifax, Ontario, Quebec, British Columbia, Alberta, Manitoba, Nova Scotia]
+        CA: [Canada, Toronto, Montreal, Vancouver, Calgary, Ottawa, Edmonton, Winnipeg, Halifax, Ontario, Quebec, British Columbia, Alberta, Manitoba, Nova Scotia, Saskatchewan, New Brunswick,
+             Newfoundland, Prince Edward Island, Saskatoon, Regina, Fredericton, Moncton, Charlottetown, Mississauga]
+        CA-north: [Yukon, Whitehorse, Northwest Territories, Yellowknife, Nunavut, Iqaluit]
         GB: [United Kingdom, UK, England, Scotland, Wales, London, Manchester, Birmingham, Glasgow, Edinburgh]
         other: [Mexico, Germany, France, Japan, China, India, Australia, Brazil, Malaysia, Singapore, Spain, Italy, Netherlands]
     compute: "the carrier's published transit range for the service (quoted, dated), the far range for Alaska and Hawaii where published; with a ship date, days counted after it without the weekdays the carrier does not count and public holidays"
@@ -788,6 +826,16 @@ servis:
     options:
       inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]   # names that only exist inside a network (RFC 6761, 6762, 8375)
       dkim_selectors: [google, selector1, selector2, default, dkim, mail, k1, k2, s1, s2, smtp, mxvault, zoho, protonmail, fm1, fm2, fm3, mandrill, everlytickey1, key1]
+      mail_hosts:          # a provider named in a question -> how the names of its mail servers end
+        Google: [google.com, googlemail.com]
+        Microsoft: [outlook.com, office365.us]
+        Office 365: [outlook.com, office365.us]
+        Outlook: [outlook.com, office365.us]
+        Proton: [protonmail.ch]
+        Fastmail: [messagingengine.com]
+        Zoho: [zoho.com, zoho.eu, zoho.in]
+        Proofpoint: [pphosted.com, ppe-hosted.com]
+        Mimecast: [mimecast.com]
     compute: "lookup_ok = DNS status NOERROR for the record asked; SPF terms that query DNS counted through every include against the limit of 10; DMARC tags at _dmarc; DKIM keys at the listed selectors"
     sources: "Cloudflare and Google public resolvers (DNS over HTTPS)"
   - name: hashprice
@@ -834,6 +882,8 @@ servis:
     options:
       default_days: 30            # the period when the question names none (said in the limits)
       month_days: 30              # "a month" without dates
+      day_days: 1
+      week_days: 7
       quarter_days: 91
       year_days: 365
       feed_size: 25               # a status page lists at most this many incidents or more; a full list that starts inside the period is named
@@ -1112,7 +1162,8 @@ rizab:
     later: []
     asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'known good', 'not', '\w+n''t']
     options:
-      other_lists: [VirusTotal, MalwareBazaar, Hybrid Analysis, ThreatFox, MalShare, AlienVault]   # asked by name, not read
+      other_lists: [VirusTotal, MalwareBazaar, Hybrid Analysis, ThreatFox, MalShare, AlienVault, Microsoft Defender, Windows Defender, Defender, Kaspersky, Bitdefender, ClamAV, CrowdStrike, Sophos, Symantec, McAfee, CISA]   # asked by name, not read
+      max_hashes: 4        # looked up for one question
       trust_min: 50        # CIRCL hashlookup trust from which a file counts as known from a software release
       common: [e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, da39a3ee5e6b4b0d3255bfef95601890afd80709, d41d8cd98f00b204e9800998ecf8427e]   # the empty file; its recorded names mean nothing
       test_files: [275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f, 3395856ce81f2b7382dee72602f798b642f14140, 44d88612fea8a8f36de82e1278abb02f]   # EICAR
@@ -1127,34 +1178,44 @@ rizab:
     later: []
     options:
       bands: [[LOW, 0.3], [MEDIUM, 0.6], [HIGH, 0.85], [CRITICAL, 1.01]]
-      weights: {sanctioned_address: 0.95, poisoning: 0.6, approval_for_all: 0.5, unlimited_approval: 0.35, unpublished_code: 0.25, just_under_limit: 0.35, large_value: 0.2, failed: 0.1}
+      weights: {sanctioned_address: 0.95, poisoning: 0.6, approval_for_all: 0.5, unlimited_approval: 0.35, approval_for_all_to_wallet: 0.7, unlimited_approval_to_wallet: 0.65, unpublished_code: 0.25, just_under_limit: 0.35, large_value: 0.2, failed: 0.1}
       currencies: [ETH, USDT, USDC, ARB, BSC, ETC]   # files of the OFAC address list that hold 0x addresses
       chain_ids: {ethereum: 1, polygon: 137, base: 8453, arbitrum: 42161}
       large_native: {ETH: 100, POL: 1000000}
       large_amount: 50000
       just_under: [9000, 10000]
+      max_spenders: 5      # receivers of an open approval whose code is read
       red_flags:   # words in a description -> weight; a "no" shortly before a word switches it off
-        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|contract)', 'different (?:bank )?(?:account|wallet|payee) than', 'never (?:paid|used|seen) before']}
-        urgency: {weight: 0.25, says: "pressure to act fast", words: ['urgent(?:ly)?', 'immediately', 'right away', 'act now', 'asap', 'offer (?:ends|expires|closes)', '(?:ends|expires|closes) (?:in|within) (?:\w+ ){1,2}(?:minutes?|hours?)', 'last chance']}
-        gift_or_crypto: {weight: 0.4, says: "a payment that cannot be called back", words: ['gift cards?', 'crypto (?:exchange|wallet|atm)', 'bitcoin atm', 'wire to an? individual', 'western union', 'moneygram']}
+        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?<!\bmy )(?<!\bour )(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|contract)', 'different (?:bank )?(?:account|wallet|payee) than', 'never (?:paid|used|seen) before']}
+        urgency: {weight: 0.25, says: "pressure to act fast", words: ['urgent(?:ly)?', 'immediately', 'right away', 'act now', 'asap', 'offer (?:ends|expires|closes)', 'within the (?:next )?(?:hour|day)', '(?:must|(?:wants?|asks?|asked|tells?|told|instructs?|orders?) (?:me|us|him|her|them) to)\b(?:[^.;]|\.\d){0,100}\b(?:within|before|by|in the next|today|tonight|right now)', '(?:ends|expires|closes) (?:in|within) (?:\w+ ){1,2}(?:minutes?|hours?)', 'last chance']}
+        gift_or_crypto: {weight: 0.4, says: "a payment that cannot be called back", words: ['gift ?cards?', 'crypto (?:exchange|wallet|atm)', 'bitcoin atm', 'wire to an? individual', 'western union', 'moneygram']}
         odd_hour: {weight: 0.15, says: "an unusual hour", words: ['[1-4](?::\d\d)? ?am', '0[1-4]:\d\d', 'middle of the night', 'midnight', 'unusual (?:hour|time)']}
-        odd_place: {weight: 0.3, says: "an unusual place", words: ['(?:foreign|different|new|unusual|high[- ]risk) (?:country|location|jurisdiction|city)', 'vpn', 'tor', 'mismatch\w*', 'ip address (?:in|from)']}
+        odd_place: {weight: 0.3, says: "an unusual place", words: ['(?:foreign|different|new|unusual|high[- ]risk) (?:country|location|jurisdiction|city)', '(?:account|bank) in (?:another|a foreign|a different) country', 'vpn', 'tor', 'mismatch\w*', 'ip address (?:in|from)']}
         many_tries: {weight: 0.35, says: "many tries in a short time", words: ['(?:multiple|several|repeated|many) (?:\w+ )?(?:attempts|declines|declined|failed|transactions|transfers|payments|purchases)', '(?:two|three|four|five|six|seven|eight|nine|ten|dozens? of|\d+) (?:\w+ ){0,2}(?:attempts|declines|deposits|withdrawals)', 'declined (?:twice|\d+ times)', '(?:attempts|transactions|transfers|payments|purchases|withdrawals|deposits|orders|charges)\b[^.;]{0,40}\bwithin (?:minutes|an hour|the hour)', 'rapid(?:ly)?', 'split into']}
         unusual_size: {weight: 0.3, says: "an amount out of pattern", words: ['(?:unusually|much) (?:large|larger|high|higher)', '\d+ ?x (?:the|their|his|her) (?:usual|average|normal)', '\d+ times (?:the|their|his|her|larger|higher)', 'out of (?:pattern|character)']}
         known_bad: {weight: 0.9, says: "a link to a known bad party", words: ['mixer', 'tornado cash', 'sanctioned', 'blacklisted', 'darknet', 'dark web', 'stolen', 'hacked', 'phishing', 'scam(?:mer)?', 'ransom\w*', 'ofac', 'sdn list', 'sanctions list']}
         new_account: {weight: 0.3, says: "an account without a history", words: ['(?:newly|recently|just) (?:opened|created|registered)', '(?:opened|created|registered) (?:yesterday|today|this (?:morning|week)|(?:\d+|an?|one|two|three) (?:minutes?|hours?|days?) ago)', 'no (?:prior|previous|transaction|account|purchase) (?:\w+ )?history']}
         new_device: {weight: 0.3, says: "a device not seen before", words: ['(?:new|unknown|unrecogni[sz]ed|different|unfamiliar) (?:device|browser|phone|computer)']}
-        changed_details: {weight: 0.6, says: "payment details that were changed", words: ['(?:new|changed|updated|different|revised) (?:bank|banking|payment|account|wire|beneficiary) (?:\w+ )?(?:details|instructions|information|number)', '(?:details|instructions) (?:\w+ ){0,3}(?:changed|updated)']}
-        impersonation: {weight: 0.6, says: "somebody who claims to be an authority or a known person", words: ['(?:claim(?:s|ed|ing)?|pretend(?:s|ed|ing)?|pos(?:es|ed|ing)) (?:to be|as)', 'impersonat\w*', 'tech support', 'spoofed']}
-        promise: {weight: 0.6, says: "a promise of gain or a contact known only online", words: ['guaranteed (?:\w+ )?(?:returns?|profits?)', '(?:would|will|to) double', '(?:return|send|pay|give|get|receive) (?:back |me |you ){0,2}(?:double|twice|triple)', 'met (?:\w+ )?online', '(?:met|from|on) (?:\w+ ){0,2}dating (?:app|site)', 'romance', 'trading mentor', 'giveaway']}
+        changed_details: {weight: 0.6, says: "payment details that were changed", words: ['(?:new|changed|updated|different|revised) (?:bank|banking|payment|account|wire|beneficiary) (?:\w+ )?(?:details|instructions|information|number)', '(?:details|instructions) (?:\w+ ){0,3}(?:changed|updated)', '(?:chang\w+|updat\w+|switch\w*|replac\w*|amend\w*) (?:their |his |her |its |the |our |a |\w+[''’]s ){0,2}(?:new )?(?:bank(?:ing)?|payment|account|remittance|wire) (?:\w+ )?(?:details|information|instructions|number)']}
+        impersonation: {weight: 0.6, says: "somebody who claims to be an authority or a known person", words: ['(?:claim(?:s|ed|ing)?|pretend(?:s|ed|ing)?|pos(?:es|ed|ing)) (?:to be|as)', 'impersonat\w*', 'tech support', 'spoofed', '(?:says?|said|saying) (?:that )?(?:he|she|they|it|his|her)(?: (?:is|are|was|were|works?)|[''’](?:s|re)) (?:from|with|for|at|part of|calling)', '(?:(?:support|fraud|security|help ?desk)(?:[''’]s)?|bank(?:[''’]s)? (?:\w+ ){0,3}(?:phoned|called|texted|messaged|e-?mailed|wrote|rang)|caller|pop-?up)\b(?:[^.;]|\.\d){0,100}\b(?:me|us|I|we) (?:to|must|should|have to|need to) (?:\w+ and )?(?:send|move|transfer|pay|buy|install|give|wire|deposit|withdraw|call)', '(?:computer|phone|laptop) (?:is|was|has been) (?:infected|hacked|locked)', '(?:boss|ceo|cfo|director|manager)\b(?:[^.;]|\.\d){0,60}\b(?:personal|private|new|different|unknown) (?:e-?mail|address|number|account)']}
+        contacted: {weight: 0.25, says: "somebody who got in touch in the name of a bank or a support team", words: ['(?:caller|call|message|text|e-?mail|chat|letter|someone|somebody|person|agent|man|woman) (?:\w+ ){0,2}from \W?(?:\w+ ){0,4}(?:support|fraud|security|help ?desk|bank|police|tax|government|customs)', '(?:support|fraud|security|help ?desk|bank)(?:[''’]s)? (?:\w+ ){0,3}(?:phoned|called|texted|messaged|contacted|e-?mailed|wrote|rang)\b']}
+        promise: {weight: 0.6, says: "a promise of gain or a contact known only online", words: ['guaranteed (?:\w+ )?(?:returns?|profits?)', '(?:would|will|to) double', '(?:return|send|pay|give|get|receive) (?:back |me |you ){0,2}(?:double|twice|triple)', 'met (?:\w+ )?online', 'never met', 'know (?:\w+ )?only (?:from|through|via|on|online)', '\d+(?:\.\d+)? ?(?:%|percent) (?:(?:a|per|every|each) (?:day|week)|daily|weekly)', '[1-9]\d ?(?:%|percent) (?:(?:a|per|every|each) month|monthly)', '(?:claim|receive|collect)\b(?:[^.;]|\.\d){0,30}\b(?:airdrop|prize|lottery|inheritance|winnings)', '(?:met|from|on) (?:\w+ ){0,2}dating (?:app|site)', 'romance', 'trading mentor', 'giveaway']}
         hidden_owner: {weight: 0.4, says: "a party whose owner is hidden", words: ['shell (?:compan\w+|corporation|entity)', 'offshore', 'nominee', 'anonymous']}
         listed_place: {weight: 0.6, says: "a country on the FATF call for action", words: ['iran(?:ian)?', 'north korea\w*', 'dprk', 'myanmar']}
         two_places: {weight: 0.4, says: "a billing and a shipping address in different places", words: ['billing (?:address )?(?:in |is |: ?)(\w+)\b.{0,40}?(?:shipping|delivery) (?:address )?(?:in |to |is |: ?)(?!\1\b)\w+']}
         quick: {weight: 0.4, says: "two events within minutes of each other", words: ['\d+ min(?:ute)?s? (?:after|later|apart)', 'within \d+ min(?:ute)?s?']}
         structuring: {weight: 0.5, says: "deposits kept under a reporting limit", words: ['deposits?\b.{0,40}\b9,\d{3}', 'structur(?:ing|ed)', 'smurfing', '(?:just )?(?:under|below) the (?:\w+ )?(?:reporting )?(?:limit|threshold)']}
         card_absent: {weight: 0.15, says: "a card that was not present", words: ['card[- ]not[- ]present']}
-        open_approval: {weight: 0.5, says: "a wide approval given to a contract", words: ['setapprovalforall', '(?:unlimited|infinite) (?:\w+ )?(?:approval|allowance)']}
-        link: {weight: 0.3, says: "a link sent by others", words: ['link (?:in|from|on|sent|via)', 'clicked']}
+        open_approval: {weight: 0.5, says: "a wide approval given to a contract", words: ['setapprovalforall', '(?:unlimited|infinite) (?:\w+ ){0,2}(?:approval|allowance|spending)', 'approv\w* (?:an? )?(?:unlimited|infinite)']}
+        secret_asked: {weight: 0.9, says: "a request for secret words, a key or a code that no honest party asks for", words: ['(?:asks?|asked|asking|wants?|wanted|needs?|needed|requests?|requested|requires?|demands?|enter|type|typed|give|gave|share|shared|send|sent|tell|told|provide|submit|paste|export|import|reveal|confirm|read)\b(?:[^.;]|\.\d){0,90}\b(?:(?:seed|recovery|secret|mnemonic|backup) (?:phrase|words?)|private keys?|wallet password|(?:12|24|twelve|twenty[- ]four)[- ]words?)', '(?:asks?|asked|asking|wants?|wanted|demands?|requests?|requested)\b(?:[^.;]|\.\d){0,60}\b(?:one[- ]time|verification|security|sms|authentication|login|2fa|otp)[- ](?:pass)?(?:codes?|passwords?)']}
+        safe_account: {weight: 0.7, says: "money to be moved to an account that is called safe", words: ['(?:move|moved|transfer|transferred|send|sent|put|wire)\b(?:[^.;]|\.\d){0,60}\b(?:in)?to an? (?:\w+ )?(?:safe|secure|protected|security) (?:\w+ )?(?:account|wallet|address)']}
+        blocked: {weight: 0.4, says: "an account or money said to be blocked until something is done", words: ['(?:un(?:lock|freeze|block)|reactivate|restore|release|recover) (?:\w+ ){0,3}(?:account|wallet|funds|money|coins|crypto|withdrawal)', '(?:frozen|blocked|suspended) (?:\w+ )?(?:account|wallet|funds)']}
+        fee_first: {weight: 0.6, says: "a fee asked for before money is paid out", words: ['(?:up-?front|advance) (?:\w+ )?fee', '(?:pay|send|fee|tax|deposit)\b(?:[^.;]|\.\d){0,60}\b(?:before|so that|in order to|to)\b(?:[^.;]|\.\d){0,30}\b(?:release|unlock|withdraw|unfreeze)\b(?:[^.;]|\.\d){0,30}\b(?:funds|money|winnings|profits?|coins|balance|account|withdrawal)']}
+        overpaid: {weight: 0.6, says: "an overpayment of which a part is to be sent back", words: ['overpa(?:id|yment)\b(?:[^.;]|\.\d){0,100}\b(?:back|return|refund|difference|excess)', '(?:cheque|check|paid|sent|payment|transfer|deposited)\b(?:[^.;]|\.\d){0,60}\b(?:more than|over|above) (?:the |my |our |what |i )(?:[^.;]|\.\d){0,80}\b(?:(?:wire|send|refund|return|transfer|pay)\b(?:[^.;]|\.\d){0,30}\b(?:back|difference|excess|rest|extra)|(?:difference|excess|rest|extra)\b(?:[^.;]|\.\d){0,20}\bback)']}
+        unseen: {weight: 0.5, says: "goods or a home paid for without having been seen", words: ['(?:flat|apartment|house|home|car|room|rental|puppy|goods|item)\b[^.;]{0,40}\b(?:not|never|\w+n[''’]t) (?:\w+ )?seen', 'sight unseen']}
+        secrecy: {weight: 0.35, says: "a request to keep it secret", words: ['(?:tell|telling) (?:nobody|no ?one)', '(?:do not|don[''’]t|not to|must not) tell', 'keep (?:it|this) (?:\w+ )?(?:secret|quiet|confidential)']}
+        remote_access: {weight: 0.6, says: "control of the computer or phone given to somebody else", words: ['anydesk', 'teamviewer', 'remote (?:access|control|desktop)', 'shar(?:e|ing) (?:my|your|the) screen']}
+        link: {weight: 0.3, says: "a link or a contact from a message or a chat", words: ['link(?:ed)? (?:in|from|on|sent|via|by)', 'clicked', '(?:discord|telegram|whatsapp) (?:user|group|channel|contact|chat)']}
     compute: "risk_score = 1 - product of (1 - weight) over the signals found: sanctioned address, open approvals, poisoned transfers, unpublished code, failure, size, or red flags in a description"
     sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; OFAC sanctioned addresses; Sourcify"
   - name: route-eta

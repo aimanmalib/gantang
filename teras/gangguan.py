@@ -20,7 +20,7 @@ KNOWN = [tarikh.DATE, HALF_YEAR, tempoh.QUARTER, tempoh.LAST, re.compile(MONTH_Y
          re.compile(r"\d+(?:\.\d+)?\s*%"), re.compile(rf"\b{WORD}\s+nines\b", re.I), re.compile(DAYS, re.I)]   # read elsewhere: dates, periods, targets
 NEAR = r"(?:\s+(?!(?:in|over|during|within|for)\b)\w+)"   # "50 minutes over a 30-day month" is a total, not a rate
 RATE = re.compile(rf"\b{UNIT}(?:{NEAR}{{0,2}}\s+(?:every|each|daily|weekly|hourly|(?:a|an)\s+(?:day|week|hour|night|month))|{NEAR}?\s+per)\b", re.I)
-EACH = re.compile(r"\b(?:each|apiece)\b", re.I)
+EACH = re.compile(r"\b(?:each(?!\s+(?:calendar\s+)?(?:day|week|month|quarter|year)\b)|apiece)\b", re.I)   # "uptime each week" is no count
 HOURS, MINUTES = r"(?:hours?|hrs?|h)\b", r"(?:minutes?|mins?|m)\b"
 SPAN = rf"(?<![\w.,-])(?:{FIGURE}\s*{HOURS}(?:\s+{FIGURE}\s*{MINUTES})?|{FIGURE}\s*{MINUTES})"
 UPKEEP = r"(?:(?:planned|scheduled)\s+(?:maintenance|downtime|work|outages?)|maintenance)"
@@ -29,6 +29,7 @@ UPKEEP_OUT = re.compile(rf"\b{UPKEEP}[^.?!]{{0,40}}?\b(?:(?:does|do|is|are)(?:\s
                         r"(?:\s+as\s+downtime)?"
                         rf"|\b(?:exclud(?:es|ing|ed)|except(?:\s+for)?|(?:not|without)\s+counting)\s+(?:any\s+|all\s+|the\s+)?{UPKEEP}\b", re.I)
 INSIDE = re.compile(r"\b(?:including|incl\.?|of\s+which|of\s+those)\s*$", re.I)
+PERIOD_OF = re.compile(r"\b(?:period|window|cycle|month|quarter|year)\s+$", re.I)   # "a quarter of 92 days" is a period
 SPLIT_TIME = re.compile(rf"{HOURS}\s+and\s*$", re.I)
 
 
@@ -59,7 +60,7 @@ def downtime(text, rule):
     """Minutes of the durations the text states, the durations as read, and what was not understood. `rule` = the word lists of options.reading."""
     nouns = rf"(?:{rule['outage_nouns']})"
     doubts = [f'"{m.group().strip()}" may be downtime or a period'
-              for m in re.finditer(rf"\b(?:{rule['down_words']})\s+(?:for\s+|of\s+)?(?:{DAYS})", text, re.I)]
+              for m in re.finditer(rf"\b(?:{rule['down_words']})\s+(?:for\s+|of\s+)?(?:{DAYS})", text, re.I) if not PERIOD_OF.search(text[:m.start()])]
     rest = text
     for pattern in KNOWN:
         rest = pattern.sub(" | ", rest)

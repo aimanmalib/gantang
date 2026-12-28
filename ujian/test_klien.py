@@ -108,3 +108,33 @@ def test_slow_sources_end_in_a_reply(monkeypatch):
 def test_user_agent_names_the_project_only():
     assert limits()["user_agent"] == "gantang/0.1"
     assert limits()["upstream_timeout_s"] <= 8 and limits()["request_timeout_s"] <= 20
+
+
+@pytest.mark.parametrize(("source", "said", "waits", "works"), [
+    ("wikidata", ["2"], [2.5], True), ("wikidata", ["1", "2"], [1.5, 2.5], True), ("wikidata", ["1", "1", "2"], [1.5, 1.5], False), ("wikidata", ["0"] * 4, [0.5] * 3, False),
+    ("wikidata", ["11"], [], False), ("wikidata", [None], [], False),
+    ("wikidata", ["Wed, 21 Oct 2026 07:28:00 GMT"], [], False), ("crossref", ["3"], [], False)])   # only a source that is set to be waited for
+def test_a_source_that_names_its_moment_is_asked_again_within_its_time(source, said, waits, works):
+    client, seen, slept = Client(), [], []
+
+    def reply(request):
+        seen.append(request)
+        if len(seen) > len(said):
+            return httpx.Response(200, json={})
+        return httpx.Response(429, headers={"Retry-After": told} if (told := said[len(seen) - 1]) else {})
+
+    async def pause(seconds):
+        slept.append(seconds)
+
+    async def go():
+        client._pool, client._pause = httpx.AsyncClient(transport=httpx.MockTransport(reply)), pause
+        try:
+            return await client.fetch(source, params={"a": "b"})
+        finally:
+            await client.close()
+    if works:
+        assert asyncio.run(go()).json() == {}
+    else:
+        with pytest.raises(SourceDown):
+            asyncio.run(go())
+    assert slept == waits and len(seen) == 1 + len(waits)

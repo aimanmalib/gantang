@@ -4,12 +4,12 @@ import statistics
 from dataclasses import replace
 from urllib.parse import urlsplit
 
-from teras import halaman, katalog, lalu, namadomain
+from teras import cubaan, halaman, katalog, lalu, namadomain
 from teras.arah import led, only_first, plain_lead
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
@@ -25,6 +25,7 @@ COUNTS = {word: number for number, word in enumerate("half one two three four fi
 LENGTH = rf"\s+(\d+(?:\.\d+)?|{'|'.join(COUNTS)})(?:\s+an?\b)?\s*(ms|milliseconds?|s|seconds?)\b"
 OVER = re.compile(rf"(?<!\bno )(?<!\bnot )\b(?:over|above|more than|longer than|slower than|exceed\w*){LENGTH}", re.I)
 WITHIN = re.compile(rf"\b(?:under|below|within|(?<!no )(?<!not )less than|faster than|quicker than|at most|(?:no|not) (?:more|longer|slower) than){LENGTH}", re.I)
+NOW = re.compile(r"\b(?:now|currently|at the moment)\b", re.I)
 JSON = re.compile(r"\bjson\b", re.I)
 UPTIME = re.compile(r"\b(?:up-?time|downtime|down|availability|outages?|failed|failures?)\b", re.I)
 HISTORY = re.compile(r"\b(?:last|past|previous|yesterday|over the|this (?:week|month|year)|historical|history|uptime (?:percentage|for))\b", re.I)
@@ -69,6 +70,28 @@ def failed(place, url, reason, tries, notes):
                  limitations=[*notes, "Measured from one location; a network fault between this server and the host looks the same."])
 
 
+def allowed(question):
+    if not (held := cubaan.allowance(question)):
+        return None
+    most, checks, target = held
+    return reply(f"At most {most:,} of {checks:,} checks may fail to stay at {cubaan.show(target)}%.", value=most, unit="checks", method=METHOD, confidence="computed",
+                 fields=dict.fromkeys(("up", "healthy", "status_code", "latency_ms", "json_valid")), checks=checks, sla_target_pct=float(target),
+                 limitations=["Worked out from the counts in the question; no address was asked."])
+
+
+def checked(question):
+    """The reply for a question that counts its own checks and the failed ones; None for any other. Nothing is requested for it."""
+    if NOW.search(question) and namadomain.DOMAIN.search(question):   # the address itself is asked about, at this moment
+        return None
+    if not (held := cubaan.availability(question)):
+        return allowed(question)
+    unread = [f"Not used: the number{'s' * (len(held['unread']) > 1)} {', '.join(held['unread'][:5])} in the question."] if held["unread"] else []
+    return reply(held["sentence"], value=float(round(held["uptime"], 6)), unit="percent", method=METHOD, confidence="unplaced" if unread else "computed",
+                 fields=dict.fromkeys(("up", "healthy", "status_code", "latency_ms", "json_valid")), uptime_pct=float(round(held["uptime"], 6)),
+                 sla_target_pct=None if held["target"] is None else float(held["target"]), compliant=held["met"], checks=held["checks"], failed_checks=held["failed"],
+                 limitations=[*unread, *(f"{note}." for note in held["notes"]), "Worked out from the counts in the question; no address was asked."])
+
+
 async def uptime(ask, client):
     """The uptime that the question's own figures give, or that a public status page gives for a past period; None when there is neither."""
     if not UPTIME.search(ask.question):
@@ -81,6 +104,8 @@ async def uptime(ask, client):
 
 
 async def answer(ask, client):
+    if counted := checked(ask.question):
+        return counted
     pages = held.entry["options"]["status_pages"] if (held := katalog.live().get("sla-math")) else {}
     if told := await halaman.incidents(ask.question, client, pages, METHOD):
         return told | {"answer": plain_lead(told["answer"])} if re.match(r"\W*(?:what|which|how|when|list|show)\b", ask.question, re.I) else told

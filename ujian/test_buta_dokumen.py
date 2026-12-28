@@ -218,9 +218,9 @@ def test_the_asked_amount_comes_first(question, start):
 
 # --- return-window ---
 @pytest.mark.parametrize(("question", "shop"), [
-    ("I bought a rug from The Home Depot in the US on 12 October 2026. What is the last day I can return it?", "The Home Depot"),
-    ("I bought a keyboard at Best Buy in the US on 3 December 2026. What is the last day to return it?", "Best Buy"),
-    ("What is Macy's return policy?", "Macy's"), ("Does Sephora take returns after 20 days?", "Sephora")])
+    ("I bought a rug from The Rug Company in the US on 12 October 2026. What is the last day I can return it?", "The Rug Company"),
+    ("I bought a keyboard at Micro Center in the US on 3 December 2026. What is the last day to return it?", "Micro Center"),
+    ("What is Dillard's return policy?", "Dillard's"), ("Does Menards take returns after 20 days?", "Menards")])
 def test_a_shop_that_is_not_held_is_named_not_missing(question, shop):
     body = ask("return-window", question)
     assert body["verdict"] == "not_listed" and body["answer"].startswith(f"No return policy of {shop} is held here") and body["return_window_days"] is None

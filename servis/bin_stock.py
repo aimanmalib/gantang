@@ -7,7 +7,7 @@ from teras import arah, stok
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
@@ -18,10 +18,10 @@ COVER = re.compile(r"\bdays\s+(?:of|worth)\b|\bhow\s+(?:long|many\s+days)\b|\bco
 ASKS = (  # what the question sentence wants to know first, tried in this order
     ("order", re.compile(r"\bhow\s+(?:many|much)\b(?:(?!\band\b)[^?]){0,60}?\b(?:re-?order|should\s+(?:we|i)\s+(?:order|buy))\b", re.I)),
     ("reorder", re.compile(r"\b(?:re-?order(?!\s+(?:point|level))|replenish|order\s+more|(?:place|raise)\s+an?\s+order)\b", re.I)),
-    ("count", re.compile(r"\b(?:discrepanc\w+|variance|(?:count|system)\b[^?]*\b(?:match|agree|differ)\w*)\b", re.I)),
+    ("count", re.compile(r"\b(?:discrepanc\w+|variance|difference|gap|(?:count|system)\b[^?]*\b(?:match|agree|differ)\w*)\b", re.I)),
     ("needed", re.compile(r"\b(?:fill|fulfil+|supply|cover|ship|enough|sufficient)\b", re.I)),
     ("available", re.compile(r"\b(?:how\s+(?:many|much)|what(?:\s+is|['’]s))\b(?![^?]*\bon[- ]hand\b)[^?]*"
-                             r"\b(?:available|free|left\s+to\s+(?:sell|promise)|(?:can|could)\s+(?:we|i)\s+(?:sell|promise))\b", re.I)),
+                             r"\b(?:available|usable|sellable|free|left\s+to\s+(?:sell|promise)|(?:can|could)\s+(?:we|i)\s+(?:still\s+)?(?:sell|promise))\b", re.I)),
 )
 EXAMPLE = "SKU AB-1042 in Warehouse 3: 500 units on hand, 120 allocated, 200 on order, reorder point 400. How many are available and should we reorder?"
 SHOWN = {"received": "+ {} received", "returned": "+ {} returned", "shipped": "− {} shipped"}
@@ -123,6 +123,41 @@ def lasts(text, held, found):
     return f"The stock lasts {round(found['available'] / held['demand_day'], 1).normalize():f} days at {plain(round(held['demand_day'], 2))} units a day. "
 
 
+def not_sure(read, known, unsure):
+    """(why no stock figure is given, whether the counts read can still be repeated as stated), or None when everything was understood."""
+    if read.unread:
+        named = ", ".join(u if isinstance(u, str) else plain(u) for u in unsure[:4])
+        if any(isinstance(u, str) for u in unsure):
+            why = f"it is not clear {named}" if named.startswith(("how", "what", "whether")) else f"{named} in the question was not understood"
+        else:
+            why = f"the figure {named} in the question was not understood" if len(unsure) == 1 else f"the figures {named} in the question were not understood"
+        return why, not any(key in stock.figures for stock in read.places.values() for key in SHOWN)
+    if unsure:
+        return f"different figures are given for the same thing ({', '.join(u.replace('_', ' ') for u in unsure[:4])})", False
+    for name, found in known.items():
+        if found["quantity"] < 0:
+            gone = read.places[name].figures["shipped"]
+            return f"more units are said to have left ({plain(gone)}) than were there ({plain(found['quantity'] + gone)}), so a figure is missing or was misread", False
+    return None
+
+
+def cannot_tell(ask, read, known, unsure, sku):
+    """The reply that says first what was not understood and gives no stock figure that depends on it; None when all is clear."""
+    if not (doubt := not_sure(read, known, unsure)):
+        return None
+    why, stated = doubt
+    kept = [f"{plain(found['quantity'])}{f' in {name}' if name else ''}" for name, found in known.items()] if stated else []
+    says = f" Stated in the question, before that is settled: {', '.join(kept)} on hand." if kept else ""
+    names = ", ".join(u.replace("_", " ") if isinstance(u, str) else plain(u) for u in unsure[:4])
+    return reply(f"Cannot tell for certain: {why}.{says}", verdict="unknown", method=METHOD, confidence="unplaced",
+                 fields={"sku": sku, "warehouse": ask.get("warehouse") or ", ".join(name for name in known if name) or None,
+                         "quantity": sum(found["quantity"] for found in known.values()) if stated or not unsure else None, "as_of": None},
+                 read={name or "not named": stock.figures for name, stock in read.places.items()},
+                 limitations=[*([f"Not used, because the label is missing or repeated: {names}."] if unsure else []),
+                              "The figures are those in the question; no warehouse system is read.",
+                              "Write each figure with what it counts, for example 300 on hand, 40 received, 25 shipped."])
+
+
 def counted(held, rule):
     if "counted" not in held or not (book := held.get("system", held.get("on_hand"))):
         return ""
@@ -138,7 +173,7 @@ def counted(held, rule):
 
 async def answer(ask, client):
     text = ask.question or ". ".join(ask.params.values())
-    read = stok.read(text)
+    read = stok.read(text, ask.get("sku") if ask.question else "")
     sku, place = (ask.get("sku") if ask.question else read.sku or ask.get("sku")) or read.sku, ask.get("warehouse")
     levels = {name: level(stock) for name, stock in read.places.items()}
     known = {name: found for name, found in levels.items() if found}
@@ -173,31 +208,35 @@ async def answer(ask, client):
     total = {key: sum(found[key] for found in known.values()) for key in ("quantity", "available", "position")}
     names = [name for name in known if name]
     where = f" in {place or names[0]}" if len(known) == 1 and (place or names) else f" in {len(known)} warehouses" if len(known) > 1 else ""
-    item = sku or "the item"
-    unsure = [figure for figure in read.unread] or [label for name in known for label in read.places[name].twice]
+    goods = f"{read.unit} of {sku or 'the item'}" if sku or read.unit == "units" else read.unit
+    if body := cannot_tell(ask, read, known, list(read.unread) or [label for name in known for label in read.places[name].twice], sku):
+        return body
     if len(known) == 1:
         name, found = next(iter(known.items()))
         held = general | read.places[name].figures
         parts, plan = describe(read.places[name], found), reorder(held, found["position"])
         free = found["available"] != found["quantity"]
         left = plain(found["available"]) if found["available"] > 0 else "none"
-        lead = lasts(text, held, found) + f"{plain(found['quantity'])} units of {item} are on hand{where}" + (f", {left} of them available" if free else "") + "."
+        lead = lasts(text, held, found) + f"{plain(found['quantity'])} {goods} are on hand{where}" + (f", {left} of them available" if free else "") + "."
         sums = f"Worked out: {'; '.join(parts)}." if parts else ""
-        can, count, turn = needed(held, found), counted(held, ask.options), plan[0] if plan else ""
-        spare = f"{left} units of {item} are available{where}, out of {plain(found['quantity'])} on hand.".replace("none units", "No units", 1) if free else ""
+        can, count, turn = needed(held, found), counted(held, {"count_gap_pct": read.margin or ask.options["count_gap_pct"]}), plan[0] if plan else ""
+        spare = f"{left} {goods} are available{where}, out of {plain(found['quantity'])} on hand.".replace("none ", "No ", 1) if free else ""
         said = {"needed": (can, facing(can)), "count": (count, count), "available": ("", spare), "order": ("", order_first(plan, held)), "reorder": (turn, turn)}
         told = wanted_first(text, {key: pair[1] for key, pair in said.items()}) == "available"   # its opening names the units on hand too
         body = in_order(text, " ".join(part for part in ("" if told else lead, sums) if part), said)
     else:
         plan, held = None, {}
+        free = total["available"] != total["quantity"]
+        spare = free and wanted_first(text, {"available": True})
         body = (
-            f"{plain(total['quantity'])} units of {item} are on hand{where}: "
+            (f"{plain(total['available'])} {goods} are available{where}, out of {plain(total['quantity'])} on hand: " if spare
+             else f"{plain(total['quantity'])} {goods} are on hand{where}: ")
             + "; ".join(
                 f"{name or 'not named'} {plain(found['quantity'])}" + (f" ({plain(found['available'])} available)" if found["available"] != found["quantity"] else "")
                 for name, found in known.items()
             )
             + "."
-            + (f" Available in total: {plain(total['available'])}." if total["available"] != total["quantity"] else "")
+            + (f" Available in total: {plain(total['available'])}." if free and not spare else "")
         )
         want = next((stock.figures["needed"] for stock in read.places.values() if "needed" in stock.figures), None)
         if want is not None:
@@ -207,23 +246,17 @@ async def answer(ask, client):
             single = re.search(r"\b(?:single|one)\s+(?:warehouse|depot|location|site|store)\b", arah.asked(text), re.I)
             first = f"{'No' if 'not enough' in alone else 'Yes'}, {alone}." if single else facing(can)
             body = in_order(text, body, {"needed": (f"{can} {alone}.", first + (f" {can}" if single else f" {alone}."))})
-    negative = any(found["quantity"] < 0 for found in known.values())
-    if negative:
-        body += " More units are said to have left than were there, so a figure is missing or was misread."
-    elif total["available"] < 0:
+    if total["available"] < 0:
         body += f" More units are promised than exist: {plain(-total['available'])} short."
     if absent:
         body += f" The question gives no figure for {place}; the figures are for {', '.join(names)}."
-    left = []
-    if unsure:
-        left.append(f"Not used, because the label is missing or repeated: {', '.join(plain(u) if not isinstance(u, str) else u.replace('_', ' ') for u in unsure[:4])}.")
     day = next((day for _, day in dates(text, client.now().date())), None)
     return reply(
         body,
         value=total["quantity"],
-        unit="units",
+        unit=read.unit,
         method=METHOD,
-        confidence="partial" if unsure or absent or negative else "computed",
+        confidence="partial" if absent or read.aside else "computed",
         fields={"sku": sku, "warehouse": place or ", ".join(names) or None, "quantity": total["quantity"], "as_of": day},
         available=total["available"],
         stock_position=total["position"],
@@ -233,7 +266,7 @@ async def answer(ask, client):
         by_warehouse={name or "not named": {"on_hand": found["quantity"], "available": found["available"]} for name, found in known.items()},
         read={name or "not named": stock.figures for name, stock in read.places.items()},
         limitations=[
-            *left,
+            *([f"Not used in the sum: {', '.join(read.aside[:4])}."] if read.aside else []),
             "The figures are those in the question; no warehouse system is read.",
             "Movements (received, shipped) are taken as not yet part of the stated stock.",
         ],

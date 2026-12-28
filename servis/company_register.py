@@ -1,11 +1,12 @@
 """Company register lookup: GLEIF LEI records everywhere, and the Companies House summary for UK companies when it is mounted."""
+import datetime as dt
 import re
 from functools import cache
 
 from teras import syarikat
 from teras.balasan import missing, reply
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = ("The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared "
           "without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. "
           "active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, "
@@ -19,6 +20,8 @@ ASKS = {"incorporated": re.compile(r"\b(?:incorporat\w+|founded|formed|establish
         "country": re.compile(r"\b(?:which|what) (?:country|state|jurisdiction)\b|\b(?:incorporated|registered|based) in\b", re.I),
         "lei": re.compile(r"\b(?:the|what|which|its|'s) LEI\b(?! [A-Z0-9]{20})", re.I),
         "holder": re.compile(r"\b(?:which|what) (?:company|entity|firm)\b|\bwho\b", re.I)}
+ENDED = re.compile(r"\bwhen\b[^?]{0,200}\b(?:dissolv\w+|liquidat\w+|struck off|clos\w+|wound up|ceas\w+|cease to exist|end\w*|deregistered)\b"
+                   r"|\bdate of (?:its |the )?dissolution\b|\b(?:date|year|day)\b[^?]{0,200}\bdissolved\b", re.I)
 ACTIVE = re.compile(r"\b(?:active|exist\w*|operating|in business|still|real|legit\w*|good standing|status|valid|dissolved|registered (?:company|business|entity))\b", re.I)
 QUOTED = r"(?:[\"“']([^\"”']{2,120})[\"”'])"
 
@@ -80,8 +83,38 @@ def country_name(code):
     return ", ".join(filter(None, (state and state.title(), names[0].title() if len(names[0]) > 2 else names[0])))
 
 
-def opening(question, found, lei):
-    """The facts the question asks for, as the first sentence; None when it asks whether the company is active, or nothing in particular."""
+def local_day(stamp, country):
+    """The day in the company's own country. GLEIF writes local midnight in UTC, so east of Greenwich it reads as the evening before ("1978-03-13T22:00:00Z" is 14 March)."""
+    if not stamp:
+        return None
+    day, hour = stamp[:10], stamp[11:13]
+    if hour.isdigit() and int(hour) >= 12 and country not in syarikat.settings()["west_of_greenwich"]:
+        return (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()
+    return day
+
+
+def ending(found):
+    """When the company ended, for a question that asks it."""
+    name = found["legal_name"]
+    if found["active"]:
+        return f"{name} has no end date: the record has it as active."
+    if found.get("ended"):
+        why = found["ended_by"]
+        return f"{name} was dissolved on {found['ended']}." if why == "dissolved" else f"{name} ended on {found['ended']} ({why}), as GLEIF records it."
+    return f"Cannot tell when {name} was dissolved: the record has it as not active and gives no date."
+
+
+def opening(question, found, lei, not_held=()):
+    """The facts the question asks for, as the first sentence, and before them what it asks that no register read here holds; None when it asks whether the company
+    is active, or nothing in particular."""
+    cannot = [row["name"] for row in not_held if re.search(row["words"], question, re.I)]
+    first = f"Cannot tell here {' or '.join(cannot)}: the registers read hold no such record." if cannot else None
+    ended = ending(found) if ENDED.search(question) else None
+    asked = None if cannot and not any(ASKS[name].search(question) for name in ASKS if name != "holder") else facts(question, found, lei)
+    return " ".join(filter(None, [first, ended, asked])) or None
+
+
+def facts(question, found, lei):
     wanted = [name for name, words in ASKS.items() if words.search(question)]
     if not wanted or (ACTIVE.search(question) and not re.match(r"\W*(?:which|what|when|who|where|on what|in what|in which)\b", question, re.I)):
         return None
@@ -165,9 +198,11 @@ async def answer(ask, client):
         entity, registration = record["attributes"]["entity"], record["attributes"]["registration"]
         lei = record["id"]
         expired = (entity.get("expiration") or {}).get("reason")
+        home = (entity.get("jurisdiction") or (entity.get("legalAddress") or {}).get("country") or "")[:2]
         found = {"legal_name": entity["legalName"]["name"], "registration_id": entity.get("registeredAs") or lei, "jurisdiction": entity.get("jurisdiction"),
                  "active": entity.get("status") == "ACTIVE" and not expired, "registered_address": address(entity),
-                 "incorporated": (entity.get("creationDate") or "")[:10] or None}
+                 "incorporated": local_day(entity.get("creationDate"), home),
+                 "ended": local_day((entity.get("expiration") or {}).get("date"), home), "ended_by": (expired or "").lower().replace("_", " ")}
         previous = {syarikat.key(n["name"]) for n in entity.get("otherNames", []) if n.get("type") == "PREVIOUS_LEGAL_NAME"}
         if kind == "name" and syarikat.key(found["legal_name"]) != syarikat.key(value):
             notes.append(f"{value} is a previous legal name; the company is now called {found['legal_name'].rstrip('.')}." if syarikat.key(value) in previous
@@ -177,7 +212,7 @@ async def answer(ask, client):
             notes.append(f"The LEI registration is {registration.get('status', 'unknown').lower()} (last updated {registration.get('lastUpdateDate', '')[:10]}), "
                          "so GLEIF's status may be out of date.")
         if expired:
-            notes.append(f"GLEIF records an end: {expired.lower().replace('_', ' ')} on {((entity.get('expiration') or {}).get('date') or '')[:10]}.")
+            notes.append(f"GLEIF records an end: {expired.lower().replace('_', ' ')} on {found['ended'] or 'a day it does not give'}.")
         if ties:
             confidence = "partial"
             notes.append("Other records match as well: " + "; ".join(f"{t['attributes']['entity']['legalName']['name']} ({t['id']})" for t in ties[:3]) + ".")
@@ -209,7 +244,7 @@ async def answer(ask, client):
             f"registration {found['registration_id']}) is {state}. Registered address: {found.get('registered_address') or 'not recorded'}.")
     text += f" Incorporated {found['incorporated']}." if found.get("incorporated") else ""
     text += f" LEI {lei}." if lei and lei != found["registration_id"] else ""
-    if lead := opening(ask.question, found, lei):
+    if lead := opening(ask.question, found, lei, ask.options.get("not_held", ())):
         text = f"{lead} {text.split('. ', 1)[1]}"
     if not country and kind != "lei":
         confidence = "partial"

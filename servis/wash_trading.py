@@ -4,8 +4,9 @@ from decimal import Decimal
 
 from teras import evm, pertukaran, pindahan, tandacuci
 from teras.balasan import missing, reply
+from teras.klien import SourceDown
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = ("Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then "
           "three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool "
           "address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by "
@@ -114,8 +115,26 @@ def wallets(edges, names, counted):
     return sorted(((t, v) for t, v in out.items() if v), key=lambda item: (-item[1], item[0]))
 
 
+async def older(client, chain, sides, first, rule, wanted, began):
+    """([reading of every pool per step], first block then read, whether the time or the node ended it) for the blocks before `first`: step by step, until the
+    pools together have `wanted` more swaps or the steps are used up."""
+    got, size = [], rule["step"]
+    try:
+        async with asyncio.timeout_at(began + rule["until_s"]):
+            for done in range(0, rule["steps"], rule["together"]):   # so many steps at the same time
+                spans = [(max(first - size * (at + 1), 1), first - size * at - 1) for at in range(min(rule["together"], rule["steps"] - done)) if first - size * at > 1]
+                read = await asyncio.gather(*(pertukaran.swaps(client, chain, pool, version, side, *span) for span in spans for pool, version, side in sides))
+                got += [read[at:at + len(sides)] for at in range(0, len(read), len(sides))]
+                first = spans[-1][0]
+                if sum(len(part[0]) for step in got for part in step) >= wanted or first == 1:
+                    break
+    except (SourceDown, TimeoutError):
+        return got, first, True
+    return got, first, False
+
+
 async def on_chain(ask, client, goal):
-    options, chain = ask.options, goal.chain
+    options, chain, began = ask.options, goal.chain, asyncio.get_running_loop().time()
     if "wash_blocks" not in evm.settings()["chains"][chain]:
         return reply(f"Inconclusive: swap events on {chain.capitalize()} cannot be read through the free public RPCs this service uses, so no share is given.",
                      method=METHOD, confidence="none", verdict="inconclusive", fields={"subject": goal.symbol or goal.address, "verdict": "inconclusive",
@@ -136,7 +155,11 @@ async def on_chain(ask, client, goal):
                      block=block, evidence=[], limitations=["Only Uniswap v2 and v3 pools paired with the configured tokens are looked for."])
     first = block - evm.settings()["chains"][chain]["wash_blocks"] + 1
     read = await asyncio.gather(*(pertukaran.swaps(client, chain, pool, v, int(p[1].lower() == measured), first, block) for pool, v, p in pools))
-    edges = [edge for got in read for edge in got[0]]
+    edges, more, cut = [edge for got in read for edge in got[0]], [], False
+    if len(edges) < options["min_swaps"] and chain in options["quiet"]:   # a quiet pool is read over a longer time before it is called inconclusive
+        sides = [(pool, v, int(p[1].lower() == measured)) for pool, v, p in pools]
+        more, first, cut = await older(client, chain, sides, first, options["quiet"][chain], options["min_swaps"] - len(edges), began)
+        edges = [edge for step in reversed(more) for got in step for edge in got[0]] + edges
     names = {pool for pool, _, _ in pools}
     sellers, buyers = {a for a, _, _ in edges if a not in names}, {b for _, b, _ in edges if b not in names}
     both = sorted(sellers & buyers)[:options["max_code_checks"]]
@@ -153,8 +176,9 @@ async def on_chain(ask, client, goal):
     if both and held is not None:
         signals.insert(1, f"round trips by wallets that are not contracts: {share:.2f} % of the volume")
         signals += [f"{w} round-tripped {v / found['total'] * 100:.2f} % of the volume" for w, v in top]
+    lasted = f"about {(block - first + 1) * options['quiet'][chain]['block_s'] / 3600:.0f} hours, " if more else ""
     head = (f"{label(verdict)}: {share:.2f} % of the {short(subject)} volume in {len(pools)} Uniswap pool{'s' if len(pools) > 1 else ''} on {chain} was bought and sold back "
-            f"by the same wallet over blocks {first:,}–{block:,} ({found['trades']} swaps).").replace(f" on {chain} ", f" on {chain.capitalize()} ")
+            f"by the same wallet over blocks {first:,}–{block:,} ({lasted}{found['trades']} swaps).").replace(f" on {chain} ", f" on {chain.capitalize()} ")
     if held is None:
         head += " The check for contracts failed, so no verdict is given."
     elif not enough:
@@ -167,7 +191,8 @@ async def on_chain(ask, client, goal):
                  fields={"subject": subject, "verdict": verdict, "wash_volume_pct": share, "signals": signals, "summary": head.split(" Round trips by")[0]},
                  chain=chain, pools=[{"address": pool, "version": v, "tokens": list(p)} for pool, v, p in pools], from_block=first, to_block=block,
                  swaps=found["trades"], evidence=[got[2].evidence(blocks=f"{first}-{block}", pool=pool) for got, (pool, _, _) in zip(read, pools, strict=True)],
-                 limitations=["The recipient in a Swap event is the trader only for direct swaps; through a router it may be the router (a contract, not counted).",
+                 limitations=[*(["Older blocks could not be read in full, so the window is shorter than a day."] if cut else []),
+                              "The recipient in a Swap event is the trader only for direct swaps; through a router it may be the router (a contract, not counted).",
                               "One recent block window: wash trading outside it, or through other venues, is not seen.",
                               "Several wallets controlled by one person look like different traders here."])
 

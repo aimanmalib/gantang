@@ -2,12 +2,13 @@
 import asyncio
 import ipaddress
 import re
+from dataclasses import replace
 
 from teras import namadomain, surel
 from teras.balasan import missing, refused, reply
 from teras.pagar import is_public
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 METHOD = ("The record asked is looked up at two public resolvers over HTTPS (Cloudflare and Google); lookup_ok is true when the DNS status is NOERROR "
           "(RFC 1035), whether or not records of that type exist. SPF is the domain's TXT record that starts v=spf1; its DNS-querying terms (include, a, "
           "mx, ptr, exists, redirect) are counted through every include against the limit of 10 (RFC 7208). DMARC is the TXT record at _dmarc.<domain> "
@@ -15,12 +16,17 @@ METHOD = ("The record asked is looked up at two public resolvers over HTTPS (Clo
           "DKIM keys are looked for at the selectors listed in the configuration (RFC 6376); a selector that is not listed is not found.")
 WHY_DISTINCT = "Counts SPF lookups through every include against the RFC limit, reads the DMARC policy tags and DKIM selectors, at two resolvers."
 EXAMPLE = "Does example.com have a DMARC record?"
-FOCUS = {"dmarc": r"\bdmarc\b", "spf": r"\bspf\b|sender policy", "dkim": r"\bdkim\b|domainkey", "mx": r"\bmx\b|mail (?:server|exchanger)s?",
+FOCUS = {"dmarc": r"\bdmarc\b|\bp=(?:reject|quarantine|none)\b|\bspoof\w*|\bforg(?:e|es|ed|ing)\b",
+         "spf": r"\bspf\b|sender policy", "dkim": r"\bdkim\b|domainkey",
+         "mx": r"\bmx\b|mail (?:server|exchanger|host)s?|"
+               r"\b(?:receives?|handles?|accepts?|hosts?|delivers?) (?:\w+ ){0,2}e?-?mail\b|\b(?:for|its|their) e?-?mail\b",
          "mta-sts": r"\bmta[- ]?sts\b", "tls-rpt": r"\btls[- ]?rpt\b", "bimi": r"\bbimi\b"}
 TYPES = ("AAAA", "CNAME", "TXT", "SOA", "CAA", "SRV", "PTR", "MX", "NS", "DS", "A")
 MARKS = {"dmarc": r"^_dmarc\.", "dkim": r"\._domainkey\."}
 HELD_AT = {"dmarc": "_dmarc", "mta-sts": "_mta-sts", "tls-rpt": "_smtp._tls", "bimi": "default._bimi"}   # names that hold a TXT record of their own
 
+FACTS = ("lookup_ok", "spf", "dmarc", "dkim", "mx")
+SIDE = re.compile(r"\s*(?:,\s*(?:and |or )?|(?:[\w-]+ ){0,3}(?:and|or|than|vs\.?|versus|with|&) (?:(?:that|the one|those) of |of |for |on )?)", re.I)
 PREFIX = re.compile(r"^(?:_dmarc|_mta-sts|_smtp\._tls|[\w-]+\._bimi|[\w-]+\._domainkey)\.", re.I)
 
 
@@ -60,7 +66,27 @@ async def views(client, name, kind):
     return [view for view, _ in found]
 
 
+def compared(ask):
+    """The two or three domains a question sets side by side ("paypal.com and ebay.com", "stricter than that of gitlab.com"), or []."""
+    found = [m for m in namadomain.DOMAIN.finditer(ask.question) if "@" not in m.group()]
+    if ask.get("domain") or not 2 <= len(found) <= 3 or len({m.group().lower() for m in found}) != len(found):
+        return []
+    gaps = [ask.question[one.end():two.start()] for one, two in zip(found, found[1:], strict=False)]
+    return [m.group().rstrip(".") for m in found] if all(SIDE.fullmatch(gap) for gap in gaps) else []
+
+
 async def answer(ask, client):
+    if not (names := compared(ask)):
+        return {key: value for key, value in (await about(ask, client)).items() if key != "lead"}
+    bodies = await asyncio.gather(*(about(replace(ask, params={**ask.params, "domain": name}), client) for name in names))
+    leads = [body.pop("lead", None) for body in bodies]
+    told = [body["answer"].removeprefix(lead or "").strip() for body, lead in zip(bodies, leads, strict=True)]
+    return bodies[0] | {"answer": " ".join(filter(None, [*leads, *told])), "others": [{"domain": name, **{key: body.get(key) for key in FACTS}}
+                                                                                   for name, body in zip(names[1:], bodies[1:], strict=True)],
+                        "confidence": min(body["confidence"] for body in bodies)}
+
+
+async def about(ask, client):
     rule = ask.options
     domain, focus, whole = subject(ask)
     if not domain:
@@ -136,8 +162,16 @@ async def answer(ask, client):
             hosts = [record.split()[-1] for record in mx]
             parts.append("A null MX record says the domain takes no mail (RFC 7505)." if hosts == ["."]
                          else f"Mail goes to {', '.join(hosts[:3])}." if mx else "No MX record is published.")
-    parts = [*filter(None, [surel.first(ask.question, domain, found, focus)]), *parts]
+    then = surel.past(ask.question, client.now())
+    lead = surel.first(ask.question, domain, found, focus, rule["mail_hosts"] if kind == "MX" else None, bool(then))
+    if then:   # DNS keeps no history: the past is never answered with today's record as if it were the old one
+        lead = f"Cannot tell for {then}: only the records published today can be read. Today, {surel.inside(lead or parts.pop(0))}"
+        notes.append(f"Asked about {then}; the records are those of {client.now():%-d %B %Y}.")
+    if focus and not (lead or first) and len(parts) > 1:   # one thing was asked: the lookup and what it says stand in one sentence
+        parts[:2] = [f"{parts[0].removesuffix('.')}: {surel.inside(parts[1])}"]
+    parts = [*filter(None, [lead]), *parts]
     return reply(" ".join(parts), verdict="lookup_ok" if ok else "lookup_failed", method=METHOD,
-                 confidence="differs" if notes else "agreed", fields={"lookup_ok": ok}, domain=domain, record_type=kind, status=status, **found,
+                 confidence="partial" if then else "differs" if notes else "agreed", fields={"lookup_ok": ok}, lead=lead, domain=domain,
+                 record_type=kind, status=status, **found,
                  evidence=[view.evidence for view in seen if view.evidence],
                  limitations=[*notes, "NOERROR means the name exists; it can still have no record of the type asked (an empty answer)."])

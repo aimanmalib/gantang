@@ -9,7 +9,7 @@ from teras.klien import SourceDown
 from teras.soalan import WORDS
 from teras.tarikh import DATE, dates
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
           "factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, "
           "peak season, ...), a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit "
@@ -20,6 +20,17 @@ EXAMPLE = "Container shipment to Rotterdam, ETA 2027-01-05, must arrive by 2027-
 COUNT = "|".join(sorted(WORDS | {"a": 1, "an": 1}, key=len, reverse=True))
 DAYS = rf"(\d{{1,3}}(?:\.\d+)?|(?i:{COUNT}))\s*(?:-\s*)?(?:calendar\s+|business\s+)?days?"
 BUFFER = re.compile(rf"\b{DAYS}\s+(?:of\s+)?(?:buffer|slack|float|margin|leeway|cushion)|\b(?:buffer|slack|float|margin|leeway|cushion)\s+(?:of\s+|is\s+)?{DAYS}", re.I)
+SPAN = rf"(?P<count>\d{{1,3}}(?:\.\d+)?|(?i:{COUNT}))\s*(?:-\s*)?(?:(?:single|calendar|business|working|full)\s+)?(?P<unit>day|week)s?"
+ARRIVAL = r"(?:arriv\w+|eta|landing|delivery)"
+LIMIT = r"(?:deadline|due\s+date|cut-?off|required\s+date)"
+OWNER = r"(?:(?:the|our|its|their|my|agreed|contract|customer['’]s)\s+){0,2}"
+APART = [   # (pattern, sign): days between the arrival and the deadline, written without a word such as buffer
+    (re.compile(rf"\b{SPAN}\s+(?:is\s+|are\s+|left\s+)?between\s+[^.?!]{{0,40}}?\b(?:{ARRIVAL}\b[^.?!]{{0,50}}?\b{LIMIT}|{LIMIT}\b[^.?!]{{0,50}}?\b{ARRIVAL})\b", re.I), 1),
+    (re.compile(rf"\b{SPAN}\s+(?:before|ahead\s+of|earlier\s+than|prior\s+to)\s+{OWNER}{LIMIT}\b", re.I), 1),
+    (re.compile(rf"\b{LIMIT}\s+(?:that\s+)?(?:is|falls|comes|lies)\s+(?:only\s+|just\s+)?{SPAN}\s+(?:after|later\s+than|beyond|past)\b", re.I), 1),
+    (re.compile(rf"\b{SPAN}\s+(?:to\s+spare|in\s+hand|of\s+(?:room|spare\s+time|reserve))\b", re.I), 1),
+    (re.compile(rf"\b{SPAN}\s+(?:after|past|beyond)\s+{OWNER}{LIMIT}\b", re.I), -1)]
+ANY_SPAN = re.compile(rf"\b{SPAN}\b", re.I)
 LATE = re.compile(rf"\b(?:delayed|running|behind|late)\s+(?:by\s+)?{DAYS}|\b{DAYS}\s+(?:late|behind|delayed|of\s+delay)", re.I)
 ON_TIME = re.compile(r"\b(?:on[- ]time(?:\s+(?:rate|performance|record|delivery))?|schedule\s+reliability|reliability)\b[^.%\d]{0,25}?(\d{1,3}(?:\.\d+)?)\s?%"
                      r"|(\d{1,3}(?:\.\d+)?)\s?%\s+(?:on[- ]time|schedule\s+reliability|reliab)", re.I)
@@ -47,6 +58,24 @@ def role(text, at):
     return max(marks)[1] if marks else None
 
 
+def apart(text):
+    """(days from the arrival to the deadline, where) in words like "one day between the arrival and our deadline"."""
+    for pattern, sign in APART:
+        if m := pattern.search(text):
+            return sign * days_in(m["count"]) * (7 if m["unit"].lower() == "week" else 1), m.span()
+    return None, None
+
+
+def left_over(text, spans):
+    """Numbers of days that stand in one sentence with a deadline and were not read."""
+    out = []
+    for m in ANY_SPAN.finditer(text):
+        near = re.split(r"[.?!]\s", text[max(0, m.start() - 80):m.start()])[-1] + "|" + re.split(r"[.?!](?:\s|$)", text[m.end():m.end() + 80])[0]
+        if not any(a < m.end() and m.start() < b for a, b in spans) and re.search(rf"\b(?:{LIMIT}|spare)\b", near, re.I):
+            out.append(m.group())
+    return out
+
+
 def days_in(written):
     return float(WORDS.get(written.lower(), 1) if written.isalpha() else written)
 
@@ -62,12 +91,16 @@ def understand(text, today, opts):
             found[kind] = day
         else:
             found["unread"].append(day.isoformat())
+    between, where = apart(text)
     if m := BUFFER.search(text):
-        found["buffer"] = days_in(m[1] or m[2])
+        found["buffer"], where = days_in(m[1] or m[2]), m.span()
+    elif between is not None and not {"eta", "deadline"} <= set(found):
+        found["buffer"] = between
     elif NO_SPARE.search(text):
         found["buffer"] = 0.0
     if m := LATE.search(text):
         found["already_late"] = days_in(m[1] or m[2])
+    found["left_over"] = left_over(text, [span for span in (where, m and m.span()) if span])
     if m := ON_TIME.search(text):
         found["on_time"] = min(float(m[1] or m[2]), 100) / 100
     elif m := SHARE_ON_TIME.search(text):
@@ -126,7 +159,8 @@ async def live(client, found, today, opts):
                 else:
                     notes.append(f"highest forecast gust at {port['portname']} before the ETA is {peak:g} km/h, under {opts['gust_kmh']} km/h")
         except SourceDown as reason:
-            down.append(str(reason))
+            if str(reason) not in down:
+                down.append(str(reason))
     return factors, evidence, notes, down
 
 
@@ -177,9 +211,9 @@ async def answer(ask, client):
     reasons = [f"{'carrier' if 'on_time' in found else 'default ' + mode} on-time rate {on_time:.0%}"]
     reasons += [f"{name.replace('_', ' ')} (odds × {mult:g}: {why})" for name, mult, why in factors]
     if buffer is None:
-        reasons.append("no deadline or buffer given, so this is the chance of any delay")
+        reasons.append(f"no deadline or buffer {'was understood' if found['left_over'] else 'given'}, so this is the chance of any delay")
     elif buffer < 0:
-        reasons.append(f"the expected arrival is {days(-buffer)} after the deadline{' and its buffer' if 'buffer' in found else ''}")
+        reasons.append(f"the expected arrival is {days(-buffer)} after the deadline{' and its buffer' if found.get('buffer', -1) >= 0 else ''}")
     else:
         reasons.append(f"{days(buffer)} of buffer against a mean delay of {days(opts['mean_delay_days'][mode])} when late")
     what = "a delay" if buffer is None else "missing the deadline"
@@ -191,13 +225,17 @@ async def answer(ask, client):
     if notes:
         summary += " Checked: " + "; ".join(notes) + "."
     aside = []
+    if spare := found["left_over"]:
+        aside.append(f"Not read as time before the deadline: {', '.join(spare[:3])}.")
+        if buffer is None:
+            summary = f"Cannot tell the chance of missing the deadline: “{spare[0]}” in the question was not understood. {summary}"
     if found["unread"]:
         aside.append(f"Dates not tied to an ETA or a deadline: {', '.join(found['unread'][:3])}.")
     if down:
         summary += " Not checked because a source did not answer: " + "; ".join(down) + "."
     if clash := found.get("mode_clash"):
         aside.append(f"Not certain: more than one transport mode is named ({', '.join(clash)}); the figures use {mode}, the first named.")
-    sure = buffer is not None and not found["unread"] and not down and not clash
+    sure = buffer is not None and not found["unread"] and not found["left_over"] and not down and not clash
     limitations = [*aside, "The probability comes from a stated model with configured inputs, not from the history of this shipment or carrier.",
                    "Only the factors listed in the method are counted; a risk described in other words is not."]
     if "on_time" not in found:

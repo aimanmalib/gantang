@@ -90,6 +90,21 @@ async def payout(client, chain, found, moment, rule, options):
     return None
 
 
+def swapped(text, hashes, held):
+    """The sentence for two transactions that the question puts on each other's chains, or None. `held`: {hash: the chain that holds it}. A chain counts for a
+    hash only when it stands right beside it ("0x… on Base", "on Base in transaction 0x…")."""
+    names = "|".join(sorted((re.escape(alias) for entry in evm.settings()["chains"].values() for alias in entry["aliases"]), key=len, reverse=True))
+    said = {}
+    for tx_hash in hashes:
+        found = re.search(rf"{tx_hash}\W+(?:(?:was|is|\w+ed|sent|paid|out)\s+){{0,3}}on\s+({names})\b", text, re.I) or re.search(
+            rf"(?<!to )(?<!and )\b({names})\W+(?:(?:in|by|with|as|the|transaction|tx|hash|deposit|payout)\W+){{0,4}}{tx_hash}", text, re.I)
+        if found:
+            said[tx_hash] = silang.chains_in(found[1])[0]
+    if len(said) < 2 or any(said[tx_hash] == held.get(tx_hash) for tx_hash in hashes) or None in map(held.get, hashes):
+        return None
+    return "No, not as stated: " + " and ".join(f"{one} is on {held[one].capitalize()}, not on {said[one].capitalize()}" for one in hashes) + "."
+
+
 def taker(text, sender):
     """The address the question names as the receiver, in lower case, or None: the only address in it that is neither the sender nor called a contract."""
     named = {m.group().lower() for m in evm.ADDRESS.finditer(text) if not GIVER.search(text[max(0, m.start() - 12):m.start()])} - {sender}

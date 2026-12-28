@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read every return-policy page in config/peruncit.yaml again and check that each quote is still on it, word for word.
+"""Read every return-policy page in config/peruncit.yaml and config/peruncit-2.yaml again and check that each quote is still on it, word for word.
 
     uv run python skrip/semak_dasar.py              # report: one line per retailer, rc 1 when a quote is gone or a page was not read
     uv run python skrip/semak_dasar.py --excerpts   # also rewrite the test fixture ujian/rakaman/return-window.json
@@ -68,7 +68,8 @@ def plain(html):
 
 
 def main(rewrite):
-    table = yaml.safe_load((ROOT / "config" / "peruncit.yaml").read_text(encoding="utf-8"))["retailers"]
+    parts = [yaml.safe_load((ROOT / "config" / name).read_text(encoding="utf-8"))["retailers"] for name in ("peruncit.yaml", "peruncit-2.yaml")]
+    table = parts[0] | parts[1]
     agent = yaml.safe_load((ROOT / "config" / "had.yaml").read_text(encoding="utf-8"))["user_agent"]
     pages, gone = {}, 0
     with httpx.Client(headers={"User-Agent": agent}, follow_redirects=True, timeout=20) as client, ThreadPoolExecutor(READERS) as pool:
@@ -78,7 +79,11 @@ def main(rewrite):
             except httpx.HTTPError as error:
                 return error
         for (key, entry), page in zip(table.items(), pool.map(read, table.values()), strict=True):
-            quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"]), *([entry["fee_quote"]] if entry["fee_quote"] else [])]
+            quotes = [entry["quote"], *(item["quote"] for item in entry["exceptions"] if not item.get("url")), *([entry["fee_quote"]] if entry["fee_quote"] else []),
+                      *(rule["quote"] for rule in entry.get("holiday", []) if not rule.get("url"))]
+            if entry.get("by_hand"):
+                print(f"{key}: read by hand on {entry['read']}, not checked here")
+                continue
             if isinstance(page, httpx.HTTPError) or page.status_code != 200:   # a refusal says nothing about the policy text
                 print(f"{key}: not read ({type(page).__name__ if isinstance(page, httpx.HTTPError) else f'HTTP {page.status_code}'})", flush=True)
                 gone += 1
@@ -95,7 +100,7 @@ def main(rewrite):
     if rewrite:
         path = ROOT / "ujian" / "rakaman" / "return-window.json"
         held = json.loads(path.read_text(encoding="utf-8"))
-        held["pages"] = pages
+        held["pages"] |= {key: page for key, page in pages.items() if "own_url" not in table[key]}   # a page not read today, or quoted by two sites, keeps its excerpt
         path.write_text(json.dumps(held, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     return 1 if gone else 0
 

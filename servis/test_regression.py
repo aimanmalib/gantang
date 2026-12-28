@@ -3,8 +3,9 @@ import re
 
 from teras import larian, sisi
 from teras.balasan import missing, reply
+from teras.soalan import sentences
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = ("The question is split into the run before the change and the run after it, at words such as 'before', 'on main', 'after' or 'with the change'. "
           "Each test's outcome is read from the words next to it. A regression is a test that passed (or was covered by 'all tests pass') before and fails "
           "after, or a test that is new and fails. When only counts are given, more failures after than before is a regression. No code is run.")
@@ -15,7 +16,30 @@ PARTS = re.compile(r"[.;,:](?=\s)|\n|\b(?:and|but|while|against|versus|vs)\b", r
 COUNTED = re.compile(r"\b\d{1,6}\s+(?:(?:tests?|checks?|specs?)\s+)?"
                      r"(?=(?:fail(?:s|ed|ing)?|pass(?:es|ed|ing)?)\s*[:(]\s*`?\w{1,60}[_./:-])", re.I)   # "3 tests fail: test_a, ..."
 OWN_BRANCH = re.compile(r"\b(on|in)\s+(?:the|our|my|this)\s+(?!(?:main|master|base|old|previous|release)\b)[\w./-]{1,40}\s+branch\b", re.I)   # "on the upgrade branch"
+STILL, EARLIER, LATER = (re.compile(rf"\b(?:{words})\b", re.I) for words in ("still|again", "before|previously|earlier", "now|after|afterwards"))
+MOST_SENTENCES, MOST_RESULTS = 40, 6   # what is searched for a left-out subject
 ASKS = re.compile(r"\bregress\w*[^?]{0,200}\?|\b(?:cause[ds]?|br(?:eak|oke|oken)|introduce[ds]?)\b[^?]{0,200}\?", re.I)
+
+
+ALREADY = re.compile(r"\b(was|were|is|are|had|has|have)\s+(?:already|always)\s+(?=(?:been\s+)?(?:fail|pass|broken|red|green))", re.I)
+AGAIN = re.compile(r"(?:\b(?:and|but|yet)|,)\s+(?:(?:it|they|both|these|those)\s+)?(?=(?:(?:still|now|also|then|again|both|all)\s+)?"
+                   r"(?:fail|pass|succeed|tim(?:e|es|ed)\s+out)(?:s|es|ed|ing)?\b)", re.I)
+
+
+def with_subjects(text):
+    """"test_a and test_b passed before and pass now": the second result gets the names of the first, sentence by sentence."""
+    text, out = ALREADY.sub(r"\1 ", text), []
+    for start, end in sentences(text)[:MOST_SENTENCES]:
+        part, at, built = text[start:end], 0, ""
+        for m in list(AGAIN.finditer(part))[:MOST_RESULTS]:
+            built += part[at:m.start()]
+            told = larian.read(built).outcomes
+            alike = told and len({one.conclusion for one in told}) == 1
+            now = "now " if STILL.match(part, m.end()) and EARLIER.search(built) and not LATER.search(part) else ""   # "passed before and still passes"
+            built += f"{m.group().split()[0]} {now}{' and '.join(one.name for one in told)} " if alike else m.group()
+            at = m.end()
+        out.append(built + part[at:])
+    return "".join(out) + "".join(text[a:b] for a, b in sentences(text)[MOST_SENTENCES:])
 
 
 def side_failures(reading):
@@ -80,7 +104,7 @@ def alone(after, text, only_before):
 
 async def answer(ask, client):
     text = ask.question
-    text = COUNTED.sub("", OWN_BRANCH.sub("on the branch", text))   # the names say more than their number
+    text = with_subjects(COUNTED.sub("", OWN_BRANCH.sub("on the branch", text)))   # the names say more than their number
     if ask.get("change") and ask.get("change") not in text:
         text = f"{ask.get('change')}. {text}".strip(". ")
     sides = sisi.split(larian.pronoun(text), ask.options["sides"], trailing=True)

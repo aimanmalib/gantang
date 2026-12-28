@@ -7,7 +7,7 @@ from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 METHOD = (
     "The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR "
     "259.5(b)(4), a booking "
@@ -84,7 +84,8 @@ def decide(found, rule):
         text = f"{'Yes, the fare is ' + ('partly ' if found['partly'] else '') + 'refundable' if found['refundable'] else 'No, the fare is non-refundable'}: {why}."
         if applies is False and not found["refundable"]:
             text += " " + no_help(found, rule)
-        if applies is None and not found["refundable"] and tambang.YESTERDAY.search(found["text"]):
+        recent = found["since"] is not None and found["since"] <= rule["free_cancel_hours"]
+        if applies is None and not found["refundable"] and (recent or tambang.YESTERDAY.search(found["text"])):
             text += (
                 f" If fewer than {rule['free_cancel_hours']} hours have passed since the booking and departure was at least "
                 f"{rule['free_cancel_days']} days away then, a flight to, from or "

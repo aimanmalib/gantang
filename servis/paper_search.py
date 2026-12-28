@@ -2,13 +2,14 @@
 
 import asyncio
 import re
+from types import SimpleNamespace
 from urllib.parse import quote
 
-from teras import makalah
+from teras import carian, makalah
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 METHOD = (
     "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and "
     "Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; "
@@ -18,10 +19,10 @@ METHOD = (
 WHY_DISTINCT = "Searches three open indexes at once, removes duplicates by DOI and title, and shows which index found each paper and at what place."
 EXAMPLE = "Find papers on CRISPR gene editing in sickle cell disease"
 TITLE = re.compile(r"[\"“]([^\"”]*\w+(?:\s+[^\"”\s]+){2,})[\"”]")  # a title in quotation marks is the query
+SHORT = re.compile(r"[\"“]([^\"”]{3,300})[\"”]")  # words in quotation marks that a question calls a title, however few
 SINGLE = re.compile(r"(?<!\w)['‘]((?:[^'‘’]|['’](?=\w)){15,300})['’](?!\w)")
 CLAIMED = re.compile(r"\b(?:titled|entitled|called|named|title|paper|article|study|preprint)\s*:?\s*[\"“'‘]|\bexists?\b", re.I)   # quoted words said to be a title
 ASKED_IF = re.compile(r"\W*(?:is|are|was|does|do|did|has|have)\b", re.I)
-SINCE = re.compile(r",?\s*\b(?:that (?:were|are) )?(?:published |from |written )?(?:since|after) (\d{4})\b", re.I)
 ASIDE = re.compile(r"(?:,?\s*\b(?:and|or)|[,;?])\s+(?:in\s+|on\s+|by\s+)?(?:what|which|when|where|who|how many)\b[^,;?]*\??$"
                    , re.I)  # "..., and in what year?" is no part of a title
 AUTHORS = re.compile(r"^\s*who (?:wrote|authored|(?:is|are|was|were) the authors? of)\s+(?=(?:\S+\s+){2})", re.I)  # what follows is a title, with or without quotation marks
@@ -33,12 +34,6 @@ def title_in(text):
     return TITLE.search(text) or next((found for found in SINGLE.finditer(text) if len(found[1].split()) > 3), None)
 
 
-def share(title, words):
-    """How many of the telling words of the query a title holds, 0 to 1; endings do not count ("microplastic", "microplastics")."""
-    held = makalah.title_key(title).split()
-    return sum(any(have.startswith(word[: max(4, len(word) - 3)]) for have in held) for word in words) / len(words) if words else 1.0
-
-
 def titled(papers, asked):
     """The papers with the title asked for; when there is none, those that differ from it by a subtitle only."""
     ours = makalah.title_key(asked)
@@ -47,53 +42,84 @@ def titled(papers, asked):
     return [paper for theirs, paper in keys if theirs == ours] or [paper for short, long, paper in pairs if len(short.split()) > 3 and long.startswith(f"{short} ")]
 
 
-def listed(papers, start=1):
-    return " ".join(
-        f"{place}. {paper.title}{' (' + ', '.join(about) + ')' if (about := list(filter(None, [paper.first_author, paper.venue, paper.year]))) else ''}"
-        f"{'; doi:' + paper.doi if paper.doi else ''}."
-        for place, paper in enumerate(papers, start)
-    )
+def share(title, asked):
+    words = [word for word in makalah.title_key(asked).split() if len(word) > 3]
+    return 1 - len(carian.lacking(title, words)) / len(words) if words else 1.0
 
 
-def query_of(ask, rule):
-    text = ask.get("query") or ask.question
+def about(paper):
+    named = ", ".join(filter(None, [paper.first_author, paper.venue, paper.year]))
+    return f" ({named})" if named else ""
+
+
+def listed(papers, start=1, lacks=None):
+    """Numbered titles; behind a paper that is no match stand the words of the topic it does not hold."""
+    told = []
+    for place, paper in enumerate(papers, start):
+        gone = (lacks or {}).get(paper.title)
+        where = "title and abstract do not hold" if paper.abstract else "no abstract to check, and the title does not hold"
+        told.append(f"{place}. {paper.title}{about(paper)}{'; doi:' + paper.doi if paper.doi else ''}{f' [{where}: ' + ', '.join(gone) + ']' if gone else ''}.")
+    return " ".join(told)
+
+
+def query_of(ask, rule, text=None):
+    text = text or ask.get("query") or ask.question
     if title := title_in(text):
         return title[1].strip(" ?.!")
-    text = SINCE.sub("", text)
+    text = carian.SINCE.sub("", text)
     text = ASIDE.sub("", text) if not ask.get("query") else text
     for lead in rule["lead_words"]:
         text = re.sub(rf"^\s*{lead}\b[\s:,-]*", "", text, flags=re.I)
     return text.strip(" ?.!\"'")
 
 
-def arxiv_query(text, most):
-    words = [word for word in re.findall(r"[\w-]+", text.lower()) if len(word) > 2][:most]
-    return " AND ".join(f"all:{word}" for word in words)
+def every_word(text, rule, most=None, field=""):
+    """The words of the topic joined by AND; words that mean the same stand as one, joined by OR."""
+    words = carian.words_of(text, rule["joining_words"])[:most] or re.findall(r"[^\W_]{3,}", text.lower())[:most] or [text]
+    families = [next((row for row in rule["same_words"] if word in row), [word]) for word in words]
+    return " AND ".join(field + row[0] if len(row) == 1 else f"({' OR '.join(field + one for one in row)})" for row in families)
 
 
-async def read(client, index, text, rule):
-    """(reading, (papers, total)) of one index; None for arXiv when the query is a DOI that arXiv did not give: it cannot search for one."""
+async def read(client, index, text, rule, limits):
+    """(reading, (papers, total)) of one index; None for arXiv when it cannot be asked: a DOI it did not give, or a journal."""
     size, doi = rule["per_index"], makalah.doi_of(text)
     if index == "crossref":
         if doi:
             held = await client.fetch("crossref", path="/" + quote(doi, safe="/:;()"), empty=404)
         else:
-            held = await client.fetch("crossref", params={"query.bibliographic": text, "rows": size, "select": "DOI,title,issued,container-title,author,type"})
+            chosen = {"container-title": limits.journal, "from-pub-date": limits.first, "until-pub-date": limits.last}
+            asked = {"query.bibliographic": text, "query.author": limits.author, "filter": ",".join(f"{name}:{value}" for name, value in chosen.items() if value)}
+            fields = "DOI,title,issued,container-title,author,type,abstract,is-referenced-by-count"
+            held = await client.fetch("crossref", params={name: value for name, value in asked.items() if value} | {"rows": size, "select": fields})
         return held, makalah.crossref(held.json() if held.body.startswith(b"{") else {}, rule["skip_types"])
     if index == "europepmc":
-        held = await client.fetch("europepmc", params={"query": f'DOI:"{doi}"' if doi else text, "format": "json", "pageSize": size, "resultType": "lite"})
+        parts = [f'DOI:"{doi}"' if doi else f'TITLE:"{text}"' if rule.get("title") else f"TITLE_ABS:({every_word(text, rule)})" if text else "",
+                 f'AUTH:"{limits.author.split()[-1]}"' if limits.author else "",
+                 f'JOURNAL:"{rule["europepmc_journals"].get(limits.journal, limits.journal)}"' if limits.journal else "",
+                 f"PUB_YEAR:[{limits.first or 1500} TO {limits.last or 3000}]" if limits.first or limits.last else ""]
+        held = await client.fetch("europepmc", params={"query": " AND ".join(filter(None, parts)), "format": "json", "pageSize": size, "resultType": "core"})
         return held, makalah.europe_pmc(held.json())
     number = makalah.arxiv_number(doi)
-    if doi and not number:
+    if (doi and not number) or limits.journal:
         return None
-    asked = {"id_list": number} if number else {"search_query": arxiv_query(text, rule["arxiv_words"])}
-    if not number and rule.get("title"):
-        asked = {"search_query": f'ti:"{" ".join(re.findall(r"[\w-]+", text))}"'}
+    parts = [f'ti:"{" ".join(re.findall(r"[\w-]+", text))}"' if rule.get("title") else every_word(text, rule, rule["arxiv_words"], "all:") if text else "",
+             f"au:{makalah.title_key(limits.author).split()[-1]}" if limits.author else "",
+             f"submittedDate:[{limits.first or 1990}01010000 TO {limits.last or 2100}12312359]" if limits.first or limits.last else ""]
+    asked = {"id_list": number} if number else {"search_query": " AND ".join(filter(None, parts))}
     held = await client.fetch("arxiv", params=asked | {"max_results": size})
     try:
         return held, makalah.arxiv(held.body.decode("utf-8", "replace"))
     except makalah.ET.ParseError:
         raise SourceDown("arXiv returned something that is not Atom") from None
+
+
+async def in_time(reading, seconds):
+    """An index that is too slow is one that did not answer: the other two still make an answer within the time of the request."""
+    try:
+        async with asyncio.timeout(seconds):
+            return await reading
+    except TimeoutError:
+        raise SourceDown(f"no answer within {seconds} s") from None
 
 
 def brief_of(papers, most):
@@ -105,14 +131,49 @@ def brief_of(papers, most):
     return lead + (title if len(title) <= room else title[: room - 3].rstrip() + "...") + "."
 
 
+def sorted_out(papers, topic, rule):
+    """(matches, papers further off, {title: words it lacks}). A match holds every word of the topic in title and abstract, and a good part of them in the
+    title; when no title does, the abstract is enough. A place or other name belongs in the title once enough titles have it.
+    A paper that lacks more than half of the words is not shown."""
+    words = carian.words_of(topic, rule["joining_words"])
+    if not words:
+        return papers, [], {}
+    lacks = {paper.title: carian.lacking(f"{paper.title} {paper.abstract}", words, rule["same_words"]) for paper in papers}
+    named = {paper.title: 1 - len(carian.lacking(paper.title, words, rule["same_words"])) / len(words) for paper in papers}
+    whole = [paper for paper in papers if not lacks[paper.title]]
+    # "long COVID" is one thing, not two words
+    whole = [paper for paper in whole if carian.together(f"{paper.title} {paper.abstract}", topic, words, rule["same_words"])] or whole
+    on = [paper for paper in whole if named[paper.title] >= rule["on_topic"]] or whole
+    names = carian.words_of(" ".join(re.findall(r"(?<!^)\b[A-Z][\w-]+", topic)), rule["joining_words"])
+    named_too = [paper for paper in on if names and not carian.lacking(paper.title, names)]
+    on = named_too if len(named_too) >= rule["named_enough"] else on
+    return on, [paper for paper in papers if lacks[paper.title] and len(lacks[paper.title]) <= len(words) / 2], lacks
+
+
 async def answer(ask, client):
     rule = ask.options
-    text = query_of(ask, rule)
-    title = not ask.get("query") and bool(title_in(ask.question) or AUTHORS.search(ask.question))
-    rule = rule | {"title": title}
-    if not makalah.doi_of(text) and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
+    limits, topic = carian.limits_of(ask.get("query") or ask.question, client.now(), rule)
+    if ask.get("query") and ask.question:   # a limit that only the question states holds as well
+        asked, _ = carian.limits_of(ask.question, client.now(), rule)
+        limits = carian.joined(limits, asked)
+    fact = carian.fact_of(ask.question)
+    quoted = title_in(ask.question) or (SHORT.search(ask.question) if fact or CLAIMED.search(ask.question) else None)
+    name = quoted[1].strip(" ?.!,") if quoted else carian.named_title(ask.question)
+    if not name and AUTHORS.search(ask.question):
+        name = query_of(SimpleNamespace(question=ask.question, get=lambda _: ""), rule)
+    doi = makalah.doi_of(ask.get("query") or ask.question)
+    claimed = bool(name) and not doi and bool(not quoted or fact or CLAIMED.search(ask.question) or len(name.split()) > 5)
+    around = ask.question.replace(name, " ") if claimed else ""
+    if doi or claimed:   # what stands around a title chooses between its records; only for a short title does it limit the search
+        limits = carian.around_title(around, client.now(), rule) if claimed and len(name.split()) < 4 else carian.Limits()
+        text = doi or name
+    else:
+        text = query_of(ask, rule, topic)
+        text = "" if limits.author and re.fullmatch(rf"(?i:(?:what|which|any|the|all|recent|find|show|me|list|{carian.PAPERS})\s*)+", text) else text
+    if not doi and not limits.author and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
         return missing(["the topic to search for"], EXAMPLE, METHOD)
-    results = await asyncio.gather(*(read(client, index, text, rule) for index in INDEXES), return_exceptions=True)
+    rule = rule | {"title": claimed}
+    results = await asyncio.gather(*(in_time(read(client, index, text, rule, limits), rule["index_wait_s"]) for index in INDEXES), return_exceptions=True)
     done = {index: result for index, result in zip(INDEXES, results, strict=True) if result is not None and not isinstance(result, BaseException)}
     for result in results:
         if isinstance(result, BaseException) and not isinstance(result, SourceDown | ValueError | KeyError):
@@ -120,47 +181,57 @@ async def answer(ask, client):
     if not done:
         raise SourceDown("none of Crossref, Europe PMC and arXiv answered")
     down = [INDEXES[index] for index, result in zip(INDEXES, results, strict=True) if isinstance(result, BaseException)]
-    papers = makalah.merged({index: result[1][0] for index, result in done.items()}, rule["fusion_smoothing"])
-    if since := SINCE.search(ask.question):
-        papers = [paper for paper in papers if paper.year and int(paper.year) >= int(since[1])]
+
+    def fits(paper):
+        return carian.asked_of(paper, around) if claimed else (limits.holds_year(paper.year), not limits.journal or makalah.same_venue(paper.venue, limits.journal))
+
+    papers = makalah.merged({index: result[1][0] for index, result in done.items()}, rule["fusion_smoothing"], fits)
+    if not claimed and not doi:
+        papers = [paper for paper in papers if all(fits(paper)) and (not limits.author or paper.by(limits.author))]
     total = max(result[1][1] for result in done.values())
-    if title:  # the paper of that name comes first
-        papers.sort(key=lambda paper: makalah.title_key(paper.title) != makalah.title_key(text))
-    claimed = title and bool(title_in(ask.question)) and bool(CLAIMED.search(ask.question))
-    telling = [word for word in makalah.title_key(text).split() if len(word) > 3 and word not in rule["request_words"] and not word.isdigit()]
-    places = list(enumerate(papers[: rule["shown"]], 1))
-    if claimed:
+    shown, lacks = min(limits.count or rule["shown"], rule["shown_most"]), {}
+    if doi:
+        on, off = papers[:shown], []
+    elif claimed:
         same = titled(papers, text)
-        on, off = [row for row in places if row[1] in same], [row for row in places if row[1] not in same]
-    elif title or makalah.doi_of(text):
-        on, off = places, []
-    else:   # a paper whose title lacks a good part of the query is not passed off as an answer; when that is all of them, only a far miss is said
-        off = [row for row in places if share(row[1].title, telling) < rule["on_topic"]]
-        off = off if len(off) < len(places) or all(share(paper.title, telling) < 0.5 for _, paper in places) else []
-        on = [row for row in places if row not in off]
-    on, off = [paper for _, paper in on], [paper for _, paper in off]
-    papers = on if claimed else [paper for _, paper in places]
-    brief = brief_of(on, rule["brief_chars"])
+        on, off = same[:shown], [paper for paper in papers if paper not in same and share(paper.title, text) >= 0.5][: max(shown - len(same), 0)]
+    else:
+        on, off, lacks = sorted_out(papers, text, rule)
+        on, off = on[:shown], off[: max(shown - len(on), 0)]
+    papers = on if claimed else [paper for paper in papers if paper in on or paper in off]
     names = [INDEXES[index] for index in done]
     read_from = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    topic = " ".join(filter(None, [f'on "{text}"' if text else "", limits.said()]))
     count = f"{len(on)} paper{'s' if len(on) > 1 else ''}"
-    yes, no = ("Yes. ", "" if down else "No. ") if ASKED_IF.match(ask.question) and claimed else ("", "")
+    yes, no = ("Yes. ", "" if down else "No. ") if ASKED_IF.match(ask.question) and claimed and not carian.untold(ask.question, rule) else ("", "")
     if claimed:
         written = f'{yes}{count} titled "{text}" in {read_from}. {listed(on)}' if on else f'{no}No paper titled "{text}" was found in {read_from}.'
     elif on:
-        written = f'{count} on "{text}" from {read_from} (up to {total:,} matches in the largest index). {listed(on)}'
+        written = f"{count} {topic} from {read_from} (up to {total:,} matches in the largest index). {listed(on)}"
     else:
-        written = f'No paper on "{text}" was found in {read_from}.'
+        written = f"No paper {topic} was found in {read_from}."
+    if down and not on:   # an index that was not read may hold it
+        what = f'a paper titled "{text}"' if claimed else f"a paper {topic}"
+        written = f"It cannot be told whether there is {what}: {' and '.join(down)} did not answer. {written.removeprefix(yes).removeprefix(no)}"
+    if (claimed or doi) and on and on[0].others:
+        written += " Other records of the same title, with a DOI of their own: " + "; ".join(
+            f"{row.kind or 'record'}{about(row)}{', doi:' + row.doi if row.doi else ''}" for row in on[0].others[:3])
+        written += (f"; and {len(on[0].others) - 3} more" if len(on[0].others) > 3 else "") + "."
     if off:
-        written += f" {'Other works, with other titles' if claimed else 'Further off, without all words of the query in the title'}: {listed(off, len(on) + 1)}"
-    if down:
+        written += f" {'Other works, with other titles' if claimed else 'Further off'}: {listed(off, len(on) + 1, lacks)}"
+    counted = done["europepmc"][1][1] if limits.how_many and "europepmc" in done and not claimed else None
+    lead, sure = carian.opening(ask.question, on, claimed or bool(doi), fact, rule, around, counted, topic)
+    written = " ".join(filter(None, [lead, written, limits.note]))
+    if down and on:
         written += f" Not read, because it did not answer: {', '.join(down)}."
+    weak = down or limits.note or not sure or (off and not on and not claimed)
     return reply(
         written,
         verdict="found" if on else "nearest_only" if papers else "none_found",
         method=METHOD,
-        confidence="partial" if down or (off and not on and not claimed) else "agreed" if any(len(paper.found_in) > 1 for paper in papers) else "single",
-        fields={"answer": written, "paper_titles": [paper.title for paper in papers], "dois": [paper.doi for paper in papers], "total_matches": total, "brief": brief},
+        confidence="partial" if weak else "agreed" if any(len(paper.found_in) > 1 for paper in papers) else "single",
+        fields={"answer": written, "paper_titles": [paper.title for paper in papers], "dois": [paper.doi for paper in papers], "total_matches": total,
+                "brief": brief_of(on, rule["brief_chars"])},
         query=text,
         papers=[
             {
@@ -169,15 +240,18 @@ async def answer(ask, client):
                 "year": paper.year,
                 "venue": paper.venue,
                 "first_author": paper.first_author,
+                "kind": paper.kind,
+                "match": paper in on,
                 "found_in": {INDEXES[index]: place for index, place in paper.found_in.items()},
                 "links": paper.links,
+                "other_records": [{"doi": row.doi, "year": row.year, "venue": row.venue, "first_author": row.first_author, "links": row.links} for row in paper.others],
             }
             for paper in papers
         ],
         evidence=[result[0].evidence(matches=result[1][1]) for result in done.values()],
         limitations=[
             "Relevance is each index's own; the ranking only combines their places.",
-            "Abstracts and full texts are not read or repeated.",
+            "Abstracts are read only to check that they hold the words of the topic; full texts are not read.",
             "Thank you to arXiv for use of its open access interoperability.",
         ],
     )

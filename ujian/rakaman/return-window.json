@@ -1,5 +1,5 @@
 {
- "_about": "Excerpts of each retailer's return-policy page as fetched on the date read (gantang/0.1, whitespace collapsed): 200 characters on each side of every quote in config/peruncit.yaml.",
+ "_about": "Excerpts of each retailer's return-policy page as fetched on the date read (gantang/0.1, whitespace collapsed): 200 characters on each side of every quote in config/peruncit.yaml and config/peruncit-2.yaml.",
  "dns": {},
  "http": {},
  "pages": {
@@ -9,6 +9,15 @@
    ],
    "read": "2026-12-26",
    "url": "https://www.academy.com/return-policy"
+  },
+  "adidas": {
+   "excerpts": [
+    "s a price drop USDUnited States Bought from adidas? Pricemend checks your receipt and tells you if it is cheaper now, before the return window closes. Get Pricemend on the App Store. What adidas says You can return most online orders within 30 days from the date of receipt (7 or 14 days for certain Hype products, and some items may be final sale). Read from adidas's own returns page (source) on 2026-12-07. The details Days to return 30 days Refunds a price drop Not stated The window runs from The day it arrived How sure we are confirmed. Read ",
+    "ing fees, and exactly how to pack up your items. Note: This information is based on the latest available policy and may change over time (verified April 2026). 1. Overview of the Adidas Return Policy The adidas return policy allows customers 30 days from the date of delivery to return most items for a full refund. However, \"Hype\" products like Yeezys must be returned within 7 days. Returns are free for adiClub members, while non-members may be responsible for return shipping costs. Adidas has a generally custo",
+    "ivered. If you bought in-store, it starts the day on your receipt. The 7-Day \"Confirmed App\" Rule: If you buy high-demand \"Hype\" products (like Yeezys or limited-edition drops) via the Confirmed app, you only have 7 days from delivery to return them. The 60-Day adiClub Rule: Depending on your membership tier in 2026, adiClub members can get an extended window of up to 60 days. Return Eligibility Checklist Before you box up your gear, run through "
+   ],
+   "read": "2026-12-28",
+   "url": "https://pricemend.com/retailers/adidas"
   },
   "allbirds": {
    "excerpts": [
@@ -21,7 +30,8 @@
   "amazon": {
    "excerpts": [
     "s Debit card Checking account EBT Card Cash (at participating locations) Up to 30 days Prepaid credit card (depending on the issuer of the card) No refund issued Promotional certificate Return Window Most items sold on Amazon.com can be returned within 30 days of delivery - some exceptions include: 7 days Digital books accidentally purchased from the Kindle Store that have not been read. Digital textbooks, workbooks, and other educational content that have not been downloaded. Songs or albums accidentally purchased from our Digital Music Store using Alexa 15 days Apple Brand products and Boost Infinite Brand products sold in new condition (AppleCare+ plans may be canceled in accordance with the terms of the plan) Items sold in the Amazon Haul store that are over $3 (Haul items less than $3 are non-returnable and non-refundable). 90 days Select Amazon Renewed products in \"Acceptable,\" \"Good,\" or \"Excellent\" condition types. Most nonperishable Baby products Items purchased from an Amazon Birthday and/or Custom Gift List by someone other than the registry owner. Mattresses (excluding crib mattresses) 180 days Items purchased from an Amazon Wedding Registry by someone other than the registry owner. 365 days Amazon Renewed products in \"Premium\" condition Items purchased from an Amazon Baby Registry by someone other than the registry owner. Items That You Can't Return Some products are non-returnable, such as the following: Perishables Products that m",
-    "s removed or have obvious signs of use for reasons not due to an Amazon.com or seller error. Up to 50% of the item price, except for Amazon Luxury items, which will be charged 100% of the item price. Restocking Fee You may be charged a fee when you return an item from any of the following product types: Software and video games that are opened, activated, used, or missing parts. Opened collectible cards, board games/table top games, collectible/chase variant figurines. 100% of the item price Heavy and/or Bulky Items Items that are considered heavy and/or bulky: Weigh 50 lbs "
+    "s removed or have obvious signs of use for reasons not due to an Amazon.com or seller error. Up to 50% of the item price, except for Amazon Luxury items, which will be charged 100% of the item price. Restocking Fee You may be charged a fee when you return an item from any of the following product types: Software and video games that are opened, activated, used, or missing parts. Opened collectible cards, board games/table top games, collectible/chase variant figurines. 100% of the item price Heavy and/or Bulky Items Items that are considered heavy and/or bulky: Weigh 50 lbs ",
+    "ur return, we will notify you with instructions to contact Customer Service. For more information, please see our Refunds page. 2026 Holiday Season Extended Return Window For the 2026 holiday season, most items purchased between November 1 and December 31, 2026 can be returned through January 31, 2027. Apple-branded products purchased between November 1 and December 31, 2026 can be returned through January 15, 2027. Refund Timelines Once we issue your refund, it may take additional time for your financial institution to make funds available in your account. Refund Timeline Refund Method 2-3 hours Amazon.com Gift"
    ],
    "read": "2026-12-26",
    "url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKWX7"
@@ -29,7 +39,8 @@
   "apple": {
    "excerpts": [
     "rized Campus Reseller. Total product quantities remain the same regardless of where your purchase is made. Returns We believe you will be thrilled with the products you purchase from the Apple Store. In the unlikely event a product is not what you expected, you can return or exchange it with a receipt within 14 days of the date you receive the product from Apple. The product must be in its original condition with all of its included parts, accessories, and packaging and we’ll exchange it or offer a refund based on the payment method. In addition, please note:",
-    " the right to change the number at any time, even after you place an order. In the event we cannot supply a product you ordered, Apple will cancel the order and refund your purchase price. Gift Cards Apple Gift Cards cannot be returned. For Apple Gift Card Terms and Conditions, please visit https://www.apple.com/legal/giftcards/applestore. iPhone Installments For iPhone Installments Terms and Conditions, please visit https://www.app"
+    " the right to change the number at any time, even after you place an order. In the event we cannot supply a product you ordered, Apple will cancel the order and refund your purchase price. Gift Cards Apple Gift Cards cannot be returned. For Apple Gift Card Terms and Conditions, please visit https://www.apple.com/legal/giftcards/applestore. iPhone Installments For iPhone Installments Terms and Conditions, please visit https://www.app",
+    "ow.location.search, pageResource: 'rs-merch-4' }) : '' ); const src = | ; const pixelScript = document.createElement(\"img\"); pixelScript.setAttribute(\"src\", src); const srcB = | Holiday Return Policy Eligible products at the Apple Store Online that are received between November 6, 2026 and December 25, 2026, may be returned through January 8, 2027. Please note that all other terms and conditions provided in the Apple Store Online Sales and Refunds Policy are still applicable with respect to such products purchased. iPhone purchases that are car"
    ],
    "read": "2026-12-26",
    "url": "https://www.apple.com/shop/help/returns_refund"
@@ -37,14 +48,70 @@
   "argos": {
    "excerpts": [
     "ns policy. If you’ve changed your mind Extended Christmas returns Items purchased from Wednesday 23rd September 2026 to Friday 25th December 2026 can be returned right up to Sunday 31st January 2027. If you've changed your mind and wish to return an item, you have 30 days from the date of collection or from the date of delivery to request to return your item(s). Your item needs to be: Unused with all original components; In its original packaging (with the tags if applicable); and In a re-saleable condition. This doesn't affect your legal rights if something",
-    "ge and follow the instructions. Alternatively, you can use the Model Cancellation Form below and share this via Live Chat. We charge a collection fee of £30 for large item, and £3.95 for small items. It costs £3.50 to return Tu clothing using the pre-paid postage label which will be deducted from your refund. This summary is not a full statement of your statutory rights. For more detailed advice, please contact the Citizens Advice Bureau or your local Trading Standards Office. Model cancellation form To A"
+    "ge and follow the instructions. Alternatively, you can use the Model Cancellation Form below and share this via Live Chat. We charge a collection fee of £30 for large item, and £3.95 for small items. It costs £3.50 to return Tu clothing using the pre-paid postage label which will be deducted from your refund. This summary is not a full statement of your statutory rights. For more detailed advice, please contact the Citizens Advice Bureau or your local Trading Standards Office. Model cancellation form To A",
+    " days? Return your item Had your item for more than 30 days? Please message the seller For full details, view the Trusted Seller returns policy. If you’ve changed your mind Extended Christmas returns Items purchased from Wednesday 23rd September 2026 to Friday 25th December 2026 can be returned right up to Sunday 31st January 2027. If you've changed your mind and wish to return an item, you have 30 days from the date of collection or from the date of delivery to request to return your item(s). Your item needs to be: Unused with"
    ],
    "read": "2026-12-26",
    "url": "https://help.argos.co.uk/help/refunds-&-returns/returns-product-support-and-repairs/returnsproductsupportrepairs"
   },
+  "asos": {
+   "excerpts": [
+    "p Home › Customer Care › Returns & Refunds › What is your Returns Policy? Returns & Refunds What is your Returns Policy? Christmas Returns Policy We’ve extended our returns policy for Christmas 2026. Orders placed between 16 November 2026 and 18 December 2026 can be returned to us up until 18 January 2027. Orders placed after 18 December 2026 are subject to our regular returns timeframes outlined below. All returns to ASOS must comply with our Fair Use Policy - follow this link to learn more. Returning",
+    "s still in its original condition and isn't marked 'Final Sale', we accept returns, subject to the rules below, which includes rules around Fair Use. None of these rules affect your statutory rights. If you return an item within 28 days of the item being delivered to you or made available for collection at your nominated store or collection point, we'll give you a refund by way of the original payment method (with any relevant returns deductions in accordance with our Fair Use Policy if applicable (see this page for further details)). For orders delivered in multiple packages (doesn't apply to items shipped by ASOS Brand Partners), the 28-day returns timeframe starts when the final package is delivered or available for collection. If you checked out as a guest, a $4.95 returns fee applies to all returns and will be automatically deducted from your refund. Refunds for orders placed as a guest will be returned to the original payment method used to place the order. We aim to refund you within 14 days ",
+    "ress and ask you to cover the delivery costs. If the original delivery address was a collection point or store, we'll send these back to your default delivery address on your ASOS account. Final Sale Items marked Final Sale have been heavily discounted and are not eligible for returns, exchanges or refunds, other than in exceptional circumstances. This does not affect your statutory rights. Original condition Hygiene and our customers’ safety is super important, so certain items can’t be returned for r"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.asos.com/us/customer-care/returns-refunds/what-is-your-returns-policy/"
+  },
+  "b-and-m": {
+   "excerpts": [
+    "turns Policy Last updated: November 2024 1. How to return an Item purchased at B&M. 1.1. Customer Satisfaction is our top priority. If you are not happy with a purchase you make at one of our stores, simply return the product in its original condition with proof of purchase within 30 days and we’ll give you a full refund or replacement. 1.2. Our Refund policy is in addition to and does not affect your statutory rights. 2. Entitlement to a refund 2.1. As not all our stores sell Home and Garden products, we request that any unwanted p",
+    "r does not match the seller’s description 3. Conditions apply to some products: 3.1. Some products are subject to specific return conditions unless they are damaged or faulty at the time of purchase: Audio/DVD and Computer Games: Refunds and exchanges are not available for these items. However, if the product is faulty, you may return it with your receipt within 30 days for an exchange of the same title Perishable Goods (Food and Drink, including Pet Food/Drink): Due to factors beyond our control that can impact the quality of perishable items once the supply conditions are broken, these goods cannot be returned. Personal Grooming Products: For hygiene and safety reasons, we do not accept returns on cosmetics, underwear, or swimwear. Bedding: Mattresses, mattress toppers, duvets, and pillows can only be returned if they are unused, in their original packaging, and in a resaleable condition. Plants: Plant products cannot be returned unless they are proven to be faulty by the supplier. Electrical Goods: Customers have 12 months from the date of purchase to return any faulty electrical items, provided proof of purchase is available. Gift Cards: Returns are not accepted for gift cards. 4. Processing Returns 4.1. Once the product has been returned, approved refunds will be processed using the original method of payment. 5. Contact Information 5.1. For all return queries please visit"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.bmstores.co.uk/returns-policy"
+  },
+  "bath-and-body-works": {
+   "excerpts": [
+    "& Body Works offers a 100% satisfaction guarantee: new, gently used or defective products can be returned to any US Bath & Body Works or White Barn store for a refund, merchandise credit or exchange. With your original receipt, within 90 days of purchase, you get a refund to your original payment (cash, card or PayPal). After 90 days, you get merchandise credit. Your shipping confirmation email counts as a receipt. Bath & Body Works holiday return policy (2026) Bath & Body Works' official return policy doesn't list ",
+    " or exchanges are limited to $250 in a 90-day period (defective items excluded), and a government ID is required. Website orders Return to any US store, or by mail for a refund or merchandise credit. Mail return shipping is on you — Bath & Body Works doesn't provide prepaid labels. Can't be returned Gift cards, and products showing excessive wear or with an intentionally defaced label. Items bought from authorized sellers (like Amazon) follow that seller's return policy and can't be returned in Bath & Body Works stores. Bath & Body Works return policy FAQ How long do you have to re",
+    "ise credit Bath & Body Works takes back products bought on bathandbodyworks.com or in its app at any US Bath & Body Works or White Barn store, or by mail, if they are new, gently used or defective 1. With the original receipt, a return within 90 days of the purchase date is refunded based on the original tender (credit card, debit card or PayPal), and later returns get merchandise credit 1. A gift receipt or no receipt gets merchandise credit, gift cards can't be returned, and on a mail return you pay the s"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/bath-and-body-works-return-policy/"
+  },
+  "best-buy": {
+   "excerpts": [
+    "## Extended holiday return & exchange periods Customers can shop with peace of mind with easy returns. Purchases made Oct. 30 through Dec. 31 have an extended return period through Jan. 15, 2027, excluding items purchased with a third-party contract (e.g., activatable devices [cell phones, cellular tablets, mobile hotspots, cellular wearables] and AppleCare+ plans, etc.), and holiday decorations (e.g., artificial trees, lights, decorations, etc.).",
+    "Qualifying purchase Last day of return window* Activatable devices* 14 days Holiday decorations 15 days Most Best Buy purchases Jan. 15, 2027 My Best Buy Plus™ and My Best Buy Total™ member purchases Purchases made Oct. 30 - Dec. 3, 2026: Jan. 31, 2027 Purchases on, or after, Dec. 4, 2026: 60 days *Last day of return window: Day 1 is the date the customer acquires the product.",
+    "Member Status Standard My Best Buy Plus™ and My Best Buy Total™ members (Excludes Marketplace Products) Most products 15 days 60 days Activatable devices 14 days 14 days *Activatable devices are devices capable of being activated and include cell phones, cellular tablets, mobile hotspots, and cellular wearables. Verizon devices capable of being activated have a 30-day return period for all customers.",
+    "There is no restocking fee if the product is unopened, or if the purchase occurs in: AL, CO, HI, IA, MS, OH, OK, SC and where prohibited by law.",
+    "The following items from Best Buy and Marketplace Sellers are nonreturnable once purchased: Custom orders, personalized orders, Items marked as Final Sale; non-subscription digital content"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.bestbuy.com/site/help-topics/return-exchange-policy/pcmcat260800050014.c?id=pcmcat260800050014"
+  },
+  "boots": {
+   "excerpts": [
+    "t to 25 Dec Perfect condition, with a valid receipt. Waterstones All dates run to January 2027. I checked these policies on 22 December 2026. On a phone, swipe sideways. Shops that count days instead Boots: 35 days, with no extra time for Christmas on its returns page. Keep the seals intact. LEGO: 90 days on orders placed between 1 November and 24 December. IKEA: 365 days all year round, even for furniture you have built, as long as you have the receipt. Section 02",
+    "& Online Return Methods Boots return policy has a different return window depending on the product type. If you are not satisfied with the purchase, or not received the product exactly what you want. Boots allows you to return for most of their products within 35 days of purchase. Boots will accept return of those items that are unused, unwashed, undamaged, have not been altered in any way and must be in their original condition. You are allowed to make a return both in-store ",
+    " FEE Non-refundable Details of Boots Returns: Information Details Website Boots Return time 35 days Return medium In-store and Online Exchange No Contact 0345 121 9040 Exceptions to the Return Policy Personalized Gifts Medicines Opened Cosmetic Products Perishable items (e.g. food and baby milk) What are Boots Return Methods? To return your order, you need to fill out the form that came with your purchased or ordered item. Fill out the form and enclose it in your package. You can also swap y"
+   ],
+   "read": "2026-12-28",
+   "url": "https://coolcuration.com/return-unwanted-christmas-gifts"
+  },
+  "chewy": {
+   "excerpts": [
+    " 2026, their policy remains one of the most generous in the e-commerce industry. Here is a quick breakdown of what to expect when you need to make a return: Chewy Return Policy Overview Topic Details Return Window 365 days from the date of purchase. Eligible Items Most unopened and opened items, toys, gear, and food. Return Methods Mail-in only (using a prepaid FedEx label). Refund Methods Original payment method or Chewy store credit. Non-returnable Items Prescription medications (Chewy Pharmacy) and personalized items. Fees $0. No restocking fees and free return shipping. Return Window & Eligibility Requirements When shopping for your pets, having time to test a product is crucial. Chewy understands this, which is ",
+    "ewy’s Return Policy on Prescription Food 1.7 Is Chewy’s Return Policy Free? 1.8 How to Return Items to Chewy 1.9 How Long Do Chewy Returns Take? 1.10 Conclusion What is Chewy’s Return Policy In 2026? Chewy has a return policy in place that allows you to return items up to 365 days after buying it if you’re not satisfied. Chewy has recently revised its return policy to let you return used and opened items within a year of buying them. When returning an item to Chewy, the company will also pay for shipping in 2026. Rea"
+   ],
+   "read": "2026-12-28",
+   "url": "https://thereturnguide.com/blogs/online-retailers-returns/chewy-return-refund-policy-guide"
+  },
   "columbia": {
    "excerpts": [
-    "the original payment method. Returns received more than 90 days after the purchase date will be refunded as a Virtual Merchandise Credit (VMC) redeemable on Columbia.com or in Columbia retail stores. The standard 60-day return policy applies to all purchases outside this holiday return window. See our full Return Policy for details. Where can I return? Bring your return to your nearest UPS dropoff location. When returning items to a Columbia store, please present your Order Confirmation em"
+    "the original payment method. Returns received more than 90 days after the purchase date will be refunded as a Virtual Merchandise Credit (VMC) redeemable on Columbia.com or in Columbia retail stores. The standard 60-day return policy applies to all purchases outside this holiday return window. See our full Return Policy for details. Where can I return? Bring your return to your nearest UPS dropoff location. When returning items to a Columbia store, please present your Order Confirmation em",
+    "h tags attached and for footwear with the original box in new condition. Start a Return When can I return? Holiday Return Policy Columbia is offering an extended return window for the holiday season. Purchases made in Columbia retail stores or on Columbia.com on or after October 12, 2026 may be returned through January 31, 2027, even if the standard 60-day return window has passed. All returned items must be in original condition: unworn, with tags attached. Footwear must also include the original box in new condition. How refunds are issued: Returns received within 90 days of "
    ],
    "read": "2026-12-26",
    "url": "https://www.columbia.com/order-returns/"
@@ -57,17 +124,52 @@
    "read": "2026-12-26",
    "url": "https://customerservice.costco.com/app/answers/answer_view/a_id/1191"
   },
+  "crate-and-barrel": {
+   "excerpts": [
+    "dson|Grace - we stand behind the quality of our products and want every purchase to be a positive experience. We will do our best to make things right if you are not satisfied. Return Policy Overview We will accept returns and exchanges of eligible items in new and unused/resalable condition, in our sole discretion within 30 days of receipt with a valid proof of purchase. Shipping and/or pickup fees will not be refunded. Customers are responsible for return shipping costs. To account for holiday gift giving, eligible items purchased from 10/15/26 through 12/25/26 can be returned up to January 31, 2027, excluding furniture items. Exclusions listed below apply. Eligible purchases from a Gift Registry are eligible for return through 90 days from event date, excluding Furniture items. Exclusions listed below apply. Certain items cannot be modified, canceled, exchanged or returned, including: personalized items, Custom or Made to Order Furniture, NFL items, items purchased as final sale, store floor samples, live botanicals, cut yardage of fabric, and items used and/or damaged through normal wear and tear. Wallpaper returns can only be accepted on unused, unopened rolls. Shipping an"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.crateandbarrel.com/customer-service/faq-returns-exchanges"
+  },
+  "currys": {
+   "excerpts": [
+    "g at Currys offers a wide range of electronics and appliances, but sometimes, you may need to return or exchange a product. Whether you’ve received a faulty item, changed your mind, or need a refund, Currys return policy allows customers to return or exchange items within 30 days of purchase or delivery. Unwanted items must be unused, while faulty goods can be returned even if used. If you have received faulty or unwanted products you can return it within 30 days of purchase or delivery. The product ",
+    "es back items bought between 1 November and 24 December 2026 until 31 January 2027. The catch: CeX refunds extended returns as a voucher, not cash, so the money stays at CeX. Currys Christmas returns Currys takes back eligible products bought from 28 October to 24 December 2026 until close of business on 23 January 2027, so you have about four weeks after Christmas. Debenhams Christmas returns Orders placed from 30 October to 15 December 2026 have to reach Debenhams by 5 January 2027, so post them before New Year. D",
+    "t consult the Currys website for more information. We can help you get the item back to Currys - just use our quick quote tool to see how much it will cost. Show answer What is Currys’ return policy? The Currys returns policy says that you have 30 days to return your order from the date of purchase. See the Currys website for full details, or use our quick quote tool to book your return delivery! Show answer Can I return a Currys online order to a store? Unfortunately no, you cannot return your "
+   ],
+   "read": "2026-12-28",
+   "url": "https://returnspolicy.info/currys-return-policy/"
+  },
+  "decathlon": {
+   "excerpts": [
+    "d your country here. 30 Days to Return Your Products We stand behind everything we design and sell. If you have changed your mind, need another size, or if the product did not meet your expectations, you can return it HERE for an exchange or refund within 30 days of purchase -- with a few exceptions as detailed below: All items that you choose to return or exchange must: Have been purchased on decathlon.com less than 30 days ago Be unused and in new condition, with all tags attached Be in the original packaging Exceptions to return policy: Safety and lifesaving equipment can’t be returned. Safety equipment includes, but isn't limited to, helmets, life jackets, and climbing gear Under Garments/Boxers Clearance and final sale items cannot be returned Gift cards are not permitted for return Premium Bikes (see below for details) For FAQ and additional guidelines on how to return new products please review our with Return & Warranty FAQ Free Returns"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.decathlon.com/pages/return-policy"
+  },
   "dell": {
    "excerpts": [
     "ver occurs later.​ This policy does not permit returns from commercial customers who made their purchase by issuing a Purchase Order to Dell (inclusive of online purchase orders) or on payment terms. For all eligible purchases, our return policy is 30 days from the date of your invoice, unless you have a separate agreement with Dell. You must initiate the return within this time. If approved, you will receive a credit return authorization (CRA) number from Dell. Some exclusions apply as outlined below. Dell sometimes offers promo",
-    "y be reduced or eliminated if you do not ship your return in time for us to receive it within 30 days of our authorization. For approved returns, Dell will refund or credit the actual price you paid. Your refund or credit may be reduced by the cost of shipping and handling fees, any applicable restocking fees (described later in this policy), or both. Are there any exceptions? You cannot return software at any time, unless the software you are authorized to return is: An operating system or application that Dell installed on a returnable product t"
+    "y be reduced or eliminated if you do not ship your return in time for us to receive it within 30 days of our authorization. For approved returns, Dell will refund or credit the actual price you paid. Your refund or credit may be reduced by the cost of shipping and handling fees, any applicable restocking fees (described later in this policy), or both. Are there any exceptions? You cannot return software at any time, unless the software you are authorized to return is: An operating system or application that Dell installed on a returnable product t",
+    "you and offers you the option to return most products purchased directly from Dell. More details below. Extended Holiday Return Period: Subject to the terms and exclusions of the Return Policy below, purchases made on dell.com/en-us from 11/1/2026 to 12/29/2026 benefit from an extended return period until 1/15/2027 or 30 days from the invoice date, whichever occurs later.​ This policy does not permit returns from commercial customers who made their purchase by issuing a Purchase Order to Dell (inclusive of online purchase orders) or on payment terms. For all eligible "
    ],
    "read": "2026-12-26",
    "url": "https://www.dell.com/en-us/shop/lp/return-policy"
   },
+  "dicks": {
+   "excerpts": [
+    " 26, 2027 Foot Locker 45 days Jan 11, 2027 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window DICK'S Sporting Goods, Calia, VRST and Golf Galaxy give you 90 days on most products — from the purchase date in store, or the original ship date for online orders. The return must reach DICK'S within those 90 days, so mail it early. DICK'S Warehouse Sale and Going, Going, Gone! locations: 30 days on most products. Products, shoes included, must be clean and resalable. Some items can't be returned once opened (see below). Dick's Sporting Goods holiday return policy (2026) Dick's Sporting Goods' official return ",
+    " can't be exchanged. To exchange an online order without a store trip, mail the item back, then call 1-877-846-9997 and DICK'S places a new order at the original price. Can't be returned & exceptions Bikes: generally can't be returned. Unused bikes get a 24-hour size and color check — 24 hours from purchase if assembled in store, from pickup for curbside, Buy Online Pick Up In Store or shipped-and-assembled bikes, or from delivery ",
+    "able lavatories and Whoop trackers. Used baseball and softball bats can't be returned. Pre-owned, demo and refurbished items and Nike Adapt shoes: exchange only, within 7 days, in the same condition. Opened Hyperice and Theragun products (not refurbished): 30 days. Electronics must come back in the original packaging with all manuals, parts and accessories. Rapsodo items go back in store only. Items that need repair go to the manufacturer or an authorized servi",
+    "ce Dec15 Next review Dec 15, 2026Updated Nov 3, 2026 Published by ReturnClerk Policy changed? Report a change Quick answer 90days from purchase (stores) or original shipment (online) on most products DICK'S Sporting Goods, Golf Galaxy, Calia and VRST accept most returns within 90 days of purchase for store purchases or of the original shipment date for online orders, while DICK'S Warehouse and Going, Going, Gone! locations allow 30 days 1. With valid proof of purchase, most refunds go back to your original payment, but some payment types get a DICK'S gift card i"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/dicks-return-policy/"
+  },
   "dunelm": {
    "excerpts": [
-    "tact us Returns & Refunds We hope you're happy with your Dunelm purchase, but we understand that sometimes things aren't quite right. That's why we offer a 28-day Change of Mind policy on most items. If you've changed your mind, you can return most unwanted items within 28 days of purchase, as long as they're unused, in their original condition, and you have proof of purchase. Some items are excluded from our standard returns policy and can only be returned if they're faulty, damaged or not as described. For full details on returns, refunds and exclusions, please see our R"
+    "tact us Returns & Refunds We hope you're happy with your Dunelm purchase, but we understand that sometimes things aren't quite right. That's why we offer a 28-day Change of Mind policy on most items. If you've changed your mind, you can return most unwanted items within 28 days of purchase, as long as they're unused, in their original condition, and you have proof of purchase. Some items are excluded from our standard returns policy and can only be returned if they're faulty, damaged or not as described. For full details on returns, refunds and exclusions, please see our R",
+    " only be returned if they're faulty, damaged or not as described. For full details on returns, refunds and exclusions, please see our Returns Policy. *We've extended our returns policy for Christmas. Anything purchased between 12th October - 24th December 2026 can be returned until 31st January 2027. Proof of purchase is required, exclusions apply. How to make a return Bought in store All items bought in store can be returned to any Dunelm store. If you purchased a large item in store which was t"
    ],
    "read": "2026-12-26",
    "url": "https://www.dunelm.com/info/help/returns-and-refunds"
@@ -81,12 +183,31 @@
    "read": "2026-12-26",
    "url": "https://www.gamestop.com/fullreturnpolicy/"
   },
+  "gap": {
+   "excerpts": [
+    "n 23, 2027 🎄 Macy's 30 days Jan 31, 2027 🎄 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Returns and exchanges within 30 days of the delivery date (online) or purchase date (in store), with your sales receipt. Encore Premier members signed in online or identified by phone at purchase get up to 45 days; All-Access Cardmembers up to 60. After day 30 you get a Merchandise Return Card, not a refund. Gap holiday return policy (2026) Bought online or in stores October 15 – December 24? Returnable through January 15 of the next year, or 30 days from delivery/purchase — whichever is later. Proof of purchase required. Third-party seller items are excluded. Bought on Black Friday, November 27, 2026 (most items): last day to return is Fri, Jan 15, 2027. Bought December 20, 2026 (most item",
+    "urn is Tue, Jan 19, 2027. Holiday shopping? Every store's 2026 holiday return deadline → Condition & exceptions Items must be unwashed and unworn. Damaged or defective items can be returned any time. Final sale and Encore Market items can't be returned or exchanged. Where to return & fees Online orders can go back to a Gap store, except items marked \"return by mail only,\" third-party seller items, and external marketplace or Shopify orders. Store purchases can't be returned by mail. Mail returns are free for Encore members; nonmembers pay $6. Exchanges are free. Gap items go back to Gap only — not Gap Factory, Old Navy, Banana Republic or Athleta. Gap return policy FAQ How long do you have to return something to Gap? 30 days from purchase",
+    "against 5 official sources Dec15 Next review Dec 15, 2026Updated Nov 2, 2026 Published by ReturnClerk Policy changed? Report a change Quick answer 30days from delivery (online) or purchase (in store) Gap accepts returns and exchanges within 30 days of the delivery date for online orders or the purchase date for store purchases 1. Returns in Gap stores are free, while mail returns cost nonmembers $6 per package and are free for Encore Members 4. Returns must stay within the brand: Gap items can't go back to Gap Factory, Old"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/gap-return-policy/"
+  },
   "gymshark": {
    "excerpts": [
-    "ases made between 1st November 2026 and 1st January 2027 can be returned up until 31st January 2027. Purchases made from 2nd January 2027 onwards will have 30 days to return. What Items Can I Return? Any unwanted product must be returned within 30 days from when your Gymshark order was delivered (if the order was placed online) or was purchased (if you bought the items in one of our stores). Please see below for any exceptions to this rule: Non-returnable items All Underwear & Swimwear can't be returned for hygiene reasons. Socks can be returned if they are sealed in their original packaging. All bottles are non-returnable due to hygiene reasons. Personalised items can't be returned. In the US and Canada, items with a final discount of 60% or more are 'Final Sale' and are not eligible for returns, exchanges, refunds, or store credit. These items will be marked 'Final Sale' on the product page and will be clearly visible at checkout. Returning Non-Gymshark Items If an item is returned to us by mistake and it was not originally pur"
+    "ases made between 1st November 2026 and 1st January 2027 can be returned up until 31st January 2027. Purchases made from 2nd January 2027 onwards will have 30 days to return. What Items Can I Return? Any unwanted product must be returned within 30 days from when your Gymshark order was delivered (if the order was placed online) or was purchased (if you bought the items in one of our stores). Please see below for any exceptions to this rule: Non-returnable items All Underwear & Swimwear can't be returned for hygiene reasons. Socks can be returned if they are sealed in their original packaging. All bottles are non-returnable due to hygiene reasons. Personalised items can't be returned. In the US and Canada, items with a final discount of 60% or more are 'Final Sale' and are not eligible for returns, exchanges, refunds, or store credit. These items will be marked 'Final Sale' on the product page and will be clearly visible at checkout. Returning Non-Gymshark Items If an item is returned to us by mistake and it was not originally pur",
+    "our item(s) were either purchased from gymshark.com or our Gymshark App, and are still in their original condition, you have up to 30 days to return your item to us! Christmas Extended Returns Policy Purchases made between 1st November 2026 and 1st January 2027 can be returned up until 31st January 2027. Purchases made from 2nd January 2027 onwards will have 30 days to return. What Items Can I Return? Any unwanted product must be returned within 30 days from when your Gymshark order was delivered (if"
    ],
    "read": "2026-12-26",
    "url": "https://support.gymshark.com/en/articles/5227025-returns-policy"
+  },
+  "h-and-m": {
+   "excerpts": [
+    "Sustainability SECOND HAND Customer Service Students get 10% off Find a store Newsletter Download iOS Download Android Returns & Refunds ReturnsRefunds Helpful information about returns RETURN POLICY You have 30 days to decide if an item is right for you. If you'd like to make a return or exchange, visit any H&M store in the United States (excluding Puerto Rico) with a valid receipt and tags attached, or register your return in the Returns Portal online. Please note: A flat fee of $5.99 will be deducted from all mail-in returns of online purchases. In-store returns are always free. For information about returning a restricted item, click here. FAQ Helpful information about refunds Your refund will be issued in the form of original payment, such",
+    "tails or select you preferred option. HANDLING INSTRUCTIONS Follow the instructions provided in the portal. When your return package is in transit, you will receive an email with the tracking link. | Our extended holiday return policy applies to all items purchased between Sunday, November 1, 2026, and Friday, December 25, 2026, unless marked as 'Final Sale'. Eligible items may be returned with a valid receipt through Sunday, January 31, 2027, for a refund to the original payment method. Merchandise being returned with an H&amp;M gift receipt or purchased with an H&amp;M gift card will be issued a refund in the form of a merchandise credi",
+    "online must be returned by mail. Items marked 'Final Sale', both in stores and online, cannot be returned or exchanged.&nbsp; Some items are considered final sale and cannot be returned or exchanged. This includes hosiery, underwear (excluding bras), swimwear without the hygenic seal (excluding bikini tops), opened cosmetics, earrings, and face masks. Items purchased with a discount code or during a sitewide promotion are not considered final sale unless they are marked 'Final Sale'. These items are subject to the same return policy as full-priced"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www2.hm.com/en_us/customer-service/returns.html"
   },
   "halfords": {
    "excerpts": [
@@ -94,6 +215,16 @@
    ],
    "read": "2026-12-26",
    "url": "https://www.halfords.com/help-and-advice/orders-and-bookings/returns-and-refunds/returns-information"
+  },
+  "home-depot": {
+   "excerpts": [
+    "prayers, gas-powered yard tools, Halloween & holiday decor 30 days Dehumidifiers, gas pressure washers, window & portable ACs, gas generators, pumps, portable heaters 7 days Major appliances 48 hours Perennials, trees, roses & shrubs (store credit) 1 year How Home Depot compares Home Depot's main return window is 90 days. That's longer than 35 of the 50 other stores we track, the same as 10, and shorter than 5. With Home Depot's member perk it's 365 d",
+    "erk) Feb 25, 2027 IKEA 1 year Nov 27, 2027 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Most merchandise can be returned within 90 days with proof of purchase, unless it's listed as an exception. Paid with The Home Depot Consumer Credit Card, Pro Xtra Credit Card (Commercial Revolving Charge) or a Home Depot Commercial Account? You get 365 days for a full refund — except the 48-hour, 7-day and 30-day items below. Home Depot can decline returns of items the customer damaged (with no manufacturing defect), or to prevent fraud or abuse. Home Depot holiday return policy (2026) Home ",
+    "t day to return is Thu, Feb 25, 2027. Bought December 20, 2026 (most merchandise): last day to return is Sat, Mar 20, 2027. Holiday shopping? Every store's 2026 holiday return deadline → 30-day items Furniture, tractors, framing and roofing compressors, consumer electronics (TVs and computers), paint sprayers, and gas-powered trimmers, blowers, chain saws, mowers, augers, tillers, chippers and log splitters. These must be unused, in original factory-sealed packaging. New as of July 7, 2026: Halloween and holiday decor must come back within 30 days, unused, with proof of purchase. 7-day and 48-hour items 7 days: dehumidifiers, gas pressure washers, window and portable air conditioners, gas generators (not whole-house or stationary) — unused and factory-sealed. Since July 7, 2026, pumps, portable evaporative coolers and portable heaters too. 48 hours: major appliances — refrigerators, washers, dryers, ranges, dishwashers and over-the-range or built-in microwaves, even unopened. Report damage or defects to Customer Solutions at 1-800-455-3869 within 48 hours of del",
+    " USDUnited States Bought from The Home Depot and the price fell? Pricemend checks your receipt and tells you when you are owed the difference. Get Pricemend on the App Store. What The Home Depot says Most merchandise can be returned within 90 days with proof of purchase to The Home Depot unless noted below. Yes, we offer a price adjustment if the price of an item you purchased drops within 30 days of the purchase date. Read from the The Home Depot page that states it (source) on 2026-12-04, which is not"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/home-depot-return-policy/"
   },
   "ikea": {
    "excerpts": [
@@ -105,7 +236,8 @@
   "indigo": {
    "excerpts": [
     " Inquiries Link to a URL Vendor Inquiries Indigo's approach to content Link to a URL Love of Reading FAQ Link to a URL Adopt A School FAQ Contact Us Refunds & Returns - How To Indigo's Returns Policy Most items may be returned for a full refund up to 30 days from purchase or shipment, for Online orders, with presentation of proof of purchase. We are unable to support a return without a receipt. Holiday Returns: In order to make sure you have as much flexibility as you need to shop with us for all your gifting needs, we’ve extended our ret",
-    "ervice providing a digital copy of your in-store purchase receipt is temporarily unavailable as we make upgrades to our internal systems. The service will return in early 2027. Guaranteed Great Reads Items identified as Heather's Picks, Staff Picks of the Month, or Indigo's Best Books of the Year, may be returned at any time and in any condition for a full refund or exchange with proof of purchase. Indigo.ca returns more than 30 days after purchase must be returned to any Chapters, Indigo, IndigoSpirit, or Coles store. We reserve the right to modify or to cancel the terms of this guarantee at a"
+    "ervice providing a digital copy of your in-store purchase receipt is temporarily unavailable as we make upgrades to our internal systems. The service will return in early 2027. Guaranteed Great Reads Items identified as Heather's Picks, Staff Picks of the Month, or Indigo's Best Books of the Year, may be returned at any time and in any condition for a full refund or exchange with proof of purchase. Indigo.ca returns more than 30 days after purchase must be returned to any Chapters, Indigo, IndigoSpirit, or Coles store. We reserve the right to modify or to cancel the terms of this guarantee at a",
+    "e to support a return without a receipt. Holiday Returns: In order to make sure you have as much flexibility as you need to shop with us for all your gifting needs, we’ve extended our returns policy. Online orders with a shipping date between September 14, 2026, and December 11, 2026 can be returned in store or online up until January 10, 2027. Exclusions: Items not eligible for returns can be found here. Indigo.ca Store Purchase Receipts currently unavailable Our service providing a digital copy of your in-store purchase receipt is tempora"
    ],
    "read": "2026-12-26",
    "url": "https://help.indigo.ca/app/answers/detail/a_id/2296/~/refunds-&-returns---how-to"
@@ -124,6 +256,23 @@
    "read": "2026-12-26",
    "url": "https://www.jcpenney.com/m/customer-service/returns"
   },
+  "john-lewis": {
+   "excerpts": [
+    "rs on more. Shop now Returns and refunds Returns Policy. Our customers terms & conditions Our extended Christmas returns policy We’ve extended our usual limit for returns just for the festive season. Any gift bought between 1st October 2026 and 24 December 2026 can be returned up until 23 January 2027, if it’s unwanted or unsuitable. Please ask for a gift receipt in store so that the recipient can also return the present. Gift receipts aren’t available for all online orders, but for smaller items you’ll be offered the option in checkout to include a gift message. All other terms and conditions apply. This doesn’t affect your statutory rights. Our returns policy If you've changed your mind about keeping your purchase, please return it within 30 days in its original condition with proof of purchase. We'll exchange or refund it, as long as it meets our terms and conditions explained on this page. By original condition we mean: you’ve kept all original packaging and labels in good condition and th",
+    "g in poor condition Items that contain your personal data or have been registered with the manufacturer Live plants and trees Food items such as hampers and other perishables that have an expiry date Products made or cut to your own specifications Products that have been personalised for you Computer software that has been opened, activated or redeemed Opened gift cards Products that can’t be returned for hygiene reasons: Beauty products that have been opened, used or don’t have the seal intact Personal care products including electric razors and breast pumps Lingerie briefs, underwear, and stick-on bras Swimwear (if ",
+    "ations 2013. Returns cost Small items that can be posted to us or taken into a shop are free to return. Large items that need to be collected from you are free to return if they’re damaged or faulty. If not, we charge a £29.95 collection fee. Our new price promise We’ve now introduced our new price promise. If you buy something from us and then find a better price at one of our 25 listed retailers within 7 days of your purchase, you can r"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.johnlewis.com/customer-services/returns/our-refund-policy"
+  },
+  "kohls": {
+   "excerpts": [
+    "o set limit TJ Maxx 30 days Jan 25, 2027 🎄 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Most Kohl's merchandise: 90 days from purchase. Paid with a Kohl's Card? 120 days. Premium electronics and watches: 30 days, with original packaging and a valid receipt or account lookup. Mattresses and Sephora at Kohl's purchases: 30 days, with a valid receipt or account lookup. Baby registry items: up to 365 days with a gift receipt or original receipt. Paid with EBT? The standard policy applies, and the refund comes as Kohl's Merchandise Credit. Kohl's holiday return policy (2026) Kohl's merchandise bought October 4 – December 30, 2026 can be returned through January 31, 2027 — including premium electronics, watches, jewelry and mattresses. Sephora at Kohl's isn't part of that window. Its own holiday window: purchases made October 30 – December 30, 2026 can be returned through January 31, 2027. Anything bought before October 4 or after December 30 follows the normal windows above. In-store returns are always free. Bought on Black Friday, November 27, 2026 (most Kohl's merchandise): last da",
+    "nds a price drop USDUnited States Bought from Kohl's and the price fell? Pricemend checks your receipt and tells you when you are owed the difference. Get Pricemend on the App Store. What Kohl's says All other payment types: You have within 90-days from purchase to make a return. The sale or regular price of the item is now lower than the sale or regular price you paid for that item in the prior two weeks. Read from the Kohl's page that states it (source) on 2026-11-18, which"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/kohls-return-policy/"
+  },
   "lego": {
    "excerpts": [
     "ions.\"}| Order cancellations You’ll be able to cancel your order until it reaches the ‘In Warehouse’ status. To find out where your order is on its journey, check your account page. Returns |{\"US\": \" All unopened returns or exchanges must be made within 90 days of receipt of your order.\", \"MX\": \" All unopened returns or exchanges must be made within 90 days of receipt of your order. \", \"CA\": \" All unopened returns or exchanges must be made within 90 days of receipt of your order. \"}"
@@ -134,7 +283,8 @@
   "lenovo": {
    "excerpts": [
     "was cancelled successfully or if we are unable to fulfill your request. | How do I return? We are happy to process returns free of shipping or restocking fees from the date of the invoice as follows: Lenovo.com – 30 calendar days. Lenovo Outlet – 14 calendar days. LenovoPRO – 45 calendar days. Motorola – 14 calendar days. Initiate your return from Order Lookup. Once processed, you will receive an email within 48 hours containing your RMA (Return Authorization Number), return shipping label",
-    "erver and storage products; 2) orders for personal computing products in quantities greater than five (5) units and 3) Product(s) submitted outside the allotted calendar days from the date of invoice are subject to a restocking fee of 15% of the price paid and return shipping and handling fees. Please allow 5-10 business days for Lenovo to receive your package, inspect the returned merchandise and issue your refund to your original form of payment. Depending on your bank or form of payment,"
+    "erver and storage products; 2) orders for personal computing products in quantities greater than five (5) units and 3) Product(s) submitted outside the allotted calendar days from the date of invoice are subject to a restocking fee of 15% of the price paid and return shipping and handling fees. Please allow 5-10 business days for Lenovo to receive your package, inspect the returned merchandise and issue your refund to your original form of payment. Depending on your bank or form of payment,",
+    "ber 2, 2026 and December 13, 2026, with returns or Price Match available through January 27th, 2027. | Rest easy when making a purchase through Lenovo.com this Holiday season. Extended return window: For orders placed between November 2 to December 13, we will extend the usual 30-day return window and you may return qualifying purchases through January 27th, 2027 Price match: For qualifying orders placed during this period (November 2-December 13, 2026), we will extend the usual 30-day price match window through January 27th, 2027 No shipping and handling or "
    ],
    "read": "2026-12-26",
    "url": "https://www.lenovo.com/us/en/shopping-faq/"
@@ -147,17 +297,58 @@
    "read": "2026-12-26",
    "url": "https://www.lidl.co.uk/c/refund-policy/s10022914"
   },
+  "lowes": {
+   "excerpts": [
+    "ing it closes. 🔒 Only emails about this purchase. No spam, never sold, stop them in one tap. Privacy At a glance What you bought Time to return Most new, unused merchandise 90 days (1 year with perk) Major appliances, AC units, generators, pressure washers, chainsaws & other 48-hour items 48 hours TVs, electronics, liquid paint, water heaters & most outdoor power equipment 30 days Plants (not trees, shrubs or perennials) 30 days Trees, shrubs & perennials 1 year How Lowe's compares Lowe's main return window is 90 days. That's longer than 35 of the 50 other stores we track, the",
+    "erk) Feb 25, 2027 IKEA 1 year Nov 27, 2027 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Most new, unused merchandise can be refunded or exchanged with receipt within 90 days of the original purchase date, at any Lowe's store in the US. CRAFTSMAN battery and electric outdoor power equipment: 90 days. Paid with a MyLowe's Rewards Credit Card, Lowe's Commercial Account, Lowe's Business Advantage or Lowe's Business Rewards? You get 365 days. (Lowe's Pay purchases don't get the credit-card extension.) 48-hour items Major appliances, air conditioners and evaporative coolers, paint sprayers, portable generators, pressure washers, chainsaws ",
+    "st come back within 48 hours of purchase. 30-day items Liquid paint, TVs and electronics, water heaters, most outdoor power equipment, HVAC systems, special-order custom blinds and window treatments, and plants (except trees, shrubs and perennials). Trees, shrubs and perennials get a full 365 days. Lowe's holiday return policy (2026) Lowe's doesn't extend its return windows for the holidays. Christmas and Halloween items have their own deadline instead: they must come back on or before the holiday itself, and holiday items bought after the holiday are final sale. Bought on Black Friday, November 27, 2026 (most new, unused merchandise): last day to return is Thu, Feb 25, 2027. Bought December 20, 2026 (most new, unused merchandise): last day to return is Sat, ",
+    "s a price drop USDUnited States Bought from Lowe's? Pricemend checks your receipt and tells you if it is cheaper now, before the return window closes. Get Pricemend on the App Store. What Lowe's says Refund or exchange most new, unused merchandise with receipt within 90 days of original purchase. Read from Lowe's's own returns page (source) on 2026-11-13. The details Days to return 90 days Refunds a price drop Not stated Restocking fee 20% Special Order after 72h How sure we are confirmed. Re"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/lowes-return-policy/"
+  },
+  "lululemon": {
+   "excerpts": [
+    " Sale Refund Timing Refund Delay Return Shipping Label Return a Gift Denied Return Return Inquiry Follow Up International Returns Return Policy at a Glance Our returns process is free (and seamless). Your product is eligible for return within 30 days of the delivery date (for online purchases) or purchase date (for in-store purchases). If you made a purchase between October 13 and December 24, you have until January 23 to return or exchange it. Online purchases can be returned online or in store (exchanges can only be done in stores). Store purchases can be returned in store or by contacting us. The merchandise must be unwashed and unworn w",
+    "oof of purchase must accompany the return, and all products are subject to inspection. Inspection may lead to the rejection of a return. For lululemon Membership, see additional terms and conditions. Customized product is final sale—learn more by visiting our Customized Product page Learn more about and see our complete return policy. See Complete Return Policy Quality Promise at a Glance Quality is the heart of who we are. Qual",
+    " a lululemon store. The fine print: Product must be the original product, unworn and unwashed, with the hang tags attached, in original packaging (if applicable), and accompanied by proof of purchase Some items like gift cards are final sale, and sale items (product from \"We Made Too Much\") are final sale and can't be returned or exchanged unless you're a member. Additional details are available in the Returns Terms and Conditions Refunds will only be applied to the original form of card payment, to a lululemon gift card, or in accordance with applicable loca"
+   ],
+   "read": "2026-12-28",
+   "url": "https://shop.lululemon.com/help/returns-and-refunds"
+  },
+  "macys": {
+   "excerpts": [
+    "st 5 official sources Dec22 Next review Dec 22, 2026Updated Nov 22, 2026 Published by ReturnClerk Policy changed? Report a change Quick answer 30days Most items within 30 days of delivery or purchase Most Macy's items can be returned within 30 days of delivery or purchase, unworn and with the original tags attached 1. In-store returns are free, while mail returns cost non-Star Rewards members a $9.99 fee plus tax that is deducted from the refund 1. Without proof of purchase you may get store credit for the item's lowest selling price within the last 180 days 3, and most purchases made October 5 through December 31, 2026 can be returned until",
+    "ries run on a different clock: Item or channel Return window Most items 30 days of delivery or purchase 1 Most holiday purchases, Oct 5–Dec 31, 2026 (not Dyson or Mac Duggal) Until January 31, 2027 4 Registry items Up to 90 days after the event date or from purchase 1 Fine jewelry and watches 30 days of delivery 1 Burberry 14 days of purchase, Herald Square only 1 Furniture with scheduled delivery 3 days to request a return 5 Furniture shipped by UPS or the vendor 30 days 5 Mattresses 120 days of delivery, one time 5 Third-party seller items 30 days of delivery, returned to the seller 1 Condition rules and final-sale items Returned items should be unworn and unaltered, in original condition, with the original t",
+    "e 1. Mismatched garment sets are not accepted, but cosmetics and fragrances may be returned if they don't meet your needs 1. Some merchandise can't come back at all. Macy's lists these as final sale: Last Act clearance items 1 Food, beverages and live plants 1 Gourmet gifts 1 Macy's gift cards 1 Altered or personalized items 1 How to return: in store or by mail In store. Anything bought in a store must be returned to a M",
+    "eturn it with the qualifying item; otherwise the return may be denied or the gift's value deducted from your refund 1. Shipping and delivery fees are non-refundable 4. Macy's holiday returns for 2026 Most merchandise purchased at Macy's or on macys.com from October 5 to December 31, 2026 can be returned until January 31, 2027 4. Items sold by Dyson and Mac Duggal are excluded from the extension and stay on a 30-day window 4. Holiday returns follow the same channel rules: store purchases go back to a store, and online purc",
+    "nds a price drop USDUnited States Bought from Macy's and the price fell? Pricemend checks your receipt and tells you when you are owed the difference. Get Pricemend on the App Store. What Macy's says If you're not completely satisfied, most items can be returned within 30 days of delivery or purchase. Outside of the holiday season, you may request a price adjustment if the price of an eligible item drops within 10 days of your order date. Read from the Macy's page that states it (source) on 2026-1"
+   ],
+   "read": "2026-12-28",
+   "url": "https://returnclerk.com/stores/macys/return-policy"
+  },
   "marks-spencer": {
    "excerpts": [
-    "until 17th January 2027, unless our standard 28-day policy is later, then you will have until that date. The rest of our standard returns policy still applies, including 14 days to return Sale items: Our standard returns policy is 28 days. This applies to both online and in-store purchases, except Sale items. You have 14 days to return Sale items bought online, unless otherwise stated; exclusions apply. You have 14 days to notify us if you want to return sale items bought online. Go to your Account page and select the items you’d like to return. You then have a further 14 days (from the day you noti"
+    "until 17th January 2027, unless our standard 28-day policy is later, then you will have until that date. The rest of our standard returns policy still applies, including 14 days to return Sale items: Our standard returns policy is 28 days. This applies to both online and in-store purchases, except Sale items. You have 14 days to return Sale items bought online, unless otherwise stated; exclusions apply. You have 14 days to notify us if you want to return sale items bought online. Go to your Account page and select the items you’d like to return. You then have a further 14 days (from the day you noti",
+    "uickest way to return an item is at one of our Fashion, Home & Beauty stores, but you can also make a free return by post or home collection. We’ve extended our returns period for the festive season. Any full-price items bought on or after 22nd October 2026 can be returned until 17th January 2027, unless our standard 28-day policy is later, then you will have until that date. The rest of our standard returns policy still applies, including 14 days to return Sale items: Simply follow these ste"
    ],
    "read": "2026-12-26",
    "url": "https://www.marksandspencer.com/help-and-support/returns-and-refunds"
   },
+  "marshalls": {
+   "excerpts": [
+    "c 27, 2026 JCPenney 60 days Jan 31, 2027 🎄 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Store purchases: return with your register receipt within 30 days for an exchange or a refund to your original payment. After 30 days, with a gift receipt, or without a receipt, you get merchandise credit only. Online orders: 40 days from your order date, unless your shipping confirmation email says otherwise. Marshalls holiday return policy (2026) Store purchases made October 4 – December 24, 2026: returnable through January 25, 2027. Online purchases made October 4 – December 24, 2026: returnable through February 4, 2027. Gift returns with a receipt get store credit. Bought on Black Friday, November 27, 2026 (store purchase — refund with receipt): last day to return is Mon, Jan 25, 2027. Bought December 20, 2026 (stor",
+    "urchase — refund with receipt): last day to return is Mon, Jan 25, 2027. Holiday shopping? Every store's 2026 holiday return deadline → Where to return & fees Returns are free at any Marshalls store. Mail returns cost $11.99, taken out of your refund, and must reach the warehouse within 40 days of your order date. Marshalls items go back to Marshalls only — not TJ Maxx or other sister stores. Good to know Used, worn or unsellable items aren't acc",
+    "26against 3 official sources Dec15 Next review Dec 15, 2026Updated Nov 16, 2026 Published by ReturnClerk Policy changed? Report a change Quick answer 30days with a valid register receipt for a refund Marshalls gives a refund for store purchases returned with a valid register receipt within 30 days, and for online orders returned within 40 days of the order date 1. Store returns over 30 days, with a gift receipt or without a receipt get merchandise credit, and no-receipt returns need a government-issued photo ID 3. Returning in a Marshalls store is free; ret"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/marshalls-return-policy/"
+  },
   "matalan": {
    "excerpts": [
     " your mind? Don’t worry, you can return items in store or by courier using our Returns Tool. Click here to access our Returns Tool. To return items from other Brands please see the information below. We’ll be happy to refund within 28 days of purchase if you bought the items in store, or within 28 days of you receiving the items if you ordered them online. Items must be returned with proof of purchase, such as your receipt or order confirmation, unworn and in the condition they were purchased, including all labels, tags and packaging. The refund will b",
-    "r a refund using our Returns Tool The parcel should contain the items you want to return, in their original condition, as well as your original delivery note with the returns section fully completed. Unfortunately, we don’t offer free postal returns – you’ll need to pay for the postage unless you’re returning a faulty or damaged item. When returning your item(s), please follow the instructions provided in our Returns Tool for your chosen return method. This will tell you what you need to do to complete your return. Please ensure y"
+    "r a refund using our Returns Tool The parcel should contain the items you want to return, in their original condition, as well as your original delivery note with the returns section fully completed. Unfortunately, we don’t offer free postal returns – you’ll need to pay for the postage unless you’re returning a faulty or damaged item. When returning your item(s), please follow the instructions provided in our Returns Tool for your chosen return method. This will tell you what you need to do to complete your return. Please ensure y",
+    "eox Hush Puppies Regatta ToeZone Search product, brand or code Home Customer Services Returns & Cancellations RETURNS & CANCELLATIONS 🎁 Extended Christmas Returns Shop with confidence this Christmas. Matalan-branded items purchased between 1 October and 31 December can be returned with proof of purchase until 31 January 2027 for a refund or exchange. Third-party branded items are excluded. Our Returns Policy Changed your mind? Don’t worry, you can return items in store or by courier using our Returns Tool. Click here to access our Returns Tool. T"
    ],
    "read": "2026-12-26",
    "url": "https://www.matalan.co.uk/c/customer-services/returns-cancellations/"
@@ -181,17 +372,37 @@
   "myer": {
    "excerpts": [
     " policy including the change of mind limits do not exclude or replace your rights under Consumer Guarantees of the Australian Consumer Law, regulations or otherwise as required by law. Change of Mind If you have changed your mind, we may offer you a refund provided that the refund: Is made within 30 days of purchase (or end of January for items purchased in November or December) You are able to provide satisfactory proof of purchase The merchandise is in saleable condition, that is it is unworn or unused with all original sealed packaging or tags attached and where the produ",
-    "ucts sent from Azura reborn, Green gadgets, and Samsung MUST be returned directly to the seller, and cannot be processed through a MYER store or the MYER returns portal. Excluded change of mind items Please choose carefully when purchasing merchandise designated as a clearance item (either marked as clearance or reduced to clear) as change of mind returns will not be accepted. Subject to availability, an exchange for an identical item (same style, model etc) may be provided. Returns and exchanges will not be provided on the following types of merchandise unless the product"
+    "ucts sent from Azura reborn, Green gadgets, and Samsung MUST be returned directly to the seller, and cannot be processed through a MYER store or the MYER returns portal. Excluded change of mind items Please choose carefully when purchasing merchandise designated as a clearance item (either marked as clearance or reduced to clear) as change of mind returns will not be accepted. Subject to availability, an exchange for an identical item (same style, model etc) may be provided. Returns and exchanges will not be provided on the following types of merchandise unless the product",
+    "less damaged or faulty. | Choose carefully when making your purchase as items marked as Clearance cannot be returned or exchanged unless damaged or faulty. | Shop with confidence this festive season. For purchases made in November and December, the returns period is extended until 31 January the following year, giving you more time to return most items for a refund or exchange. Online purchases can be returned online or at any Myer store for a refund only. In-store purchases can be returned to any Myer sto"
    ],
    "read": "2026-12-26",
    "url": "https://www.myer.com.au/content/returns-policy"
   },
   "new-look": {
    "excerpts": [
-    "dard 14-day return policy still applies to sale items. Returning an unwanted item? We hope you love what you've ordered, but if you're not 100% satisfied with any item, we've made our returns simple: You can return your item within 28 days, including items purchased with promotional discounts. (Your 28 days start from the date on your receipt, or from the date when you received/collected any items you bought online). Returning Online Sale Items Notify us within 14 days of receiving your order, you then have another 14 days to return the items to us. Log into our returns portal to start your return. You’ll find the link here. Please note: In-store sale items can be exchanged only, within 14 days of receipt, at any New Look store. Items must be unworn and in their original condition, with tags. Items must be returned with a valid order number or receipt. All refunds will be issued to the original method of payment and in the o"
+    "dard 14-day return policy still applies to sale items. Returning an unwanted item? We hope you love what you've ordered, but if you're not 100% satisfied with any item, we've made our returns simple: You can return your item within 28 days, including items purchased with promotional discounts. (Your 28 days start from the date on your receipt, or from the date when you received/collected any items you bought online). Returning Online Sale Items Notify us within 14 days of receiving your order, you then have another 14 days to return the items to us. Log into our returns portal to start your return. You’ll find the link here. Please note: In-store sale items can be exchanged only, within 14 days of receipt, at any New Look store. Items must be unworn and in their original condition, with tags. Items must be returned with a valid order number or receipt. All refunds will be issued to the original method of payment and in the o",
+    "tre CloseX Womens Girls Mens Sale Womens Girls Mens Sale Help Centre Home Return & Refund Our Returns Policy What is your returns policy? Last updated: 04 December 2026 10:52 Extended Festive Returns Any unwanted gifts purchased between the 26th October 2026 and 6th December 2026 can be returned until 3rd January 2027. Please note, our standard 14-day return policy still applies to sale items. Returning an unwanted item? We hope you love what you've ordered, but if you're not 100% satisfied with any item, we've mad"
    ],
    "read": "2026-12-26",
    "url": "https://help-uk.newlook.com/hc/en-gb/articles/360015244592-What-is-your-returns-policy"
+  },
+  "newegg": {
+   "excerpts": [
+    "for 2026). Overview of the Newegg Return Policy If you are surrounded by torn cardboard and packing tape and just need the quick facts, here is a snapshot of how returns work at Newegg. Quick Summary Standard Window: 30 days from the invoice date (not the delivery date). Unopened Items: $0 fee, 100% refund. Opened Items (Non-Defective): Eligible for return, but subject to a 15% to 30% fee for buyer's remorse. Defective Items: 100% refund or replacement, zero fees, an",
+    " Cards (GPUs) 30 Days 15% - 30% Free shipping, $0 fee Monitors (1+ Dead Pixels) 30 Days $0 (Defective replacement) Free shipping, $0 fee Refurbished / Open-Box 30 Days Up to 15% Free shipping, $0 fee Software (Opened) Non-Returnable N/A N/A Custom PC Builds 30 Days 15% - 30% Buyer Pays Return Window & Eligibility To get your return approved on the first try, you must meet Newegg’s strict eligibility requirements. The 30-Day Invo",
+    "strikethrough pricing, and well-documented customer-service/RMA controversies (the 2022 Gamers Nexus investigation) keep its overall trust profile middling. C+ Overall Grade Researched April 24, 2026 Return window 30 days Price matching Yes Trustpilot 3.9 / 5 BBB rating B Loyalty program Eggpoints + Newegg Premier Return Policy C Return window 30 days Holiday extension Yes Restocking fee Up to 15% restocking fee on ce"
+   ],
+   "read": "2026-12-28",
+   "url": "https://thereturnguide.com/blogs/electronics-tech-returns/newegg-return-policy-guide"
+  },
+  "next-uk": {
+   "excerpts": [
+    "sale of the following goods: Order received on: [insert date] Name of customer: [insert] Address of customer: [insert] Signature of customer [if sent on paper] Date: [insert] Returns & Refunds Policy You may cancel or return your online order/purchase within 28 days, starting from the day after the goods were delivered to either (1) your home address; or (2) a store (if you elected for your items to be delivered to store). Please note this returns period is 14 days longer than the consumer law right of cancellation",
+    " and where possible, in the original packaging. If tags have been removed we may be unable to process a refund. You may usually return your goods to a store, or via courier, Evri Parcel Shop or post. Returns via courier, Evri Parcel shop and post are charged at £2.50 per return/collection. If you paid for such order by credit/ debit card, Paypal, Google Pay or Apple Pay, any charges will be deducted from your refund. If you paid using your Next credit account, any charges will be added",
+    "(starting the day after delivery), unless the product is faulty or does not fit the description given. This charge will increase to £60 if you return your item/s 15-30 days after the day of delivery. Gift cards/ eGiftcards/vouchers cannot be returned or exchanged for cash. Returned items which are not in a new or unused condition will not be credited to your account or refunded. This does not affect your right to return faulty items. If you return an item outside of th"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.next.co.uk/terms"
   },
   "nike": {
    "excerpts": [
@@ -199,6 +410,15 @@
    ],
    "read": "2026-12-26",
    "url": "https://www.nike.com/help/a/returns-policy"
+  },
+  "nordstrom": {
+   "excerpts": [
+    "Gift Cards: Gift cards can't be returned. Balsam Hill: Returns/exchanges are accepted within 30 days of purchase or prior to December 25 (whichever comes first). Please call Nordstrom customer care at 1.888.282.6060 to request a return shipping label.",
+    "Returns and exchanges of CHANEL items purchased from any authorized CHANEL location within a Nordstrom store* will be accepted in original, unworn, and saleable condition within 14 days of purchase with original documentation.",
+    "Is there a time limit? What if the item is worn? We will do our best to take care of customers and deal with them fairly; we ask that our customers treat us fairly as well. From time to time we may not accept a return. There are no time limits for returns or exchanges."
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.nordstrom.com/browse/services/return-policy"
   },
   "office-depot": {
    "excerpts": [
@@ -214,6 +434,15 @@
    "read": "2026-12-26",
    "url": "https://www.officeworks.com.au/information/policies/return-policy"
   },
+  "old-navy": {
+   "excerpts": [
+    "n 23, 2027 🎄 Macy's 30 days Jan 31, 2027 🎄 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Returns and exchanges must be made within 30 days of the delivery date (online) or purchase date (in store). Encore Premier members signed in or identified by phone at purchase can return up to 45 days; All-Access Cardmembers up to 60 days. After day 30 you get a Merchandise Return Card instead of a refund. Old Navy holiday return policy (2026) Items bought online or in stores October 15 – December 24 can be returned through January 15 of the next year, or 30 days from delivery/purchase — whichever is later. Proof of purchase required. Third-party seller items are excluded. Bought on Black Friday, November 27, 2026 (most items): last day to return is Fri, Jan 15, 2027. Bought December 20, 2026 (most item",
+    "urn is Tue, Jan 19, 2027. Holiday shopping? Every store's 2026 holiday return deadline → Condition & exceptions Items must be unwashed and unworn. Damaged or defective items can be returned any time. Final sale items and Encore Market items can't be returned or exchanged. Old Navy Beauty Co products: in store only, and not if opened or used. Kid's Guarantee: girls' and boys' clothing and shoes with a manufacturing defect can be returned in store up to 1 year from purchase. Where to return Returns and exchanges are free, by mail or in store. Online orders can be returned in store, except items marked \"return by mail only,\" third-party seller items, and marketplace order",
+    "price drop USDUnited States Bought from Old Navy? Pricemend checks your receipt and tells you if it is cheaper now, before the return window closes. Get Pricemend on the App Store. What Old Navy says Returns/exchanges must be returned within 30 days of the delivery date (online purchases) or date-of-purchase (in store purchases). Read from Old Navy's own returns page (source) on 2026-12-04. The details Days to return 30 days Refunds a price drop Not stated The window runs from The day it arrived Return shipping $6 by mail for"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/old-navy-return-policy/"
+  },
   "petsmart": {
    "excerpts": [
     "defective items Product recalls Help Return Policy Return Policy At PetSmart, your satisfaction is important to us. We've made our return process as simple and convenient as possible. Important Notes Items eligible for returns are accepted within 60 days of purchase. Treats Rewards points redeemed toward a purchase will be forfeited when the item is returned. Returns will deduct any Treats Rewards points earned from the original purchase. PetSmart reserves the ri"
@@ -227,6 +456,15 @@
    ],
    "read": "2026-12-26",
    "url": "https://www.rebelsport.com.au/help-centre/refunds-and-returns"
+  },
+  "rei": {
+   "excerpts": [
+    "wn return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window REI's 100% satisfaction guarantee: return a purchase for a replacement or refund — with a few exceptions — within 1 year of the purchase date if you're an REI Co-op Member, or within 90 days if you're not. Outdoor electronics: 90 days for everyone. Final sale: in-store Re/Supply used gear, REI Co-op Memberships, lift tickets, passes and gift cards. REI holiday return policy (2026) REI's official return policy doesn't list a holiday extension, so holiday purchases follow the normal window: 90 days. Bought on Black Friday, November 27, 2026 (all ",
+    "/Supply stores can't take returns. In store: bring the item with its packaging and tags (if you have them) to the customer service desk. Cash purchases of $500 or more are refunded by check. By mail: $7.99 is deducted from your refund for standard packages using REI's prepaid label. Store purchases returned by mail are refunded by check. No exchanges by mail. Gifts Bring a gift receipt or proof of purchase to any REI store. Gifts returned by mail are refunded by check to the gif",
+    "ls you when you are owed the difference. Get Pricemend on the App Store. What REI says If you are not satisfied with your purchase, you can return it for a replacement or refund—with a few exceptions—within one (1) year of the purchase date if you are an REI Co-op Member or within 90 days of your purchase if you are not a member. If you find a purchased item at a lower price, you can request a price adjustment. Requests are honored within 14 days of the original purchase date. We do not price match with competitors. Read from"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/rei-return-policy/"
   },
   "river-island": {
    "excerpts": [
@@ -249,6 +487,16 @@
    ],
    "read": "2026-12-26",
    "url": "https://www.screwfix.com/help/returns"
+  },
+  "sephora": {
+   "excerpts": [
+    "set limit Hollister 30 days Jan 31, 2027 🎄 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window New or gently used products returned within 30 days of purchase get a full refund to your original payment method, in most cases. You need proof of purchase. Products don't have to be unopened. Sephora's policy covers new or gently used items, so something you tried and didn't like still qualifies inside the 30 days. Sephora.co",
+    "them to a store. This policy covers purchases made on or after April 24, 2025. Sephora last updated its returns page on September 2, 2026. Sephora holiday return policy (2026) Holiday returns (2026): purchases made October 30 – December 31, 2026 can be returned or exchanged until January 31, 2027. Within 30 days with a receipt you still get a refund to your original payment. After that, a holiday return is an exchange, a Sephora merchandise credit in store, or online credit for a Sephora.com o",
+    "against 1 official source Dec20 Next review Dec 20, 2026Updated Nov 22, 2026 Published by ReturnClerk Policy changed? Report a change Quick answer 30days from purchase for new or gently used products Sephora accepts new or gently used products for a full refund to your original payment method within 30 days of purchase in most cases, and you need proof of purchase to complete the return 1. Sephora.com orders can go back free by mail with a prepaid label or to a Sephora store, while store, pickup and delivery-app purchases must b",
+    "rs Free returns by mail with the prepaid label or at a Sephora store1 Mail return processing Up to 30 days1 Holiday purchases (Oct 30–Dec 31, 2026) Exchange or credit if returned by January 31, 20271 Final sale Gift cards, certain Sephora Favorites kits, some intimate care items1 Sephora at Kohl's purchases Return to Kohl's, not to Sephora1 On this page Sephora return rules at a glance Sephora holiday returns for 2026 Returning a Sephora.com order Store, pickup and delivery-"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/sephora-return-policy/"
   },
   "shein": {
    "excerpts": [
@@ -283,12 +531,74 @@
    "read": "2026-12-26",
    "url": "https://www.temu.com/return-and-refund-policy.html"
   },
+  "tesco": {
+   "excerpts": [
+    "g a refund if you've changed your mind Getting a refund if you've changed your mind Published 28 February, 2024Updated 11 November, 2025 We’d like you to be happy with everything you buy from us. But if you change your mind, you can return the product with your proof of purchase within 30 days, and we’ll happily offer a replacement or refund. Please be aware that some products have different return limits and exceptions if you change your mind. To find the returns requirements and instructions for your product, please read the relevant FA",
+    "eturning F&F clothing, electronics, home entertainment and mobile products Returning F&F clothing Returning F&F clothing Published 28 February, 2024Updated 17 December, 2025 If you bought it in-store You can return F&F Clothing bought in-store within 30 days of purchase to any of our larger stores. Just bring your proof of purchase and head to the customer service desk. Items should be: Unworn (except for trying them on) In a sellable condition In their original packaging with tags attached Thi",
+    "r products. If you bought it online For F&F Clothing bought online, see our F&F Clothing online FAQs. Our 1-year quality guarantee for school uniforms We want your school uniforms to last. That’s why all our school uniform products - including school shoes - come with a 1-year quality guarantee. If you’re not happy with the quality, bring the item and your proof of purchase to any of our larger stores within a year for an exchange or refund. Our guarantee covers: Manufacturing or workmanship",
+    "chased the item from a Tesco Express, you can return it at any Tesco store. If you purchased it from a Tesco Extra or Tesco Superstore, it can only be returned to an Extra or Superstore. Please note, we don't accept returns for chilled and frozen products if you've changed your mind. But you can return other perishable food products if they're returned within their 'use by' or 'best before' date. If you purchased any of our home products and they become faulty within 12 months of",
+    " return it in-store if it's unused and sealed. Please bring your proof of purchase to receive a refund or exchange. We can't accept returns for unsealed or used products, if you've changed your mind. Gaming software cards If you've changed your mind about your purchase, unfortunately we can't accept any returns. This doesn't affect your legal rights. Faulty or damaged products Please see the FAQ section 'How to return faulty products' for more information. If your product is faulty or damaged, this does not "
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.tesco.com/help/pages/return-and-refund-faqs/what-to-know-if-you-change-your-mind-about-a-purchase/getting-a-refund-if-you-ve-changed-your-mind"
+  },
+  "tj-maxx": {
+   "excerpts": [
+    "c 27, 2026 JCPenney 60 days Jan 31, 2027 🎄 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Store purchases: return with your register receipt within 30 days for an exchange or a refund to your original payment. After 30 days, with a gift receipt, or without a receipt, you get merchandise credit only. Non-receipted returns need a government photo ID. Online orders: 40 days from your order date, unless your shipping confirmation email says otherwise. TJ Maxx holiday return policy (2026) Store purchases made October 4 – December 24, 2026: returnable through January 25, 2027. Online purchases made October 4 – December 24, 2026: returnable through February 4, 2027. Gift returns with a receipt get store credit. Bought on Black Friday, November 27, 2026 (store purchase — refund with receipt): last day to return is Mon, Jan 25, 2027. Bought December 20, 2026 (store purchase — refund with receipt): last day to return is Mon, Jan 25, 2027. Holiday shopping? Every store's 2026 holiday return deadline → Where to return & fees Returns are free in store. Mail returns cost $11.99 per package, taken out of your refund, and must reach the warehouse within 40 days of your order date. TJ Maxx items go back to TJ Maxx only — not Marshalls or other sister stores. Good to know Used, worn or unsellable items aren't accep",
+    "26against 3 official sources Dec15 Next review Dec 15, 2026Updated Nov 16, 2026 Published by ReturnClerk Policy changed? Report a change Quick answer 30days with a valid register receipt for a refund TJ Maxx refunds store purchases returned with a valid register receipt within 30 days, and online orders returned within 40 days of the order date (a mail return has to reach the warehouse by then) 12. For store purchases, returns over 30 days, with a gift receipt or without a receipt get merchandise credit instead of a refund, and no-receipt r"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/tj-maxx-return-policy/"
+  },
+  "tk-maxx": {
+   "excerpts": [
+    "axx Returns Policy The TK Maxx return policy for online returns states that you’ll need to return your item within 28 days of the despatch of your order, with your despatch note as proof of purchase. The TK Maxx UK returns policy for items bought in store is 28 days from purchase, with the receipt as proof of purchase. Any TK Maxx UK returns item must be unused and in its original condition with packaging and labels intact. All tags should still be attached. Customised or hygiene-sealed items are not returnable unl",
+    "Return Policy 2026 | Complete Guide to Easy Returns Purchased something from TK Maxx and didn’t end up liking it? Well, don’t worry because TK Maxx got you. You can return your items back to TK Maxx. The return window at TK Maxx is 28 days from the purchase or delivery date. You can return to the physical TK Maxx store and by post. A prepaid restocking fee for return shipping will be deducted from your refund unless you send back a damaged or defective item. TK Maxx will"
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.parcel2go.com/returns/tkmaxx"
+  },
+  "tu-sainsburys": {
+   "excerpts": [
+    "efunds & exchanges I’ve changed my mind – can I return an item bought from Tu.co.uk? Of course. We want you to be happy with your purchase, but we understand that sometimes things aren’t quite right. If you’ve changed your mind about an item bought online from Tu.co.uk, you can return it within 30 days of receiving it for a full refund. Items bought between 23 September and 25 December 2026 can be returned up to 31 January 2027. To get a full refund under this policy, please return items unworn and unused, with tags and labels attached, in their original packaging where possible. You also have a legal right to cancel. You ca",
+    "w do I return an item, and is there a cost?” below. We'll refund you within 14 days of agreeing that you're entitled to a refund. These rights are in addition to our 150-day school uniform guarantee. If you're not satisfied with the quality of any school uniform, including footwear, you can exchange it or get a refund within 150 days, as long as you have your proof of purchase (such as your order confirmation or receipt) How do I return an item, and is there a cost? In store returns are free Collected from an Argos store: return "
+   ],
+   "read": "2026-12-28",
+   "url": "https://tuclothing.sainsburys.co.uk/help/returns-and-refunds"
+  },
+  "ulta": {
+   "excerpts": [
+    " 2027 Sam's Club No set limit No set limit Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Most new or gently used products can be returned within 30 days of the original purchase date for a refund to your original form of payment. Returns made 31–60 days after the original purchase date get a merchandise credit instead. Returns must include all original components. Ulta Beauty holiday return policy (2026) Ulta Beauty extends returns for the holidays: purchases made Nov 1 – Dec 31, 2026 can be returned until January 31, 2027. Bought on Black Friday, November 27, 2026 (refund to your original payment): last day to return is Sun, Jan 31, 2027. Bought December 20, 2026 (refund to your original payment): last day to return is",
+    "r any return, and may limit returns it suspects are abusive. With a gift receipt (within 60 days), you can exchange for a product of equal or lesser value or get merchandise credit. Can't be returned Gift cards, wigs and hair extensions bought through an Ulta Beauty salon, and intimate wellness devices. Mini capsules must be unopened and sealed to be returned. Mail returns & refund timing Ulta.com orders can be returned in store or by mail. By mail, you pay the return shipping. Paid with an Ulta gift card? The refund comes back as a new Ulta gift card. Card refunds can take 7–10 days to show up after your refund email. Ulta Beauty return policy FAQ How long do you have to r",
+    "drop USDUnited States Bought from Ulta Beauty? Pricemend checks your receipt and tells you if it is cheaper now, before the return window closes. Get Pricemend on the App Store. What Ulta Beauty says You can return most new or gently used products within 30 days of the original purchase date for a refund to the original form of payment, subject to refund restrictions below. Returns made from 31-60 days of the original purchase date are eligible for a merchandise credit. Read from Ulta Beauty's own returns page (source) on 2026-12-0"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/ulta-return-policy/"
+  },
   "under-armour": {
    "excerpts": [
     "outube UA Social Instagram Facebook X Youtube © 2026 Under Armour®, Inc. Privacy Policy Terms & Conditions Armour Access Terms US and California Privacy Policy 3.29.7 Close Dialog Returns & Exchanges Returns for items purchased from UnderArmour.com, app, or Brand House and Factory House store locations are FREE within 90 days with proof of purchase. Exchanges are accepted for UA.com and app. Heads Up: If you need to return items from different orders, a separate label and package must be used for each order. Purchase Location Select Select Under"
    ],
    "read": "2026-12-26",
    "url": "https://www.underarmour.com/en-us/returnlabel/"
+  },
+  "uniqlo": {
+   "excerpts": [
+    "27 Kohl's 90 days (120 w/ perk) Feb 25, 2027 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. Store purchases Return to any UNIQLO store within 30 days of purchase, with your original receipt. Refunds go back to your original payment; gift receipt returns get a store gift card. Items must be new, unused, unwashed, with all tags attached. Packaged items can be returned opened, as long as th",
+    " only — stores can't process them (unless you used Pay In-Store, which goes back to that store). Online exchanges (same item, different size or color) cost a $7 return shipping fee. Can't be returned Used, washed, damaged, hemmed or altered items, final sale items, undergarments, items missing accessories, and RE.UNIQLO used or repaired clothing. Returns must be made in the country of purchase. Uniqlo return policy FAQ How long do you have to return something to Uniqlo? 30 days — online orders count from the ship date. Return to any UNIQLO st",
+    " Overview of Uniqlo Return Policy For shoppers in a hurry, here is the essential breakdown of the Uniqlo return rules for 2026. Keep this chart handy before you make your next purchase. Topic Details Return Window 30 days from the purchase date (in-store) or order date (online). Eligible Items Must be unwashed, unworn, and have all original tags securely attached. Return Methods In-store (for in-store purchases), online portal/mail-in (for online purchases). Refund Methods O"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/uniqlo-return-policy/"
+  },
+  "victorias-secret": {
+   "excerpts": [
+    "026; 🎄 = holiday extension. The return window Anything you don't love — including sale and clearance items and gifts — can be returned or exchanged if it's unwashed, unworn and in original condition. Store purchases: within 30 days of purchase with a valid receipt, you get a refund to your original payment or an exchange. Online orders: 30 days from the date your order ships, refunded to your original payment. Online orders can be returned in store; original shipping isn't refunded. Victoria's Secret holiday return po",
+    "s. Non-receipted exchanges are limited to $250 in 90 days (defective items excluded) and need a government-issued ID. Good to know Items with the sewn-in garment tag cut or removed can't be returned. Gift cards can't be returned or cashed out unless the balance is under $10. One-time in-store price adjustment within 14 days of purchase, with your original receipt. Amazon and TikTok Shop orders follow those apps' return policies. Victoria's Secret return policy FAQ How lo",
+    "he date your order ships Victoria's Secret accepts returns and exchanges on any item, including sale and clearance merchandise and gifts, as long as it's unwashed, unworn and in original condition 1. Online orders have 30 days from the date the order ships 1, and store purchases 30 days from the purchase date with a valid receipt 2. After 30 days or without a receipt, you can only exchange 3, and exchanges without a receipt are capped at $250 per 90 days, not counting defective items 3. Online orders 30 days1 Store purchases "
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/victorias-secret-return-policy/"
   },
   "walmart": {
    "excerpts": [
@@ -297,12 +607,29 @@
    "read": "2026-12-26",
    "url": "https://www.walmart.com/cp/returns/1231920"
   },
+  "wayfair": {
+   "excerpts": [
+    ") Feb 25, 2027 Amazon 30 days Dec 27, 2026 Main window = each store's window for most purchases, from its own return policy. Black Friday = November 27, 2026; 🎄 = holiday extension. The return window Wayfair accepts returns for most items within 30 days of delivery, in original, undamaged condition. If the item came disassembled, send it back disassembled. Mattresses: a 100-night trial — free return for store credit, or $49–$99 for a refund to your original payment. Not for toppers, crib, air or open-box mattresses. Large appliances: within 48 hours of delivery, not installed, in the original packaging. A manufacturer restocking fee may apply. Wayfair holiday return policy (2026) Anything bought November 1 – December 31 (except appliances) can be returned until January 31. Bought on Black Friday, November 27, 2026 (most items): last day to return is Sun, Jan 31, 2027. The clock starts when it arrives, so a shipped order gets a few more days. Bought December 20, 2026 (most items): last day to return is Sun, Jan 31, 2027. Holiday shopping? Every store's 2026 holiday return deadline → Fees & refunds You generally pay return shipping, taken out of your refund — it depends on the item's size, weight and your location. Original delivery fees aren't refunded. No return shipping fee if you drop off at a Wayfair store, or for Wayfair Rewards members and Wayfai",
+    "turns. No direct exchanges — return for store credit and reorder. Refunds start once the item reaches Wayfair: store credit in about 24 hours, original payment in 3–5 business days. Can't be returned Open-box and clearance items, gift cards, made-to-order or personalized items, live plants, swatches, items marked non-returnable, Consolidated Delivery items, and certain hazardous goods. Discounted bundles must be returned whole. Wayfair return policy FAQ How long do you hav",
+    "hases may have until Jan. 31, 2027. Here's how it all works. Published 6 days 23 hr ago BY: JULIE RAMHOLD Senior Editor: Home, Beauty, & Style Expert Prices and offers last checked December 18, 2026. Wayfair allows returns on most items within 30 days of delivery, as long as they're in their original, undamaged condition. You usually pay return shipping, and the cost will come out of your refund, but there are a few ways around it. Mattresses, large appliances, and holiday purchases follow different rules, and we cove"
+   ],
+   "read": "2026-12-28",
+   "url": "https://receiptreaper.com/wayfair-return-policy/"
+  },
   "zappos": {
    "excerpts": [
     "ARD SHIPPING: 3-5 business day shipping (shipping in 5 business days or less) RETURNS FREE RETURNS: ANYWHERE in the United States including US territories and military APO/FPO addresses RETURN POLICY Merchandise must be returned within 60 days in new condition. Merchandise must not be worn, used, altered, or washed and in its original packaging with all tags attached, including seals and security tags. Returns must not be damaged, incomplete, or contain items that don't match the original order. Footwear must include the original shoe box in its original condition, without packing tape or postal labels. Final Sale items are not eligible to be returned. Returns that do not comply with this return policy may not be eligible for a refund or could result in a restocking fee up to 50% of the item price. Note that an item cannot be sent back to you after it has been returned. How To Initiate A Return Start your return online: Go to your Order History within your account within 60 days of receiving yo"
    ],
    "read": "2026-12-26",
    "url": "https://www.zappos.com/c/shipping-and-returns"
+  },
+  "zara": {
+   "excerpts": [
+    "your items. In this article CONDITIONS TO COMPLETE A RETURN RETURN AT A ZARA STORE RETURN AT A DROP OFF POINT CONDITIONS TO COMPLETE A RETURN The return must be handled within the established period: Online purchase: you have 30 days from the shipment date of your order. Purchase at a store: you have 30 days from the purchase date. The items need to be in their original condition and with all their labels. You must make the return in the same market/region where you made the purchase. Remember: you will find the final date you ",
+    "ara store. Remember: if you are not able to visit the store, you can have someone else do so for you. RETURN AT A DROP OFF POINT You can return your items by leaving your package at a delivery point. The cost per return request is $ 4.95 which will be subtracted from your refund. If you made the purchase as a registered user, you can request the return in the Returns section of your account. If you have made your purchase as a guest, you can request a return by clicking the \""
+   ],
+   "read": "2026-12-28",
+   "url": "https://www.zara.com/us/en/help-center/HowToReturn"
   }
  },
  "recorded_at": "2026-12-26T00:00:00Z"

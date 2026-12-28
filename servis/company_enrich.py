@@ -3,11 +3,13 @@
 import re
 from urllib.parse import urlparse
 
-from teras import sebutan, syarikat
+from teras import profil, syarikat
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
+from teras.wikidata import FACTS as ORGANISATION
+from teras.wikidata import asked_of, body_of
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = (
     "The company is looked up in Wikidata by name (for a web domain, by the name in the domain, and the item must list that domain as its official "
     "website, P856). Only items that read as organisations (employees P1128, industry P452, headquarters P159 or website P856) are taken, and those that hold "
@@ -17,49 +19,11 @@ METHOD = (
 )
 WHY_DISTINCT = "Gives the date of every employee count, proves a domain against the item's official website, and leaves unknown fields empty instead of guessing."
 EXAMPLE = "How many employees does Stripe have?"
-DOMAIN = re.compile(r"(?<![\w@.-])(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?:/\S*)?", re.I)
-RUN = re.compile(r"(?<![\w'’.-])[A-Z0-9][\w&'’.-]*(?:\s(?:(?:of|and|de|the|&)\s){0,2}[A-Z0-9][\w&'’.-]*)*")
-MORE = re.compile(r"\b(more than|over|above|at least|at most|fewer than|less than|under|below)\s+"
-                  r"(\d[\d,]*(?:\.\d+)?)\s?(k|thousand|million)?\s+(?:employees|people|staff|workers)\b", re.I)
-IN_YEAR = re.compile(r"\b(?:in|during|at the end of|as of)\s+(?:[A-Z][a-z]+\s+)?((?:19|20)\d\d)\b")
-STAFF = re.compile(r"\b(?:employ\w*|staff|headcount|people|workers|workforce|how (?:big|large)|size)\b", re.I)
-IN_PLACE = re.compile(r"\b(?:in|within)\s+(?:the\s+)?([A-Z][A-Za-z]+(?:\s[A-Z][a-z]+){0,2})")
-SEAT = re.compile(r"\b(?:headquarter\w*|head office|based|where|city|country)\b", re.I)
-ORGANISATION = ("P1128", "P452", "P159", "P856")
 
 
 def host(url):
     name = (urlparse(url if "//" in url else f"https://{url}").hostname or "").lower()
     return name[4:] if name.startswith("www.") else name
-
-
-def subject(ask, rule):
-    """(text to search, domain or None)."""
-    text = ask.get("company") or ask.question
-    domain = DOMAIN.search(text)
-    if domain and "." in domain[1] and not domain[1][0].isdigit():
-        return domain[1].lower().split(".")[-2], domain[1].lower().removeprefix("www.")
-    if ask.get("company"):
-        return ask.get("company").strip(), None
-    dropped, names = set(rule["not_names"]) - {"of", "and"}, []
-    text = sebutan.without_adjectives(text)
-    for run in RUN.finditer(text):   # a comma or a word in small letters ends a name: "Acme Group, the Swiss maker" is Acme Group
-        part, placed = [], bool(re.search(r"\b(?:in|from)\s+$", text[: run.start()]))
-        for word in [*run.group().split(), ""]:
-            if word and word.lower().strip("?.,'’") not in dropped:
-                part.append(word)
-                continue
-            name = re.sub(r"(?:'s|’s)$", "", " ".join(part).strip(" ?.,")).strip()
-            if name and name.lower() not in sebutan.countries():
-                names.append((not placed, len(name), name))
-            part = []
-    if not names:  # a question names a company with a capital letter; "does it have" names none
-        return "", None
-    return max(names, key=lambda row: row[:2])[2], None
-
-
-async def asked_of(client, **params):
-    return await client.fetch("wikidata", params=params | {"format": "json"})
 
 
 async def around(client, places, rule):
@@ -91,32 +55,18 @@ def seat(places, near, labels):
     return " and ".join(f"{name}, {country}" if country else name for name, country in written)
 
 
-def compared(question, count):
-    """"Yes. " or "No. " for "does it have more than 100,000 employees?", else nothing."""
-    found = MORE.search(question)
-    if not found or count is None:
-        return ""
-    limit = float(found[2].replace(",", "")) * {"k": 1e3, "thousand": 1e3, "million": 1e6}.get((found[3] or "").lower(), 1)
-    word = found[1].lower()
-    held = count >= limit if word == "at least" else count <= limit if word == "at most" else count > limit if word in ("more than", "over", "above") else count < limit
-    return "Yes. " if held else "No. "
-
-
-def body_of(reading):
-    """Wikidata answers a refused or lagging request with HTTP 200 and an "error" member: that is a source that did not answer, not an empty result."""
-    body = reading.json()
-    if not isinstance(body, dict) or "error" in body:
-        raise SourceDown("Wikidata refused the request")
-    return body
-
-
 def value(claim):
     return claim["mainsnak"].get("datavalue", {}).get("value")
 
 
+def whole(held):
+    """False for a count that is no whole number: "42.446" employees is 42,446 with a wrong separator, and it is not guessed at."""
+    return not isinstance(held, dict) or "amount" not in held or float(held["amount"]).is_integer()
+
+
 def best(claims):
     """Preferred rank first, then the latest point in time, undated last; deprecated statements never."""
-    usable = [claim for claim in claims if claim.get("rank") != "deprecated" and value(claim) is not None]
+    usable = [claim for claim in claims if claim.get("rank") != "deprecated" and value(claim) is not None and whole(value(claim))]
 
     def when(claim):
         found = next((item["datavalue"]["value"]["time"] for item in claim.get("qualifiers", {}).get("P585", []) if "datavalue" in item), "")
@@ -150,85 +100,146 @@ def chosen(order, entities, name, domain):
     return (organisations[0], "closest") if organisations else (None, None)
 
 
-async def answer(ask, client):
-    rule = ask.options
-    name, domain = subject(ask, rule)
-    if not name or not re.search(r"\w", name):
-        return missing(["the company name or web domain"], EXAMPLE, METHOD)
+def also_named(found, item, name):
+    """True when Wikidata found the item by another name it lists for it ("Infineon" of Infineon Technologies)."""
+    row = next((row for row in body_of(found).get("search", []) if row["id"] == item["id"]), {}).get("match", {})
+    return row.get("type") == "alias" and syarikat.key(row.get("text", "")) == syarikat.key(name)
+
+
+def namesake(found, entities, item, name, how):
+    """Another organisation that the name may well mean, or None: one that Wikidata puts before the item and whose label only adds to the name ("ABB Group" before a Czech
+    "ABB"), or, when no label is the name itself, one of which more is known ("Koninklijke Philips" beside Philips Records)."""
+    rows, key = body_of(found).get("search", []), syarikat.key(name) + " "
+    before = next(at for at, row in enumerate(rows) if row["id"] == item["id"])
+    for row in rows[:before] if how == "name" else rows[before + 1:]:
+        other = entities.get(row["id"], {})
+        names = (other.get("labels", {}).get("en", {}).get("value", ""), row.get("match", {}).get("text", ""))
+        if strength(other) > (0 if how == "name" else strength(item)) and any(f"{syarikat.key(text)} ".startswith(key) for text in names):
+            return other
+    return None
+
+
+async def search(client, name, rule):
+    """(reading, [item number, ...]) in Wikidata's order."""
     found = await asked_of(client, action="wbsearchentities", search=name, language="en", type="item", format="json", limit=rule["candidates"])
-    order = [row["id"] for row in body_of(found).get("search", [])]
-    held = [found]
-    entities = {}
-    if order:
-        detail = await asked_of(client, action="wbgetentities", ids="|".join(order), props="labels|claims", languages="en")
-        held.append(detail)
+    return found, [row["id"] for row in body_of(found).get("search", [])]
+
+
+async def looked_up(client, names, domain, rule):
+    """([(name, item or None, how it was matched)], [readings]): one search for each name, then the items of all of them at once."""
+    held, orders, entities = [], [], {}
+    for name in names:   # one after the other, as Wikidata asks
+        found, order = await search(client, name, rule)
+        held.append(found)
+        orders.append(order)
+    if wanted := dict.fromkeys(qid for order in orders for qid in order):
+        detail = await asked_of(client, action="wbgetentities", ids="|".join(wanted), props="labels|claims", languages="en")
         entities = body_of(detail).get("entities", {})
-    item, how = chosen(order, entities, name, domain)
-    asked = domain or name
-    limits = ["Wikidata is edited by volunteers; a count is as recent as its date.", "Employee counts are company-wide, not for one office or country."]
-    if not item:
-        why = f"no organisation in Wikidata lists {domain} as its official website" if domain else f"no organisation named {name} was found in Wikidata"
-        return reply(
-            f"Not found: {why}. Every field is left empty.",
-            verdict="not_found",
-            method=METHOD,
-            confidence="single",
-            fields={"company": None, "domain": domain, "employee_count": None, "industry": None, "headquarters": None},
-            evidence=[reading.evidence() for reading in held],
-            limitations=limits,
-        )
+    rows = []
+    for name, found, order in zip(names, held, orders, strict=True):
+        item, how = chosen(order, entities, name, domain)
+        how = "alias" if how == "closest" and also_named(found, item, name) else how
+        rows.append((name, item, how))
+        if how in ("name", "closest") and len(names) == 1 and (other := namesake(found, entities, item, name, how)):
+            rows.append((name, other, "namesake"))
+    return rows, [*held, *([detail] if wanted else [])]
+
+
+def facts(item, domain, labels, near, rule):
+    """What the item holds, as the fields of the reply and the counts by year."""
     claims = item.get("claims", {})
     staff = best(claims.get("P1128", []))
-    places = [value(claim)["id"] for claim in best(claims.get("P159", []))[:2]]
-    trades = [value(claim)["id"] for claim in best(claims.get("P452", []))[: rule["max_industries"]]]
-    labels, near = {}, await around(client, places, rule) if SEAT.search(ask.question) else {}   # one request more, so only when it is asked
-    if places or trades:
-        wanted = dict.fromkeys([*places, *trades, *(part for pair in near.values() for part in pair if part)])
-        named = await asked_of(client, action="wbgetentities", ids="|".join(wanted), props="labels", languages="en")
-        held.append(named)
-        labels = {qid: row.get("labels", {}).get("en", {}).get("value") for qid, row in body_of(named).get("entities", {}).items()}
-    label = item.get("labels", {}).get("en", {}).get("value", item["id"])
     sites = [host(value(claim)) for claim in best(claims.get("P856", []))]
-    site = domain if domain else (sites[0] if sites else None)
-    year_asked = next((found[1] for found in IN_YEAR.finditer(ask.question) if STAFF.search(ask.question)), None)
-    of_year = [claim for claim in staff if (year_of(claim) or "").startswith(year_asked)] if year_asked else []
-    staff = of_year or staff
-    count = int(float(value(staff[0])["amount"])) if staff else None
-    year = year_of(staff[0]) if staff else None
-    industry = ", ".join(dict.fromkeys(filter(None, (labels.get(qid) for qid in trades)))) or None
-    headquarters = seat(places, near, labels)
-    partial = bool(year_asked and not of_year)
-    lead = f"{label}{' (' + site + ')' if site else ''}: "
-    if partial:
-        lead = f"Cannot tell for {year_asked}: Wikidata holds no count of that year. {lead}"
-    parts = [
-        (f"{count:,} employees{' in ' + year if year else ' (no date given)'}" if count is not None else "no employee count in Wikidata")
-    ]
-    parts += [f"industry {industry}" if industry else "no industry listed", f"headquarters {headquarters}" if headquarters else "no headquarters listed"]
-    if not STAFF.search(ask.question):   # the asked facts stand first, in the order of the question
-        said = [None, re.search(r"\b(?:industry|sector)\b", ask.question, re.I), SEAT.search(ask.question)]
-        if any(said):
-            parts = [part for _, _, part in sorted((not found, found.start() if found else 0, part) for found, part in zip(said, parts, strict=True))]
-    elif abroad := next((found[1] for found in IN_PLACE.finditer(ask.question) if found[1].lower() in sebutan.countries()), None):
-        lead, partial = f"Cannot tell for {abroad} alone: Wikidata counts the whole company. {lead}", True
-    lead = compared(ask.question, count) + lead if not partial else lead
-    note = {
-        "website": f" Matched because Wikidata lists {domain} as its official website.",
-        "name": "",
-        "closest": f" No item is labelled exactly {name}; this is Wikidata's closest organisation.",
-    }[how]
-    other = re.findall("|".join(rule["not_given"]), ask.question or "", re.I)
+    trades = [value(claim)["id"] for claim in best(claims.get("P452", []))[: rule["max_industries"]]]
+    counts = [(int(float(value(claim)["amount"])), year_of(claim)) for claim in staff]
+    return {"company": item.get("labels", {}).get("en", {}).get("value", item["id"]), "domain": domain or (sites[0] if sites else None),
+            "industry": ", ".join(dict.fromkeys(filter(None, (labels.get(qid) for qid in trades)))) or None,
+            "headquarters": seat([value(claim)["id"] for claim in best(claims.get("P159", []))[:2]], near, labels), "counts": counts}
+
+
+async def answer(ask, client):
+    rule, question = ask.options, ask.question
+    names, domain = profil.subjects(ask, rule)
+    if not names or not re.search(r"\w", names[0]):
+        return missing(["the company name or web domain"], EXAMPLE, METHOD)
+    other, nothing_else = profil.outside(question, rule, domain)
+    beyond = ""
+    if nothing_else:
+        beyond = f"Cannot be told here: this service gives employees, industry, headquarters and website only{', not ' + ' or '.join(other) if other else ''}."
+    limits = ["Wikidata is edited by volunteers; a count is as recent as its date.", "Employee counts are company-wide, not for one office or country."]
+    empty = {"company": None, "domain": domain, "employee_count": None, "industry": None, "headquarters": None}
+    names, unread = names[: rule["max_companies"]], names[rule["max_companies"]:]
+    try:
+        rows, held = await looked_up(client, names, domain, rule)
+        if not rows[0][1] and len(names) == 1 and not domain and len(parts := profil.halves(names[0])) > 1:   # "Nokia and Ericsson" is no company
+            names = parts
+            rows, more = await looked_up(client, names, None, rule)
+            held += more
+        items = [item for _, item, _ in rows if item]
+        places = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P159", []))[:2]]
+        trades = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P452", []))[: rule["max_industries"]]]
+        near = await around(client, places, rule) if profil.SEAT.search(question) else {}   # one request more, so only when it is asked
+        labels = {}
+        if (places or trades) and (len(names) == 1 or profil.SEAT.search(question) or profil.TRADE.search(question)):
+            wanted = dict.fromkeys([*places, *trades, *(part for pair in near.values() for part in pair if part)])
+            words = await asked_of(client, action="wbgetentities", ids="|".join(wanted), props="labels", languages="en")
+            held.append(words)
+            labels = {qid: row.get("labels", {}).get("en", {}).get("value") for qid, row in body_of(words).get("entities", {}).items()}
+    except SourceDown:
+        if not beyond:
+            raise
+        return reply(beyond, verdict="not_covered", method=METHOD, confidence="partial", fields=empty, limitations=limits)
+    evidence = [reading.evidence() for reading in held]
+    absent = [name for name, item, _ in rows if not item]
+    if absent:
+        why = f"no organisation in Wikidata lists {domain} as its official website" if domain else f"no organisation named {' or '.join(absent)} was found in Wikidata"
+    if not items:
+        return reply(f"{beyond} Not found: {why}. Every field is left empty.".lstrip(), verdict="not_covered" if beyond else "not_found", method=METHOD,
+                     confidence="partial" if beyond else "single", fields=empty, evidence=evidence, limitations=limits)
+    years, newest = profil.years(question, client.now().date())
+    found = [facts(item, domain, labels, near, rule) for item in items]
+    lead, lacks = found[0], False
+    twins = rows[-1][2] == "namesake"
+    if twins:
+        told = [profil.one_company(row, question, years, newest)[0] for row in found]
+        text, lacks = f"Two organisations fit the name {names[0]}. {'. '.join(told)}", True
+    elif len(found) > 1:
+        text, lead, lacks = profil.set_beside(found, question, years, newest)
+    else:
+        text, lacks = profil.one_company(lead, question, years, newest)
+    spot = profil.place(question, [*names, *(row["company"] for row in found)])
+    if spot and any(row["counts"] for row in found):
+        text = f"Cannot tell for {spot} alone: Wikidata counts the whole company. {text.removeprefix('Yes. ').removeprefix('No. ')}"
+    if absent:
+        text = f"Not found: {why}. {text}"
+    if unread:
+        text = f"Not looked up: {', '.join(unread)} (at most {rule['max_companies']} companies a question). {text}"
+    text = f"{beyond} {text}, by Wikidata ({', '.join(item['id'] for item in items)}).".lstrip()
+    loose = [name for name, item, how in rows if how == "closest"]
+    if domain:
+        text += f" Matched because Wikidata lists {domain} as its official website."
+    if also := [f"{name} is another name of {item['labels']['en']['value']}" for name, item, how in rows if how == "alias"]:
+        text += f" In Wikidata {' and '.join(also)}."
+    if loose:
+        text += f" No item is labelled exactly {' or '.join(loose)}; this is Wikidata's closest organisation."
     if other:
-        limits = [f"Asked for but not given by this service: {', '.join(dict.fromkeys(word.lower() for word in other))}.", *limits]
+        limits = [f"Asked for but not given by this service: {', '.join(other)}.", *limits]
+        text += "" if beyond else f" Not given here: {', '.join(other)}."
+    count = profil.staff_of(lead, years, newest)[1]
+    gap = bool(beyond or lacks or spot or absent or unread)
+    details = {"companies": [{"company": row["company"], "wikidata_id": item["id"], "employee_count": (held := profil.staff_of(row, years, newest)[1]) and held[0],
+                              "employee_count_date": held and held[1]} for row, item in zip(found, items, strict=True)]} if len(found) > 1 else {}
     return reply(
-        lead + "; ".join(parts) + f", by Wikidata ({item['id']})." + note,
-        verdict="found" if how != "closest" else "closest_match",
+        text,
+        verdict="not_covered" if beyond else "partly_told" if gap else "closest_match" if loose else "found",
         method=METHOD,
-        confidence="single" if how != "closest" and not other and not partial else "partial",
-        fields={"company": label, "domain": site, "employee_count": count, "industry": industry, "headquarters": headquarters},
-        employee_count_date=year,
-        wikidata_id=item["id"],
-        asked=asked,
-        evidence=[reading.evidence() for reading in held],
+        confidence="partial" if gap or loose or other else "single",
+        fields={"company": lead["company"], "domain": lead["domain"], "employee_count": count[0] if count else None, "industry": lead["industry"],
+                "headquarters": lead["headquarters"]},
+        employee_count_date=count[1] if count else None,
+        wikidata_id=items[found.index(lead)]["id"],
+        asked=domain or ", ".join(names),
+        evidence=evidence,
         limitations=limits,
+        **details,
     )

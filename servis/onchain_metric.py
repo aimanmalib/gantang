@@ -1,15 +1,16 @@
 """What an address held, or how many transactions it had sent, at one past block: read from an archive node, in Gwei."""
 
+import asyncio
 import re
 from decimal import Decimal
 
-from teras import batas, ens, evm, lalu, masablok
+from teras import batas, ens, evm, hujunghari, lalu, masablok
 from teras.arah import plain_lead
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = (
     "eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the first "
     "has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block. A date becomes the last block at or before it (UTC). Two "
@@ -112,24 +113,28 @@ def blocks_in(text):
 
 
 async def span(client, sources, chain, question, head, now):
-    """(first block, last block, note) between two times that a question about a change names, or None."""
+    """(first block, last block, note, name of the day) between two times that a question about a change names, or at the two ends of the day, month or year in which
+    something was done; None for any other."""
+    if (whole := hujunghari.within(question, now)) and not BLOCK.search(evm.ADDRESS.sub(" ", question)):
+        first, last = [(await masablok.block_of(client, sources, chain, moment, head))[0] for moment in whole[:2]]
+        return first, last, f"What happened {whole[2]} (UTC) is read from the blocks after {first:,} up to {last:,}.", f" {whole[2]} (UTC),"
     if not CHANGE.search(question) or BLOCK.search(evm.ADDRESS.sub(" ", question)):
         return None
-    days, past = lalu.two(question, now), lalu.asked(question, now)
+    days, past = hujunghari.two(question, now), hujunghari.asked(question, now)
     if not days and past and past.moment and TO_NOW.search(question):
         first, _ = await masablok.block_of(client, sources, chain, past.moment, head)
-        return first, head, f"{past.moment:%Y-%m-%d %H:%M} UTC is read as block {first:,}; the newest block stands for now."
+        return first, head, f"{past.moment:%Y-%m-%d %H:%M} UTC is read as block {first:,}; the newest block stands for now.", ""
     if not days:
         return None
     first, last = [(await masablok.block_of(client, sources, chain, day, head))[0] for day in days]
-    return first, last, f"{days[0]:%Y-%m-%d} and {days[1]:%Y-%m-%d}, 00:00 UTC, are read as blocks {first:,} and {last:,}."
+    return first, last, f"{days[0]:%Y-%m-%d, %H:%M} and {days[1]:%Y-%m-%d, %H:%M} UTC are read as blocks {first:,} and {last:,}.", ""
 
 
-async def change(client, sources, address, pair, chain, native, question, notes, counts):
+async def change(client, sources, address, pair, chain, native, question, notes, counts, when=""):
     """The answer about two blocks: the balance (or, with `counts`, the number of transactions sent) at each and the difference."""
-    (old, sent, first), (new, count, last) = [await read(client, sources, address, block) for block in pair]
+    (old, sent, first), (new, count, last) = await asyncio.gather(*(read(client, sources, address, block) for block in pair))
     before, after = Decimal(old).scaleb(-9), Decimal(new).scaleb(-9)
-    where = f"on {chain.capitalize()} between block {pair[0]:,} and block {pair[1]:,}"
+    where = f"on {chain.capitalize()}{when} between block {pair[0]:,} and block {pair[1]:,}"
     moved = "rose" if after > before else "fell" if after < before else "did not change"
     by = f" by {balance_text(abs(after - before), native, question)}" if after != before else ""
     asked = None if counts else WENT.match(evm.ADDRESS.sub(" ", question))
@@ -184,7 +189,7 @@ async def answer(ask, client):
     if between:
         pair, block = between[:2], between[1]
         notes.append(between[2])
-    past = lalu.asked(ask.question, client.now()) if block is None else None
+    past = hujunghari.asked(ask.question, client.now()) if block is None else None
     if past and past.moment:
         block, _ = await masablok.block_of(client, nodes[chain], chain, past.moment, head)
         notes += [f"{past.moment:%Y-%m-%d %H:%M} UTC is read as block {block:,}, the last one at or before it.", *past.note()]
@@ -207,7 +212,7 @@ async def answer(ask, client):
     native, metric = evm.settings()["chains"][chain]["native"], ask.get("metric").lower()
     wants_count = metric in ("tx_count", "nonce") or (not metric and bool(COUNT.search(ask.question)))
     if pair:
-        return await change(client, nodes[chain], address, sorted(pair), chain, native, ask.question, notes, wants_count)
+        return await change(client, nodes[chain], address, sorted(pair), chain, native, ask.question, notes, wants_count, between[3] if between else "")
     wei, count, reading = await read(client, nodes[chain], address, block)
     gwei = Decimal(wei).scaleb(-9)
     where = f"on {chain.capitalize()} at block {block:,}"

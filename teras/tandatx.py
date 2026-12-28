@@ -1,6 +1,6 @@
 """What a question asks about one transaction besides its risk grade (an approval, a sanctioned party, a failure, a published source), answered with yes or no."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from teras.silang import checksum
 
@@ -12,6 +12,7 @@ APPROVE = re.compile(r"\b(?:approv\w*|allowances?|setapprovalforall)\b", re.I)
 UNLIMITED = re.compile(r"\b(?:unlimited|infinite|unbounded)\b", re.I)
 SANCTION = re.compile(r"\b(?:sanction\w*|ofac)\b", re.I)
 FAILED = re.compile(r"\b(?:fail\w*|revert\w*)\b", re.I)
+WHAT = re.compile(r"\b(?:what|which|who|whom|how much)\b[^?]{0,120}\bapprov\w*", re.I)
 DONE = re.compile(r"\b(?:succeed\w*|success\w*|(?:go|gone|went) through)\b", re.I)
 SOURCE = re.compile(r"\b(?:verified|(?:published|open)[- ]source|source code|published)\b", re.I)
 POISON = re.compile(r"\bpoison\w*", re.I)
@@ -24,13 +25,45 @@ class Facts:
     signals: set
     list_read: bool        # the sanctions list was read
     to_contract: bool
+    names: dict = field(default_factory=dict)   # token contract in lower case -> its listed symbol
 
 
 def short(address):
     return f"{address[:6]}…{address[-4:]}"
 
 
-def approvals(logs):
+def token_of(log, names):
+    """"SHIB (0x95aD…C4cE)" for a listed token, else the short address."""
+    symbol, at = names.get(log["address"].lower()), short(checksum(log["address"].lower()[2:]))
+    return f"{symbol} ({at})" if symbol else at
+
+
+def open_approvals(receipt):
+    """[(signal, event, spender)] of every approval without a limit."""
+    found = []
+    for log in (receipt or {}).get("logs") or []:
+        topics = [topic.lower() for topic in log["topics"]]
+        if len(topics) != 3 or topics[0] not in (APPROVAL, FOR_ALL) or not int(topics[2], 16):
+            continue
+        value = int(log["data"], 16) if len(log["data"]) > 2 else 0
+        if value and (topics[0] == FOR_ALL or value >= 2**255):
+            found.append(("approval_for_all" if topics[0] == FOR_ALL else "unlimited_approval", log, f"0x{topics[2][-40:]}"))
+    return found
+
+
+def to_wallets(seen, receipt, bare, names):
+    """The signals [(name, detail)] with an open approval to an ordinary wallet named as such: a wallet can take the tokens at any moment, no contract rule binds it."""
+    out = dict(seen)
+    for name, log, spender in open_approvals(receipt):
+        if spender in bare and name in out:
+            what = "control over every NFT of" if name == "approval_for_all" else "unlimited approval of token"
+            out[f"{name}_to_wallet"] = (f"{what} {token_of(log, names)} {'given ' if name == 'approval_for_all' else ''}to {short(checksum(spender[2:]))}, an ordinary wallet "
+                                        "without contract code, the usual pattern of approval phishing")
+            del out[name]
+    return list(out.items())
+
+
+def approvals(logs, names=None):
     """([every approval in words], [the ones without a limit]). An event with amount zero, or to the zero address, takes an approval back and is not one."""
     given, wide = [], []
     for log in logs:
@@ -38,7 +71,7 @@ def approvals(logs):
         if len(topics) < 3 or topics[0] not in (APPROVAL, FOR_ALL) or not int(topics[2], 16):
             continue
         value = int(log["data"], 16) if len(log["data"]) > 2 else 0
-        token, spender = short(checksum(log["address"][2:])), short(checksum(topics[2][-40:]))
+        token, spender = token_of(log, names or {}), short(checksum(topics[2][-40:]))
         if topics[0] == FOR_ALL or len(topics) == 4:
             said = f"{'every NFT' if topics[0] == FOR_ALL else 'one NFT'} of {token} to {spender}"
             value = value if topics[0] == FOR_ALL else 1
@@ -54,7 +87,7 @@ def approvals(logs):
 
 def about_approvals(question, facts):
     logs = facts.receipt.get("logs") or []
-    given, wide = approvals(logs)
+    given, wide = approvals(logs, facts.names)
     moved = sum(log["topics"][0].lower() == TRANSFER for log in logs if log["topics"])
     held = f"its receipt holds {moved} token transfer{'' if moved == 1 else 's'}" if moved else "its receipt holds no token transfer either"
     endless = bool(UNLIMITED.search(question))
@@ -67,6 +100,9 @@ def about_approvals(question, facts):
 
 def asked(question, facts):
     """The sentences that answer what is asked with yes or no, "" when the question only asks for the risk."""
+    if WHAT.search(question) and facts.receipt:
+        told = about_approvals(question, facts).split(": ", 1)[1]
+        return told[0].upper() + told[1:]
     if not YES_NO.search(question):
         return ""
     out, seen = [], facts.receipt

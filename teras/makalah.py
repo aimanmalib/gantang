@@ -4,7 +4,7 @@ import html
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 ATOM = {"a": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom", "os": "http://a9.com/-/spec/opensearch/1.1/"}
 
@@ -21,6 +21,23 @@ class Paper:
     first_author: str | None
     found_in: dict = field(default_factory=dict)  # index -> place in its list, from 1
     links: list = field(default_factory=list)
+    authors: list = field(default_factory=list)  # (family name, given names or initials)
+    kind: str | None = None   # "journal article", "preprint" and so on, as the index has it
+    abstract: str = ""
+    cited: dict = field(default_factory=dict)  # index -> how many citations it counts
+    others: list = field(default_factory=list)  # records of the same title that have a DOI of their own
+
+    def families(self):
+        return [family for family, _ in self.authors] or ([self.first_author] if self.first_author else [])
+
+    def by(self, name):
+        """Whether an author has this family name and, when both give one, the same first initial."""
+        asked = title_key(name).split()
+        for family, given in self.authors or [(self.first_author or "", "")]:
+            words, first = title_key(family).split(), title_key(given)[:1]
+            if words and asked[-len(words):] == words and (len(asked) == len(words) or not first or asked[0][0] == first):
+                return True
+        return False
 
 
 def clean(text):
@@ -29,7 +46,17 @@ def clean(text):
 
 def title_key(title):
     plain = "".join(c for c in unicodedata.normalize("NFKD", title.lower()) if not unicodedata.combining(c))
-    return " ".join(re.findall(r"[a-z0-9]+", plain))
+    return " ".join(re.findall(r"[^\W_]+", plain))
+
+
+def venue_key(venue):
+    """"Science (New York, N.Y.)" and "The Science" are "science"."""
+    return re.sub(r"^the ", "", title_key(re.sub(r"\([^)]*\)", " ", (venue or "").replace("&", " and "))))
+
+
+def same_venue(venue, name):
+    held, asked = venue_key(venue), venue_key(name)
+    return bool(held) and (held == asked or (len(asked.split()) > 2 and held.startswith(f"{asked} ")))
 
 
 def doi_of(text):
@@ -67,6 +94,11 @@ def crossref(body, skip_types=()):
                 clean((row.get("container-title") or [""])[0]) or None,
                 author.get("family") or author.get("name"),
                 links=[f"https://doi.org/{row['DOI']}"] if row.get("DOI") else [],
+                authors=[(name, one.get("given") or "") for one in row.get("author") or []
+                         if (name := one.get("family") or one.get("name") or "").strip(" .").lower() != "et al"],
+                kind={"journal-article": "journal article", "posted-content": "preprint"}.get(row.get("type"), (row.get("type") or "").replace("-", " ") or None),
+                abstract=clean(row.get("abstract")),
+                cited={"Crossref": row["is-referenced-by-count"]} if "is-referenced-by-count" in row else {},
             )
         )
     return papers, int(message.get("total-results", len(papers)))
@@ -78,10 +110,23 @@ def europe_pmc(body):
         title = clean(row.get("title"))
         if not title:
             continue
-        author = (row.get("authorString") or "").split(",")[0].strip() or None
+        listed = [one for one in row.get("authorList", {}).get("author", []) if one.get("lastName")]
+        author = listed[0]["lastName"] if listed else (row.get("authorString") or "").split(",")[0].strip() or None
+        venue = row.get("journalTitle") or row.get("journalInfo", {}).get("journal", {}).get("title") or row.get("bookOrReportDetails", {}).get("publisher")
         link = f"https://europepmc.org/article/{row.get('source')}/{row.get('id')}"
         papers.append(
-            Paper(title, doi_of(row.get("doi")), row.get("pubYear"), row.get("journalTitle") or row.get("bookOrReportDetails", {}).get("publisher"), author, links=[link])
+            Paper(
+                title,
+                doi_of(row.get("doi")),
+                row.get("pubYear"),
+                venue,
+                author,
+                links=[link],
+                authors=[(one["lastName"], one.get("firstName") or one.get("initials") or "") for one in listed],
+                kind="preprint" if row.get("source") == "PPR" else "journal article" if row.get("journalInfo") else None,
+                abstract=clean(row.get("abstractText")),
+                cited={"Europe PMC": row["citedByCount"]} if "citedByCount" in row else {},
+            )
         )
     return papers, int(body.get("hitCount", 0))
 
@@ -96,28 +141,59 @@ def arxiv(text):
             continue
         number = re.sub(r"v\d+$", "", link.rsplit("/abs/", 1)[1])
         doi = doi_of(entry.findtext("arxiv:doi", "", ATOM)) or f"{ARXIV_DOI}{number}".lower()
-        author = entry.findtext("a:author/a:name", None, ATOM)
-        papers.append(Paper(title, doi, entry.findtext("a:published", "", ATOM)[:4] or None, "arXiv", author.split()[-1] if author else None, links=[link]))
+        authors = [(name.split()[-1], " ".join(name.split()[:-1])) for one in entry.findall("a:author", ATOM) if (name := one.findtext("a:name", "", ATOM)).strip()]
+        papers.append(
+            Paper(
+                title,
+                doi,
+                entry.findtext("a:published", "", ATOM)[:4] or None,
+                "arXiv",
+                authors[0][0] if authors else None,
+                links=[link],
+                authors=authors,
+                kind="preprint",
+                abstract=clean(entry.findtext("a:summary", "", ATOM)),
+            )
+        )
     total = root.findtext("os:totalResults", "0", ATOM)
     return papers, int(total) if total.isdigit() else 0
 
 
-def merged(lists, smoothing):
-    """Reciprocal rank fusion: a paper scores 1 / (smoothing + place) in every index that lists it; same DOI or same title = same paper."""
-    joined, by_doi, by_title = [], {}, {}
+def one_record(rows):
+    """The readings of one DOI by several indexes as one record: the first reading, with what it lacks taken from the others."""
+    held = replace(rows[0], links=list(rows[0].links), cited=dict(rows[0].cited))
+    for row in rows[1:]:
+        held.year, held.venue, held.kind, held.abstract = held.year or row.year, held.venue or row.venue, held.kind or row.kind, held.abstract or row.abstract
+        held.doi, held.first_author, held.authors = held.doi or row.doi, held.first_author or row.first_author, held.authors or row.authors
+        held.cited |= row.cited
+        held.links += [link for link in row.links if link not in held.links]
+    return held
+
+
+def merged(lists, smoothing, fits=None):
+    """Reciprocal rank fusion: a paper scores 1 / (smoothing + place) in every index that lists it; same DOI or same title = same paper.
+
+    The records of one title keep their own DOI, venue and year. The one that stands for the paper is the record that fits the question best (`fits`), then the journal
+    article, the meeting paper, and anything else (an arXiv paper, a reprint) last, the oldest first; the rest are its `others`."""
+    groups, by_doi, by_title = [], {}, {}
     for index, papers in lists.items():
         for place, paper in enumerate(papers, 1):
-            same = by_doi.get(paper.doi) if paper.doi else None
-            same = same or by_title.get(title_key(paper.title))
-            if same is None:
-                same = Paper(paper.title, paper.doi, paper.year, paper.venue, paper.first_author)
-                joined.append(same)
-            if same.doi is None or (same.doi.startswith("10.48550/") and paper.doi and not paper.doi.startswith("10.48550/")):
-                same.doi = paper.doi or same.doi  # a journal DOI is kept over the arXiv one
-            same.year, same.venue = same.year or paper.year, same.venue if same.venue and same.venue != "arXiv" else paper.venue or same.venue
-            same.found_in.setdefault(index, place)
-            same.links += [link for link in paper.links if link not in same.links]
-            if same.doi:
-                by_doi[same.doi] = same
-            by_title[title_key(same.title)] = same
+            group = (by_doi.get(paper.doi) if paper.doi else None) or by_title.get(title_key(paper.title))
+            if group is None:
+                group = {"found_in": {}, "records": {}}
+                groups.append(group)
+            group["found_in"].setdefault(index, place)
+            group["records"].setdefault(paper.doi or "", []).append(paper)
+            if paper.doi:
+                by_doi[paper.doi] = group
+            by_title[title_key(paper.title)] = group
+    joined, order = [], {"journal article": 0, "proceedings article": 1}
+    for group in groups:
+        for paper in group["records"].pop("", []):   # a reading without a DOI belongs to the record of its year
+            same_year = next((doi for doi, rows in group["records"].items() if paper.year == rows[0].year), paper.links[0] if paper.links else "?")
+            group["records"].setdefault(same_year, []).append(paper)
+        records = [one_record(rows) for rows in group["records"].values()]
+        rank = {id(row): order.get(row.kind, 2 if row.kind or arxiv_number(row.doi) else 1) for row in records}
+        records.sort(key=lambda row: (tuple(-part for part in fits(row)) if fits else (), rank[id(row)], row.year or "9999" if rank[id(row)] == 2 else ""))
+        joined.append(replace(records[0], found_in=group["found_in"], others=records[1:]))
     return sorted(joined, key=lambda paper: -sum(1 / (smoothing + place) for place in paper.found_in.values()))

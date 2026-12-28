@@ -213,6 +213,10 @@ probes:
     source: wikidata
     query: action=wbgetentities&ids=Q478214&props=claims&format=json
     expect: claims
+  wikidata-query:
+    source: wikidata-query
+    query: format=json&query=SELECT%20%3Fn%20WHERE%20%7Bwd%3AQ478214%20wdt%3AP1128%20%3Fn%7D
+    expect: bindings
   crossref:
     source: crossref
     query: query.bibliographic=crispr&rows=1

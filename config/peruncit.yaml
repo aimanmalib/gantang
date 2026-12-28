@@ -1,6 +1,7 @@
-# return-window: the general return window of 40 retailers, each quoted word for word from the retailer's own return-policy page,
-# with the address read and the date. Every quote was checked to be a substring of that page's text on the date given. An exception
-# applies when its words (a regular expression) appear in the question. Change a policy here; the code holds none.
+# return-window: the general return window of 52 retailers (23 more in config/peruncit-2.yaml), each quoted word for word with the address read and the date. An exception applies when its words (a
+# regular expression) appear in the question; `member: true` marks one that needs a membership or card. Change a policy here; the code holds none.
+# holiday: purchases of `from`..`to` go back through `until` when that is later than the usual last day; `not` lists goods the extension leaves out.
+# by_hand: a page that sends a script no text; skrip/semak_dasar.py leaves it out. own_url: the retailer's page refused automated reading or sent no text; `url` and `also` are two independent sites that quote it, and the confidence is lower.
 retailers:
   walmart:
     label: Walmart
@@ -25,8 +26,7 @@ retailers:
     days: 90
     quote: Most unopened items sold by Target in new condition and returned within 90 days will receive a refund or exchange.
     exceptions:
-    - {what: items sold by Target Plus partners, words: target plus, days: 30, quote: Most unopened items sold by Target Plus in new condition and returned within 30 days will
-        receive a refund.}
+    - {what: items sold by Target Plus partners, words: target plus, days: 30, quote: Most unopened items sold by Target Plus in new condition and returned within 30 days will receive a refund.}
     conditions: ['unopened, new condition', receipt (may be denied without one)]
     fee: null
     fee_quote: null
@@ -41,10 +41,8 @@ retailers:
     note: No time limit stated for most merchandise (satisfaction guarantee); limits apply only to listed exceptions.
     quote: 'We guarantee your satisfaction on every product we sell, and will refund your purchase price*, with the following exceptions:'
     exceptions:
-    - {what: 'electronics and major appliances (TVs, computers, phones, cameras, etc.)', words: 'electronics?|appliances?|refrigerators?|fridges?|freezers?|dishwashers?|washing machines?|tvs?|televisions?|projectors?|computers?|laptops?|tablets?|phones?|smartphones?|cameras?', days: 90,
-      quote: 'Costco will accept returns within 90 days (from the date the member received the merchandise) for Televisions, Projectors, Major Appliances'}
-    - {what: recreational carts ordered online, words: '(?:golf |recreational )?carts?', days: 90, quote: 'Recreational Carts ordered online: Costco will accept returns within
-        90 days from the date the member received the product'}
+    - {what: 'electronics and major appliances (TVs, computers, phones, cameras, etc.)', words: 'electronics?|appliances?|refrigerators?|fridges?|freezers?|dishwashers?|washing machines?|tvs?|televisions?|projectors?|computers?|laptops?|tablets?|phones?|smartphones?|cameras?', days: 90, quote: 'Costco will accept returns within 90 days (from the date the member received the merchandise) for Televisions, Projectors, Major Appliances'}
+    - {what: recreational carts ordered online, words: '(?:golf |recreational )?carts?', days: 90, quote: 'Recreational Carts ordered online: Costco will accept returns within 90 days from the date the member received the product'}
     - {what: gift cards and tickets, words: 'gift ?cards?|tickets?', days: null, quote: Gift Card and Ticket items are non-refundable.}
     conditions: []
     fee: null
@@ -73,6 +71,8 @@ retailers:
     quote: In the unlikely event a product is not what you expected, you can return or exchange it with a receipt within 14 days of the date you receive the product from Apple.
     exceptions:
     - {what: gift cards, words: 'gift ?cards?', days: null, quote: Apple Gift Cards cannot be returned.}
+    holiday:
+    - {from: 2026-11-06, to: 2026-12-25, until: 2027-01-08, not: 'financed|carrier', read: '2026-12-28', quote: 'Eligible products at the Apple Store Online that are received between November 6, 2026 and December 25, 2026, may be returned through January 8, 2027.'}
     conditions: [receipt, 'original condition with all parts, accessories and packaging']
     fee: null
     fee_quote: null
@@ -85,14 +85,15 @@ retailers:
     days: 30
     quote: 'Most items sold on Amazon.com can be returned within 30 days of delivery - some exceptions include:'
     exceptions:
-    - {what: Apple and Boost Infinite products (new), words: 'apple|iphones?|ipads?|macbooks?|boost infinite', days: 15, quote: 15 days Apple Brand products and Boost Infinite
-        Brand products sold in new condition}
+    - {what: Apple and Boost Infinite products (new), words: 'apple|iphones?|ipads?|macbooks?|boost infinite', days: 15, quote: 15 days Apple Brand products and Boost Infinite Brand products sold in new condition}
     - {what: 'mattresses, most baby products, select Renewed items', words: 'mattress(?:es)?|baby', days: 90, quote: 90 days Select Amazon Renewed products}
     - {what: 'Amazon Renewed Premium, baby registry gifts', words: renewed premium|baby registry, days: 365, quote: 365 days Amazon Renewed products in "Premium" condition}
+    holiday:
+    - {words: 'apple|iphones?|ipads?|macbooks?|airpods', from: 2026-11-01, to: 2026-12-31, until: 2027-01-15, read: '2026-12-28', quote: 'Apple-branded products purchased between November 1 and December 31, 2026 can be returned through January 15, 2027.'}
+    - {from: 2026-11-01, to: 2026-12-31, until: 2027-01-31, not: 'apple|iphones?|ipads?|macbooks?|airpods', read: '2026-12-28', quote: 'most items purchased between November 1 and December 31, 2026 can be returned through January 31, 2027.'}
     conditions: [original or unused condition]
     fee: restocking fee may apply to opened software/video games and opened collectibles
-    fee_quote: 'Restocking Fee You may be charged a fee when you return an item from any of the following product types: Software and video games that are opened, activated,
-      used, or missing parts.'
+    fee_quote: 'Restocking Fee You may be charged a fee when you return an item from any of the following product types: Software and video games that are opened, activated, used, or missing parts.'
     url: https://www.amazon.com/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKWX7
     read: '2026-12-26'
   nike:
@@ -129,8 +130,7 @@ retailers:
     days: 90
     quote: 'You can return items within 90 days of purchase, with some exceptions:'
     exceptions:
-    - {what: most electronics (depends on seller), words: 'electronics?', days: null, quote: 'The return window for most electronics is 45, 60, or 90 days from the date of
-        purchase depending on the seller.'}
+    - {what: most electronics (depends on seller), words: 'electronics?', days: null, quote: 'The return window for most electronics is 45, 60, or 90 days from the date of purchase depending on the seller.'}
     conditions: ['clothing not worn, washed or damaged, tags/hygiene stickers on']
     fee: first return per order is free; pickup method may cost extra
     fee_quote: Pickup return method may charge for an additional fee.
@@ -143,8 +143,7 @@ retailers:
     days: 30
     quote: Merchandise purchased online at MUJI.us can be returned within 30 days of delivery.
     exceptions:
-    - {what: 'furniture, bedding, innerwear, food (final sale)', words: furniture|bedding|innerwear|underwear|food, days: null, quote: 'Furniture (bed frames, mattresses, sofas,
-        body fit cushions, etc.)'}
+    - {what: 'furniture, bedding, innerwear, food (final sale)', words: furniture|bedding|innerwear|underwear|food, days: null, quote: 'Furniture (bed frames, mattresses, sofas, body fit cushions, etc.)'}
     conditions: [original packaging, unused with original tag]
     fee: shipping and handling fees not refunded
     fee_quote: Shipping and handling fees are not refundable.
@@ -157,8 +156,9 @@ retailers:
     days: 28
     quote: Our standard returns policy is 28 days. This applies to both online and in-store purchases, except Sale items.
     exceptions:
-    - {what: sale items bought online, words: 'sale items?|on sale', days: 14, quote: 'You have 14 days to return Sale items bought online, unless otherwise stated; exclusions
-        apply.'}
+    - {what: sale items bought online, words: 'sale items?|on sale', days: 14, quote: 'You have 14 days to return Sale items bought online, unless otherwise stated; exclusions apply.'}
+    holiday:
+    - {from: 2026-10-22, to: 2027-01-17, until: 2027-01-17, not: 'sale items?|on sale|in the sale', read: '2026-12-28', quote: 'Any full-price items bought on or after 22nd October 2026 can be returned until 17th January 2027'}
     conditions: []
     fee: null
     fee_quote: null
@@ -182,9 +182,10 @@ retailers:
     names: [Dunelm]
     country: GB
     days: 28
-    quote: If you've changed your mind, you can return most unwanted items within 28 days of purchase, as long as they're unused, in their original condition, and you have
-      proof of purchase.
+    quote: If you've changed your mind, you can return most unwanted items within 28 days of purchase, as long as they're unused, in their original condition, and you have proof of purchase.
     exceptions: []
+    holiday:
+    - {from: 2026-10-12, to: 2026-12-24, until: 2027-01-31, read: '2026-12-28', quote: 'Anything purchased between 12th October - 24th December 2026 can be returned until 31st January 2027.'}
     conditions: ['unused, original condition', proof of purchase]
     fee: null
     fee_quote: null
@@ -196,12 +197,12 @@ retailers:
     country: GB
     days: 30
     note: Global Gymshark help-centre page (not country-specific); GB = brand home market.
-    quote: Any unwanted product must be returned within 30 days from when your Gymshark order was delivered (if the order was placed online) or was purchased (if you bought
-      the items in one of our stores).
+    quote: Any unwanted product must be returned within 30 days from when your Gymshark order was delivered (if the order was placed online) or was purchased (if you bought the items in one of our stores).
     exceptions:
     - {what: underwear and swimwear, words: 'underwear|swimwear|swimsuits?|bikinis?', days: null, quote: All Underwear & Swimwear can't be returned for hygiene reasons.}
-    - {what: US/Canada items discounted 60%+ (final sale), words: final sale, days: null, quote: 'In the US and Canada, items with a final discount of 60% or more are ''Final
-        Sale'' and are not eligible for returns, exchanges, refunds, or store credit.'}
+    - {what: US/Canada items discounted 60%+ (final sale), words: final sale, days: null, quote: 'In the US and Canada, items with a final discount of 60% or more are ''Final Sale'' and are not eligible for returns, exchanges, refunds, or store credit.'}
+    holiday:
+    - {from: 2026-11-01, to: 2027-01-01, until: 2027-01-31, read: '2026-12-28', quote: 'Purchases made between 1st November 2026 and 1st January 2027 can be returned up until 31st January 2027.'}
     conditions: ['unworn, unused, unwashed', care label not removed]
     fee: null
     fee_quote: null
@@ -212,11 +213,11 @@ retailers:
     names: [Myer, MYER]
     country: AU
     days: 30
-    quote: 'If you have changed your mind, we may offer you a refund provided that the refund: Is made within 30 days of purchase (or end of January for items purchased in
-      November or December)'
+    quote: 'If you have changed your mind, we may offer you a refund provided that the refund: Is made within 30 days of purchase (or end of January for items purchased in November or December)'
     exceptions:
-    - {what: clearance items, words: clearance, days: null, quote: Please choose carefully when purchasing merchandise designated as a clearance item (either marked as clearance
-        or reduced to clear) as change of mind returns will not be accepted.}
+    - {what: clearance items, words: clearance, days: null, quote: Please choose carefully when purchasing merchandise designated as a clearance item (either marked as clearance or reduced to clear) as change of mind returns will not be accepted.}
+    holiday:
+    - {from: 2026-11-01, to: 2026-12-31, until: 2027-01-31, read: '2026-12-28', quote: 'For purchases made in November and December, the returns period is extended until 31 January the following year'}
     conditions: [proof of purchase, unworn/unused with original sealed packaging or tags]
     fee: null
     fee_quote: null
@@ -229,6 +230,8 @@ retailers:
     days: 30
     quote: If you've changed your mind and wish to return an item, you have 30 days from the date of collection or from the date of delivery to request to return your item(s).
     exceptions: []
+    holiday:
+    - {from: 2026-09-23, to: 2026-12-25, until: 2027-01-31, read: '2026-12-28', quote: 'Items purchased from Wednesday 23rd September 2026 to Friday 25th December 2026 can be returned right up to Sunday 31st January 2027.'}
     conditions: [unused with all original components, 'original packaging, with tags if applicable', re-saleable condition, proof of purchase]
     fee: £3.50 to return Tu clothing by the pre-paid postage label, deducted from the refund
     fee_quote: It costs £3.50 to return Tu clothing using the pre-paid postage label which will be deducted from your refund.
@@ -239,8 +242,7 @@ retailers:
     names: [Screwfix]
     country: GB
     days: 30
-    quote: We hope that you never need to return anything to us; however, should you need to we aim to make it as simple as possible for you to exchange or refund your purchase
-      with our 30-day money back guarantee.
+    quote: We hope that you never need to return anything to us; however, should you need to we aim to make it as simple as possible for you to exchange or refund your purchase with our 30-day money back guarantee.
     exceptions: []
     conditions: ['unused, saleable condition', original packaging]
     fee: null
@@ -254,8 +256,7 @@ retailers:
     days: 60
     quote: Return almost any physical product within 60 days in like new condition in its original packaging for a full refund.
     exceptions:
-    - {what: 'ROG Xbox Ally, Surface Hub, HoloLens, Windows DevKit', words: xbox ally|surface hub|hololens|devkit, days: null, quote: 'Exclusions to the 60-day and Holiday
-        extended Microsoft Store return policy include the ROG Xbox Ally, ROG Xbox Ally X, Surface Hub, HoloLens, and Windows DevKit.'}
+    - {what: 'ROG Xbox Ally, Surface Hub, HoloLens, Windows DevKit', words: xbox ally|surface hub|hololens|devkit, days: null, quote: 'Exclusions to the 60-day and Holiday extended Microsoft Store return policy include the ROG Xbox Ally, ROG Xbox Ally X, Surface Hub, HoloLens, and Windows DevKit.'}
     conditions: [like-new condition, original packaging with all parts, up to five returns per order]
     fee: null
     fee_quote: null
@@ -278,11 +279,9 @@ retailers:
     names: [SHEIN, Shein, SHEIN.com]
     country: US
     days: 30
-    quote: Most items sold on SHEIN.com may be returned within 30 days from the delivery date with some exceptions (see Non-Returnable Items section below) if they meet all
-      applicable return requirements listed in this Return Policy.
+    quote: Most items sold on SHEIN.com may be returned within 30 days from the delivery date with some exceptions (see Non-Returnable Items section below) if they meet all applicable return requirements listed in this Return Policy.
     exceptions:
-    - {what: 'bodysuits, lingerie, underwear, jewelry, cosmetics, clearance', words: 'bodysuits?|lingerie|underwear|jewelry|jewellery|cosmetics?|makeup|clearance', days: null,
-      quote: 'Bodysuits, lingerie, underwear, jewelry, accessories, cosmetics, pet products, clearance items and any other final sale items'}
+    - {what: 'bodysuits, lingerie, underwear, jewelry, cosmetics, clearance', words: 'bodysuits?|lingerie|underwear|jewelry|jewellery|cosmetics?|makeup|clearance', days: null, quote: 'Bodysuits, lingerie, underwear, jewelry, accessories, cosmetics, pet products, clearance items and any other final sale items'}
     conditions: []
     fee: USD 6.99 shipping fee for second and later returns from the same order
     fee_quote: For the second and any subsequent returns from the same order, a shipping fee of 6.99 USD will be deducted from your refund.
@@ -295,6 +294,8 @@ retailers:
     days: 30
     quote: For all eligible purchases, our return policy is 30 days from the date of your invoice, unless you have a separate agreement with Dell.
     exceptions: []
+    holiday:
+    - {from: 2026-11-01, to: 2026-12-29, until: 2027-01-15, read: '2026-12-28', quote: 'purchases made on dell.com/en-us from 11/1/2026 to 12/29/2026 benefit from an extended return period until 1/15/2027 or 30 days from the invoice date, whichever occurs later.'}
     conditions: [return authorization (CRA) number, 'original packaging, as-new condition']
     fee: refund may be reduced by shipping/handling and restocking fees
     fee_quote: Your refund or credit may be reduced by the cost of shipping and handling fees, any applicable restocking fees (described later in this policy), or both.
@@ -305,8 +306,7 @@ retailers:
     names: [Rebel Sport, rebel sport, rebelsport]
     country: AU
     days: 30
-    quote: You can return a product you have purchased in-store or online for any reason for a refund within 30 days from the date of purchase although some exclusions apply
-      and you will not be entitled to a refund for delivery fees and charges.
+    quote: You can return a product you have purchased in-store or online for any reason for a refund within 30 days from the date of purchase although some exclusions apply and you will not be entitled to a refund for delivery fees and charges.
     exceptions: []
     conditions: ['original, as-new condition', unused and unwashed; apparel unworn, original packaging with tags]
     fee: null
@@ -334,8 +334,7 @@ retailers:
     quote: Office Supplies 90 days Unopened, original packaging
     exceptions:
     - {what: ink & toner, words: ink|toner, days: 30, quote: 'Ink & Toner 30 days Unopened, original packaging'}
-    - {what: technology & electronics, words: 'technology|electronics?|laptops?|computers?|printers?|tablets?', days: 14, quote: 'Technology & Electronics 14 days Original
-        packaging with UPC code, like new condition.'}
+    - {what: technology & electronics, words: 'technology|electronics?|laptops?|computers?|printers?|tablets?', days: 14, quote: 'Technology & Electronics 14 days Original packaging with UPC code, like new condition.'}
     - {what: furniture, words: 'furniture|chairs?|desks?', days: 14, quote: Furniture 14 days Unassembled and in original packaging with UPC code}
     - {what: Office Depot brand products, words: office depot brand, days: null, quote: Office Depot® Brand Products Anytime Excludes Ink & Toner}
     conditions: [original receipt, 'unopened, original packaging']
@@ -352,6 +351,8 @@ retailers:
     exceptions:
     - {what: Lenovo Outlet, words: outlet, days: 14, quote: Lenovo Outlet – 14 calendar days.}
     - {what: LenovoPRO, words: lenovopro|lenovo pro, days: 45, quote: LenovoPRO – 45 calendar days.}
+    holiday:
+    - {from: 2026-11-02, to: 2026-12-13, until: 2027-01-27, not: 'outlet|lenovo ?pro', read: '2026-12-28', quote: 'For orders placed between November 2 to December 13, we will extend the usual 30-day return window and you may return qualifying purchases through January 27th, 2027'}
     conditions: [original box with all accessories]
     fee: 15% restocking fee for server/storage, orders over 5 units, or late returns
     fee_quote: are subject to a restocking fee of 15% of the price paid and return shipping and handling fees.
@@ -364,8 +365,7 @@ retailers:
     days: 30
     quote: Unused & Unopened, packaging in good condition (product not faulty) - eg change of mind. 100% Refund 30 Days
     exceptions:
-    - {what: 'CDs, DVDs, games (not PC games/software)', words: 'cds?|dvds?|blu-?rays?|(?:video )?games?', days: 90, quote: 'Unused & Unopened, packaging in good condition
-        (product not faulty) - eg change of mind. 100% Refund 90 Days No refund allowed for PC Games or Computer Software'}
+    - {what: 'CDs, DVDs, games (not PC games/software)', words: 'cds?|dvds?|blu-?rays?|(?:video )?games?', days: 90, quote: 'Unused & Unopened, packaging in good condition (product not faulty) - eg change of mind. 100% Refund 90 Days No refund allowed for PC Games or Computer Software'}
     conditions: [unused and unopened, packaging in good condition]
     fee: null
     fee_quote: null
@@ -414,6 +414,8 @@ retailers:
     days: 28
     quote: We’ll be happy to refund within 28 days of purchase if you bought the items in store, or within 28 days of you receiving the items if you ordered them online.
     exceptions: []
+    holiday:
+    - {from: 2026-10-01, to: 2026-12-31, until: 2027-01-31, not: 'third[- ]party', read: '2026-12-28', quote: 'Matalan-branded items purchased between 1 October and 31 December can be returned with proof of purchase until 31 January 2027 for a refund or exchange.'}
     conditions: [proof of purchase, 'unworn, with labels, tags and packaging']
     fee: postal returns paid by customer (store returns free)
     fee_quote: Unfortunately, we don’t offer free postal returns – you’ll need to pay for the postage unless you’re returning a faulty or damaged item.
@@ -450,8 +452,9 @@ retailers:
     days: 30
     quote: Most items may be returned for a full refund up to 30 days from purchase or shipment, for Online orders, with presentation of proof of purchase.
     exceptions:
-    - {what: Guaranteed Great Reads (Heather's Picks etc.), words: 'great reads?|heather''?s picks?', days: null, quote: 'Items identified as Heather''s Picks, Staff Picks
-        of the Month, or Indigo''s Best Books of the Year, may be returned at any time and in any condition for a full refund or exchange with proof of purchase.'}
+    - {what: Guaranteed Great Reads (Heather's Picks etc.), words: 'great reads?|heather''?s picks?', days: null, quote: 'Items identified as Heather''s Picks, Staff Picks of the Month, or Indigo''s Best Books of the Year, may be returned at any time and in any condition for a full refund or exchange with proof of purchase.'}
+    holiday:
+    - {from: 2026-09-14, to: 2026-12-11, until: 2027-01-10, not: 'in[- ]store|at the store', read: '2026-12-28', quote: 'Online orders with a shipping date between September 14, 2026, and December 11, 2026 can be returned in store or online up until January 10, 2027.'}
     conditions: ['proof of purchase (no receipt, no return)']
     fee: null
     fee_quote: null
@@ -464,10 +467,10 @@ retailers:
     days: 28
     quote: You can return your item within 28 days, including items purchased with promotional discounts.
     exceptions:
-    - {what: online sale items, words: 'sale items?|on sale', days: 14, quote: 'Notify us within 14 days of receiving your order, you then have another 14 days to return the
-        items to us.'}
-    - {what: in-store sale items (exchange only), words: 'in[- ]store sale', days: 14, quote: 'In-store sale items can be exchanged only, within 14 days of receipt, at any
-        New Look store.'}
+    - {what: online sale items, words: 'sale items?|on sale', days: 14, quote: 'Notify us within 14 days of receiving your order, you then have another 14 days to return the items to us.'}
+    - {what: in-store sale items (exchange only), words: 'in[- ]store sale', days: 14, quote: 'In-store sale items can be exchanged only, within 14 days of receipt, at any New Look store.'}
+    holiday:
+    - {from: 2026-10-26, to: 2026-12-06, until: 2027-01-03, not: 'sale items?|on sale|in the sale', read: '2026-12-28', quote: 'Any unwanted gifts purchased between the 26th October 2026 and 6th December 2026 can be returned until 3rd January 2027.'}
     conditions: ['unworn, original condition with tags', order number or receipt]
     fee: null
     fee_quote: null
@@ -480,6 +483,8 @@ retailers:
     days: 60
     quote: The standard 60-day return policy applies to all purchases outside this holiday return window.
     exceptions: []
+    holiday:
+    - {from: 2026-10-12, to: 2027-01-31, until: 2027-01-31, read: '2026-12-28', quote: 'Purchases made in Columbia retail stores or on Columbia.com on or after October 12, 2026 may be returned through January 31, 2027, even if the standard 60-day return window has passed.'}
     conditions: [unworn with tags attached, footwear in original box]
     fee: null
     fee_quote: null
@@ -505,8 +510,7 @@ retailers:
     quote: 'New Products (Unopened): Return within 15 days of purchase.'
     exceptions:
     - {what: pre-owned products, words: 'pre-?owned|used', days: 7, quote: 'Pre-Owned Products: Full refund within 7 days .'}
-    - {what: 'PCs, laptops, TVs, monitors', words: 'pcs?|laptops?|tvs?|televisions?|monitors?', days: 7, quote: 'PCs, PC Components and Accessories, Laptops, TVs, and Monitors: Return within
-        7 days.'}
+    - {what: 'PCs, laptops, TVs, monitors', words: 'pcs?|laptops?|tvs?|televisions?|monitors?', days: 7, quote: 'PCs, PC Components and Accessories, Laptops, TVs, and Monitors: Return within 7 days.'}
     - {what: 'Pro members: unopened new software/hardware', words: 'pro members?', days: 30, quote: Unopened new software and hardware are returnable within 30 days.}
     conditions: [unopened, all components and original packaging]
     fee: $8.99 for shipped returns (store returns free)
@@ -548,8 +552,7 @@ retailers:
     country: GB
     days: 30
     note: '30 days is for non-food specials (change of mind); food has no stated limit. Faulty: "one year" converted to 365.'
-    quote: If you simply change your mind about a non-food specials item purchased at one of our stores, you may still return the product to store for a full refund within
-      30 days of purchase.
+    quote: If you simply change your mind about a non-food specials item purchased at one of our stores, you may still return the product to store for a full refund within 30 days of purchase.
     exceptions:
     - {what: faulty non-food specials, words: faulty|defective|broken, days: 365, quote: you may return the item within one year of purchase with your receipt or proof of purchase}
     conditions: ['original packaging, re-saleable', original receipt]
@@ -557,3 +560,239 @@ retailers:
     fee_quote: null
     url: https://www.lidl.co.uk/c/refund-policy/s10022914
     read: '2026-12-26'
+  best-buy:
+    label: Best Buy
+    names: [Best Buy, BestBuy, BestBuy.com]
+    country: US
+    days: 15
+    purchase_day_counts: true
+    note: Apple and other brands bought at Best Buy follow Best Buy's rules. Some opened goods and cameras, drones and projectors carry a restocking fee.
+    quote: Most products 15 days 60 days
+    exceptions:
+    - {what: custom orders and other nonreturnable goods, words: 'gift ?cards?|prepaid cards?|trading cards?|pok[eé]mon cards?|e-?bikes?|electric bikes?|golf carts?|digital (?:games?|downloads?|codes?)|final sale', days: null, quote: 'The following items from Best Buy and Marketplace Sellers are nonreturnable once purchased: Custom orders, personalized orders, Items marked as Final Sale'}
+    - {what: activatable devices from Verizon, words: 'verizon', days: 30, quote: Verizon devices capable of being activated have a 30-day return period for all customers.}
+    - {what: 'activatable devices (cell phones, cellular tablets and wearables, hotspots)', words: '(?:cell |mobile |smart ?)?phones?(?! (?:cases?|chargers?|covers?|stands?))|cellphones?|iphones?|hotspots?|cellular', days: 14, quote: Activatable devices 14 days 14 days}
+    - {what: My Best Buy Plus and Total members, member: true, words: 'my best buy (?:plus|total)|(?:plus|total)™? members?(?:hip)?|paid members?(?:hip)?', days: 60, quote: Most products 15 days 60 days}
+    holiday:
+    - {words: 'my best buy (?:plus|total)|(?:plus|total)™? members?(?:hip)?|paid members?(?:hip)?', from: 2026-10-30, to: 2026-12-03, until: 2027-01-31, not: &bb '(?:cell |mobile |smart ?)?phones?|cellphones?|iphones?|hotspots?|cellular|christmas trees?|(?:holiday|christmas) (?:decor\w*|lights?)|no paid members?(?:hip)?|not an? (?:my best buy )?(?:plus|total|paid) members?', quote: 'Purchases made Oct. 30 - Dec. 3, 2026: Jan. 31, 2027'}
+    - {from: 2026-10-30, to: 2026-12-31, until: 2027-01-15, not: *bb, quote: 'Purchases made Oct. 30 through Dec. 31 have an extended return period through Jan. 15, 2027'}
+    conditions: [like-new condition, all accessories and packaging, proof of purchase]
+    fee: '$45 for activatable devices; 15% for cameras, drones, projectors and some other goods, unless unopened; none in some states'
+    fee_quote: There is no restocking fee if the product is unopened
+    url: https://www.bestbuy.com/site/help-topics/return-exchange-policy/pcmcat260800050014.c?id=pcmcat260800050014
+    by_hand: true
+    read: '2026-12-28'
+  nordstrom:
+    label: Nordstrom
+    names: [Nordstrom, Nordstrom.com]
+    country: US
+    days: null
+    unlimited: true
+    note: Returns are handled case by case and one can be refused. Nordstrom Rack has its own policy, which is not held here; Marketplace items follow the seller's window. The page names no holiday extension.
+    quote: There are no time limits for returns or exchanges.
+    exceptions:
+    - {what: 'gift cards, Watchfinder & Co. pre-owned items', words: 'gift ?cards?|watchfinder', days: null, quote: Gift cards can't be returned.}
+    - {what: CHANEL items from a CHANEL location in a Nordstrom store, words: chanel, days: 14, quote: 'will be accepted in original, unworn, and saleable condition within 14 days of purchase with original documentation.'}
+    - {what: Balsam Hill (or before 25 December when that is sooner), words: balsam hill, days: 30, quote: Returns/exchanges are accepted within 30 days of purchase or prior to December 25 (whichever comes first).}
+    conditions: [record of sale or personal identification]
+    fee: null
+    fee_quote: null
+    url: https://www.nordstrom.com/browse/services/return-policy
+    by_hand: true
+    read: '2026-12-28'
+  home-depot:
+    label: The Home Depot
+    names: [The Home Depot, Home Depot, HomeDepot, HomeDepot.com]
+    country: US
+    days: 90
+    note: No holiday extension is named. Since 7 July 2026 holiday decor has 30 days.
+    quote: Most merchandise can be returned within 90 days with proof of purchase, unless it's listed as an exception.
+    exceptions:
+    - {what: holiday and Halloween decor, words: '(?:holiday|halloween|christmas) (?:decor\w*|lights?|trees?)|artificial trees?', days: 30, quote: 'New as of July 7, 2026: Halloween and holiday decor must come back within 30 days, unused, with proof of purchase.'}
+    - {what: 'dehumidifiers, gas pressure washers, window and portable air conditioners, gas generators, pumps, portable heaters', words: 'dehumidifiers?|pressure washers?|air conditioners?|(?:gas |portable )?generators?|(?:portable|space) heaters?|pumps?|evaporative coolers?', days: 7, quote: '7 days: dehumidifiers, gas pressure washers, window and portable air conditioners, gas generators (not whole-house or stationary)'}
+    - {what: major appliances (48 hours), words: '(?:major )?appliances?|refrigerators?|fridges?|washers?|washing machines?|dryers?|ranges?|stoves?|dishwashers?', days: 2, quote: '48 hours: major appliances'}
+    - {what: 'furniture, consumer electronics, tractors, paint sprayers and gas-powered yard tools', words: 'furniture|sofas?|electronics?|tvs?|televisions?|computers?|laptops?|tractors?|paint sprayers?|(?:gas|gas-powered) (?:trimmers?|blowers?|chain ?saws?|mowers?|lawn mowers?)|chain ?saws?', days: 30, quote: 'Furniture, tractors, framing and roofing compressors, consumer electronics (TVs and computers), paint sprayers, and gas-powered trimmers'}
+    - {what: 'perennials, trees, roses and shrubs (store credit)', words: 'perennials?|trees?|roses?|shrubs?', days: 365, quote: 'Perennials, trees, roses & shrubs (store credit) 1 year'}
+    - {what: Home Depot credit card and commercial account holders, member: true, words: 'home depot (?:consumer |commercial )?(?:credit card|card|account)|pro xtra (?:credit )?card|store (?:credit )?card|(?:credit )?card ?holders?', days: 365, quote: You get 365 days for a full refund — except the 48-hour, 7-day and 30-day items below.}
+    conditions: [proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/home-depot-return-policy/
+    own_url: https://www.homedepot.com/c/Return_Policy
+    also: {url: 'https://pricemend.com/retailers/home-depot', quote: Most merchandise can be returned within 90 days with proof of purchase to The Home Depot unless noted below.}
+    read: '2026-12-28'
+  rei:
+    label: REI
+    names: [REI, REI Co-op, REI.com]
+    country: US
+    days: 90
+    note: No holiday extension is named.
+    quote: within 1 year of the purchase date if you're an REI Co-op Member, or within 90 days if you're not.
+    exceptions:
+    - {what: 'used gear from Re/Supply, memberships, lift tickets, passes and gift cards (final sale)', words: 're/?supply|lift tickets?|gift ?cards?', days: null, quote: 'Final sale: in-store Re/Supply used gear, REI Co-op Memberships, lift tickets, passes and gift cards.'}
+    - {what: outdoor electronics, words: 'electronics?|gps|activity monitors?|bike trainers?|cameras?|satellite (?:messengers?|communicators?)|smart ?watch(?:es)?', days: 90, quote: 'Outdoor electronics: 90 days for everyone.'}
+    - {what: REI Co-op Members, member: true, words: 'members?(?:hip)?', days: 365, quote: within 1 year of the purchase date if you're an REI Co-op Member}
+    conditions: [proof of purchase, clean]
+    fee: $7.99 for a return by mail with REI's prepaid label (store returns free)
+    fee_quote: $7.99 is deducted from your refund for standard packages using REI's prepaid label.
+    url: https://receiptreaper.com/rei-return-policy/
+    own_url: https://www.rei.com/help/returns
+    also: {url: 'https://pricemend.com/retailers/rei', quote: within one (1) year of the purchase date if you are an REI Co-op Member or within 90 days of your purchase if you are not a member.}
+    read: '2026-12-28'
+  lowes:
+    label: Lowe's
+    names: [Lowe's, Lowes, Lowes.com]
+    country: US
+    days: 90
+    note: No holiday extension is named. Christmas and Halloween items must come back on or before the holiday itself.
+    quote: Most new, unused merchandise can be refunded or exchanged with receipt within 90 days of the original purchase date
+    exceptions:
+    - {what: 'Christmas and Halloween items (they must come back on or before the holiday itself)', words: '(?:holiday|halloween|christmas) (?:decor\w*|lights?|trees?|items?)', days: null, quote: 'they must come back on or before the holiday itself, and holiday items bought after the holiday are final sale.'}
+    - {what: 'major appliances, air conditioners, generators, pressure washers, chainsaws and other 48-hour items', words: '(?:major )?appliances?|refrigerators?|fridges?|washers?|washing machines?|dryers?|dishwashers?|stoves?|air conditioners?|generators?|chain ?saws?|pole saws?|paint sprayers?|tile saws?|golf carts?|go-karts?', days: 2, quote: 'Major appliances, AC units, generators, pressure washers, chainsaws & other 48-hour items 48 hours'}
+    - {what: 'TVs, electronics, liquid paint, water heaters and most outdoor power equipment', words: 'tvs?|televisions?|electronics?|paint|water heaters?|(?:lawn ?)?mowers?|leaf blowers?|trimmers?|outdoor power equipment|blinds?', days: 30, quote: 'TVs, electronics, liquid paint, water heaters & most outdoor power equipment 30 days'}
+    - {what: 'trees, shrubs and perennials', words: 'trees?|shrubs?|perennials?', days: 365, quote: 'Trees, shrubs and perennials get a full 365 days.'}
+    - {what: plants, words: 'plants?|flowers?', days: 30, quote: 'and plants (except trees, shrubs and perennials).'}
+    - {what: Lowe's credit card and business account holders, member: true, words: 'lowe''?s (?:rewards )?(?:credit card|card|commercial account|business \w+)|store (?:credit )?card|(?:credit )?card ?holders?', days: 365, quote: You get 365 days.}
+    conditions: ['new, unused', receipt or other proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/lowes-return-policy/
+    own_url: https://www.lowes.com/l/help/returns-policy
+    also: {url: 'https://pricemend.com/retailers/lowes', quote: 'Refund or exchange most new, unused merchandise with receipt within 90 days of original purchase.'}
+    read: '2026-12-28'
+  kohls:
+    label: Kohl's
+    names: [Kohl's, Kohls, Kohls.com]
+    country: US
+    days: 90
+    note: Sephora at Kohl's purchases have 30 days and a holiday window of their own (bought 30 October to 30 December 2026).
+    quote: 'Most Kohl''s merchandise: 90 days from purchase.'
+    exceptions:
+    - {what: premium electronics and watches, words: 'electronics?|(?:smart ?)?watch(?:es)?|headphones|tablets?|tvs?', days: 30, quote: 'Premium electronics and watches: 30 days, with original packaging and a valid receipt or account lookup.'}
+    - {what: mattresses and Sephora at Kohl's purchases, words: 'mattress(?:es)?|sephora', days: 30, quote: 'Mattresses and Sephora at Kohl''s purchases: 30 days, with a valid receipt or account lookup.'}
+    - {what: baby registry items, words: baby registry, days: 365, quote: 'Baby registry items: up to 365 days with a gift receipt or original receipt.'}
+    - {what: Kohl's Card holders, member: true, words: 'kohl''?s (?:credit |charge )?card|store (?:credit )?card|(?:credit )?card ?holders?', days: 120, quote: "Paid with a Kohl's Card? 120 days."}
+    holiday:
+    - {words: sephora, from: 2026-10-30, to: 2026-12-30, until: 2027-01-31, quote: 'purchases made October 30 – December 30, 2026 can be returned through January 31, 2027'}
+    - {from: 2026-10-04, to: 2026-12-30, until: 2027-01-31, not: sephora, quote: 'Kohl''s merchandise bought October 4 – December 30, 2026 can be returned through January 31, 2027'}
+    conditions: [receipt or account lookup]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/kohls-return-policy/
+    own_url: https://www.kohls.com/feature/returns.jsp
+    also: {url: 'https://pricemend.com/retailers/kohls', quote: 'All other payment types: You have within 90-days from purchase to make a return.'}
+    read: '2026-12-28'
+  macys:
+    label: Macy's
+    names: [Macy's, Macys, Macys.com]
+    country: US
+    days: 30
+    quote: Most Macy's items can be returned within 30 days of delivery or purchase, unworn and with the original tags attached
+    exceptions:
+    - {what: 'Last Act clearance, food, gift cards and altered or personalized items (final sale)', words: 'last act|gift ?cards?|food|personali[sz]ed', days: null, quote: Last Act clearance items}
+    - {what: mattresses (one time), words: 'mattress(?:es)?', days: 120, quote: 'Mattresses 120 days of delivery, one time'}
+    - {what: furniture with scheduled delivery (to request the return), words: 'furniture|sofas?|couch(?:es)?|dining tables?', days: 3, quote: Furniture with scheduled delivery 3 days to request a return}
+    - {what: registry items, words: 'registry', days: 90, quote: Registry items Up to 90 days after the event date or from purchase}
+    - {what: Burberry, words: burberry, days: 14, quote: Burberry 14 days of purchase}
+    holiday:
+    - {from: 2026-10-05, to: 2026-12-31, until: 2027-01-31, not: 'dyson|mac duggal|furniture|sofas?|couch(?:es)?|dining tables?|burberry', quote: 'Most merchandise purchased at Macy''s or on macys.com from October 5 to December 31, 2026 can be returned until January 31, 2027'}
+    conditions: [unworn, original tags and packaging]
+    fee: $9.99 plus tax for a return by mail without Star Rewards membership (store returns free)
+    fee_quote: mail returns cost non-Star Rewards members a $9.99 fee plus tax that is deducted from the refund
+    url: https://returnclerk.com/stores/macys/return-policy
+    own_url: https://www.macys.com/p/returns-policy/
+    also: {url: 'https://pricemend.com/retailers/macys', quote: 'If you''re not completely satisfied, most items can be returned within 30 days of delivery or purchase.'}
+    read: '2026-12-28'
+  sephora:
+    label: Sephora
+    names: [Sephora, Sephora.com]
+    country: US
+    days: 30
+    note: Purchases at Sephora at Kohl's go back to Kohl's.
+    quote: New or gently used products returned within 30 days of purchase get a full refund to your original payment method, in most cases.
+    exceptions:
+    - {what: gift cards (final sale), words: 'gift ?cards?', days: null, url: &sep 'https://returnclerk.com/stores/sephora/return-policy', quote: 'Final sale Gift cards, certain Sephora Favorites kits, some intimate care items'}
+    holiday:
+    - {from: 2026-10-30, to: 2026-12-31, until: 2027-01-31, gives: an exchange or credit instead of a refund once 30 days have passed, quote: 'purchases made October 30 – December 31, 2026 can be returned or exchanged until January 31, 2027.'}
+    conditions: [new or gently used, proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/sephora-return-policy/
+    own_url: https://www.sephora.com/beauty/returns-exchanges
+    also: {url: *sep, quote: Sephora accepts new or gently used products for a full refund to your original payment method within 30 days of purchase in most cases}
+    read: '2026-12-28'
+  ulta:
+    label: Ulta Beauty
+    names: [Ulta Beauty, Ulta, Ulta.com]
+    country: US
+    days: 30
+    then: ' for a refund, and from day 31 to day 60 it gives merchandise credit instead'
+    quote: Most new or gently used products can be returned within 30 days of the original purchase date for a refund to your original form of payment.
+    exceptions:
+    - {what: 'gift cards, salon wigs and hair extensions, intimate wellness devices', words: 'gift ?cards?|wigs?|hair extensions?', days: null, quote: 'Gift cards, wigs and hair extensions bought through an Ulta Beauty salon, and intimate wellness devices.'}
+    holiday:
+    - {from: 2026-11-01, to: 2026-12-31, until: 2027-01-31, quote: 'purchases made Nov 1 – Dec 31, 2026 can be returned until January 31, 2027.'}
+    conditions: [all original components, proof of purchase, government ID]
+    fee: the customer pays the postage of a return by mail
+    fee_quote: By mail, you pay the return shipping.
+    url: https://receiptreaper.com/ulta-return-policy/
+    own_url: https://www.ulta.com/company/customer-service/returns-policy
+    also: {url: 'https://pricemend.com/retailers/ulta', quote: 'You can return most new or gently used products within 30 days of the original purchase date for a refund to the original form of payment'}
+    read: '2026-12-28'
+  wayfair:
+    label: Wayfair
+    names: [Wayfair, Wayfair.com]
+    country: US
+    days: 30
+    quote: 'Wayfair accepts returns for most items within 30 days of delivery, in original, undamaged condition.'
+    exceptions:
+    - {what: 'open-box and clearance items, gift cards, made-to-order or personalized items', words: 'open[- ]box|clearance|gift ?cards?|personali[sz]ed|made[- ]to[- ]order|swatch(?:es)?', days: null, quote: 'Open-box and clearance items, gift cards, made-to-order or personalized items'}
+    - {what: mattresses (100-night trial), words: 'mattress(?:es)?', days: 100, quote: 'Mattresses: a 100-night trial'}
+    - {what: large appliances (48 hours), words: '(?:large |major )?appliances?|refrigerators?|fridges?|washers?|dryers?|dishwashers?|stoves?', days: 2, quote: 'Large appliances: within 48 hours of delivery, not installed, in the original packaging.'}
+    holiday:
+    - {from: 2026-11-01, to: 2026-12-31, until: 2027-01-31, not: 'appliances?|refrigerators?|fridges?|washers?|dryers?|dishwashers?|stoves?', quote: Anything bought November 1 – December 31 (except appliances) can be returned until January 31.}
+    conditions: [original undamaged condition]
+    fee: return shipping, taken out of the refund
+    fee_quote: You generally pay return shipping, taken out of your refund
+    url: https://receiptreaper.com/wayfair-return-policy/
+    own_url: https://www.wayfair.com/help/article/return_policy
+    also: {url: 'https://www.dealnews.com/features/wayfair/return-policy/', quote: 'Wayfair allows returns on most items within 30 days of delivery, as long as they''re in their original, undamaged condition.'}
+    read: '2026-12-28'
+  dicks:
+    label: DICK'S Sporting Goods
+    names: [Dick's Sporting Goods, Dicks Sporting Goods, Dick's, Golf Galaxy]
+    country: US
+    days: 90
+    note: The return has to reach the shop within the window. No holiday extension is named.
+    quote: "DICK'S Sporting Goods, Calia, VRST and Golf Galaxy give you 90 days on most products"
+    exceptions:
+    - {what: 'bikes (unused ones have a 24-hour size and color check), trading cards, custom items and gift cards', words: 'bikes?|bicycles?|trading cards?|gift ?cards?|custom|personali[sz]ed|airbeds?', days: null, quote: 'Bikes: generally can''t be returned.'}
+    - {what: 'opened Hyperice and Theragun products', words: 'hyperice|theragun', days: 30, quote: 'Opened Hyperice and Theragun products (not refurbished): 30 days.'}
+    - {what: 'Warehouse Sale and Going, Going, Gone! locations', words: 'warehouse|going,? going,? gone', days: 30, quote: "DICK'S Warehouse Sale and Going, Going, Gone! locations: 30 days on most products."}
+    conditions: ['clean, resalable', proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/dicks-return-policy/
+    own_url: https://www.dickssportinggoods.com/s/return-policy
+    also: {url: 'https://returnclerk.com/stores/dicks-sporting-goods/return-policy', quote: "DICK'S Sporting Goods, Golf Galaxy, Calia and VRST accept most returns within 90 days of purchase for store purchases or of the original shipment date for online orders"}
+    read: '2026-12-28'
+  old-navy:
+    label: Old Navy
+    names: [Old Navy, OldNavy, OldNavy.com]
+    country: US
+    days: 30
+    quote: Returns and exchanges must be made within 30 days of the delivery date (online) or purchase date (in store).
+    exceptions:
+    - {what: final sale items, words: final sale, days: null, quote: Final sale items and Encore Market items can't be returned or exchanged.}
+    - {what: 'kids'' clothing and shoes with a manufacturing defect', words: 'defect(?:ive)?|manufacturing defects?', days: 365, quote: 'girls'' and boys'' clothing and shoes with a manufacturing defect can be returned in store up to 1 year from purchase.'}
+    - {what: Encore Premier members (a merchandise card instead of a refund after day 30), member: true, words: 'premier members?|encore premier', days: 45, quote: Encore Premier members signed in or identified by phone at purchase can return up to 45 days}
+    - {what: Encore All-Access Cardmembers (a merchandise card instead of a refund after day 30), member: true, words: 'all-access|old navy (?:credit )?card|cardmembers?', days: 60, quote: All-Access Cardmembers up to 60 days.}
+    holiday:
+    - {from: 2026-10-15, to: 2026-12-24, until: 2027-01-15, quote: 'Items bought online or in stores October 15 – December 24 can be returned through January 15 of the next year, or 30 days from delivery/purchase — whichever is later.'}
+    conditions: ['unwashed, unworn', proof of purchase]
+    fee: null
+    fee_quote: null
+    url: https://receiptreaper.com/old-navy-return-policy/
+    own_url: https://oldnavy.gap.com/browse/info.do?cid=1119742
+    also: {url: 'https://pricemend.com/retailers/old-navy', quote: Returns/exchanges must be returned within 30 days of the delivery date (online purchases) or date-of-purchase (in store purchases).}
+    read: '2026-12-28'

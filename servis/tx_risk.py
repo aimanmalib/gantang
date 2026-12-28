@@ -9,7 +9,7 @@ from teras.klien import SourceDown
 from teras.silang import checksum
 from teras.tandatx import short
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = (
     "With a hash: the transaction, its receipt and the code of its receiver are read on the chain that holds it, and tested for an address on the OFAC sanctions list, "
     "unlimited token approvals, approvals for a whole NFT collection, zero-value token transfers in the name of somebody else (address poisoning), a receiver contract "
@@ -26,13 +26,14 @@ AMOUNT = re.compile(
     r"|(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\s?(?:USD|EUR|GBP|USDC|USDT|dollars|euros|pounds)\b",
     re.I,
 )
+COINS = re.compile(r"(?<![\w.,])\d[\d,]*(?:\.\d+)?\s?(?:eth|ether|btc|bitcoins?|sol|pol|bnb|xrp|ltc|doge|ada|trx|dai|matic)\b", re.I)
 SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6}
 ASKS = re.compile(r"\W*(?:is|are|was|could|would|does|do|should|can|what|how|which|risk)\b(?!.*\b(?:if|when|for an?|of an?)\b)", re.I)
 HANDED = r"\s+(\d+(?:,\d{3})*(?:\.\d+)?)\s?([A-Za-z]{2,10})\b"
 OUT = re.compile(rf"\b(?:send|sends|sent|sending|pay|paid|paying|deposit|deposited|transfer|transferred){HANDED}", re.I)
 BACK = re.compile(rf"\b(?:returns?|(?:send|pay|give|get|receive)s? back|sends? me|pays? me){HANDED}", re.I)
 PAID_BACK = re.compile(r"\b(?:promis\w+|returns?|returned|doubled?|back|refund\w*)\b[^.;]{0,50}$", re.I)  # "within an hour" then says when money comes back
-DENIED = re.compile(r"\b(?:no|not|never|without|none|isn't|wasn't|nothing)\s+(?:\w+\s+){0,2}$", re.I)
+DENIED = re.compile(r"\b(?:no|not|never|nobody|without|none|isn't|wasn't|nothing)\s+(?:\w+\s+){0,2}$", re.I)
 
 
 def grade(signals, bands):
@@ -94,6 +95,13 @@ def from_logs(logs, sender):
     return list(kept.items()), parties
 
 
+async def bare(client, source, grants, most):
+    """The spenders of open approvals that are ordinary wallets: no code, or only the pointer of a delegated account (EIP-7702)."""
+    spenders = list(dict.fromkeys(spender for _, _, spender in grants))[:most]
+    codes = await asyncio.gather(*(client.rpc(source, "eth_getCode", [spender, "latest"]) for spender in spenders))
+    return {spender for spender, (code, _) in zip(spenders, codes, strict=True) if code is not None and (len(code) <= 2 or code.startswith("0xef0100"))}
+
+
 async def on_chain(ask, client, tx_hash):
     rule, text = ask.options, " ".join((ask.get("transaction"), ask.question))
     named = evm.chains_in(HEXISH.sub(" ", text))
@@ -115,7 +123,8 @@ async def on_chain(ask, client, tx_hash):
     source, native = evm.settings()["chains"][chain]["source"], evm.settings()["chains"][chain]["native"]
     sender, receiver, value = sent["from"].lower(), (sent.get("to") or "").lower(), int(sent["value"], 16) / 1e18
     seen, parties = from_logs((receipt or {}).get("logs") or [], sender)
-    signals, evidence, notes = [(name, rule["weights"][name], detail) for name, detail in seen], [evidence], []
+    evidence, notes = [evidence], []
+    signals, names = [], {address.lower(): symbol for symbol, address in evm.listed(chain).items()}
     try:
         listed, sources = await sanctioned(client, rule["currencies"])
         evidence += sources
@@ -125,6 +134,12 @@ async def on_chain(ask, client, tx_hash):
     except SourceDown as reason:
         notes.append(f"The sanctions list was not read: {reason}.")
     code = (await client.rpc(source, "eth_getCode", [receiver, "latest"]))[0] if receiver else "0x"
+    if code and len(code) > 2 or not receiver:   # events of an account without code: its code is gone or was not read, so a missing one says nothing
+        try:
+            seen = tandatx.to_wallets(seen, receipt, await bare(client, source, tandatx.open_approvals(receipt), rule["max_spenders"]), names)
+        except SourceDown:
+            notes.append("Whether the approved spender is a contract could not be read.")
+    signals = [*signals, *((name, rule["weights"][name], detail) for name, detail in seen)]
     if code and len(code) > 2 and not code.startswith("0xef0100"):
         published = await client.fetch("sourcify", path=f"/{rule['chain_ids'][chain]}/{checksum(receiver[2:])}", empty=404)
         evidence.append(published.evidence())
@@ -144,7 +159,7 @@ async def on_chain(ask, client, tx_hash):
         notes.append("The transaction is not in a block yet, so its events could not be read.")
     subject = f"transaction {short(tx_hash)} on {chain.capitalize()}"
     listed_known = not any(note.startswith("The sanctions list") for note in notes)
-    facts = tandatx.Facts(subject, receipt, {name for name, _, _ in signals}, listed_known, bool(code and len(code) > 2))
+    facts = tandatx.Facts(subject, receipt, {name for name, _, _ in signals}, listed_known, bool(code and len(code) > 2), names)
     body = graded(
         subject,
         signals,
@@ -231,7 +246,7 @@ async def answer(ask, client):
     if odd := next((m for m in HEXISH.finditer(text) if len(m.group()) not in (42,) and len(m.group()) > 20), None):
         return missing([f"a whole transaction hash (0x and 64 hex digits; {odd.group()[:10]}… has {len(odd.group()) - 2})"], EXAMPLE, METHOD)
     signals, amounts = in_words(text, ask.options)
-    if not signals and not amounts:
+    if not signals and not amounts and not COINS.search(text):
         return missing(["the transaction hash (0x followed by 64 hex digits), or its details: amount, receiver, what is unusual"], EXAMPLE, METHOD)
     notes = ["Judged from the description alone: only red flags written in it can be seen. Nothing was looked up."]
     return graded("the transaction described", signals, ask.options, [], notes, [])
