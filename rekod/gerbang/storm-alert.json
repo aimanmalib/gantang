@@ -1,0 +1,43 @@
+{
+ "service": "storm-alert",
+ "passed": true,
+ "checked_at": "2026-12-28T03:15:02Z",
+ "release": "768ffe51624c",
+ "version": "1.1.0",
+ "register": "STORM_ALERT_GENERAL",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/storm-alert-v1.yaml",
+  "sha256": "0xa76b77245287563c9726dc9c29552fc517b930ce3591e1bfa4071485e7c0a695"
+ },
+ "golden": {
+  "cases": 19,
+  "edge": 9,
+  "correct": 19
+ },
+ "judge": {
+  "record": "2026-12-28.json",
+  "runs": [
+   {
+    "judge": "adapter 1010",
+    "cases": 10,
+    "passed": 9
+   }
+  ]
+ },
+ "scored_fields": [],
+ "sources": [
+  "iem-warnings",
+  "nws",
+  "open-meteo",
+  "open-meteo-archive",
+  "open-meteo-places"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 2.07,
+  "max_s": 3.22,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}
