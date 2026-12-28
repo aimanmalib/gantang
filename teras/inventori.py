@@ -6,6 +6,7 @@
 An active registration is claimed, whatever the node says about its test: approved, inconclusive or queued is written beside each
 intent. A test that is under way counts as queued, with the node's own word beside it in `kata_nod`. A word that config/inventori.yaml
 does not name stops the run, because the readers of the file know four states.
+A service that the blind check left below its limit (`not_claimed` in rekod/juri-buta.json, decision D76) is active and not claimed.
 A refused registration is listed and not claimed, and a refused intent of an active service is left out of `intent`.
 The active registrations of our record have to be the ones the node lists for the wallet; otherwise nothing is written.
 """
@@ -94,7 +95,9 @@ def unit(name, miner, scores, cfg, why):
     intents = list(dict.fromkeys([*miner["supported_intents"], *tested]))
     pairs = [pair(intent, held, test_state(name, intent, held.get("state", "none"), cfg), scored.get(intent), record)
              for intent, held in ((intent, tested.get(intent, {})) for intent in intents)]
-    return {"id": str(miner["registration_id"]), "nama": name, "keadaan": state, "dituntut": state in cfg["claimed"],
+    short = state in cfg["claimed"] and name in cfg.get("short", ())
+    return {"id": str(miner["registration_id"]), "nama": name, "keadaan": state, "dituntut": state in cfg["claimed"] and not short,
+            **({"sebab_tidak_dituntut": cfg["short_why"]} if short else {}),
             "intent": [row["intent"] for row in pairs if state not in cfg["claimed"] or row["ujian_nod"] != cfg["refused"]],
             "why_distinct": why, "access_url": f"{registration()['public_base']}/m/{name}", "pasangan": pairs}
 
@@ -107,10 +110,11 @@ def reasons(cfg):
 
 
 def counts(units, waiting, cfg):
-    claimed = [row for one in units if one["dituntut"] for row in one["pasangan"]]
-    tests = Counter(row["ujian_nod"] for row in claimed)
-    return {"registered": len(units) + len(waiting), "active": sum(one["dituntut"] for one in units), "waiting": len(waiting),
-            "refused": sum(one["keadaan"] == cfg["refused"] for one in units), "claimed_pairs": len(claimed) - tests[cfg["refused"]],
+    active = [one for one in units if one["keadaan"] in cfg["claimed"]]
+    claimed = [row for one in active if one["dituntut"] for row in one["pasangan"]]
+    tests = Counter(row["ujian_nod"] for one in active for row in one["pasangan"])   # what the node says about every active service, claimed or not
+    return {"registered": len(units) + len(waiting), "active": len(active), "claimed": sum(one["dituntut"] for one in active), "waiting": len(waiting),
+            "refused": sum(one["keadaan"] == cfg["refused"] for one in units), "claimed_pairs": sum(row["ujian_nod"] != cfg["refused"] for row in claimed),
             "pairs_by_test": dict(sorted(tests.items()))}
 
 
@@ -131,7 +135,7 @@ def build(registered, get, cfg, read_at):
     units = [unit(name, miner, scores, cfg, why[name]) for name, miner, scores in read if miner["activation_status"] in cfg["listed"]]
     waiting = {name: f"{miner['registration_id']} {miner['activation_status']}" for name, miner, _ in read if miner["activation_status"] not in cfg["listed"]}
     on_list = {str(row["id"]) for row in listing.result() if row["wallet_address"].lower() == wallet.lower() and row["activation_status"] in cfg["claimed"]}
-    ours = {one["id"] for one in units if one["dituntut"]}
+    ours = {one["id"] for one in units if one["keadaan"] in cfg["claimed"]}
     if on_list != ours:
         raise Refused(f"the node lists {len(on_list)} active registrations and our record {len(ours)}; different: {', '.join(sorted(on_list ^ ours))}")
     return {"read_at": read_at, "node": registration()["node"], "wallet": wallet, "active_on_node_list": len(on_list),
@@ -165,6 +169,7 @@ def main(argv=None):
     if args.final and too_early(cfg, now):
         print(f"refused: the inventory is final from {cfg['final_from']}", file=sys.stderr)
         return 1
+    cfg["short"] = json.loads((ROOT / cfg["short_from"]).read_text(encoding="utf-8"))["not_claimed"]
     registered = Records(ROOT / registration()["records"]).registered()
     try:
         found = build(registered, reader(cfg), cfg, now.isoformat(timespec="seconds"))

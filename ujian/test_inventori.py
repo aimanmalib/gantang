@@ -93,6 +93,15 @@ def test_a_refused_registration_is_listed_and_not_claimed():
     assert found["counts"]["active"] == 3 and found["counts"]["refused"] == 1
 
 
+def test_a_service_below_the_limit_of_the_blind_check_is_active_and_not_claimed():
+    held = {name: row["registration_id"] for name, (row, _) in NODE.items()}
+    found = inventori.build(held, node(), CFG | {"short": ["invoice-match", "url-lists"]}, READ_AT)
+    one, plain = units(found)["invoice-match"], build()["counts"]
+    assert (one["keadaan"], one["dituntut"], one["intent"]) == ("active", False, ["INVOICE"]) and one["sebab_tidak_dituntut"] == CFG["short_why"]
+    assert "sebab_tidak_dituntut" not in units(found)["url-lists"]
+    assert found["counts"] == plain | {"claimed": plain["claimed"] - 1, "claimed_pairs": plain["claimed_pairs"] - 1}
+
+
 def test_a_refused_intent_of_an_active_service_is_not_claimed():
     one = units(build())["tx-receipt"]
     assert one["intent"] == ["TX"] and [row["intent"] for row in one["pasangan"]] == ["TX", "TRANSFER"]
@@ -104,7 +113,7 @@ def test_a_waiting_registration_is_named_and_is_no_unit():
 
 
 def test_the_counts_add_up():
-    assert build()["counts"] == {"registered": 5, "active": 3, "waiting": 1, "refused": 1, "claimed_pairs": 3,
+    assert build()["counts"] == {"registered": 5, "active": 3, "waiting": 1, "refused": 1, "claimed": 3, "claimed_pairs": 3,
                                  "pairs_by_test": {"approved": 1, "inconclusive": 1, "queued": 1, "rejected": 1}}
 
 
@@ -168,6 +177,7 @@ def test_the_committed_inventory_agrees_with_itself():
     assert found["counts"] == inventori.counts(found["units"], found["waiting"], CFG)
     assert found["active_on_node_list"] == found["counts"]["active"]
     assert len({one["why_distinct"] for one in found["units"]}) == len(found["units"])
+    short = json.loads((ROOT / CFG["short_from"]).read_text(encoding="utf-8"))["not_claimed"]
     for one in found["units"]:
-        assert one["dituntut"] == (one["keadaan"] in CFG["claimed"])
+        assert one["dituntut"] == (one["keadaan"] in CFG["claimed"] and one["nama"] not in short)
         assert all((ROOT / row["rekod_gerbang"]["fail"]).is_file() for row in one["pasangan"] if row["rekod_gerbang"])

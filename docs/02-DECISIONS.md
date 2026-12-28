@@ -991,7 +991,8 @@ On 28 December 2026 the gate was stopped twice at a limit of 900 seconds on a cr
 Every test in this repository was written by somebody who had seen the code. So separate review sessions were given only the name, the intents and the public description of each service. They wrote five new questions for each, froze them
 with a SHA-256, asked each once at the public address, and compared the answer with a reference they had worked out or looked up.
 
-- **The limit is four of five.** A service below it is repaired and gets five new questions in the next round, written by another session. One that stays below is named in the README and in `not_claimed` of the record.
+- **The limit is four of five.** A service below it is repaired and gets five new questions in the next round, written by another session. One that stays below is named in the README and in `not_claimed` of the record,
+  and the inventory lists it as active with `dituntut: false` and the reason. This narrows D66, which claimed every active registration.
 - **Strict on purpose.** The first sentence has to hold the fact asked for. A right figure in the second sentence was counted as wrong, because a caller, and the node, may read no further.
 - **Every round stays in the record.** Six rounds on 28 December 2026: 182 of 260 right with 25 services below the limit, then 99 of 125, 29 of 40, 8 of 15, 6 of 10 and 3 of 5. The later rounds asked only services that were still below.
 - **Not fully blind.** The reviewers of rounds 3 to 6 reported that their sessions had been shown the titles of recent commits and an index of notes before they began. They said they did not use them; the record and the README say so all the same.

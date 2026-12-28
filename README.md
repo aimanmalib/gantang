@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 28 December 2026, 16:11 UTC the public node reported 55 registrations from my wallet: 51 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 28 December 2026, 16:14 UTC the public node reported 55 registrations from my wallet: 51 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -148,7 +148,7 @@ The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with 
 [Telegraph's kit](https://github.com/telegraphprotocol/telegraph-wasm-baseline), and [`ukur/hakim.py`](ukur/hakim.py) shows how it was called.
 
 <!-- figures:blind -->
-Separate review sessions, which were given only the public description of each service, wrote 5 new questions for each of 52 services and judged the answers strictly: a right figure in the second sentence counts as wrong. In the first round, on 28 December 2026, 11:53 UTC, 182 of 260 answers were right, and 25 services had fewer than 4 right. I repaired what was wrong, and another session put new questions to the services that had fallen short: 99 of 125 right in round 2 (25), 29 of 40 right in round 3 (8), 8 of 15 right in round 4 (3), 6 of 10 right in round 5 (2), 3 of 5 right in round 6 (1). In brackets is the number of services asked. At least from round 3 on, the sessions had also been shown the titles of my recent commits, so those rounds were not fully blind, and a service that passed late was asked more often than the others. Held to its newest round, 50 of 52 services have at least 4 of 5 right. These do not: `malware-hash`, `paper-search`.
+Separate review sessions, which were given only the public description of each service, wrote 5 new questions for each of 52 services and judged the answers strictly: a right figure in the second sentence counts as wrong. In the first round, on 28 December 2026, 11:53 UTC, 182 of 260 answers were right, and 25 services had fewer than 4 right. I repaired what was wrong, and another session put new questions to the services that had fallen short: 99 of 125 right in round 2 (25), 29 of 40 right in round 3 (8), 8 of 15 right in round 4 (3), 6 of 10 right in round 5 (2), 3 of 5 right in round 6 (1). In brackets is the number of services asked. At least from round 3 on, the sessions had also been shown the titles of my recent commits, so those rounds were not fully blind, and a service that passed late was asked more often than the others. Held to its newest round, 50 of 52 services have at least 4 of 5 right. These do not, and I do not claim them: `malware-hash`, `paper-search`.
 <!-- /figures -->
 
 The record is [`rekod/juri-buta.json`](rekod/juri-buta.json): every question, answer, reference and judgement, written by [`skrip/juri_buta.py`](skrip/juri_buta.py).

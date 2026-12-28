@@ -31,7 +31,7 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 28 Disember 2026, 16:11 UTC nod awam melaporkan 55 pendaftaran daripada dompet saya: 51 aktif, 1 menunggu keputusan dan 3 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 28 Disember 2026, 16:14 UTC nod awam melaporkan 55 pendaftaran daripada dompet saya: 51 aktif, 1 menunggu keputusan dan 3 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -122,7 +122,7 @@ Kesemua 55 servis mempunyai 808 kes ujian, dan pada semakan terakhir 808 betul. 
 <!-- /figures -->
 
 <!-- figures:blind -->
-Sesi semakan berasingan, yang hanya diberi penerangan awam setiap servis, menulis 5 soalan baharu bagi setiap satu daripada 52 servis dan menilai jawapannya dengan ketat: angka betul dalam ayat kedua dikira salah. Dalam pusingan pertama, pada 28 Disember 2026, 11:53 UTC, 182 daripada 260 jawapan betul, dan 25 servis mendapat kurang daripada 4 betul. Saya baiki apa yang salah, dan sesi lain menulis soalan baharu bagi servis yang belum cukup: 99 daripada 125 betul dalam pusingan 2 (25), 29 daripada 40 betul dalam pusingan 3 (8), 8 daripada 15 betul dalam pusingan 4 (3), 6 daripada 10 betul dalam pusingan 5 (2), 3 daripada 5 betul dalam pusingan 6 (1). Dalam kurungan ialah bilangan servis yang disoal. Sekurang-kurangnya mulai pusingan 3, sesi itu turut dipaparkan tajuk komit terbaharu saya, jadi pusingan itu tidak buta sepenuhnya, dan servis yang lulus lewat disoal lebih kerap daripada yang lain. Mengikut pusingan terbaharunya, 50 daripada 52 servis mendapat sekurang-kurangnya 4 daripada 5 betul. Yang belum: `malware-hash`, `paper-search`.
+Sesi semakan berasingan, yang hanya diberi penerangan awam setiap servis, menulis 5 soalan baharu bagi setiap satu daripada 52 servis dan menilai jawapannya dengan ketat: angka betul dalam ayat kedua dikira salah. Dalam pusingan pertama, pada 28 Disember 2026, 11:53 UTC, 182 daripada 260 jawapan betul, dan 25 servis mendapat kurang daripada 4 betul. Saya baiki apa yang salah, dan sesi lain menulis soalan baharu bagi servis yang belum cukup: 99 daripada 125 betul dalam pusingan 2 (25), 29 daripada 40 betul dalam pusingan 3 (8), 8 daripada 15 betul dalam pusingan 4 (3), 6 daripada 10 betul dalam pusingan 5 (2), 3 daripada 5 betul dalam pusingan 6 (1). Dalam kurungan ialah bilangan servis yang disoal. Sekurang-kurangnya mulai pusingan 3, sesi itu turut dipaparkan tajuk komit terbaharu saya, jadi pusingan itu tidak buta sepenuhnya, dan servis yang lulus lewat disoal lebih kerap daripada yang lain. Mengikut pusingan terbaharunya, 50 daripada 52 servis mendapat sekurang-kurangnya 4 daripada 5 betul. Yang belum, dan tidak saya tuntut: `malware-hash`, `paper-search`.
 <!-- /figures -->
 
 Rekodnya ialah [`rekod/juri-buta.json`](rekod/juri-buta.json): setiap soalan, jawapan, rujukan dan penilaian, ditulis oleh [`skrip/juri_buta.py`](skrip/juri_buta.py).

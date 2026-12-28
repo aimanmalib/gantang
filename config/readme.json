@@ -26,14 +26,14 @@
       "later": "{right} of {questions} right in round {round} ({services})",
       "seen": "In brackets is the number of services asked. At least from round {from_round} on, the sessions had also been shown the titles of my recent commits, so those rounds were not fully blind, and a service that passed late was asked more often than the others.",
       "end": "Held to its newest round, {passed} of {all} services have at least {needed} of {each} right.",
-      "left": " These do not: {names}."
+      "left": " These do not, and I do not claim them: {names}."
     },
     "ms": {
       "first": "Sesi semakan berasingan, yang hanya diberi penerangan awam setiap servis, menulis {each} soalan baharu bagi setiap satu daripada {services} servis dan menilai jawapannya dengan ketat: angka betul dalam ayat kedua dikira salah. Dalam pusingan pertama, pada {day} UTC, {right} daripada {questions} jawapan betul, dan {below} servis mendapat kurang daripada {needed} betul. Saya baiki apa yang salah, dan sesi lain menulis soalan baharu bagi servis yang belum cukup:",
       "later": "{right} daripada {questions} betul dalam pusingan {round} ({services})",
       "seen": "Dalam kurungan ialah bilangan servis yang disoal. Sekurang-kurangnya mulai pusingan {from_round}, sesi itu turut dipaparkan tajuk komit terbaharu saya, jadi pusingan itu tidak buta sepenuhnya, dan servis yang lulus lewat disoal lebih kerap daripada yang lain.",
       "end": "Mengikut pusingan terbaharunya, {passed} daripada {all} servis mendapat sekurang-kurangnya {needed} daripada {each} betul.",
-      "left": " Yang belum: {names}."
+      "left": " Yang belum, dan tidak saya tuntut: {names}."
     }
   },
   "reliability": {

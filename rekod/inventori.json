@@ -1,14 +1,15 @@
 {
- "read_at": "2026-12-28T16:11:46+00:00",
+ "read_at": "2026-12-28T16:14:47+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
  "active_on_node_list": 51,
  "counts": {
   "registered": 55,
   "active": 51,
+  "claimed": 49,
   "waiting": 1,
   "refused": 3,
-  "claimed_pairs": 55,
+  "claimed_pairs": 53,
   "pairs_by_test": {
    "approved": 33,
    "inconclusive": 22
@@ -648,9 +649,9 @@
      "dinilai": 1,
      "ditanya": 1,
      "skor_epoch": {
-      "epoch": 295,
-      "skor": 0.83,
-      "masa": "2026-12-28T13:11:22.731575Z"
+      "epoch": 296,
+      "skor": 0.93,
+      "masa": "2026-12-28T16:11:46.930935Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/fx-midrate.json",
@@ -694,9 +695,9 @@
      "dinilai": 1,
      "ditanya": 1,
      "skor_epoch": {
-      "epoch": 294,
-      "skor": 0.86,
-      "masa": "2026-12-28T10:13:05.814623Z"
+      "epoch": 296,
+      "skor": 0.99,
+      "masa": "2026-12-28T16:12:21.577755Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/fx-midrate.json",
@@ -1014,7 +1015,8 @@
    "id": "7298",
    "nama": "malware-hash",
    "keadaan": "active",
-   "dituntut": true,
+   "dituntut": false,
+   "sebab_tidak_dituntut": "below four of five in the blind check, see rekod/juri-buta.json",
    "intent": [
     "MALWARE_DETECTION_HASH"
    ],
@@ -1048,7 +1050,8 @@
    "id": "7183",
    "nama": "paper-search",
    "keadaan": "active",
-   "dituntut": true,
+   "dituntut": false,
+   "sebab_tidak_dituntut": "below four of five in the blind check, see rekod/juri-buta.json",
    "intent": [
     "ACADEMIC_SEARCH_GENERAL"
    ],
@@ -1643,9 +1646,9 @@
      "dinilai": 2,
      "ditanya": 2,
      "skor_epoch": {
-      "epoch": 294,
+      "epoch": 296,
       "skor": 1,
-      "masa": "2026-12-28T10:12:37.562159Z"
+      "masa": "2026-12-28T16:13:48.833913Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tls-cert.json",

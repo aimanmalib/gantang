@@ -60,15 +60,16 @@ def test_a_pair_under_test_counts_as_undecided_and_a_refused_one_is_named(langua
             row["ujian_nod"] = "approved"
     other["counts"]["pairs_by_test"] = {"queued": 341, "rejected": 1}
     assert "341" in readme.node(other, language) and "`X_GENERAL`" not in readme.node(other, language)
-    name = next(one for one in other["units"] if one["dituntut"])
+    name = next(one for one in other["units"] if one["keadaan"] == "active")
     name["pasangan"].append(name["pasangan"][0] | {"intent": "X_GENERAL", "ujian_nod": "rejected"})
     assert readme.node(other, language).endswith(f": `X_GENERAL` (`{name['nama']}`).")
 
 
 def test_questions_asked_in_an_undecided_test_are_counted():
     other = copy.deepcopy(FOUND)
-    row = next(row for one in other["units"] if one["dituntut"] for row in one["pasangan"] if row["ujian_nod"] != "rejected")
-    before = sum(pair["ditanya"] for one in other["units"] if one["dituntut"] for pair in one["pasangan"] if pair["ujian_nod"] == "inconclusive" and pair is not row)
+    row = next(row for one in other["units"] if one["keadaan"] == "active" for row in one["pasangan"] if row["ujian_nod"] != "rejected")
+    before = sum(pair["ditanya"] for one in other["units"] if one["keadaan"] == "active" for pair in one["pasangan"]
+                 if pair["ujian_nod"] == "inconclusive" and pair is not row)
     row |= {"ujian_nod": "inconclusive", "ditanya": 777}
     assert f"with {before + 777} questions asked" in readme.node(other, "en")
 

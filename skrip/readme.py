@@ -20,6 +20,7 @@ from teras import inventori  # noqa: E402
 from teras.tetapan import intents_of, services  # noqa: E402
 
 WORDS = json.loads((ROOT / "config" / "readme.json").read_text(encoding="utf-8"))
+ACTIVE = inventori.settings()["claimed"]
 FILES = {"README.md": "en", "README.ms.md": "ms"}
 BLOCK = re.compile(r"(<!-- figures:(\w+) -->\n).*?(<!-- /figures -->)", re.S)
 
@@ -67,7 +68,7 @@ def headline(found, language):
 def node(found, language):
     counts = found["counts"]
     tests = {name: counts["pairs_by_test"].get(name, 0) for name in ("approved", "inconclusive", "queued")}
-    claimed = [(one["nama"], row) for one in found["units"] if one["dituntut"] for row in one["pasangan"]]
+    claimed = [(one["nama"], row) for one in found["units"] if one["keadaan"] in ACTIVE for row in one["pasangan"]]
     asked = sum(row["ditanya"] for _, row in claimed if row["ujian_nod"] == "inconclusive")
     said = WORDS["node"][language].format(read_at=moment(found["read_at"], language), asked=asked, **tests,
                                           **{name: counts[name] for name in ("registered", "active", "waiting", "refused")})

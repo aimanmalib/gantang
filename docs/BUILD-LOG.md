@@ -809,3 +809,5 @@
   the same star, and the two papers of its discovery were not found; that is open.
 - 50 faults put into copies in the repairs after round 3, one at a time, all red in the end. Seven were green at first: six tests were made stricter, and one line that did nothing was removed.
 - Judge on the last wording: `paper-search` 10, `sla-math` 9, `bin-stock` 8 of ten.
+- The record, the README and the repair of "academic" were released from commit b2ef23f, image tag `b2ef23ff18a3`, after a gate of 6,229 tests. The inventory was read again: 55 registered, 51 active, 1 waiting, 3 refused. It claims 49 services,
+  because `malware-hash` and `paper-search` are below the limit; that change is in the tool that writes the inventory and needed no release.
