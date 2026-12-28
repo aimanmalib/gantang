@@ -9,7 +9,7 @@
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <!-- figures:headline -->
-51 small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.
+55 small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.
 
 Every reply gives the method and what the answer leaves out. A reply read from a record also names the source and the time it was read.
 <!-- /figures -->
@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 28 December 2026, 04:44 UTC the public node reported 51 registrations from my wallet: 47 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 29 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 28 December 2026, 08:26 UTC the public node reported 55 registrations from my wallet: 48 active, 4 waiting for a decision and 3 refused. The node tests each service with its own questions. 30 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -49,6 +49,7 @@ On 28 December 2026, 04:44 UTC the public node reported 51 registrations from my
 | **`chain-proof`**<br>Proves an account on each chain against a block hash it recomputes. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1022 9/10 |
 | **`company-enrich`**<br>Gives staff numbers with their date, industry and head office. | `B2B_IDENTITY_ENRICHMENT_GENERAL` | [7186](https://devnode.telegraphprotocol.com/api/miners/7186/validation) | inconclusive, 0 asked | 10 of 10 cases; adapter 1804 9/10 |
 | **`company-register`**<br>Gives the legal name, number, status and address on the register. | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | [7150](https://devnode.telegraphprotocol.com/api/miners/7150/validation) | inconclusive, 0 asked | 14 of 14 cases; adapter 1434 10/10 |
+| **`contract-audit`**<br>Tests contract source against eleven rules and names the lines. | `SMART_CONTRACT_AUDIT_GENERAL` | [7426](https://devnode.telegraphprotocol.com/api/miners/7426/validation) | waiting | 17 of 17 cases; adapter 939 10/10 |
 | **`cve-score`**<br>Recomputes the severity score of a known vulnerability from its vector. | `CVE_LOOKUP_CVSS` | [7181](https://devnode.telegraphprotocol.com/api/miners/7181/validation) | approved, 2 of 2 | 11 of 11 cases; foundation 10/10 |
 | **`datacenter-pue`**<br>Works out power use and limits from the readings given. | `DATACENTER_TELEMETRY_VERIFY_GENERAL` | [7146](https://devnode.telegraphprotocol.com/api/miners/7146/validation) | refused, 1 of 5 | 27 of 27 cases; adapter 1898 9/10 |
 | **`defi-yield`**<br>Splits a pool's yield into base and rewards, with its size. | `CRYPTO_YIELD_RATE_GENERAL` | [7175](https://devnode.telegraphprotocol.com/api/miners/7175/validation) | approved, 3 of 4 | 14 of 14 cases; adapter 1041 9/10 |
@@ -69,6 +70,7 @@ On 28 December 2026, 04:44 UTC the public node reported 51 registrations from my
 | **`macro-print`**<br>Gives a country's figure for a year, with the date it was released. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | approved, 3 of 4 | 11 of 11 cases; adapter 1585 9/10 |
 | **`mail-auth`**<br>Reads the records that stop others from sending mail in a domain's name. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | approved, 3 of 4 | 14 of 14 cases; adapter 947 10/10 |
 | **`malware-hash`**<br>Looks up a file's hash in two malware registries. | `MALWARE_DETECTION_HASH` | [7298](https://devnode.telegraphprotocol.com/api/miners/7298/validation) | approved, 2 of 2 | 12 of 12 cases; foundation 10/10 |
+| **`onchain-metric`**<br>Reads an account's balance and transaction count at a block. | `ONCHAIN_METRIC_VERIFY_GENERAL` | [7424](https://devnode.telegraphprotocol.com/api/miners/7424/validation) | waiting | 17 of 17 cases; adapter 1012 9/10 |
 | **`paper-search`**<br>Merges three indexes of research papers and removes doubles. | `ACADEMIC_SEARCH_GENERAL` | [7183](https://devnode.telegraphprotocol.com/api/miners/7183/validation) | inconclusive, 0 asked | 11 of 11 cases; adapter 1197 10/10 |
 | **`patch-check`**<br>Reads the recorded test results of a change; it never runs the code. | `CODE_PATCH_VERIFY_GENERAL` | [7144](https://devnode.telegraphprotocol.com/api/miners/7144/validation) | inconclusive, 0 asked | 22 of 22 cases; foundation 10/10, adapter 1557 10/10 |
 | **`payment-id`**<br>Tests card, IBAN and routing numbers with their check digits. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 asked | 14 of 14 cases; adapter 1717 10/10 |
@@ -80,7 +82,7 @@ On 28 December 2026, 04:44 UTC the public node reported 51 registrations from my
 | **`sanctions-screen`**<br>Compares a name with the US, EU, UK and UN lists. | `SANCTIONS_SCREENING_MATCH_GENERAL` | [7169](https://devnode.telegraphprotocol.com/api/miners/7169/validation) | inconclusive, 0 asked | 15 of 15 cases; adapter 1982 9/10 |
 | **`shipment-delay`**<br>Gives the chance of missing a deadline from the slack and the named risks. | `SHIPMENT_DELAY_RISK_GENERAL` | [7147](https://devnode.telegraphprotocol.com/api/miners/7147/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1641 9/10 |
 | **`sla-math`**<br>Works out uptime, the downtime allowed and the minutes over it. | `SLA_COMPLIANCE_GENERAL` | [7263](https://devnode.telegraphprotocol.com/api/miners/7263/validation) | approved, 3 of 5 | 13 of 13 cases; adapter 1795 9/10 |
-| **`storm-alert`**<br>Scores wind, rain, thunder and US warnings for a place, on a past day or ahead. | `STORM_ALERT_GENERAL` | [7422](https://devnode.telegraphprotocol.com/api/miners/7422/validation) | waiting | 19 of 19 cases; adapter 1010 9/10 |
+| **`storm-alert`**<br>Scores wind, rain, thunder and US warnings for a place, on a past day or ahead. | `STORM_ALERT_GENERAL` | [7422](https://devnode.telegraphprotocol.com/api/miners/7422/validation) | approved, 4 of 5 | 19 of 19 cases; adapter 1010 9/10 |
 | **`test-regression`**<br>Compares two runs test by test and names what broke. | `REGRESSION_VERIFY_GENERAL` | [7145](https://devnode.telegraphprotocol.com/api/miners/7145/validation) | inconclusive, 0 asked | 14 of 14 cases; foundation 9/10, adapter 1429 8/10 |
 | **`text-overlap`**<br>Measures how much of one text stands word for word in another. | `PLAGIARISM_DETECTION_GENERAL` | [7176](https://devnode.telegraphprotocol.com/api/miners/7176/validation) | inconclusive, 0 asked | 11 of 11 cases; adapter 1476 10/10 |
 | **`threat-ip`**<br>Names the blocklists that hold an address and the attacks reported. | `THREAT_IP_REPUTATION_GENERAL` | [7270](https://devnode.telegraphprotocol.com/api/miners/7270/validation) | inconclusive, 0 asked | 13 of 13 cases; foundation 10/10 |
@@ -89,9 +91,11 @@ On 28 December 2026, 04:44 UTC the public node reported 51 registrations from my
 | **`travel-disruption`**<br>Reads ground stops at US airports and the status of London lines. | `TRAVEL_DISRUPTION_GENERAL` | [7265](https://devnode.telegraphprotocol.com/api/miners/7265/validation) | inconclusive, 0 asked | 12 of 12 cases; foundation 8/10 |
 | **`tvl`**<br>Gives the value held in a protocol, chain or pool, today or on a past day. | `TVL_LOOKUP_GENERAL` | [7267](https://devnode.telegraphprotocol.com/api/miners/7267/validation) | approved, 4 of 5 | 17 of 17 cases; adapter 1014 9/10 |
 | **`tx-receipt`**<br>Says whether a transaction went through, what it moved and what it cost. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | approved, 3 of 4<br>approved, 2 of 3 | 14 of 14 cases; foundation 10/10 |
+| **`tx-risk`**<br>Adds up named warning signs of a transaction into one score. | `TRANSACTION_RISK_GENERAL` | [7425](https://devnode.telegraphprotocol.com/api/miners/7425/validation) | waiting | 17 of 17 cases; adapter 1554 10/10 |
 | **`url-lists`**<br>Looks a link up in six lists and gives the age of its domain. | `URL_SAFE_GENERAL` | [7268](https://devnode.telegraphprotocol.com/api/miners/7268/validation) | refused, 0 of 4 | 13 of 13 cases; adapter 1790 10/10 |
 | **`validator-duty`**<br>Reads the status, balance and penalties of an Ethereum validator. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | approved, 3 of 3 | 11 of 11 cases; adapter 1089 9/10 |
 | **`vendor-check`**<br>Tests the VAT number, the registered name and the sanctions lists. | `VENDOR_VERIFY_GENERAL` | [7180](https://devnode.telegraphprotocol.com/api/miners/7180/validation) | inconclusive, 0 asked | 12 of 12 cases; adapter 1432 9/10 |
+| **`vessel-position`**<br>Reads the newest position report of a ship in the northern Baltic. | `VESSEL_TELEMETRY_VERIFY_GENERAL` | [7427](https://devnode.telegraphprotocol.com/api/miners/7427/validation) | waiting | 15 of 15 cases; adapter 1103 8/10 |
 | **`vuln-triage`**<br>Puts vulnerabilities in the order to fix them, by a fixed table. | `VULNERABILITY_TRIAGE_GENERAL` | [7182](https://devnode.telegraphprotocol.com/api/miners/7182/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1439 10/10 |
 | **`wallet-balance`**<br>Resolves the name and reads the balance at a numbered block. | `WALLET_BALANCE_CHECK_GENERAL` | [7261](https://devnode.telegraphprotocol.com/api/miners/7261/validation) | approved, 5 of 5 | 20 of 20 cases; adapter 965 9/10 |
 | **`wash-trading`**<br>Finds the share of volume that only goes round in circles. | `WASH_TRADING_DETECTION_GENERAL` | [7148](https://devnode.telegraphprotocol.com/api/miners/7148/validation) | approved, 3 of 5 | 20 of 20 cases; adapter 981 9/10 |
@@ -137,7 +141,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 51 services have 742 test cases, and at the last check 742 came out right. Those checks ran between 25 December 2026, 21:47 and 28 December 2026, 03:15 UTC. For 37 services only an adapter judged the wording, not the foundation model.
+Together the 55 services have 808 test cases, and at the last check 808 came out right. Those checks ran between 25 December 2026, 21:47 and 28 December 2026, 08:09 UTC. For 41 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

@@ -743,6 +743,7 @@
 | `01aa24662d6c` | 3ace151 |
 | `b4bd802c472f` | 19929ee |
 | `768ffe51624c` | 07a6758 |
+| `ad55eb025a3f` | ad55eb0 |
 
 ## 28 December 2026: the demo film
 
@@ -771,3 +772,6 @@
 | `tx-risk` | 7425 | `0x9ac9f5fd152ad7c69671a437392703d587589742459a973e6baf85ae4bd89fe5` |
 | `contract-audit` | 7426 | `0xddf524d7ed0fce58d8e9d5cc42356e1ba06cdb75239e89cfc38c1f4ed7f7cd5e` |
 | `vessel-position` | 7427 | `0x7edec396d6484765a42b7bea5584fdd73e1c7f1bf01de84062fdf69d1992c091` |
+
+- Inventory read again at 08:26 UTC: 55 registered, 48 active (`storm-alert` since this morning), 4 waiting (the four new ones), 3 refused; 30 pairs approved and 22 inconclusive.
+- PortWatch answered "quota exceeded" at every one of the readings taken after the release as well, so `port-congestion` was not registered later in the day either.
