@@ -838,3 +838,5 @@
   `teras/tempoh.py` now takes a repeated year once. The node fills in `period` beside every question, so this may have touched many of them.
   "1 to 15 October 2026" was read as 15 October alone, and is a span now.
 - `ujian/test_penilaian_nod.py` holds these forms. Each of the guards was broken in a copy, one at a time, and every one turned the tests red; two did so only after a case was added. The epoch scores read before the change are in `rekod/skor-epoch.json`.
+- Released as `1e483cd8eea8` (commit 1e483cd) at 18:12 UTC after 6,286 tests off the host and the 10 of `ujian/test_deploy.py`. The seven changed services passed their own check at the public address.
+  No registration was updated. Epoch 296 was the newest one scored, so there are no scores for the new answers yet.

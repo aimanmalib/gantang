@@ -2045,6 +2045,79 @@
      "bad": -13.9946
     }
    ]
+  },
+  {
+   "service": "fx-midrate",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "a885ca000a9402e2607236ce7c1d93892ce149fed2dc9f582001dbc8d0e17227",
+   "load_s": 7.8,
+   "seconds_per_text": 1.02,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "eur",
+     "ours": 5.9098,
+     "good": 4.9854,
+     "bad": 4.342
+    },
+    {
+     "case": "cad",
+     "ours": 5.8629,
+     "good": 5.1159,
+     "bad": 4.2073
+    },
+    {
+     "case": "sek",
+     "ours": 5.9624,
+     "good": 5.7281,
+     "bad": 3.886
+    },
+    {
+     "case": "100-eur",
+     "ours": 5.9383,
+     "good": 5.6079,
+     "bad": 4.8234
+    },
+    {
+     "case": "100-gbp",
+     "ours": 5.733,
+     "good": 5.7571,
+     "bad": 4.0977
+    },
+    {
+     "case": "100-jpy",
+     "ours": 5.9202,
+     "good": 5.4447,
+     "bad": 5.0842
+    },
+    {
+     "case": "inverse-pair",
+     "ours": 5.8641,
+     "good": 5.439,
+     "bad": 1.6308
+    },
+    {
+     "case": "cross-without-dollar",
+     "ours": 5.93,
+     "good": 5.8452,
+     "bad": 4.0646
+    },
+    {
+     "case": "no-feed-central-bank",
+     "ours": 5.8015,
+     "good": 5.8199,
+     "bad": 3.8505
+    },
+    {
+     "case": "per-wording",
+     "ours": 5.7818,
+     "good": 5.7807,
+     "bad": 2.4653
+    }
+   ]
   }
  ]
 }

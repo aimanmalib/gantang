@@ -1,13 +1,13 @@
 {
  "service": "fx-midrate",
  "passed": true,
- "checked_at": "2026-12-26T21:00:48Z",
- "release": "883669c4c103",
- "version": "1.0.0",
+ "checked_at": "2026-12-28T18:14:13Z",
+ "release": "1e483cd8eea8",
+ "version": "1.1.0",
  "register": "FX_NOW_EUR",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v3.yaml",
-  "sha256": "0x0b2c3c4304349112704719236302b3828347d17ddf476b7cafbd796c533cf715"
+  "url": "https://gantang.aimanmalib.com/yaml/fx-midrate-v4.yaml",
+  "sha256": "0x11026cd5cb85e090f567dce6b7ba9bafb8c07ec26c616b893d04cc533170fdcf"
  },
  "golden": {
   "cases": 12,
@@ -15,7 +15,7 @@
   "correct": 12
  },
  "judge": {
-  "record": "2026-12-24.json",
+  "record": "2026-12-28.json",
   "runs": [
    {
     "judge": "foundation",
@@ -31,8 +31,8 @@
     "question": "What is the current USD/EUR mid-market exchange rate?"
    },
    "field": "rate",
-   "got": 0.93423019,
-   "reference": 0.936508
+   "got": 0.93704026,
+   "reference": 0.936597
   },
   {
    "intent": "FX_NOW_EUR",
@@ -40,8 +40,8 @@
     "currency": "EUR"
    },
    "field": "rate",
-   "got": 0.93423019,
-   "reference": 0.936508
+   "got": 0.93704026,
+   "reference": 0.936597
   },
   {
    "intent": "FX_NOW_CAD",
@@ -49,8 +49,8 @@
     "question": "What is the current USD/CAD mid-market exchange rate?"
    },
    "field": "rate",
-   "got": 1.43482001,
-   "reference": 1.438106
+   "got": 1.43602602,
+   "reference": 1.434961
   },
   {
    "intent": "FX_NOW_CAD",
@@ -58,8 +58,8 @@
     "currency": "CAD"
    },
    "field": "rate",
-   "got": 1.43482001,
-   "reference": 1.438106
+   "got": 1.43602602,
+   "reference": 1.434961
   },
   {
    "intent": "FX_NOW_SEK",
@@ -67,8 +67,8 @@
     "question": "What is the current USD/SEK mid-market exchange rate?"
    },
    "field": "rate",
-   "got": 10.49052103,
-   "reference": 10.510616
+   "got": 10.52121382,
+   "reference": 10.520926
   },
   {
    "intent": "FX_NOW_SEK",
@@ -76,8 +76,8 @@
     "currency": "SEK"
    },
    "field": "rate",
-   "got": 10.49052103,
-   "reference": 10.510616
+   "got": 10.52121382,
+   "reference": 10.520926
   },
   {
    "intent": "CURRENCY_EXCHANGE_CONVERT",
@@ -85,8 +85,8 @@
     "question": "How much is 100 US dollars in EUR right now?"
    },
    "field": "converted_amount",
-   "got": 93.423019,
-   "reference": 93.650824
+   "got": 93.704026,
+   "reference": 93.659679
   },
   {
    "intent": "CURRENCY_EXCHANGE_CONVERT",
@@ -94,8 +94,8 @@
     "question": "How much is 100 US dollars in GBP right now?"
    },
    "field": "converted_amount",
-   "got": 78.154613,
-   "reference": 78.357627
+   "got": 78.306359,
+   "reference": 78.241494
   },
   {
    "intent": "CURRENCY_EXCHANGE_CONVERT",
@@ -103,8 +103,8 @@
     "question": "How much is 100 US dollars in JPY right now?"
    },
    "field": "converted_amount",
-   "got": 16191.814714,
-   "reference": 16176.355833
+   "got": 16262.64263,
+   "reference": 16257.41022
   }
  ],
  "sources": [
@@ -117,8 +117,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.38,
-  "max_s": 1.48,
+  "p95_s": 0.07,
+  "max_s": 0.08,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

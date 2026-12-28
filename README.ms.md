@@ -31,7 +31,7 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 28 Disember 2026, 18:00 UTC nod awam melaporkan 55 pendaftaran daripada dompet saya: 51 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 28 Disember 2026, 18:14 UTC nod awam melaporkan 55 pendaftaran daripada dompet saya: 51 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -66,7 +66,7 @@ Pada 28 Disember 2026, 18:00 UTC nod awam melaporkan 55 pendaftaran daripada dom
 | **`paper-search`**<br>Menggabungkan tiga indeks kertas kajian dan membuang pendua. | `ACADEMIC_SEARCH_GENERAL` | [7183](https://devnode.telegraphprotocol.com/api/miners/7183/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1197 10/10 |
 | **`patch-check`**<br>Membaca keputusan ujian yang direkod bagi satu perubahan; kod tidak pernah dijalankan. | `CODE_PATCH_VERIFY_GENERAL` | [7144](https://devnode.telegraphprotocol.com/api/miners/7144/validation) | inconclusive, 0 ditanya | 22 daripada 22 kes; model asas 10/10, adapter 1557 10/10 |
 | **`payment-id`**<br>Menguji nombor kad, IBAN dan nombor bank dengan digit semakannya. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1717 10/10 |
-| **`po-check`**<br>Menyemak pesanan dengan rekod: nombor, pembekal, jumlah, status dan had. | `PURCHASE_ORDER_VERIFY_GENERAL` | [7143](https://devnode.telegraphprotocol.com/api/miners/7143/validation) | lulus, 4 daripada 4 | 13 daripada 13 kes; adapter 1480 8/10, model asas 10/10 |
+| **`po-check`**<br>Menyemak pesanan dengan rekod: nombor, pembekal, jumlah, status dan had. | `PURCHASE_ORDER_VERIFY_GENERAL` | [7143](https://devnode.telegraphprotocol.com/api/miners/7143/validation) | lulus, 4 daripada 4 | 13 daripada 13 kes; adapter 1480 8/10 |
 | **`product-code`**<br>Menyemak digit kod bar, nombor buku, telefon atau kenderaan, dan mencari notis panggil balik. | `PRODUCT_AUTHENTICITY_GENERAL` | [7174](https://devnode.telegraphprotocol.com/api/miners/7174/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1049 8/10 |
 | **`reserve-ratio`**<br>Membaca rizab yang diakui bagi sesuatu aset dan membandingkannya dengan bekalan. | `ASSET_RESERVE_ATTESTATION_GENERAL` | [7256](https://devnode.telegraphprotocol.com/api/miners/7256/validation) | lulus, 4 daripada 5 | 15 daripada 15 kes; adapter 1446 10/10 |
 | **`return-window`**<br>Memetik polisi kedai itu sendiri dan mengira hari terakhir untuk memulangkan barang. | `RETURN_POLICY_VERIFY_GENERAL` | [7264](https://devnode.telegraphprotocol.com/api/miners/7264/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; model asas 10/10 |
@@ -75,7 +75,7 @@ Pada 28 Disember 2026, 18:00 UTC nod awam melaporkan 55 pendaftaran daripada dom
 | **`shipment-delay`**<br>Memberi peluang terlepas tarikh akhir daripada masa lebihan dan risiko yang dinamakan. | `SHIPMENT_DELAY_RISK_GENERAL` | [7147](https://devnode.telegraphprotocol.com/api/miners/7147/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1641 9/10 |
 | **`sla-math`**<br>Mengira masa hidup, masa henti yang dibenarkan dan minit yang melebihinya. | `SLA_COMPLIANCE_GENERAL` | [7263](https://devnode.telegraphprotocol.com/api/miners/7263/validation) | lulus, 3 daripada 5 | 13 daripada 13 kes; adapter 1795 9/10 |
 | **`storm-alert`**<br>Memberi skor angin, hujan, guruh dan amaran AS bagi satu tempat, pada hari lalu atau akan datang. | `STORM_ALERT_GENERAL` | [7422](https://devnode.telegraphprotocol.com/api/miners/7422/validation) | lulus, 4 daripada 5 | 19 daripada 19 kes; adapter 1010 9/10 |
-| **`test-regression`**<br>Membandingkan dua larian ujian demi ujian dan menamakan yang rosak. | `REGRESSION_VERIFY_GENERAL` | [7145](https://devnode.telegraphprotocol.com/api/miners/7145/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; model asas 9/10, adapter 1429 8/10 |
+| **`test-regression`**<br>Membandingkan dua larian ujian demi ujian dan menamakan yang rosak. | `REGRESSION_VERIFY_GENERAL` | [7145](https://devnode.telegraphprotocol.com/api/miners/7145/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1429 8/10 |
 | **`text-overlap`**<br>Mengukur berapa banyak teks yang sama perkataan demi perkataan dengan teks lain. | `PLAGIARISM_DETECTION_GENERAL` | [7176](https://devnode.telegraphprotocol.com/api/miners/7176/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1476 10/10 |
 | **`threat-ip`**<br>Menamakan senarai sekat yang memuatkan alamat dan serangan yang dilaporkan. | `THREAT_IP_REPUTATION_GENERAL` | [7270](https://devnode.telegraphprotocol.com/api/miners/7270/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; model asas 10/10 |
 | **`tls-cert`**<br>Menyambung ke laman dan menyemak rantaian sijil, tarikh dan nama. | `SSL_VERIFICATION_CERT` | [7151](https://devnode.telegraphprotocol.com/api/miners/7151/validation) | lulus, 2 daripada 2 | 14 daripada 14 kes; model asas 10/10 |
@@ -118,7 +118,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 55 servis mempunyai 808 kes ujian, dan pada semakan terakhir 808 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 28 Disember 2026, 17:17 UTC. Bagi 41 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 55 servis mempunyai 808 kes ujian, dan pada semakan terakhir 808 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 28 Disember 2026, 18:14 UTC. Bagi 43 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 <!-- figures:blind -->
