@@ -9,5 +9,5 @@
  {"id": "long-question", "edge": true, "params": {"question": "Find recent research on the effect of intermittent fasting on insulin sensitivity in adults with type 2 diabetes and obesity"}, "expected": {"total_matches": 6157801}},
  {"id": "one-word", "edge": true, "params": {"query": "photosynthesis"}, "expected": {"total_matches": 60116}},
  {"id": "no-topic", "edge": true, "params": {"question": "papers?"}, "verdict": "insufficient_input"},
- {"id": "title-and-year", "params": {"question": "Who wrote Attention Is All You Need and in what year?"}, "title": "Attention Is All You Need", "expected": {"total_matches": 1270506}}
+ {"id": "title-and-year", "params": {"question": "Who wrote Attention Is All You Need and in what year?"}, "title": "Attention Is All You Need", "expected": {"total_matches": 1177954}}
 ]

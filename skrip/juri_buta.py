@@ -8,6 +8,7 @@ A service is held to the newest round it was in. Below the limit in config/juri-
 """
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,10 +18,20 @@ sys.path.insert(0, str(ROOT))
 from teras.inventori import put  # noqa: E402
 
 CONFIG = ROOT / "config" / "juri-buta.json"
+SIGNED = re.compile(r"\beyJ[\w-]{10,}\.[\w-]+\.[\w-]*")   # a signed token (JWT) written for a test
 
 
 class Unfit(Exception):
     """A round that cannot be used as it stands."""
+
+
+def shown(value):
+    """The text as it was asked, with a signed token told by its length and the start of its SHA-256: scanners for keys take every such token for a real one."""
+    if isinstance(value, list):
+        return [shown(part) for part in value]
+    if not isinstance(value, str):
+        return value
+    return SIGNED.sub(lambda m: f"[signed token, {len(m.group())} characters, SHA-256 {hashlib.sha256(m.group().encode()).hexdigest()[:12]}]", value)
 
 
 def service(folder, name, cfg):
@@ -37,9 +48,10 @@ def service(folder, name, cfg):
     rows = []
     for question, reply, held in zip(questions, asked["rows"], judged, strict=True):
         said = reply["reply"] or {}
-        rows.append({"question": question["question"], "params": [list(pair) for pair in question["params"].items()], "expected": question["expect"],
+        rows.append({key: shown(value) for key, value in {
+                     "question": question["question"], "params": [list(pair) for pair in question["params"].items()], "expected": question["expect"],
                      "asked_at": reply["asked_at"], "answer": said.get("answer") or reply["error"], "confidence": said.get("confidence"), "version": said.get("version"),
-                     "reference": held["reference"], "reference_source": held["reference_source"], "result": held["result"], "note": held["note"]})
+                     "reference": held["reference"], "reference_source": held["reference_source"], "result": held["result"], "note": held["note"]}.items()})
     return {"right": sum(row["result"] == "right" for row in rows), "questions_sha256": asked["questions_sha256"], "rows": rows}
 
 

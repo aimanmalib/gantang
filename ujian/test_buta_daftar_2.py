@@ -233,3 +233,52 @@ def test_an_index_that_is_too_slow_does_not_hold_up_the_answer(monkeypatch):
     row = {"title": "Tin cells", "doi": "10.1000/1", "pubYear": "2020", "source": "MED", "id": "1"}
     body = ask("paper-search", "Find papers on tin cells", Slow(indexes(epmc=[row]).replies))
     assert body["dois"] == ["10.1000/1"] and "did not answer: Crossref" in body["answer"]
+
+
+# --- paper-search: what a third check found --------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize(("question", "start"), [
+    (f'Was the paper "{TITLE}" published in Science?', f'No, "{TITLE}" was published in Nature, 2020, not in Science. '),
+    (f'Was the paper "{TITLE}" published in the journal Nature?', f'Yes, "{TITLE}" was published in Nature, 2020. '),
+    (f'Did "{TITLE}" appear in 2018?', f'Yes, "{TITLE}" was published in The Lancet, 2018. '),
+    (f'Did "{TITLE}" appear in 2016?', f'No, "{TITLE}" was published in '),
+])
+def test_the_journal_that_is_asked_about_is_compared(question, start):
+    body = ask("paper-search", question, two_records())
+    assert body["answer"].startswith(start) and "Yes. " not in body["answer"]
+
+
+def test_a_title_is_searched_among_papers_and_a_short_one_with_its_journal():
+    client = two_records()
+    ask("paper-search", f'What is the DOI of the paper "{TITLE}"?', client)
+    assert "type:journal-article" in sent(client) and "rows=100" in sent(client)
+    client = two_records()   # a long title is found by itself; the name of a journal it is not in would only push it back
+    ask("paper-search", f'Was the paper "{TITLE}" published in Science?', client)
+    assert "query.container-title" not in sent(client)
+    client = indexes(work("10.1000/1", "Tin cells", "Nature"))
+    assert ask("paper-search", 'Was the paper "Tin cells" published in Nature?', client)["answer"].startswith('Yes, "Tin cells" was published in Nature')
+    assert "query.container-title=Nature" in sent(client)
+
+
+def test_no_is_not_said_of_a_short_title_while_an_index_is_not_read():
+    record = {"title": "Tin cells.", "doi": "10.1000/2", "pubYear": "2019", "journalInfo": {"journal": {"title": "The Lancet"}}, "authorString": "Orme A"}
+    client = Written({"arxiv": "<feed/>", "europepmc": {"hitCount": 1, "resultList": {"result": [record]}}})
+    body = ask("paper-search", 'Was the paper "Tin cells" published in Nature?', client)
+    assert body["answer"].startswith("It cannot be told whether Nature has a paper of this title.") and body["confidence"] <= 0.5
+
+
+def test_a_long_topic_may_lack_a_general_word_which_is_named():
+    near = work("10.1000/near", "Decline of tin mussels in the Orla estuary", abstract="Tin mussels of the Orla estuary fell in number.")
+    body = ask("paper-search", "Find papers on the loss of tin mussels in the Orla estuary after dredging", indexes(near))
+    assert body["verdict"] == "nearest_only" and body["answer"].startswith("No paper on") and "with all of these words in title or abstract was found" in body["answer"]
+    body = ask("paper-search", "Find papers on the loss of tin mussels in the Orla estuary", indexes(near))
+    assert body["verdict"] == "found" and body["dois"] == ["10.1000/near"] and "do not hold: loss]" in body["answer"]
+
+
+def test_few_matches_are_asked_once_more_in_both_forms_of_each_word():
+    client = indexes()
+    ask("paper-search", "Find papers on bumblebee colonies and the effect of tin pesticides", client)
+    assert '(bumblebee OR bumblebees OR "bumble bee" OR "bumble bees")' in sent(client)
+    assert "(colonies OR colony)" in sent(client) and "(pesticides OR pesticide)" in sent(client)
+    client = indexes(hits=40)
+    ask("paper-search", "Find papers on bumblebee colonies and the effect of tin pesticides", client)
+    assert "colony" not in sent(client)

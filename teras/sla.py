@@ -37,6 +37,11 @@ NUMBERED = re.compile(r"\b(week|day|month)\s+\d{1,2}\b(?!\s*(?:hours?|minutes?|h
 ONE_YEAR = re.compile(rf"\b(\d{{1,2}})\s+({MONTH})\s*(to|and|until|till|through|-|–)\s*(\d{{1,2}})\s+({MONTH})\s+({YEAR})\b")   # "1 July to 30 September 2026"
 WORD_DAYS = re.compile(rf"\b({HOURS_IN_WORDS})([ -])(days?|weeks?)\b", re.I)
 IN_MONTH = re.compile(rf"\b(?:in|during|over|for)\s+{MONTH}(?:\s+{YEAR})?")
+PERIOD_TOLD = re.compile(rf"\b(?:in|during|over|for|through)\s+(?:the\s+)?(?:Q[1-4]\b|(?:{'|'.join(PARTS)})\s+(?:quarter|half)\b|year\b|(?={YEAR}\b))"
+                         rf"(?:,?\s*(?:of\s+)?{YEAR}\b)?", re.I)
+A_DAY = re.compile(r"\b(?:for\s+)?(\d{1,2}(?:\.5)?)\s*(?:(?:business|working|service|support|opening)\s+)?hours?\s+(?:a|per|each|every)\s+"
+                   r"(?:(?:working|business)\s+)?day\b", re.I)
+WORKED = re.compile(r"\b(\d{1,3})\s+(?:(?:working|business|week|service|opening|trading)\s*)?days\b", re.I)
 CLOCK = re.compile(r"\b(?:from|between)\s+(\d{1,2}):(\d\d)\s*(?:to|until|till|and|-|–)\s*(\d{1,2}):(\d\d)\b", re.I)
 UP_OF = re.compile(r"\b(?:up|available|online|running|reachable)\s+(?:for\s+)?(\d[\d,]*(?:\.\d+)?)\s*(?:(hours?|minutes?)\s+)?(?:out\s+)?of\s+(?:the\s+|a\s+total\s+of\s+)?"
                    r"(\d[\d,]*(?:\.\d+)?)(?:\s*(hours?|minutes?))?\b(?!\s*%)", re.I)
@@ -81,6 +86,20 @@ def spelled(text):
     text = PART_HOUR.sub(lambda m: "45 minutes" if m[1] else "15 minutes" if m[2] else "30 minutes", text)
     text = UP_OF.sub(up_of, CLOCK.sub(lambda m: f"for {(int(m[3]) * 60 + int(m[4]) - int(m[1]) * 60 - int(m[2])) % 1440} minutes", text))
     return WHOLE_HOURS.sub(lambda m: f"{count(m[1])} hours", text)
+
+
+def without_period(text):
+    """The text without "in October 2026", "in the third quarter of 2026": what is left between two counts says how they belong together."""
+    return PERIOD_TOLD.sub("", IN_MONTH.sub("", text))
+
+
+def service_hours(text):
+    """(text without them, minutes, label) when the SLA counts service hours only and the text gives both hours a day and days: "10 hours a day, 22 working days"."""
+    each, days = A_DAY.search(text), WORKED.findall(text)
+    if not each or len(days) != 1 or not 0 < float(each[1]) <= 24 or not int(days[0]):
+        return None
+    hours = Decimal(each[1]) * int(days[0])
+    return WORKED.sub(" ", A_DAY.sub(" ", text)), hours * 60, f"{hours.normalize():f} service hours ({each[1]} a day on {days[0]} days)"
 
 
 SHARE_OF_BUDGET = re.compile(r"\b\d+(?:\.\d+)?\s*%(?=[^.?!%]{0,40}\b(?:budget|allowance)\b(?![^?]*\b(?:planned|scheduled|maintenance|exclud\w*|except\w*)\b))", re.I)

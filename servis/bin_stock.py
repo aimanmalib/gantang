@@ -3,7 +3,7 @@
 import re
 from decimal import ROUND_CEILING, Decimal
 
-from teras import arah, stok
+from teras import arah, stok, stokpek
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
@@ -173,6 +173,7 @@ def counted(held, rule):
 
 async def answer(ask, client):
     text = ask.question or ". ".join(ask.params.values())
+    text, until, late = stokpek.until(text, client.now().date())
     read = stok.read(text, ask.get("sku") if ask.question else "")
     sku, place = (ask.get("sku") if ask.question else read.sku or ask.get("sku")) or read.sku, ask.get("warehouse")
     levels = {name: level(stock) for name, stock in read.places.items()}
@@ -250,7 +251,7 @@ async def answer(ask, client):
         body += f" More units are promised than exist: {plain(-total['available'])} short."
     if absent:
         body += f" The question gives no figure for {place}; the figures are for {', '.join(names)}."
-    day = next((day for _, day in dates(text, client.now().date())), None)
+    day = until or next((day for _, day in dates(text, client.now().date())), None)
     return reply(
         body,
         value=total["quantity"],
@@ -266,6 +267,7 @@ async def answer(ask, client):
         by_warehouse={name or "not named": {"on_hand": found["quantity"], "available": found["available"]} for name, found in known.items()},
         read={name or "not named": stock.figures for name, stock in read.places.items()},
         limitations=[
+            *([f"Left out, because it came after {until}: {'; '.join(late[:4])}."] if late else []),
             *([f"Not used in the sum: {', '.join(read.aside[:4])}."] if read.aside else []),
             "The figures are those in the question; no warehouse system is read.",
             "Movements (received, shipped) are taken as not yet part of the stated stock.",

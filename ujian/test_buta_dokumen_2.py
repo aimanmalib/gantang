@@ -214,3 +214,46 @@ def test_loose_units_a_named_month_and_the_shelf_are_read(question, on_hand, ope
 def test_a_day_without_its_year_is_no_count(question, on_hand):
     body = ask("bin-stock", question)
     assert (body["quantity"], body["confidence"]) == (on_hand, 0.99)
+
+
+STOCK = "Stock of the desk lamp was 1,400 units at the start of 1 May 2026. We shipped 300 on 6 May, received 250 on 11 May and shipped 90 on 20 May. "
+
+
+@pytest.mark.parametrize(("question", "on_hand", "late"), [
+    (STOCK + "How many units were on hand at the end of 12 May 2026?", 1350, "shipped 90 on 20 May"),
+    (STOCK + "How many units were on hand at the close of business on May 7?", 1100, "received 250 on 11 May"),
+    (STOCK + "How many units were on hand at the end of 20 May 2026?", 1260, None),
+    (STOCK + "How many units are on hand now?", 1260, None)])
+def test_a_movement_after_the_day_that_is_asked_about_is_left_out(question, on_hand, late):
+    body = ask("bin-stock", question)
+    left_out = [line for line in body["limits"] if line.startswith("Left out, because it came after")]
+    assert body["quantity"] == on_hand and bool(left_out) == bool(late) and (not late or late in left_out[0])
+
+
+def test_boxes_that_are_the_goods_are_counted_themselves_and_our_place_is_a_place():
+    moved = "Our Utrecht warehouse had 900 storage boxes and our Malmo warehouse had 640. We then transferred 200 boxes from Utrecht to Malmo, and Malmo shipped 75 boxes. "
+    body = ask("bin-stock", moved + "How many storage boxes are on hand in Malmo now?")
+    assert body["quantity"] == 765 and body["answer"].startswith("765 storage boxes are on hand in Malmo")
+
+
+@pytest.mark.parametrize(("question", "opening"), [
+    ("We have 40 boxes of 12 mugs and shipped 5 boxes. How many mugs are left?", "420 mugs are on hand"),
+    ("We have 40 storage boxes of 12 mugs each and shipped 5 storage boxes. How many mugs are left?", "420 mugs are on hand"),
+    ("We have 40 storage boxes of 12 mugs each and shipped 5 storage boxes. How many storage boxes are left?", "35 boxes are on hand"),
+    ("We have 30 plastic crates. Each crate holds 24 bottles. We shipped 4 plastic crates. How many plastic crates are left?", "26 crates are on hand")])
+def test_a_box_that_holds_something_stays_a_box_whatever_it_is_called(question, opening):
+    body = ask("bin-stock", question)
+    assert body["answer"].startswith(opening) and body["confidence"] == 0.99
+
+
+@pytest.mark.parametrize(("question", "uptime"), [
+    ("Our search API took 8 million requests in the second quarter of 2026 and 2,000 of them failed. The SLA is a 99.9% success rate. Were we compliant?", 99.975),
+    ("In Q1 2026 the login service handled 500,000 requests and 1,000 of them failed. The SLA is 99.9%. Was it met?", 99.8)])
+def test_failed_requests_of_a_quarter_are_the_measure_not_its_days(question, uptime):
+    body = ask("sla-math", question)
+    assert body["uptime_pct"] == uptime and body["compliant"] is (uptime >= 99.9)
+
+
+def test_service_hours_a_day_over_working_days_are_the_whole_time():
+    body = ask("sla-math", "Our support desk SLA covers 8 hours a day over 20 working days. It was down for 48 minutes in those hours. Uptime, and is the 99.6% target met?")
+    assert body["uptime_pct"] == 99.5 and body["compliant"] is False

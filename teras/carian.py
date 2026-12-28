@@ -273,6 +273,45 @@ def people(paper, most=8):
     return ", ".join(names[:most]) + more if more or len(names) < 2 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
+PUT_IN = re.compile(r"\b(?:published|appear(?:ed)?|printed|came\s+out)\s+in\s+(?:the\s+)?(?:journal\s+)?"
+                    r"((?:19|20)\d\d|[A-Z][\w&'’-]*(?:\s+(?:(?:of|the|and|for|in|&)\s+)*[A-Z][\w&'’-]*)*)"
+                    r"\s*(?:,?\s+(?:or|and)\b[^?]*)?\?")
+YES_OR_NO = re.compile(r"\W*(?:is|are|was|were|did|has|have)\b", re.I)
+
+
+def journal_asked(question, around):
+    """The journal of "was the paper X published in the journal Y?", or None."""
+    found = PUT_IN.search(around) if YES_OR_NO.match(question) else None
+    return found[1] if found and not found[1].isdigit() else None
+
+
+def placed(paper, question, around):
+    """The opening for "was the paper X published in the journal Y (or in 2019)?": yes or no by the record of that title, or None when this is not asked."""
+    found = PUT_IN.search(around) if YES_OR_NO.match(question) else None
+    if not found:
+        return None
+    records = [paper, *paper.others]
+    by_year = found[1].isdigit()
+    known = [row for row in records if (row.year if by_year else row.venue)]
+    if not known:
+        return f"Cannot tell here whether it was published in {found[1]}: the record does not say.", False
+    held = next((row for row in known if (row.year == found[1] if by_year else makalah.same_venue(row.venue, found[1]))), None)
+    row = held or known[0]
+    where = f"in {row.venue}{', ' + row.year if row.year else ''}" if row.venue else f"in {row.year}"
+    return f'{"Yes" if held else "No"}, "{paper.title}" was published {where}{"" if held else ", not in " + found[1]}.', True
+
+
+def singular_and_plural(word):
+    """The forms of a word an index may hold: "colonies" and "colony", "pesticide" and "pesticides"."""
+    if word.isdigit() or len(word) < 4 or word.endswith("ss"):
+        return [word]
+    if word.endswith("ies"):
+        return [word, word[:-3] + "y"]
+    if word.endswith("s"):
+        return [word, word[:-1]]
+    return [word, word[:-1] + "ies" if word.endswith("y") and word[-2] not in "aeiou" else word + "s"]
+
+
 def opening(question, papers, named, fact, rule, around, counted, topic):
     """(the first sentence, whether what was asked could be told). The sentence is empty when the list of papers is itself the answer."""
     paper = papers[0] if papers else None
@@ -293,6 +332,8 @@ def opening(question, papers, named, fact, rule, around, counted, topic):
         return f"Europe PMC counts {many} {topic}, with all its words in title or abstract; the other two indexes give no exact count.", True
     if not named or not paper:
         return "", True
+    if told := placed(paper, question, around):
+        return told
     asked = unmet([paper, *paper.others], around)
     if asked:
         return f"No record of this title fits \"{asked}\"; what was found is another record.", False

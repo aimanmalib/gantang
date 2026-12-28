@@ -178,6 +178,8 @@ async def answer(ask, client):
     text = f"{ask.get('service')} {timed}".strip()
     _, after, days, label, assumed = window(timed, today, rule)
     minutes = Decimal(days * 1440)
+    if held := sla.service_hours(asked):
+        asked, minutes, label, assumed = *held, False
     told, out, inside = gangguan.without_upkeep(sla.told(asked), rule["reading"])   # maintenance that the text says is no downtime
     down, seen, doubts = gangguan.downtime(told, rule["reading"])
     if inside and (down or 0) >= inside:
@@ -185,11 +187,11 @@ async def answer(ask, client):
     elif out and down is None:
         down = Decimal(0)
     measured, target = percents(asked, rule)
-    share = failed_share(sla.IN_MONTH.sub("", asked))
+    share = failed_share(sla.without_period(asked))
     if measured is not None:
         doubts = []
     elif share is not None:   # the two counts are read; any other figure is not
-        doubts = [doubt for doubt in gangguan.downtime(sla.IN_MONTH.sub("", told).replace(share[2], " "), rule["reading"]).doubts if doubt.endswith("was not read")]
+        doubts = [doubt for doubt in gangguan.downtime(sla.without_period(told).replace(share[2], " "), rule["reading"]).doubts if doubt.endswith("was not read")]
     if m := FAILURE_RATE.search(asked):
         doubts = [*doubts, f'"{m.group()}" was not read as a failure rate']
     unread = [f"Not sure of the reading: {'; '.join(doubts)}."] if doubts else []

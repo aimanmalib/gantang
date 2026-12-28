@@ -1,5 +1,6 @@
 """Bring the counts of a stock question to one unit before they are read: "14 pallets" with "a pallet holds 480 boxes" becomes 6,720 boxes, "3 dozen"
 becomes 36, "750 ml" in the name of the goods is no count, and "2 deliveries of 300" are 600. What cannot be brought together is named as a doubt."""
+import datetime as dt
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -206,7 +207,66 @@ def grouped(m):
     return f"{m[2]} of {m[3]}{m[4]}" if m[4] else f"{m[2]} of {shown(number(m[1]) * number(m[3]))}"
 
 
+MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+A_MONTH = rf"((?:{'|'.join(MONTHS)})[a-z]*)"
+A_DAY = re.compile(rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{A_MONTH}|{A_MONTH}\s+(\d{{1,2}})(?:st|nd|rd|th)?)\b(?:,?\s+((?:19|20)\d\d))?", re.I)
+AS_OF = re.compile(r"\b(?:at|by|on|of|as\s+of|until|after)\s+(?:the\s+)?(?:(?:end|close|evening|morning|start)\s+(?:of\s+)?)?(?:business\s+on\s+)?$", re.I)
+CLAUSE = re.compile(r"[;,](?!\d{3})|[.?!](?=\s|$)|\band\b|\bthen\b", re.I)
+MOVES = re.compile(rf"\b(?:{VERB}|shipping|receiving|deliver\w*|arriv\w*|took|take|issued?|came|went|return\w*|dispatch\w*|writ\w+)\b", re.I)
+
+
+def day_of(m, year):
+    """The day a match of A_DAY names, with `year` when it names none; None when there is no such day."""
+    try:
+        return dt.date(int(m[5] or year), MONTHS.index((m[2] or m[3])[:3].lower()) + 1, int(m[1] or m[4]))
+    except ValueError:
+        return None
+
+
+def until(text, today):
+    """(text without the movements after the day the question asks about, that day or None, those movements). "How many were there at the end of
+    10 December?" leaves out what was shipped on the 15th."""
+    parts = [text[a:b] for a, b in sentences(text)]
+    asked = [m for part in parts if part.rstrip().endswith("?") for m in A_DAY.finditer(part) if AS_OF.search(part[:m.start()])]
+    named = next((m[5] for m in A_DAY.finditer(text) if m[5]), today.year)
+    if len(asked) != 1 or not (day := day_of(asked[0], named)):
+        return text, None, []
+    out, late = [], []
+    for part in parts:
+        at, carried = 0, False
+        for end in [*(m.end() for m in CLAUSE.finditer(part)), len(part)]:
+            clause, at = part[at:end], end
+            found = A_DAY.search(clause)
+            after = bool(found and (when := day_of(found, named)) and when > day)
+            if found:   # "On 15 December we shipped 620 and received 40": the day holds for both
+                carried = after and not re.search(r"\d", clause[:found.start()])
+            if (after or carried and not found) and MOVES.search(clause) and re.search(r"\d", A_DAY.sub(" ", clause)):
+                late.append(clause.strip(" ,.;").removesuffix(" and"))
+                clause = " " * (len(clause) - 1) + (clause[-1] if clause[-1] in ".;" else " ")
+            out.append(clause)
+    return "".join(out), day, late
+
+
+GOODS = re.compile(rf"\bhow\s+many\s+((?!(?:{EXTRA}|{LOOSE}\s|more\s|spare\s|usable\s|total\s))[a-z-]+)\s+({BOX})\b", re.I)
+
+
+DESCRIBED = re.compile(rf"\b(?:{N})\s+((?!(?:{EXTRA}|{LOOSE}\s|{BOX}\s|(?:of|and|x)\s|spare\s|usable\s))[a-z-]+)\s+{BOX}\s+(?:of|holding|containing|with|x)\s+(?:{N})", re.I)
+
+
+def goods_named_as_boxes(text):
+    """(text, name) with "folding crates" counted as goods, unless the text says what such a crate holds: "40 storage boxes of 12 mugs" are boxes."""
+    found, described = GOODS.search(text), {m[1] for m in DESCRIBED.finditer(text)}
+    if described or found and factors(text, [])[1]:
+        for word in described | ({found[1]} if found else set()):
+            text = re.sub(rf"\b{re.escape(word)}\s+(?={BOX}\b)", "", text, flags=re.I)
+        return text, None
+    if not found:
+        return text, None
+    return re.sub(rf"\b{re.escape(singular(found[2]))}(?:e?s)?\b", "units", text, flags=re.I), f"{found[1]} {plural(found[2])}".lower()
+
+
 def prepare(text):
+    text, goods = goods_named_as_boxes(text)
     question = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
     wanted = WANTED.search(question)
     asked = (wanted[1] or wanted[2]) if wanted else None
@@ -219,5 +279,6 @@ def prepare(text):
     ready.text, ready.unit = one_unit(parts(ready.text), asked, ready.doubts)
     if ready.unit == "units" and asked and not NO_GOODS.fullmatch(asked) and re.search(rf"\d\s+(?:[a-z-]+\s+){{0,2}}?{re.escape(asked)}\b", text, re.I):
         ready.unit = asked.lower()   # "how many bottles": the answer counts bottles
+    ready.unit = goods or ready.unit
     shares(ready.text, ready)
     return ready

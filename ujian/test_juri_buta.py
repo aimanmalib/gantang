@@ -44,6 +44,13 @@ def test_the_newest_round_decides_and_the_first_one_stays_in_the_record(tmp_path
     assert juri.build([two, one], CFG)["not_claimed"] == ["alpha"]
 
 
+def test_a_signed_token_is_told_by_length_and_fingerprint():
+    token = ".".join(["eyJ" + "hbGciOiJFUzI1NiJ9", "a" * 20, "b" * 20])
+    told = f"[signed token, {len(token)} characters, SHA-256 {hashlib.sha256(token.encode()).hexdigest()[:12]}]"
+    assert juri.shown([["text", f"Is {token} genuine?"], 5]) == [["text", f"Is {told} genuine?"], 5]
+    assert juri.shown("eyJ is how such a token begins.") == "eyJ is how such a token begins."
+
+
 def test_a_void_question_does_not_count_as_right(tmp_path):
     assert juri.build([folder(tmp_path, "alpha", ["right"] * 3 + ["void"] * 2)], CFG)["not_claimed"] == ["alpha"]
 

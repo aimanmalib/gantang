@@ -65,6 +65,7 @@ PLACE = re.compile(
     r"|(?-i:\b(?:[A-Z][a-z]+\s+){1,2})(?:warehouse|depot|DC|distribution cent(?:er|re))\b",
     re.I,
 )
+OWN = re.compile(r"(?:(?:Our|The)\s+(?=[A-Z][a-z]+\s))?")   # "Our Rotterdam warehouse"
 MORE_PLACES = r"(?:shelf|branch|shop|site|store ?room|hub|hall)"
 HOLDER = re.compile(r"\b(?!(?:We|They|It|He|She|You|The|Our|This|That|There|Supplier|System|Stock|Inventory|Customer|Each|Today|Yesterday|Which|What|Who|How|Item|SKU)\b)"
                     r"([A-Z][a-z]{2,})\s+(?:still\s+|also\s+|now\s+)?(?:has|had|holds?|held|stores|keeps)\b(?!\s+(?:ordered|asked|reserved|requested|sent|received))")
@@ -161,7 +162,8 @@ def read(text, code=""):
     if match := SKU.search(text):
         out.sku = match.group(1) or match.group(2)
     blank = list(re.sub(r"(?<=[A-Za-z])_(?=[A-Za-z])", " ", text))  # on_hand=18
-    places = [(m.start(), m.end(), tidy(m.group())) for m in PLACE.finditer(text) if m.group().split()[0].lower() not in ("the", "our", "is", "does", "which", "total")]
+    places = [(m.start() + lead, m.end(), tidy(m.group()[lead:])) for m in PLACE.finditer(text)
+              if (lead := OWN.match(m.group()).end()) is not None and m.group()[lead:].split()[0].lower() not in ("the", "our", "is", "does", "which", "total")]
     known, more = names_of(text, places)
     places = sorted(places + more)
     blank = list(transfers("".join(blank), known, out))

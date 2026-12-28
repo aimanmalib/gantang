@@ -952,79 +952,6 @@
    ]
   },
   {
-   "service": "paper-search",
-   "judge": "adapter 1197",
-   "adapter_hash": "18d007b2d7d34270e17d9794a4aba926a310edd0f17cfa6f02dcb78abf657596",
-   "answers_sha256": "b4f33370b002a4ab03908237bac645492bac1b3cfe06a77caf804872223938f9",
-   "load_s": 5.7,
-   "seconds_per_text": 2.26,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "crispr-sickle-cell",
-     "ours": 1.901,
-     "good": 4.3301,
-     "bad": -4.7835
-    },
-    {
-     "case": "attention",
-     "ours": -0.2144,
-     "good": 1.0584,
-     "bad": -5.9746
-    },
-    {
-     "case": "graph-molecules",
-     "ours": 1.688,
-     "good": 2.7987,
-     "bad": -9.0814
-    },
-    {
-     "case": "malaria-vaccine",
-     "ours": -0.1444,
-     "good": 1.8729,
-     "bad": -11.1054
-    },
-    {
-     "case": "sea-level",
-     "ours": 1.0241,
-     "good": 0.3556,
-     "bad": -12.3937
-    },
-    {
-     "case": "microplastics",
-     "ours": 1.9092,
-     "good": 2.4346,
-     "bad": -8.9291
-    },
-    {
-     "case": "zero-knowledge",
-     "ours": 2.7714,
-     "good": 0.7316,
-     "bad": -8.6662
-    },
-    {
-     "case": "long-question",
-     "ours": 2.3086,
-     "good": 6.6529,
-     "bad": -10.0927
-    },
-    {
-     "case": "one-word",
-     "ours": 1.3916,
-     "good": 0.5875,
-     "bad": -8.4217
-    },
-    {
-     "case": "no-topic",
-     "ours": -0.3652,
-     "good": -0.8705,
-     "bad": -8.3016
-    }
-   ]
-  },
-  {
    "service": "return-window",
    "judge": "foundation",
    "adapter_hash": null,
@@ -1094,79 +1021,6 @@
      "ours": 6.0147,
      "good": 5.9202,
      "bad": -1.7288
-    }
-   ]
-  },
-  {
-   "service": "bin-stock",
-   "judge": "adapter 1484",
-   "adapter_hash": "4d26ab234a2d63c68484dfc5d68a504cc0d3efcd6400cd8ebdd0488a57044d3b",
-   "answers_sha256": "a1f344bb990403e2fcca0703f9fdbbfbcb90328aa924549d0ddbb9a8b56c09df",
-   "load_s": 5.7,
-   "seconds_per_text": 0.94,
-   "cases": 10,
-   "passed": 8,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "available-and-position",
-     "ours": 0.3386,
-     "good": -10.3993,
-     "bad": -12.207
-    },
-    {
-     "case": "movements",
-     "ours": -0.3937,
-     "good": 2.9901,
-     "bad": -1.8037
-    },
-    {
-     "case": "two-warehouses",
-     "ours": 2.2417,
-     "good": 8.6637,
-     "bad": -1.2617
-    },
-    {
-     "case": "one-of-two-warehouses",
-     "ours": 7.6263,
-     "good": 9.1138,
-     "bad": -5.7918
-    },
-    {
-     "case": "cases",
-     "ours": 10.4407,
-     "good": -0.8495,
-     "bad": 0.2888
-    },
-    {
-     "case": "count-against-system",
-     "ours": 10.3195,
-     "good": 9.0019,
-     "bad": -0.2914
-    },
-    {
-     "case": "lead-time-demand",
-     "ours": -1.0437,
-     "good": -1.6788,
-     "bad": -11.1728
-    },
-    {
-     "case": "damaged-and-dated",
-     "ours": 10.3301,
-     "good": -3.4422,
-     "bad": -7.7059
-    },
-    {
-     "case": "oversold",
-     "ours": 10.4519,
-     "good": 7.4441,
-     "bad": -0.633
-    },
-    {
-     "case": "lead-time-in-weeks",
-     "ours": 6.5024,
-     "good": 0.2546,
-     "bad": -2.2432
     }
    ]
   },
@@ -1244,79 +1098,6 @@
    ]
   },
   {
-   "service": "sla-math",
-   "judge": "adapter 1795",
-   "adapter_hash": "a110c0fa3081adb1b66b48044ae4094c2090e0745e768fa55ecfeba03b9ec218",
-   "answers_sha256": "9eb6f08a39635b68f5b7958a5cc83ec47f3e3b7adf021c9ecd1d496059b7f6f3",
-   "load_s": 5.7,
-   "seconds_per_text": 0.98,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "month-50-minutes",
-     "ours": 4.9185,
-     "good": 3.9742,
-     "bad": -6.5259
-    },
-    {
-     "case": "november-two-outages",
-     "ours": -1.3176,
-     "good": 4.4189,
-     "bad": -6.4145
-    },
-    {
-     "case": "failed-requests-three-nines",
-     "ours": 3.0723,
-     "good": 5.1672,
-     "bad": -6.269
-    },
-    {
-     "case": "params-week",
-     "ours": 1.9771,
-     "good": 3.275,
-     "bad": -5.5874
-    },
-    {
-     "case": "stated-uptime",
-     "ours": 3.1613,
-     "good": 5.6151,
-     "bad": -6.3685
-    },
-    {
-     "case": "seconds-in-a-week",
-     "ours": 3.8636,
-     "good": 4.7362,
-     "bad": -6.4414
-    },
-    {
-     "case": "quarter-hours",
-     "ours": 3.3804,
-     "good": 4.0799,
-     "bad": -6.6491
-    },
-    {
-     "case": "budget-only",
-     "ours": 3.3116,
-     "good": 4.4623,
-     "bad": -6.4258
-    },
-    {
-     "case": "github-status-page",
-     "ours": 1.6278,
-     "good": 4.4065,
-     "bad": -5.9915
-    },
-    {
-     "case": "twilio-status-page-target",
-     "ours": 5.7194,
-     "good": -1.2601,
-     "bad": -5.4925
-    }
-   ]
-  },
-  {
    "service": "company-enrich",
    "judge": "adapter 1804",
    "adapter_hash": "f531b3f238645d6272c5cbbe7d97a3e6529101ba490d2ffa08d5b3073254ffd7",
@@ -1386,6 +1167,225 @@
      "ours": -1.9358,
      "good": 5.9918,
      "bad": -6.9928
+    }
+   ]
+  },
+  {
+   "service": "paper-search",
+   "judge": "adapter 1197",
+   "adapter_hash": "18d007b2d7d34270e17d9794a4aba926a310edd0f17cfa6f02dcb78abf657596",
+   "answers_sha256": "b4f33370b002a4ab03908237bac645492bac1b3cfe06a77caf804872223938f9",
+   "load_s": 5.7,
+   "seconds_per_text": 2.21,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "crispr-sickle-cell",
+     "ours": 1.901,
+     "good": 4.3301,
+     "bad": -4.7835
+    },
+    {
+     "case": "attention",
+     "ours": -0.2144,
+     "good": 1.0584,
+     "bad": -5.9746
+    },
+    {
+     "case": "graph-molecules",
+     "ours": 1.688,
+     "good": 2.7987,
+     "bad": -9.0814
+    },
+    {
+     "case": "malaria-vaccine",
+     "ours": -0.1444,
+     "good": 1.8729,
+     "bad": -11.1054
+    },
+    {
+     "case": "sea-level",
+     "ours": 1.0241,
+     "good": 0.3556,
+     "bad": -12.3937
+    },
+    {
+     "case": "microplastics",
+     "ours": 1.9092,
+     "good": 2.4346,
+     "bad": -8.9291
+    },
+    {
+     "case": "zero-knowledge",
+     "ours": 2.7714,
+     "good": 0.7316,
+     "bad": -8.6662
+    },
+    {
+     "case": "long-question",
+     "ours": 2.3086,
+     "good": 6.6529,
+     "bad": -10.0927
+    },
+    {
+     "case": "one-word",
+     "ours": 1.3916,
+     "good": 0.5875,
+     "bad": -8.4217
+    },
+    {
+     "case": "no-topic",
+     "ours": -0.3652,
+     "good": -0.8705,
+     "bad": -8.3016
+    }
+   ]
+  },
+  {
+   "service": "sla-math",
+   "judge": "adapter 1795",
+   "adapter_hash": "a110c0fa3081adb1b66b48044ae4094c2090e0745e768fa55ecfeba03b9ec218",
+   "answers_sha256": "9eb6f08a39635b68f5b7958a5cc83ec47f3e3b7adf021c9ecd1d496059b7f6f3",
+   "load_s": 5.7,
+   "seconds_per_text": 1.1,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "month-50-minutes",
+     "ours": 4.9185,
+     "good": 3.9742,
+     "bad": -6.5259
+    },
+    {
+     "case": "november-two-outages",
+     "ours": -1.3176,
+     "good": 4.4189,
+     "bad": -6.4145
+    },
+    {
+     "case": "failed-requests-three-nines",
+     "ours": 3.0723,
+     "good": 5.1672,
+     "bad": -6.269
+    },
+    {
+     "case": "params-week",
+     "ours": 1.9771,
+     "good": 3.275,
+     "bad": -5.5874
+    },
+    {
+     "case": "stated-uptime",
+     "ours": 3.1613,
+     "good": 5.6151,
+     "bad": -6.3685
+    },
+    {
+     "case": "seconds-in-a-week",
+     "ours": 3.8636,
+     "good": 4.7362,
+     "bad": -6.4414
+    },
+    {
+     "case": "quarter-hours",
+     "ours": 3.3804,
+     "good": 4.0799,
+     "bad": -6.6491
+    },
+    {
+     "case": "budget-only",
+     "ours": 3.3116,
+     "good": 4.4623,
+     "bad": -6.4258
+    },
+    {
+     "case": "github-status-page",
+     "ours": 1.6278,
+     "good": 4.4065,
+     "bad": -5.9915
+    },
+    {
+     "case": "twilio-status-page-target",
+     "ours": 5.7194,
+     "good": -1.2601,
+     "bad": -5.4925
+    }
+   ]
+  },
+  {
+   "service": "bin-stock",
+   "judge": "adapter 1484",
+   "adapter_hash": "4d26ab234a2d63c68484dfc5d68a504cc0d3efcd6400cd8ebdd0488a57044d3b",
+   "answers_sha256": "a1f344bb990403e2fcca0703f9fdbbfbcb90328aa924549d0ddbb9a8b56c09df",
+   "load_s": 5.7,
+   "seconds_per_text": 0.99,
+   "cases": 10,
+   "passed": 8,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "available-and-position",
+     "ours": 0.3386,
+     "good": -10.3993,
+     "bad": -12.207
+    },
+    {
+     "case": "movements",
+     "ours": -0.3937,
+     "good": 2.9901,
+     "bad": -1.8037
+    },
+    {
+     "case": "two-warehouses",
+     "ours": 2.2417,
+     "good": 8.6637,
+     "bad": -1.2617
+    },
+    {
+     "case": "one-of-two-warehouses",
+     "ours": 7.6263,
+     "good": 9.1138,
+     "bad": -5.7918
+    },
+    {
+     "case": "cases",
+     "ours": 10.4407,
+     "good": -0.8495,
+     "bad": 0.2888
+    },
+    {
+     "case": "count-against-system",
+     "ours": 10.3195,
+     "good": 9.0019,
+     "bad": -0.2914
+    },
+    {
+     "case": "lead-time-demand",
+     "ours": -1.0437,
+     "good": -1.6788,
+     "bad": -11.1728
+    },
+    {
+     "case": "damaged-and-dated",
+     "ours": 10.3301,
+     "good": -3.4422,
+     "bad": -7.7059
+    },
+    {
+     "case": "oversold",
+     "ours": 10.4519,
+     "good": 7.4441,
+     "bad": -0.633
+    },
+    {
+     "case": "lead-time-in-weeks",
+     "ours": 6.5024,
+     "good": 0.2546,
+     "bad": -2.2432
     }
    ]
   }

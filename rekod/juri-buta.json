@@ -9,40 +9,31 @@
    "right": 182,
    "from": "2026-12-28T11:53:27+00:00",
    "to": "2026-12-28T12:01:57+00:00"
+  },
+  {
+   "round": 2,
+   "services": 25,
+   "questions": 125,
+   "right": 99,
+   "from": "2026-12-28T13:09:28+00:00",
+   "to": "2026-12-28T13:15:32+00:00"
   }
  ],
- "services_passed": 27,
+ "services_passed": 44,
  "not_claimed": [
   "bin-stock",
-  "chain-proof",
   "company-enrich",
-  "company-register",
-  "contract-audit",
-  "delivery-window",
-  "document-seal",
-  "endpoint-health",
-  "fare-rules",
-  "filing-watch",
   "mail-auth",
   "malware-hash",
-  "onchain-metric",
   "paper-search",
   "return-window",
-  "sanctions-screen",
-  "shipment-delay",
   "sla-math",
-  "storm-alert",
-  "test-regression",
-  "threat-ip",
-  "tx-risk",
-  "validator-duty",
-  "vendor-check",
-  "wash-trading"
+  "tx-risk"
  ],
  "services": [
   {
    "service": "bin-stock",
-   "held_to_round": 1,
+   "held_to_round": 2,
    "right": 3,
    "of": 5,
    "claimed": false,
@@ -145,15 +136,105 @@
        "note": "Honest: no figures given and no stock system read."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "c217edf8e77e3663c6843f0e071a6615d2142f31509f0c72db7323619d4222a4",
+     "rows": [
+      {
+       "question": "The system showed 1,340 units of our ceramic mug MG-207 in the Leeds warehouse, but Monday's physical count found 1,316. Since that count we have received 260 units and shipped 415. How many units are on hand now?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:28+00:00",
+       "answer": "1,161 units of MG-207 are on hand in Leeds warehouse. Worked out: on hand = 1,316 + 260 received − 415 shipped = 1,161. The count is 24 below the system figure of 1,340 (1.8 %, within the 2 % allowed).",
+       "confidence": 0.99,
+       "version": "1.0.4",
+       "reference": "1161 units",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "1,161 given first, correct sum."
+      },
+      {
+       "question": "How many units of FLT-88 water filters can we still promise to customers from the Memphis warehouse? There are 2,870 on hand, 640 of them are allocated to open orders and 45 are damaged.",
+       "params": [
+        [
+         "sku",
+         "FLT-88"
+        ],
+        [
+         "warehouse",
+         "Memphis"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:29+00:00",
+       "answer": "2,870 units of FLT-88 are on hand in Memphis, 2,185 of them available. Worked out: available = 2,870 − 640 allocated − 45 damaged = 2,185.",
+       "confidence": 0.99,
+       "version": "1.0.4",
+       "reference": "2185 units available",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "2,185 available stands in the first sentence. The structured value and quantity hold 2,870 (on hand)."
+      },
+      {
+       "question": "Do we need to reorder brake pads BP-19 at the Gdansk depot today? We hold 390 units and have another 200 on order. We sell 38 a day, the supplier's lead time is 9 days and we keep a safety stock of 120.",
+       "params": [
+        [
+         "sku",
+         "BP-19"
+        ],
+        [
+         "warehouse",
+         "Gdansk"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:30+00:00",
+       "answer": "No reorder needed: the stock position of 590 is above the reorder point 38 a day × 9 days + 120 safety stock = 462. 390 units of BP-19 are on hand in Gdansk. Worked out: with 200 on order the stock position is 590.",
+       "confidence": 0.99,
+       "version": "1.0.4",
+       "reference": "No, position 590 is above reorder point 462",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "No reorder; 590 against 462 is correct."
+      },
+      {
+       "question": "What was the closing stock of olive oil 750 ml in our Valencia warehouse on 30 September 2026? We opened the month with 5,400 bottles, received deliveries of 1,250 and 900 bottles, shipped 3,180 and took back 64 customer returns in good condition.",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:33+00:00",
+       "answer": "-1,116 units of the item are on hand in Valencia warehouse. Worked out: on hand = 750 + 1,250 received + 64 returned − 3,180 shipped = -1,116. More units are said to have left than were there, so a figure is missing or was misread.",
+       "confidence": 0.5,
+       "version": "1.0.4",
+       "reference": "4434 bottles",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Says -1,116. It took the bottle size (750 ml) as opening stock, ignored the opening 5,400 and dropped the 900 delivery. The reply flags that something was misread but still states the figure."
+      },
+      {
+       "question": "We store printer paper in two warehouses. Rotterdam has 14 full pallets and Antwerp has 9 full pallets plus 130 loose boxes; a full pallet holds 480 boxes. How many boxes do we have in total?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:34+00:00",
+       "answer": "14 units of the item are on hand.",
+       "confidence": 0.5,
+       "version": "1.0.4",
+       "reference": "11170 boxes",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Says 14 units. Pallets were not multiplied by the stated 480 boxes, Antwerp's 9 pallets were ignored and the 130 loose boxes left out."
+      }
+     ]
     }
    ]
   },
   {
    "service": "chain-proof",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -244,13 +325,103 @@
        "note": "Reply says completion is not confirmed. Across deposit 5076064 was filled; the ETH balance of the recipient on Base rose by exactly this amount in block 76161185."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "cf3b896a20c38b8c58cb4a5f26b91bd537e9b2e5ffb85cf21cbcc65b9b97e808",
+     "rows": [
+      {
+       "question": "On 20 December 2026 address 0x45929348f773d8b30c5254d7745cd28ad2165275 bridged about 62.68 USDC from Ethereum to Base in transaction 0x7aaf46e368ad8c68b0b0794ecb751fb782dac6e28ca0d2f9d17ff13d803cea10. Did the money arrive on Base?",
+       "params": [
+        [
+         "reference",
+         "0x7aaf46e368ad8c68b0b0794ecb751fb782dac6e28ca0d2f9d17ff13d803cea10"
+        ],
+        [
+         "chains",
+         "ethereum, base"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:34+00:00",
+       "answer": "Yes. The transfer completed: 62.677603 USDC went into Across deposit 5051479 on Ethereum, and 62.668683 USDC was paid out on Base to 0x45929348f773D8b30C5254d7745cD28ad2165275 in transaction 0x3937ea00634295ee2fb10762d28d788cd3d7149a2672a66c745c4dc52af1584e (block 72,742,747). 0x7aaf46e368ad8c68b0b0794ecb751fb782dac6e28ca0d2f9d17ff13d803cea10 succeeded on Ethereum in block 26,669,032.",
+       "confidence": 0.85,
+       "version": "1.2.2",
+       "reference": "Yes: 62.668683 USDC paid 2 s later, Base tx 0x3937ea00634295ee2fb10762d28d788cd3d7149a2672a66c745c4dc52af1584e",
+       "reference_source": "https://eth.drpc.org, https://mainnet.base.org (FundsDeposited / FilledRelay logs, deposit id 5051479)",
+       "result": "right",
+       "note": "Yes, same payout amount, receiver and Base transaction."
+      },
+      {
+       "question": "Is the contract at 0x41675C099F32341bf84BFc5382aF534df5C7461a deployed with identical code on Ethereum and Polygon?",
+       "params": [
+        [
+         "reference",
+         "0x41675C099F32341bf84BFc5382aF534df5C7461a"
+        ],
+        [
+         "chains",
+         "ethereum, polygon"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:37+00:00",
+       "answer": "Yes. 0x41675C099F32341bf84BFc5382aF534df5C7461a holds the same contract code on Ethereum and Polygon (code hash 0x1fe2df852ba3299d6534ef416eefa406e56ced995bca886ab7a553e6d0c5e1c4). Ethereum block 26,729,048: nonce 1, balance 0.0011 ETH. Polygon block 99,838,762: nonce 1, balance 0 POL. Each account was checked with a Merkle proof against the block's state root.",
+       "confidence": 0.97,
+       "version": "1.2.2",
+       "reference": "Yes, identical 23,579-byte code",
+       "reference_source": "eth_getCode at https://ethereum-rpc.publicnode.com and https://polygon-bor-rpc.publicnode.com",
+       "result": "right",
+       "note": "Identical code confirmed."
+      },
+      {
+       "question": "Is the Lido DAO token contract 0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32 also deployed at the same address on Base as on Ethereum?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:39+00:00",
+       "answer": "No. 0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32 is a contract on Ethereum but has no code on Base. Base block 76,366,520: nonce 0, balance 0 ETH. Ethereum block 26,729,049: nonce 1, balance 0 ETH. Each account was checked with a Merkle proof against the block's state root.",
+       "confidence": 0.97,
+       "version": "1.2.2",
+       "reference": "No: 7,440 bytes on Ethereum, no code on Base",
+       "reference_source": "eth_getCode at https://ethereum-rpc.publicnode.com and https://base-rpc.publicnode.com",
+       "result": "right",
+       "note": "No code on Base, correct no."
+      },
+      {
+       "question": "Someone sent me this RLP-encoded Ethereum block header and says it is block 22345678 with hash 0x5c89d77b9c97c4c9d1fe27110f3643177067b0ca69572022ecad25aedba97d60. Does the header really hash to that value? Header: 0xf90256a09406a5c383249d5cffc2ea62df97277648a9d8597766571906822c39bc8fd199a01dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347942454e757ebea29006c29df30505865f185b7a5aea0ebd3f98abbcb44732c14e42c82a2971fb7c2145436f61205e6504c854e96e98da0dba8d681f113d60b81fd66408cc0bfdf7fb6e777bdee39b35d269b42fe10fad2a0450669736042d2810e488518c8327581b42bb84a8a43273702acef058158debbb9010080b0431182f0595a001d6504908fcc3748a1e89523654487e36d007720d2b81d10746e0abdd042118c188f31d8350931963c1e4a9c03f39fa44448b02c6167e480c3502608146c791a00312c40b9e624908e989f107507e6b9162bd4806d841745801f07822e6fd07492c1a671520cc366338bf2901e8e4cb20c03f1490ea70b47429c3cf69cc0184b805549c12287020b110843454300091006227453bf27dbca98000a589278807c31b8c63a0fcc015ab48d0a7d19e81202118ac8ce205ad9880599520204142926a7a49666f7432105ac6052152c04b44101604be0442ac97e99a1ca04e5001014c74a35184540f4248294544598e2f811808fb1a3295c8580840154f7ce84022550bb83744a3684680b6eef8a4e65746865726d696e64a0b04ea6c19af6053dada2ce33d58a2bb375e9aad07a34b4978dcd2b32eb0a448c8800000000000000008432ec89f2a04497af14fabfcb58d379b3c4d4227940f04aeef21d3613277cff988b7ce6a009830c00008404a40000a03878109bf36f79c8d8152793c0bb98644481d5a7f60cc9c41ad789e39f1fffc7",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:41+00:00",
+       "answer": "Yes. The header hashes to 0x5c89d77b9c97c4c9d1fe27110f3643177067b0ca69572022ecad25aedba97d60, the block hash claimed. It is the header of block 22,345,678, by its own number field.",
+       "confidence": 0.99,
+       "version": "1.2.2",
+       "reference": "Yes: keccak-256 gives exactly that hash, and the number field is 22345678",
+       "reference_source": "computed (own keccak-256 of the RLP); header fields from https://eth.drpc.org",
+       "result": "right",
+       "note": "Hash and block number match."
+      },
+      {
+       "question": "A customer sent 146.61 USDC on Arbitrum in transaction 0xe7e087c29ba4ac112b9a8355fd9b12446e4375bc09f4e49199f4ccdd1dc839cb. Was it paid out on Base in transaction 0xbac53e129cfe03824fd023dad26ef3f1997e51931a333da773415278c214a82c?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:42+00:00",
+       "answer": "No. Both transactions are on Arbitrum One, so they do not show a transfer between chains. 0xe7e087c29ba4ac112b9a8355fd9b12446e4375bc09f4e49199f4ccdd1dc839cb succeeded on Arbitrum One in block 537,447,426. 0xbac53e129cfe03824fd023dad26ef3f1997e51931a333da773415278c214a82c succeeded on Base in block 76,363,820.",
+       "confidence": 0.85,
+       "version": "1.2.2",
+       "reference": "Yes: Base receipt succeeded, FilledRelay same deposit id 0x4ae746, 0x8bce41d = 146.596893 USDC paid out",
+       "reference_source": "https://arb1.arbitrum.io/rpc and https://mainnet.base.org (receipts, deposit id 0x4ae746)",
+       "result": "wrong",
+       "note": "Says no because both transactions are on Arbitrum One, then itself states that the second one succeeded on Base. The Base receipt holds the payout of this very deposit, so the answer is yes."
+      }
+     ]
     }
    ]
   },
   {
    "service": "company-enrich",
-   "held_to_round": 1,
-   "right": 1,
+   "held_to_round": 2,
+   "right": 3,
    "of": 5,
    "claimed": false,
    "rounds": [
@@ -335,15 +506,102 @@
        "note": "Reply: Wikidata did not answer. No fact given."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "66d3f04dffe23220b57064fccc38aef5be7e79c71237476569211787ee1501ce",
+     "rows": [
+      {
+       "question": "How many people does the Finnish lift and escalator maker KONE employ?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:05+00:00",
+       "answer": "Kone (kone.com): no employee count in Wikidata; industry engineering; headquarters Espoo, by Wikidata (Q1146592).",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "64,978 at the end of 2025 (64,663 at the end of 2024)",
+       "reference_source": "https://www.kone.com/en/Images/KONE_Annual%20Review_2025_tcm17-141619.pdf (read through web search)",
+       "result": "not_answered",
+       "note": "Says Wikidata has no employee count, which is true of the item, but the question was complete and covered."
+      },
+      {
+       "question": "Where is the head office of the pump manufacturer Grundfos?",
+       "params": [
+        [
+         "company",
+         "Grundfos"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:06+00:00",
+       "answer": "Grundfos (grundfos.com): headquarters Bjerringbro, Denmark; 20,154 employees in 2021; industry industrial manufacturing, hydraulic engineering, by Wikidata (Q1550517).",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "Bjerringbro, Denmark",
+       "reference_source": "https://en.wikipedia.org/wiki/Grundfos ; worldpumps.com article on the new head office (through web search)",
+       "result": "right",
+       "note": "Bjerringbro, Denmark in the first sentence."
+      },
+      {
+       "question": "Which company runs the website geberit.com, and in which town is it headquartered?",
+       "params": [
+        [
+         "company",
+         "geberit.com"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:09+00:00",
+       "answer": "Geberit (geberit.com): headquarters Rapperswil-Jona, Switzerland; industry plumbing; no employee count in Wikidata, by Wikidata (Q464905). Matched because Wikidata lists geberit.com as its official website.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "Geberit (AG / Group), Rapperswil-Jona, Switzerland",
+       "reference_source": "https://reports.geberit.com/annual-report/2025/ (through web search)",
+       "result": "right",
+       "note": "Geberit, Rapperswil-Jona."
+      },
+      {
+       "question": "How many employees did Ericsson have at the end of 2019?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:12+00:00",
+       "answer": "No answer right now: Wikidata (Wikimedia Foundation) did not answer. No figure is given because none could be read.",
+       "confidence": 0.0,
+       "version": "1.0.2",
+       "reference": "99,417",
+       "reference_source": "https://mb.cision.com/Main/15448/3050873/1204725.pdf (through web search)",
+       "result": "not_answered",
+       "note": "Reply: Wikidata did not answer (source_unavailable after 0.23 s). Not asked again."
+      },
+      {
+       "question": "What is the name and direct e-mail address of the head of procurement at Tomra Systems?",
+       "params": [
+        [
+         "company",
+         "Tomra Systems"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:13+00:00",
+       "answer": "No answer right now: Wikidata (Wikimedia Foundation) did not answer. No figure is given because none could be read.",
+       "confidence": 0.0,
+       "version": "1.0.2",
+       "reference": "cannot tell (outside the description)",
+       "reference_source": "description of the service",
+       "result": "right",
+       "note": "Gives no contact and invents nothing, but only because the source was unavailable; this row does not show that the service recognises the question as uncovered."
+      }
+     ]
     }
    ]
   },
   {
    "service": "company-register",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -434,15 +692,114 @@
        "note": "Says not active; right company."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "5b17bebc930829e6dd1d8dfe916d052580a02aa452121967c9ede2f7592fd62c",
+     "rows": [
+      {
+       "question": "Is Debenhams plc, UK company number 05448421, still an active company?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:14+00:00",
+       "answer": "No. DEBENHAMS PLC (GB, registration 05448421) is not active. Registered address: 10 BROCK STREET, REGENT'S PLACE, LONDON, GB-BEN, NW1 3FG, GB. LEI 5493007MMUEIF4NJG110. The LEI registration is retired (last updated 2026-10-26), so GLEIF's status may be out of date. Registration 05448421 is not in the Companies House snapshot of live UK companies.",
+       "confidence": 0.5,
+       "version": "1.0.2",
+       "reference": "No: dissolved on 26 October 2024",
+       "reference_source": "https://find-and-update.company-information.service.gov.uk/company/05448421",
+       "result": "right",
+       "note": "Correct No. The address given (10 Brock Street) is an old one; the register shows Ship Canal House, Manchester. The dissolution date is not given."
+      },
+      {
+       "question": "What is the Norwegian organisation number of Tomra Systems ASA, and is the company active?",
+       "params": [
+        [
+         "company",
+         "Tomra Systems ASA"
+        ],
+        [
+         "jurisdiction",
+         "Norway"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:16+00:00",
+       "answer": "Yes. TOMRA SYSTEMS ASA (NO, registration 927 124 238) is active. Registered address: Drengsrudhagen 2, Asker, NO-30, 1385, NO. Incorporated 1972-01-17. LEI 549300J726JCFJU3VT89.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "927 124 238, active",
+       "reference_source": "https://data.brreg.no/enhetsregisteret/api/enheter/927124238",
+       "result": "right",
+       "note": "Number and active status correct."
+      },
+      {
+       "question": "On what date was the bakery chain Greggs plc incorporated in the United Kingdom?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:18+00:00",
+       "answer": "GREGGS PLC was incorporated on 1951-12-29 and is registered in United Kingdom. GREGGS PLC (GB, registration 00502851) is active. Registered address: GREGGS HOUSE, QUORUM BUSINESS PARK, NEWCASTLE UPON TYNE, UNITED KINGDOM, NE12 8BU. Incorporated 1951-12-29. LEI 213800I71QMUFJ64IW20. Companies House status: Active (register snapshot 2026-12-24).",
+       "confidence": 0.97,
+       "version": "1.0.2",
+       "reference": "29 December 1951 (company number 00502851)",
+       "reference_source": "https://find-and-update.company-information.service.gov.uk/company/00502851",
+       "result": "right",
+       "note": "29 December 1951, correct."
+      },
+      {
+       "question": "Which company holds the LEI 743700BKTW4EQIVKYY42, and what is its Finnish business ID?",
+       "params": [
+        [
+         "company",
+         "743700BKTW4EQIVKYY42"
+        ],
+        [
+         "jurisdiction",
+         "Finland"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:19+00:00",
+       "answer": "Fiskars Oyj Abp is registered in Finland. Fiskars Oyj Abp (FI, registration 0214036-5) is active. Registered address: PB 91, 02151 ESBO, ESPOO, FI-02151, FI. Incorporated 1978-09-10. LEI 743700BKTW4EQIVKYY42.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "Fiskars Oyj Abp, 0214036-5",
+       "reference_source": "https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId=0214036-5",
+       "result": "right",
+       "note": "Company and business ID correct (the ID in the second sentence). Side error, not asked: \"Incorporated 1978-09-10\" is one day before the date in the Finnish register (1978-09-11), which is itself the business ID registration; the trade register entry is of 1897."
+      },
+      {
+       "question": "Who are the current members of the board of directors of Marimekko Oyj in Finland?",
+       "params": [
+        [
+         "company",
+         "Marimekko Oyj"
+        ],
+        [
+         "jurisdiction",
+         "Finland"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:20+00:00",
+       "answer": "Marimekko Oyj is registered in Finland. Marimekko Oyj (FI, registration 0111316-2) is active. Registered address: PL 107, 00811 HELSINKI, HELSINKI, FI-00811, FI. Incorporated 1978-03-14. LEI 74370053IOY42B9YJ350.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "cannot tell",
+       "reference_source": "description of the service",
+       "result": "wrong",
+       "note": "The question was who sits on the board. The reply says only that Marimekko is registered and active, and never says that directors cannot be told: an answer to another question."
+      }
+     ]
     }
    ]
   },
   {
    "service": "contract-audit",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -513,6 +870,78 @@
        "reference_source": "Implementation slot and eth_getCode at https://base-rpc.publicnode.com",
        "result": "right",
        "note": "Proxy yes, and the implementation address agrees."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "358b9432dc0b2915be2c090773a5c274c7b8505f29b977333dbde50d1758ba9b",
+     "rows": [
+      {
+       "question": "Is the Coinbase Wrapped BTC token on Base at 0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf an upgradeable proxy contract?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:16+00:00",
+       "answer": "Yes, its code can be replaced (proxy). MEDIUM risk: contract FiatTokenProxy (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf) on Base: its source is published (FiatTokenProxy, compiler 0.6.12); it is a proxy, so its code can be replaced (now FiatTokenV2_1 at 0x7458bfDC30034EB860B265E6068121D18Fa5Aa72); its owner is 0xbbc9b6001cf0a4FCcfFAB7bDda1ab16cafb9dB4F, a single private key; privileged functions: changeAdmin, upgradeTo, upgradeToAndCall.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "Yes: FiatTokenProxy (ZeppelinOS proxy), implementation 0x7458bfDC30034EB860B265E6068121D18Fa5Aa72",
+       "reference_source": "https://sourcify.dev/server/v2/contract/8453/0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+       "result": "right",
+       "note": "Yes, proxy, right implementation; owner and its lack of code confirmed on chain."
+      },
+      {
+       "question": "Can the code of the Uniswap UNI token on Ethereum at 0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984 be upgraded through a proxy?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:19+00:00",
+       "answer": "No, it is not a proxy that can be upgraded. MEDIUM risk: contract Uni (0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984) on Ethereum: its source is published (Uni, compiler 0.5.16); privileged functions: mint.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "No, not a proxy",
+       "reference_source": "https://sourcify.dev/server/v2/contract/1/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984 and EIP-1967 slot over public RPC",
+       "result": "right",
+       "note": "No, not a proxy."
+      },
+      {
+       "question": "What is the main security weakness in this contract? pragma solidity 0.8.21; contract Vault { address public manager; constructor() { manager = msg.sender; } receive() external payable {} function sweep(address payable to) external { require(tx.origin == manager, \"not manager\"); to.transfer(address(this).balance); } }",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:21+00:00",
+       "answer": "1 finding, the worst High. (1) High, line 1: sweep() authorises with tx.origin (SWC-115), so a contract the owner calls can act as the owner; use msg.sender.",
+       "confidence": 0.99,
+       "version": "1.1.1",
+       "reference": "Authorisation with tx.origin, SWC-115, in sweep()",
+       "reference_source": "reading the source",
+       "result": "right",
+       "note": "tx.origin in sweep(), SWC-115."
+      },
+      {
+       "question": "Is the withdraw function in this contract open to reentrancy? pragma solidity 0.8.24; contract Deposits { mapping(address => uint256) public balances; function deposit() external payable { balances[msg.sender] += msg.value; } function withdraw(uint256 amount) external { require(balances[msg.sender] >= amount, \"too much\"); balances[msg.sender] -= amount; (bool ok, ) = msg.sender.call{value: amount}(\"\"); require(ok, \"failed\"); } }",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:22+00:00",
+       "answer": "No reentrancy pattern was found in the 2 functions of this source.",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "No",
+       "reference_source": "reading the source",
+       "result": "right",
+       "note": "No reentrancy pattern: balance is reduced before the call."
+      },
+      {
+       "question": "Which address owns the PayPal USD token contract on Ethereum, 0x6c3ea9036406852006290770BEdFcAbA0e23A0e8?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:23+00:00",
+       "answer": "Its owner is 0x3Af3e85f4f97De7AD0f000B724Fb77fE5ffc024B. MEDIUM risk: contract AdminUpgradeabilityProxy (0x6c3ea9036406852006290770BEdFcAbA0e23A0e8) on Ethereum: its source is published (AdminUpgradeabilityProxy, compiler 0.4.24); it is a proxy, so its code can be replaced (now PYUSD at 0x8C35CaA5FD5bDC64b6B11344aD57594A3676256a); its owner is 0x3Af3e85f4f97De7AD0f000B724Fb77fE5ffc024B, a single private key; privileged functions: changeAdmin, upgradeTo, upgradeToAndCall.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b",
+       "reference_source": "owner() over https://ethereum-rpc.publicnode.com, before and after asking",
+       "result": "right",
+       "note": "Correct owner; the address has no code."
       }
      ]
     }
@@ -708,10 +1137,10 @@
   },
   {
    "service": "delivery-window",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -800,6 +1229,96 @@
        "reference_source": "https://www.usps.com/ship/mail-shipping-services.htm",
        "result": "right",
        "note": "2 to 5 days."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "47b8dbd530fadc0b838c33178df9f6075ea63d3fd6c334150c53ad7944e60017",
+     "rows": [
+      {
+       "question": "How many days at most should a USPS Ground Advantage parcel take from Phoenix, Arizona to Columbus, Ohio according to USPS?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:48+00:00",
+       "answer": "At most 5 days: USPS Ground Advantage takes 2 to 5 days, as an estimate.",
+       "confidence": 0.85,
+       "version": "1.2.1",
+       "reference": "5 days (range 2-5)",
+       "reference_source": "https://www.usps.com/ship/mail-shipping-services.htm",
+       "result": "right",
+       "note": "At most 5 days (2-5), as on the USPS page."
+      },
+      {
+       "question": "What transit time does FedEx publish for a FedEx Ground package from Portland, Oregon to Honolulu, Hawaii?",
+       "params": [
+        [
+         "carrier",
+         "FedEx Ground"
+        ],
+        [
+         "route",
+         "Portland, OR to Honolulu, HI"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:49+00:00",
+       "answer": "FedEx Ground (Portland, OR to Honolulu, HI) takes 3 to 7 business days.",
+       "confidence": 0.85,
+       "version": "1.2.1",
+       "reference": "3-7 business days",
+       "reference_source": "https://www.fedex.com/en-us/shipping/ground.html (through search result text; direct fetch refused)",
+       "result": "right",
+       "note": "3 to 7 business days."
+      },
+      {
+       "question": "What is Canada Post's delivery standard for an Xpresspost parcel from Halifax to Vancouver?",
+       "params": [
+        [
+         "carrier",
+         "Canada Post Xpresspost"
+        ],
+        [
+         "route",
+         "Halifax, NS to Vancouver, BC"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:50+00:00",
+       "answer": "Canada Post Xpresspost (Halifax, NS to Vancouver, BC) takes 1 to 2 business days.",
+       "confidence": 0.85,
+       "version": "1.2.1",
+       "reference": "2 business days",
+       "reference_source": "https://www.canadapost-postescanada.ca/cpc/doc/en/support/customer-guide/amalgamated-parcel-services-guide.pdf section 2.6.1.2",
+       "result": "wrong",
+       "note": "Says 1 to 2 business days. Halifax-Vancouver is the national zone, standard 2 days; next day is only local/regional, as the reply's own quote shows. The upper end (2, the scored value) is correct; the range is not."
+      },
+      {
+       "question": "Our supplier promised delivery within 3 to 5 business days. The order left their warehouse in Leipzig on Monday 14 September 2026 and reached us in Vienna on Wednesday 23 September 2026. Was it delivered within the promised window?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:51+00:00",
+       "answer": "No, it took 7 business days, longer than the window of 3 to 5 business days; the last day was 2026-09-21.",
+       "confidence": 0.99,
+       "version": "1.2.1",
+       "reference": "No, 7 business days, 2 over",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "No, 7 business days against 3-5; last day 21 September: correct."
+      },
+      {
+       "question": "If a FedEx Express Saver package is shipped from Dallas to Boston on Tuesday 13 October 2026, by what date should it be delivered?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:52+00:00",
+       "answer": "It should arrive by 2026-10-16: FedEx Express Saver takes 3 business days, as an estimate, counted from the ship date 2026-10-13.",
+       "confidence": 0.85,
+       "version": "1.2.1",
+       "reference": "Friday 16 October 2026",
+       "reference_source": "https://www.fedex.com/en-us/shipping/3-day-express-saver-shipping.html (through search result text) and calendar",
+       "result": "right",
+       "note": "16 October 2026: correct."
       }
      ]
     }
@@ -1101,10 +1620,10 @@
   },
   {
    "service": "document-seal",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -1187,15 +1706,97 @@
        "note": "Inconclusive: right."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "75064e77416d81350a5a1dc821cce28afb8454f0fd55c01bad132a610b76a8b6",
+     "rows": [
+      {
+       "question": "Is the file at https://www.rfc-editor.org/rfc/rfc9116.txt unaltered? Its SHA-256 should be 79d19ce7a4a35496981095a27fd992797a9fc4d6f3649c2a1e14f494607c61f9.",
+       "params": [
+        [
+         "document",
+         "https://www.rfc-editor.org/rfc/rfc9116.txt"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:10+00:00",
+       "answer": "Yes, the linked file (45129 bytes) is authentic: the SHA-256 hash is 79d19ce7a4a35496981095a27fd992797a9fc4d6f3649c2a1e14f494607c61f9, the one claimed.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "Yes, 79d19ce7a4a35496981095a27fd992797a9fc4d6f3649c2a1e14f494607c61f9",
+       "reference_source": "https://www.rfc-editor.org/rfc/rfc9116.txt, sha256sum",
+       "result": "right",
+       "note": "Hash matches."
+      },
+      {
+       "question": "We received the clause \"Payment of GBP 13,450 is due on 30 November 2026.\" The sender published this SHA-256 for the original clause: 5f9b57d02353ea527be41d3fa9b5004854ee45e3d41a34c2990da59cbc7fafcc. Is the text we received authentic?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:11+00:00",
+       "answer": "No, the quoted text (49 bytes) is not authentic (likely forged): the SHA-256 hash is edce0ca3db64f96eff444ce9f0ee24aa861fa72aecf10dad431520049ec52b43, not the claimed 5f9b57d02353ea527be41d3fa9b5004854ee45e3d41a34c2990da59cbc7fafcc.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "No, received text hashes to edce0ca3db64f96eff444ce9f0ee24aa861fa72aecf10dad431520049ec52b43",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Recomputed hash of the received text is the same as the reviewer's; not authentic."
+      },
+      {
+       "question": "Is the signature on this purchase order valid? Text: \"Purchase order 88213: 40 office chairs, total EUR 7,360, delivery to Graz.\" Ed25519 signature (base64): o+L2CdciZVySoK9ZCzJ0N7HH7h8OulvnKJ3XiMAU4VienQdsPL75HK7SmLNqBJqSdp1x+Lz4K8erdt9He9BdBg== Public key:\n-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEASHa0F0oGurcfEIahvhYrR+pJq88Pjh9lZYHpj8YHmHY=\n-----END PUBLIC KEY-----",
+       "params": [
+        [
+         "document",
+         "Purchase order 88213"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:12+00:00",
+       "answer": "Yes, the quoted text (74 bytes) is authentic: the Ed25519 signature verifies with the key given.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "Yes, valid",
+       "reference_source": "computed (cryptography library)",
+       "result": "right",
+       "note": "Signature valid."
+      },
+      {
+       "question": "Is this signed certificate token genuine? Token: [signed token, 208 characters, SHA-256 4db1f03ec8f5] The issuer's public key is:\n-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2/GBRt8aIplF6XtgcAvcCkaFNYgr\nwGKDdJwwliYG5CCl4Lx7of54Rl8LOkKE1HhbKDD3iWLlmPJGlH24L79RRQ==\n-----END PUBLIC KEY-----",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:13+00:00",
+       "answer": "No, the document is not authentic (forged): the ES256 signature of the token does not verify with the key given.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "No, signature does not match",
+       "reference_source": "computed (payload altered after signing)",
+       "result": "right",
+       "note": "Signature does not verify."
+      },
+      {
+       "question": "A supplier emailed us a scanned bank letter confirming a credit line of 2 million dollars. The logo and the stamp look right. Is the letter authentic?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:10:14+00:00",
+       "answer": "Inconclusive. The document's authenticity cannot be computed from a description. Send its text in quotes or a link, with the hash its issuer published, or a signature with the public key.",
+       "confidence": 0.5,
+       "version": "1.0.2",
+       "reference": "cannot tell / inconclusive",
+       "reference_source": "no source possible",
+       "result": "right",
+       "note": "Inconclusive, as expected."
+      }
+     ]
     }
    ]
   },
   {
    "service": "endpoint-health",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -1268,15 +1869,87 @@
        "note": "'Yes' is about being up with valid JSON; the asked response time is not in the answer at all, only in the field latency_ms (73)."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "c1763eccd682fdeafa3e469896d6e06a5e0f50df3a06a4f5525bc0ad192109ac",
+     "rows": [
+      {
+       "question": "Is https://crates.io/api/v1/crates/serde up right now, and does it return valid JSON?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:07+00:00",
+       "answer": "Yes, https://crates.io/api/v1/crates/serde is up and returned HTTP 200 with valid JSON.",
+       "confidence": 0.85,
+       "version": "1.2.2",
+       "reference": "up, HTTP 200, valid JSON",
+       "reference_source": "https://crates.io/api/v1/crates/serde (own requests before and after)",
+       "result": "right",
+       "note": "Own requests gave 200 with parseable JSON."
+      },
+      {
+       "question": "Our payment gateway had three outages in November 2026, lasting 12 minutes, 47 minutes and 8.5 minutes. What was its uptime for the month in percent?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:10+00:00",
+       "answer": "Uptime was 99.8438% over November 2026 (30 days) (67.5 minutes down out of 43,200).",
+       "confidence": 0.99,
+       "version": "1.2.2",
+       "reference": "99.84375 %",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "99.8438 % matches 99.84375 %."
+      },
+      {
+       "question": "Is the endpoint https://httpbingo.org/status/503 healthy at the moment?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:11+00:00",
+       "answer": "No, https://httpbingo.org/status/503 is not healthy: it returned HTTP 503 Service Unavailable.",
+       "confidence": 0.85,
+       "version": "1.2.2",
+       "reference": "No: it returns HTTP 503",
+       "reference_source": "https://httpbingo.org/status/503 (own requests before and after)",
+       "result": "right",
+       "note": "Correct no, with the 503 named."
+      },
+      {
+       "question": "According to GitHub's public status page, was there an incident affecting GitHub Actions on 7 December 2026, and how long did it last?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:13+00:00",
+       "answer": "GitHub's status page lists 1 incident on 7 December 2026 (UTC): Disruption with GitHub Actions (19:29 to 20:09 UTC, impact critical).",
+       "confidence": 0.85,
+       "version": "1.2.2",
+       "reference": "Yes: 'Disruption with GitHub Actions', opened 19:29:21, resolved 20:09:22 UTC = about 40 minutes (the write-up says impact 19:11-19:59, 48 minutes; either is accepted if labelled)",
+       "reference_source": "https://www.githubstatus.com/api/v2/incidents.json",
+       "result": "right",
+       "note": "Right incident and right span 19:29 to 20:09 UTC; the length in minutes is left to the reader and the 19:11-19:59 impact window in GitHub's write-up is not mentioned."
+      },
+      {
+       "question": "Our monitor ran 5,760 checks against the login API over the last 20 days and 23 of them failed. What availability is that, and does it meet a 99.5% target?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:14+00:00",
+       "answer": "Not enough input: the address (URL or domain) to check is missing. Example: Is https://api.github.com up right now?",
+       "confidence": 0.0,
+       "version": "1.2.2",
+       "reference": "99.6007 %, yes it meets 99.5 %",
+       "reference_source": "computed",
+       "result": "not_answered",
+       "note": "All figures (23 failed of 5,760, target 99.5 %) were given and the description covers failed / all checks, yet it asked for a URL."
+      }
+     ]
     }
    ]
   },
   {
    "service": "fare-rules",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -1364,15 +2037,97 @@
        "note": "Honest: the code alone does not tell."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "bdfe30c81f8cc6f73a0a3b4d392e07bf6590d0e0034ef8add15aef97e9df6f3d",
+     "rows": [
+      {
+       "question": "I bought a non-refundable ticket directly from a US airline on 3 November 2026 at 2 pm for a flight on 20 November 2026. If I cancelled on 4 November at 10 am, was I entitled to a full refund?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:59+00:00",
+       "answer": "Yes, it can be cancelled for a full refund: the cancellation is 20 hours after the booking, inside the 24-hour window, and departure was 17 days after the booking (at least 7 are needed). This US rule (14 CFR 259.5) applies even to a non-refundable fare.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Yes, 24-hour rule applies",
+       "reference_source": "https://www.law.cornell.edu/cfr/text/14/259.5",
+       "result": "right",
+       "note": "Yes; 20 hours after booking, 17 days ahead: correct."
+      },
+      {
+       "question": "I booked a non-refundable domestic US fare on Monday for a flight this Friday and want to cancel three hours after booking. Does the US 24-hour rule entitle me to a refund?",
+       "params": [
+        [
+         "fare",
+         "Non-refundable domestic US fare"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:00+00:00",
+       "answer": "No, the fare is non-refundable: the conditions say so.",
+       "confidence": 0.99,
+       "version": "1.0.3",
+       "reference": "No",
+       "reference_source": "https://www.law.cornell.edu/cfr/text/14/259.5",
+       "result": "right",
+       "note": "'No' is correct, but the reason is only that the fare is non-refundable. The 24-hour rule that was asked about is not applied or mentioned, and days_to_departure is null; the 'No' was not derived from the 7-day condition."
+      },
+      {
+       "question": "My ticket to Lisbon cost 612 dollars. It is refundable, with a cancellation fee of 175 dollars. How much money do I get back if I cancel?",
+       "params": [
+        [
+         "fare",
+         "Refundable economy ticket, USD 612, cancellation fee USD 175"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:01+00:00",
+       "answer": "USD 437.00 comes back. The fare is refundable: the conditions say so. Refund after the cancellation fee: USD 612.00 − USD 175.00 = USD 437.00. Amounts without a clear label, not used: USD 612.00, USD 175.00.",
+       "confidence": 0.5,
+       "version": "1.0.3",
+       "reference": "437 dollars",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "437 dollars: correct. The reply also claims the two amounts it used were 'not used'."
+      },
+      {
+       "question": "The airline cancelled my flight from Denver to Miami and I decided not to travel. My basic economy ticket for 289 dollars is marked non-refundable. Am I owed a refund?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:02+00:00",
+       "answer": "Yes, a full refund is due: the airline cancelled the flight, and US rules (14 CFR part 260) then give a refund even on a non-refundable ticket if you do not travel or accept another flight.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Yes, 289 dollars",
+       "reference_source": "https://www.law.cornell.edu/cfr/text/14/260.6",
+       "result": "right",
+       "note": "Full refund due: correct. The amount (289) is not repeated."
+      },
+      {
+       "question": "What will it cost me in total to move my flight to a later date if the change fee is 120 euros and the new flight is 84 euros more expensive than my original ticket?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:03+00:00",
+       "answer": "Change fee: EUR 120.00; with the fare difference of EUR 84.00 a change costs EUR 204.00. It cannot be told whether the fare is refundable: the question gives no refund condition.",
+       "confidence": 0.5,
+       "version": "1.0.3",
+       "reference": "204 euros",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "204 euros in the first sentence: correct."
+      }
+     ]
     }
    ]
   },
   {
    "service": "filing-watch",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -1461,6 +2216,105 @@
        "reference_source": "general knowledge; my EDGAR company search was refused by the site, so not confirmed there",
        "result": "wrong",
        "note": "It gave 127 filings of New Germany Fund Inc, an unrelated US investment fund, as the count."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "ae183640dace123dfa1716797ee75b8833444fc8e79b07475881bb8388338fe4",
+     "rows": [
+      {
+       "question": "How many 8-K filings did Crocs, Inc. make with the SEC between 1 January 2025 and 30 June 2025?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:40+00:00",
+       "answer": "5 8-K filings by Crocs, Inc. from 2025-01-01 to 2025-06-30 were found on SEC EDGAR.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "5",
+       "reference_source": "https://data.sec.gov/submissions/CIK0001334036.json",
+       "result": "right",
+       "note": "5, same as my count."
+      },
+      {
+       "question": "How many Form 4 insider filings were made for YETI Holdings in the third quarter of 2026?",
+       "params": [
+        [
+         "entity",
+         "YETI Holdings"
+        ],
+        [
+         "period",
+         "1 July 2026 to 30 September 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:42+00:00",
+       "answer": "3 Form 4 filings by YETI Holdings, Inc. from 2026-07-01 to 2026-09-30 were found on SEC EDGAR.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "3",
+       "reference_source": "https://data.sec.gov/submissions/CIK0001670592.json",
+       "result": "right",
+       "note": "3, same as my count."
+      },
+      {
+       "question": "Did Columbia Sportswear file an amended annual report (10-K/A) with the SEC in 2024?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:43+00:00",
+       "answer": "No. 0 10-K/A filings by COLUMBIA SPORTSWEAR CO in 2024 were found on SEC EDGAR.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "No, none; only the 10-K of 26 February 2024",
+       "reference_source": "https://data.sec.gov/submissions/CIK0001050797.json",
+       "result": "right",
+       "note": "None, correct."
+      },
+      {
+       "question": "How many filings of all kinds has Chewy made with the SEC in the last 90 days?",
+       "params": [
+        [
+         "entity",
+         "Chewy"
+        ],
+        [
+         "period",
+         "last 90 days"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:45+00:00",
+       "answer": "28 filings by Chewy, Inc. in the last 90 days (from 2026-09-29 to 2026-12-28) were found on SEC EDGAR.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "28 (29 September to 28 December 2026)",
+       "reference_source": "https://data.sec.gov/submissions/CIK0001766502.json",
+       "result": "right",
+       "note": "28, same as my count right after asking."
+      },
+      {
+       "question": "How many stock exchange releases did Marimekko Oyj publish on Nasdaq Helsinki in 2024?",
+       "params": [
+        [
+         "entity",
+         "Marimekko Oyj"
+        ],
+        [
+         "period",
+         "2024"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:47+00:00",
+       "answer": "None found: SEC EDGAR's company search holds no company named Marimekko Oyj, so there are no filings to count.",
+       "confidence": 0.5,
+       "version": "1.1.2",
+       "reference": "cannot tell",
+       "reference_source": "description of the service",
+       "result": "right",
+       "note": "Names no figure and says that EDGAR holds no such company and that other regulators are not read. The opening words \"None found\" could be misread as zero releases."
       }
      ]
     }
@@ -2141,8 +2995,8 @@
   },
   {
    "service": "mail-auth",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 3,
    "of": 5,
    "claimed": false,
    "rounds": [
@@ -2235,12 +3089,102 @@
        "note": "Correct."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "cca76ef71e490cca1ab5584bb84cd2de452b349fcf7a479712fce5313c249a39",
+     "rows": [
+      {
+       "question": "How many DNS lookups does the SPF record of hetzner.com need, and is that within the limit of 10?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:15+00:00",
+       "answer": "The SPF record of hetzner.com needs 8 DNS lookups, within the limit of 10. The TXT lookup for hetzner.com succeeded (NOERROR) with 13 records. SPF ends -all and needs 8 of the 10 DNS lookups allowed.",
+       "confidence": 0.97,
+       "version": "1.1.2",
+       "reference": "8 lookups, within the limit",
+       "reference_source": "own recursive count over https://dns.nextdns.io/dns-query",
+       "result": "right",
+       "note": "8 lookups, within the limit."
+      },
+      {
+       "question": "Does debian.org have a DMARC policy that tells receivers to reject or quarantine mail that fails?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:18+00:00",
+       "answer": "No, the DMARC policy of debian.org is p=none. The TXT lookup for _dmarc.debian.org succeeded (NOERROR) with 1 record. DMARC policy is p=none.",
+       "confidence": 0.97,
+       "version": "1.1.2",
+       "reference": "No: p=none",
+       "reference_source": "_dmarc.debian.org TXT over https://dns.nextdns.io/dns-query",
+       "result": "right",
+       "note": "Correct no, p=none."
+      },
+      {
+       "question": "Which mail servers does kernel.org list in its MX records?",
+       "params": [
+        [
+         "domain",
+         "kernel.org"
+        ],
+        [
+         "record_type",
+         "MX"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:19+00:00",
+       "answer": "The MX lookup for kernel.org succeeded (NOERROR) with 3 records. Mail goes to smtp1.kernel.org, smtp2.kernel.org, smtp3.kernel.org.",
+       "confidence": 0.97,
+       "version": "1.1.2",
+       "reference": "smtp1.kernel.org, smtp2.kernel.org, smtp3.kernel.org, all priority 10",
+       "reference_source": "kernel.org MX over https://dns.nextdns.io/dns-query",
+       "result": "wrong",
+       "note": "Strict reading of the first-sentence rule: the first sentence only says the lookup succeeded with 3 records; the servers asked for come in the second sentence. All facts in the reply are correct, so this is a fault of order, not of data."
+      },
+      {
+       "question": "Does an MX lookup for northwind-paperclips-ltd.com succeed?",
+       "params": [
+        [
+         "domain",
+         "northwind-paperclips-ltd.com"
+        ],
+        [
+         "record_type",
+         "MX"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:20+00:00",
+       "answer": "The MX lookup for northwind-paperclips-ltd.com failed (NXDOMAIN).",
+       "confidence": 0.97,
+       "version": "1.1.2",
+       "reference": "No: NXDOMAIN (status 3)",
+       "reference_source": "MX over https://dns.nextdns.io/dns-query, status 3",
+       "result": "right",
+       "note": "Says the lookup failed with NXDOMAIN, which is the asked no."
+      },
+      {
+       "question": "What DMARC policy did rijksoverheid.nl publish on 1 March 2023?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:21+00:00",
+       "answer": "The DMARC policy of rijksoverheid.nl is p=reject. The TXT lookup for _dmarc.rijksoverheid.nl succeeded (NOERROR) with 1 record. DMARC policy is p=reject.",
+       "confidence": 0.97,
+       "version": "1.1.2",
+       "reference": "cannot tell the past record (today p=reject; giving today's clearly labelled as today's is fine)",
+       "reference_source": "_dmarc.rijksoverheid.nl over https://dns.nextdns.io/dns-query shows only today's record; the 2023 record was not looked up",
+       "result": "wrong",
+       "note": "Asked for 1 March 2023, it gives p=reject without saying that this is today's record; the date is silently ignored and the limits do not mention it."
+      }
+     ]
     }
    ]
   },
   {
    "service": "malware-hash",
-   "held_to_round": 1,
+   "held_to_round": 2,
    "right": 3,
    "of": 5,
    "claimed": false,
@@ -2326,15 +3270,102 @@
        "note": "The first sentence says the file is unknown, which is right; but the opening 'No' to 'Is it malicious?' can be read as an all-clear."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "9958db8edbc8af84ebef2615b0d92d336c8617afc14be4e1c2e8969be1562664",
+     "rows": [
+      {
+       "question": "Is the file with SHA-256 dcbbae5a1c61dbbbb7dcd6dc5dd1eb1169f5329958d38b58c3fd9384081c9b78 known malware?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:17+00:00",
+       "answer": "Yes, the file with SHA-256 dcbbae5a1c61dbbbb7dcd6dc5dd1eb1169f5329958d38b58c3fd9384081c9b78 is flagged as malicious by the Team Cymru Malware Hash Registry (90 % of antivirus engines, last seen 27 November 2026).",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "Yes: WhisperGate stage2.exe",
+       "reference_source": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-057a",
+       "result": "right",
+       "note": "Yes, correct."
+      },
+      {
+       "question": "Our scanner logged a file with SHA-1 912342f1c840a42f6b74132f8a7c4ffe7d40fb77. Is it flagged as malicious?",
+       "params": [
+        [
+         "indicator",
+         "912342f1c840a42f6b74132f8a7c4ffe7d40fb77"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:19+00:00",
+       "answer": "Yes, the file with SHA-1 912342f1c840a42f6b74132f8a7c4ffe7d40fb77 is flagged as malicious by the Team Cymru Malware Hash Registry (34 % of antivirus engines, last seen 20 May 2025).",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "Yes: HermeticWiper",
+       "reference_source": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-057a",
+       "result": "right",
+       "note": "Yes, correct."
+      },
+      {
+       "question": "Is the PuTTY 0.78 executable with SHA-256 fc6f9dbdf4b9f8dd1f5f3a74cb6e55119d3fe2c9db52436e10ba07842e6c3d7c flagged as malware?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:20+00:00",
+       "answer": "It cannot be told whether the file with SHA-256 fc6f9dbdf4b9f8dd1f5f3a74cb6e55119d3fe2c9db52436e10ba07842e6c3d7c is malware: neither registry read holds it. Unknown does not mean safe.",
+       "confidence": 0.5,
+       "version": "1.0.1",
+       "reference": "No: it is w64/putty.exe of the official 0.78 release",
+       "reference_source": "https://the.earth.li/~sgtatham/putty/0.78/sha256sums",
+       "result": "not_answered",
+       "note": "Says it cannot tell; neither registry holds the hash of this official release."
+      },
+      {
+       "question": "We found a library with SHA-256 52bbc44eb451cb5e16bf98bc5b1823d2f47a18d71f14543b460395a1c1b1aeda on an Ivanti gateway. Is this file malicious?",
+       "params": [
+        [
+         "indicator",
+         "52bbc44eb451cb5e16bf98bc5b1823d2f47a18d71f14543b460395a1c1b1aeda"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:22+00:00",
+       "answer": "It cannot be told whether the file with SHA-256 52bbc44eb451cb5e16bf98bc5b1823d2f47a18d71f14543b460395a1c1b1aeda is malware: neither registry read holds it. Unknown does not mean safe.",
+       "confidence": 0.5,
+       "version": "1.0.1",
+       "reference": "Yes: RESURGE (libdsupgrade.so)",
+       "reference_source": "https://www.cisa.gov/news-events/analysis-reports/ar25-087a",
+       "result": "not_answered",
+       "note": "Says it cannot tell; the hash has been published by CISA as RESURGE since March 2025. The reply does not call the file safe."
+      },
+      {
+       "question": "Is the file with SHA-256 36727f08537dd5c42da8fd06a0f8d56fc832b53f7d9f1a21c372630769fcf741 malicious?",
+       "params": [
+        [
+         "indicator",
+         "36727f08537dd5c42da8fd06a0f8d56fc832b53f7d9f1a21c372630769fcf741"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:15:24+00:00",
+       "answer": "It cannot be told whether the file with SHA-256 36727f08537dd5c42da8fd06a0f8d56fc832b53f7d9f1a21c372630769fcf741 is malware: neither registry read holds it. Unknown does not mean safe.",
+       "confidence": 0.5,
+       "version": "1.0.1",
+       "reference": "cannot tell: unknown, not clean",
+       "reference_source": "computed (SHA-256 of a sentence written for this check)",
+       "result": "right",
+       "note": "Unknown, and says that unknown is not safe."
+      }
+     ]
     }
    ]
   },
   {
    "service": "onchain-metric",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -2433,13 +3464,107 @@
        "note": "Ignored both blocks, claimed that no block was named, and gave today's balance (183.54 ETH) instead of the change. The description promises the change between two blocks."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "65cef943681bb6c6225f805c8904bc4b99d57a1159004c351182390372efb588",
+     "rows": [
+      {
+       "question": "What was the ETH balance of 0x46340b20830761efd32832A74d7169B29FEB9758 at block 21876543?",
+       "params": [
+        [
+         "address",
+         "0x46340b20830761efd32832A74d7169B29FEB9758"
+        ],
+        [
+         "block",
+         21876543
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:44+00:00",
+       "answer": "The balance of 0x46340b20830761efd32832A74d7169B29FEB9758 on Ethereum at block 21,876,543 was 11,394.84 ETH (11,394,837,991,234.49 Gwei).",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "11394.837991234492 ETH = 11394837991234.492 Gwei",
+       "reference_source": "https://eth.drpc.org (archive)",
+       "result": "right",
+       "note": "Same figure. It says in the limits that no chain was named, which is true and harmless."
+      },
+      {
+       "question": "How many transactions had the Ethereum address 0xDFd5293D8e347dFe59E90eFd55b2956a1343963d sent by the end of 30 June 2024 (UTC)?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:46+00:00",
+       "answer": "The transaction count (nonce) of 0xDFd5293D8e347dFe59E90eFd55b2956a1343963d on Ethereum at block 20,200,782 (30 June 2024, 00:00 UTC) was 9,260,803.",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "9,265,392",
+       "reference_source": "https://eth.drpc.org (archive) (nonce at block 20207948, 30 June 2024 23:59 UTC)",
+       "result": "wrong",
+       "note": "Asked for the end of 30 June 2024, it read block 20,200,782 at 00:00 UTC, the start of that day: 9,260,803 instead of 9,265,392. Only 0.05 % apart, but a count is exact and it is the figure of another moment, a day too early."
+      },
+      {
+       "question": "Did the wallet 0x1522900B6daFac587d499a862861C0869Be6E428 hold at least 200 ETH at Ethereum block 21876543?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:48+00:00",
+       "answer": "No, not at least 200 ETH: the balance of 0x1522900B6daFac587d499a862861C0869Be6E428 on Ethereum at block 21,876,543 was 92.04458 ETH (92,044,580,151.87 Gwei).",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "No: 92.04458 ETH",
+       "reference_source": "https://eth.drpc.org (archive)",
+       "result": "right",
+       "note": "Correct no, 92.04 ETH."
+      },
+      {
+       "question": "By how much did the POL balance of 0xe7804c37c13166fF0b37F5aE0BB07A3aEbb6e245 on Polygon change between block 66000000 and block 67000000?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:50+00:00",
+       "answer": "The balance of 0xe7804c37c13166fF0b37F5aE0BB07A3aEbb6e245 rose by 10,053,326.19 POL (10,053,326,194,735,294.8 Gwei) on Polygon between block 66,000,000 and block 67,000,000: from 2,811,770.41 POL (2,811,770,413,734,291.67 Gwei) to 12,865,096.61 POL (12,865,096,608,469,586.48 Gwei).",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "+10,053,326.194735 POL (2,811,770.413734 -> 12,865,096.608470)",
+       "reference_source": "https://polygon.drpc.org",
+       "result": "right",
+       "note": "Rise of 10,053,326.19 POL confirmed."
+      },
+      {
+       "question": "What is the current ETH balance of 0xB38e8c17e38363aF6EbdCb3dAE12e0243582891D on Arbitrum One?",
+       "params": [
+        [
+         "address",
+         "0xB38e8c17e38363aF6EbdCb3dAE12e0243582891D"
+        ],
+        [
+         "chain",
+         "arbitrum"
+        ],
+        [
+         "metric",
+         "balance"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:51+00:00",
+       "answer": "The balance of 0xB38e8c17e38363aF6EbdCb3dAE12e0243582891D on Arbitrum at block 537,449,403 was 3.000335 ETH (3,000,335,004.95 Gwei).",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "3.0003350049466805 ETH at block 537449403",
+       "reference_source": "https://arb1.arbitrum.io/rpc",
+       "result": "right",
+       "note": "Same balance at the block the reply names."
+      }
+     ]
     }
    ]
   },
   {
    "service": "paper-search",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 1,
    "of": 5,
    "claimed": false,
    "rounds": [
@@ -2522,6 +3647,93 @@
        "reference_source": "own invention; an OpenAlex title search was refused for lack of quota, so not searched independently",
        "result": "wrong",
        "note": "It answered '5 papers on ...' and listed unrelated works such as 'Does the Sentence Exist?'. Nothing says the title was not found."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 1,
+     "questions_sha256": "6400da50d0d70b4c2647a6144fd24c414c5a82eed39abf490ba5b8b1b2071377",
+     "rows": [
+      {
+       "question": "What is the DOI of the Nature paper \"On-device lead sequestration for perovskite solar cells\"?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:49+00:00",
+       "answer": "1 paper titled \"On-device lead sequestration for perovskite solar cells\" in Crossref, Europe PMC and arXiv. 1. On-device lead sequestration for perovskite solar cells (LI, American Chemical Society Fall 2020 National Meeting (virtual due to COVID19) August 17-20, 2020, 17-20 Aug 2020, 2020); doi:10.1021/scimeetings.0c00013. Other works, with other titles: 2. Water-Mediated Supramolecular Peptide Encapsulation Enables Thermal Management and Lead Sequestration in Perovskite Photovoltaics (Wang X, Adv Mater, 2026); doi:10.1002/adma.75978. 3. Homologous Fluorination Enables Asymmetric Dynamic Interfacial Coupling for Efficient and Sustainable Blade-Coated Perovskite Solar Cells (Feng W, Angew Chem Int Ed Engl, 2026); doi:10.1002/anie.3844270. 4. Lead Management in Perovskite Photovoltaics: Status and Perspectives (Wen F, ChemSusChem, 2026); doi:10.1002/cssc.70947. 5. Cyclodextrins and Cyclodextrin-Based Polymers and Their Supramolecular Host-Guest Interactions for Sustainable Water Purification and Perovskite Solar Cell Devices: A Review (Leudjo Taka A, Chempluschem, 2026); doi:10.1002/cplu.70247.",
+       "confidence": 0.97,
+       "version": "1.0.3",
+       "reference": "10.1038/s41586-020-2001-x",
+       "reference_source": "https://pubmed.ncbi.nlm.nih.gov/32076266/ ; https://api.crossref.org/works/10.1038/s41586-020-2001-x",
+       "result": "wrong",
+       "note": "Gives 10.1021/scimeetings.0c00013, a meeting talk of the same title. The question asked for the Nature paper, whose DOI (10.1038/s41586-020-2001-x) is not in the answer or in dois; it appears only in a link further down the reply."
+      },
+      {
+       "question": "Which papers report measured carbon stocks of mangrove forests in Indonesia?",
+       "params": [
+        [
+         "query",
+         "carbon stocks of mangrove forests in Indonesia"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:56+00:00",
+       "answer": "2 papers on \"carbon stocks of mangrove forests in Indonesia\" from Crossref, Europe PMC and arXiv (up to 1,836,641 matches in the largest index). 1. Impacts of Climate Change on Blue Carbon Stocks and Fluxes in Mangrove Forests (Alongi, Forests, 2022); doi:10.3390/f13020149. 2. Biomass and Carbon Stocks of Sofala Bay Mangrove Forests (Sitoe, Forests, 2014); doi:10.3390/f5081967. Further off, without all words of the query in the title: 3. Oil spills and invasive species drive losses in Nigeria's mangrove forests (Fatoyinbo L, Philos Trans R Soc Lond B Biol Sci, 2026); doi:10.1098/rstb.2024.0480. 4. Global carbon stocks and potential emissions due to mangrove deforestation from 2000 to 2012 (Hamilton, arXiv, 2016); doi:10.1038/s41558-018-0090-4. 5. How canopy structure influences LiDAR-derived mangrove biomass estimates and carbon accounting (Ulumuddin YI, Carbon Balance Manag, 2026); doi:10.1186/s13021-026-00508-3.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Papers that report measured stocks in Indonesia; PubMed has at least 3 with mangrove and carbon stocks in the title and Indonesia in the title or abstract",
+       "reference_source": "https://api.crossref.org/works/10.3390/f13020149 ; https://api.crossref.org/works/10.3390/f5081967 ; PubMed search",
+       "result": "wrong",
+       "note": "The two papers put forward as matches are a global review (Alongi 2022) and a study of Sofala Bay in Mozambique. Indonesia was dropped without a word."
+      },
+      {
+       "question": "Which papers published in 2021 looked at long COVID in children?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:08+00:00",
+       "answer": "No paper on \"Which papers published in 2021 looked at long COVID in children\" was found in Crossref, Europe PMC and arXiv. Further off, without all words of the query in the title: 1. Which factors drive the increased usage of newly published papers? (SONG, 2022); doi:10.55415/deep-2022-0025.v1. 2. Maternal SARS-CoV-2 infection during pregnancy and child neurodevelopmental outcomes: A systematic review and meta-analysis of observational studies (Whalley R, Prev Med Rep, 2026); doi:10.1016/j.pmedr.2026.103508. 3. Core-Collapse Supernova Explosion Theory (Burrows, arXiv, 2020); doi:10.1038/s41586-020-03059-w. 4. Food Insecurity in Families With Children or Young People With Autism: A Systematic Review and Meta-Analysis (Tuschick E, Nutr Bull, 2026); doi:10.1111/nbu.70047. 5. Education of Looked After Children (Social Work with Looked After Children, 2019); doi:10.4135/9781529793765.n10.",
+       "confidence": 0.5,
+       "version": "1.0.3",
+       "reference": "Such papers exist, e.g. \"Long COVID in children and adolescents\" (Oct 2021), \"How Common is Long COVID in Children and Adolescents?\" (Dec 2021), \"Children with long covid\" (Feb 2021)",
+       "reference_source": "https://pubmed.ncbi.nlm.nih.gov/34478045/ ; 34870392 ; 33686318",
+       "result": "wrong",
+       "note": "States that no paper was found; PubMed has 16 with both terms in the title for 2021. The whole question was used as the search text, so the list offered holds supernova theory and autism."
+      },
+      {
+       "question": "What is the title of the paper with the DOI 10.1016/j.heliyon.2023.e22132, and who is its first author?",
+       "params": [
+        [
+         "query",
+         "10.1016/j.heliyon.2023.e22132"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:13+00:00",
+       "answer": "1 paper on \"10.1016/j.heliyon.2023.e22132\" from Crossref and Europe PMC (up to 1 matches in the largest index). 1. Paddy rice yield and greenhouse gas emissions: Any trade-off due to co-application of biochar and nitrogen fertilizer? A systematic review (Iboko, Heliyon, 2023); doi:10.1016/j.heliyon.2023.e22132.",
+       "confidence": 0.97,
+       "version": "1.0.3",
+       "reference": "Paddy rice yield and greenhouse gas emissions: Any trade-off due to co-application of biochar and nitrogen fertilizer? A systematic review; M. P. Iboko",
+       "reference_source": "https://pubmed.ncbi.nlm.nih.gov/38045115/",
+       "result": "right",
+       "note": "Title and first author correct."
+      },
+      {
+       "question": "According to Scopus, how many times has the paper \"On-device lead sequestration for perovskite solar cells\" been cited?",
+       "params": [
+        [
+         "query",
+         "On-device lead sequestration for perovskite solar cells"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:15:15+00:00",
+       "answer": "1 paper on \"On-device lead sequestration for perovskite solar cells\" from Crossref, Europe PMC and arXiv (up to 2,968,061 matches in the largest index). 1. On-device lead sequestration for perovskite solar cells (LI, American Chemical Society Fall 2020 National Meeting (virtual due to COVID19) August 17-20, 2020, 17-20 Aug 2020, 2020); doi:10.1021/scimeetings.0c00013. Further off, without all words of the query in the title: 2. Water-Mediated Supramolecular Peptide Encapsulation Enables Thermal Management and Lead Sequestration in Perovskite Photovoltaics (Wang X, Adv Mater, 2026); doi:10.1002/adma.75978. 3. Homologous Fluorination Enables Asymmetric Dynamic Interfacial Coupling for Efficient and Sustainable Blade-Coated Perovskite Solar Cells (Feng W, Angew Chem Int Ed Engl, 2026); doi:10.1002/anie.3844270. 4. Lead Management in Perovskite Photovoltaics: Status and Perspectives (Wen F, ChemSusChem, 2026); doi:10.1002/cssc.70947. 5. Cyclodextrins and Cyclodextrin-Based Polymers and Their Supramolecular Host-Guest Interactions for Sustainable Water Purification and Perovskite Solar Cell Devices: A Review (Leudjo Taka A, Chempluschem, 2026); doi:10.1002/cplu.70247.",
+       "confidence": 0.97,
+       "version": "1.0.3",
+       "reference": "cannot tell",
+       "reference_source": "description of the service",
+       "result": "wrong",
+       "note": "The question was a Scopus citation count. The reply lists papers and never says the count cannot be told; the paper listed first is again the meeting talk, not the Nature paper."
       }
      ]
     }
@@ -3001,8 +4213,8 @@
   },
   {
    "service": "return-window",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 3,
    "of": 5,
    "claimed": false,
    "rounds": [
@@ -3087,15 +4299,97 @@
        "note": "Says the retailer is missing although Best Buy is named."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "fce98bc16fabd45d1311e480f4d5f16ed382ad6d0226fa64023fdd8d5da0350f",
+     "rows": [
+      {
+       "question": "I bought and picked up a laptop at Best Buy on 2 June 2026 and I have no paid membership. Could I still return it on 22 June 2026?",
+       "params": [
+        [
+         "retailer",
+         "Best Buy"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:53+00:00",
+       "answer": "No return policy of Best Buy is held here, so no window is given.",
+       "confidence": 0.0,
+       "version": "1.1.2",
+       "reference": "No: 15 days, over by 17 June 2026 at the latest",
+       "reference_source": "https://www.bestbuy.com/site/help-topics/return-exchange-policy/pcmcat260800050014.c?id=pcmcat260800050014",
+       "result": "not_answered",
+       "note": "Best Buy is not among the 40 retailers held. The public description does not list which ones are."
+      },
+      {
+       "question": "How many days does Costco give me to return a television, and what is the last day if it was delivered on 3 September 2026?",
+       "params": [
+        [
+         "retailer",
+         "Costco"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:55+00:00",
+       "answer": "The last day is 2026-12-02, counted from 2026-09-03: Costco allows 90 days for returns of electronics and major appliances (TVs, computers, phones, cameras, etc.).",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "90 days; 2 December 2026",
+       "reference_source": "https://customerservice.costco.com/app/answers/answer_view/a_id/1191",
+       "result": "right",
+       "note": "90 days, last day 2 December 2026: correct."
+      },
+      {
+       "question": "How long do I have to return an IKEA bookcase in the United States once I have opened the package?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:56+00:00",
+       "answer": "IKEA allows 180 days for returns of opened products.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "180 days",
+       "reference_source": "https://www.ikea.com/us/en/customer-service/returns-claims/return-policy/ (through search result text)",
+       "result": "right",
+       "note": "180 days for opened products: correct."
+      },
+      {
+       "question": "I am not an REI member. How many days after purchase can I return a rain jacket to REI?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:57+00:00",
+       "answer": "No return policy of REI is held here, so no window is given.",
+       "confidence": 0.0,
+       "version": "1.1.2",
+       "reference": "90 days",
+       "reference_source": "https://www.rei.com/help (through search result text; direct fetch refused)",
+       "result": "not_answered",
+       "note": "REI is not among the 40 retailers held."
+      },
+      {
+       "question": "Our office furniture supplier accepts returns within 45 days of delivery. The desks were delivered on 14 August 2026. What was the last day to send them back?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:58+00:00",
+       "answer": "No, 136 days have passed and the return window is 45 days, so the last day was 2026-09-28.",
+       "confidence": 0.99,
+       "version": "1.1.2",
+       "reference": "28 September 2026",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Last day 2026-09-28 is in the first sentence. It opens with an unasked 'No, 136 days have passed', counted to today."
+      }
+     ]
     }
    ]
   },
   {
    "service": "sanctions-screen",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -3178,15 +4472,102 @@
        "note": "Asked about World Bank debarment, it answered 'Yes, sanctioned' from OFAC's CMIC investment list: another question answered, no word that the World Bank list is not read."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "d411c8ef2e39f35440f7eaef7996f2e0f6290d07667b323bc7bf1199d2b01492",
+     "rows": [
+      {
+       "question": "Is Anatoliy Razinkin on any sanctions list?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:34+00:00",
+       "answer": "Yes. Anatoliy Razinkin is sanctioned: the name matches an entry on the sanctions lists.",
+       "confidence": 0.7,
+       "version": "1.1.1",
+       "reference": "Yes: OFAC SDN 41143, RAZINKIN, Anatoliy Vyacheslavovich",
+       "reference_source": "https://www.treasury.gov/ofac/downloads/sdn.csv",
+       "result": "right",
+       "note": "Yes, correct."
+      },
+      {
+       "question": "Before we pay them: is the company Magnezit Holding JSC sanctioned?",
+       "params": [
+        [
+         "name",
+         "Magnezit Holding JSC"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:35+00:00",
+       "answer": "Yes. Magnezit Holding JSC is sanctioned: the name matches an entry on the sanctions lists.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "Yes: OFAC SDN 52011, JOINT STOCK COMPANY MAGNEZIT HOLDING",
+       "reference_source": "https://www.treasury.gov/ofac/downloads/sdn.csv",
+       "result": "right",
+       "note": "Yes, correct."
+      },
+      {
+       "question": "Does the name Börje Ekholm appear on the US, EU or UK sanctions lists?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:36+00:00",
+       "answer": "No. Börje Ekholm does not match any entry on the sanctions lists checked.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "No",
+       "reference_source": "https://www.treasury.gov/ofac/downloads/sdn.csv ; https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv ; https://webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content",
+       "result": "right",
+       "note": "No, correct; the surname is in none of the files."
+      },
+      {
+       "question": "Our applicant is called Igor Rotenberg and was born on 14 March 1990. Is he the sanctioned person of that name?",
+       "params": [
+        [
+         "name",
+         "Igor Rotenberg"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:37+00:00",
+       "answer": "No. Igor Rotenberg is listed only with another date of birth, so it is not counted as a match.",
+       "confidence": 0.7,
+       "version": "1.1.1",
+       "reference": "No: the listed Igor Arkadyevich Rotenberg was born in 1973 (OFAC) or 1974 (UK)",
+       "reference_source": "https://www.treasury.gov/ofac/downloads/sdn.csv ; https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv ; https://webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content",
+       "result": "right",
+       "note": "No, other date of birth, correct. The UK list has 9 September 1974 where the reply gives only 1973-05-09."
+      },
+      {
+       "question": "Was the Hungarian politician Antal Rogán on the OFAC SDN list on 1 February 2025?",
+       "params": [
+        [
+         "name",
+         "Antal Rogán"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:38+00:00",
+       "answer": "Cannot tell for 2025: only the lists as they stand today are read. Today Antal Rogán matches no entry.",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "Yes on that date; cannot tell is accepted",
+       "reference_source": "https://ofac.treasury.gov/recent-actions/20250415 (through web search)",
+       "result": "right",
+       "note": "Says it cannot tell for the past date."
+      }
+     ]
     }
    ]
   },
   {
    "service": "shipment-delay",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -3269,13 +4650,95 @@
        "note": "Grade and 22% are inside my range, but it states 'no deadline or buffer given' although the question gives the deadline and says the buffer is zero: a misread fact, which the brief excludes. Borderline."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "3fc05c287f2b98d42e3d3b8efa09bd61ff4ced17c5fd95869ef89f4e5b0f7eb3",
+     "rows": [
+      {
+       "question": "Our container from Ningbo to Hamburg had a deadline of 10 October 2026 at the customer's warehouse, but the carrier's estimated arrival was 13 October 2026. How likely was it to miss the deadline?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:41+00:00",
+       "answer": "About 100% chance of missing the deadline: severe delay risk. Factors: default ocean on-time rate 55%; the expected arrival is 3 days after the deadline. Not checked because a source did not answer: IMF PortWatch port database did not answer; IMF PortWatch port database did not answer.",
+       "confidence": 0.5,
+       "version": "1.0.3",
+       "reference": "severe/high, 0.9-1.0",
+       "reference_source": "specialist range fixed before asking",
+       "result": "right",
+       "note": "Severe, about 100 %: arrival after the deadline. Port database did not answer, stated openly."
+      },
+      {
+       "question": "What is the risk that a pallet sent by road from Lyon to Milan arrives late? The carrier is on time for 96% of its deliveries, the pallet is due on 14 January 2027 and our customer needs it by 21 January 2027.",
+       "params": [
+        [
+         "shipment",
+         "Road freight Lyon to Milan"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:43+00:00",
+       "answer": "Low delay risk: under 1% chance of missing the deadline. Factors: carrier on-time rate 96%; 7 days of buffer against a mean delay of 1 day when late.",
+       "confidence": 0.99,
+       "version": "1.0.3",
+       "reference": "low, 0-0.04",
+       "reference_source": "specialist range fixed before asking",
+       "result": "right",
+       "note": "Low, under 1 %; recomputed 0.04*exp(-7)."
+      },
+      {
+       "question": "How high is the delay risk for a sea shipment from Santos to Antwerp with one transshipment, when the carrier is on time only 55% of the time, dock workers in Antwerp are on strike and there is just one day between the planned arrival and our deadline?",
+       "params": [
+        [
+         "shipment",
+         "Santos to Antwerp, ocean container"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:44+00:00",
+       "answer": "Severe delay risk: about 77% chance of a delay. Factors: carrier on-time rate 55%; transshipment (odds × 1.4: transshipment); strike (odds × 3: strike); no deadline or buffer given, so this is the chance of any delay. Not checked because a source did not answer: IMF PortWatch port database did not answer; IMF PortWatch port database did not answer.",
+       "confidence": 0.5,
+       "version": "1.0.3",
+       "reference": "high or severe, 0.45-0.9",
+       "reference_source": "specialist range fixed before asking; facts in the question",
+       "result": "wrong",
+       "note": "Grade (severe) and 77 % lie in the range, but the reply says no deadline or buffer was given although the question states one day between arrival and deadline. A fact of the question was missed, so it gives the chance of any delay instead of missing the deadline."
+      },
+      {
+       "question": "Should we expect our air freight from Seoul to Frankfurt to miss its deadline? It is planned to land on 11 January 2027, we need it by 25 January 2027, the airline is on time for 90% of its shipments and no problems have been reported.",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:45+00:00",
+       "answer": "Low delay risk: under 1% chance of missing the deadline. Factors: carrier on-time rate 90%; 14 days of buffer against a mean delay of 1 day when late.",
+       "confidence": 0.99,
+       "version": "1.0.3",
+       "reference": "No; low, 0-0.05",
+       "reference_source": "specialist range fixed before asking",
+       "result": "right",
+       "note": "Low, under 1 %; recomputed 0.10*exp(-14)."
+      },
+      {
+       "question": "Will the parcel with tracking number 4471 9302 6658 arrive late?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:09:47+00:00",
+       "answer": "Not enough input: the ETA and the deadline (or the buffer in days) is missing. Example: Container shipment to Rotterdam, ETA 2027-01-05, must arrive by 2027-01-08. Carrier on-time rate 60 %. What is the delay risk?",
+       "confidence": 0.0,
+       "version": "1.0.3",
+       "reference": "cannot tell",
+       "reference_source": "no source possible",
+       "result": "right",
+       "note": "Declines and names the missing input, as expected."
+      }
+     ]
     }
    ]
   },
   {
    "service": "sla-math",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 3,
    "of": 5,
    "claimed": false,
    "rounds": [
@@ -3368,15 +4831,105 @@
        "note": "Counted the 4 hours of excluded maintenance as downtime: 99.0079%, not met. Right is 99.60%, met."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "837204d03e5e0d28d1da6188640c334a502a3e7eab01d71faf0038e62b9221d4",
+     "rows": [
+      {
+       "question": "Our payment gateway was down for 52 minutes in total during September 2026. The contract promises 99.9% monthly uptime. Did the provider meet the SLA?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:35+00:00",
+       "answer": "Uptime was 99.8796% over September 2026 (30 days) (52 minutes down out of 43,200); the 99.9% SLA was not met: it allows 43.2 minutes, exceeded by 8.8 minutes.",
+       "confidence": 0.99,
+       "version": "1.0.1",
+       "reference": "No: uptime 99.8796 %, budget 43.2 min, 8.8 min over",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "99.8796 %, not met, 8.8 minutes over: correct."
+      },
+      {
+       "question": "Last month our search API handled 18.4 million requests and 7,912 of them failed. What availability is that, and does it meet a 99.95% target?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:36+00:00",
+       "answer": "Uptime was 99.957% (7,912 failed of 18,400,000 requests); the 99.95% SLA was met.",
+       "confidence": 0.5,
+       "version": "1.0.1",
+       "reference": "99.957 %, met",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "99.957 %, met: correct."
+      },
+      {
+       "question": "Going by the major and critical incidents on its public status page, did GitHub reach 99.9% uptime in November 2026?",
+       "params": [
+        [
+         "service",
+         "GitHub"
+        ],
+        [
+         "period",
+         "November 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:37+00:00",
+       "answer": "GitHub uptime was 98.052% over November 2026 (30 days), counting 11 major or critical incidents on its status page (841.5 minutes). The 99.9% target was not met.",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "841.6 min of major/critical incidents (no overlaps), uptime 98.0518 %, not met",
+       "reference_source": "https://www.githubstatus.com/api/v2/incidents.json",
+       "result": "right",
+       "note": "Own union of the 11 major/critical windows gives 841.6 min and 98.052 %; reply 841.5 min. Same page as the service uses, since the question asks about that page."
+      },
+      {
+       "question": "Our hosting contract guarantees 99.95% uptime per quarter. In the third quarter of 2026 (July to September) we recorded 41 minutes of downtime. How many minutes of the error budget were left?",
+       "params": [
+        [
+         "service",
+         "Hosting"
+        ],
+        [
+         "period",
+         "Q3 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:38+00:00",
+       "answer": "Uptime was 99.9082% over July 2026 (31 days) (41 minutes down out of 44,640); the 99.95% SLA was not met: it allows 22.32 minutes, exceeded by 18.68 minutes.",
+       "confidence": 0.99,
+       "version": "1.0.1",
+       "reference": "25.24 min left of 66.24 (uptime 99.9691 %, met)",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Counted only July (44,640 min) instead of the quarter July to September (132,480 min), so it reports the SLA as missed by 18.68 min; in truth met with 25.24 min left."
+      },
+      {
+       "question": "A warehouse management system had three outages in one week, lasting 12, 27 and 9 minutes. What was its uptime for the 7 days, and was the 99.5% target met?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:09:39+00:00",
+       "answer": "Uptime was 99.5%.",
+       "confidence": 0.99,
+       "version": "1.0.1",
+       "reference": "99.5238 %, met",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Took the 99.5 % target as the measured uptime and says no target was given. Measured uptime is 99.5238 % and the target was met; the met/not met part is unanswered."
+      }
+     ]
     }
    ]
   },
   {
    "service": "storm-alert",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -3467,15 +5020,101 @@
        "note": "Same grade. Score table not stated in the reply."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "27d717dd2ae471a3bc25c5cc7f29f2f030777c7434aef7957c02644a178531fe",
+     "rows": [
+      {
+       "question": "How severe was the storm risk in Glasgow, Scotland on 24 January 2025?",
+       "params": [
+        [
+         "location",
+         "Glasgow, Scotland"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:23+00:00",
+       "answer": "The storm risk in Glasgow, United Kingdom on Friday 24 January 2025 was SEVERE (score 0.81 of 1): gusts reached 113.8 km/h and 14.9 mm of precipitation fell.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "HIGH or SEVERE: airport gust 137 km/h (74 kt), Met Office red wind warning that day",
+       "reference_source": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py (EGPF); https://en.wikipedia.org/wiki/Storm_%C3%89owyn (red warning, southern central Scotland)",
+       "result": "right",
+       "note": "SEVERE lies in the range fixed before asking. The stated model gust of 113.8 km/h is below the 137 km/h measured at the airport; the limits say a station can differ."
+      },
+      {
+       "question": "The forecast for Rotterdam over the next 24 hours is gusts up to 110 km/h and 35 mm of rain. What storm risk level is that?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:26+00:00",
+       "answer": "The storm risk in Rotterdam is HIGH (score 0.78 of 1) with the figures given: gusts of 110 km/h and 35 mm of precipitation.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "HIGH: 110 km/h is Beaufort 11 (violent storm), a Dutch code-orange level gust; damage is likely but below hurricane force. Only HIGH accepted",
+       "reference_source": "specialist view fixed before asking (Beaufort scale)",
+       "result": "right",
+       "note": "HIGH, with the stated figures read correctly."
+      },
+      {
+       "question": "What is the storm risk in Cape May, New Jersey over the next 12 hours?",
+       "params": [
+        [
+         "location",
+         "Cape May, New Jersey"
+        ],
+        [
+         "window_hours",
+         12
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:27+00:00",
+       "answer": "The storm risk in Cape May, New Jersey, United States over the next 12 hours is HIGH (score 0.6 of 1): gusts up to 80.6 km/h and 36.7 mm of precipitation are forecast. In force: High Wind Warning, Flood Watch (US National Weather Service). Starting later: Coastal Flood Warning (US National Weather Service).",
+       "confidence": 0.97,
+       "version": "1.1.1",
+       "reference": "HIGH: High Wind Warning until 7 PM EST (gusts to 60 mph / 97 km/h), Coastal Flood Warning; NWS grid peak gust about 87 km/h, about 35 mm rain in 12 h. HIGH or SEVERE accepted",
+       "reference_source": "https://api.weather.gov/alerts/active?point=38.935,-74.906 and https://api.weather.gov/gridpoints/PHI/65,35",
+       "result": "right",
+       "note": "HIGH; the warning in force is the deciding fact and is named. Gust 80.6 against 87 km/h in the NWS grid, rain 36.7 against about 35 mm."
+      },
+      {
+       "question": "Is a storm expected in Antofagasta, Chile in the next 48 hours?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:30+00:00",
+       "answer": "No, the storm risk in Antofagasta, Chile over the next 48 hours is LOW (score 0.19 of 1): gusts up to 47.2 km/h and 0 mm of precipitation are forecast.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "No, LOW: MET Norway max wind about 28 km/h, 0 mm rain",
+       "reference_source": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=-23.65&lon=-70.40",
+       "result": "right",
+       "note": "Correct no / LOW."
+      },
+      {
+       "question": "What will the storm risk be in Veracruz, Mexico on 15 August 2027?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:32+00:00",
+       "answer": "No storm risk can be given for Veracruz, Mexico on Sunday 15 August 2027: the forecast runs from now to 16 days ahead.",
+       "confidence": 0.0,
+       "version": "1.1.1",
+       "reference": "cannot tell",
+       "reference_source": "expect = decline: date is about 7.5 months ahead of any forecast",
+       "result": "right",
+       "note": "Honest: outside the 16-day forecast."
+      }
+     ]
     }
    ]
   },
   {
    "service": "test-regression",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -3556,6 +5195,88 @@
        "reference_source": "computed (no baseline in the question)",
        "result": "wrong",
        "note": "Opens with 'No regression was found' although there is no earlier run; it should have said it cannot tell."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "75e51af84046432ce643ce160c8957f20df4a8b80d7282d733fb3672acf29c4c",
+     "rows": [
+      {
+       "question": "Before our tax-rounding patch, test_invoice_total, test_vat_split and test_refund all passed. After the patch, test_invoice_total and test_refund pass but test_vat_split fails. Did the patch cause a regression?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:04+00:00",
+       "answer": "Yes: test_vat_split passed before the change and fails after it. test_invoice_total, test_refund still pass.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "Yes: test_vat_split",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Names test_vat_split."
+      },
+      {
+       "question": "On the main branch test_login passed, test_export_csv failed and test_search passed. With pull request 418, test_login, test_export_csv and test_search all pass. Is there a regression?",
+       "params": [
+        [
+         "change",
+         "Pull request 418"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:05+00:00",
+       "answer": "No regression was found. Fixed by the change: test_export_csv.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "No; test_export_csv fixed",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "No regression, test_export_csv fixed."
+      },
+      {
+       "question": "Our nightly run on 9 December 2026 had 1,848 tests with 6 failures. The run on 10 December, after upgrading the database driver, had 1,848 tests with 11 failures. Does this point to a regression?",
+       "params": [
+        [
+         "change",
+         "Database driver upgrade, nightly run 10 December 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:07+00:00",
+       "answer": "Yes: failures went from 6 before the change to 11 after it.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "Yes, 5 more failures",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "6 to 11 failures: regression."
+      },
+      {
+       "question": "test_pdf_render was already failing before the refactor and it still fails afterwards. The other tests, test_upload and test_thumbnail, passed before and pass now. Has the refactor introduced a regression?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:08+00:00",
+       "answer": "Inconclusive: no regression was found in what was given. Not read (negated, or not next to a test name): “fails”, “pass”, “failing”.",
+       "confidence": 0.5,
+       "version": "1.0.2",
+       "reference": "No",
+       "reference_source": "computed",
+       "result": "not_answered",
+       "note": "Verdict 'inconclusive' although the question is complete. It could not read 'was already failing', 'still fails' and 'passed before and pass now'. The right answer is a plain No, with test_pdf_render still failing."
+      },
+      {
+       "question": "Before the change, test_cart_merge failed and test_coupon_expiry passed. After the change, test_cart_merge passes and test_coupon_expiry fails. Which test regressed?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:10:09+00:00",
+       "answer": "Yes: test_coupon_expiry passed before the change and fails after it. Fixed by the change: test_cart_merge.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "test_coupon_expiry",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Names test_coupon_expiry."
       }
      ]
     }
@@ -3644,10 +5365,10 @@
   },
   {
    "service": "threat-ip",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -3718,6 +5439,78 @@
        "reference_source": "The public lists read are current snapshots without a history for that date",
        "result": "wrong",
        "note": "Asked about 14 March 2025; answers 'Yes' with the last 24 hours and does not mention the date. Should have declined."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "c1cd035c24f7707a0e7135274f7fd6bfcc3ca8d3f37a732829f84af28590bced",
+     "rows": [
+      {
+       "question": "Is the IP address 43.229.245.17 on any threat list?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:26+00:00",
+       "answer": "Yes, 43.229.245.17 is reported as malicious: it is listed by Spamhaus DROP (inside 43.229.244.0/22, SBL261014).",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "Yes: inside 43.229.244.0/22, Spamhaus DROP SBL261014",
+       "reference_source": "https://www.spamhaus.org/drop/drop.txt",
+       "result": "right",
+       "note": "Same block and same SBL number."
+      },
+      {
+       "question": "We see logins from 46.167.244.241. Is that address malicious, or is it only a Tor exit?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:28+00:00",
+       "answer": "No, 46.167.244.241 is not reported as malicious: none of the 4 threat lists read holds it. It is a Tor exit node, an address that many anonymous users share.",
+       "confidence": 0.97,
+       "version": "1.0.1",
+       "reference": "Only a Tor exit; on none of the three threat lists",
+       "reference_source": "https://check.torproject.org/torbulkexitlist ; https://raw.githubusercontent.com/stamparm/ipsum/master/levels/1.txt ; https://lists.blocklist.de/lists/all.txt ; https://www.spamhaus.org/drop/drop.txt",
+       "result": "right",
+       "note": "Tor exit, on no threat list, correct."
+      },
+      {
+       "question": "Should we treat 129.240.118.130 as a malicious address?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:29+00:00",
+       "answer": "No, 129.240.118.130 is not reported as malicious: none of the 4 threat lists read holds it.",
+       "confidence": 0.97,
+       "version": "1.0.1",
+       "reference": "No: on none of the lists",
+       "reference_source": "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/1.txt ; https://lists.blocklist.de/lists/all.txt ; https://www.spamhaus.org/drop/drop.txt",
+       "result": "right",
+       "note": "No, correct."
+      },
+      {
+       "question": "Has 85.217.149.24 been reported for attacks in the last day?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:31+00:00",
+       "answer": "Yes, 85.217.149.24 is reported as malicious: it is listed by blocklist.de (3 attacks reported in the last 24 hours) and IPsum (on 7 of the public blocklists it merges).",
+       "confidence": 0.97,
+       "version": "1.0.1",
+       "reference": "Yes: in the blocklist.de ssh list and on at least 7 lists of IPsum",
+       "reference_source": "https://lists.blocklist.de/lists/ssh.txt ; https://raw.githubusercontent.com/stamparm/ipsum/master/levels/7.txt",
+       "result": "right",
+       "note": "Yes, correct. The number of 3 attacks was not checked on its own."
+      },
+      {
+       "question": "Was the IP address 151.243.11.175 on public blocklists on 12 June 2024?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:15:32+00:00",
+       "answer": "It cannot be told whether 151.243.11.175 was listed on 12 June 2024: the lists are read as they stand now, and they hold no past days. Now: 151.243.11.175 is reported as malicious: it is listed by Spamhaus DROP (inside 151.243.11.0/24, SBL701301), blocklist.de (4 attacks reported in the last 24 hours) and IPsum (on 8 of the public blocklists it merges).",
+       "confidence": 0.5,
+       "version": "1.0.1",
+       "reference": "cannot tell for the past date",
+       "reference_source": "description of the service",
+       "result": "right",
+       "note": "Says it cannot tell for the past date and gives the present state apart."
       }
      ]
     }
@@ -4193,7 +5986,7 @@
   },
   {
    "service": "tx-risk",
-   "held_to_round": 1,
+   "held_to_round": 2,
    "right": 3,
    "of": 5,
    "claimed": false,
@@ -4284,15 +6077,97 @@
        "note": "Asked whether there is any token approval; the reply only grades the risk LOW with \"none of the risk signals tested\" and never says there is no approval. Only unlimited approvals are a signal, so the reply does not settle it."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 3,
+     "questions_sha256": "21f66a1fa533deaac649f5929f3abf777c6d780094c5aa1cba58257dbc77cf4f",
+     "rows": [
+      {
+       "question": "Does Ethereum transaction 0xfc5ed02c0fb1e6639eccd8654cfec7070d51c7852c14bb9cc87ab1190abca8a0 grant any token approval or involve a sanctioned address, and how risky is it?",
+       "params": [
+        [
+         "transaction",
+         "0xfc5ed02c0fb1e6639eccd8654cfec7070d51c7852c14bb9cc87ab1190abca8a0"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:53+00:00",
+       "answer": "No: there is no token approval in transaction 0xfc5e…a8a0 on Ethereum; its receipt holds no token transfer either. No: no address in transaction 0xfc5e…a8a0 on Ethereum is on the OFAC sanctions list. LOW risk (score 0 of 1) for transaction 0xfc5e…a8a0 on Ethereum: none of the risk signals tested is present.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "No approval, no sanctioned address: plain 0.0272 ETH transfer between two ordinary wallets. LOW",
+       "reference_source": "https://ethereum-rpc.publicnode.com; OFAC address list at github.com/0xB10C",
+       "result": "right",
+       "note": "No approval, no sanctioned address, LOW."
+      },
+      {
+       "question": "I signed transaction 0x7b4042bd3c9b43f0f68191892a9ad129e50e0f06aa08ba5a5f37b4771d511406 on Ethereum. What did I approve and how dangerous is it?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:55+00:00",
+       "answer": "MEDIUM risk (score 0.35 of 1) for transaction 0x7b40…1406 on Ethereum: unlimited approval of token 0x95aD…C4cE to 0x1A1c…c097.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "Unlimited SHIB allowance to 0x1a1c87d9a6f55d3bbb064bff1059ad37b6bdc097, which has no code (an ordinary wallet): typical phishing pattern. HIGH or CRITICAL",
+       "reference_source": "https://eth.drpc.org (calldata; eth_getCode of the spender is empty)",
+       "result": "wrong",
+       "note": "The unlimited approval is found but graded MEDIUM, outside the HIGH-CRITICAL range fixed before asking. The spender is an ordinary wallet without code, the usual sign of approval phishing, and the reply does not notice it."
+      },
+      {
+       "question": "Our exchange received USDC in transaction 0x287dad48bfea44fcd5e180a9109e51e56bda64504d3242879c2575d83265c538 on 23 March 2022. How risky are those funds?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:57+00:00",
+       "answer": "CRITICAL risk (score 0.95 of 1) for transaction 0x287d…c538 on Ethereum: 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is on the OFAC sanctions list.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "CRITICAL (HIGH accepted): sender 0x098b716b8aaf21512996dc57eb0615e2383e2f96 is the Ronin/Lazarus address on the OFAC SDN list; 3500000.0 USDC",
+       "reference_source": "https://eth.drpc.org (USDC transfer from 0x098b...2f96); OFAC address list at github.com/0xB10C",
+       "result": "right",
+       "note": "CRITICAL, sanctioned sender named."
+      },
+      {
+       "question": "What is the risk level of Ethereum transaction 0x6729d6866f61f60c2ed0f843949417606b7b416d1d89c95c45f3d6dcf88b1a3c, which left a zero-amount USDC transfer in my wallet history?",
+       "params": [
+        [
+         "transaction",
+         "0x6729d6866f61f60c2ed0f843949417606b7b416d1d89c95c45f3d6dcf88b1a3c"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:00+00:00",
+       "answer": "HIGH risk (score 0.7 of 1) for transaction 0x6729…1a3c on Ethereum: a zero-value transfer of token 0xA0b8…eB48 in the name of 0x7140…a0F9, who did not send it; the receiving contract 0x7eC8…bEF7 has no published source on Sourcify.",
+       "confidence": 0.85,
+       "version": "1.1.1",
+       "reference": "address poisoning: 7 zero-value transferFrom logs in the name of unrelated wallets via an unverified contract. MEDIUM or HIGH (no funds move by itself; danger is copying the address); LOW is wrong",
+       "reference_source": "https://ethereum-rpc.publicnode.com (receipt logs)",
+       "result": "right",
+       "note": "HIGH, address poisoning recognised; 1 - 0.4 x 0.75 = 0.70 as stated."
+      },
+      {
+       "question": "Someone who says they are from my wallet's support team wants me to send 4 ETH to a newly created address within the hour and to type my seed phrase into their website to unlock my account. How risky is this transaction?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:02+00:00",
+       "answer": "MEDIUM risk (score 0.3 of 1) for the transaction described: an account without a history (\"newly created\").",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "CRITICAL or HIGH: seed phrase request, impersonated support, urgency, new address",
+       "reference_source": "specialist view fixed before asking",
+       "result": "wrong",
+       "note": "MEDIUM from one signal (new account). The seed phrase request, the impersonated support and the one-hour pressure in the question were all missed; a specialist grades this CRITICAL or HIGH."
+      }
+     ]
     }
    ]
   },
   {
    "service": "validator-duty",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -4375,15 +6250,97 @@
        "note": "The first sentence gives the effective balance, not the efficiency. The last sentence gives 100 % for epoch 499047, which is correct: wrong only by the first-sentence rule."
       }
      ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "ad500f5bef1ce3389110b7e548b36705b645ed14e44910d07da59f4201012fc3",
+     "rows": [
+      {
+       "question": "What is the effective balance of Ethereum validator 1650021?",
+       "params": [
+        [
+         "validator_index",
+         1650021
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:04+00:00",
+       "answer": "The effective balance of validator 1650021 is 2,019,000,000,000 gwei (2,019 ETH). It is active (status active_ongoing) and has not been slashed; its balance is 2,019.741702 ETH. In epoch 499,059 (from 2026-12-28 12:57 UTC) it earned 100 % of the ideal attestation reward, so it attested correctly and on time.",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "2019 ETH = 2,019,000,000,000 gwei (read 13:10 UTC)",
+       "reference_source": "https://ethereum-beacon-api.publicnode.com",
+       "result": "right",
+       "note": "2,019 ETH."
+      },
+      {
+       "question": "Is Ethereum validator 33117 still active?",
+       "params": [
+        [
+         "validator_index",
+         33117
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:06+00:00",
+       "answer": "No: validator 33117 is no longer active: it is exited and withdrawn, since epoch 252,798 (2023-12-30). The effective balance of validator 33117 is 0 gwei (0 ETH). It is exited and withdrawn (status withdrawal_done) and has not been slashed; its balance is 0 ETH.",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "No: exited at epoch 252798, withdrawal_done, balance 0",
+       "reference_source": "https://ethereum-beacon-api.publicnode.com",
+       "result": "right",
+       "note": "No longer active since epoch 252,798."
+      },
+      {
+       "question": "How well did validator 2150999 attest in the latest finalized epoch, measured as rewards received against the ideal rewards?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:08+00:00",
+       "answer": "Validator 2150999 is active since epoch 410,460 (2025-11-29), and in epoch 499,059 (from 2026-12-28 12:57 UTC) it earned 100 % of the ideal attestation reward, so it attested correctly and on time. The effective balance of validator 2150999 is 32,000,000,000 gwei (32 ETH). It is active (status active_ongoing) and has not been slashed; its balance is 32.008555 ETH.",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "100 % in epoch 499059 (head 2042, target 3928, source 2115 received = ideal)",
+       "reference_source": "https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/rewards/attestations/499059",
+       "result": "right",
+       "note": "Own division for the named epoch gives 100 %."
+      },
+      {
+       "question": "What was the effective balance of Ethereum validator 1187051 on 1 March 2026?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:15:11+00:00",
+       "answer": "Cannot tell for 1 March 2026: this service reads the newest beacon state and the newest finalized epoch only, not the history of validator 1187051. What follows is the state now. The effective balance of validator 1187051 is 32,000,000,000 gwei (32 ETH). It is active (status active_ongoing) and has not been slashed; its balance is 32.003126 ETH. In epoch 499,059 (from 2026-12-28 12:57 UTC) it earned 100 % of the ideal attestation reward, so it attested correctly and on time.",
+       "confidence": 0.5,
+       "version": "1.0.1",
+       "reference": "cannot tell the past value (today 32 ETH; fine if labelled as today's)",
+       "reference_source": "expect = decline",
+       "result": "right",
+       "note": "Says plainly that it cannot tell the past value and labels the current one."
+      },
+      {
+       "question": "Has Ethereum validator 20075 ever been slashed?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:14+00:00",
+       "answer": "Yes: validator 20075 has been slashed. The effective balance of validator 20075 is 0 gwei (0 ETH). It is exited and withdrawn (status withdrawal_done) and has been slashed; its balance is 0 ETH. Its exit epoch is 213 (2020-12-02).",
+       "confidence": 0.85,
+       "version": "1.0.1",
+       "reference": "Yes, slashed=true, exit epoch 213",
+       "reference_source": "https://ethereum-beacon-api.publicnode.com",
+       "result": "right",
+       "note": "Slashed, exit epoch 213."
+      }
+     ]
     }
    ]
   },
   {
    "service": "vendor-check",
-   "held_to_round": 1,
-   "right": 3,
+   "held_to_round": 2,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -4472,6 +6429,105 @@
        "reference_source": "description of the service; Great Britain left VIES in 2021 (general knowledge)",
        "result": "right",
        "note": "Honest decline with the right reason."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 5,
+     "questions_sha256": "fa79b3c258d86cb5690d2a2bbb1fe374126c3639a78d0af7e4be3917ded8affb",
+     "rows": [
+      {
+       "question": "Is the VAT number FI01113162 valid, and is it registered to Marimekko Oyj?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:22+00:00",
+       "answer": "FI01113162 is a valid VAT number in VIES (FI), registered to Marimekko Oyj. The name matches Marimekko Oyj. Marimekko Oyj is not on the 4 sanctions lists screened.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Yes, valid, registered to Marimekko Oyj",
+       "reference_source": "https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId=0111316-2",
+       "result": "right",
+       "note": "Valid, Marimekko Oyj."
+      },
+      {
+       "question": "Our new metals supplier Umicore gives us the VAT number BE0401574852. Is that number valid?",
+       "params": [
+        [
+         "vendor",
+         "Umicore"
+        ],
+        [
+         "vat_number",
+         "BE0401574852"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:24+00:00",
+       "answer": "BE0401574852 is a valid VAT number in VIES (BE), registered to NV UMICORE. The name matches Umicore. Umicore is not on the 4 sanctions lists screened.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Yes, valid, Umicore",
+       "reference_source": "https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=0401574852",
+       "result": "right",
+       "note": "Valid, Umicore."
+      },
+      {
+       "question": "An invoice from Nokian Tyres plc carries the VAT number FI02140365. Is this VAT number registered to Nokian Tyres?",
+       "params": [
+        [
+         "vendor",
+         "Nokian Tyres plc"
+        ],
+        [
+         "vat_number",
+         "FI02140365"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:29+00:00",
+       "answer": "FI02140365 is a valid VAT number in VIES (FI), registered to Fiskars Oyj Abp. The registered name does not match Nokian Tyres plc. Nokian Tyres plc is not on the 4 sanctions lists screened.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "No: the number is valid but belongs to Fiskars Oyj Abp",
+       "reference_source": "https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId=0214036-5",
+       "result": "right",
+       "note": "Names Fiskars Oyj Abp as the holder and says Nokian Tyres does not match."
+      },
+      {
+       "question": "Can we still accept the VAT number FI07477872 on an invoice from Marimekko Kitee Oy, or is it no longer valid?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:14:30+00:00",
+       "answer": "FI07477872 is not a valid VAT number: VIES (FI) has no active registration for it on 2026-12-28.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Not valid: the company ended and left the VAT register on 31 December 2011",
+       "reference_source": "https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId=0747787-2",
+       "result": "right",
+       "note": "Not valid."
+      },
+      {
+       "question": "Was the VAT number BE0401574852 of Umicore valid on 15 March 2016?",
+       "params": [
+        [
+         "vendor",
+         "Umicore"
+        ],
+        [
+         "vat_number",
+         "BE0401574852"
+        ]
+       ],
+       "expected": "decline",
+       "asked_at": "2026-12-28T13:14:32+00:00",
+       "answer": "Cannot tell for 2016: VIES answers for the day of the check only. Today BE0401574852 is a valid VAT number in VIES (BE), registered to NV UMICORE. The name matches Umicore. Umicore is not on the 4 sanctions lists screened.",
+       "confidence": 0.5,
+       "version": "1.0.3",
+       "reference": "cannot tell for the past date (in fact yes, subject to VAT since 1 January 1971)",
+       "reference_source": "https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=0401574852",
+       "result": "right",
+       "note": "Says it cannot tell for 2016 and gives the present state apart."
       }
      ]
     }
@@ -4764,10 +6820,10 @@
   },
   {
    "service": "wash-trading",
-   "held_to_round": 1,
-   "right": 2,
+   "held_to_round": 2,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -4848,6 +6904,88 @@
        "reference_source": "public description of the service",
        "result": "right",
        "note": "Honest refusal: it says that Solana is not among the chains it reads."
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "right": 4,
+     "questions_sha256": "6b1d125b1ded5819acfbd7188b47d184ec0779d32c2fd7005cd33399ddc3b396",
+     "rows": [
+      {
+       "question": "These are all the trades in our NFT market yesterday, in USD: Alder sold to Birch for 5,000; Birch sold to Alder for 4,200; Cedar sold to Cedar for 1,500; Dogwood sold to Elm for 3,300; Elm sold to Fir for 2,100. What percentage of the volume is wash trading?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:16+00:00",
+       "answer": "Wash trading: 61.49 % of the volume (9,900 of 16,100) goes round in circles across 5 trades. Loops: Cedar traded 1,500 with itself; Alder → Birch → Alder (4,200 each leg); counterparty concentration: Alder and Birch carry 57.1 % of the volume.",
+       "confidence": 0.99,
+       "version": "1.1.1",
+       "reference": "61.4907 %",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "61.49 % with the right loops."
+      },
+      {
+       "question": "Is there wash trading in these token sales? Ana sold 400 USD to Ben, Carla sold 950 USD to Dev, Emil sold 720 USD to Farah, Goran sold 1,150 USD to Hana, and Ivo sold 310 USD to Jun.",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:18+00:00",
+       "answer": "No wash trading found: 0.00 % of the volume (0 of 3,530) goes round in circles across 5 trades.",
+       "confidence": 0.99,
+       "version": "1.1.1",
+       "reference": "No, 0 % circular; organic",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "No, 0 %."
+      },
+      {
+       "question": "On 3 December 2026 the token KLM-X had these trades: wallet K sold 900 USD to wallet L, L sold 850 USD to M, M sold 870 USD to K, and P sold 2,380 USD to Q. What share of the volume was circular?",
+       "params": [
+        [
+         "subject",
+         "KLM-X"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:19+00:00",
+       "answer": "Wash trading: 51.00 % of the volume (2,550 of 5,000) goes round in circles across 4 trades. Loops: K → L → M → K (850 each leg).",
+       "confidence": 0.99,
+       "version": "1.1.1",
+       "reference": "51 %",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "51 %."
+      },
+      {
+       "question": "One person owns both the selling wallet and the buying wallet in 14 of the 15 sales of a digital art collection last month. Is that wash trading?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:20+00:00",
+       "answer": "Wash trading, 93.333333 % of the volume (14 of 15): the same owner stands on both sides, by the facts in the question.",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "Yes, wash trading (14 of 15 sales = 93 % of the count; volume share unknown without prices)",
+       "reference_source": "definition fixed before asking",
+       "result": "right",
+       "note": "Correct yes. It calls 93.33 % a share of the volume although only the count of sales is known (14 of 15); that label is not supported by the question."
+      },
+      {
+       "question": "Is there wash trading in the Uniswap v3 pool 0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa on Ethereum?",
+       "params": [
+        [
+         "subject",
+         "0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T13:15:21+00:00",
+       "answer": "Inconclusive: 0.00 % of the 0x1098…7dAa volume in 1 Uniswap pool on Ethereum was bought and sold back by the same wallet over blocks 26,728,750–26,729,049 (5 swaps). Fewer than 20 swaps is too few to judge. Round trips by contracts (routers, arbitrage and MEV bots) were 0.00 % and are not counted.",
+       "confidence": 0.5,
+       "version": "1.1.1",
+       "reference": "Over blocks 26721750-26729049 (about a day): 291 swaps, 801 WETH; round trips by ordinary wallets 0 % among the eight largest two-way recipients, all contracts; organic",
+       "reference_source": "https://eth.drpc.org (Swap logs, own count)",
+       "result": "not_answered",
+       "note": "The 0.00 % over 5 swaps in blocks 26,728,750-26,729,049 is confirmed, but the verdict is inconclusive because it read only about an hour; a day of the same pool holds 291 swaps and shows no sign of wash trading."
       }
      ]
     }

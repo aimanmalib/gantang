@@ -76,7 +76,8 @@ def query_of(ask, rule, text=None):
 def every_word(text, rule, most=None, field=""):
     """The words of the topic joined by AND; words that mean the same stand as one, joined by OR."""
     words = carian.words_of(text, rule["joining_words"])[:most] or re.findall(r"[^\W_]{3,}", text.lower())[:most] or [text]
-    families = [next((row for row in rule["same_words"] if word in row), [word]) for word in words]
+    families = [next((row for row in rule["same_words"] if word in row), carian.singular_and_plural(word) if rule.get("forms") else [word]) for word in words]
+    families = [[f'"{one}"' if " " in one else one for one in row] for row in families]
     return " AND ".join(field + row[0] if len(row) == 1 else f"({' OR '.join(field + one for one in row)})" for row in families)
 
 
@@ -90,6 +91,10 @@ async def read(client, index, text, rule, limits):
             chosen = {"container-title": limits.journal, "from-pub-date": limits.first, "until-pub-date": limits.last}
             asked = {"query.bibliographic": text, "query.author": limits.author, "filter": ",".join(f"{name}:{value}" for name, value in chosen.items() if value)}
             fields = "DOI,title,issued,container-title,author,type,abstract,is-referenced-by-count"
+            if rule.get("title"):   # reviews and supplements repeat the words of a title and fill the first places
+                size, asked = rule["title_rows"], asked | {
+                    "filter": ",".join(filter(None, [asked["filter"], *(f"type:{kind}" for kind in rule["paper_types"])])), "query.container-title": rule["journal"]}
+                fields = fields.replace("abstract,", "")
             held = await client.fetch("crossref", params={name: value for name, value in asked.items() if value} | {"rows": size, "select": fields})
         return held, makalah.crossref(held.json() if held.body.startswith(b"{") else {}, rule["skip_types"])
     if index == "europepmc":
@@ -98,7 +103,14 @@ async def read(client, index, text, rule, limits):
                  f'JOURNAL:"{rule["europepmc_journals"].get(limits.journal, limits.journal)}"' if limits.journal else "",
                  f"PUB_YEAR:[{limits.first or 1500} TO {limits.last or 3000}]" if limits.first or limits.last else ""]
         held = await client.fetch("europepmc", params={"query": " AND ".join(filter(None, parts)), "format": "json", "pageSize": size, "resultType": "core"})
-        return held, makalah.europe_pmc(held.json())
+        found = makalah.europe_pmc(held.json())
+        if text and not doi and not rule.get("title") and found[1] < rule["few"]:   # asked once more, with both forms of each word and without the general ones
+            wide = every_word(text, rule | {"joining_words": [*rule["joining_words"], *rule["general_words"]], "forms": True})
+            again = await client.fetch("europepmc", params={"query": " AND ".join([f"TITLE_ABS:({wide})", *filter(None, parts[1:])]), "format": "json", "pageSize": size,
+                                                            "resultType": "core"})
+            wider = makalah.europe_pmc(again.json())
+            held, found = (again, wider) if wider[1] > found[1] else (held, found)
+        return held, found
     number = makalah.arxiv_number(doi)
     if (doi and not number) or limits.journal:
         return None
@@ -144,10 +156,14 @@ def sorted_out(papers, topic, rule):
     # "long COVID" is one thing, not two words
     whole = [paper for paper in whole if carian.together(f"{paper.title} {paper.abstract}", topic, words, rule["same_words"])] or whole
     on = [paper for paper in whole if named[paper.title] >= rule["on_topic"]] or whole
+    if len(on) < rule["few"] and len(words) >= rule["long_topic"]:   # a long topic: a general word may be missing, and it is named behind the title
+        general = set(rule["general_words"])
+        near = [paper for paper in papers if paper not in on and lacks[paper.title] and set(lacks[paper.title]) <= general]
+        on += [paper for paper in near if named[paper.title] >= rule["on_topic"]] or ([] if on else near)
     names = carian.words_of(" ".join(re.findall(r"(?<!^)\b[A-Z][\w-]+", topic)), rule["joining_words"])
     named_too = [paper for paper in on if names and not carian.lacking(paper.title, names)]
     on = named_too if len(named_too) >= rule["named_enough"] else on
-    return on, [paper for paper in papers if lacks[paper.title] and len(lacks[paper.title]) <= len(words) / 2], lacks
+    return on, [paper for paper in papers if paper not in on and lacks[paper.title] and len(lacks[paper.title]) <= len(words) / 2], lacks
 
 
 async def answer(ask, client):
@@ -172,7 +188,7 @@ async def answer(ask, client):
         text = "" if limits.author and re.fullmatch(rf"(?i:(?:what|which|any|the|all|recent|find|show|me|list|{carian.PAPERS})\s*)+", text) else text
     if not doi and not limits.author and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
         return missing(["the topic to search for"], EXAMPLE, METHOD)
-    rule = rule | {"title": claimed}
+    rule = rule | {"title": claimed, "journal": carian.journal_asked(ask.question, around) if claimed and len(name.split()) < 5 else None}   # many papers share a short title
     results = await asyncio.gather(*(in_time(read(client, index, text, rule, limits), rule["index_wait_s"]) for index in INDEXES), return_exceptions=True)
     done = {index: result for index, result in zip(INDEXES, results, strict=True) if result is not None and not isinstance(result, BaseException)}
     for result in results:
@@ -207,12 +223,15 @@ async def answer(ask, client):
     if claimed:
         written = f'{yes}{count} titled "{text}" in {read_from}. {listed(on)}' if on else f'{no}No paper titled "{text}" was found in {read_from}.'
     elif on:
-        written = f"{count} {topic} from {read_from} (up to {total:,} matches in the largest index). {listed(on)}"
+        written = f"{count} {topic} from {read_from} (up to {total:,} matches in the largest index). {listed(on, lacks=lacks)}"
     else:
-        written = f"No paper {topic} was found in {read_from}."
+        every = " with all of these words in title or abstract" if len(carian.words_of(text, rule["joining_words"])) >= rule["long_topic"] else ""
+        written = f"No paper {topic}{every} was found in {read_from}."
     if down and not on:   # an index that was not read may hold it
         what = f'a paper titled "{text}"' if claimed else f"a paper {topic}"
         written = f"It cannot be told whether there is {what}: {' and '.join(down)} did not answer. {written.removeprefix(yes).removeprefix(no)}"
+    if claimed and on and carian.PUT_IN.search(around):
+        written = written.removeprefix(yes)   # the question is about the journal or year, not whether the paper exists
     if (claimed or doi) and on and on[0].others:
         written += " Other records of the same title, with a DOI of their own: " + "; ".join(
             f"{row.kind or 'record'}{about(row)}{', doi:' + row.doi if row.doi else ''}" for row in on[0].others[:3])
@@ -221,6 +240,8 @@ async def answer(ask, client):
         written += f" {'Other works, with other titles' if claimed else 'Further off'}: {listed(off, len(on) + 1, lacks)}"
     counted = done["europepmc"][1][1] if limits.how_many and "europepmc" in done and not claimed else None
     lead, sure = carian.opening(ask.question, on, claimed or bool(doi), fact, rule, around, counted, topic)
+    if down and on and lead.startswith("No, ") and rule["journal"]:   # the paper of that journal may stand in the index that was not read
+        lead, sure = f"It cannot be told whether {rule['journal']} has a paper of this title. The record found: {listed(on[:1])}", False
     written = " ".join(filter(None, [lead, written, limits.note]))
     if down and on:
         written += f" Not read, because it did not answer: {', '.join(down)}."
