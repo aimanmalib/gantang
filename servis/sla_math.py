@@ -23,6 +23,9 @@ FAILS = r"(?:failed|failing|errored|unsuccessful|returned\s+(?:an\s+)?errors?|er
 REQUESTS = re.compile(rf"{COUNT}\s+{CALLS}\b", re.I)
 FAILED_SHARE = re.compile(rf"\s*%\s+(?:of\s+(?:(?:the|our|all)\s+)?{CALLS}\s+)?{FAILS}\b", re.I)
 ALLOWED = re.compile(r"\bhow\s+many\b[^?]*\b(?:fail\w*|errors?)\b|\b(?:allow\w*|budget|permit\w*)\b", re.I)
+MORE_FAILURES = re.compile(rf"\bhow\s+many\s+(?:more|further|additional|other|extra)\s+(?:failures|failed|errors?|{CALLS})\b"
+                           rf"|\bhow\s+many\b[^?]*\b(?:fail\w*|errors?|{CALLS})\b[^?]*"
+                           rf"\b(?:left|remain\w*|still|more|allow\w*|before)\b|\b(?:error\s+)?budget\b", re.I)
 LEFT = re.compile(r"\bhow\s+(?:much|many)\b[^?]*\b(?:left|remain\w*|(?:can|may|could)\s+(?:we|i|they|it)\s+still)\b", re.I)
 OVER = re.compile(r"\bby\s+how\s+(?:much|many)\b|\bhow\s+far\s+(?:over|above|past|beyond)\b|\bhow\s+(?:much|many)\b[^?]{0,40}\b(?:over|exceed\w*|too\s+much)\b", re.I)
 OF = r"(?:out\s+)?of\s+(?:(?:the|our|a\s+total\s+of)\s+)?"
@@ -255,6 +258,12 @@ async def answer(ask, client):
         apart = "" if over is None else f", {show(abs(over), 2)} minutes {'over the allowance' if over > 0 else 'inside the allowance'} of {show(budget, 2)}"
         size = f"{show(down / 60, 2)} hours ({show(down, 2)} minutes)" if HOURS_ASKED.search(asked) else f"{show(down, 2)} minutes"
         sentence = f"That was {size} of downtime over {label}{apart}. {sentence}"
+    elif share is not None and target is not None and MORE_FAILURES.search(asked):   # the budget in requests, as the question counts
+        allowed = (100 - target) / 100 * share[1]
+        room = int(allowed) - int(share[0])
+        lead = f"{show(room, 0)} more failures fit the {show(target)}% SLA" if room >= 0 else (
+            f"No more failures fit: the {show(target)}% SLA was exceeded by {show(-room, 0)} failures")
+        sentence = f"{lead}: it allows {show(allowed, 0)} failed of {show(share[1], 0)} requests, and {show(share[0], 0)} failed. {sentence}"
     elif over is not None and budget and sla.USED.search(asked):
         sentence = f"{show(down * 100 / budget, 1)}% of the error budget was used, {show(down, 2)} of {show(budget, 2)} minutes. {sentence}"
     elif over is not None and (LEFT.search(asked) or OVER.search(asked)):   # the figure that is asked for comes first

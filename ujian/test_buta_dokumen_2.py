@@ -291,3 +291,14 @@ def test_whether_a_target_was_met_is_not_told_without_downtime(question, cannot)
     body = ask("sla-math", question)
     assert body["answer"].startswith("Cannot tell whether the SLA was met: no downtime is given. A 99.") is cannot
     assert (body["confidence"] <= 0.5) is cannot and body["value"] > 0
+
+
+@pytest.mark.parametrize(("failed", "opening"), [
+    (700, "300 more failures fit the 99.9% SLA: it allows 1,000 failed of 1,000,000 requests, and 700 failed."),
+    (1300, "No more failures fit: the 99.9% SLA was exceeded by 300 failures")])
+@pytest.mark.parametrize("asked", ["How many more failures could we have had?", "How many failed requests did we have left in the error budget?"])
+def test_the_error_budget_of_requests_is_told_in_requests(failed, opening, asked):
+    body = ask("sla-math", f"Our API took 1,000,000 requests in June 2026 and {failed} of them failed. The objective is 99.9%. {asked}")
+    assert body["answer"].startswith(opening) and body["compliant"] is (failed <= 1000)
+    plain = ask("sla-math", f"Our API took 1,000,000 requests in June 2026 and {failed} of them failed. The objective is 99.9%. Was it met?")
+    assert plain["answer"].startswith("Uptime was")

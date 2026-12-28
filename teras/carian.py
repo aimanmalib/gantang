@@ -35,14 +35,16 @@ IN_JOURNAL = re.compile(
 )
 DOCTOR = r"(?:(?:Dr|Prof(?:essor)?)\.?\s+)?"
 PUBLISHED_IN = re.compile(rf"\b(?P<v>published|appeared|appearing)\s+in\s+(?:the\s+)?(?P<j>{TITLECASE})")
+TEAM = r"\s+and\s+(?:(?:his|her|their)\s+)?(?:colleagues|co-?workers|co-?authors|team)\b"
 BY = re.compile(rf"\b(?P<p>(?i:{PAPERS}))\s+(?:(?:that\s+|which\s+)?(?:(?:were|was|are|have been)\s+)?(?:published|written|authored|co-?authored)\s+)?"
-                rf"by\s+{DOCTOR}(?P<n>{NAME})(?:\s+et al\.?)?")
+                rf"by\s+{DOCTOR}(?P<n>{NAME})(?:\s+et al\.?|{TEAM})?")
+ET_AL = re.compile(rf"\b(?P<n>[A-Z][\w'’-]+)(?:\s+et al\.?|{TEAM})(?:['’]s)?")   # "the Ragusa et al. study of"
 HAS_WRITTEN = re.compile(rf"\b(?:has|have|did|had)\s+{DOCTOR}(?P<n>{NAME})\s+(?:ever\s+)?"
                          rf"(?:published|written|authored|publish|write|author)\b\s*(?:any(?:thing)?\s*)?(?:{PAPERS}\s*)?")
 HOW_MANY = re.compile(rf"\bhow many\s+(?:[\w-]+\s+){{0,3}}?{PAPERS}\b", re.I)
 COUNT = re.compile(rf"(?<![\w.-])(?P<n>\d{{1,2}}|{'|'.join(list(NUMBERS)[:10])})\s+(?:[a-z][\w-]*\s+){{0,3}}?{PAPERS}\b", re.I)
 TAIL = re.compile(r"[\s,]+(?:(?:that|which)\s+)?(?:(?:were|was|are|have been|has been|had been|is|did|do)\s+)?"
-                  r"(?:there|published|written|released|available|exist|come out|came out|out there)$|\s+(?:were|was|are|have been)$", re.I)
+                  r"(?:there|preferably|ideally|mainly|published|written|released|available|exist|come out|came out|out there)$|\s+(?:were|was|are|have been)$", re.I)
 
 ENDS = r"\s*[?.!]*$"
 FACTS = {   # the fact asked of one named paper
@@ -144,18 +146,61 @@ def journal_of(text, rule):
     return None, text
 
 
+REQUEST = re.compile(rf"(?:(?:which|what|that|should|could|would|can|do|i|we|you|me|us|my|our|a|an|the|to|of|on|in|for|with|it|is|are|be|there|please|thanks?|any|some|few|"
+                     rf"good|best|key|relevant|useful|important|main|top|recent|read|reading|recommend|suggest|start|begin|look|at|find|show|list|give|tell|help|know|need|want|cite|see|exist|doi|dois|title|"
+                     rf"titles|{PAPERS})\b[\W_]*)+", re.I)
+A_FACT = r"(?:doi|title|name|citation|reference|authors?|journal|year|publication\s+(?:date|year))"
+OF_THE_PAPER = re.compile(rf"^\W*(?:(?:(?:what|which)\s+(?:is|are|was|were)|(?:give|tell|find|show|send)\s+(?:me|us)|find|i\s+need)\s+the\s+(?:full\s+)?{A_FACT}\s+(?:of|for)"
+                          rf"|(?:when|where)\s+(?:was|were|is)|(?:which|what)\s+(?:journal|magazine|conference)\s+(?:published|printed|carried)"
+                          rf"|who\s+(?:wrote|authored|published|(?:is|are|was|were)\s+the\s+authors?\s+of))\s+(?:the|a|that)\s+(?:[\w-]+\s+){{0,2}}?{PAPERS}\b", re.I)
+REPORTED = re.compile(rf"\b(?P<p>{PAPERS})\s*,?\s+(?:that|which|who)\s+(?:first\s+)?"
+                      rf"(?:reported|showed|shows|described|found|introduced|presented|demonstrated|proposed|documented|measured|studied|examined|tested)\b"
+                      r"(?:\s+that\b)?", re.I)
+PURPOSE = re.compile(r"\W*(?:i|we|it|this|these|they)\b[^.?!]*\bfor\s+(?:a|an|my|our|the)\s+(?:[\w-]+\s+)?(?:review|thesis|report|talk|course|class|project|paper|grant|"
+                     r"presentation|dissertation|proposal|assignment)\b", re.I)
+
+
+def topic_only(text):
+    """The question without the sentences and openings that only ask for papers: "... Which papers should I read?", "What is the DOI of the study that reported ..."."""
+    parts = [part for part in re.split(r"(?<=[.?!;])\s+(?=[A-Z])", text) if part]
+    kept = [part for part in parts if not REQUEST.fullmatch(part.strip())]
+    kept = [part for part in kept if not PURPOSE.match(part)] or kept
+    text = " ".join(kept) if kept else text
+    return " ".join(OF_THE_PAPER.sub(lambda m: "papers" + (f" from {year[0]}" if (year := re.search(YEAR, m[0])) else ""), REPORTED.sub(r"\g<p> on", text)).split())
+
+
+def without_name(topic, author):
+    """The topic without the family name of the author the search is limited to ("Doudna Cas9" with papers by Jennifer Doudna)."""
+    return " ".join(re.sub(rf"\b{re.escape(author.split()[-1])}\b(?:['’]s)?", " ", topic).split()) if author else topic
+
+
+def described(question, papers, topic, rule):
+    """The one paper a question describes without its title ("the study by X that reported ..."), by the words its title shares with the topic; None when several are asked."""
+    if not papers or not re.search(r"\b(?:the|that)\s+(?:[\w-]+\s+){0,3}?(?:paper|study|article|trial|preprint)\b", question, re.I):
+        return None
+    words = words_of(topic, rule["joining_words"])
+    ranked = sorted(papers, key=lambda paper: (makalah.title_key(paper.title) != makalah.title_key(topic), len(lacking(paper.title, words, rule["same_words"]))))
+    gone = [len(lacking(paper.title, words, rule["same_words"])) for paper in ranked[:2]]
+    if makalah.title_key(ranked[0].title) == makalah.title_key(topic):
+        return ranked[0]
+    return ranked[0] if gone[0] <= len(words) / 2 and (len(gone) < 2 or gone[0] < gone[1]) else None   # two that fit as well: neither is said to be the one
+
+
 def limits_of(text, today, rule):
     """(limits, the topic with the limits taken out)."""
     journal, text = journal_of(" ".join(text.split()), rule)
-    held, text = years_of(text, today)
+    if not journal and (found := NAMED_PAPER.search(text)) and found["j"] in rule["journals"]:   # "the 2017 Nature paper on ..."
+        journal, text = rule["journals"][found["j"]], text[:found.start("j")] + text[found.end("j"):].lstrip()
+    held, text = years_of(topic_only(text), today)
     held.journal, held.how_many = journal, bool(HOW_MANY.search(text))
     if not held.how_many and (found := COUNT.search(text)):
         number = found["n"].lower()
         held.count = int(number) if number.isdigit() else NUMBERS[number]
         text = text[: found.start()] + text[found.end("n"):]
-    if found := HAS_WRITTEN.search(text) or BY.search(text):
+    if found := HAS_WRITTEN.search(text) or BY.search(text) or ET_AL.search(text):
         held.author = re.sub(r"['’]s$", "", found["n"]).rstrip(".")
         text = f"{text[:found.start()]} {found.groupdict().get('p') or 'papers'} {text[found.end():]}"
+    text = REPORTED.sub(r"\g<p> on", text)
     while (shorter := TAIL.sub("", text.strip(" ?.!,"))) != text:
         text = shorter
     return held, " ".join(text.split())
@@ -177,7 +222,7 @@ def facts_of(question):
 def named_title(question):
     """A title written without quotation marks where the question asks one fact of it, else None."""
     for pattern in NAMED:
-        if (found := pattern.search(question)) and len(found["t"].split()) > 2 and not re.match(rf"(?i:{PAPERS})\b", found["t"]):
+        if (found := pattern.search(question)) and len(found["t"].split()) > 2 and not re.match(rf"(?i:{PAPERS})\b", found["t"]) and not ET_AL.match(found["t"]):
             return found["t"].strip(" ?.!\"'")
     return None
 
@@ -306,14 +351,15 @@ def placed(paper, question, around):
 
 
 def of_the_design(papers, question, designs):
-    """The kind of study that is asked for ("a randomised trial of") first; comments on such a study last. The order is the indexes' own otherwise."""
+    """(papers of the kind of study that is asked for ("a randomised trial of"), the others, what these do not say). With none of that kind, comments on one come last."""
     wanted = next((row for row in designs if re.search(row["asked"], question, re.I)), None)
     if not wanted:
-        return papers
+        return papers, [], None
 
     def place(paper):
         return 2 if re.search(wanted["about_one"], paper.title, re.I) else 0 if re.search(wanted["is"], f"{paper.title} {paper.abstract}", re.I) else 1
-    return sorted(papers, key=place)
+    right = [paper for paper in papers if not place(paper)]
+    return (right, sorted((paper for paper in papers if place(paper)), key=place), wanted["name"]) if right else (sorted(papers, key=place), [], None)
 
 
 def singular_and_plural(word):

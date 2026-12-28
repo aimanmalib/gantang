@@ -25,7 +25,8 @@ CLAIMED = re.compile(r"\b(?:titled|entitled|called|named|title|paper|article|stu
 ASKED_IF = re.compile(r"\W*(?:is|are|was|does|do|did|has|have)\b", re.I)
 ASIDE = re.compile(r"(?:,?\s*\b(?:and|or)|[,;?])\s+(?:in\s+|on\s+|by\s+)?(?:what|which|when|where|who|how many)\b[^,;?]*\??$"
                    , re.I)  # "..., and in what year?" is no part of a title
-AUTHORS = re.compile(r"^\s*who (?:wrote|authored|(?:is|are|was|were) the authors? of)\s+(?=(?:\S+\s+){2})", re.I)  # what follows is a title, with or without quotation marks
+AUTHORS = re.compile(r"^\s*who (?:wrote|authored|(?:is|are|was|were) the authors? of)\s+"
+                     r"(?!(?:the|that|this|a) (?:\S+ ){0,2}(?:paper|study|article)\b)(?=(?:\S+\s+){2})", re.I)  # what follows is a title, with or without quotation marks
 INDEXES = {"crossref": "Crossref", "europepmc": "Europe PMC", "arxiv": "arXiv"}
 
 
@@ -158,7 +159,8 @@ def sorted_out(papers, topic, rule):
     named = {paper.title: 1 - len(carian.lacking(paper.title, words, rule["same_words"])) / len(words) for paper in papers}
     whole = [paper for paper in papers if not lacks[paper.title]]
     # "long COVID" is one thing, not two words
-    whole = [paper for paper in whole if carian.together(f"{paper.title} {paper.abstract}", topic, words, rule["same_words"])] or whole
+    beside = [paper for paper in whole if carian.together(f"{paper.title} {paper.abstract}", topic, words, rule["same_words"])] or whole
+    whole = beside if len(words) < rule["long_topic"] else [*beside, *[paper for paper in whole if paper not in beside]]
     on = [paper for paper in whole if named[paper.title] >= rule["on_topic"]] or whole
     if len(on) < rule["few"] and len(words) >= rule["long_topic"]:   # a long topic: a general word may be missing, and it is named behind the title
         general = set(rule["general_words"])
@@ -190,7 +192,7 @@ async def answer(ask, client):
         limits = carian.around_title(around, client.now(), rule) if claimed and len(name.split()) < 4 else carian.Limits()
         text = doi or name
     else:
-        text = query_of(ask, rule, topic)
+        text = carian.without_name(query_of(ask, rule, topic), limits.author)
         text = "" if limits.author and re.fullmatch(rf"(?i:(?:what|which|any|the|all|recent|find|show|me|list|{carian.PAPERS})\s*)+", text) else text
     if not doi and not limits.author and not [word for word in re.findall(r"[^\W\d_]{3,}", text.lower()) if word not in rule["request_words"]]:
         return missing(["the topic to search for"], EXAMPLE, METHOD)
@@ -211,7 +213,7 @@ async def answer(ask, client):
     if not claimed and not doi:
         papers = [paper for paper in papers if all(fits(paper)) and (not limits.author or paper.by(limits.author))]
     total = max(result[1][1] for result in done.values())
-    shown, lacks = min(limits.count or rule["shown"], rule["shown_most"]), {}
+    shown, lacks, one = min(limits.count or rule["shown"], rule["shown_most"]), {}, None
     if doi:
         on, off = papers[:shown], []
     elif claimed:
@@ -219,7 +221,11 @@ async def answer(ask, client):
         on, off = same[:shown], [paper for paper in papers if paper not in same and share(paper.title, text) >= 0.5][: max(shown - len(same), 0)]
     else:
         on, off, lacks = sorted_out(papers, text, rule)
-        on = carian.of_the_design(on, ask.question, rule["designs"])
+        one = carian.described(ask.question, on, text, rule) if facts else None
+        on = [one, *[paper for paper in on if paper is not one]] if one else on
+        on, others, design = carian.of_the_design(on, f"{ask.question} {text}", rule["designs"])
+        lacks |= {paper.title: [*lacks.get(paper.title, []), design] for paper in others}
+        off = [*others, *off]
         on, off = on[:shown], off[: max(shown - len(on), 0)]
     papers = on if claimed else [*on, *off]
     names = [INDEXES[index] for index in done]
@@ -243,11 +249,11 @@ async def answer(ask, client):
             f"{row.kind or 'record'}{about(row)}{', doi:' + row.doi if row.doi else ''}" for row in on[0].others[:3])
         written += (f"; and {len(on[0].others) - 3} more" if len(on[0].others) > 3 else "") + "."
     if off and not on and not claimed and not down:   # the nearest are not denied: only their words were compared
-        written = f"No paper holding every word {topic.replace('on ', 'of ', 1)} was found in {read_from}; the nearest are: {listed(off, 1, lacks)}"
+        written = f"Of the papers read in {read_from}, none holds every word {topic.replace('on ', 'of ', 1)}; the nearest are: {listed(off, 1, lacks)}"
     elif off:
         written += f" {'Other works, with other titles' if claimed else 'Further off'}: {listed(off, len(on) + 1, lacks)}"
     counted = done["europepmc"][1][1] if limits.how_many and "europepmc" in done and not claimed else None
-    lead, sure = carian.opening(ask.question, on, claimed or bool(doi), facts, rule, around, counted, topic)
+    lead, sure = carian.opening(ask.question, [one] if one else on, claimed or bool(doi or one), facts, rule, around, counted, topic)
     if down and on and lead.startswith("No, ") and rule["journal"]:   # the paper of that journal may stand in the index that was not read
         lead, sure = f"It cannot be told whether {rule['journal']} has a paper of this title. The record found: {listed(on[:1])}", False
     written = " ".join(filter(None, [lead, written, limits.note]))
