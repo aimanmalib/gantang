@@ -700,7 +700,7 @@
 
 - The inventory held a state of the node that its readers do not know. Fixed (decision D70), and the node was read again.
 - The node refused `route-eta` a third time at 01:12 UTC (1 of 5). `storm-alert`, a reserve, takes its place (decision D71).
-- Before it was switched on, 16 plain questions were put to it. It could not place six of the areas, had no answer for two past days, read "Florida" as Cuba and ignored stated gusts. After the repair all 16 were answered.
+- Before it was switched on, 16 plain questions were put to it. It could not place seven of the areas, had no answer for two past days, read "Florida" as Cuba and ignored stated gusts. After the repair all 16 were answered.
 - 19 golden cases, seven of them new. The second path in `ukur/laluan_kedua_r.py` reads the recorded replies with its own code, the warnings of the past included.
 - The local judge, adapter 1010, passed 9 of 10. The case that failed says that nothing threatens Tokyo. Three other wordings were scored against two styles of reference on eight cases: the present one passed
   14 of 16, the others 13, 12 and 7, so it stayed.
