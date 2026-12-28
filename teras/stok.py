@@ -25,9 +25,9 @@ LABELS = [
         ("system", r"system(?: shows| says| count| record)?|wms(?: shows| says)?|erp(?: shows| says)?|book(?:ed)? stock|records? shows?|recorded"),
         ("damaged", r"damaged|defective|quarantined?|on hold|expired|unsellable|written off|scrapped|blocked"),
         ("allocated", r"allocated|reserved|committed|earmarked|set aside|assigned to orders|open orders|back-?orders?|held for"),
-        ("needed", r"order (?:for|of)|customer (?:wants|needs|orders)|need(?:s|ed)?|require[sd]?|requested|fulfil+|ship an order"),
+        ("needed", r"order (?:for|of)|customer (?:wants|needs|orders)|need(?:s|ed)?|require[sd]?|requested|fulfil+|ship an order|to ship"),
         ("received", r"received|receipts?|arrived|delivered|put away|added|restocked|replenished"),
-        ("returned", r"returned|returns?"),
+        ("returned", r"returned|returns?|took back|taken back"),
         ("shipped", r"shipped|shipments?|dispatched|picked|sold|issued|consumed|used|removed|transferred out|sent out|moved out"),
         (
             "on_hand",
@@ -42,6 +42,8 @@ CASES = re.compile(
     rf"|pcs|pieces|each))*",
     re.I,
 )
+DAY = r"(?:day|week|month|quarter|year|shift|morning|(?:mon|tues|wednes|thurs|fri|satur|sun)day)"
+OPENED = re.compile(rf"\b(?:started|start|began|begin|opened|open)s?\s+(?:(?:off|on|the|this|last)\s+)*(?:{DAY}\s+)?(?:with|at)\b", re.I)  # "opened the week with"
 ORDERS = re.compile(rf"\b({NUM})\s+(?:customer\s+|sales\s+)?orders\s+of\s+({NUM})", re.I)  # "3 orders of 25 units" is one need of 75
 SKU = re.compile(
     r"\b(?:SKU|item|part|product|article)\s*(?:number|no\.?|code|#|:)?\s*[:#]?\s*((?=[\w./-]*\d)[A-Za-z0-9][\w./-]*[A-Za-z0-9])|(?<![\w-])([A-Z]{2,}[A-Z0-9]*-[A-Z0-9][A-Z0-9-]*|[A-Z]{2,6}\d{2,8})(?![\w-])"
@@ -103,7 +105,7 @@ def read(text, today_dates=()):
     for start, end in [(m.start(), m.end()) for pattern in (SKU, DATE) for m in pattern.finditer(text)] + [(a, b) for a, b, _ in places]:
         blank[start:end] = " " * (end - start)
     plain = "".join(blank)
-    plain = re.sub(r"\b(?:started|start|began|begin) with\b", lambda m: "opening".ljust(len(m.group())), plain, flags=re.I)
+    plain = OPENED.sub(lambda m: "opening".ljust(len(m.group())), plain)
     plain = ORDERS.sub(lambda m: f"; need {number(m.group(1)) * number(m.group(2))}".ljust(len(m.group())), plain)
     plain = CASES.sub(lambda m: str(number(m.group(1)) * number(m.group(2))).ljust(len(m.group())), plain)
     plain = re.sub(r"\b\d{1,2}:\d{2}\b", lambda m: " " * len(m.group()), plain)

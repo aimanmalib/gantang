@@ -3,8 +3,9 @@
 import re
 from decimal import Decimal
 
+from teras.lalu import clock
 from teras.soalan import WORDS, sentences, tokens
-from teras.tarikh import dates
+from teras.tarikh import DATE, dates
 
 NOT_REFUNDABLE = re.compile(
     r"\bnon[- ]?ref(?:undable)?\b|\bcancell?ations?\s+(?:is\s+|are\s+)?not\s+(?:allowed|permitted|possible)\b"
@@ -60,7 +61,15 @@ SUPPOSED = re.compile(   # "a refund if the airline cancels?"; not "refundable o
     r"(?<!only )\b(?:if|when|once|in\s+case)\s+(?:the\s+|my\s+|an?\s+|your\s+)?(?:airline|carrier|flight)\s+(?:is\s+|gets\s+|has\s+|was\s+|has\s+been\s+)?"
     r"cancel(?:s|led|ed)\b", re.I
 )
-MOVED = re.compile(rf"\b(?:delayed|moved|changed|rescheduled|postponed|late|delay)\b[^.?!]{{0,45}}?\b{SPAN}|\b{SPAN}\s+(?:delay|late|later|earlier\s+than)", re.I)
+AFTER_BOOKING = r"(?!\s+(?:after|before|of)\s+(?:the\s+|my\s+|their\s+)?(?:booking|purchase|buying|departure))"
+MOVED = re.compile(rf"\b(?:delayed|moved|changed(?!\s+(?:my|our|his|her|their|your)\s+(?:minds?|plans?)\b)|rescheduled|postponed|late|delay)\b"
+                   rf"[^.?!]{{0,45}}?\b{SPAN}{AFTER_BOOKING}"
+                   rf"|\b{SPAN}\s+(?:delay|late|later|earlier\s+than)", re.I)
+BY_TRAVELLER = re.compile(r"\b(?:i|we|he|she|passenger|traveller|traveler)\s+(?:(?:have|has|had|just)\s+)?$", re.I)   # "I moved my flight by 3 hours"
+AT = re.compile(r"\s*(?:,|at|around)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", re.I)
+WENT = re.compile(r"\bcancel\w*\b[^.?!]{0,30}?\bat(?=\s+\d)", re.I)   # "If I cancel at 20:00 on the same day"
+SAME_DAY = re.compile(r"\b(?:the\s+|that\s+)?same\s+(?:day|evening|afternoon|night)\b|\blater\s+that\s+day\b", re.I)
+NEXT_DAY = re.compile(r"\b(?:the\s+)?(?:next|following)\s+(?:day|morning)\b|\bthe\s+day\s+after\b", re.I)
 NOTICED = re.compile(r"\binternational\b", re.I)
 SUBJECT = re.compile(
     r"\b(?:[A-Z][\w-]+\s+){0,3}(?:[Bb]asic|[Ee]conomy|[Bb]usiness|[Ff]irst|[Ff]lex\w*|[Ss]aver|[Ll]ight|[Aa]nytime|[Rr]efundable|[Nn]on-?refundable)(?:\s+(?:[Ee]conomy|[Cc]lass|[Ff]lex|[Ll]ight|[Ss]aver|[Ff]are|[Tt]icket))*"
@@ -91,7 +100,7 @@ def labelled(text):
     for index, token in enumerate(money):
         left = max(money[index - 1].end if index else 0, token.start - 45)
         right = min(money[index + 1].start if index + 1 < len(money) else len(text), token.end + 35)
-        before = re.split(r"[;.?!]\s|,\s", text[left : token.start])[-1]
+        before = re.split(r"[;.?!]\s|,\s|\s(?:if|when|while)\s", text[left : token.start])[-1]
         after = re.split(r"[:;.?!](?:\s|$)|,\s|\s(?:and|with|plus|but)\s", text[token.end : right])[0]
         kind = "fare" if PRICED.match(after) else None
         for name, words in KINDS.items():
@@ -128,6 +137,57 @@ def stated(text):
     return None, False
 
 
+ROLE = re.compile(r"\b(?:(?P<booked>book(?:ed|ing)?|bought|purchas\w*|reserved|issued)"
+                  r"|(?P<left>depart\w*|leav\w*|travel\w*|fly\w*)|(?P<cancelled>cancel\w*)|(?P<flight>flight))\b", re.I)
+
+
+def time_at(text, at):
+    """Minutes after midnight of the time of day written at this place, or None; a bare number is no time."""
+    m = AT.match(text, at)
+    read = clock(m[1], m[2], None, m[3]) if m and (m[2] or m[3]) else None
+    return read[0].hour * 60 + read[0].minute if read else None
+
+
+def by_dates(text, today):
+    """(hours from booking to cancelling, as said, days from booking to departure, as said) from calendar dates; None for what they do not give.
+    The 24-hour rule counts both from the booking, so today plays no part once the booking has a date."""
+    days, named, start = {}, sorted(dates(text, today)), 0
+    for index, (at, day) in enumerate(named):
+        before = re.split(r"[.?!]\s", text[max(start, at - 120):at])[-1]   # the words since the date before, in the same sentence
+        near = [(m.end(), kind) for m in ROLE.finditer(before) for kind, word in m.groupdict().items() if word]
+        kinds = {kind for _, kind in near}
+        start = DATE.match(text, at).end()
+        if "booked" in kinds and kinds <= {"booked", "flight"} and index + 1 < len(named):   # "I booked a flight with Acme on 3 May for 20 June"
+            days.setdefault("booked", (day, start))
+        elif near:
+            kind = max(near)[1]
+            days.setdefault("left" if kind == "flight" else kind, (day, start))
+        elif index and "booked" in days:
+            days.setdefault("left", (day, start))
+    if "booked" not in days:
+        return None, None, None, None
+    booked, end = days["booked"]
+    until = (days["left"][0] - booked).days if "left" in days else None
+    until_said = f"departure was {until} days after the booking" if until is not None else None
+    if "cancelled" in days:
+        gone, close = days["cancelled"]
+        apart, then = (gone - booked).days, time_at(text, close)
+    else:
+        apart, then = 0 if SAME_DAY.search(text) else 1 if NEXT_DAY.search(text) else None, None
+    if apart is None:
+        if (today - booked).days < 2:
+            return None, None, until, until_said
+        return (today - booked).days * 24.0, f"{(today - booked).days} days have passed since the booking", until, until_said
+    start = time_at(text, end)
+    then = time_at(text, m.end()) if then is None and (m := WENT.search(text)) else then
+    if start is not None and then is not None:
+        since = apart * 24 + (then - start) / 60
+        return since, f"the cancellation is {since:g} hours after the booking", until, until_said
+    if apart == 0:
+        return 24.0, "the cancellation is on the day of the booking", until, until_said
+    return (apart * 24.0, f"the cancellation is {apart} days after the booking", until, until_said) if apart > 1 else (None, None, until, until_said)
+
+
 def understand(text, today, rule):
     low = " " + re.sub(r"[^a-z.]+", " ", text.lower()) + " "
     found = {
@@ -141,16 +201,22 @@ def understand(text, today, rule):
     found["since"] = hours(booked) if booked else 1.0 if JUST.search(text) else None
     leaves = LEAVES.search(text)
     found["until"] = hours(leaves) / 24 if leaves else None
-    days = [(at, day) for at, day in dates(text, today)]
-    for at, day in days:
+    since, found["since_said"], until, found["until_said"] = by_dates(text, today)
+    if booked or JUST.search(text) or YESTERDAY.search(text):   # hours that are stated win over the dates
+        found["since_said"] = f"the cancellation is {found['since']:g} hours after the booking" if booked and re.search(r"\b(?:after|of)\b", booked.group(), re.I) else None
+    elif since is not None and since >= 0:
+        found["since"] = since
+    if until is not None and until >= 0:
+        found["until"] = float(until)
+    for at, day in dates(text, today):
         near = text[max(0, at - 40) : at].lower()
-        if found["until"] is None and re.search(r"depart|leav|flight|travel|fly", near):
+        if found["until"] is None and day >= today and re.search(r"depart|leav|flight|travel|fly", near):
             found["until"] = float((day - today).days)
     found["cancelled"] = bool(CANCELLED.search(text)) and not re.search(r"\bif\s+(?:the\s+)?(?:airline|flight)\b", text, re.I)
     found["supposed"] = not found["cancelled"] and any(SUPPOSED.search(text, start, end) for start, end in sentences(text) if text[start:end].rstrip().endswith("?"))
     found["cancelled"] = found["cancelled"] or found["supposed"]
     moved = MOVED.search(text)
-    found["moved_h"] = hours(moved) if moved and not found["cancelled"] else None
+    found["moved_h"] = hours(moved) if moved and not BY_TRAVELLER.search(text[:moved.start()]) and not found["cancelled"] else None
     low = text.lower()
     found["usual"] = next(((name, kind == "yes") for kind in ("no", "yes") for name in rule["usual"][kind] if re.search(rf"\b{re.escape(name)}\b", low)), None)
     return found

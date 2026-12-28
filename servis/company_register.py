@@ -5,13 +5,21 @@ from functools import cache
 from teras import syarikat
 from teras.balasan import missing, reply
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = ("The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared "
           "without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. "
           "active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, "
           "and its status decides.")
 WHY_DISTINCT = "Reads the official LEI record and, for UK companies, the Companies House register itself, and says when the two disagree."
 EXAMPLE = "Is Apple Inc. (California, United States) an active company?"
+# What a question asks beside "is it active?", with the words that ask it. The answer opens with these facts, in this order.
+ASKS = {"incorporated": re.compile(r"\b(?:incorporat\w+|founded|formed|established|date of registration)\b", re.I),
+        "number": re.compile(r"\b(?:company|registration|registry|register|registered|corporate)\s+(?:number|no\.?|id)\b", re.I),
+        "address": re.compile(r"\b(?:address|registered office|where)\b", re.I),
+        "country": re.compile(r"\b(?:which|what) (?:country|state|jurisdiction)\b|\b(?:incorporated|registered|based) in\b", re.I),
+        "lei": re.compile(r"\b(?:the|what|which|its|'s) LEI\b(?! [A-Z0-9]{20})", re.I),
+        "holder": re.compile(r"\b(?:which|what) (?:company|entity|firm)\b|\bwho\b", re.I)}
+ACTIVE = re.compile(r"\b(?:active|exist\w*|operating|in business|still|real|legit\w*|good standing|status|valid|dissolved|registered (?:company|business|entity))\b", re.I)
 QUOTED = r"(?:[\"“']([^\"”']{2,120})[\"”'])"
 
 
@@ -27,14 +35,18 @@ def company_of(ask):
     """(kind, value): ("lei" | "number" | "name", text) or (None, None)."""
     given = ask.get("company").strip()
     kind, value = syarikat.identifier(given or ask.question)
+    if kind == "lei" and not given:   # its check digits hold, so it decides whatever else stands in the question
+        return kind, value
     if given:
         return (kind, value) if kind and value == re.sub(r"\s", "", given.upper() if kind == "lei" else given) else ("name", given)
-    match = name_pattern().search(ask.question)
-    if match:
+    forms = {*syarikat.settings()["suffixes"], "which", "whose", "whether", "if"}
+    for match in name_pattern().finditer(ask.question):
         words = (match.group(1) or match.group(2)).split()
-        while words and (words[0] in syarikat.settings()["not_name_start"] or words[0].islower()):
+        while words and (words[0] in syarikat.settings()["not_name_start"] or words[0].islower() or words[0] in ("Which", "Whose", "LEI", "Has", "When", "Are", "Did")):
             words = words[1:]
-        if words:
+        while len(words) > 1 and words[-1] == "incorporated" and words[-2].lower().strip(".,") in forms:   # "Was Acme Inc. incorporated in ...": the verb
+            words = words[:-1]
+        if any(word.lower().strip(".,") not in forms for word in words):   # "Which company" names none
             return "name", " ".join(words)
     return (kind, value) if kind else (None, None)
 
@@ -58,6 +70,33 @@ def rank(record, jurisdiction, country):
     entity, registration = record["attributes"]["entity"], record["attributes"]["registration"]
     place = 0 if entity.get("jurisdiction") == jurisdiction else 1 if (entity.get("legalAddress") or {}).get("country") == country else 2
     return place, registration.get("status") != "ISSUED", entity.get("status") != "ACTIVE"
+
+
+def country_name(code):
+    """"Brazil" for BR, "Delaware, United States" for US-DE; the code itself when it is not in the list."""
+    country, _, state = (code or "").partition("-")
+    names = syarikat.settings()["countries"].get(country or None) or [country]
+    state = syarikat.settings()["us_states"].get(state) if country == "US" else None
+    return ", ".join(filter(None, (state and state.title(), names[0].title() if len(names[0]) > 2 else names[0])))
+
+
+def opening(question, found, lei):
+    """The facts the question asks for, as the first sentence; None when it asks whether the company is active, or nothing in particular."""
+    wanted = [name for name, words in ASKS.items() if words.search(question)]
+    if not wanted or (ACTIVE.search(question) and not re.match(r"\W*(?:which|what|when|who|where|on what|in what|in which)\b", question, re.I)):
+        return None
+    name, said = found["legal_name"], []
+    if "incorporated" in wanted:
+        said.append(f"was incorporated on {found['incorporated']}" if found.get("incorporated") else "has no date of incorporation in the record")
+    if "number" in wanted:
+        said.append(f"has the company number {found['registration_id']}")
+    if "lei" in wanted and lei:
+        said.append(f"has the LEI {lei}")
+    if "country" in wanted or "holder" in wanted:
+        said.append(f"is registered in {country_name(found.get('jurisdiction'))}")
+    if "address" in wanted:
+        said.append(f"has the registered address {found.get('registered_address') or '(not recorded)'}")
+    return f"{name} {said[0] if len(said) == 1 else ', '.join(said[:-1]) + ' and ' + said[-1]}." if said else None
 
 
 async def gleif(client, kind, value, country):
@@ -98,6 +137,8 @@ async def answer(ask, client):
     if not kind:
         return missing(["the company name or registry identifier"], EXAMPLE, METHOD)
     country, jurisdiction, place_words = syarikat.place(ask.get("jurisdiction") or ask.question)
+    if country is False:   # NO is read as "no" from the settings file
+        country = jurisdiction = "NO"
     if ask.get("jurisdiction") and not country:
         return missing([f"a jurisdiction this service knows ({ask.get('jurisdiction')[:40]} is not in its list of countries and US states)"], EXAMPLE, METHOD)
     rows, reading = await gleif(client, kind, value, country)
@@ -168,6 +209,8 @@ async def answer(ask, client):
             f"registration {found['registration_id']}) is {state}. Registered address: {found.get('registered_address') or 'not recorded'}.")
     text += f" Incorporated {found['incorporated']}." if found.get("incorporated") else ""
     text += f" LEI {lei}." if lei and lei != found["registration_id"] else ""
+    if lead := opening(ask.question, found, lei):
+        text = f"{lead} {text.split('. ', 1)[1]}"
     if not country and kind != "lei":
         confidence = "partial"
         notes.append("No jurisdiction was named, so every country was searched.")

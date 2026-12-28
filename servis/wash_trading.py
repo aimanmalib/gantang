@@ -5,7 +5,7 @@ from decimal import Decimal
 from teras import evm, pertukaran, pindahan, tandacuci
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then "
           "three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool "
           "address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by "
@@ -43,7 +43,7 @@ def label(verdict):
             "inconclusive": "Inconclusive"}[verdict]
 
 
-def from_trades(ask, edges, unread):
+def from_trades(ask, edges, unread, lost):
     options = ask.options
     parties = {name for edge in edges for name in edge[:2]}
     found = pindahan.analyse(edges, max_cycle=3 if len(parties) <= options["max_parties"] else 2)
@@ -57,6 +57,9 @@ def from_trades(ask, edges, unread):
             f"across {found['trades']} trade{'s' if found['trades'] != 1 else ''}.")
     if verdict == "inconclusive":
         head += f" Fewer than {options['min_trades']} trades is too few to judge."
+    if lost and verdict in ("organic", "likely_wash_trading"):   # a trade that was not read may close a circle
+        verdict = "inconclusive"
+        head = f"{label(verdict)}: not every trade in the question could be read, so the share is not known. Of what was read, {head.split(': ', 1)[1]}"
     if signals:
         head += " Loops: " + "; ".join(signals) + "."
     if unread:
@@ -86,10 +89,15 @@ def from_denials(ask, denied):
 def from_signs(ask, strong, weak, traded=False):
     """The reply for a question that states facts about the trading. One owner on both sides with a second sign is what the term means; the rest is a lead."""
     verdict = "wash_trading" if strong and len(strong) + len(weak) + traded > 1 else "likely_wash_trading" if strong or len(weak) > 1 else "inconclusive"
-    head = f"{label(verdict)}: {listed(strong + weak)}, by the facts in the question."
+    part = tandacuci.part(ask.question) if strong else None
+    share, some, total = part or (None, None, None)
+    given = f", {amount(share)} % of the volume{f' ({amount(some)} of {amount(total)})' if some else ''}" if part else ""
+    verdict = "wash_trading" if part and tandacuci.BOTH.search(ask.question) else verdict
+    head = f"{label(verdict)}{given}: {listed(strong + weak)}, by the facts in the question."
     return reply(head + (" One such sign also occurs in honest trading." if verdict == "inconclusive" else ""), method=METHOD, confidence="partial", verdict=verdict,
-                 fields={"subject": ask.get("subject") or "the trading described in the question", "verdict": verdict, "signals": strong + weak, "summary": head},
-                 limitations=["The facts are taken as the question states them; no trades were counted and no share is given."])
+                 fields={"subject": ask.get("subject") or "the trading described in the question", "verdict": verdict, "signals": strong + weak, "summary": head}
+                 | ({"wash_volume_pct": share} if part else {}),
+                 limitations=["The facts are taken as the question states them; no trades were counted" + ("." if part else " and no share is given.")])
 
 
 def wallets(edges, names, counted):
@@ -166,12 +174,12 @@ async def on_chain(ask, client, goal):
 
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("subject"), ask.question) if part)
-    edges, unread = pindahan.parse(ask.question, ask.options["not_parties"])
+    edges, unread, lost = pindahan.read(ask.question, ask.options["not_parties"])
     if not edges:
-        edges, unread = pindahan.parse(text, ask.options["not_parties"])
+        edges, unread, lost = pindahan.read(text, ask.options["not_parties"])
     strong, weak, denied = tandacuci.stated(ask.question, ask.options["concentration_share"] * 100)
     if edges:
-        body = from_trades(ask, edges, unread)
+        body = from_trades(ask, edges, unread, lost)
         return from_signs(ask, strong, weak, traded=True) if strong and body["verdict"] in ("organic", "inconclusive") else body
     if strong or weak:
         return from_signs(ask, strong, weak)

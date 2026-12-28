@@ -5,16 +5,20 @@ All arithmetic is decimal and uses only the figures in the question.
 import re
 from decimal import Decimal
 
+from teras import arah
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 from teras.struktur import hinges, repeated_goods, unmatched
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 METHOD = ("Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, "
           "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price.")
 WHY_DISTINCT = "Recomputes the invoice line by line, values each quantity and price exception, and tests which named item explains the ledger difference."
 EXAMPLE = "Invoice INV-7 is $1,080.00 including 8% tax. The ledger shows $1,000.00. Do they reconcile?"
 UNPOSTED = re.compile(r"\b(?:not|no|only|missing|without|never|nothing)\b|n't\b")  # said of an invoice that has no ledger entry
+
+
+HOW_MUCH = re.compile(r"\W*(?:and\s+|so\s+)?(?:by\s+how\s+much|how\s+much\b[^?]{0,60}\b(?:over\w*|exceed\w*|too\s+much|more|less|differ\w*))\b", re.I)
 
 
 def units(quantity, item):
@@ -101,16 +105,18 @@ def many(books):
     if any(None in (row["invoice_amount"], row["ledger_amount"]) for row in rows) and not UNPOSTED.search(books.text):
         books.doubts += [row["invoice"] for row in rows if None in (row["invoice_amount"], row["ledger_amount"])]
     books.doubt_differences(net, net, *(row["difference"] for row in rows))
-    return finish(text, not wrong, net, books.loose(), code, rows=rows)
+    return finish(text, not wrong, net, books.loose(), code, books.text, rows=rows)
 
 
-def finish(text, reconciled, gap, loose, code, **details):
+def finish(text, reconciled, gap, loose, code, question="", **details):
     """`loose` are the amounts that found no place in the calculation: the answer then says so and is given with less confidence."""
     notes = []
     if loose:
         listed = " and ".join(value if isinstance(value, str) else money(value, code) for value in loose[:5])
         notes = [f"Not used in the calculation: {listed}. If this amount belongs to the invoice or the ledger, say which, and ask again."]
         text += f" This reading is not certain: {listed} could not be placed."
+    elif HOW_MUCH.match(arah.asked(question)):   # "by how much" is answered with the amount first
+        text = f"{money(abs(cents(gap)), code)}: {arah.plain_lead(text)[0].lower()}{arah.plain_lead(text)[1:]}"
     return reply(text, method=METHOD, confidence="unplaced" if loose else "computed", verdict="reconciled" if reconciled else "not_reconciled",
                  fields={"reconciled": reconciled, "discrepancy": abs(cents(gap)), "explanation": text},
                  limitations=["Uses only the figures in the question; no accounting system was read.", *notes], **details)
@@ -134,7 +140,7 @@ async def answer(ask, client):
     order_total = next(iter(books.amounts("total", "po")), None) if not any(line.price for line in books.of("po")) else None
     if (invoice is None or (ledger is None and not books.lines and order_total is None)) and (told := books.told_difference()):
         text = f"No. The invoice does not reconcile: the question gives a difference of {money(told, code)} between the invoice and the ledger."
-        return finish(text, False, told, books.loose(invoice), code)
+        return finish(text, False, told, books.loose(invoice), code, books.text)
     ordered = books.of("po")
     if order_total is None and not books.of("invoice") and ordered and all(line.price is not None and line.quantity for line in ordered):
         order_total = sum(line.quantity * line.price for line in ordered)  # "PO 5 safes at $600, the invoice total is $3,100"
@@ -213,7 +219,7 @@ async def answer(ask, client):
         loose = loose or [invoice]  # "no" with a difference of nothing contradicts itself
     if expected < 0:
         loose = loose or [invoice]  # nobody asks about an invoice below zero: a figure was read for the wrong thing
-    return finish(body, good, shown, loose, code, invoice_total=invoice, expected_amount=expected, ledger_total=ledger,
+    return finish(body, good, shown, loose, code, books.text, invoice_total=invoice, expected_amount=expected, ledger_total=ledger,
                   exceptions=[{k: v for k, v in f.items() if k != "text" and v not in (None, "")} for f in findings])
 
 

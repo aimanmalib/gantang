@@ -2,16 +2,22 @@
 import datetime as dt
 import re
 
-from teras import tempoh
+from teras import sebutan, tempoh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = ("The company is found with EDGAR's own company search (name or ticker), or by its CIK number. Its filings are read from the EDGAR submissions "
           "record and counted when the filing date falls inside the period (both ends included). A form named in the question (8-K, 10-K, Form 4 ...) "
           "or a listed word for one (annual report, insider) narrows the count to that form and its amendments (/A).")
 WHY_DISTINCT = "Counts EDGAR filings by filing date over the exact period, names each form with its date, and links every document."
 EXAMPLE = "How many SEC filings did Tesla make in the last 12 months?"
+SHORT = {"company": "Co", "corporation": "Corp", "incorporated": "Inc", "limited": "Ltd"}   # EDGAR writes the short form and finds nothing for the long one
+FORMS = {"co", "corp", "inc", "ltd", "plc", "llc", "lp", "sa", "ag", "nv", "the", *SHORT}
+DID = re.compile(r"^\W*(?:did|has|have)\b(?!.*\b(?:late|on time|more|fewer|less|than|before|after|first|only|new|why|when|how)\b)", re.I | re.S)
+LATEST = re.compile(r"^\W*(?:when|(?:on |in )?what (?:date|day|month))\b", re.I)
+WITHIN = re.compile(r"\b(?!(?:Number|List|Count|Filings?|Reports?|Forms?|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))([A-Z][a-z]+) (of|and) (?=[A-Z][a-z])")
+HOLD = "ǁ"   # a letter that no name has: "Bank of America" stays one name while "of" is taken out of the question
 CIK = re.compile(r"\bCIK\s*:?\s*0*(\d{1,10})\b", re.I)
 
 
@@ -23,14 +29,16 @@ def forms_in(text, rule):
 
     found = [form for form in rule["forms"] if named(form)]
     found += [form for word, form in rule["form_words"].items() if re.search(rf"\b{re.escape(word)}s?\b", text, re.I)]
-    return list(dict.fromkeys(found))
+    found = list(dict.fromkeys(found))
+    changed = [form for form in found if re.search(rf"(?<![\w-]){re.escape(form)}/A(?![\w-])", text, re.I)] or (found if re.search(r"\bamended\b", text, re.I) else [])
+    return [f"{form}/A" for form in changed] or found
 
 
 def entity_text(ask, rule):
     """The words that name the company: the parameter, else the question without the words of the period, the forms and the frame."""
     if ask.get("entity"):
         return ask.get("entity")
-    text = ask.question
+    text = WITHIN.sub(rf"\1{HOLD}\2{HOLD}", sebutan.without_adjectives(ask.question))
     for pattern in rule["frame_words"]:
         text = re.sub(pattern, " ", text, flags=re.I)
     words = re.sub(r"\s+", " ", text).strip(" ?.,").split()
@@ -41,22 +49,68 @@ def entity_text(ask, rule):
         else:
             runs, run = [*runs, run], []
     runs = [part for part in [*runs, run] if part]
-    return " ".join(max(runs, key=len)) if runs else " ".join(words)
+    return (" ".join(max(runs, key=len)) if runs else " ".join(words)).replace(HOLD, " ")
+
+
+def plain(name):
+    """The words of a company name without its legal form, its tickers and the marks EDGAR adds: "TORO CO (TTC)" and "The Toro Company" are both ["toro"]."""
+    bare = re.sub(r"\s*/[A-Z]{2,3}/?$", "", re.sub(r"\s\([A-Z0-9, .-]+\)$", "", name))
+    words = re.sub(r"[^\w\s]", " ", bare.lower().replace("&", " and ").replace("'", "").replace("’", "")).split()
+    return [word for word in words if word not in FORMS] or words
+
+
+def form_of(name):
+    found = [word for word in re.sub(r"[^\w\s]", " ", re.sub(r"\s\(.*", "", name).lower()).split() if word in FORMS and word != "the"]
+    return SHORT.get(found[-1], found[-1]).lower() if found else ""
+
+
+def spellings(text):
+    """The name as written, then the ways EDGAR may hold it."""
+    words = re.sub(r"^the\s+", "", text, flags=re.I).replace(" and ", " & ").replace("'", "").replace("’", "").split()
+    out = [text, " ".join(words)]
+    if len(words) > 1 and (short := SHORT.get(words[-1].lower().strip(".,"))):
+        out += [" ".join([*words[:-1], short]), " ".join(words[:-1]).rstrip(",")]
+    return list(dict.fromkeys(filter(None, out)))
+
+
+def rows_of(reading):
+    return [row for row in reading.json().get("hits", {}).get("hits", []) if row.get("_id", "").isdigit()]
+
+
+def matching(hits, text):
+    """The row that is the company asked for, or None: EDGAR's search returns the nearest names, whatever they are."""
+    asked, ticker = plain(text), text.strip()
+    if ticker.isupper() and (row := next((row for row in hits if ticker in (row["_source"].get("tickers") or "").split(", ")), None)):
+        return row
+    named = [(plain(row["_source"]["entity"]), row) for row in hits]
+    same = [row for words, row in named if words == asked]
+    same = same or [row for words, row in named if words[:len(asked)] == asked and row["_source"].get("tickers")]
+    kind = form_of(text)
+    return min(same, key=lambda row: (bool(kind) and form_of(row["_source"]["entity"]) != kind, not row["_source"].get("tickers")), default=None)
 
 
 async def company(client, text, rule):
-    """(cik, EDGAR name, reading, other candidates) or None."""
+    """(cik, EDGAR name, reading, other candidates). The cik is None when EDGAR's search holds no company of that name; None alone when no name was read."""
     if m := CIK.search(text):
         return int(m[1]), None, None, []
     if not text or len(text) > rule["name_max_chars"]:
         return None
-    held = await client.fetch("edgar-search", params={"keysTyped": text})
-    hits = [row for row in held.json().get("hits", {}).get("hits", []) if row.get("_id", "").isdigit()]
-    if not hits:
-        return None
-    ticker = text.strip().upper()
-    best = next((row for row in hits if ticker in (row["_source"].get("tickers") or "").split(", ")), hits[0])
-    return int(best["_id"]), best["_source"]["entity"], held, [row["_source"]["entity"] for row in hits[1:4] if row is not best]
+    seen, held = [], None
+    for name in spellings(text):
+        held = await client.fetch("edgar-search", params={"keysTyped": name})
+        hits = rows_of(held)
+        seen += hits
+        best = matching(hits, text)
+        if best and not best["_source"].get("tickers") and not form_of(text):   # "Bank of America" finds its shells first; the listed company is named with its form
+            try:
+                more = await client.fetch("edgar-search", params={"keysTyped": f"{text} Corp"})
+                listed = matching([row for row in rows_of(more) if row["_source"].get("tickers")], text)
+            except SourceDown:   # the first match stands; the similar names are in the limits
+                listed = None
+            best, held = (listed, more) if listed else (best, held)
+        if best:
+            return int(best["_id"]), best["_source"]["entity"], held, [row["_source"]["entity"] for row in hits[1:4] if row is not best]
+    return None, text, held, list(dict.fromkeys(row["_source"]["entity"] for row in seen))[:3]
 
 
 def rows(record):
@@ -76,6 +130,13 @@ async def answer(ask, client):
     if found is None:
         return missing(["the company (its name as filed with the SEC, its ticker, or its CIK number)"], EXAMPLE, METHOD)
     cik, name, search_reading, others = found
+    if cik is None:
+        near = f" The nearest names it holds: {'; '.join(others)}." if others else ""
+        return reply(f"None found: SEC EDGAR's company search holds no company named {name}, so there are no filings to count.{near}", verdict="insufficient_input",
+                     method=METHOD, confidence="partial", fields={"entity": None, "filing_count": None, "filings": [], "urls": []},
+                     missing=["a company known to EDGAR"], evidence=[search_reading.evidence()],
+                     limitations=["A company that is not registered with the US SEC files nothing there. A former or a trading name may be missing from the search.",
+                                  "Only filings with the US SEC are read; other regulators are not."])
     today, notes = client.now().date(), []
     span = tempoh.period(f"{ask.get('period') or ''} {ask.question}", today, one_day=True)
     if span is None:
@@ -102,6 +163,14 @@ async def answer(ask, client):
     words = f"in {span.label} ({tempoh.span(span.start, span.end)})" if span.label.startswith("the last") else (
         span.label if span.label.startswith(("since", "from", "on ")) else f"in {span.label}")
     text = f"{len(picked)} {kind}{noun} by {name} {words} {'was' if len(picked) == 1 else 'were'} found on SEC EDGAR."
+    if DID.search(ask.question) and wanted:
+        text = f"{'Yes' if picked else 'No'}. {text}"
+    if every and not picked and (last := max(row["filingDate"] for row in every)) < span.start.isoformat():
+        text += f" Its last filing there is of {last}; it may file under another name since."
+    if LATEST.search(ask.question):   # the newest one of that form, in the period when one is named
+        newest = max((row for row in (every if notes and notes[0].startswith("No period") else picked) if not wanted or row["form"] in wanted),
+                     key=lambda row: row["filingDate"], default=None)
+        text = f"{name} filed its latest {newest['form']} on {newest['filingDate']}. {text}" if newest else text
     shown = picked[:rule["max_listed"]]
     evidence = [held.evidence()] + ([search_reading.evidence()] if search_reading else [])
     return reply(text, method=METHOD, value=len(picked), unit="filings", confidence="partial" if notes else "single",

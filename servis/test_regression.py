@@ -1,14 +1,21 @@
 """Regression check: the test run after a change compared with the run before it, test by test."""
+import re
+
 from teras import larian, sisi
 from teras.balasan import missing, reply
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = ("The question is split into the run before the change and the run after it, at words such as 'before', 'on main', 'after' or 'with the change'. "
           "Each test's outcome is read from the words next to it. A regression is a test that passed (or was covered by 'all tests pass') before and fails "
           "after, or a test that is new and fails. When only counts are given, more failures after than before is a regression. No code is run.")
 WHY_DISTINCT = "Diffs the two runs it is given test by test, so it names the tests that went from passing to failing, the ones fixed and the ones that vanished."
 EXAMPLE = "Before the change test_login and test_logout passed; after it, test_login fails and test_logout passes. Is this a regression?"
 BAD = ("failure", "timed_out")
+PARTS = re.compile(r"[.;,:](?=\s)|\n|\b(?:and|but|while|against|versus|vs)\b", re.I)
+COUNTED = re.compile(r"\b\d{1,6}\s+(?:(?:tests?|checks?|specs?)\s+)?"
+                     r"(?=(?:fail(?:s|ed|ing)?|pass(?:es|ed|ing)?)\s*[:(]\s*`?\w{1,60}[_./:-])", re.I)   # "3 tests fail: test_a, ..."
+OWN_BRANCH = re.compile(r"\b(on|in)\s+(?:the|our|my|this)\s+(?!(?:main|master|base|old|previous|release)\b)[\w./-]{1,40}\s+branch\b", re.I)   # "on the upgrade branch"
+ASKS = re.compile(r"\bregress\w*[^?]{0,200}\?|\b(?:cause[ds]?|br(?:eak|oke|oken)|introduce[ds]?)\b[^?]{0,200}\?", re.I)
 
 
 def side_failures(reading):
@@ -42,23 +49,69 @@ def listed(names, most=5):
     return shown + (f" and {len(names) - most} more" if len(names) > most else "")
 
 
+def counted_twice(text):
+    """True when one kind of result is counted more than once ("3 failed ... 6 failed"): several runs or suites, whose sum is no run's figure."""
+    told = [larian.read(part).counts for part in PARTS.split(text) if part and re.search(r"\w", part)]
+    return any(sum(kind in counts for counts in told) > 1 for kind in BAD)
+
+
+def not_told(why, failing, limitations, **counts):
+    """The reply when the runs given cannot settle the question: neither yes nor no."""
+    summary = f"It cannot be told whether there is a regression: {why}."
+    return reply(summary, verdict="inconclusive", method=METHOD, confidence="partial", fields={"regression_found": None, "failing_tests": failing, "summary": summary},
+                 fixed_tests=[], still_failing=[], missing_after=[], **({"failures_before": None, "failures_after": None} | counts), limitations=limitations)
+
+
+def alone(after, text, only_before):
+    """The reply for one run without another to compare it with, or None when that run answers by itself (every test passes)."""
+    limits = ["Reads the results written in the question; it does not run the tests or fetch CI logs.", "Give the results of the run before the change as well."]
+    failures, failing = side_failures(after), [name for name, c in after.named().items() if c in BAD]
+    if after.conflicts or counted_twice(text) and not failing:
+        return not_told("results of more than one run or suite are given, but not which of them is from before the change", [], limits)
+    if only_before:
+        return not_told("only the run before the change is given, and none after it", [], limits, failures_before=failures)
+    if failing and ASKS.search(text):
+        return not_told(f"{listed(failing)} fail{'s' if len(failing) == 1 else ''} after the change, but no earlier run is given to compare", failing, limits,
+                        failures_after=failures)
+    if failures and not failing:
+        return not_told(f"the run given has {failures} failure{'s' * (failures != 1)}, but no earlier run is given to compare", [], limits, failures_after=failures)
+    return None
+
+
 async def answer(ask, client):
     text = ask.question
+    text = COUNTED.sub("", OWN_BRANCH.sub("on the branch", text))   # the names say more than their number
     if ask.get("change") and ask.get("change") not in text:
         text = f"{ask.get('change')}. {text}".strip(". ")
     sides = sisi.split(larian.pronoun(text), ask.options["sides"], trailing=True)
     after, before = larian.read(sides["after"]), larian.read(sides["before"])
-    if after.empty():
+    if not before.read_anything():   # "It had 3 failures. After the upgrade it has 6": the run told first, without a marker, is the earlier one
+        turned = sisi.split(larian.pronoun(text), {side: ask.options["sides"][side] for side in ("before", "after")}, trailing=True)
+        first, then = larian.read(turned["before"]), larian.read(turned["after"])
+        if first.read_anything() and then.read_anything():
+            before, after = first, then
+    swapped = after.empty()
+    if swapped:
         if before.empty():
             return missing(["the test results after the change"], EXAMPLE, METHOD)
-        after, before, sides = before, larian.Reading(), {"after": sides["before"], "before": ""}  # one run, written with a 'before' word only
+        after, before = before, larian.Reading()  # one run, written with a 'before' word only
+    if not before.read_anything() and (body := alone(after, text, swapped)):
+        return body
     found = compare(before, after)
+    unnamed_before = before.counts.get("failure", 0) - sum(c in BAD for c in before.named().values())
+    if unnamed_before > 0 and found["failing"] and not found["regressed"]:   # they may be the ones that failed before
+        if found["f1"] <= found["f0"]:
+            return not_told(f"{listed(found['failing'])} fail{'s' if len(found['failing']) == 1 else ''} after the change, "
+                            f"and the {found['f0']} failures before it are not named",
+                            found["failing"], ["Name the tests that failed before the change as well."], failures_before=found["f0"], failures_after=found["f1"])
+        found |= {"failing": [], "by_count": True}
     baseline = not before.empty()
     regression = bool(found["failing"]) or found["by_count"]
     pending = [name for name, c in after.named().items() if c == "pending"]
+    fewer = 0 if found["f1"] or after.all_pass else max(before.counts.get("success", 0) - after.counts.get("success", 10**9), 0)
     if regression:
         verdict = "fail"
-    elif found["gone"] or not after.read_anything() or (pending and not after.counts and not after.all_pass and len(pending) == len(after.outcomes)):
+    elif found["gone"] or fewer or not after.read_anything() or (pending and not after.counts and not after.all_pass and len(pending) == len(after.outcomes)):
         verdict = "inconclusive"
     else:
         verdict = "pass"
@@ -85,6 +138,8 @@ async def answer(ask, client):
         parts.append(f"Failed before and still fail{'s' if len(found['still']) == 1 else ''} (not a regression): {listed(found['still'])}.")
     if found["gone"]:
         parts.append(f"Ran before but not after, so not checked: {listed(found['gone'])}.")
+    if fewer and not regression:
+        parts.append(f"{fewer} fewer test{'s' * (fewer != 1)} passed after the change than before it, and what became of them is not given.")
     if pending:
         parts.append(f"Still running: {listed(pending)}.")
     clean = "No regression:" if kept and not found["fixed"] else "No regression was found."

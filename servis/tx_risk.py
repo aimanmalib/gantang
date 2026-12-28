@@ -3,12 +3,13 @@
 import asyncio
 import re
 
-from teras import evm, resit
+from teras import evm, resit, tandatx
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
+from teras.tandatx import short
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = (
     "With a hash: the transaction, its receipt and the code of its receiver are read on the chain that holds it, and tested for an address on the OFAC sanctions list, "
     "unlimited token approvals, approvals for a whole NFT collection, zero-value token transfers in the name of somebody else (address poisoning), a receiver contract "
@@ -19,9 +20,7 @@ WHY_DISTINCT = "Names every signal with the weight it carries, so the score can 
 EXAMPLE = "What is the risk of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on Ethereum?"
 HASH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64}(?![0-9a-zA-Z])")
 HEXISH = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]+")
-TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
-FOR_ALL = "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31"
+TRANSFER, APPROVAL, FOR_ALL = tandatx.TRANSFER, tandatx.APPROVAL, tandatx.FOR_ALL
 AMOUNT = re.compile(
     r"(?:(?:US)?[$€£]|\b(?:USD|EUR|GBP)\s?)\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\b"
     r"|(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\s?(?:USD|EUR|GBP|USDC|USDT|dollars|euros|pounds)\b",
@@ -29,11 +28,11 @@ AMOUNT = re.compile(
 )
 SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6}
 ASKS = re.compile(r"\W*(?:is|are|was|could|would|does|do|should|can|what|how|which|risk)\b(?!.*\b(?:if|when|for an?|of an?)\b)", re.I)
+HANDED = r"\s+(\d+(?:,\d{3})*(?:\.\d+)?)\s?([A-Za-z]{2,10})\b"
+OUT = re.compile(rf"\b(?:send|sends|sent|sending|pay|paid|paying|deposit|deposited|transfer|transferred){HANDED}", re.I)
+BACK = re.compile(rf"\b(?:returns?|(?:send|pay|give|get|receive)s? back|sends? me|pays? me){HANDED}", re.I)
+PAID_BACK = re.compile(r"\b(?:promis\w+|returns?|returned|doubled?|back|refund\w*)\b[^.;]{0,50}$", re.I)  # "within an hour" then says when money comes back
 DENIED = re.compile(r"\b(?:no|not|never|without|none|isn't|wasn't|nothing)\s+(?:\w+\s+){0,2}$", re.I)
-
-
-def short(address):
-    return f"{address[:6]}…{address[-4:]}"
 
 
 def grade(signals, bands):
@@ -144,7 +143,9 @@ async def on_chain(ask, client, tx_hash):
     if not sent.get("blockNumber"):
         notes.append("The transaction is not in a block yet, so its events could not be read.")
     subject = f"transaction {short(tx_hash)} on {chain.capitalize()}"
-    return graded(
+    listed_known = not any(note.startswith("The sanctions list") for note in notes)
+    facts = tandatx.Facts(subject, receipt, {name for name, _, _ in signals}, listed_known, bool(code and len(code) > 2))
+    body = graded(
         subject,
         signals,
         rule,
@@ -157,6 +158,8 @@ async def on_chain(ask, client, tx_hash):
         receiver=checksum(receiver[2:]) if receiver else None,
         value_native=value,
     )
+    fact = tandatx.asked(ask.question, facts)
+    return body | {"answer": f"{fact} {body['answer']}"} if fact else body
 
 
 def told(text):
@@ -166,16 +169,35 @@ def told(text):
     return " ".join(kept) or text
 
 
+def off(text, hit):
+    """True when the words found are denied ("no mismatch"), or are only the time by which money is to come back."""
+    before = text[max(0, hit.start() - 70) : hit.start()]
+    return DENIED.search(before[-40:]) or (hit.group().lower().startswith("within") and PAID_BACK.search(before))
+
+
+def more_back(text):
+    """"4 ETH back for 2 ETH" when the text promises more of a coin than is sent, or None."""
+    sent = {m[2].lower(): float(m[1].replace(",", "")) for m in OUT.finditer(text)}
+    for m in BACK.finditer(text):
+        given = sent.get(m[2].lower())
+        if given is not None and float(m[1].replace(",", "")) > given:
+            return f"{m[1]} {m[2]} back for {given:g} {m[2]}"
+    return None
+
+
 def in_words(text, rule):
     """[(signal, weight, detail)] for the red flags written in a description."""
     text = told(text)
     found = []
     for name, flag in rule["red_flags"].items():
         for pattern in flag["words"]:
-            hit = next((m for m in re.finditer(rf"\b(?:{pattern})\b", text, re.I) if not DENIED.search(text[max(0, m.start() - 40) : m.start()])), None)
+            hit = next((m for m in re.finditer(rf"\b(?:{pattern})\b", text, re.I) if not off(text, m)), None)
             if hit:
                 found.append((name, flag["weight"], f'{flag["says"]} ("{hit.group()}")'))
                 break
+    promise = rule["red_flags"]["promise"]
+    if (gain := more_back(text)) and "promise" not in [name for name, _, _ in found]:
+        found.append(("promise", promise["weight"], f"a promise to give back more than is sent ({gain})"))
     amounts = [float((m[1] or m[3]).replace(",", "")) * SCALE.get((m[2] or m[4] or "").lower(), 1) for m in AMOUNT.finditer(text)]
     low, high = rule["just_under"]
     if any(low <= amount < high for amount in amounts):

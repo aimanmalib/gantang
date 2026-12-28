@@ -5,16 +5,18 @@ import re
 
 from teras import namadomain
 from teras.balasan import missing, refused, reply, unavailable
-from teras.pagar import is_public
+from teras.klien import SourceDown
+from teras.pagar import Blocked, is_public
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The name is asked at the zone's own name servers and at two public resolvers. has_record is true when at least one record of the asked type comes back; "
           "the authoritative answer decides when they differ.")
 WHY_DISTINCT = "Asks the authoritative servers directly and compares them with two resolvers, so a stale cache or a failed DNSSEC check is visible."
 EXAMPLE = "Does example.com have an MX record?"
-TYPES = ("AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA", "SRV", "PTR", "A")
+TYPES = ("AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA", "SRV", "PTR", "DS", "A")
 WORDS = {"MX": r"mail (?:server|exchanger?|host)s?", "NS": r"name ?servers?", "TXT": r"spf|dmarc|dkim|text records?", "AAAA": r"ipv6",
-         "CAA": r"certificat\w+ authorit\w+", "SOA": r"start of authority", "CNAME": r"canonical name|alias", "PTR": r"reverse (?:dns|lookup)", "A": r"ipv4|ip address(?:es)?"}
+         "CAA": r"certificat\w+ authorit\w+", "SOA": r"start of authority", "CNAME": r"canonical name|alias", "PTR": r"reverse (?:dns|lookup)",
+         "DS": r"dnssec|delegation signer", "A": r"ipv4|ip address(?:es)?"}
 IP = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|(?=[0-9a-f:]*:[0-9a-f]*:)[0-9a-f:]{3,39})(?![\w:]|\.\d)", re.I)
 RESOLVER_BEFORE = re.compile(r"(?:using|via|from|through|resolver|@)\s*(?:\w+\s+)?$", re.I)
 EXPECTS = re.compile(r"\b(?:to|contains?|includes?|equals?|matche?s?|is|be|as|with)\b[^?]*$", re.I)
@@ -62,6 +64,31 @@ def understand(ask, max_names):
     return list(dict.fromkeys(subjects))[:max_names], types, expected
 
 
+def one_form(view):
+    """The view with its DS records in one spelling: key tag, algorithm, digest type, digest in capitals without spaces."""
+    parts = [record.split() for record in view.records]
+    view.records = sorted({" ".join([*part[:3], "".join(part[3:]).upper()]) for part in parts})
+    return view
+
+
+async def signer(client, name, asked, labels_max):
+    """As `namadomain.look_up`, for DS records: the parent zone holds them, so its name servers are asked and not those of the name itself."""
+    public = await asyncio.gather(*(namadomain.resolver_view(client, source, name, "DS") for source in namadomain.RESOLVERS), return_exceptions=True)
+    zone, own, reason = None, [], ""
+    try:
+        zone, servers = await namadomain.zone_servers(client, name.split(".", 1)[-1], labels_max)
+        own = await asyncio.gather(*(namadomain.nameserver_view(client, server, name, "DS") for server in servers[:asked]), return_exceptions=True)
+    except SourceDown as failed:
+        reason = str(failed)
+    for item in (*public, *own):
+        if isinstance(item, BaseException) and not isinstance(item, SourceDown | Blocked):
+            raise item
+    held = [one_form(item) for item in own if isinstance(item, namadomain.View)]
+    answered = [item for item in public if not isinstance(item, BaseException)]
+    return (zone, held, [one_form(view) for view, _ in answered], reason or ("" if held else str(own[0]) if own else "no server was asked"),
+            bool(answered) and all(body.get("AD") for _, body in answered))
+
+
 def reverse_name(address):
     if not is_public(address):
         raise ValueError(address)
@@ -86,6 +113,9 @@ def describe(name, kind, own, public, reason, signed):
     notes = [f"It is an alias: {' -> '.join([name, *alias])}."] if alias else []
     if kind == "MX" and records == ["0 ."]:
         notes.append("That is a null MX: the domain states that it accepts no mail.")
+    if kind == "DS":
+        notes.append("The parent zone lists a key for it, so the domain is signed with DNSSEC." if has else
+                     "Without a DS record in the parent zone, resolvers treat the domain as unsigned.")
     if kind in ("A", "AAAA") and not all(is_public(ip) for ip in records):
         notes.append("The published address is not a public one. No connection was made to it.")
     failed = [v.who for v in public if v.status == "SERVFAIL"]
@@ -130,7 +160,8 @@ async def answer(ask, client):
         except namadomain.NotAName:
             return missing(["a valid domain name"], EXAMPLE, METHOD)
         jobs += [(clean, kind) for kind in types or ["A"]]
-    results = await asyncio.gather(*(namadomain.look_up(client, name, kind, settings["nameservers_asked"], settings["zone_labels_max"]) for name, kind in jobs))
+    results = await asyncio.gather(*(signer(client, name, settings["nameservers_asked"], settings["zone_labels_max"]) if kind == "DS" else
+                                       namadomain.look_up(client, name, kind, settings["nameservers_asked"], settings["zone_labels_max"]) for name, kind in jobs))
     rows, sentences, notes, evidence, rules = [], [], [], [], []
     for (name, kind), (zone, own, public, reason, signed) in zip(jobs, results, strict=True):
         usable = [v for v in public if v.status in ("NOERROR", "NXDOMAIN")]

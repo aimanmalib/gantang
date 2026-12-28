@@ -5,7 +5,7 @@ import re
 from teras import tindih
 from teras.balasan import missing, reply
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "Both texts are cut into words without case and punctuation. Overlap = share of the checked text's words that lie in runs of at least four words standing in the same "
     "order in the other text. Winnowing fingerprints (hashes of 12-letter pieces) are compared as a second measure. From 50 % overlap plagiarism is "
@@ -32,7 +32,29 @@ CITED = re.compile(
     r"|(?:cites|credits) (?:the (?:source|author|original)|(?-i:[A-Z])\w+))\b",
     re.I,
 )
+HOW_MUCH = re.compile(r"\b(?:how much|what (?:share|percentage|percent|part|proportion|fraction)|how many words)\b", re.I)
 NUMBERED = re.compile(r"(?:^|\s)\(?1[).]\s+(.+?)\s+\(?2[).]\s+(.+)$", re.S)
+
+
+# Which text is the one checked, when the question says so: "how much of A was taken from B", "compare it with this older article".
+AGE = r"(?:older|earlier|previous|prior|existing|published|original|source|reference|first published)"
+OLDER = re.compile(rf"\b{AGE}(?:\s+\w+){{0,3}}\W*$|\bcompare\s+(?:it|this|that|them)\s+(?:with|to|against)\b[^\"“”]{{0,60}}$"
+                   r"|\b(?:taken|copied|lifted)\s+from\b[^\"“”]{0,40}$", re.I)
+NEWER = re.compile(r"\b(?:newer|later|new|draft|submitted|submission|freelancer(?:['’]s)?|student(?:['’]s)?|suspect(?:ed)?)(?:\s+\w+){0,5}\W*$", re.I)
+SORT = r"(?:text|passage|document|essay|paragraph|version|article|excerpt|sample|doc|post)"
+TAKEN = re.compile(rf"\b(?:{SORT}\s+(?P<a>[AB12]|one|two)|(?P<b>first|second)(?:\s+\w+)?)\b[^.?!:\"“”]{{0,60}}?"
+                   rf"\b(?:from|in|of|plagiari[sz]es?|copies|copy)\s+(?:the\s+)?(?:{SORT}\s+)?(?P<c>[AB12]|one|two|first|second)\b", re.I)
+PLACE = {"a": 0, "1": 0, "one": 0, "first": 0, "b": 1, "2": 1, "two": 1, "second": 1}
+
+
+def checked_place(text):
+    """0 or 1 when the question says that the first or the second text is the one that may be copied, else None."""
+    asked = QUOTED.sub(' "" ', text)
+    for found in TAKEN.finditer(asked):
+        ours, theirs = PLACE[(found["a"] or found["b"]).lower()], PLACE[found["c"].lower()]
+        if ours != theirs:
+            return ours
+    return None
 
 
 def pair(text):
@@ -41,6 +63,8 @@ def pair(text):
     if len(marks) == 2:
         parts = [(marks[0], text[marks[0].end() : marks[1].start()]), (marks[1], text[marks[1].end() :])]
         found = [(mark.group("name"), unquoted(part)) for mark, part in parts]
+        if checked_place(text) == 0 and not any(FROM.match(name) for name, _ in found):
+            found.reverse()
         return tuple(part for _, part in (reversed(found) if FROM.match(found[1][0]) else found))
     quotes = [next(group for group in match.groups() if group) for match in QUOTED.finditer(text)]
     quotes = [quote for quote in quotes if len(tindih.words(quote)) > 2]
@@ -51,7 +75,11 @@ def pair(text):
     swapped = re.search(
         r"\b(?:copied|taken|plagiari[sz]ed|lifted|derived|paraphrased)\s+(?:\w+\s+){0,3}(?:from|of)\b|\bplagiari[sz]es\b|\b(?:original|source)(?:\s+\w+)?\W*$", between, re.I
     )
-    return (quotes[1], quotes[0]) if swapped else (quotes[0], quotes[1])
+    said = checked_place(text)
+    before = text[: text.index(quotes[0])]
+    older = OLDER.search(between.strip(' "“”')) and not OLDER.search(before.strip(' "“”'))
+    first = said == 0 if said is not None else bool(swapped or older or (NEWER.search(before.strip(' "“”')) and not NEWER.search(between.strip(' "“”'))))
+    return (quotes[1], quotes[0]) if first else (quotes[0], quotes[1])
 
 
 def unquoted(part):
@@ -114,6 +142,7 @@ async def answer(ask, client):
         "partial_overlap": "Partly: some passages are copied",
         "no_significant_overlap": "No, no significant word-for-word copying was found",
     }[verdict]
+    amount = HOW_MUCH.search(ask.question)
     cited = CITED.search(ask.question)
     if cited and verdict == "plagiarism_likely":
         verdict = "cited_overlap"
@@ -121,7 +150,8 @@ async def answer(ask, client):
     if reworded:
         verdict = "possible_paraphrase"
         lead = "Possibly: the text looks like a close rewording"
-    text = f"{lead}: {share:g} % of the checked text ({copied} of {len(ours)} words) stands in the other text in runs of {rule['run_words']} words or more."
+    figure = f"{share:g} % of the checked text ({copied} of {len(ours)} words) stands in the other text in runs of {rule['run_words']} words or more."
+    text = f"{figure} {lead}." if amount else f"{lead}: {figure}"   # "how much" is asked: the share stands first
     if passages:
         shown = passages[: rule["passages_shown"]]
         text += " Longest shared " + ("passage: " if len(shown) == 1 else "passages: ") + "; ".join(f'"{p if len(p) < 160 else p[:157] + "..."}"' for p in shown) + "."

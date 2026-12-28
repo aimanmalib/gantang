@@ -3,6 +3,7 @@ import os
 import re
 import sqlite3
 import unicodedata
+from collections import Counter
 from contextlib import closing
 from functools import cache
 from pathlib import Path
@@ -114,12 +115,29 @@ def candidates(db, asked):
         yield from db.execute(f"SELECT entry, name, words, weak FROM names WHERE id IN ({','.join('?' * len(part))})", part)
 
 
+def one_letter_apart(db, asked, particles):
+    """Listed names that hold the same words but for one, which differs in one letter ("Hassan" and "Hasan"). They score nothing, and rule out an all-clear."""
+    ours, found = telling(asked, particles), []
+    if len(set(ours)) < 2:
+        return found
+    for word in dict.fromkeys(w for w in ours if len(w) > 3):
+        rest = sorted(set(ours) - {word})
+        same = " AND ".join(["id IN (SELECT name_words.name FROM name_words JOIN words ON words.id = name_words.word WHERE words.word = ?)"] * len(rest))
+        for row in db.execute(f"SELECT entry, name, words FROM names WHERE {same}", rest):
+            theirs = telling(row["words"].split(), particles)
+            left, right = list((Counter(ours) - Counter(theirs)).elements()), list((Counter(theirs) - Counter(ours)).elements())
+            if left == [word] and len(right) == 1 and len(right[0]) > 3 and distance(word, right[0], 1) == 1:
+                found.append((row["entry"], row["name"]))
+    return found
+
+
 def search(name, options):
-    """{"hits": [...], "lists": [...]}: the best name of every entry that scores at or above `possible_at`, best first."""
+    """{"hits": [...], "holding": [...], "apart": [...], "lists": [...]}: the best name of every entry that scores at or above `possible_at`, best first. `holding` is filled
+    for a name of one word that is no entry's whole name: the entries whose name has that word among others ("Rostec" in "State Corporation Rostec")."""
     path = os.environ.get(DB_ENV, "")
     if not path or not Path(path).is_file():
         raise SourceDown("the sanctions list file is not mounted")
-    forms, particles, best = [words(name), words(name, company=True)], set(options["particles"]), {}
+    forms, particles, best, holding = [words(name), words(name, company=True)], set(options["particles"]), {}, {}
     with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         lists = [dict(row) for row in db.execute("SELECT key, name, url, dated, read_at, entries FROM lists ORDER BY key")]
@@ -127,8 +145,14 @@ def search(name, options):
             value = round(max(score(form, row["words"].split(), options["unmatched_cost"], particles) for form in forms), 2)
             if value >= options["possible_at"] and value > best.get(row["entry"], (0,))[0]:
                 best[row["entry"]] = (value, row["name"], bool(row["weak"]))
+            elif len(forms[1]) == 1 and forms[1][0] in row["words"].split():
+                holding.setdefault(row["entry"], row["name"])
         hits = []
         for entry, (value, matched, weak) in best.items():
             row = dict(db.execute("SELECT * FROM entries WHERE id = ?", (entry,)).fetchone())
             hits.append(row | {"score": value, "matched_name": matched, "weak_alias": weak, "births": row["births"].split("|") if row["births"] else []})
-    return {"hits": sorted(hits, key=lambda h: (-h["score"], h["id"]))[:50], "lists": lists}
+        inside = [dict(db.execute("SELECT list, reference, kind FROM entries WHERE id = ?", (entry,)).fetchone()) | {"matched_name": listed}
+                  for entry, listed in sorted(holding.items())[:50] if entry not in best]
+        apart = [dict(db.execute("SELECT list, reference FROM entries WHERE id = ?", (entry,)).fetchone()) | {"matched_name": listed}
+                 for entry, listed in one_letter_apart(db, forms[1], particles)[:50] if entry not in best]
+    return {"apart": apart, "hits": sorted(hits, key=lambda h: (-h["score"], h["id"]))[:50], "holding": inside, "lists": lists}

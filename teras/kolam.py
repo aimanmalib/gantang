@@ -31,7 +31,7 @@ def _rows(reading):
         Pool(
             row["pool"],
             row["project"],
-            row["symbol"].upper(),
+            row["symbol"].upper().replace("₮", "T"),   # Tether writes its bridged dollar "USD₮0"
             row["chain"],
             row.get("poolMeta") or "",
             row["tvlUsd"] or 0,

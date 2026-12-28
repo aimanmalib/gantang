@@ -9,7 +9,7 @@ retailers:
     days: 90
     quote: In most cases, you have 90 days to return items purchased from Walmart*
     exceptions:
-    - {what: consumer electronics, words: 'electronics?|tvs?|laptops?|computers?|tablets?|cameras?', days: 30, quote: 30 days Consumer electronics}
+    - {what: consumer electronics, words: 'electronics?|tvs?|televisions?|laptops?|computers?|tablets?|cameras?', days: 30, quote: 30 days Consumer electronics}
     - {what: most wireless phones, words: '(?:cell|mobile|wireless|smart) ?phones?|iphones?', days: 14, quote: 14 days Most wireless phones}
     - {what: major appliances, words: '(?:major )?appliances?|refrigerators?|fridges?|washers?|dryers?', days: 2, quote: 2 days Major appliances}
     - {what: 'perennials, shrubs, trees', words: 'perennials?|shrubs?|trees?', days: 365, quote: '365 days Perennials, shrubs, trees'}
@@ -41,7 +41,7 @@ retailers:
     note: No time limit stated for most merchandise (satisfaction guarantee); limits apply only to listed exceptions.
     quote: 'We guarantee your satisfaction on every product we sell, and will refund your purchase price*, with the following exceptions:'
     exceptions:
-    - {what: 'electronics and major appliances (TVs, computers, phones, cameras, etc.)', words: 'electronics?|appliances?|tvs?|computers?|laptops?|phones?|cameras?', days: 90,
+    - {what: 'electronics and major appliances (TVs, computers, phones, cameras, etc.)', words: 'electronics?|appliances?|refrigerators?|fridges?|freezers?|dishwashers?|washing machines?|tvs?|televisions?|projectors?|computers?|laptops?|tablets?|phones?|smartphones?|cameras?', days: 90,
       quote: 'Costco will accept returns within 90 days (from the date the member received the merchandise) for Televisions, Projectors, Major Appliances'}
     - {what: recreational carts ordered online, words: '(?:golf |recreational )?carts?', days: 90, quote: 'Recreational Carts ordered online: Costco will accept returns within
         90 days from the date the member received the product'}
@@ -505,7 +505,7 @@ retailers:
     quote: 'New Products (Unopened): Return within 15 days of purchase.'
     exceptions:
     - {what: pre-owned products, words: 'pre-?owned|used', days: 7, quote: 'Pre-Owned Products: Full refund within 7 days .'}
-    - {what: 'PCs, laptops, TVs, monitors', words: 'pcs?|laptops?|tvs?|monitors?', days: 7, quote: 'PCs, PC Components and Accessories, Laptops, TVs, and Monitors: Return within
+    - {what: 'PCs, laptops, TVs, monitors', words: 'pcs?|laptops?|tvs?|televisions?|monitors?', days: 7, quote: 'PCs, PC Components and Accessories, Laptops, TVs, and Monitors: Return within
         7 days.'}
     - {what: 'Pro members: unopened new software/hardware', words: 'pro members?', days: 30, quote: Unopened new software and hardware are returnable within 30 days.}
     conditions: [unopened, all components and original packaging]

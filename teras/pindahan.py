@@ -1,6 +1,6 @@
 """Trades as a directed graph: who sent how much to whom, and how much of it came back.
 
-Reading is narrow (decision D27): four sentence forms are understood, and a sentence with a figure in none of them is named back, not guessed.
+Reading is narrow (decision D27): six sentence forms are understood, and a sentence with a figure in none of them is named back, not guessed.
 Circular volume follows one fixed order so the same trades always give the same share: trades with oneself, then round trips between two
 parties, then three-party cycles, each taken at the smallest leg.
 """
@@ -17,15 +17,23 @@ PARTY = rf"({ROLE}\s+[A-Za-z0-9][\w-]{{0,30}}{MORE}|0x[0-9a-fA-F]{{4,40}}|[A-Z][
 CUT_BEFORE = re.compile(r"(?:(?:^|\s)[A-Z0-9][^\s,;:)]*|&|\bof|\bde|\w[.'’])\s*$")  # the name began earlier than what was read
 CUT_AFTER = re.compile(r"^(?:\s+(?:[A-Z]|&|of\b|de\b)|\.[A-Z]|['’&])")  # the name goes on after what was read
 AMOUNT = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k|m|thousand|million)?\b"
-UNIT = r"(?:\s+[A-Za-z$][\w.$]{0,11})?"
+THING = r"[A-Za-z$][\w.$]{0,11}"
+UNIT = rf"(?:\s+{THING}(?:['’]s?)?)?(?:\s+worth)?(?:\s+of\s+(?:the\s+)?{THING})?(?:\s+(?:tokens?|coins?|units?|shares?))?"   # "30,000 USDT worth", "500 dollars' worth of XYZ"
+COIN = r"[$€£]?"
+SOLD = r"(?:sold|sells|sent|sends|transferred|transfers|paid|pays|moved|moves)"
+GOT = r"(?:bought|buys|received|receives|got|gets)"
+GOODS = r"(?:(?:it|them|back|an?|the|one|same)\s+){0,3}(?:(?:NFTs?|tokens?|coins?|items?|shares?)\s+)?(?:back\s+)?"
 FILLER = r"(?:(?:back|the same|another|a further)\s+)?"
 SCALE = {"k": 1000, "thousand": 1000, "m": 10**6, "million": 10**6}
 FORMS = [  # (pattern, sender group, receiver group, amount group); earlier forms claim their words first
-    (re.compile(rf"\b{PARTY}\s+(?:sold|sells|sent|sends|transferred|transfers|paid|pays|moved|moves)\s+{FILLER}{AMOUNT}{UNIT}\s+(?:back\s+)?to\s+{PARTY}"), 1, 4, 2),
-    (re.compile(rf"\b{PARTY}\s+(?:bought|buys|received|receives|got|gets)\s+{FILLER}{AMOUNT}{UNIT}\s+(?:back\s+)?from\s+{PARTY}"), 4, 1, 2),
+    (re.compile(rf"\b{PARTY}\s+{SOLD}\s+{FILLER}{COIN}{AMOUNT}{UNIT}\s+(?:back\s+)?to\s+{PARTY}"), 1, 4, 2),
+    (re.compile(rf"\b{PARTY}\s+{GOT}\s+{FILLER}{COIN}{AMOUNT}{UNIT}\s+(?:back\s+)?from\s+{PARTY}"), 4, 1, 2),
+    (re.compile(rf"\b{PARTY}\s+{SOLD}\s+{GOODS}to\s+{PARTY}\s*[:,]?\s*(?:for\s+)?{COIN}{AMOUNT}"), 1, 2, 3),   # the money alone: "A sold to B for 12,000"
+    (re.compile(rf"\b{PARTY}\s+{GOT}\s+{GOODS}from\s+{PARTY}\s*[:,]?\s*(?:for\s+)?{COIN}{AMOUNT}"), 2, 1, 3),
     (re.compile(rf"\b{AMOUNT}{UNIT}\s+from\s+{PARTY}\s+to\s+{PARTY}"), 3, 4, 1),
-    (re.compile(rf"\b{PARTY}\s*(?:->|→|=>|to)\s*{PARTY}\s*[:,=]?\s*(?:for\s+)?{AMOUNT}"), 1, 2, 3),
+    (re.compile(rf"\b{PARTY}\s*(?:->|→|=>|to)\s*{PARTY}\s*[:,=]?\s*(?:for\s+)?{COIN}{AMOUNT}"), 1, 2, 3),
 ]
+TRADED = re.compile(r"\b(?:sold|sells|bought|buys|sent|sends|transferred|transfers|traded|trades with|swapped)\b", re.I)
 
 
 DAY = r"\d{4}-\d{2}-\d{2}|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?: \d{4})?"
@@ -62,11 +70,17 @@ def alike(names):
 
 
 def parse(text, not_parties=()):
-    """([(sender, receiver, amount)], [sentences with a figure that no form read]). `not_parties`: capitalised words that start a sentence, not a name."""
+    """The trades and the unread sentences of read()."""
+    return read(text, not_parties)[:2]
+
+
+def read(text, not_parties=()):
+    """([(sender, receiver, amount)], [sentences with a figure that no form read], [those of them that tell of a trade]).
+    `not_parties`: capitalised words that start a sentence, not a name."""
     skip = set(not_parties)
     # When a trade took place says nothing about who traded with whom.
     text = CLOCK.sub(lambda found: " " * (len(found.group()) - 1) + (":" if found.group().endswith(":") else " "), text)
-    edges, unread = [], []
+    edges, unread, lost = [], [], []
     for start, end in sentences(text):
         piece, taken = text[start:end], [False] * (end - start)
         for pattern, sender, receiver, at in FORMS:
@@ -82,7 +96,8 @@ def parse(text, not_parties=()):
         rest = "".join(" " if used else char for char, used in zip(piece, taken, strict=True))
         if re.search(r"\d", re.sub(r"0x[0-9a-fA-F]+", "", rest)):
             unread.append(" ".join(piece.split()))
-    return edges, unread
+            lost += unread[-1:] if TRADED.search(rest) else []
+    return edges, unread, lost
 
 
 def analyse(edges, counted=None, max_cycle=3):

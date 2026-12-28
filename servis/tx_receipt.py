@@ -7,7 +7,7 @@ from teras import evm, lalu, resit, resitteks
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = ("eth_getTransactionByHash and eth_getTransactionReceipt on the chain named (ten can be), else on Ethereum, Polygon, Base and Arbitrum until one "
           "knows the hash. Status is the receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee where "
           "the receipt has one). Token movements are the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a "
@@ -20,6 +20,11 @@ CLAIMED = re.compile(r"(?<![\w.,])\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?
 BOUND = re.compile(r"\b(?:(at least|no less than|a minimum of|minimum)|(more than|over|above)|(at most|no more than|up to)|(less than|under|below)"
                    r"|(about|around|approximately|roughly))\s*[$~]?$", re.I)
 YES_NO = re.compile(r"(?:^|[.!?]\s+|,\s*)(?:please\s+)?(?:did|was|is|has|have|does|do|were|can you (?:confirm|verify)|confirm|verify|check (?:if|whether|that))\b", re.I)
+FEE = re.compile(r"\b(?:fees?|costs?|(?:cost|pay|paid|spen[dt]) (?:in|on|for|as) gas)\b", re.I)
+FEE_CLAIM = re.compile(rf"{FEE.pattern}[^.?!;]{{0,40}}?\d", re.I)   # "was the fee more than 1 POL": the amount is the fee
+GAS = re.compile(r"\bgas\b[^.?!]{0,30}\b(?:used?|consumed?|units?|burn(?:ed|t)?)\b|\b(?:used?|consumed?|units? of)\s+gas\b|\bhow much gas\b", re.I)
+DEPTH = re.compile(r"\bhow many (?:\w+ )?confirmations\b|\bnumber of confirmations\b", re.I)
+WHEN = re.compile(r"\b(?:when|what (?:time|date|day)|(?:which|on what) (?:date|day))\b", re.I)
 
 
 def short(address):
@@ -105,6 +110,31 @@ def sentence(found, tx_hash, claims, match, asks):
     return (f"Yes, {done}" if asks else done[0].upper() + done[1:]) + "."
 
 
+def fee_agrees(fee, claims):
+    """A fee is written with a few digits: "0.0477 POL" agrees when the fee rounds to it."""
+    said = claims["amount"]
+    return amount_fits(fee, claims) if "bound" in claims else round(fee, max(-said.as_tuple().exponent, 0)) == said
+
+
+def asked_figure(found, question, claims, native):
+    """(sentence, whether a claimed fee agrees or None) for a question about the fee, the gas, the confirmations or the time; ("", None) for any other."""
+    if found.status == "pending":
+        return "", None
+    if FEE.search(question) and found.fee is not None:
+        text = f"network fee was {shown(found.fee)} {native}"
+        if claims.get("symbol") != native or not YES_NO.search(question) or not FEE_CLAIM.search(HASH.sub(" ", question)):
+            return f"The {text}.", None
+        agrees = fee_agrees(found.fee, claims)
+        return f"{'Yes' if agrees else 'No'}, the {text}.", agrees
+    if GAS.search(question) and found.gas is not None:
+        return f"The transaction used {found.gas:,} gas.", None
+    if DEPTH.search(question):
+        return f"The transaction has {found.confirmations:,} confirmations.", None
+    if WHEN.search(question) and found.when:
+        return f"The transaction went into a block on {found.when.day} {found.when:%B %Y at %H:%M:%S} UTC.", None
+    return "", None
+
+
 async def search(client, chains, tx_hash, most):
     """(what was found or None, [chains that did not answer])."""
     done = await asyncio.gather(*(resit.look(client, chain, tx_hash, most) for chain in chains), return_exceptions=True)
@@ -122,7 +152,10 @@ def from_text(held, ask):
     where = f"{lalu.label(named)} " if named else ""
     said = {"confirmed": "Confirmed: the transaction is", "reverted": "It reverted: the transaction failed", None: "The transaction is"}[held["status"]]
     fee = Decimal(held["fee_wei"]).scaleb(-18) if held["fee_wei"] is not None else None
-    return reply(f"{said} in {where}block {held['block']:,}, by the receipt quoted in the question.", verdict=held["status"] or "quoted", method=METHOD, confidence="partial",
+    coin = lalu.native(named) if named else "of the native coin"
+    paid = f"The network fee was {shown(fee)} {coin}. " if fee is not None and FEE.search(ask.question) else ""
+    return reply(f"{paid}{said} in {where}block {held['block']:,}, by the receipt quoted in the question.",
+                 verdict=held["status"] or "quoted", method=METHOD, confidence="partial",
                  fields={"tx_hash": ask.get("tx_hash") or None, "status": held["status"], "from": None, "to": None, "block_number": held["block"], "value_eth": None},
                  chain=named, fee_native=float(fee) if fee is not None else None,
                  limitations=["Read from the text of the question; without a whole transaction hash on a chain read here, no node was asked."])
@@ -160,13 +193,18 @@ async def answer(ask, client):
     native = evm.entry(found.chain)["native"]
     symbols = {move.symbol.upper() for move in found.moves} | set(evm.listed(found.chain)) | {native}
     claims = claims_in(ask.question, symbols, native, ask.options["not_tokens"])
+    figure, agrees = asked_figure(found, ask.question, claims, native)
+    if agrees is not None:   # the amount in the question is the fee, not a transfer
+        claims = {}
     match = next((move for move in found.moves if fits(move, claims)), None) if claims else None
     notes = [f"Contracts in this transaction not read as tokens: {found.more_tokens}."] if found.more_tokens else []
     notes += [] if found.status_known else ["Receipts from before October 2017 carry no status bit: confirmed means that a block holds it."]
-    return reply(sentence(found, tx_hash, claims, match, asks), verdict=found.status, method=METHOD, confidence="partial" if unread and not named else "single",
+    told = sentence(found, tx_hash, claims, match, asks and not figure)
+    told = f"{told} {figure}" if figure and claims and asks else f"{figure} {told}" if figure else told   # a claimed transfer is judged first
+    return reply(told, verdict=found.status, method=METHOD, confidence="partial" if unread and not named else "single",
                  fields={"tx_hash": tx_hash, "status": found.status, "from": resit.show(found.sender), "to": resit.show(found.receiver) if found.receiver else None,
                          "block_number": found.block, "value_eth": float(found.value)},
-                 chain=found.chain, matches_claim=(match is not None) if claims and found.status == "confirmed" else None, confirmations=found.confirmations,
+                 chain=found.chain, matches_claim=(match is not None) if claims and found.status == "confirmed" else agrees, confirmations=found.confirmations,
                  time=found.when, fee_native=float(found.fee) if found.fee is not None else None, fee_symbol=native,
                  transfers=[{"token": move.symbol, "amount": float(move.amount), "from": resit.show(move.sender), "to": resit.show(move.receiver) if move.receiver else None,
                              "contract": move.contract} for move in found.moves[:20]],

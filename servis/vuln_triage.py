@@ -1,13 +1,14 @@
 """Vulnerability triage: how soon a CVE has to be fixed, from known exploitation, exploit probability, CVSS and the asset it sits on."""
 
+import datetime as dt
 import re
 
-from teras import kerentanan
+from teras import kerentanan, tarikh
 from teras.arah import asked
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 METHOD = (
     "cvss_base_score is the NVD's own CVSS v3.1 base score (v3.0, v4.0 or v2.0 only when there is no v3.1; the CVE record when the NVD has none). Priority: P1 = in the CISA "
     "catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; "
@@ -28,6 +29,11 @@ PUBLIC_EXPLOIT = re.compile(r"(?<!no )(?<!without )(?<!without a )\b(?:(?:public
 SCORE = re.compile(r"\bCVSS\b|\bbase score\b|\bseverity (?:score|rating)\b", re.I)
 URGENCY = re.compile(r"\bhow\s+(?:soon|quickly|fast)\b|\burgen(?:t|tly|cy)\b|\b(?:what|which|and|its)\s+(?:\w+\s+)?priority\b"
                      r"|\bpriority\s*(?:\?|please|and|should)|\bprioriti[sz]e\b|\bfirst\b|\bshould\s+(?:we|i|it|this)\b|\bwait\b|\bexploited\b", re.I)
+LISTED = re.compile(r"\bKEV\b|\bknown[\s-]exploited\b|\bCISA\b", re.I)
+IN_USE = re.compile(r"\bexploited\b(?!\s+vulnerabilit)", re.I)
+CHANCE = re.compile(r"\bEPSS\b|\b(?:probability|chance|likelihood|how likely)\b[^?]{0,60}\bexploit\w*", re.I)
+DUE = re.compile(r"\b(?:due date|deadline|by (?:when|what date|which date))\b", re.I)
+RANKING = re.compile(r"\bhow\s+(?:soon|quickly|fast)\b|\burgen\w*|\bpriorit\w*|\bfirst\b|\bwait\b", re.I)
 MEANING = {"P1": "fix now", "P2": "fix next", "P3": "fix in the normal patch cycle", "P4": "low priority"}
 
 
@@ -113,6 +119,38 @@ def as_given(text, rule):
                  priority=priority, limitations=["No CVE id was given, so the score, the exploit probability and the CISA list were not looked up."])
 
 
+def one_fact(question, rows, today):
+    """The first sentence for a question about one register: the CISA catalogue, its due date or the EPSS figure. Empty when the triage itself is asked."""
+    put, said = asked(question) or question, []
+    if SCORE.search(put) or RANKING.search(put) and not DUE.search(put):
+        return ""
+    day = next((day for _, day in tarikh.dates(put, today) if day < today - dt.timedelta(days=2)), None)   # the registers are a day or two behind
+    for found in rows:
+        if DUE.search(put) and LISTED.search(put):
+            said.append(f"{found.kev['dueDate']} is CISA's due date for {found.cve}." if found.kev and found.kev.get("dueDate") else
+                        f"There is no CISA due date for {found.cve}: it is not in the catalogue of known exploited vulnerabilities." if found.kev_read else
+                        f"CISA's due date for {found.cve} cannot be told now: the catalogue did not answer.")
+        elif CHANCE.search(put) and day:
+            said.append(f"The EPSS figure of {found.cve} on {day} cannot be told: only the current one is read.")
+        elif CHANCE.search(put):
+            said.append(f"The EPSS chance that {found.cve} is exploited in the next 30 days is {found.epss:.2%} (percentile {found.percentile * 100:.1f}, {found.epss_day})."
+                        if found.epss is not None else
+                        f"The EPSS figure of {found.cve} cannot be told: {'EPSS did not answer' if 'EPSS' in found.down else 'EPSS has none for it'}.")
+        elif LISTED.search(put) or IN_USE.search(put):
+            yes, no = ("Yes, ", "No, ") if re.match(r"\W*(?:is|are|was|were|has|have|does|do|did)\b", put, re.I) and len(rows) == 1 else ("", "")
+            if not found.kev_read:
+                said.append(f"It cannot be told now whether {found.cve} is in the CISA catalogue of known exploited vulnerabilities: the catalogue did not answer.")
+            elif found.kev and day and str(day) < found.kev["dateAdded"]:
+                said.append(f"{no}{found.cve} was not yet in the CISA catalogue of known exploited vulnerabilities on {day}: it was added on {found.kev['dateAdded']}.")
+            elif found.kev:
+                said.append(f"{yes}{found.cve} is in the CISA catalogue of known exploited vulnerabilities, added on {found.kev['dateAdded']}.")
+            elif LISTED.search(put):
+                said.append(f"{no}{found.cve} is not in the CISA catalogue of known exploited vulnerabilities.")
+            else:
+                said.append(f"No exploitation of {found.cve} is on record in the CISA catalogue of known exploited vulnerabilities, which does not hold every case.")
+    return " ".join(said) + " " if said else ""
+
+
 def order(row):
     found, priority, _ = row
     return STEPS.index(priority) if priority else 9, -(found.epss or 0), -(found.score or 0), found.cve
@@ -172,8 +210,10 @@ async def answer(ask, client):
     extra = []
     if len(rows) == 1 and first and SCORE.search(ask.question) and not URGENCY.search(asked(ask.question) or ask.question):
         body, extra = first.strip(), [body.removeprefix(first)]   # only the score was asked: the triage stands beside the answer (D59)
+    fact = one_fact(ask.question, [found for found, _, _ in rows if found.known is not False or found.kev], client.now().date())
+    body = fact + body
     evidence = {reading.url: reading.evidence() for found in all_found for reading in found.readings}
-    unsure = down or left_out or unknown or priority is None
+    unsure = "cannot be told" in fact or down or left_out or unknown or priority is None
     return reply(
         body,
         verdict=priority or "not_ranked",

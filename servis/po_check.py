@@ -2,11 +2,11 @@
 import re
 from decimal import Decimal
 
-from teras import sisi
+from teras import arah, sisi
 from teras.balasan import missing, reply
-from teras.soalan import tokens
+from teras.soalan import sentences, tokens
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("The question is split into the order as presented and the record (ERP, system, file), at words such as 'record', 'system' or 'on file'. From each "
           "side the PO number, vendor, total and status are read, and from the record a budget or approval limit. Verified = the record exists, the PO number "
           "and vendor are the same (legal suffixes such as Inc or Ltd ignored), the totals agree, the record's status is an open one, and the total is "
@@ -44,6 +44,20 @@ def status_of(text, opts):
     return max(found)[1:] if found else (None, None)
 
 
+def without_asked_status(question, opts):
+    """The question with the status words blanked in a sentence that only asks for them ("Is PO-7 genuine and approved?", "Is it approved in our ERP?"):
+    they are no record. A status in a clause of its own behind a named record ("Does it match our system, where it is approved?") is kept."""
+    words = "|".join(re.escape(word) for kind in opts["statuses"].values() for word in kind)
+    out = question
+    for start, end in sentences(question):
+        put = question[start:end]
+        if put.rstrip().endswith("?") and arah.STARTS.match(put):
+            for m in re.finditer(rf"(?<![\w-])(?:{words})(?![\w-])", put, re.I):
+                if not re.search(r"[,;:]|\b(?:where|which|whose)\b", sisi.split(put[:m.start()], opts["sides"])["record"], re.I):
+                    out = out[:start + m.start()] + " " * len(m.group()) + out[start + m.end():]
+    return out
+
+
 def read_side(text, opts):
     side = {}
     if m := PO.search(text):
@@ -79,8 +93,11 @@ def money(value):
 
 async def answer(ask, client):
     opts = ask.options
-    parts = sisi.split(ask.question, opts["sides"])
+    plain = without_asked_status(ask.question, opts)
+    parts = sisi.split(plain, opts["sides"])
     claim, record = read_side(parts["claim"], opts), read_side(parts["record"], opts)
+    if plain != ask.question and set(record) <= {"po", "vendor"}:   # "Does our ERP show PO-7 as approved?" names the order, not what the record says
+        claim, record = record | claim, {}
     if ask.get("po_number"):
         claim["po"] = ask.get("po_number")
     if ask.get("vendor"):

@@ -1,6 +1,7 @@
 """Signs of wash trading that a question states as facts, when it lists no trades: who trades with whom, who owns or funds the wallets, how the trades look."""
 
 import re
+from decimal import Decimal
 
 from teras.soalan import sentences
 
@@ -19,6 +20,7 @@ STRONG = {  # one person on both sides of a trade
         r"common(?:ly)?\s+(?:beneficial\s+)?(?:owner|owned|control)\w*",
         r"(?:controlled|owned|operated)\s+by\s+(?:the\s+same|one|a\s+single)\b",
         rf"related\s+{WALLET}\b",
+        r"owners?\s+of\s+both\b", r"(?:owns?|owned|controls?|controlled|operates?|runs?|ran|behind)\s+both\b",
     ),
     "a party trades with itself": any_of(r"self[- ]?trad\w+", r"(?:with|to|from|between)\s+(?:itself|himself|herself|themselves)\b",
                                          r"its\s+own\s+(?:orders?|wallets?|accounts?)\b"),
@@ -39,6 +41,30 @@ WEAK = {  # seen in wash trading, but in honest trading too
     ),
 }
 SHARE = re.compile(rf"\b(?:top|largest|same)\s+(?:\w+\s+)?{WALLET}\s+(?:\w+\s+){{0,4}}?(\d{{1,3}}(?:\.\d+)?)\s*%", re.I)
+NUMBER = r"[$€£]?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s?(k|m|thousand|million|billion)\b)?"
+PARTS = [   # the part of the volume that a sentence gives in figures: (pattern, group of the part, group of the total)
+    (re.compile(rf"{NUMBER}(?:\s+[A-Za-z]{{2,10}})?,?\s+(?:out\s+)?of\s+(?:(?:an?|the|total|overall|whole|daily|weekly|trading|volume|of)\s+){{0,6}}{NUMBER}", re.I), 1, 3),
+    (re.compile(rf"\bvolume\b[^.;\d]{{0,30}}?{NUMBER}[^.;\d]{{0,30}}?\bof\s+which\b[^.;\d]{{0,20}}?{NUMBER}", re.I), 3, 1),
+]
+BOTH = re.compile(r"\b(?:both|between|each other|itself|themselves|self[- ]?trad\w+)\b", re.I)   # the owner stands on the two sides of one trade, not only on one
+PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%\s+of\s+(?:the\s+|all\s+)?(?:\w+\s+)?volume\b", re.I)
+SCALE = {"k": 10**3, "thousand": 10**3, "m": 10**6, "million": 10**6, "billion": 10**9}
+
+
+def part(text):
+    """(share in percent, part, total) of the volume that a sentence with one owner on both sides gives; part and total are None when it gives a percentage."""
+    for start, end in sentences(text):
+        piece = text[start:end].strip()
+        if piece.endswith("?") or not any((m := form.search(piece)) and not NOT.search(piece[:m.start()]) for form in STRONG.values()):
+            continue
+        for form, small, whole in PARTS:
+            if m := form.search(piece):
+                one, all_ = (Decimal(m[at].replace(",", "")) * SCALE.get((m[at + 1] or "").lower(), 1) for at in (small, whole))
+                if 0 < one <= all_:
+                    return one * 100 / all_, one, all_
+        if (m := PERCENT.search(piece)) and 0 < Decimal(m[1]) <= 100:
+            return Decimal(m[1]), None, None
+    return None
 
 
 def stated(text, share_pct):

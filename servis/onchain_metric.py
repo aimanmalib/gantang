@@ -3,12 +3,13 @@
 import re
 from decimal import Decimal
 
-from teras import ens, evm, lalu
+from teras import batas, ens, evm, lalu, masablok
+from teras.arah import plain_lead
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = (
     "eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the first "
     "has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block. A date becomes the last block at or before it (UTC). Two "
@@ -19,14 +20,23 @@ WHY_DISTINCT = (
 )
 EXAMPLE = "What was the balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 on Ethereum at block 18000000?"
 BLOCK = re.compile(r"\b(?:block|height)(?:\s+(?:number|height|no\.?))?\s*[:=#]?\s*(\d{1,3}(?:,\d{3})+|\d+|0x[0-9a-f]+)\b|#\s?(\d{4,})\b", re.I)
+HEIGHT = r"(\d{1,3}(?:,\d{3})+|\d+|0x[0-9a-f]+)"
+PAIR = re.compile(rf"\bblocks?\s+#?{HEIGHT}\s*(?:and|to|until|through|versus|vs\.?|[-–])\s*(?:blocks?\s+)?#?{HEIGHT}\b", re.I)
 COUNT = re.compile(
     r"\b(?:nonce|tx[_ ]?count|(?:how many|number of|count of)\s+(?:\w+\s+){0,2}(?:transactions?|txs?|txns?)|transactions?\s+(?:count|sent|had))\b", re.I
 )
 CLAIM = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:(k|m|thousand|million|billion)\s*)?(gwei|wei|eth|ether|matic|pol)\b", re.I)
 SCALE = {"k": 10**3, "thousand": 10**3, "m": 10**6, "million": 10**6, "billion": 10**9}
-ABOVE = re.compile(r"\b(?:more than|above|over|exceed\w*|greater than|at least|no less than)\W+(?:\w+\s+)?$", re.I)
-BELOW = re.compile(r"\b(?:less than|below|under|fewer than|at most|no more than)\W+(?:\w+\s+)?$", re.I)
-CHANGE = re.compile(r"\b(?:change\w*|differ\w*|increas\w*|decreas\w*|grow|grew|gain\w*|lose|lost|between)\b", re.I)
+LEAST = ("at least", "no less than")
+ABOVE = re.compile(r"\b(more than|above|over|exceed\w*|greater than|at least|no less than)\W+(?:\w+\s+)?$", re.I)
+BELOW = re.compile(r"\b(less than|below|under|fewer than|at most|no more than)\W+(?:\w+\s+)?$", re.I)
+CHANGE = re.compile(r"\b(?:change\w*|differ\w*|increas\w*|decreas\w*|grow|grew|gain\w*|lose|lost|rise|rose|fall|fell|drop\w*|between)\b", re.I)
+TO_NOW = re.compile(r"\bsince\b|\b(?:and|to|until)\s+(?:now|today)\b", re.I)
+UP = r"increase\w*|rise|risen|rose|grow|grown|grew|gain\w*|go(?:ne)? up"
+DOWN = r"decrease\w*|fall|fallen|fell|drop\w*|shrink|shrunk|lose|lost|go(?:ne)? down"
+WENT = re.compile(rf"\W*(?:did|has|have|is|was)\b[^?]*?\b(?:({UP})|({DOWN}))\b", re.I)
+UNREAD = re.compile(r"\b(average|mean|highest|lowest|peak|gas|volume|(?:maximum|minimum)(?! of))\b", re.I)  # no state of one block holds these
+EMPTY = re.compile(r"\W*(?:was|is|did|does|had|has)\b[^?]*\b(?:zero|empty|nothing)\b", re.I)
 UNITS = {"wei": Decimal("1e-9"), "gwei": Decimal(1)}
 CLOSE = Decimal("0.001")  # a claim written with a few digits agrees when it is this close, as a share
 
@@ -73,8 +83,8 @@ def claimed(text, native, gwei):
     value = Decimal(found[1].replace(",", "")) * SCALE.get((found[2] or "").lower(), 1) * UNITS.get(found[3].lower(), Decimal(10**9))
     said = f"{found[1]}{f' {found[2]}' if found[2] else ''} {found[3] if found[3].lower() in UNITS else native}"
     before = text[: found.start()]
-    if (over := ABOVE.search(before)) or BELOW.search(before):
-        return f"{'more' if over else 'less'} than {said}", gwei > value if over else gwei < value
+    if (over := ABOVE.search(before)) or (under := BELOW.search(before)):
+        return f"{(over or under)[1].lower()} {said}", gwei >= value if over and over[1].lower() in LEAST else gwei > value if over else gwei < value
     return said, abs(value - gwei) <= max(gwei, value) * CLOSE
 
 
@@ -93,21 +103,47 @@ def foreign_token(ask, chain, native):
 
 def blocks_in(text):
     """The two different blocks that a question about a change names, or []."""
-    held = list(dict.fromkeys(written(found[1] or found[2]) for found in BLOCK.finditer(evm.ADDRESS.sub(" ", text))))
+    text = evm.ADDRESS.sub(" ", text)
+    if two := PAIR.search(text):
+        held = list(dict.fromkeys(written(part) for part in two.groups()))
+        return held if len(held) == 2 else []
+    held = list(dict.fromkeys(written(found[1] or found[2]) for found in BLOCK.finditer(text)))
     return held if len(held) == 2 and CHANGE.search(text) else []
 
 
-async def change(client, sources, address, pair, chain, native, question, notes):
-    """The answer about two blocks: the balance at each and the difference."""
-    (old, _, first), (new, count, last) = [await read(client, sources, address, block) for block in pair]
+async def span(client, sources, chain, question, head, now):
+    """(first block, last block, note) between two times that a question about a change names, or None."""
+    if not CHANGE.search(question) or BLOCK.search(evm.ADDRESS.sub(" ", question)):
+        return None
+    days, past = lalu.two(question, now), lalu.asked(question, now)
+    if not days and past and past.moment and TO_NOW.search(question):
+        first, _ = await masablok.block_of(client, sources, chain, past.moment, head)
+        return first, head, f"{past.moment:%Y-%m-%d %H:%M} UTC is read as block {first:,}; the newest block stands for now."
+    if not days:
+        return None
+    first, last = [(await masablok.block_of(client, sources, chain, day, head))[0] for day in days]
+    return first, last, f"{days[0]:%Y-%m-%d} and {days[1]:%Y-%m-%d}, 00:00 UTC, are read as blocks {first:,} and {last:,}."
+
+
+async def change(client, sources, address, pair, chain, native, question, notes, counts):
+    """The answer about two blocks: the balance (or, with `counts`, the number of transactions sent) at each and the difference."""
+    (old, sent, first), (new, count, last) = [await read(client, sources, address, block) for block in pair]
     before, after = Decimal(old).scaleb(-9), Decimal(new).scaleb(-9)
+    where = f"on {chain.capitalize()} between block {pair[0]:,} and block {pair[1]:,}"
     moved = "rose" if after > before else "fell" if after < before else "did not change"
     by = f" by {balance_text(abs(after - before), native, question)}" if after != before else ""
+    asked = None if counts else WENT.match(evm.ADDRESS.sub(" ", question))
+    lead = "T"
+    if asked:
+        limit, size = batas.limit(question), abs(after - before)
+        size = size if re.search(r"\bgwei\b", question, re.I) else size.scaleb(-9)
+        lead = f"{'Yes' if (after > before if asked[1] else after < before) and (not limit or limit.holds(size)) else 'No'}, t"
+    told = (f"{address} sent {count - sent:,} transactions {where}: its count (nonce) went from {sent:,} to {count:,}." if counts else
+            f"{lead}he balance of {address} {moved}{by} {where}: from {balance_text(before, native, question)} to {balance_text(after, native, question)}.")
     return reply(
-        f"The balance of {address} {moved}{by} on {chain.capitalize()} between block {pair[0]:,} and block {pair[1]:,}: "
-        f"from {balance_text(before, native, question)} to {balance_text(after, native, question)}.",
-        value=float(after - before),
-        unit="Gwei",
+        told,
+        value=count - sent if counts else float(after - before),
+        unit="transactions" if counts else "Gwei",
         method=METHOD,
         confidence="partial" if notes else "single",
         fields={"balance_gwei": float(after), "address": address, "block": str(pair[1]), "chain": chain, "tx_count": count},
@@ -141,15 +177,22 @@ async def answer(ask, client):
     head, _ = await evm.head(client, chain)
     if token := foreign_token(ask, chain, evm.settings()["chains"][chain]["native"]):
         return missing([f"a question about the native coin or the transaction count ({token} is a token, which this service does not read)"], EXAMPLE, METHOD)
+    pair = blocks_in(ask.question)
+    if pair and max(pair) <= head:
+        block = max(pair)
+    between = await span(client, nodes[chain], chain, ask.question, head, client.now()) if block is None else None
+    if between:
+        pair, block = between[:2], between[1]
+        notes.append(between[2])
     past = lalu.asked(ask.question, client.now()) if block is None else None
     if past and past.moment:
-        block, _ = await lalu.block_of(client, chain, past.moment)
+        block, _ = await masablok.block_of(client, nodes[chain], chain, past.moment, head)
         notes += [f"{past.moment:%Y-%m-%d %H:%M} UTC is read as block {block:,}, the last one at or before it.", *past.note()]
     if block is None:
         block = head
         notes.append("No block was named, so the newest block is used.")
-    if block > head:
-        return missing([f"a block that exists (the newest on {chain.capitalize()} is {head:,}; {block:,} is not there yet)"], EXAMPLE, METHOD)
+    if (late := max([block, *pair])) > head:
+        return missing([f"a block that exists (the newest on {chain.capitalize()} is {head:,}; {late:,} is not there yet)"], EXAMPLE, METHOD)
     address = found.group() if found else None
     if not address:
         ens_head = head if chain == "ethereum" else (await evm.head(client, "ethereum"))[0]
@@ -161,23 +204,27 @@ async def answer(ask, client):
             return missing([f"an address ({reason})"], EXAMPLE, METHOD)
         notes.append(f"{name[1]} is resolved with today's ENS record, not the record at that block.")
     address = checksum(address.lower()[2:])
-    wei, count, reading = await read(client, nodes[chain], address, block)
-    native, gwei = evm.settings()["chains"][chain]["native"], Decimal(wei).scaleb(-9)
-    metric = ask.get("metric").lower()
+    native, metric = evm.settings()["chains"][chain]["native"], ask.get("metric").lower()
     wants_count = metric in ("tx_count", "nonce") or (not metric and bool(COUNT.search(ask.question)))
+    if pair:
+        return await change(client, nodes[chain], address, sorted(pair), chain, native, ask.question, notes, wants_count)
+    wei, count, reading = await read(client, nodes[chain], address, block)
+    gwei = Decimal(wei).scaleb(-9)
     where = f"on {chain.capitalize()} at block {block:,}"
     day = f" ({past.moment:%-d %B %Y, %H:%M} UTC)" if past and past.moment else ""
     held = f"the balance of {address} {where}{day} was {balance_text(gwei, native, ask.question)}"
-    pair = blocks_in(ask.question) if not wants_count else []
-    if pair and max(pair) <= head:
-        return await change(client, nodes[chain], address, sorted(pair), chain, native, ask.question, notes)
     claim = None if wants_count else claimed(ask.question, native, gwei)
     if wants_count:
         sentence = f"The transaction count (nonce) of {address} {where}{day} was {count:,}."
     elif claim:
         sentence = f"Yes, {held}." if claim[1] else f"No, not {claim[0]}: {held}."
+    elif EMPTY.match(ask.question):
+        sentence = f"{'No' if wei else 'Yes'}, {held}."
     else:
         sentence = f"T{held[1:]}."
+    if other := UNREAD.search(ask.question):
+        notes.append("Only the native balance and the transaction count at one block are read.")
+        sentence = f"Cannot tell the {other[1].lower()}: only the balance and the transaction count at one block are read here. {plain_lead(sentence)}"
     return reply(
         sentence,
         value=count if wants_count else float(gwei),

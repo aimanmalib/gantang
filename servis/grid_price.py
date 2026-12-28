@@ -11,7 +11,7 @@ from teras import lalu, pasaran
 from teras.ambang import decided
 from teras.balasan import missing, reply
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 METHOD = (
     "The market is named in the question, or follows from the zone or node. NYISO: zonal LBMP from its daily CSV files, and from the monthly archive for older days. "
     "CAISO: LMP of the hub or node from OASIS (PRC_LMP day-ahead, PRC_INTVL_LMP real-time). Estonia, Latvia, Lithuania, Finland: the Nord Pool day-ahead price Elering "
@@ -23,6 +23,9 @@ EXAMPLE = "What was the CAISO day-ahead price at SP15 on 2025-06-01 at 18:00?"
 WHEN = re.compile(r"\b(\d{4}-\d{2}-\d{2})(?:[T ](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2}|UTC|GMT)?", re.I)
 HOUR = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b|\b(\d{1,2}):(\d{2})\b", re.I)
 ENDING = re.compile(r"\b(?:hour[- ]ending|HE)\s*(\d{1,2})\b", re.I)
+STAMPED = re.compile(r"\b(?:time[- ]?stamp(?:ed)?|stamped)\b", re.I)   # NYISO stamps a real-time interval with its end
+CLOSING = re.compile(r"\b(?:interval|minutes?)\s+(?:that\s+)?end(?:s|ing|ed)\b|\bending\s+(?:at\s+)?\d{1,2}:\d{2}", re.I)
+FIVE = dt.timedelta(minutes=5)
 PART = r"\b(?:{})\b[^.\d$-]{{0,30}}(-?\s?\$?-?\d+(?:\.\d+)?)"
 PARTS = {name: re.compile(PART.format(words), re.I) for name, words in (("energy", "energy|MCE"), ("congestion", "congestion|MCC"), ("loss", "loss(?:es)?|MCL"))}
 
@@ -68,7 +71,7 @@ def stamp(text):
 
 
 def price_at(body, zone, start, real_time):
-    """(price, interval stamp) from one daily CSV, or (None, None)."""
+    """(price, interval stamp) from one daily CSV, or (None, None). A real-time row is stamped with the end of its interval."""
     rows = [(stamp(row["Time Stamp"]), float(row["LBMP ($/MWHr)"])) for row in csv.DictReader(io.StringIO(body)) if row["Name"] == zone]
     naive = start.replace(tzinfo=None)
     if real_time:
@@ -121,7 +124,10 @@ def market_of(given, text, rule):
 
 
 async def answer(ask, client):
-    return decided(ask.question, await priced(ask, client))
+    body = decided(ask.question, await priced(ask, client))
+    if body.get("value") is not None and re.match(r"\W*(?:is|was|did|does|were)\b[^?]*\b(?:negative|below zero)\b", ask.question, re.I) and body["answer"].startswith("The "):
+        body["answer"] = f"{'Yes' if body['value'] < 0 else 'No'}, the{body['answer'][3:]}"
+    return body
 
 
 async def priced(ask, client):
@@ -140,14 +146,17 @@ async def priced(ask, client):
         return missing(["the start of the interval, as a date and hour (2026-12-25 18:00)"], EXAMPLE, METHOD)
     real_time, currency = bool(re.search(rule["real_time_words"], text, re.I)) and market != "elering", "USD"
     kind = "real-time" if real_time else "day-ahead"
+    ends = real_time and not ENDING.search(ask.question) and bool(CLOSING.search(ask.question) or market == "nyiso" and STAMPED.search(ask.question))
+    seek = start - dt.timedelta(seconds=1) if ends else start   # the time asked is the end of the interval, so a moment before it lies inside
+    start -= FIVE if ends else dt.timedelta(0)
     notes = [] if re.search(rule["day_ahead_words"], text, re.I) or real_time or market == "elering" else ["No market was named, so the day-ahead price is given."]
     if market == "nyiso":
-        price, when, held = await nyiso(client, zone, start, real_time)
+        price, when, held = await nyiso(client, zone, seek, real_time)
         operator, clock, label = "NYISO", "New York", f"NYISO zone {zone}"
         if real_time and when:
             notes.append(f"The real-time interval is the one NYISO stamps {when:%H:%M:%S} (its end).")
     elif market == "caiso":
-        price, when, held = await pasaran.caiso(client, zone, start, real_time)
+        price, when, held = await pasaran.caiso(client, zone, seek, real_time)
         operator, clock, label = "CAISO", "Pacific", f"CAISO node {zone}"
     else:
         price, when, held = await pasaran.elering(client, zone, start.astimezone(dt.UTC))
@@ -176,7 +185,8 @@ async def priced(ask, client):
         )
     sign = "€" if currency == "EUR" else "$"
     tense = "is" if start > client.now() else "was"
-    text = f"The {kind} price for {label} at {start:%Y-%m-%d %H:%M} {clock} time {tense} {'-' if price < 0 else ''}{sign}{abs(price):,.2f} per MWh."
+    at = f"in the interval that ends at {start + FIVE:%Y-%m-%d %H:%M}" if ends else f"at {start:%Y-%m-%d %H:%M}"
+    text = f"The {kind} price for {label} {at} {clock} time {tense} {'-' if price < 0 else ''}{sign}{abs(price):,.2f} per MWh."
     return reply(
         text,
         value=price,

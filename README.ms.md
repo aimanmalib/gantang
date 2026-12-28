@@ -121,6 +121,12 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 Kesemua 55 servis mempunyai 808 kes ujian, dan pada semakan terakhir 808 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 28 Disember 2026, 08:09 UTC. Bagi 41 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
+<!-- figures:blind -->
+Sesi semakan berasingan, yang hanya melihat penerangan awam setiap servis, menulis 5 soalan baharu bagi setiap satu daripada 52 servis dan menilai jawapannya dengan ketat: angka betul dalam ayat kedua dikira salah. Dalam pusingan pertama, pada 28 Disember 2026, 11:53 UTC, 182 daripada 260 jawapan betul, dan 25 servis mendapat kurang daripada 4 betul. Saya baiki apa yang salah. Mengikut pusingan terbaharunya, 27 daripada 52 servis mendapat sekurang-kurangnya 4 daripada 5 betul. Yang belum: `bin-stock`, `chain-proof`, `company-enrich`, `company-register`, `contract-audit`, `delivery-window`, `document-seal`, `endpoint-health`, `fare-rules`, `filing-watch`, `mail-auth`, `malware-hash`, `onchain-metric`, `paper-search`, `return-window`, `sanctions-screen`, `shipment-delay`, `sla-math`, `storm-alert`, `test-regression`, `threat-ip`, `tx-risk`, `validator-duty`, `vendor-check`, `wash-trading`.
+<!-- /figures -->
+
+Rekodnya ialah [`rekod/juri-buta.json`](rekod/juri-buta.json): setiap soalan, jawapan, rujukan dan penilaian, ditulis oleh [`skrip/juri_buta.py`](skrip/juri_buta.py).
+
 ## Had
 
 - **Soalan bahasa Inggeris sahaja.** Laman ada dalam bahasa Inggeris dan Melayu; servis membaca bahasa Inggeris.

@@ -1,10 +1,11 @@
 """Is a payment identifier well formed: a card number (Luhn and length), a BIN (published network ranges), an IBAN (mod 97) or an ABA routing number."""
 import re
 
-from teras import bayaran
+from teras import arah, bayaran
 from teras.balasan import missing, reply
+from teras.tetapan import limits
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = ("Arithmetic on the identifier, nothing looked up: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network "
           "publishes; a BIN (first 6 to 8 digits) must fall in a network's published IIN range, the longest matching prefix deciding; an IBAN must have "
           "its country's length in the SWIFT IBAN Registry and leave 1 under ISO 7064 mod 97-10; an ABA routing number must pass the 3-7-1 checksum and "
@@ -16,6 +17,14 @@ CARD = re.compile(r"(?<![\d-])\d(?:[ -]?\d){11,18}(?![\d-])")
 BIN_TEXT = re.compile(r"\b(?:bin|iin|prefix)\b\D{0,20}?(?<!\d)(\d(?: ?\d){3,9})(?!\d)", re.I)
 CARD_WORDS = re.compile(r"\b(?:bins?|iins?|prefix|cards?|network|issuer)\b", re.I)
 DIGITS = re.compile(r"(?<![\d-])\d{9}(?![\d-])")
+# What no figure in the number tells, with the words that ask for it.
+UNREAD = {"which bank it belongs to": re.compile(r"\b(?:which|what|whose|name of the) (?:bank|issuer|institution)\b|\bissu(?:er|ing bank)\b"
+                                             r"|\bbank (?:is|does|issued|holds)\b|\bwho issued\b", re.I),
+          "whether it is a prepaid, debit or credit card": re.compile(
+              r"\bpre-?paid\b|\bdebit\b|\bcredit (?:or|vs)\b|\b(?:is|are) (?:it|this|they|these) (?:a )?credit\b|\bcard type\b|\bwh(?:at|ich) (?:type|kind) of card\b", re.I),
+          "which country it was issued in": re.compile(r"\b(?:which|what) country\b|\bcountry of issue\b|\bissuing country\b|\bissued in\b", re.I),
+          "whether it is active, funded or stolen": re.compile(r"\b(?:stolen|active|funds|balance|blocked|expired|still open)\b", re.I)}
+CHECKED = re.compile(r"\b(?:valid\w*|correct|network|brand|scheme|well[- ]formed|checksum|luhn|genuine|check digits?)\b", re.I)
 LIMIT = "Only the structure is checked: a well-formed number can still be closed, blocked or never issued."
 
 
@@ -93,7 +102,25 @@ def aba_reply(digits):
                  limitations=[LIMIT, "The bank that holds the routing number is not looked up."])
 
 
+def faced(body, question):
+    """The reply turned to the question: what cannot be read from a number is said first, and the check never stands as a yes to it."""
+    asked = [what for what, words in UNREAD.items() if words.search(question)]
+    if body.get("verdict") not in ("valid", "invalid"):
+        return body
+    if body.get("issuing_country"):   # an IBAN and a routing number name their country
+        asked = [what for what in asked if "country" not in what]
+    if not asked:
+        return body
+    cannot = f"Cannot tell {' or '.join(asked)}: only the number itself is checked, no register of banks or cards is read."
+    text = f"{body['answer']} {cannot}" if CHECKED.search(question) or body["kind"] == "ABA routing number" else f"{cannot} {arah.plain_lead(body['answer'])}"
+    return body | {"answer": text, "confidence": limits()["confidence"]["partial"], "confidence_rule": "partial"}
+
+
 async def answer(ask, client):
+    return faced(await checked(ask), ask.question)
+
+
+async def checked(ask):
     text, rule = ask.question, bayaran.settings()
     given = plain(ask.get("bin"))
     sent = ask.get("bin").strip()   # an IBAN or a routing number may be sent in the only parameter there is

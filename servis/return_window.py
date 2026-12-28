@@ -6,17 +6,23 @@ from functools import cache
 
 import yaml
 
-from teras import lalu, tarikh
+from teras import arah, lalu, tarikh, tempoh
 from teras.balasan import missing, reply
 from teras.tetapan import ROOT
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = ("The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's "
           "address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for "
           "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = "
           "that date + the window. A window the question itself states (\"returns within 30 days\") is used as stated.")
 WHY_DISTINCT = "Quotes the retailer's own policy page word for word with its address and date, applies category exceptions, and counts the last return day."
 EXAMPLE = "How many days does Walmart allow for returns?"
+LAST_DAY = re.compile(r"\b(?:last|final|latest)\s+(?:possible\s+)?(?:day|date)\b|\b(?:until|by|before)\s+when\b|\b(?:what|which)\s+(?:date|day)\b"
+                      r"|\bwhen\b[^?]*\b(?:end|ends|close|closes|expires?|run\s+out|by|latest|last)\b", re.I)
+SHOP = re.compile(r"\b(?i:at|from|to|by|does|will|with)\s+((?:[A-Z][\w'’&.-]*)(?:\s+(?:&\s+|of\s+)?[A-Z][\w'’&.-]*){0,3})"
+                  r"|\b((?:[A-Z][\w&.-]*\s+){0,2}[A-Z][\w&.-]*['’]s?)\s+(?:return|refund)")
+NO_SHOP = re.compile(r"(?:The\s+)?(?:US|USA|UK|U\.S\.|EU|United\s+(?:States|Kingdom)|Canada|Australia|Europe|What|How|When|My|I|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
+                     r"|Christmas|Black\s+Friday)\b(?!\s+[A-Z])|(?i:" + tempoh.NAME + ")")
 AFTER = re.compile(r"\b(?:after|within|in|at|past)\s+(\d{1,4})\s+days?\b|\b(\d{1,4})\s+days?\s+(?:after|later|since|ago|old|past)\b", re.I)
 
 
@@ -40,6 +46,12 @@ def found_retailer(text):
             if m := re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I):
                 hits.append((-len(name), m.start(), key))
     return min(hits)[2] if hits else None
+
+
+def shop_named(question):
+    """A shop that the question names and the table does not hold ("bought at Best Buy", "Macy's return policy"), or ""."""
+    names = [m[1] or (re.sub(r"['’]s?$", "", m[2]) if " " in m[2] else m[2]) for m in SHOP.finditer(question)]   # one word may own its 's: Macy's, Lowe's
+    return next((name.rstrip(".'’") for name in names if not NO_SHOP.match(name)), "")
 
 
 def evidence(entry, quote):
@@ -85,10 +97,12 @@ async def answer(ask, client):
     if own := stated(ask.question):
         return from_policy(own, ask, client.now().date(), table()[key]["label"] if key else ask.get("retailer") or None)
     if key is None:
-        if not ask.get("retailer"):
+        shop = ask.get("retailer") or shop_named(ask.question)
+        if not shop:
             return missing(["the retailer"], EXAMPLE, METHOD)
-        return reply(f"No return policy of {ask.get('retailer')} is held here, so no window is given.", verdict="not_listed", method=METHOD,
-                     confidence="none", fields={"retailer": ask.get("retailer"), "return_window_days": None, "conditions": [], "verified": False, "sources": []},
+        return reply(f"No return policy of {shop} is held here, so no window{' and no last day' if LAST_DAY.search(ask.question) else ''} "
+                     "is given.", verdict="not_listed", method=METHOD,
+                     confidence="none", fields={"retailer": shop, "return_window_days": None, "conditions": [], "verified": False, "sources": []},
                      listed=sorted(entry["label"] for entry in table().values()),
                      limitations=["Only the 40 retailers whose own policy pages were read are answered; none is guessed."])
     entry = table()[key]
@@ -115,10 +129,16 @@ async def answer(ask, client):
         start = bought[0][1]
         last = start + dt.timedelta(days=days)
         window = {"from": start, "last_day": last, "days_left": (last - today).days}
-        sentence += f" From {start.isoformat()}, the last day is {last.isoformat()}" + (
-            f" ({window['days_left']} days from today)." if last >= today else f", {(today - last).days} days ago.")
-        if re.search(r"\b(?:can|could|may|still|eligible|allowed)\b", ask.question, re.I):
-            lead = "Yes, " if last >= today else "No, "
+        back = next((day for _, day in bought[1:] if day > start), None)   # a return day the question gives; without one the day is today
+        told = f" ({window['days_left']} days from today)." if last >= today else f", {(today - last).days} days ago."
+        if by_day := LAST_DAY.search(arah.asked(ask.question)):
+            sentence = f"The last day is {last.isoformat()}, counted from {start.isoformat()}: {sentence}"
+        elif back:
+            sentence += f" From {start.isoformat()}, the last day is {last.isoformat()}; {back.isoformat()} is {'within' if back <= last else 'after'} it."
+        else:
+            sentence += f" From {start.isoformat()}, the last day is {last.isoformat()}{told}"
+        if not by_day and re.search(r"\b(?:can|could|may|still|eligible|allowed)\b", ask.question, re.I):
+            lead = "Yes, " if last >= (back or today) else "No, "
     elif asked:
         count = int(asked[1] or asked[2])
         window = {"days_asked": count}

@@ -8,8 +8,10 @@ import httpx
 from teras import meterai, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
+from teras.pagar import Blocked
+from teras.tetapan import limits
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = ("Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key "
           "given (RSA, ECDSA, Ed25519, or a signed token), and each certificate with the one that issued it, its dates and the Mozilla root store. One failed check = not "
           "authentic. Nothing is judged from wording or looks.")
@@ -24,15 +26,33 @@ REPORTS = re.compile(r"\b(?:if|when|because|since|given|although|though|where|wh
 WORDS = re.compile(r"[^\W\d_]{2,}")
 
 
+class TooLarge(Exception):
+    """The linked file is over the size limit of the guard, so its bytes were not kept."""
+
+
 async def linked(client, url):
     """(bytes, evidence) of a file the caller links to, read through the address guard."""
     try:
         held = await client.named(url)
+    except Blocked as reason:
+        if "larger than" in str(reason):
+            raise TooLarge from None
+        raise
     except (OSError, httpx.HTTPError):
         raise SourceDown("the linked document could not be read") from None
     if held["status"] != 200:
         raise SourceDown(f"the link answered with HTTP {held['status']}")
     return base64.b64decode(held["body"]), {"source": "linked document", "url": held["url"], "retrieved_at": held["read_at"]}
+
+
+def too_large(url, claimed):
+    """The reply for a linked file over the limit: nothing was compared, so neither yes nor no."""
+    size = limits()["guard"]["max_body_bytes"]
+    own = f" Compute the hash of the file yourself and compare it with {claimed[0]}." if claimed else ""
+    return reply(f"It cannot be told whether the linked file is authentic: it is larger than the limit of {size / 2**20:g} MB "
+                 f"({size:,} bytes) of this service, so its hash was not compared.{own}",
+                 method=METHOD, confidence="partial", fields={"document": url, "authentic": None, "verdict": "Inconclusive"}, checks=[], certificates=[],
+                 limitations=["The limit is a safety rule for links that a question names; the text of a document can be given in quotes instead."])
 
 
 def lapsed(text, today):
@@ -85,14 +105,19 @@ async def answer(ask, client):
         return missing(["the document (its text or a link, with a hash, signature or certificate to check it against)"], EXAMPLE, METHOD)
     found, evidence, checks, notes = meterai.pems(text), [], [], []
     key, content, link = meterai.public_key(found, text), meterai.content_of(text), LINK.search(meterai.PEM.sub(" ", text))
+    if content is None and not link:
+        content = meterai.passage_of(text)
     claimed = meterai.claimed_hashes(text.replace(content, " ") if content else text)
     signature = meterai.signature_bytes(text)
     if content is not None:
         data, subject = content.encode(), f"the quoted text ({len(content.encode())} bytes)"
     elif link and "BEGIN" not in given and not meterai.JWS.search(text):
-        data, source = await linked(client, link.group().rstrip(".,;)?"))
+        try:
+            data, source = await linked(client, link.group().rstrip(".,;)?"))
+        except TooLarge:
+            return too_large(link.group().rstrip(".,;)?"), claimed)
         evidence, subject = [source], f"the linked file ({len(data)} bytes)"
-    elif given and question and not found and (claimed or signature) and not meterai.HEX.fullmatch(given) and not meterai.HEX.search(given):
+    elif given and question and "BEGIN" not in given and (claimed or signature) and not meterai.HEX.fullmatch(given) and not meterai.HEX.search(given):
         data, subject = given.encode(), f"the text in the document parameter ({len(given.encode())} bytes)"
     else:
         data, subject = None, "the document"
@@ -117,8 +142,12 @@ async def answer(ask, client):
         answer_text = f"{lead}: {done}."
     elif data is not None:
         digest = hashlib.sha256(data).hexdigest()
+        wanted = next((kind for kind, title in meterai.TITLES.items() if re.search(rf"\bwhat\b[^?]{{0,60}}\b{title.replace('-', '[- ]?')}\b", question, re.I)), None)
         answer_text = (f"Inconclusive. The SHA-256 hash of {subject} is {digest}. Compare it with the hash its issuer published; no hash, signature or certificate was given "
                        "to check it against.")
+        if wanted:
+            answer_text = (f"The {meterai.TITLES[wanted]} hash of {subject} is {hashlib.new(wanted, data).hexdigest()}. Nothing was given to check it against, so whether the "
+                           "document is authentic stays open.")
         checks.append(meterai.Check("SHA-256 hash", None, f"computed: {digest}"))
     elif late := lapsed(text, client.now().date()):
         authentic, verdict = False, "Likely forged"

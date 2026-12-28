@@ -147,6 +147,12 @@ Together the 55 services have 808 test cases, and at the last check 808 came out
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is
 [Telegraph's kit](https://github.com/telegraphprotocol/telegraph-wasm-baseline), and [`ukur/hakim.py`](ukur/hakim.py) shows how it was called.
 
+<!-- figures:blind -->
+Separate review sessions, which saw only the public description of each service, wrote 5 new questions for each of 52 services and judged the answers strictly: a right figure in the second sentence counts as wrong. In the first round, on 28 December 2026, 11:53 UTC, 182 of 260 answers were right, and 25 services had fewer than 4 right. I repaired what was wrong. Held to its newest round, 27 of 52 services have at least 4 of 5 right. These do not: `bin-stock`, `chain-proof`, `company-enrich`, `company-register`, `contract-audit`, `delivery-window`, `document-seal`, `endpoint-health`, `fare-rules`, `filing-watch`, `mail-auth`, `malware-hash`, `onchain-metric`, `paper-search`, `return-window`, `sanctions-screen`, `shipment-delay`, `sla-math`, `storm-alert`, `test-regression`, `threat-ip`, `tx-risk`, `validator-duty`, `vendor-check`, `wash-trading`.
+<!-- /figures -->
+
+The record is [`rekod/juri-buta.json`](rekod/juri-buta.json): every question, answer, reference and judgement, written by [`skrip/juri_buta.py`](skrip/juri_buta.py).
+
 ## Limits
 
 - **English questions only.** The page is in English and Malay; the services read English.

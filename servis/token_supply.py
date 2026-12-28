@@ -1,17 +1,45 @@
 """Total supply of an ERC-20 token, read from the contract at a numbered block."""
 import asyncio
+import re
 from dataclasses import replace
 from decimal import Decimal
 
-from teras import arkib, evm, lalu, lambang
+from teras import arkib, batas, evm, lalu, lambang
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("total_supply = totalSupply() / 10^decimals(), both read from the token contract at one numbered block through a public RPC. Balances held at "
           "the burn addresses are read at the same block and reported beside it; they are not taken off. A past block or day that the question names is read at "
           "that block (the last one before 00:00 UTC of the day, or before the time given) from an archive node.")
 WHY_DISTINCT = "Reads totalSupply() and decimals() from the contract itself at a block number it names, so anyone can repeat the call and get the same figure."
 EXAMPLE = "What is the total supply of USDC on Ethereum?"
+SYMBOL = r"\$?([A-Za-z][A-Za-z0-9]{1,9})"
+NAMED = [re.compile(form, re.I) for form in (   # the places in a question about a supply where the token stands
+    rf"\bsupply\s+(?:of|for)\s+(?:the\s+)?{SYMBOL}\b",
+    rf"(?<![\w$]){SYMBOL}(?:['’]s)?\s+(?:tokens?\s+|coins?\s+)?(?:(?:current|total|circulating|max(?:imum)?)\s+){{0,2}}supply\b",
+    rf"\bhow\s+(?:many|much)\s+{SYMBOL}\s+(?:tokens?\s+|coins?\s+)?(?:exist|are|is|were|was|have|has|did)\b")]
+YES_NO = re.compile(r"(?:^|[.!?:,]\s+)(?:is|are|was|were|does|do|did|has|have)\b", re.I)
+CLAIM = re.compile(r"(?<![\w.,])(\d+(?:,\d{3})*(?:\.\d+)?)\s?(million|billion|trillion|mn|bn)\b|(?<!block )(?<!number )(?<![\w.,])(\d{1,3}(?:,\d{3}){2,})\b", re.I)
+CIRCULATING = re.compile(r"\bcirculating\b|\bin circulation\b", re.I)
+
+
+def named_in(question, listed=None):
+    """The listed symbol that stands where a question about a supply names its token ("the total supply of crvUSD"), or "". Without a list: whatever is written
+    there with two capitals."""
+    return next((m[1] if listed is None else m[1].upper() for form in NAMED for m in form.finditer(question)
+                 if (sum(map(str.isupper, m[1])) > 1 if listed is None else m[1].upper() in listed)), "")
+
+
+def agreed(question, supply):
+    """"Yes" or "No" for a question whether the supply is above, below or equal to a figure it gives, else ""."""
+    if not YES_NO.search(question):
+        return ""
+    if limit := batas.limit(question):
+        return "" if re.match(r"\s*(?:%|percent)", question[limit.end:]) else "Yes" if limit.holds(supply) else "No"
+    if not (claim := CLAIM.search(question)):
+        return ""
+    said, scale = Decimal((claim[1] or claim[3]).replace(",", "")), batas.SCALE.get((claim[2] or "").lower(), 1)
+    return "Yes" if round(supply / scale, max(-said.as_tuple().exponent, 0)) == said else "No"
 
 
 def show(value):
@@ -28,12 +56,13 @@ async def answer(ask, client):
         return missing([f"a chain this service reads ({evm.chains()}); {goal.other_chain} is not one of them"], EXAMPLE, METHOD)
     if goal.address is None:   # a token of the longer list: the parameter by symbol or name, a question only next to a word about tokens
         more = lalu.tokens(goal.chain)
-        symbol = name if (name := lambang.tidy(ask.get("token"))) in more else lambang.written(ask.question, goal.chain)
+        symbol = name if (name := lambang.tidy(ask.get("token"))) in more else lambang.written(ask.question, goal.chain) or named_in(ask.question, more)
         goal = replace(goal, address=more[symbol], symbol=symbol) if symbol else goal
     chain_entry = evm.settings()["chains"][goal.chain]
     if goal.address is None:
         if goal.symbol and goal.symbol.upper() == chain_entry["native"] and not evm.listed(goal.chain).get(goal.symbol.upper()):
             return missing([f"a token contract ({goal.symbol} is the native coin of {goal.chain}; it has no totalSupply() to read)"], EXAMPLE, METHOD)
+        goal = replace(goal, symbol=goal.symbol or named_in(ask.question) or None)
         named = f"{goal.symbol} is not in the token list for {goal.chain}" if goal.symbol else "no token is named"
         return missing([f"the token contract address ({named}; send the 0x address and the chain)"], EXAMPLE, METHOD)
     past = lalu.asked(ask.question, client.now())
@@ -51,6 +80,10 @@ async def answer(ask, client):
     symbol = found.symbol or goal.symbol or "the token"
     head = (f"The total supply of {symbol} on {goal.chain.capitalize()} {'was' if past else 'is'} {show(found.supply)} tokens {lalu.written(past, block)} "
             f"(contract {found.address}, {found.decimals} decimals).")
+    if lead := agreed(ask.question, found.supply):
+        head = f"{lead}, t{head[1:]}"
+    if CIRCULATING.search(ask.question):   # what is in circulation depends on whose holdings are left out
+        head = f"The circulating supply is not read here, only the total: {head.removeprefix(f'{lead}, ')[0].lower()}{head.removeprefix(f'{lead}, ')[1:]}"
     if burned:
         head += f" Of these, {show(burned)} {'sat' if past else 'sit'} at burn addresses and cannot move; they are still counted in totalSupply()."
     if not goal.chain_named:
@@ -60,7 +93,7 @@ async def answer(ask, client):
     limitations = [*(past.note() if past else []),
                    "totalSupply() is what the contract reports; for bridged tokens it counts only the copies on this chain.",
                    "Minting and burning change the figure from block to block."]
-    return reply(head, method=METHOD, confidence="partial" if past and past.vague else "single", value=found.supply,
+    return reply(head, method=METHOD, confidence="partial" if (past and past.vague) or CIRCULATING.search(ask.question) else "single", value=found.supply,
                  unit=f"{symbol} (whole tokens)", fields={"total_supply": found.supply},
                  token=symbol, chain=goal.chain, address=found.address, decimals=found.decimals, raw_total_supply=str(found.raw_supply), block=block,
                  at_burn_addresses=burned, evidence=[reading.evidence(block=block, call="totalSupply(), decimals(), symbol()")], limitations=limitations)

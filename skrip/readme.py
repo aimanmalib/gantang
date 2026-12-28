@@ -30,6 +30,7 @@ def records():
         return json.loads((ROOT / name).read_text(encoding="utf-8"))
     server = yaml.safe_load((ROOT / "deploy" / "compose.yml").read_text(encoding="utf-8"))["services"]["gantang-api"]
     return held(inventori.settings()["file"]) | {"reliability": held(held("config/kebolehpercayaan.json")["record"]), "cpus": server["cpus"],
+                                                 "blind": held(held("config/juri-buta.json")["record"]),
                                                  "watch": held("config/pantau-luar.json")}
 
 
@@ -105,7 +106,19 @@ def reliability(found, language):
     return "\n\n".join(words[part].format(**figures) for part in parts)
 
 
-BLOCKS = {"headline": headline, "node": node, "table": table, "checks": checks, "reliability": reliability}
+def blind(found, language):
+    """What separate review sessions found, round by round, and which services are not claimed for it."""
+    words, held = WORDS["blind"][language], found["blind"]
+    first, *later = held["rounds"]
+    figures = {"each": held["services"][0]["of"], "needed": held["needed"]}
+    parts = [words["first"].format(**figures, **first, day=moment(first["from"], language), below=sum(one["rounds"][0]["right"] < held["needed"] for one in held["services"]))]
+    parts += [words["later"].format(**one, day=moment(one["from"], language)) for one in later]
+    names = ", ".join(f"`{name}`" for name in held["not_claimed"])
+    parts.append(words["end"].format(**figures, passed=held["services_passed"], all=len(held["services"])) + (words["left"].format(names=names) if names else ""))
+    return " ".join(parts)
+
+
+BLOCKS = {"headline": headline, "node": node, "table": table, "checks": checks, "blind": blind, "reliability": reliability}
 
 
 def filled(text, found, language):

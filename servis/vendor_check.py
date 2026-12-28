@@ -2,13 +2,14 @@
 
 import itertools
 import re
+import time
 
-from teras import sekatan, syarikat
+from teras import sekatan, syarikat, tapisan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import services
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = (
     "valid is the answer of VIES, the European Commission's VAT number validation, for the member state in the number's prefix (EU states and Northern "
     "Ireland, XI). The vendor name is compared with the registered name after case, punctuation and legal forms are set aside. The vendor name is also "
@@ -19,7 +20,8 @@ WHY_DISTINCT = "Separates the three checks a buyer needs, says which member stat
 EXAMPLE = "Is IE6388047V a valid VAT number for Google Ireland Limited?"
 NUMBER = re.compile(r"(?<![A-Za-z0-9])(?=([A-Z]{2})[\s.-]?([0-9A-Z](?:[0-9A-Z]|[\s.-](?=\d)){1,14})(?![0-9A-Za-z]))")  # overlapping: "IS IE63..." finds IE
 DUTCH = re.compile(r"(?<![A-Za-z0-9])NL[\s.-]?((?:\d[\s.-]?){9}B[\s.-]?\d{2})(?![0-9A-Za-z])")  # written with dots or spaces, also before the B: NL 8590.48.313.B01
-FOR = re.compile(r"\b(?:for|vendor|supplier|company|of)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
+FOR = re.compile(r"\b(?:for|vendor|supplier|company|of|belong(?:s|ing)? to|registered to)\s+([A-Z0-9][\w&'.,-]*(?:\s+(?:[A-Z0-9&][\w&'.,-]*|de|der|la|of|and|und|et))*)")
+SCREENED = re.compile(r"\bis\s+([A-Z0-9][\w&'.-]*(?:\s[A-Z0-9&][\w&'.-]*){0,6})\s(?:on|under|sanctioned)\b")  # "and is Siemens AG on any sanctions list?"
 LABELLED = r"(?:VAT|TVA|BTW|MwSt|USt-IdNr)\b"
 BESIDE = re.compile(r"(?<![\w&'.-])([A-Z0-9][\w&'.-]{0,40}(?:\s{1,3}(?:[A-Z&][\w&'.-]{0,40}|de|der|la|of|and|und|et)){0,6})[\"”]?\s{0,3},?\s{0,3}"
                     rf"\(?(?:(?:with\s{{1,3}}|has\s{{1,3}})?(?:the\s{{1,3}})?(?:EU\s{{1,3}})?{LABELLED}|[A-Z]{{2}}\d{{8}})")
@@ -45,7 +47,7 @@ def vendor_of(ask):
         name = " ".join(itertools.takewhile(lambda word: not vat_of(word, ask.options), words)).rstrip(".,?")
         if name and not vat_of(name, ask.options):
             return name
-    for form in (LISTED, BESIDE):
+    for form in (LISTED, BESIDE, SCREENED):
         for found in form.finditer(ask.question):
             words = list(itertools.dropwhile(lambda word: word in ask.options["not_names"], found[1].split()))
             if words and not vat_of(" ".join(words), ask.options):
@@ -62,6 +64,18 @@ def compared(vendor, registered):
         return "same"
     short, long = sorted((set(ours), set(theirs)), key=len)
     return "similar" if short and (short <= long or ours[0] == theirs[0]) else "different"  # "Amazon EU" and "Amazon Europe Core" start alike
+
+
+async def asked_of_vies(client, country, number, rule):
+    """The reading of VIES. When too many ask it at once it refuses with status 200, and a moment later it answers: it is asked again, past the cache, while there is time."""
+    started = time.monotonic()
+    held = await client.fetch("vies", path=f"/{country}/vat/{number}")
+    for pause in rule["busy_pauses_s"]:
+        if held.json().get("userError", "") not in rule["busy_states"] or time.monotonic() - started > rule["busy_last_try_s"]:
+            break
+        await client._pause(pause)
+        held = await client.fetch("vies", path=f"/{country}/vat/{number}", fresh=True)
+    return held
 
 
 async def screened(client, vendor):
@@ -92,7 +106,7 @@ async def answer(ask, client):
             fields={"vendor": vendor or None, "vat_number": vat, "valid": None, "registered_name": None, "registered_address": None},
             limitations=limits,
         )
-    held = await client.fetch("vies", path=f"/{country}/vat/{number}")
+    held = await asked_of_vies(client, country, number, rule)
     body = held.json()
     state = body.get("userError", "")
     if state not in ("VALID", "INVALID", "INVALID_INPUT"):
@@ -101,12 +115,14 @@ async def answer(ask, client):
     name = None if str(body.get("name", "")).strip("- ") == "" else " ".join(body["name"].split())
     address = None if str(body.get("address", "")).strip("- ") == "" else ", ".join(line.strip() for line in body["address"].splitlines() if line.strip())
     evidence = [held.evidence(request_date=body.get("requestDate"))]
+    year = tapisan.past_year(ask.question, client.now().year)
+    lead = f"Cannot tell for {year}: VIES answers for the day of the check only. Today " if year else ""
     if not valid:
         return reply(
-            f"{vat} is not a valid VAT number: VIES ({country}) has no active registration for it on {str(body.get('requestDate', ''))[:10]}.",
+            f"{lead}{vat} is not a valid VAT number: VIES ({country}) has no active registration for it on {str(body.get('requestDate', ''))[:10]}.",
             verdict="invalid",
             method=METHOD,
-            confidence="single",
+            confidence="partial" if year else "single",
             fields={"vendor": vendor or None, "vat_number": vat, "valid": False, "registered_name": None, "registered_address": None},
             evidence=evidence,
             limitations=limits,
@@ -114,8 +130,11 @@ async def answer(ask, client):
     same = compared(vendor, name)
     hits, lists = await screened(client, vendor) if vendor else (None, "no vendor name was given")
     parts = [
-        f"{vat} is a valid VAT number in VIES ({country})" + (f", registered to {name.rstrip('.')}" if name else ", but this member state does not share the registered name")
+        f"{lead}{vat} is a valid VAT number in VIES ({country})"
+        + (f", registered to {name.rstrip('.')}" if name else ", but this member state does not share the registered name")
     ]
+    if address and re.search(r"\b(?:address|where|located)\b", ask.question, re.I):
+        parts.append(f"registered address: {address}")
     if same == "same":
         parts.append(f"the name matches {vendor}")
     elif same == "similar":
@@ -131,7 +150,7 @@ async def answer(ask, client):
     else:
         parts.append(f"sanctions were not screened ({lists})")
     verdict = "sanctions_match" if hits else "name_differs" if same == "different" else "verified" if same == "same" and hits is not None else "valid"
-    confidence = "single" if verdict in ("verified", "sanctions_match", "name_differs") else "partial"
+    confidence = "single" if not year and verdict in ("verified", "sanctions_match", "name_differs") else "partial"
     return reply(
         ". ".join(part[0].upper() + part[1:] for part in parts) + ".",
         verdict=verdict,

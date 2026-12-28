@@ -22,9 +22,15 @@ SIZES = {32: ["md5"], 40: ["sha1"], 56: ["sha224"], 64: ["sha256", "sha3_256"], 
 TITLES = {"md5": "MD5", "sha1": "SHA-1", "sha224": "SHA-224", "sha256": "SHA-256", "sha3_256": "SHA3-256", "sha384": "SHA-384", "sha512": "SHA-512"}
 WEAK = {"md5", "sha1"}
 SIGNATURE = re.compile(r"\bsignature\b(?:\s*\((?:base64|hex)\))?\s*(?:is|=|:)?\s*[\"'`]?((?:0x)?[A-Za-z0-9+/_-]{60,}={0,2})", re.I)
+# "It came with an RSA signature (PKCS#1 v1.5, SHA-256), base64: ...": words between the noun and the value; and the lines or groups that a long value is broken into.
+LOOSE_SIGNATURE = re.compile(r"\bsignature\b[^\"“”]{0,80}?(?<![\w+/=.-])((?:0x)?[A-Za-z0-9+/_-]{80,}={0,2}|[A-Za-z0-9+/]{60,79}(?=\s+[A-Za-z0-9+/]{16}))(?![\w.])", re.I)
+MORE_LINES = re.compile(r"\s+([A-Za-z0-9+/]{16,}={0,2}|[A-Za-z0-9+/]{1,15}={1,2})(?![\w+/=.:-])")
 RAW_KEY = re.compile(r"\bpublic\s+key\b(?:\s*\((?:hex|ed25519)\))?\s*(?:is|=|:)?\s*[\"'`]?(?:0x)?([0-9a-fA-F]{64})(?![0-9a-fA-F])", re.I)
 CONTENT = [re.compile(rf"\b(?:text|document|content|contents|message|string|file)\b[^\"“'`\n]{{0,40}}{mark}", re.I | re.S)
            for mark in (r'"([^"]+)"', r"“([^”]+)”", r"`([^`]+)`", r"'([^'\n]+)'(?!\w)")]
+# One quoted passage of several words, after a colon or a word for a piece of writing: read as the text only when a hash or a signature comes with it.
+PASSAGE = re.compile(r"(?::|\b(?:reads?|says?|saying|states?|stating|instruction|letter|notice|statement|order|invoice|note|e-?mail|receipt|contract|memo|clause|sentence|"
+                     r"certificate|deed|offer|words?)\b[^\"“”`\n]{0,40})\s*(?:\"([^\"]+)\"|“([^”]+)”)", re.I)
 JWS_HASH = {"256": hashes.SHA256, "384": hashes.SHA384, "512": hashes.SHA512}
 
 
@@ -39,6 +45,14 @@ def content_of(text):
     """The document text written in quotes after a word such as "document" or "text", exactly as given; None when there is none."""
     found = [(m.start(), m.group(1)) for pattern in CONTENT if (m := pattern.search(text)) and not HEX.fullmatch(m.group(1).strip())]
     return min(found)[1] if found else None
+
+
+def passage_of(text):
+    """The one quoted passage of a question that gives a hash or a signature with it, though no word such as "document" stands before it; None when unsure."""
+    bare = PEM.sub(" ", text)
+    found = [match.group(1) or match.group(2) for match in PASSAGE.finditer(bare)]
+    found = list(dict.fromkeys(part for part in found if len(part.split()) > 2 and not HEX.fullmatch(part.strip())))
+    return found[0] if len(found) == 1 and (signature_bytes(bare) or claimed_hashes(bare.replace(found[0], " "))) else None
 
 
 def claimed_hashes(text):
@@ -133,10 +147,15 @@ def key_name(key):
 
 
 def signature_bytes(text):
-    match = SIGNATURE.search(PEM.sub(" ", text))
+    text = PEM.sub(" ", text)
+    match = SIGNATURE.search(text)
+    if not match:
+        match = next((held for held in LOOSE_SIGNATURE.finditer(text) if not re.fullmatch(r"(?:0x)?[0-9a-fA-F]{1,128}|eyJ.*", held.group(1))), None)
     if not match:
         return None
-    raw = match.group(1).removeprefix("0x")
+    raw, at = match.group(1).removeprefix("0x"), match.end(1)
+    while not raw.endswith("=") and (more := MORE_LINES.match(text, at)):
+        raw, at = raw + more.group(1), more.end()
     if re.fullmatch(r"[0-9a-fA-F]+", raw) and len(raw) % 2 == 0:
         return bytes.fromhex(raw)
     try:
@@ -153,7 +172,13 @@ def signature_check(text, data, key):
         return Check("signature", None, "a signature is given, but no readable public key to check it with")
     if data is None:
         return Check("signature", None, "a signature and a key are given, but not the signed text in quotes")
+    if isinstance(key, rsa.RSAPublicKey) and len(signature) != (key.key_size + 7) // 8:
+        return Check("signature", None, f"the signature has {len(signature)} bytes and this key makes {(key.key_size + 7) // 8}, so it is cut short or belongs to another key")
     result = signed_by(key, signature, data)
+    if result is False and not isinstance(key, ed25519.Ed25519PublicKey):   # SHA-256 is the usual hash of a signature, not the only one
+        result = any(signed_by(key, signature, data, how) for how in (hashes.SHA384, hashes.SHA512))
+        if not result and re.search(r"\b(?:sha-?1|md5)(?:\s?with\s?rsa|\b[^.?!\n]{0,40}\bsignature)|\bsignature\b[^.?!\n]{0,40}\b(?:sha-?1|md5)\b", text, re.I):
+            return Check("signature", None, "the signature is said to use SHA-1 or MD5, which are broken and not checked here")
     return Check("signature", result, f"the {key_name(key)} signature {'verifies' if result else 'does not verify'} with the key given" if result is not None
                  else "the key type is not one this service checks")
 

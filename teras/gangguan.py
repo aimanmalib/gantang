@@ -15,11 +15,38 @@ WORDS = {word: value for value, word in enumerate("two three four five six seven
 WORD = r"(?:" + "|".join(WORDS) + r"|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|ninety|hundred)"
 DAYS = r"\b\d{1,4}[- ]?(?:day|week)s?\b"
 MONTH_YEAR = r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(?:19|20)\d\d\b"
-KNOWN = [tarikh.DATE, tempoh.QUARTER, tempoh.LAST, re.compile(MONTH_YEAR, re.I), re.compile(r"(?<![\w.,])(?:19|20)\d\d(?![\w.,]*\d|\s*" + UNIT + ")", re.I),
+HALF_YEAR = re.compile(r"\b(?:first|second|1st|2nd)\s+half\s+of\s+(?:FY\s*)?(?:19|20)\d\d\b", re.I)
+KNOWN = [tarikh.DATE, HALF_YEAR, tempoh.QUARTER, tempoh.LAST, re.compile(MONTH_YEAR, re.I), re.compile(r"(?<![\w.,])(?:19|20)\d\d(?![\w.,]*\d|\s*" + UNIT + ")", re.I),
          re.compile(r"\d+(?:\.\d+)?\s*%"), re.compile(rf"\b{WORD}\s+nines\b", re.I), re.compile(DAYS, re.I)]   # read elsewhere: dates, periods, targets
 NEAR = r"(?:\s+(?!(?:in|over|during|within|for)\b)\w+)"   # "50 minutes over a 30-day month" is a total, not a rate
 RATE = re.compile(rf"\b{UNIT}(?:{NEAR}{{0,2}}\s+(?:every|each|daily|weekly|hourly|(?:a|an)\s+(?:day|week|hour|night|month))|{NEAR}?\s+per)\b", re.I)
 EACH = re.compile(r"\b(?:each|apiece)\b", re.I)
+HOURS, MINUTES = r"(?:hours?|hrs?|h)\b", r"(?:minutes?|mins?|m)\b"
+SPAN = rf"(?<![\w.,-])(?:{FIGURE}\s*{HOURS}(?:\s+{FIGURE}\s*{MINUTES})?|{FIGURE}\s*{MINUTES})"
+UPKEEP = r"(?:(?:planned|scheduled)\s+(?:maintenance|downtime|work|outages?)|maintenance)"
+UPKEEP_TIME = re.compile(rf"({SPAN})\s+(?:(?:of|for|was|were)\s+)?(?:an?\s+)?{UPKEEP}\b|\b{UPKEEP}\s+(?:windows?\s+)?(?:of|took|lasted|for|was|:)\s+({SPAN})", re.I)
+UPKEEP_OUT = re.compile(rf"\b{UPKEEP}[^.?!]{{0,40}}?\b(?:(?:does|do|is|are)(?:\s+not|n['’]t)\s+(?:count\w*|included)|not\s+counted|(?:is|are)\s+(?:excluded|exempt))"
+                        r"(?:\s+as\s+downtime)?"
+                        rf"|\b(?:exclud(?:es|ing|ed)|except(?:\s+for)?|(?:not|without)\s+counting)\s+(?:any\s+|all\s+|the\s+)?{UPKEEP}\b", re.I)
+INSIDE = re.compile(r"\b(?:including|incl\.?|of\s+which|of\s+those)\s*$", re.I)
+SPLIT_TIME = re.compile(rf"{HOURS}\s+and\s*$", re.I)
+
+
+def without_upkeep(text, rule):
+    """(text, minutes left out, minutes of them that lie inside a stated total) when the text says that maintenance is no downtime: the maintenance
+    times and the clause that excludes them are blanked. Otherwise the text as it is."""
+    clause, times = UPKEEP_OUT.search(text), list(UPKEEP_TIME.finditer(text))
+    if not clause or any(SPLIT_TIME.search(text[:m.start()]) for m in times):   # "2 hours and 30 minutes of maintenance" can be one time or two
+        return text, Decimal(0), Decimal(0)
+    out = inside = Decimal(0)
+    for m in times:
+        minutes = downtime(m[1] or m[2], rule).minutes or Decimal(0)
+        out += minutes
+        inside += minutes if INSIDE.search(text[:m.start()]) else 0
+    blank = list(text)
+    for m in (clause, *times):
+        blank[m.start():m.end()] = " " * (m.end() - m.start())
+    return "".join(blank), out, inside
 
 
 class Reading(NamedTuple):

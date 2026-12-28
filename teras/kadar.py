@@ -43,8 +43,9 @@ async def ecb(client):
             for code, value in {**per_euro, "EUR": Decimal(1)}.items() if code != "USD"}
 
 
-async def bank_of_canada(client):
-    reading = await client.fetch("bank-of-canada")
+async def bank_of_canada(client, dates=""):
+    """The newest daily averages, or with `dates` the last ones inside a span of days."""
+    reading = await client.fetch("bank-of-canada", path=dates)
     try:
         latest = max((row for row in reading.json()["observations"] if "FXUSDCAD" in row), key=lambda row: row["d"])
         per_cad = {key[2:5]: Decimal(cell["v"]) for key, cell in latest.items() if key != "d"}  # Canadian dollars per unit
@@ -53,6 +54,12 @@ async def bank_of_canada(client):
         raise SourceDown(f"{reading.label} returned something unreadable") from None
     return {code: Rate(value / dollar, "central-bank", "Bank of Canada daily average", latest["d"], reading.evidence(as_of=latest["d"]))
             for code, value in {**per_cad, "CAD": Decimal(1)}.items()}
+
+
+async def on_day(client, day, back):
+    """{code: Rate} of the last working day up to `day`, at most `back` days earlier. An empty `recent` takes the place of the one in the configured address,
+    because the bank refuses dates beside a number of recent days."""
+    return await bank_of_canada(client, f"&recent=&start_date={day - dt.timedelta(days=back)}&end_date={day}")
 
 
 async def riksbank(client):

@@ -3,11 +3,11 @@
 import re
 from decimal import ROUND_CEILING, Decimal
 
-from teras import stok
+from teras import arah, stok
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
@@ -15,6 +15,14 @@ METHOD = (
 )
 WHY_DISTINCT = "Works out on hand, available and stock position step by step and shows the sum, instead of repeating the first number in the record."
 COVER = re.compile(r"\bdays\s+(?:of|worth)\b|\bhow\s+(?:long|many\s+days)\b|\bcover\b", re.I)
+ASKS = (  # what the question sentence wants to know first, tried in this order
+    ("order", re.compile(r"\bhow\s+(?:many|much)\b(?:(?!\band\b)[^?]){0,60}?\b(?:re-?order|should\s+(?:we|i)\s+(?:order|buy))\b", re.I)),
+    ("reorder", re.compile(r"\b(?:re-?order(?!\s+(?:point|level))|replenish|order\s+more|(?:place|raise)\s+an?\s+order)\b", re.I)),
+    ("count", re.compile(r"\b(?:discrepanc\w+|variance|(?:count|system)\b[^?]*\b(?:match|agree|differ)\w*)\b", re.I)),
+    ("needed", re.compile(r"\b(?:fill|fulfil+|supply|cover|ship|enough|sufficient)\b", re.I)),
+    ("available", re.compile(r"\b(?:how\s+(?:many|much)|what(?:\s+is|['’]s))\b(?![^?]*\bon[- ]hand\b)[^?]*"
+                             r"\b(?:available|free|left\s+to\s+(?:sell|promise)|(?:can|could)\s+(?:we|i)\s+(?:sell|promise))\b", re.I)),
+)
 EXAMPLE = "SKU AB-1042 in Warehouse 3: 500 units on hand, 120 allocated, 200 on order, reorder point 400. How many are available and should we reorder?"
 SHOWN = {"received": "+ {} received", "returned": "+ {} returned", "shipped": "− {} shipped"}
 STOCK = ("on_hand", "counted", "system", "received", "returned", "shipped")
@@ -78,8 +86,34 @@ def needed(held, found):
         return ""
     short = want - found["available"]
     if short <= 0:
-        return f" The {plain(want)} units needed can be supplied from available stock ({plain(-short)} left)."
-    return f" The {plain(want)} units needed cannot be supplied in full: {plain(short)} short."
+        return f"The {plain(want)} units needed can be supplied from available stock ({plain(-short)} left)."
+    return f"The {plain(want)} units needed cannot be supplied in full: {plain(short)} short."
+
+
+def wanted_first(question, said):
+    """The key of the sentence that answers what is asked first, or None; `said` holds the sentences this answer can give."""
+    put = arah.asked(question)
+    hits = [(match.start(), rank, key) for rank, (key, pattern) in enumerate(ASKS) if said.get(key) and (match := pattern.search(put))]
+    return min(hits)[2] if hits else None
+
+
+def in_order(question, lead, said):
+    """The answer with the asked fact in its first sentence. `said` = {what it answers: (sentence there, the same sentence as an opening)}."""
+    key = wanted_first(question, {name: pair[1] for name, pair in said.items()})
+    rest = [there for name, (there, _) in said.items() if there and name != key and (key, name) != ("order", "reorder")]
+    return " ".join(part for part in ([said[key][1], lead, *rest] if key else [lead, *rest]) if part)
+
+
+def facing(text):
+    """A sentence about the units needed, opened with yes or no."""
+    return f"{'No' if 'cannot' in text else 'Yes'}, {text[0].lower()}{text[1:]}" if text else ""
+
+
+def order_first(plan, held):
+    """The opening for "how many should we order?"."""
+    if not plan or not plan[3]:
+        return plan[0] if plan else ""
+    return f"Order {plain(plan[3])} units to reach the target of {plain(held['target'])}: {plan[0].split(': ', 1)[1].split(';')[0]}."
 
 
 def lasts(text, held, found):
@@ -95,10 +129,10 @@ def counted(held, rule):
     gap = held["counted"] - book
     share = abs(gap) * 100 / book
     if gap == 0:
-        return " The count agrees with the system."
+        return "The count agrees with the system."
     size = "within" if share <= rule["count_gap_pct"] else "more than"
     return (
-        f" The count is {plain(abs(gap))} {'below' if gap < 0 else 'above'} the system figure of {plain(book)} ({share:.1f} %, {size} the {rule['count_gap_pct']} % allowed)."
+        f"The count is {plain(abs(gap))} {'below' if gap < 0 else 'above'} the system figure of {plain(book)} ({share:.1f} %, {size} the {rule['count_gap_pct']} % allowed)."
     )
 
 
@@ -148,7 +182,12 @@ async def answer(ask, client):
         free = found["available"] != found["quantity"]
         left = plain(found["available"]) if found["available"] > 0 else "none"
         lead = lasts(text, held, found) + f"{plain(found['quantity'])} units of {item} are on hand{where}" + (f", {left} of them available" if free else "") + "."
-        body = lead + (f" Worked out: {'; '.join(parts)}." if parts else "") + needed(held, found) + counted(held, ask.options) + (f" {plan[0]}" if plan else "")
+        sums = f"Worked out: {'; '.join(parts)}." if parts else ""
+        can, count, turn = needed(held, found), counted(held, ask.options), plan[0] if plan else ""
+        spare = f"{left} units of {item} are available{where}, out of {plain(found['quantity'])} on hand.".replace("none units", "No units", 1) if free else ""
+        said = {"needed": (can, facing(can)), "count": (count, count), "available": ("", spare), "order": ("", order_first(plan, held)), "reorder": (turn, turn)}
+        told = wanted_first(text, {key: pair[1] for key, pair in said.items()}) == "available"   # its opening names the units on hand too
+        body = in_order(text, " ".join(part for part in ("" if told else lead, sums) if part), said)
     else:
         plan, held = None, {}
         body = (
@@ -164,7 +203,10 @@ async def answer(ask, client):
         if want is not None:
             most = max(known, key=lambda name: known[name]["available"])
             alone = f"{most} alone has {plain(known[most]['available'])}, {'enough' if known[most]['available'] >= want else 'not enough'}"
-            body += needed({"needed": want}, total) + f" {alone}."
+            can = needed({"needed": want}, total)
+            single = re.search(r"\b(?:single|one)\s+(?:warehouse|depot|location|site|store)\b", arah.asked(text), re.I)
+            first = f"{'No' if 'not enough' in alone else 'Yes'}, {alone}." if single else facing(can)
+            body = in_order(text, body, {"needed": (f"{can} {alone}.", first + (f" {can}" if single else f" {alone}."))})
     negative = any(found["quantity"] < 0 for found in known.values())
     if negative:
         body += " More units are said to have left than were there, so a figure is missing or was misread."

@@ -143,3 +143,15 @@ def test_the_mark_of_the_page_is_the_logo():
 
 def test_words_of_the_file_are_json():
     assert json.loads((readme.ROOT / "config" / "readme.json").read_text(encoding="utf-8")) == readme.WORDS
+
+
+@pytest.mark.parametrize("language", ["en", "ms"])
+def test_the_blind_check_names_who_fell_short_and_counts_each_round(language):
+    other = copy.deepcopy(FOUND)
+    held = {"right": 2, "rounds": [{"right": 1}]}
+    other["blind"] = {"needed": 4, "services_passed": 0, "not_claimed": ["alpha"], "services": [held | {"of": 5}],
+                      "rounds": [{"round": n, "services": 1, "questions": 5, "right": n, "from": "2026-12-28T12:00:00+00:00"} for n in (1, 2)]}
+    said = readme.blind(other, language)
+    assert "`alpha`" in said and all(figure in said for figure in ({"en": ("1 of 5", "2 of 5", "0 of 1"), "ms": ("1 daripada 5", "2 daripada 5", "0 daripada 1")}[language]))
+    other["blind"]["not_claimed"] = []
+    assert "`" not in readme.blind(other, language)

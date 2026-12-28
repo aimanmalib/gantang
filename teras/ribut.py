@@ -1,4 +1,4 @@
-"""Storms: figures and warnings stated in a question, the past window it asks about, and the warnings that were in force then."""
+"""Storms: figures and warnings stated in a question, and the past window it asks about."""
 
 import datetime as dt
 import re
@@ -15,7 +15,6 @@ RANGE = rf"{FIGURE}(?:\s*(?:-|to)\s*{FIGURE})?{SPEED}"
 GUST = re.compile(rf"\b(?:gust|wind)\w*\b[^.?!;\d]{{0,40}}{RANGE}|{RANGE}\s+(?:\w+\s+){{0,2}}(?:gust|wind)", re.I)
 RAIN = re.compile(rf"\b(?:rain|precipitation|downpour)\w*\b[^.?!;\d]{{0,40}}{FIGURE}{DEPTH}|{FIGURE}{DEPTH}\s+(?:of\s+)?(?:\w+\s+)?(?:rain|precipitation)", re.I)
 LIMIT = re.compile(r"\b(?:exceed\w*|above|over|more\s+than|at\s+least|below|under|less\s+than|stronger\s+than|reach\w*|threshold\w*|limit\w*)\b", re.I)
-KIND = r"((?:[a-z]+\s+){0,3}?)(warning|watch|advisory|alert)(?:s|es)?\b"
 NAMED = re.compile(r"\b((?:[A-Z][a-z]+\s+){1,3}(?:Warning|Watch|Advisory))\b")
 ASSERTED = re.compile(r"^\W*(?:\w+\s+){0,3}?(?:is|was|are|remains?|has\s+been|have\s+been)?\s*(?:now\s+|currently\s+)?(?:in\s+(?:effect|force|place)|active|issued)\b", re.I)
 
@@ -110,33 +109,3 @@ def span(client, start, end):
     """(source, dates to ask for): the forecast address keeps its own recent past, the historical analysis everything older."""
     recent = (client.now().date() - end.date()).days <= cuaca.settings()["analysis_lag_days"]
     return "open-meteo" if recent else "open-meteo-archive", {"start_date": start.date().isoformat(), "end_date": end.date().isoformat()}
-
-
-async def past_warnings(client, place, start, end, rule):
-    """([{event}] in force at a point during a past window, reading) from the archive of the Iowa Environmental Mesonet. A row that ends before it starts was withdrawn.
-    The archive lists warnings by the day of issue, so it is asked for the days before the window as well."""
-    earlier = dt.timedelta(days=rule["issued_back_days"])
-    reading = await client.fetch("iem-warnings", params={"lat": round(place.lat, 3), "lon": round(place.lon, 3), "sdate": (start - earlier).date().isoformat(),
-                                                         "edate": (end + dt.timedelta(days=1)).date().isoformat()})
-    found = {}
-    for row in reading.json().get("events") or []:
-        begins, ends = cuaca.utc(row["issue"]), cuaca.utc(row["expire"])
-        if begins < ends and begins < end and ends > start and counts(row["name"], rule):
-            found[row["name"]] = {"event": row["name"], "severity": None}
-    return list(found.values()), reading
-
-
-def event_asked(text):
-    """The kind of warning a yes/no question is about: "tornado warning", "storm alert"; None when it asks for the risk."""
-    if held := re.match(rf"\W*(?:is|are|was|were)\s+(?:there\s+)?(?:an?\s+|any\s+|the\s+)?(?:active\s+|official\s+|current\s+)?{KIND}", text, re.I):
-        return " ".join(f"{held[1]}{held[2]}".lower().split())
-    return None
-
-
-def answers(kind, event):
-    """Whether a warning in force is one of the kind asked. "Alert", and a plain "storm warning" or "weather warning", take every storm warning."""
-    *what, last = kind.split()
-    if last != "alert" and last not in event.lower():
-        return False
-    return not [word for word in what if word not in ("storm", "weather", "severe", "nws")] or " ".join(what) in event.lower()
-

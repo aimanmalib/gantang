@@ -14,8 +14,10 @@ SENDS = re.compile(r"\.call\s*\{[^}]*\bvalue\s*:|\.call\.value\s*\(")
 CALLS = re.compile(r"\.call\s*[({]|\.call\.value\s*\(|\.send\s*\(")
 STATE = re.compile(r"\b[A-Za-z_]\w*(?:\s*\[[^\];]*\])+(?:\.\w+)?\s*(?:[-+*/]?=(?!=)|--|\+\+)|\bdelete\s+\w+\s*\[|(?:--|\+\+)\s*\w+\s*\[")
 CHECKED = re.compile(
-    r"\bmsg\.sender\s*(?:==|!=)|(?:==|!=)\s*(?:payable\s*\(\s*)?msg\.sender|\b_?(?:check(?:Owner|Role)|only\w+|authorize\w*|requireAuth)\s*\(|\bhasRole\s*\(|\[\s*msg\.sender\s*\]"
+    r"\bmsg\.sender\s*(?:==|!=)|\btx\.origin\s*(?:==|!=)|(?:==|!=)\s*tx\.origin\b|\b_msgSender\s*\(\s*\)\s*(?:==|!=)|(?:==|!=)\s*_msgSender\s*\(|"
+    r"\b_?(?:is|has|can|check|auth)\w*\s*\(\s*(?:\w+\s*,\s*)?(?:msg\.sender|_msgSender\s*\(\s*\))\s*\)|(?:==|!=)\s*(?:payable\s*\(\s*)?msg\.sender|\b_?(?:check(?:Owner|Role)|only\w+|authorize\w*|requireAuth)\s*\(|\bhasRole\s*\(|\[\s*msg\.sender\s*\]"
 )
+NO_CONTRACT = re.compile(r"\bmsg\.sender\s*(?:==|!=)\s*tx\.origin\b|\btx\.origin\s*(?:==|!=)\s*msg\.sender\b")   # keeps contracts out; says nothing about who may call
 PLAIN = re.compile(
     r"\breturns\s*\([^)]*\)|\boverride\s*(?:\([^)]*\))?|\b(?:public|external|payable|virtual)\b|\s"
 )  # what is left of a head after these is a modifier
@@ -88,7 +90,9 @@ def is_open(function):
     """Anybody can call it, and nothing in it looks at who does. Any modifier counts as a check, because its text may stand in another file. Before Solidity 0.5 a
     function without a visibility was public."""
     return (
-        not re.search(r"\b(?:internal|private|view|pure|constant)\b", function.head) and not PLAIN.sub("", function.head) and not CHECKED.search(function.body)
+        not re.search(r"\b(?:internal|private|view|pure|constant)\b", function.head)
+        and not PLAIN.sub("", function.head)
+        and not CHECKED.search(NO_CONTRACT.sub(" ", function.body))
     )
 
 

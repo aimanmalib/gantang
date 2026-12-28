@@ -2,12 +2,12 @@
 
 import re
 
-from teras import tambang
+from teras import arah, tambang
 from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = (
     "The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR "
     "259.5(b)(4), a booking "
@@ -28,8 +28,9 @@ def day_rule(found, rule):
 
 def no_help(found, rule):
     if found["since"] is not None and found["since"] > rule["free_cancel_hours"]:
-        return f"The US 24-hour rule does not help, because {found['since']:g} hours have passed since booking."
-    return f"The US 24-hour rule does not help, because departure is {found['until']:g} days away and it needs at least {rule['free_cancel_days']}."
+        return f"The US 24-hour rule does not help, because {found['since_said'] or f'{found['since']:g} hours have passed since booking'}."
+    return (f"The US 24-hour rule does not help, because {found['until_said'] or f'departure is {found['until']:g} days away'} and it needs at least "
+            f"{rule['free_cancel_days']}.")
 
 
 def money(value, currency):
@@ -71,8 +72,8 @@ def decide(found, rule):
         return (
             True,
             (
-                f"Yes, it can be cancelled for a full refund{where}: it was booked {found['since']:g} hours ago, inside the 24-hour window, and departure is "
-                f"{found['until']:g} days away "
+                f"Yes, it can be cancelled for a full refund{where}: {found['since_said'] or f'it was booked {found['since']:g} hours ago'}, inside the 24-hour window, "
+                f"and {found['until_said'] or f'departure is {found['until']:g} days away'} "
                 f"(at least {rule['free_cancel_days']} are needed). This US rule (14 CFR 259.5) applies even to a non-refundable fare."
             ),
             sure,
@@ -156,6 +157,8 @@ async def answer(ask, client):
         )
     if asks_change(ask.question) and extra and not regulation:
         sentence = f"{extra.pop()}. {sentence}"
+    if lead := figure_first(arah.asked(ask.question), refundable, regulation, left, fare, cancel, currency):
+        sentence = f"{lead}. {arah.plain_lead(sentence)}"
     if basis:
         extra.append(
             f"The fare basis code {basis.group(1).upper()} is a label; its rules are in the airline's fare notes, which are not public, so nothing is read from the code"
@@ -208,6 +211,21 @@ async def answer(ask, client):
             "Tickets bought through a travel agency can have the agency's own rules.",
         ],
     )
+
+
+BACK = re.compile(r"\bhow\s+much\b[^?]*\b(?:back|refund\w*|returned)\b|\bwhat\s+(?:is|will\s+be|would\s+be|amount\s+is)\s+(?:refunded|the\s+refund)\b", re.I)
+FEE = re.compile(r"\b(?:how\s+much|what)\s+(?:is|are|would|will)\s+(?:be\s+)?(?:the|my)\s+(?:cancel\w*|refund)\s+(?:fee|penalty|charge)\b", re.I)
+
+
+def figure_first(asked, refundable, regulation, left, fare, cancel, currency):
+    """The amount that a "how much" question asks for, or "": what comes back, or the cancellation fee."""
+    if FEE.search(asked) and cancel is not None:
+        return f"The cancellation fee is {money(cancel, currency)}"
+    if not BACK.search(asked):
+        return ""
+    if refundable and regulation and fare is not None:
+        return f"{money(fare, currency)}, the whole fare, comes back"
+    return f"{money(left, currency)} comes back" if left is not None else ""
 
 
 def asks_change(question):

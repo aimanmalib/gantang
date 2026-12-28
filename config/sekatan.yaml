@@ -17,3 +17,24 @@ lists:  # entries_min: fewer entries than this means a truncated file, and the o
 # Dropped from both ends of a company name, together with the suffixes in config/syarikat.yaml ("Gazprombank Joint Stock Company" = "Gazprombank").
 legal_forms: [joint stock company, public joint stock company, open joint stock company, closed joint stock company, limited liability company, joint stock commercial bank,
               pjsc, ojsc, cjsc, jsc, pao, oao, zao, ooo, ao, fze, fzco, fzc, dmcc, wll]
+# Lists a question can ask about. A name counts only where the question speaks of a list ("the EU sanctions list", "debarred by the World Bank"), so "Acme from the UK" limits nothing.
+asked:   # read; `labels` are the list names in the summary. The first one is part of the second.
+  - {name: the OFAC SDN List, words: "SDN|Specially Designated Nationals", labels: [OFAC SDN List]}
+  - {name: the US (OFAC) lists, words: "OFAC|(?-i:US|USA)|U\\.S\\.|United States|American|(?<!HM )Treasury", labels: [OFAC SDN List, OFAC Consolidated (non-SDN) List]}
+  - {name: the EU list, words: "EU|E\\.U\\.|European Union|European", labels: [EU financial sanctions]}
+  - {name: the UK list, words: "UK|U\\.K\\.|United Kingdom|British|OFSI|HMT|HM Treasury|FCDO", labels: [UK Sanctions List, UK Sanctions List (UN designation)]}
+  - {name: the UN list (as the UK list carries it), words: "UN|U\\.N\\.|UNSC|United Nations|Security Council", labels: [UK Sanctions List (UN designation)]}
+not_read:
+  - {name: the World Bank's debarment list, words: "World Bank(?: Group)?"}
+  - {name: the debarment list of another development bank, words: "Asian Development Bank|ADB|African Development Bank|AfDB|EBRD|Inter-American Development Bank|IDB|IADB"}
+  - {name: the US Entity List, words: "(?-i:Entity List)|(?-i:BIS)|Commerce Department"}
+  - {name: the US federal exclusions (SAM.gov), words: "SAM\\.gov|(?-i:SAM)"}
+  - {name: the Swiss list, words: "Swiss|Switzerland|(?-i:SECO)"}
+  - {name: the Canadian list, words: "Canad(?:a|ian)|OSFI"}
+  - {name: the Australian list, words: "Australian?|DFAT"}
+  - {name: the Japanese list, words: "Japan(?:ese)?"}
+  - {name: the Ukrainian list, words: "Ukrain(?:e|ian)|NSDC"}
+  - {name: Interpol's notices, words: "Interpol"}
+  - {name: the FBI's wanted list, words: "(?-i:FBI)"}
+  - {name: a list of politically exposed persons, words: "(?-i:PEPs?)|politically exposed(?: persons?)?"}
+always_a_list: '(?<![\w-])(?:OFAC|SDN|OFSI|HMT|HM Treasury|SAM\.gov|(?-i:Entity List|PEPs?)|politically exposed)(?![\w-])'   # these name a list wherever they stand

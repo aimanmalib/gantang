@@ -30,6 +30,7 @@ class Found:
     confirmations: int = 0
     when: dt.datetime | None = None
     fee: Decimal | None = None
+    gas: int | None = None
     moves: list = field(default_factory=list)
     created: str | None = None
     more_tokens: int = 0
@@ -92,4 +93,4 @@ async def look(client, chain, tx_hash, most):
         moves.insert(0, Move(native, value, parties["sender"], parties["receiver"]))
     return Found(chain, "confirmed" if good else "reverted", evidence=reading.evidence(block=number), block=number, confirmations=max(head - number + 1, 1),
                  when=dt.datetime.fromtimestamp(int(block["timestamp"], 16), dt.UTC) if block else None, fee=Decimal(fee).scaleb(-18), moves=moves,
-                 created=(receipt.get("contractAddress") or None), more_tokens=left, status_known="status" in receipt, **parties)
+                 gas=int(receipt["gasUsed"], 16), created=(receipt.get("contractAddress") or None), more_tokens=left, status_known="status" in receipt, **parties)

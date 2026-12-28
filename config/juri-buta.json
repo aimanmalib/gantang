@@ -1,0 +1,7 @@
+{
+  "record": "rekod/juri-buta.json",
+  "questions": 5,
+  "needed": 4,
+  "results": ["right", "wrong", "not_answered", "void"],
+  "method": "Separate review sessions saw only the name, the intents and the public description of each service, not the code. They wrote five new questions for each, the questions were frozen with a SHA-256, and each was asked once at the public address. The answer was compared with a reference that the reviewer worked out or looked up. The first sentence had to hold the fact asked for; a right figure in a later sentence counts as wrong. Services below the limit were repaired and got five new questions in the next round."
+}

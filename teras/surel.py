@@ -55,6 +55,92 @@ def spf_all(record):
     return None if not m else (m[1] or "+") + "all"
 
 
+COUNT = re.compile(r"\blook-?\s?ups?\b|\bpermerror\b", re.I)
+SOFT = re.compile(r"\b(?:hard|soft)[- ]?fail\w*|[-~]all\b", re.I)
+POLICY = re.compile(r"\b(?:polic(?:y|ies)|reject\w*|quarantin\w*|enforc\w*|p=\w+)", re.I)
+REPORTS = re.compile(r"\breports?\b|\brua\b", re.I)
+FIRST = re.compile(r"\b(?:first|preferred|primary|main|lowest|highest|priority|preference|provider|handles?|top)\b", re.I)
+KEY = re.compile(r"\b(?:publish\w*|keys?)\b", re.I)
+YES_NO = re.compile(r"\W*(?:is|are|does|do|has|have|will|would|can|\w+n['’]t)\b", re.I)
+ENDINGS = {"-all": "a hard fail", "~all": "a soft fail", "?all": "neutral", "+all": "every sender passes"}
+
+
+def spf_first(question, domain, held, yes_no):
+    """The sentence for a question about the number of look-ups or the last term of the SPF record; "" for any other."""
+    if "all" not in held:
+        return ""
+    if COUNT.search(question):
+        within, over = held["within_limit"], bool(re.search(r"\b(?:over|exceed\w*|more than|above|too many|permerror)\b", question, re.I))
+        lead = ("Yes, the" if within != over else "No, the") if yes_no else "The"
+        return (f"{lead} SPF record of {domain} needs {held['dns_lookups'] if within else f'more than {SPF_LIMIT}'} DNS lookup{'s' * (held['dns_lookups'] != 1)}, "
+                f"{'within' if within else 'over'} the limit of {SPF_LIMIT}.")
+    if SOFT.search(question):
+        asked = "~all" if re.search(r"\bsoft|~all", question, re.I) else "-all"
+        lead = ("Yes, the" if held["all"] == asked else "No, the") if yes_no else "The"
+        return f"{lead} SPF record of {domain} ends {held['all'] + ' (' + ENDINGS[held['all']] + ')' if held['all'] else 'without an all term'}."
+    return ""
+
+
+def dmarc_first(question, domain, held, yes_no):
+    """The sentence for a question about the DMARC policy or its reports; "" for any other."""
+    policy, above = held["policy"], ""
+    if REPORTS.search(question) and held["record"]:
+        to = held["reports_to"]
+        return f"{('Yes, ' if to else 'No, ') if yes_no else ''}{domain} asks for DMARC aggregate reports {f'at {to}' if to else 'nowhere: its record has no rua tag'}."
+    if not POLICY.search(question):
+        return ""
+    if held.get("inherited"):
+        policy, above = held["inherited"]["policy"], f", taken from {held['inherited']['domain']} because it has no DMARC record of its own"
+    if not policy:
+        return f"{'No, ' if yes_no else ''}{domain} has no {'valid ' if held['record'] else ''}DMARC policy."
+    wanted = {word for word, form in (("reject", r"\breject"), ("quarantine", r"\bquarantin"), ("none", r"\bp=none\b")) if re.search(form, question, re.I)}
+    if not wanted and re.search(r"\benforc", question, re.I):
+        wanted = {"reject", "quarantine"}
+    lead = ("Yes, the" if policy.lower() in wanted else "No, the") if yes_no and wanted else "The"
+    share = f" at pct={held['pct']}, so for that share of the mail only" if held["pct"] != "100" else ""
+    return f"{lead} DMARC policy of {domain} is p={policy}{above}{share}."
+
+
+def mx_first(question, domain, records):
+    """The sentence for a question about the first choice among the mail servers; "" for any other."""
+    if not FIRST.search(question) or not records or not records[0].split()[0].isdigit() or records[0].split()[-1] == ".":
+        return ""
+    lowest = records[0].split()[0]
+    hosts = [record.split()[-1] for record in records if record.split()[0] == lowest]
+    if len(hosts) > 1:
+        return f"The first choice for mail to {domain} is shared by {', '.join(hosts[:-1])} and {hosts[-1]}, all at preference {lowest}."
+    return f"The first-choice mail server of {domain} is {hosts[0]}, preference {lowest}."
+
+
+def dkim_first(question, domain, held, yes_no):
+    if not KEY.search(question) or not (held["selectors_found"] or len(held["selectors_tried"]) == 1):
+        return ""   # without a selector named, a key that was not found can still exist
+    names = ", ".join(held["selectors_found"] or held["selectors_tried"])
+    there = bool(held["selectors_found"])
+    return f"{('Yes, ' if there else 'No, ') if yes_no else ''}{domain} publishes {'a' if there else 'no'} DKIM key at selector {names}."
+
+
+def first(question, domain, found, focus):
+    """The fact asked, as the opening sentence, or "" when the question asks for no single one of them."""
+    yes_no = bool(YES_NO.match(question))
+    said = {"spf": lambda held: spf_first(question, domain, held, yes_no), "dmarc": lambda held: dmarc_first(question, domain, held, yes_no),
+            "mx": lambda held: mx_first(question, domain, held), "dkim": lambda held: dkim_first(question, domain, held, yes_no)}
+    lines = [said[key](found[key]) for key in focus or ["mx"] if key in said and key in found]
+    return " ".join(filter(None, lines))
+
+
+async def inherited(client, domain):
+    """{domain, policy} of the nearest parent domain whose DMARC record covers a name without one (its sp tag, else its p tag), or None."""
+    above = domain
+    while above.count(".") > 1:
+        above = above.split(".", 1)[1]
+        held = [record for record in (await txt(client, f"_dmarc.{above}"))[1] if record.lower().startswith("v=dmarc1")]
+        if held:
+            tags = dmarc_tags(held[0]) if len(held) == 1 else {}
+            return {"domain": above, "policy": tags.get("sp") or tags["p"]} if tags.get("p") else None
+    return None
+
+
 def dmarc_tags(record):
     return {key.strip().lower(): value.strip() for key, _, value in (part.partition("=") for part in record.split(";")) if key.strip()}
 

@@ -13,6 +13,15 @@ FORMS = [
 ]
 # "lodash 4.17.15", "django version 3.2.1": the ecosystem comes from a word in the question, else it is guessed.
 PLAIN = re.compile(r"(?<![\w@/.:=-])([A-Za-z][\w.-]{1,60})\s+(?:version\s+|v(?=\d))?(\d+(?:\.\d+){1,3}(?:[-+.][\w.]+)?)(?!\w|\.\w)")
+# "the npm package ws at version 8.16.0", "ws (version 8.16.0)", "`ws`, version 8.16.0": words or marks between the name and the version.
+NUMBER = r"(\d+(?:\.\d+){1,3}(?:[-+.][\w.]+)?)(?!\w|\.\w)"
+JOINED = re.compile(rf"(?<![\w@/.:=-])(@[a-z0-9][\w.-]{{0,40}}/[\w.-]{{1,60}}|[A-Za-z][\w.-]{{1,60}})"
+                    rf"[`'\"]?(?:\s+at\s+(?:version\s+)?|,?\s+\(?(?:version|release)\s+|\s+\(|\s+)v?{NUMBER}")
+TITLED = re.compile(rf"\b(?:package|library|module|crate|gem)\s+[`'\"]?(@?[A-Za-z][\w./-]{{0,60}})[`'\"]?\s+(?:in|on|with|of)\s+(?:version|release)\s+v?{NUMBER}")
+# "version 8.16.0 of the npm package ws"
+TURNED = re.compile(rf"(?<![\w.])(?:version\s+|v)?{NUMBER}\s+of\s+(?:the\s+)?"
+                    r"(?:(?:npm|pypi|python|node|ruby|rust|php|maven|nuget|go)\s+)?(?:(?:package|library|module|crate|gem)\s+)?"
+                    r"[`'\"]?(@?[A-Za-z][\w./-]{1,60})", re.I)
 SENTENCE_END = ".-+!_"  # a version never ends in one of these: the mark belongs to the sentence
 
 
@@ -43,13 +52,25 @@ def packages(text, rule):
                 continue
             taken.append(match.span())
             found.append((match.start(), package(match, named or ecosystem)))
+    for match in TURNED.finditer(text):
+        name = match[2].rstrip(SENTENCE_END)
+        if name.lower() not in rule["not_packages"] and not any(start <= match.start() < end for start, end in taken):
+            taken.append(match.span())
+            found.append((match.start(), Package(name, match[1].rstrip(SENTENCE_END), named, match[0].rstrip(SENTENCE_END))))
     for match in PLAIN.finditer(text):
-        if any(start <= match.start() < end for start, end in taken) or match[1].lower() in rule["not_packages"]:
+        if any(start < match.end() and match.start() < end for start, end in taken) or match[1].lower() in rule["not_packages"]:
             continue
         item = package(match, named)
         if full := rule["known_names"].get(item.name.lower()) if named in (None, "Maven") else None:
             item = Package(full, item.version, "Maven", item.written)
         found.append((match.start(), item))
+    read = {item.version for _, item in found}
+    for form in (JOINED, TITLED):
+        for match in form.finditer(text):
+            name, version = match[1].rstrip(SENTENCE_END), match[2]
+            guessed = not named and re.search(r"\(\s*v?\d", match[0])   # "build (1.2.3)" is a package only when the question names an ecosystem
+            if not guessed and version.rstrip(SENTENCE_END) not in read and name.lower() not in rule["not_packages"]:
+                found.append((match.start(), Package(name, version.rstrip(SENTENCE_END), named, match[0].rstrip(SENTENCE_END))))
     unique = list({(item.name.lower(), item.version, item.ecosystem): item for _, item in sorted(found, key=lambda pair: pair[0])}.values())
     return unique[: rule["max_packages"]], unique[rule["max_packages"] :]
 

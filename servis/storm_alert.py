@@ -3,11 +3,11 @@
 import datetime as dt
 import re
 
-from teras import cuaca, kawasan, ribut
+from teras import amaran, cuaca, kawasan, ribut
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = (
     "The place is a town in GeoNames, or a forecast zone, county or sea area of the US National Weather Service. For the window, past or ahead, Open-Meteo gives the "
     "strongest gust, the total precipitation and thunder in the weather code. Each is turned into a score from 0 to 1 by a fixed table (gusts by the Beaufort and "
@@ -46,25 +46,11 @@ async def series(client, place, source="open-meteo", days=None):
     return rows, offset, reading
 
 
-async def warnings(client, spot, start, end, rule):
-    """([{event, severity}] of the storm kind in force during the window, reading) from the US National Weather Service."""
-    place = spot.place
-    where = f"zone={','.join(spot.codes)}" if spot.codes else f"area={spot.state}" if spot.state else f"point={round(place.lat, 4)},{round(place.lon, 4)}"
-    reading = await client.fetch("nws", path=f"/alerts/active?{where}")
-    found = []
-    for row in reading.json().get("features") or []:
-        about = row["properties"]
-        begins, ends = cuaca.utc(about.get("onset") or about["effective"]), cuaca.utc(about.get("ends") or about["expires"])
-        if begins < end and ends > start and ribut.counts(about["event"], rule):
-            found.append({"event": about["event"], "severity": about["severity"]})
-    return found, reading
-
-
 async def quiet(call):
     try:
         return await call
     except SourceDown as reason:
-        return [], None, str(reason)
+        return [], [], True, str(reason)
 
 
 def judged(gust, wet, hours, thunder, alerts, rule):
@@ -83,16 +69,12 @@ def graded(score, rule):
     return next(label for label, upper in rule["levels"] if score < upper)
 
 
-def opening(text, level, alerts, read, rule, gust=None):
-    """The words before "the storm risk": yes or no to the question asked. A kind of warning is answered from the warnings read, a limit from the gusts."""
+def opening(text, level, rule, gust=None):
+    """The words before "the storm risk": yes or no to the question asked. A limit is answered from the gusts, a warning by `amaran.opening`."""
     limit = ribut.limit_asked(text) if gust is not None else None
     if limit:
         speed, stays_under = limit
         return f"{'Yes' if (gust < speed) == stays_under else 'No'}, the strongest gust is {gust:g} km/h: the"
-    kind = ribut.event_asked(text)
-    if kind and read:
-        held = [alert["event"] for alert in alerts if ribut.answers(kind, alert["event"])]
-        return f"Yes, {'an' if held[0][0] in 'AEIOU' else 'a'} {held[0]} applies: the" if held else f"No {kind} was found in force: the"
     if re.match(rule["asks_yes_no"], text, re.I):
         return "No, the" if level == "LOW" else "Yes, the"
     return "The"
@@ -125,7 +107,7 @@ def from_question(text, given, hours, label, rule):
     figures = [f"gusts of {given.gust_kmh:g} km/h" if given.gust_kmh is not None else "", f"{given.rain_mm:g} mm of precipitation" if given.rain_mm is not None else ""]
     told = " and ".join(part for part in figures if part) + (f", with the {given.warning} in force" if given.warning else "")
     return reply(
-        f"{opening(text, level, alerts, False, rule)} storm risk{f' in {label}' if label else ''} is {level} (score {score:g} of 1) with the figures given: {told}.",
+        f"{opening(text, level, rule)} storm risk{f' in {label}' if label else ''} is {level} (score {score:g} of 1) with the figures given: {told}.",
         verdict=level, method=METHOD, confidence="single",
         fields={"location": label or None, "risk_score": score, "risk_level": level, "peak_gust_kmh": given.gust_kmh, "precipitation_mm": given.rain_mm,
                 "window": f"{span} hours"},
@@ -171,32 +153,41 @@ async def answer(ask, client):
             fields=dict.fromkeys(("risk_score", "risk_level", "peak_gust_kmh", "precipitation_mm")) | {"location": place.name, "window": period},
             evidence=evidence, limitations=["The period asked is before the record starts or too far ahead."],
         )
-    alerts, notice, failed = [], None, []
+    held, sources, landed, failed, wanted = [], [], True, [], amaran.asked(text)
     if place.country == "US":
-        look = ribut.past_warnings(client, place, start, end, rule) if start < now - dt.timedelta(hours=1) else warnings(client, spot, start, end, rule)
-        alerts, notice, *failed = await quiet(look)
-    evidence += [notice.evidence()] if notice else []
+        look = amaran.in_force_then if start < now - dt.timedelta(hours=1) else amaran.in_force
+        held, sources, landed, *failed = await quiet(look(client, spot, start, end, rule))
+    evidence += [source.evidence() for source in sources]
+    alerts = [notice.shown() for notice in held if notice.storm]
     alerts += [{"event": given.warning, "severity": None}] if given.warning and given.warning not in {alert["event"] for alert in alerts} else []
     gust, wet = round(max(row[0] for row in rows), 1), round(sum(row[1] for row in rows), 1)
     thunder = max((rule["thunder"].get(row[2], 0) for row in rows), default=0)
     score, why = judged(gust, sum(row[1] for row in rows), span, thunder, alerts, rule)
     level = graded(score, rule)
     told = f", with thunderstorms{' possible' if score < 0.5 and not over else ''}" if thunder else ""
-    names = list(dict.fromkeys(alert["event"] for alert in alerts))
-    listed = ", ".join(names[:rule["named_max"]])
-    named = f" {'In force then' if over else 'In force'}: {listed} (US National Weather Service)." if names else ""
+    named = amaran.tail([notice for notice in held if notice.storm or wanted], None if over else now, rule)
+    if given.warning and f"{given.warning}" not in named:
+        named += f" Stated in the question: {given.warning}."
     fact = f"gusts reached {gust:g} km/h and {wet:g} mm of precipitation fell" if over else f"gusts up to {gust:g} km/h and {wet:g} mm of precipitation are forecast"
+    lead = opening(text, level, rule, gust)
+    if wanted and sources:
+        plain = not hours and window.label == cuaca.window("", None, now.astimezone(zone)).label and not re.search(rule["ahead_words"], text, re.I)
+        lead = amaran.opening(wanted, held, now if plain and not past else None, zone, over, rule, place.name)
+    elif wanted:   # nothing was read, so neither yes nor no
+        reason = "the warnings could not be read" if failed else "official warnings are read for the United States only"
+        lead = f"Cannot tell whether {amaran.article(amaran.named(wanted.kinds))} {'was' if over else 'is'} in force in {place.name}: {reason}. The"
     notes = [f"Not read: {failed[0]}; an official warning may be in force."] if failed else []
+    notes += [] if landed or not sources else ["Whether the town's point lies in a sea zone could not be read; on a coast, warnings for the land may be missing."]
     notes += [] if place.country == "US" else ["Official warnings are read for the United States only; elsewhere ask the national weather service."]
     notes += [f"Gusts and rain are those of {place.name}; warnings are read for every area named."] if spot.others and not days else []
     notes += ["Gusts and rain are those of the middle of the state."] if spot.state else []
     notes += ["Values of the past come from a weather model fed with the measurements of the time; a station can differ."] if over else []
     return reply(
-        f"{opening(text, level, alerts, bool(notice), rule, gust)} storm risk in {where} {window.label} {'was' if over else 'is'} {level} (score {score:g} of 1): "
+        f"{lead} storm risk in {where} {window.label} {'was' if over else 'is'} {level} (score {score:g} of 1): "
         f"{fact}{told}.{named}",
         verdict=level,
         method=METHOD,
-        confidence="partial" if failed else "agreed" if alerts else "single",
+        confidence="partial" if failed or wanted and not (sources and landed) else "agreed" if alerts else "single",
         fields={"location": place.name, "risk_score": score, "risk_level": level, "peak_gust_kmh": gust, "precipitation_mm": wet, "window": period},
         decided_by=why,
         thunderstorm=thunder > 0,

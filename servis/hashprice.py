@@ -5,7 +5,7 @@ from decimal import Decimal
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The block at the height asked is read from the mempool.space Esplora API (Blockstream's as fallback): its difficulty, time and coinbase "
           "transaction. reward = the coinbase outputs (subsidy + the block's fees, in sats). hashprice = reward x 86,400 s x 10^15 / (difficulty x 2^32), "
           "the sats one PH/s earns in a day when every block pays that reward at that difficulty. Implied hashrate = difficulty x 2^32 / 600 s. USD = "
@@ -28,7 +28,24 @@ HASHRATE = re.compile(rf"{NUMBER}\s*(EH|ZH)(?:/s|ash)?", re.I)
 DIFFICULTY = re.compile(rf"\bdifficulty\b\D{{0,20}}{NUMBER}\s*(T|trillion)?\b", re.I)
 PRICE = re.compile(rf"[$]\s?{NUMBER}\s*(k)?\b", re.I)
 REWARD = re.compile(rf"\b(?:reward|subsidy)\b\D{{0,20}}{NUMBER}\s*BTC|{NUMBER}\s*BTC\s+(?:block\s+)?(?:reward|subsidy)|{NUMBER}\s*BTC\s+per\s+block", re.I)
-FEES = re.compile(rf"\bfees?\b\D{{0,20}}{NUMBER}\s*BTC|{NUMBER}\s*BTC\s+(?:in\s+|of\s+)?(?:\w+\s+)?fees?\b", re.I)
+FEES = (re.compile(rf"\bfees?\b\D{{0,20}}{NUMBER}\s*BTC", re.I),   # "3.125 BTC plus fees" is no figure for the fees
+        re.compile(rf"{NUMBER}\s*BTC\s+(?:in\s+|of\s+)?(?:(?!(?:plus|and|excluding|excl|without|before|not)\b)\w+\s+)?fees?\b", re.I))
+
+
+# The amount of such a question is the whole reward.
+WITH_FEES = re.compile(r"(?<!not )(?<!without )\b(?:includ(?:es?|ing)|incl\.?|inclusive\s+of|of\s+which)(?=(?:[^.?!;]|\.\d){0,40}\bfees?\b)"
+                       r"|(?<!no )(?<!without )\bfees?\s+(?:are\s+)?(?:already\s+)?includ", re.I)
+AMOUNT = re.compile(rf"{NUMBER}\s*BTC\b", re.I)
+BLOCKS = re.compile(rf"{NUMBER}\s+blocks\s+(?:a|per|each|every)\s+day\b", re.I)
+
+
+def whole_reward(question):
+    """The amount in BTC that the question says already holds the fees ("pays 3.2 BTC including fees"), or None."""
+    held = WITH_FEES.search(question)
+    if not held:
+        return None
+    found = list(AMOUNT.finditer(question))
+    return next((match for match in reversed(found) if match.start() < held.start()), found[0] if found else None)
 
 
 def number(match):
@@ -44,18 +61,20 @@ def from_figures(question, rule):
         petahash = number(rate) * (10**6 if rate[2].upper() == "ZH" else 1000)
     else:
         petahash = number(hard) * (10**12 if hard[2] else 1) * TWO_32 / 600 / Decimal(10) ** 15
-    paid, fees, dollars = REWARD.search(question), FEES.search(question), PRICE.search(question)
+    whole, dollars, daily = whole_reward(question), PRICE.search(question), BLOCKS.search(question)
+    paid, fees = whole or REWARD.search(question), None if whole else next(filter(None, (form.search(question) for form in FEES)), None)
+    blocks = number(daily) if daily else Decimal(144)
     reward = (number(paid) if paid else Decimal(rule["subsidy_now_btc"])) + (number(fees) if fees else 0)
-    sats = reward * 10**8 * 144 / petahash
+    sats = reward * 10**8 * blocks / petahash
     usd = sats * number(dollars) * (1000 if dollars[2] else 1) / 10**8 if dollars else None
     text = f"The hashprice is {show(sats)} sats per PH/s per day" + (f" (${show(usd)})" if usd is not None else "") + (
-        f": {show(reward, 8)} BTC per block x 144 blocks a day over {show(petahash / 1000)} EH/s.")
+        f": {show(reward, 8)} BTC per block{' (fees included)' if whole else ''} x {show(blocks)} blocks a day over {show(petahash / 1000)} EH/s.")
     notes = ([] if paid else [f"No block reward was given, so the subsidy of {rule['subsidy_now_btc']} BTC is used."])
-    notes += ([] if fees else ["No fees were given; none are counted."])
+    notes += ([] if fees or whole else ["No fees were given; none are counted."])
     return reply(text, value=float(round(sats, 6)), unit="sats per PH/s per day", method=METHOD, confidence="partial" if not paid else "computed",
                  fields={"hashprice_sats_per_ph_day": float(round(sats, 6)), "block_height": None, "hashrate_eh_s": float(round(petahash / 1000, 6)),
                          "hashprice_usd_per_ph_day": None if usd is None else float(round(usd, 6))},
-                 limitations=[*notes, "Computed from the figures in the question at 144 blocks a day; no block was read."])
+                 limitations=[*notes, f"Computed from the figures in the question at {show(blocks)} blocks a day; no block was read."])
 
 
 def height_in(ask, rule):

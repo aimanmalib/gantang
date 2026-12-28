@@ -79,9 +79,12 @@ servis:
       sides:
         after: [after, afterwards, with the change, the change, this change, the patch, the pr, pull request, the branch, feature branch, on feature, on the pr,
                 on pr, pr branch, on branch, on the branch, new run, new build,
-                now, head, candidate, latest run, this commit, the commit, merge, merging]
+                now, head, candidate, latest run, this commit, the commit, merge, merging,
+                on the new release, with the new release, in the new release, on the new version, with the new version, in the new version, new release has, new version has]
         before: [before the change, before this change, before the patch, before the pr, before merging, before the commit, before, beforehand, baseline, on main, main branch, on master, master branch, previous run, previous build, previously, last run, last build,
-                 last release, prior, earlier, base, original, used to]
+                 last release, prior, earlier, base, original, used to,
+                 on the old release, with the old release, in the old release, on the old version, with the old version, in the old version, on the previous release, with the previous release,
+                 on the previous version, with the previous version, old release had, old version had, old run, old build]
     compute: "two runs compared test by test: passed then failed, failed then passed, ran before but not after; counts compared when no names are given"
     sources: "results written in the question"
   - name: datacenter-pue
@@ -124,7 +127,7 @@ servis:
       modes:
         ocean: [ocean, sea, vessel, ship, fcl, lcl, voyage, liner, bill of lading]
         air: [air, flight, air freight, airfreight, awb, air waybill, cargo plane]
-        road: [truck, road, lorry, trucking, ftl, ltl, haulage]
+        road: [truck, trucks, truckload, truckloads, road, lorry, lorries, trucking, ftl, ltl, haulage, haulier]
         rail: [rail, train, railway]
       mode_hints:  # words that suggest a mode only when no mode above is named (containers also travel by rail and truck)
         ocean: [container, containers, teu, feu]
@@ -206,7 +209,7 @@ servis:
     hidup: true
     register: SANCTIONS_SCREENING_MATCH_GENERAL
     later: []
-    asks_opposite: ['(?:can|may|could|should|shall) (?:we|i|our|the)', safe, ok, okay, fine, allowed, 'legal(?:ly)?', permitted, 'clear(?:ed)?', clean, free, 'not', '\w+n''t']
+    asks_opposite: ['(?:can|may|could|should|shall) (?:we|i|our|the)', safe, ok, okay, fine, allowed, 'legal(?:ly)?', permitted, 'clear(?:ed)?', clean, free, 'not', '\w+n''t', 'de-?listed', removed, lifted, no longer]
     options:
       match_at: 0.92           # a score at or above this is a match
       possible_at: 0.78        # below that and at or above this: a similar name, shown but not a match
@@ -222,7 +225,7 @@ servis:
                   Security, Council, Specially, Designated, Nationals, Office, Foreign, Assets, Control, DOB, Born, Name, Person, Entity, Company, Individual, January, February,
                   March, April, May, June, July, August, September, October, November, December, Give, Return, Yes, No, AML, KYC, PEP,
                   We, I, You, They, He, She, It, Our, My, Their, His, Her, This, That, These, Those, There, And, But, Or, So, Before, After, When, How, Should, Could, Would, Will, Have,
-                  Did, Do, Were, Am, Payment, Invoice, Wire, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Today, Tomorrow, Hello, Hi, Thanks, Thank]
+                  Did, Do, Were, Am, Payment, Invoice, Wire, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Today, Tomorrow, Hello, Hi, Thanks, Thank, OK, Okay, Ok]
     compute: "name compared word by word with every name and alias on the lists (any order, accents and legal suffixes ignored, small spelling differences scored), then with the date of birth. The answer says only whether the name is on the lists; the listed entry, its reference and the score are in the fields"
     sources: "OFAC SDN and Consolidated lists, EU financial sanctions file, UK Sanctions List (which carries the UN designations)"
   - name: weather
@@ -290,6 +293,11 @@ servis:
       pace_blocks: 5000        # the average block time is measured over this many blocks
       clock_slack_s: 60        # the search starts this long before the source transaction
       search_blocks: {base: 36000, ethereum: 600, polygon: 1800}  # and covers this many blocks: two hours, on Polygon 45 minutes (its RPC refuses more); arbitrum serves no search
+      moves_max: 6             # token movements of the source transaction that are looked for at a receiver the question names
+      across:                  # the Across bridge: its contract on each chain (read at each address on 28 December 2026) and the chain ids in its orders
+        chain_ids: {ethereum: 1, polygon: 137, base: 8453, arbitrum: 42161}
+        pools: {ethereum: "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5", polygon: "0x9295ee1d8C5b022Be115A2AD3c30C72E34e7F096",
+                base: "0x09aea4b2242abC8bb4BB78D537A67a245A7bEC64", arbitrum: "0xe35e9842fceaCA96570B734083f4a58e8F7C5f2A"}
       other_chains: [solana, optimism, op mainnet, bnb chain, bsc, binance smart chain, avalanche, fantom, gnosis, zksync, linea, scroll, tron, bitcoin, sui, aptos,
                      cosmos, blast, mantle, celo, starknet, ton, near, sepolia]  # named back: nothing is read there
     compute: "account proven on each chain with a Merkle-Patricia proof against a recomputed block hash, code compared; a token transfer matched on both sides; headers and proofs written in the question"
@@ -400,6 +408,7 @@ servis:
     hidup: true
     register: CVE_LOOKUP_CVSS
     later: []
+    options: {nvd_wait_s: 17}   # both tries at the NVD together, inside request_timeout_s: the CVE record still answers when the NVD does not
     compute: "CVSS v3 base score with vector and version from every publisher, each one recomputed from its vector; the NVD's own score is reported, the CNA's when the NVD has none"
     sources: "NVD, CVE records (CVE Program)"
   - name: dependency-cve
@@ -436,7 +445,7 @@ servis:
         commons-collections: commons-collections:commons-collections
         fastjson: com.alibaba:fastjson
         snakeyaml: org.yaml:snakeyaml
-      not_packages: [openssl, openssh, nginx, apache, tomcat, linux, windows, ubuntu, debian, macos, android, ios, mysql, postgresql, curl, chrome, firefox, wordpress, version, release, from, to, upgrade, update, since, before, after, and, or, of, on, in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than]
+      not_packages: [openssl, openssh, nginx, apache, tomcat, linux, windows, ubuntu, debian, macos, android, ios, mysql, postgresql, curl, chrome, firefox, wordpress, version, release, from, to, upgrade, update, since, before, after, and, or, of, 'on', in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than, are, run, runs, stay, stuck, pinned, it, app, server, package, library, module, now, still, currently, our, my, your, this, that, does, do, has, have, can, should, which, what, we, i]
       code_patterns:               # weakness -> CWE, severity and pattern, read only when the text holds code
         SQL injection: {cwe: CWE-89, severity: high, fix: "use bound parameters", pattern: "(?i)[\"'](?:select|insert|update|delete)\\b[^\"'\\n]*(?:=|\\(|like|values)\\s*'?[\"']\\s*(?:\\+|%|\\.\\s*\\$)|f[\"'](?:select|insert|update|delete)\\b[^\"\\n]*\\{|`(?:select|insert|update|delete)\\b[^`]*\\$\\{"}
         OS command injection: {cwe: CWE-78, severity: high, fix: "pass a list of arguments without a shell", pattern: "\\b(?:os\\.(?:system|popen)|child_process\\.exec|exec(?:Sync)?|shell_exec|passthru|system)\\s*\\(\\s*(?:f[\"'][^\"'\\n]*\\{|[\"'`][^\"'`\\n]*(?:[\"']\\s*[+.]|\\$\\{))|subprocess\\.\\w+\\([^)\\n]*shell\\s*=\\s*True"}
@@ -471,6 +480,9 @@ servis:
       prefix_alias: {GR: EL}     # Greek numbers are written GR but VIES knows them as EL
       not_names: [Is, Are, Can, Could, Should, Does, Do, Has, Check, Verify, Validate, Confirm, Please, Vendor, Supplier, Company, Our, The, A, We, EU, VAT, TVA, BTW, MwSt, Tax, ID, Number, Registration]
       not_in_vies: {GB: "Great Britain (since 2021)", "NO": Norway, CH: Switzerland, US: the United States}
+      busy_states: [MS_MAX_CONCURRENT_REQ, GLOBAL_MAX_CONCURRENT_REQ, MS_MAX_CONCURRENT_REQ_TIME, GLOBAL_MAX_CONCURRENT_REQ_TIME]   # refused for now, not an answer
+      busy_pauses_s: [1, 2]      # waits before the second and the third try
+      busy_last_try_s: 8         # no new try after this long: one may take 8 s and the request has 20 s
     compute: "VAT number validity from VIES, the registered name compared with the vendor, and the vendor screened against the sanctions lists; three results, one verdict"
     sources: "VIES (European Commission); the sanctions lists of sanctions-screen"
   - name: company-enrich
@@ -482,6 +494,7 @@ servis:
     later: []
     options:
       candidates: 5          # Wikidata search results read in full
+      town_kinds: [Q515, Q1549591, Q3957, Q532, Q15284, Q1093829, Q1637706, Q200250, Q5119, Q262166, Q42744322, Q22865, Q70208, Q484170, Q747074]   # city, town, village, municipality: a place of these kinds needs no larger one beside it
       max_industries: 3
       not_given: ['found(?:er|ers|ed)\b', revenue, turnover, '\bCEO\b', chief executive, funding, valuation, owner, phone number, 'e-?mail']
       not_names: [how, many, employees, employee, staff, people, work, works, working, at, for, does, do, did, is, are, the, a, an, company, what, which, who, where, has, have, size, of, in, headcount, industry, headquarters, headquartered, based, tell, me, about, profile, enrich, info, information, on, and, its]
@@ -498,12 +511,13 @@ servis:
     options:
       per_index: 5           # records read from each index
       shown: 5               # papers in the answer
+      on_topic: 0.8          # share of the query's words a title must hold to be given as an answer; the others are listed as further off
       fusion_smoothing: 60   # reciprocal rank fusion: 1 / (60 + place)
       arxiv_words: 6         # arXiv requires every word, so long questions are cut to the first words
       brief_chars: 80        # the intent's limit for brief
       skip_types: [component, peer-review, grant, dataset]   # Crossref record types that are not papers (a supplementary file has its own DOI)
       request_words: [papers, paper, articles, article, research, studies, study, literature, find, search, show, any, some, recent, the, about, please, give]  # a query of these words only names no topic
-      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer[- ]reviewed|\\d+) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "who wrote", "who (?:are|is|were|was) the authors? of (?:the )?(?:paper )?", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "is there (?:a |any )?(?:systematic review|meta-analysis|review|study|research|paper) (?:of|on|about)", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
+      lead_words: ["(?:(?:(?:i|we) (?:need|want)|(?:i am|i'm|we are) looking for|(?:is|are) there|(?:(?:can|could) you )?(?:please )?(?:find|show|give|get)(?: me| us)?|list) )?(?:(?:any|some|the|recent|latest|new|academic|scholarly|scientific|published|peer[- ]reviewed|\\d+) )*(?:papers|articles|publications|research|studies|literature) (?:on|about|regarding|into)", "(?:which|what) (?:papers|articles|studies|research|authors) (?:have |has )?(?:measured|examined|investigated|studied|tested|reported|compared|assessed|evaluated|analy[sz]ed|reviewed|looked at)", "who wrote", "who (?:are|is|were|was) the authors? of (?:the )?(?:paper )?", "(?:what|which) (?:are|is) (?:the |some )?(?:most |best |key |main |top |important |cited |influential |recent |latest )*(?:papers?|articles?|studies|research) (?:on|about|in)", "is there (?:a |any )?(?:systematic review|meta-analysis|review|study|research|paper) (?:of|on|about)", "is there (?:any )?evidence (?:that|for|of)", "(?:papers|articles|studies|publications) by", "find (?:me )?(?:some |recent )?(?:papers|articles|research|studies|literature)(?: on| about| for| regarding)?", "(?:search|look) for (?:papers|articles|research|studies)(?: on| about)?", "papers (?:on|about)", "research (?:on|about)", "studies (?:on|about)", "what (?:does the|is the) (?:research|literature) (?:say )?(?:on|about)", "literature (?:on|about)", "academic papers (?:on|about)"]
     compute: "papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters"
     sources: "Crossref, Europe PMC (EMBL-EBI), arXiv"
   - name: macro-print
@@ -561,6 +575,7 @@ servis:
         eu: European Union
         euro zone: Euro area
         eurozone: Euro area
+      not_held: [Taiwan, Scotland, Wales, Northern Ireland, England, Western Sahara, Vatican City, Jersey, Guernsey]   # places without an entry in the World Bank's list; the country they lie in or claim is not given instead
       with_the: [United States, United Kingdom, Philippines, Netherlands, Euro area, European Union, Maldives, Seychelles, Solomon Islands, Marshall Islands, Comoros, United Arab Emirates, Central African Republic, Dominican Republic, Kyrgyz Republic, Slovak Republic, Russian Federation, Syrian Arab Republic, Lao PDR]
     compute: "the World Bank's value of an indicator for a country and year, or the newest year with a value, with the date of the release; a missing year stays missing"
     sources: "World Bank Indicators API"
@@ -647,6 +662,9 @@ servis:
                                  guaranteed: true, names: [Xpresspost], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "Next day / Next day / 2 days (major urban centres)"}
         canada-post-regular: {label: Canada Post Regular Parcel, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 10, day_kind: business days,
                               guaranteed: false, names: [Regular Parcel, Canada Post Regular], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-26", quote: "1 - 3 days / 3 - 6 days / 4 - 10 days (major urban centres)"}
+        canada-post-expedited: {label: Canada Post Expedited Parcel, carrier: Canada Post, region: CA, country: CA, scope: major urban centres in Canada, min: 1, max: 8, day_kind: business days,
+                                guaranteed: false, names: [Expedited Parcel, Canada Post Expedited], url: "https://www.canadapost-postescanada.ca/cpc/en/support/articles/parcel-services-shipping-in-canada/delivery-standards.page", read: "2026-12-28", quote: "1 - 2 days / 1 - 4 days / 2 - 8 days (major urban centres)"}
+      other_carriers: [UPS, DHL, Royal Mail, DPD, Evri, Purolator, Australia Post, Deutsche Post, GLS, TNT, Aramex, OnTrac]   # named in questions, no page of theirs is held
       places:   # region -> names; names of two letters are matched in capitals only
         US: [United States, USA, U.S., US, Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, Florida, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas,
              Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, Nevada, New Hampshire, New Jersey, New Mexico,
@@ -736,11 +754,11 @@ servis:
       frame_words:   # removed from a question, in this order, to leave the company's name; checked against every golden question
         - '\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?\s+(?:\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+(?:19|20)\d\d)?|(?:of\s+)?(?:19|20)\d\d)\b'
         - '\b(?:in|during|since|from|between)\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b'
-        - '(?<![\w-])(?:10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A|13F-HR|Forms?\s+(?:\d+|[A-Z])|Form)s?(?:/A)?(?![\w-])|\b(?:annual|quarterly|current|proxy|insider|trades?|statements?|registration|prospectus)\b'
-        - '\b(?:how many|number of|count|list|show|which|what|did|does|do|has|have|made|make|file[ds]?|filings?|submitted|reports?|documents?|forms?)\b'
+        - '(?<![\w-])(?:10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A|13F-HR|Forms?\s+(?:\d+|[A-Z])|Form)s?(?:/A)?(?![\w-])|\b(?:annual|amended|quarterly|current|proxy|insider|trades?|statements?|registration|prospectus)\b'
+        - '\b(?:how many|number of|count|list|show|which|what|when|did|does|do|has|have|made|make|file[ds]?|filings?|submitted|reports?|documents?|forms?)\b'
         - '\b(?:sec|edgar|u\.?s\.?|regulatory|with the|to the|by|in|during|over|for|of|the|a|an|any|all|since|from|to|and|between|this|on|before|after|until|so far|year to date|ytd)\b'
         - '\b(?:last|past|previous|recent|trailing)\s+(?:\S+\s+)?(?:days?|weeks?|months?|years?)\b|\b(?:last|past|previous|recent|latest|trailing|days?|weeks?|months?|years?|quarter)\b'
-        - '\bQ[1-4]\b|\b(?:19|20)\d\d(?:-\d\d-\d\d)?\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d+\b'
+        - '\bQ[1-4]\b|\b(?:19|20)\d\d(?:-\d\d-\d\d)?\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|(?<![\w-])\d+(?![\w-])'
     compute: "filings of the company in the EDGAR submissions record whose filing date falls inside the period, optionally of one form and its amendments"
     sources: "SEC EDGAR company search and submissions record"
   - name: depth-slippage
@@ -1021,6 +1039,9 @@ servis:
     register: THREAT_IP_REPUTATION_GENERAL
     later: [THREAT_INTELLIGENCE_INDICATOR]
     asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'not', '\w+n''t']
+    options:
+      own_lists: {feodo: 'feodo', spamhaus-drop: 'spamhaus', blocklist-de: 'blocklist\.de', ipsum: 'ipsum', phishing-database: 'phishing\.?\s?database', quad9: 'quad9', cloudflare-filter: 'cloudflare(?=.{0,20}(?:filter|block|list|malware))'}
+      other_lists: [AbuseIPDB, VirusTotal, Spamhaus SBL, Spamhaus XBL, Spamhaus PBL, Spamhaus ZEN, SpamCop, SORBS, Barracuda, Cisco Talos, GreyNoise, AlienVault, FireHOL, DShield, URLhaus, ThreatFox, OpenPhish, PhishTank]   # asked by name, not read
     compute: "which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers"
     sources: "Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9"
 # Reserves. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md). It is built and tested like the others, but it answers
@@ -1050,6 +1071,7 @@ rizab:
       levels: [[LOW, 0.3], [MODERATE, 0.6], [HIGH, 0.8], [SEVERE, 1.01]]
       storm_words: '(?i)\b(?:storms?|hurricanes?|typhoons?|cyclones?|tornado(?:es)?|thunderstorms?|severe|risk|alerts?|warnings?|tropical)\b'   # capitalised in questions, never a place
       asks_yes_no: '\W*(?:is|are|will|does|do|has|should|could|can)\b'
+      ahead_words: '\b(?:next|coming|following|later|within|by)\b'   # a question about warnings with one of these asks about the whole window, not about this moment
     compute: "risk_score = highest of three fixed tables (strongest gust, precipitation per 24 h, thunder) over the window, past or ahead, raised by a US National Weather Service warning in force; figures and warnings given in the question are used as stated"
     sources: "Open-Meteo hourly forecast and historical analysis; US National Weather Service alerts and zones; Iowa Environmental Mesonet warning archive"
   - name: port-congestion
@@ -1090,6 +1112,7 @@ rizab:
     later: []
     asks_opposite: ['safe', 'clean', 'trust\w*', 'legit\w*', 'harmless', 'benign', 'known good', 'not', '\w+n''t']
     options:
+      other_lists: [VirusTotal, MalwareBazaar, Hybrid Analysis, ThreatFox, MalShare, AlienVault]   # asked by name, not read
       trust_min: 50        # CIRCL hashlookup trust from which a file counts as known from a software release
       common: [e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, da39a3ee5e6b4b0d3255bfef95601890afd80709, d41d8cd98f00b204e9800998ecf8427e]   # the empty file; its recorded names mean nothing
       test_files: [275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f, 3395856ce81f2b7382dee72602f798b642f14140, 44d88612fea8a8f36de82e1278abb02f]   # EICAR
@@ -1111,19 +1134,19 @@ rizab:
       large_amount: 50000
       just_under: [9000, 10000]
       red_flags:   # words in a description -> weight; a "no" shortly before a word switches it off
-        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|contract)', 'never (?:paid|used|seen) before']}
-        urgency: {weight: 0.25, says: "pressure to act fast", words: ['urgent(?:ly)?', 'immediately', 'right away', 'act now', 'asap']}
+        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|contract)', 'different (?:bank )?(?:account|wallet|payee) than', 'never (?:paid|used|seen) before']}
+        urgency: {weight: 0.25, says: "pressure to act fast", words: ['urgent(?:ly)?', 'immediately', 'right away', 'act now', 'asap', 'offer (?:ends|expires|closes)', '(?:ends|expires|closes) (?:in|within) (?:\w+ ){1,2}(?:minutes?|hours?)', 'last chance']}
         gift_or_crypto: {weight: 0.4, says: "a payment that cannot be called back", words: ['gift cards?', 'crypto (?:exchange|wallet|atm)', 'bitcoin atm', 'wire to an? individual', 'western union', 'moneygram']}
         odd_hour: {weight: 0.15, says: "an unusual hour", words: ['[1-4](?::\d\d)? ?am', '0[1-4]:\d\d', 'middle of the night', 'midnight', 'unusual (?:hour|time)']}
         odd_place: {weight: 0.3, says: "an unusual place", words: ['(?:foreign|different|new|unusual|high[- ]risk) (?:country|location|jurisdiction|city)', 'vpn', 'tor', 'mismatch\w*', 'ip address (?:in|from)']}
-        many_tries: {weight: 0.35, says: "many tries in a short time", words: ['(?:multiple|several|repeated|many) (?:\w+ )?(?:attempts|declines|declined|failed|transactions|transfers|payments|purchases)', '(?:two|three|four|five|six|seven|eight|nine|ten|dozens? of|\d+) (?:\w+ ){0,2}(?:attempts|declines|deposits|withdrawals)', 'declined (?:twice|\d+ times)', 'within (?:minutes|an hour|the hour)', 'rapid(?:ly)?', 'split into']}
+        many_tries: {weight: 0.35, says: "many tries in a short time", words: ['(?:multiple|several|repeated|many) (?:\w+ )?(?:attempts|declines|declined|failed|transactions|transfers|payments|purchases)', '(?:two|three|four|five|six|seven|eight|nine|ten|dozens? of|\d+) (?:\w+ ){0,2}(?:attempts|declines|deposits|withdrawals)', 'declined (?:twice|\d+ times)', '(?:attempts|transactions|transfers|payments|purchases|withdrawals|deposits|orders|charges)\b[^.;]{0,40}\bwithin (?:minutes|an hour|the hour)', 'rapid(?:ly)?', 'split into']}
         unusual_size: {weight: 0.3, says: "an amount out of pattern", words: ['(?:unusually|much) (?:large|larger|high|higher)', '\d+ ?x (?:the|their|his|her) (?:usual|average|normal)', '\d+ times (?:the|their|his|her|larger|higher)', 'out of (?:pattern|character)']}
         known_bad: {weight: 0.9, says: "a link to a known bad party", words: ['mixer', 'tornado cash', 'sanctioned', 'blacklisted', 'darknet', 'dark web', 'stolen', 'hacked', 'phishing', 'scam(?:mer)?', 'ransom\w*', 'ofac', 'sdn list', 'sanctions list']}
         new_account: {weight: 0.3, says: "an account without a history", words: ['(?:newly|recently|just) (?:opened|created|registered)', '(?:opened|created|registered) (?:yesterday|today|this (?:morning|week)|(?:\d+|an?|one|two|three) (?:minutes?|hours?|days?) ago)', 'no (?:prior|previous|transaction|account|purchase) (?:\w+ )?history']}
         new_device: {weight: 0.3, says: "a device not seen before", words: ['(?:new|unknown|unrecogni[sz]ed|different|unfamiliar) (?:device|browser|phone|computer)']}
         changed_details: {weight: 0.6, says: "payment details that were changed", words: ['(?:new|changed|updated|different|revised) (?:bank|banking|payment|account|wire|beneficiary) (?:\w+ )?(?:details|instructions|information|number)', '(?:details|instructions) (?:\w+ ){0,3}(?:changed|updated)']}
         impersonation: {weight: 0.6, says: "somebody who claims to be an authority or a known person", words: ['(?:claim(?:s|ed|ing)?|pretend(?:s|ed|ing)?|pos(?:es|ed|ing)) (?:to be|as)', 'impersonat\w*', 'tech support', 'spoofed']}
-        promise: {weight: 0.6, says: "a promise of gain or a contact known only online", words: ['guaranteed (?:\w+ )?(?:returns?|profits?)', '(?:would|will|to) double', 'met (?:\w+ )?online', 'romance', 'trading mentor', 'giveaway']}
+        promise: {weight: 0.6, says: "a promise of gain or a contact known only online", words: ['guaranteed (?:\w+ )?(?:returns?|profits?)', '(?:would|will|to) double', '(?:return|send|pay|give|get|receive) (?:back |me |you ){0,2}(?:double|twice|triple)', 'met (?:\w+ )?online', '(?:met|from|on) (?:\w+ ){0,2}dating (?:app|site)', 'romance', 'trading mentor', 'giveaway']}
         hidden_owner: {weight: 0.4, says: "a party whose owner is hidden", words: ['shell (?:compan\w+|corporation|entity)', 'offshore', 'nominee', 'anonymous']}
         listed_place: {weight: 0.6, says: "a country on the FATF call for action", words: ['iran(?:ian)?', 'north korea\w*', 'dprk', 'myanmar']}
         two_places: {weight: 0.4, says: "a billing and a shipping address in different places", words: ['billing (?:address )?(?:in |is |: ?)(\w+)\b.{0,40}?(?:shipping|delivery) (?:address )?(?:in |to |is |: ?)(?!\1\b)\w+']}

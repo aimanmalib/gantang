@@ -2,15 +2,17 @@
 import asyncio
 import json
 import re
+from dataclasses import replace
 from decimal import Decimal
 
-from teras import bukti, evm, lalu, silang
+from teras import akaunrantai, bukti, evm, jambatan, lalu, silang
+from teras.akaunrantai import account_text, amount, listed, title
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import number
 from teras.tetapan import limits
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 METHOD = ("For an address: each chain's RPC gives a Merkle-Patricia proof of the account; the proof is checked against the state root of a block whose hash is "
           "recomputed from its header, and the proven code hashes are compared. For a transaction: its receipt is read on the chains named, and the token that left the "
           "sender is looked for on the destination chain, same token, same address, amount less a small fee. For a header or proof written in the question: "
@@ -23,22 +25,13 @@ LEFT, CAME = (
                rf"|(?P<b>{FIGURE})(?:\s{{1,3}}[A-Za-z]{{2,10}})?\s{{1,3}}(?:(?:is|are|was|were)\s{{1,3}})?(?:{words})\b", re.I)
     for words in ("locked|burned|burnt|deposited", "minted|released|received|credited")
 )
-STATE_WORD = re.compile(r"\b(balance|nonce)s?\b", re.I)  # the figure a question compares instead of the code
+KIND = re.compile(r"\W*(?:is|are)\b[^?]{0,90}\b(?:a|an) (?:smart |deployed )?contracts?\b(?!.*\b(?:same|equal|identical|consistent)\b)", re.I | re.S)  # what the address is
 OTHER_HASH = re.compile(r"\b(?:root|message|block hash|proof|leaf)\b", re.I)  # words for a 64-digit value that is no transaction
 EMBEDDED = re.compile(r"\{.*\}", re.S)
+RAW_HEADER = re.compile(r"\b(?:0x)?f9[0-9a-f]{900,3000}\b", re.I)  # a block header as RLP: 508 bytes and more, so a list with a two-byte length
 
 
-def title(chain):
-    return {"arbitrum": "Arbitrum One"}.get(chain, chain.capitalize())
-
-
-def listed(chains):
-    names = [title(chain) for chain in chains]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
-def amount(raw, decimals):
-    return f"{Decimal(raw).scaleb(-decimals):,.6f}".rstrip("0").rstrip(".")
+SUPPLIED = {"method": METHOD, "confidence": "computed", "limitations": ["Only what the question supplies was checked; whether the block is part of a chain was not."]}
 
 
 def embedded(text):
@@ -52,7 +45,7 @@ def embedded(text):
 
 def given_data(data, text):
     """A header or an account proof written in the question. None when the JSON is neither."""
-    common = {"method": METHOD, "confidence": "computed", "limitations": ["Only what the question supplies was checked; whether the block is part of a chain was not."]}
+    common = SUPPLIED
     root, proof, address = data.get("stateRoot") or data.get("root"), data.get("accountProof"), str(data.get("address", ""))
     if isinstance(proof, list) and isinstance(root, str) and evm.ADDRESS.fullmatch(address):
         fields = {"address": address, "chains": [], "status": "proof invalid", "consistent": False}
@@ -65,30 +58,37 @@ def given_data(data, text):
         state = f"nonce {held['nonce']}, balance {amount(held['balance'], 18)}, code hash {held['code_hash']}" if held else "no account at this address"
         return reply(f"Yes. The account proof for {address} holds against state root {root}: {state}.", verdict="consistent", account=held,
                      fields=fields | {"status": "proof valid", "consistent": True, "summary": f"Proof valid: {state}."}, **common)
-    computed = bukti.header_hash(data)
+    claimed = data.get("hash") if isinstance(data.get("hash"), str) else next(iter(silang.HASH.findall(EMBEDDED.sub(" ", text))), None)
+    return header_reply(bukti.header_hash(data), claimed, common)
+
+
+def given_header(text):
+    """The reply about a block header written in the question as RLP bytes, or None when there is none."""
+    found = RAW_HEADER.search(text)
+    if not found or len(found.group()) % 2:
+        return None
+    held = bukti.raw(found.group().lower())
+    try:
+        fields = bukti.decode(held)
+    except bukti.BadProof:
+        return None
+    if len(fields) < len(bukti.HEADER) or not all(isinstance(field, bytes) for field in fields):
+        return None
+    claimed = next(iter(silang.HASH.findall(RAW_HEADER.sub(" ", text))), None)
+    return header_reply("0x" + bukti.keccak(held).hex(), claimed, SUPPLIED, f" It is the header of block {int.from_bytes(fields[8], 'big'):,}, by its own number field.")
+
+
+def header_reply(computed, claimed, common, more=""):
+    """What a header hashes to, against the hash claimed for it. None when it has no hash."""
     if computed is None:
         return None
-    claimed = data.get("hash") if isinstance(data.get("hash"), str) else next(iter(silang.HASH.findall(EMBEDDED.sub(" ", text))), None)
     if claimed is None:
-        return reply(f"The header hashes to {computed}. No claimed block hash was given to compare it with.", verdict="computed", block_hash=computed,
+        return reply(f"The header hashes to {computed}. No claimed block hash was given to compare it with.{more}", verdict="computed", block_hash=computed,
                      fields={"address": computed, "chains": [], "status": "hash computed", "consistent": None, "summary": f"The header hashes to {computed}."}, **common)
     same = claimed.lower() == computed
     head = (f"Yes. The header hashes to {computed}, the block hash claimed." if same else f"No. The header hashes to {computed}, not to the claimed {claimed}.")
-    return reply(head, verdict="consistent" if same else "inconsistent", block_hash=computed,
+    return reply(head + more, verdict="consistent" if same else "inconsistent", block_hash=computed,
                  fields={"address": claimed, "chains": [], "status": "hash matches" if same else "hash differs", "consistent": same, "summary": head}, **common)
-
-
-def account_text(address, held, delegated, same):
-    """(status, sentence) when the address is an account with a key that delegates its calls (EIP-7702) on at least one chain."""
-    to = "; ".join(f"on {title(chain)} it delegates to the contract {target}" for chain, target in delegated.items())
-    contracts = [item.chain for item in held if item.code_hash and item.chain not in delegated]
-    bare = [item.chain for item in held if not item.code_hash]
-    if contracts:
-        return "contract on some chains only", f"No. {address} is a contract on {listed(contracts)}, but an account with a delegation (EIP-7702) elsewhere: {to}."
-    kind = f"{address} is not a contract on {listed([item.chain for item in held])}: it is an account controlled by a key"
-    if same:
-        return "same delegated account", f"Yes, consistent: {kind}, with the same EIP-7702 delegation on each of them ({to})."
-    return "delegation differs", f"No, the state is not the same. {kind}, and its EIP-7702 delegation differs: {to}" + (f"; on {listed(bare)} it has none." if bare else ".")
 
 
 async def address_check(ask, client, address, chains):
@@ -132,11 +132,10 @@ async def address_check(ask, client, address, chains):
         status, head = "deployed on some chains only", f"No. {address} is a contract on {listed(with_code)} but has no code on {listed(bare)}."
     else:
         status, head = "different contract code", f"No. {address} is a contract on {listed(chains)}, but the code is not the same."
-    if complete and (asked := STATE_WORD.search(ask.question)):
-        word = asked[1].lower()
-        same = len({getattr(item, word) for item in held}) == 1
-        status = f"{word}s {'equal' if same else 'differ'}"
-        head = f"{'Yes' if same else 'No'}. The {word}s of {address} on {listed(chains)} are {'equal' if same else 'not equal'}."
+    if complete and KIND.match(ask.question) and len(with_code) == len(delegated):   # "is it a contract?" is not "is it the same?"
+        head = "No: " + head.removeprefix("Yes, consistent: ").removeprefix("No, the state is not the same. ")
+    if complete and (told := akaunrantai.state_text(address, held, ask.question)):
+        status, same, head = told
     details = " ".join(f"{title(i.chain)} block {i.block:,}: nonce {i.nonce}, balance {amount(i.balance, 18)} {evm.settings()['chains'][i.chain]['native']}." for i in held)
     return reply(f"{head} {details} Each account was checked with a Merkle proof against the block's state root.",
                  verdict="incomplete" if same is None else "consistent" if same else "inconsistent", method=METHOD, confidence="agreed" if complete else "partial",
@@ -175,7 +174,7 @@ async def transfer_check(ask, client, hashes, chains):
     def say(head, status, consistent, confidence="partial", **more):
         seen = [item.evidence for item in found]
         return reply(head, verdict={True: "consistent", False: "inconsistent", None: "inconclusive"}[consistent], method=METHOD, confidence=confidence,
-                     fields=fields | {"status": status, "consistent": consistent, "summary": head}, limitations=limits,
+                     fields=fields | {"status": status, "consistent": consistent, "summary": head}, limitations=more.pop("limits", limits),
                      evidence=seen + more.pop("evidence", []), **more)
 
     if not found:
@@ -200,9 +199,17 @@ async def transfer_check(ask, client, hashes, chains):
         match = silang.same_transfer(first, second, ask.options["fee_max_pct"])
         if match:
             return say(f"Yes. The transfer completed: {words(match, second.chain)}, {second.time - first.time} s later. {seen}", "completed", True, "single")
+        for one, other in ((first, second), (second, first)):
+            if bridged := await jambatan.follow(client, one, [other.chain], jambatan.taker(ask.question, one.sender), ask.options, other.tx_hash):
+                return say(f"{bridged.pop('head')} {seen}", **bridged)
         return say(f"Both transactions succeeded, but they could not be matched as one transfer. {seen}", "both succeeded, not matched", None)
     others = [chain for chain in chains if chain != first.chain and chain not in down]
-    notes = []
+    taker, notes = jambatan.taker(ask.question, first.sender), []
+    if others and (bridged := await jambatan.follow(client, first, others, taker, ask.options)):
+        return say(f"{bridged.pop('head')} {seen}", **bridged)
+    if taker:   # what came in at the address named, whoever sent the transaction
+        moves = [move for move in first.moves if move[1] == first.sender] or first.moves[:ask.options["moves_max"]]
+        first = replace(first, sender=taker, moves=tuple((token, taker, to, raw) for token, _, to, raw in moves))
     for chain in others:
         try:
             match, evidence, note = await silang.arrival(client, chain, first, ask.options)
@@ -241,6 +248,8 @@ async def answer(ask, client):
     text = " ".join(part for part in (ask.get("reference"), ask.get("chains"), ask.question) if part)
     data = embedded(text)
     if data and (body := given_data(data, text)):
+        return body
+    if body := given_header(text):
         return body
     hashes = list(dict.fromkeys(h.lower() for h in silang.HASH.findall(text)))[:ask.options["max_hashes"]]
     address = evm.ADDRESS.search(text)

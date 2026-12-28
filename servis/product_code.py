@@ -4,13 +4,13 @@ import asyncio
 import re
 from decimal import Decimal
 
-from teras import kodproduk
+from teras import arah, kodproduk
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import tokens
 from teras.tetapan import product_codes
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 METHOD = (
     "The check digit of every GTIN / UPC / EAN, ISBN, IMEI or VIN in the question is computed again. A number that fails cannot be one its issuer gave out. The first three "
     "digits of a GTIN name the GS1 office that licensed it. Recall notices are searched by that number and by the product name (CPSC; FDA food, drug and device "
@@ -24,6 +24,9 @@ NAME = re.compile(r"(?<![\w-])[a-z]?[A-Z0-9][\w'’&+.-]*(?:\s+[a-z]?[A-Z0-9][\w
 VALID = re.compile(r"\b(?:valid|check[- ]?digit|correct|exists?)\b", re.I)
 NUMBER_ASKED = re.compile(r"\b(?:real|genuine|valid)\s+(?:barcode|bar code|book number|product number|UPC|EAN|GTIN|ISBN|VIN|IMEI|code|number)\b", re.I)
 GENUINE = re.compile(r"\b(?:authentic\w*|genuine|real|fake|counterfeit|legit\w*|original)\b", re.I)
+ISSUER = re.compile(r"\bGS1\b|\bprefix\b|\b(?:issued|issuer|issuing|assigned|registered|licen[sc]ed)\b|\b(?:which|what)\s+countr(?:y|ies)\b", re.I)
+MADE = re.compile(r"\b(?:made|manufactured|produced)\s+in\b|\bcountry\s+of\s+(?:origin|manufacture)\b", re.I)
+DIGIT_ASKED = re.compile(r"\b(?:what|which)\b[^?]*\bcheck[- ]?digit\b", re.I)
 QUOTED = re.compile(r"[\"“]([^\"”]{2,80})[\"”]")
 RETAIL = re.compile(r"\b(?:retails?|rrp|msrp|normally|usually|normal price|list price|worth|original(?:ly)?|full price)\b[^.;$€£]{0,30}$", re.I)
 ASKING = re.compile(r"\b(?:for|at|asks?|asking|paid|listed|priced|sells?|selling|sold|offered|costs?|only|price)\b[^.;$€£]{0,30}$", re.I)
@@ -180,6 +183,26 @@ def code_text(code):
     return text
 
 
+def number_answer(codes, question):
+    """The answer to a question about the number itself, with the asked fact first: who issued it, where it was made, or its check digit. "" for any other."""
+    put = arah.asked(question) or question
+    placed = [(code, kodproduk.prefix(code)) for code in codes if kodproduk.prefix(code)]
+    if not placed or GENUINE.search(put) or re.search(r"\brecall", put, re.I):
+        return ""
+    code, (digits, office, special) = placed[0]
+    if DIGIT_ASKED.search(put):
+        return f"The check digit is {kodproduk.gtin_digit(code.text[:-1])}: {'; '.join(code_text(code) for code, _ in placed)}."
+    if MADE.search(put):
+        lead = "The number does not tell where a product was made"
+    elif not ISSUER.search(put):
+        return ""
+    elif code.ok is False:
+        lead = "No GS1 office issued it as written, because its check digit is wrong" + (f"; prefix {digits} belongs to GS1 {office}" if office else "")
+    else:
+        lead = f"GS1 {office} issued it" if office else "No single GS1 office issued it" if special else "No GS1 office issued it"
+    return f"{lead}: {'; '.join(code_text(code) for code, _ in placed)}. The prefix names the office that licensed the number, not the country of make."
+
+
 def verdict_of(codes, bad, ok):
     """(verdict of the specification, authentic, rule for the confidence)."""
     unassigned = any((place := kodproduk.prefix(code)) and not place[1] and not place[2] for code in codes)
@@ -202,7 +225,10 @@ async def answer(ask, client):
         bad.append(low)
     if not codes and not name and not bad and not ok:
         return missing(["the product (its name, or the number printed on it)"], EXAMPLE, METHOD)
-    notices, evidence, down = await recalls(client, name, codes)
+    about = "" if bad or ok else number_answer(codes, ask.question)
+    if about:   # nothing but the number is asked, so no product name is looked up
+        name = name if ask.get("product") else ""
+    notices, evidence, down = ([], [], []) if about else await recalls(client, name, codes)
     verdict, authentic, confidence = verdict_of(codes, bad, ok)
     subject = name or "this product"
     facts = [code_text(code) for code in codes]
@@ -216,7 +242,9 @@ async def answer(ask, client):
         facts.append("a valid number can be copied onto a fake")
     recall, told = recall_text(notices, down, name, codes, rule["recalls_shown"]), "; ".join(facts) + "."
     asked = NUMBER_ASKED.search(ask.question) or VALID.search(ask.question) and not GENUINE.search(ask.question)
-    if codes and asked and not bad:
+    if about:
+        sentence, confidence = about, "single"
+    elif codes and asked and not bad:
         fine = all(code.ok is not False for code in codes)
         sentence = f"{'Yes' if fine else 'No'}: {told}{recall}"
     else:

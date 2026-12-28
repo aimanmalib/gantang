@@ -20,6 +20,20 @@
     "en": "Together the {services} services have {cases} test cases, and at the last check {correct} came out right. Those checks ran between {first} and {last} UTC. For {adapter_only} services only an adapter judged the wording, not the foundation model.",
     "ms": "Kesemua {services} servis mempunyai {cases} kes ujian, dan pada semakan terakhir {correct} betul. Semakan itu berjalan antara {first} dan {last} UTC. Bagi {adapter_only} servis hanya adapter yang menilai ayat jawapan, bukan model asas."
   },
+  "blind": {
+    "en": {
+      "first": "Separate review sessions, which saw only the public description of each service, wrote {each} new questions for each of {services} services and judged the answers strictly: a right figure in the second sentence counts as wrong. In the first round, on {day} UTC, {right} of {questions} answers were right, and {below} services had fewer than {needed} right. I repaired what was wrong.",
+      "later": "In round {round}, on {day} UTC, {services} services got new questions, and {right} of {questions} answers were right.",
+      "end": "Held to its newest round, {passed} of {all} services have at least {needed} of {each} right.",
+      "left": " These do not: {names}."
+    },
+    "ms": {
+      "first": "Sesi semakan berasingan, yang hanya melihat penerangan awam setiap servis, menulis {each} soalan baharu bagi setiap satu daripada {services} servis dan menilai jawapannya dengan ketat: angka betul dalam ayat kedua dikira salah. Dalam pusingan pertama, pada {day} UTC, {right} daripada {questions} jawapan betul, dan {below} servis mendapat kurang daripada {needed} betul. Saya baiki apa yang salah.",
+      "later": "Dalam pusingan {round}, pada {day} UTC, {services} servis mendapat soalan baharu, dan {right} daripada {questions} jawapan betul.",
+      "end": "Mengikut pusingan terbaharunya, {passed} daripada {all} servis mendapat sekurang-kurangnya {needed} daripada {each} betul.",
+      "left": " Yang belum: {names}."
+    }
+  },
   "reliability": {
     "en": {
       "server": "**One server with {cpus} CPUs.** All services share it, so when that machine is down, every service is down.",

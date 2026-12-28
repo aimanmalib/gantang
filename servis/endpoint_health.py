@@ -4,12 +4,12 @@ import statistics
 from dataclasses import replace
 from urllib.parse import urlsplit
 
-from teras import katalog, lalu, namadomain
-from teras.arah import led, only_first
+from teras import halaman, katalog, lalu, namadomain
+from teras.arah import led, only_first, plain_lead
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
@@ -21,8 +21,10 @@ URL = re.compile(r"\bhttps?://[^\s<>\"'`]+", re.I)
 LITERAL = re.compile(r"(?<![\w.:])\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?(?:/\S*)?(?![\w]|\.\d)")
 WANTED = re.compile(r"\b(?:return\w*|respond\w*(?: with)?|status(?: code)?(?: of)?|give\w*)\s+(?:an?\s+)?(?:http\s+)?(?:status\s+)?(?:code\s+)?([1-5]\d\d)\b"
                     r"(?!\s*(?:ms|milli))", re.I)
-OVER = re.compile(r"\b(?:over|above|more than|longer than|slower than|exceed\w*)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
-WITHIN = re.compile(r"\b(?:under|below|within|less than|faster than)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?)\b", re.I)
+COUNTS = {word: number for number, word in enumerate("half one two three four five six seven eight nine ten".split())} | {"half": 0.5, "a": 1, "an": 1}
+LENGTH = rf"\s+(\d+(?:\.\d+)?|{'|'.join(COUNTS)})(?:\s+an?\b)?\s*(ms|milliseconds?|s|seconds?)\b"
+OVER = re.compile(rf"(?<!\bno )(?<!\bnot )\b(?:over|above|more than|longer than|slower than|exceed\w*){LENGTH}", re.I)
+WITHIN = re.compile(rf"\b(?:under|below|within|(?<!no )(?<!not )less than|faster than|quicker than|at most|(?:no|not) (?:more|longer|slower) than){LENGTH}", re.I)
 JSON = re.compile(r"\bjson\b", re.I)
 UPTIME = re.compile(r"\b(?:up-?time|downtime|down|availability|outages?|failed|failures?)\b", re.I)
 HISTORY = re.compile(r"\b(?:last|past|previous|yesterday|over the|this (?:week|month|year)|historical|history|uptime (?:percentage|for))\b", re.I)
@@ -53,7 +55,12 @@ def others(text, url):
 
 
 def milliseconds(match):
-    return float(match[1]) * (1 if match[2].lower().startswith("m") else 1000)
+    return float(COUNTS.get(match[1].lower(), 0) or match[1]) * (1 if match[2].lower().startswith("m") else 1000)
+
+
+def limit(match):
+    """The limit as the question writes it: "half a second"."""
+    return match.string[match.start(1):match.end()]
 
 
 def failed(place, url, reason, tries, notes):
@@ -74,6 +81,9 @@ async def uptime(ask, client):
 
 
 async def answer(ask, client):
+    pages = held.entry["options"]["status_pages"] if (held := katalog.live().get("sla-math")) else {}
+    if told := await halaman.incidents(ask.question, client, pages, METHOD):
+        return told | {"answer": plain_lead(told["answer"])} if re.match(r"\W*(?:what|which|how|when|list|show)\b", ask.question, re.I) else told
     url = subject(ask.question, ask.options["services"])
     day = lalu.asked(ask.question, client.now())
     if (not url or "://" not in ask.question) and (not url or HISTORY.search(ask.question) or day) and (counted := await uptime(ask, client)):
@@ -108,10 +118,10 @@ async def answer(ask, client):
     if wanted and int(wanted[1]) != code:
         lead = f"No, {place} returned {label}, not {wanted[1]}"
     elif within and latency > milliseconds(within):
-        lead = f"No, {place} answered {label} in {latency:,} ms, not under {within[1]} {within[2]}"
+        lead = f"No, {place} answered {label} in {latency:,} ms, not under {limit(within)}"
     elif over and healthy:
         more = latency > milliseconds(over)
-        lead = f"{'Yes' if more else 'No'}, {place} answered {label} in {latency:,} ms, {'' if more else 'not '}over {over[1]} {over[2]}"
+        lead = f"{'Yes' if more else 'No'}, {place} answered {label} in {latency:,} ms, {'' if more else 'not '}over {limit(over)}"
     elif JSON.search(ask.question) and up and not shape:
         lead = f"No, {place} returned {label}{took}, but the body is not JSON"
     elif not up:

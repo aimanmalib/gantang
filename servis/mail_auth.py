@@ -7,7 +7,7 @@ from teras import namadomain, surel
 from teras.balasan import missing, refused, reply
 from teras.pagar import is_public
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = ("The record asked is looked up at two public resolvers over HTTPS (Cloudflare and Google); lookup_ok is true when the DNS status is NOERROR "
           "(RFC 1035), whether or not records of that type exist. SPF is the domain's TXT record that starts v=spf1; its DNS-querying terms (include, a, "
           "mx, ptr, exists, redirect) are counted through every include against the limit of 10 (RFC 7208). DMARC is the TXT record at _dmarc.<domain> "
@@ -111,11 +111,17 @@ async def answer(ask, client):
                 found["spf"] = {"records": spf}
                 parts.append("No SPF record is published." if not spf else f"{len(spf)} SPF records are published; RFC 7208 allows one (permerror).")
         if "dmarc" in wanted:
-            dmarc = [r for r in (await surel.txt(client, f"_dmarc.{domain}"))[1] if r.lower().startswith("v=dmarc1")]
+            answered, held = await surel.txt(client, f"_dmarc.{domain}")
+            dmarc = [r for r in held if r.lower().startswith("v=dmarc1")]
             tags = surel.dmarc_tags(dmarc[0]) if len(dmarc) == 1 else {}
             found["dmarc"] = {"record": dmarc[0] if dmarc else None, "policy": tags.get("p"), "subdomain_policy": tags.get("sp"),
                               "pct": tags.get("pct", "100"), "reports_to": tags.get("rua")}
-            parts.append(f"DMARC policy is p={tags['p']}" + (f" at pct={tags['pct']}." if tags.get("pct", "100") != "100" else ".") if tags.get("p")
+            if not held and surel.POLICY.search(ask.question):
+                found["dmarc"]["inherited"] = await surel.inherited(client, domain)
+            if answered not in ("NOERROR", "NXDOMAIN"):   # nothing was read, so nothing is said about the record
+                del found["dmarc"]
+            parts.append(f"The DMARC record could not be read ({answered})." if "dmarc" not in found
+                         else f"DMARC policy is p={tags['p']}" + (f" at pct={tags['pct']}." if tags.get("pct", "100") != "100" else ".") if tags.get("p")
                          else "No DMARC record is published." if not dmarc
                          else f"{len(dmarc)} DMARC records are published, so receivers apply none (RFC 7489)." if len(dmarc) > 1
                          else "The DMARC record has no p= tag, so it is not valid.")
@@ -130,6 +136,7 @@ async def answer(ask, client):
             hosts = [record.split()[-1] for record in mx]
             parts.append("A null MX record says the domain takes no mail (RFC 7505)." if hosts == ["."]
                          else f"Mail goes to {', '.join(hosts[:3])}." if mx else "No MX record is published.")
+    parts = [*filter(None, [surel.first(ask.question, domain, found, focus)]), *parts]
     return reply(" ".join(parts), verdict="lookup_ok" if ok else "lookup_failed", method=METHOD,
                  confidence="differs" if notes else "agreed", fields={"lookup_ok": ok}, domain=domain, record_type=kind, status=status, **found,
                  evidence=[view.evidence for view in seen if view.evidence],

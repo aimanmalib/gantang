@@ -246,8 +246,10 @@ def test_a_named_service_on_a_past_day_is_looked_up_on_its_status_page(monkeypat
         return {"answer": "from the page", "method": "m", "evidence": [], "confidence": 0.85, "limits": []}
 
     monkeypatch.setattr(endpoint_health, "uptime", found)
-    assert said("endpoint-health", Up(), question="Was GitHub down on 2025-06-01?")["answer"] == "from the page"
+    assert said("endpoint-health", Up(), question="What was the uptime of GitHub on 2025-06-01, in %?")["answer"] == "from the page"
     assert said("endpoint-health", Up(), question="Is GitHub down?")["answer"] != "from the page"
+    monkeypatch.setattr(endpoint_health.halaman, "incidents", found)
+    assert said("endpoint-health", Up(), question="Was GitHub down on 2025-06-01?")["answer"] == "from the page"
 
 
 def test_travel_a_route_of_codes_a_past_day_and_an_unknown_place(monkeypatch):

@@ -4,9 +4,10 @@ import re
 
 from teras import evm, lemah, solidity
 from teras.balasan import missing, reply
+from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = (
     "Source code in the question is cut into functions and tested by fixed rules: state written after an external call (reentrancy), open selfdestruct, delegatecall to a "
     "given address, tx.origin, powerful functions without an access check, ignored call results, randomness from block values, unchecked ecrecover, payments in a loop, "
@@ -18,6 +19,11 @@ WHY_DISTINCT = "Runs named rules with their SWC numbers and the line of each fin
 EXAMPLE = 'Audit this contract: contract Bank { mapping(address => uint) b; function withdraw() public { msg.sender.call{value: b[msg.sender]}(""); b[msg.sender] = 0; } }'
 OWNER = "0x8da5cb5b"  # owner()
 NOT_AN_AUDIT = "Rules on the text find known patterns only. No finding is not proof that a contract is safe, and this does not replace an audit by people."
+ASKED = {   # a weakness asked about by name -> the rules that look for it, and what to call it
+    "reentrancy": (r"re-?entran\w*", {"reentrancy"}), "tx.origin": (r"tx\.origin", {"tx_origin"}), "delegatecall": (r"delegatecall", {"delegatecall"}),
+    "selfdestruct": (r"self-?destruct", {"open_selfdestruct", "selfdestruct"}), "overflow": (r"(?:over|under)flow", {"overflow"}),
+    "weak randomness": (r"random\w*", {"weak_randomness"}), "missing access control": (r"access control", {"access_control", "open_initializer", "open_selfdestruct"}),
+}
 YES_NO = re.compile(r"\W*(?:is|does|do|has|have|can|are)\b", re.I)
 
 
@@ -38,12 +44,21 @@ def table(found):
 
 
 def of_source(ask, text):
-    at = re.search(r"pragma\s+solidity|(?:abstract\s+)?\bcontract\s+\w+[^{;]*\{|\bfunction\s*\w*\s*\(", text)
+    at = re.search(r"pragma\s+solidity|(?:abstract\s+)?\bcontract\s+\w+\s*(?:\bis\b[^{;?]*)?\{|\bfunction\s*\w*\s*\(", text)
     source = text[at.start() :]
     found, functions = solidity.findings(source), solidity.functions(solidity.blanked(source))
     grave = [hit for hit in found if hit.severity in ("Critical", "High")]
-    if found:
-        lead = ("No, it is not safe: " if re.search(r"\bsafe|secure\b", text[: at.start()], re.I) else "Yes: ") if YES_NO.match(ask.question) and grave else ""
+    put = text[: at.start()]
+    name = next((name for name, (words, _) in ASKED.items() if re.search(words, put, re.I)), None) if YES_NO.match(put) else None
+    hit = [one for one in found if name and one.rule in ASKED[name][1]]
+    if name and hit:
+        found = hit + [one for one in found if one not in hit]
+        answer = f"Yes: {told(found, ask.options['told_max'])}."
+    elif name:
+        rest = f" {counted(len(found), 'other finding')}: {told(found, ask.options['told_max'])}." if found else ""
+        answer = f"No {name} pattern was found in the {counted(len(functions), 'function')} of this source.{rest}"
+    elif found:
+        lead = ("No, it is not safe: " if re.search(r"\bsafe|secure\b", put, re.I) else "Yes: ") if YES_NO.match(ask.question) and grave else ""
         head = f"{counted(len(found), 'finding')}, the worst {worst(found)}. "
         answer = f"{lead}{head if not lead else head[0].lower() + head[1:]}{told(found, ask.options['told_max'])}."
     else:
@@ -58,6 +73,15 @@ def of_source(ask, text):
         functions_read=len(functions),
         limitations=[NOT_AN_AUDIT, "Each function is read alone: a check made in a function it calls is not seen."],
     )
+
+
+async def interface(client, path):
+    """The function names of a contract published on Sourcify, or None when they cannot be read."""
+    try:
+        held = await client.fetch("sourcify", path=path, params={"fields": "abi"}, empty=404)
+    except SourceDown:
+        return None
+    return {item["name"].lower() for item in held.json().get("abi") or [] if item.get("type") == "function"} or None
 
 
 async def of_address(ask, client, address, chain, notes):
@@ -82,6 +106,7 @@ async def of_address(ask, client, address, chain, notes):
     word, _ = await client.rpc(source, "eth_call", [{"to": address, "data": OWNER}, "latest"])
     words = evm.words_of(word)
     owner = checksum(f"{words[0]:040x}") if words and 0 < words[0] < 2**160 else None
+    renounced = bool(words) and f"0x{words[0]:040x}" in lemah.NOBODY
     owner_code = (await client.rpc(source, "eth_getCode", [owner, "latest"]))[0] if owner else "0x"
     facts, found, name = [], [], (body.get("compilation") or {}).get("name", "")
     proxy = (body.get("proxyResolution") or {}) if body.get("match") else {}
@@ -106,10 +131,12 @@ async def of_address(ask, client, address, chain, notes):
         facts.append(
             f"it is a proxy, so its code can be replaced (now {behind.get('name') or 'an implementation'} at {behind.get('address', 'an unknown address')})"
         )
-    if owner:
+    if renounced:
+        facts.append(f"its ownership is renounced (owner() is {owner or 'the zero address'})")
+    elif owner:
         facts.append(f"its owner is {owner}, {'a contract' if owner_code and len(owner_code) > 2 else 'a single private key'}")
     if powers:
-        facts.append(f"privileged functions: {', '.join(powers[:8])}")
+        facts.append(f"privileged functions: {', '.join(powers[:8])}" + (" (no owner can call them now; other roles are not checked)" if renounced else ""))
     if found:
         facts.append(f"{counted(len(found), 'finding')} in the source, {told(found, rule['told_max'])}")
     alone = not (owner_code and len(owner_code) > 2)
@@ -118,17 +145,24 @@ async def of_address(ask, client, address, chain, notes):
     )
     label = f"{name} ({shown})" if name else shown
     names = {item["name"].lower() for item in body.get("abi") or [] if item.get("type") == "function"}
-    direct = lemah.direct(ask.question, names, bool(body.get("match")), bool(proxy.get("isProxy")), owner)
+    whole = not proxy.get("isProxy")
+    if not whole and lemah.function_asked(ask.question):   # what a proxy can do stands in the interface of the code behind it
+        behind = ((proxy.get("implementations") or [{}])[0]).get("address")
+        more = await interface(client, f"/{rule['chain_ids'][chain]}/{behind}") if behind else None
+        names, whole = names | (more or set()), more is not None
+    direct = lemah.direct(ask.question, names, bool(body.get("match")), bool(proxy.get("isProxy")), owner, renounced,
+                          body["compilation"]["compilerVersion"].split("+")[0] if body.get("match") else "", whole)
     return reply(
         f"{direct}{level} risk: contract {label} on {chain.capitalize()}: {'; '.join(facts)}.",
         verdict=level,
         method=METHOD,
-        confidence="partial" if notes else "single",
+        confidence="partial" if notes or "cannot be told" in direct or "is not read here" in direct else "single",
         findings=table(found),
         rules=[hit.rule for hit in found],
         source_published=bool(body.get("match")),
         proxy=bool(proxy.get("isProxy")),
         owner=owner,
+        ownership_renounced=renounced,
         owner_is_contract=None if not owner else not alone,
         privileged_functions=powers,
         code_bytes=len(code) // 2 - 1,

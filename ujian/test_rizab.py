@@ -202,7 +202,7 @@ def dns_txt(text):
 def test_what_two_registries_say_about_a_hash(record, registry, verdict, malicious, confidence):
     body = ask("malware-hash", f"Is the file with MD5 {MD5} malicious?", {"hashlookup": record, "doh-cloudflare": dns_txt(registry)})
     assert (body["verdict"], body["malicious"], body["confidence"]) == (verdict, malicious, confidence)
-    assert body["answer"].startswith("Yes, " if malicious else "No, ")
+    assert body["answer"].startswith({"malicious": "Yes, ", "known_software": "No, ", "unknown": "It cannot be told whether "}[verdict])   # unknown is no all-clear
     turned = ask("malware-hash", f"Is the file with MD5 {MD5} safe?", {"hashlookup": record, "doh-cloudflare": dns_txt(registry)})
     assert not turned["answer"].startswith(("Yes", "No")) and turned["malicious"] is malicious
 

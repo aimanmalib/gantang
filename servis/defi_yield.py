@@ -4,9 +4,10 @@ import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from teras import kolam, lalu
+from teras.arah import STARTS, compared
 from teras.balasan import missing, reply
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = (
     "The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY "
     "(paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only "
@@ -140,10 +141,11 @@ async def answer(ask, client):
         doubts = [f"{len(found)} pools fit; this is the {'one with the highest rate' if best else 'largest'} today."] if others else []
         doubts += ["The question asks for a borrowing rate; the history holds what suppliers earned."] if BORROW.search(ask.question) else []
         return await was(client, pool, past, doubts)
+    read = f"in the DefiLlama list read on {reading.retrieved_at[:10]} at {reading.retrieved_at[11:16]} UTC"   # the list lags the contract by up to an hour or more
     lead = (
-        f"The {'highest base' if best else 'current'} supply APY of the {called(pool)} is {rate_text(pool)}."
+        f"The {'highest base' if best else 'current'} supply APY of the {called(pool)} is {rate_text(pool)}, {read}."
         if not best
-        else f"The highest base yield that fits is {rate_text(pool)}, in the {called(pool)}."
+        else f"The highest base yield that fits is {rate_text(pool)}, in the {called(pool)}, {read}."
     )
     more = f" The pool holds {size(pool.tvl)}" + (f" and its 30-day mean is {percent(pool.mean30)}." if pool.mean30 is not None else ".")
     if best:
@@ -164,6 +166,9 @@ async def answer(ask, client):
     if pool.tvl < rule["small_tvl_usd"]:
         notes.append("small pool")
         more += f" It holds less than {size(rule['small_tvl_usd'])}, so its rate may not be a usable one."
+    against = pool.base if re.search(r"\d\s*(?:%|percent\b)", ask.question) else None   # "is it above 3 %?"
+    if not best and STARTS.match(ask.question) and (word := compared(ask.question, against)):
+        lead = f"{word}, the{lead[3:]}"
     full = named or all(want.values()) and len({(p.project, p.symbol, p.chain) for p in found}) == 1
     rates = [other.base for other in found if other.base is not None]
     apart = bool(full and not named and pool.meta and rates and max(rates) - min(rates) > rule["spread_pp"])
@@ -189,7 +194,8 @@ async def answer(ask, client):
         pools_that_fit=len(found),
         evidence=[reading.evidence(pool_url=f"https://defillama.com/yields/pool/{pool.id}")],
         limitations=[
-            "The rate changes with every block; it is the one in the list at the time of reading, which DefiLlama renews about once an hour.",
+            "The rate changes with every block; it is the one in the list at the time of reading, which DefiLlama renews about once an hour, so the contract can already pay "
+            "another one.",
             "A high rate says nothing about the risk of the protocol.",
         ],
     )

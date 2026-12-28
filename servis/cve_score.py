@@ -1,18 +1,21 @@
 """CVSS v3 base score of a CVE: every publisher's score side by side, each one recomputed from its own vector."""
 
 import asyncio
+import re
 
 from teras import cvss, kerentanan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 METHOD = (
     "cvss_score is the CVSS v3 base score that the NVD gives as its own (primary) score, v3.1 before v3.0; when the NVD has not scored the CVE, the score of the CVE "
     "Numbering Authority (CNA) that published it, then that of CISA's enrichment (ADP). Scores are read from the NVD API and from the CVE record, and every "
     "v3 score is recomputed from its vector string with the formulas of the FIRST specification; a published score that its vector does not give is named."
 )
 WHY_DISTINCT = "Shows each publisher's score and vector, recomputes every score from its vector, and says which one is reported when they differ."
+NVD_ASKED = re.compile(r"\bNVD\b|\bNational Vulnerability Database\b", re.I)
+OTHER_ASKED = re.compile(r"\bCVSS\s*(?:version\s*|v\s*)?(4(?:\.0)?|2(?:\.0)?)(?![\d.]*\d)", re.I)
 EXAMPLE = "What is the CVSS v3 base score of CVE-2021-44228?"
 
 
@@ -72,12 +75,53 @@ def other_versions(metrics, containers):
     return [{"publisher": who, "cvss_version": version, "base_score": float(score)} for who, version, score in found]
 
 
-async def nvd(client, cve):
+def asked_publisher(text, rows):
+    """The row of the publisher the question asks for by name ("what does Red Hat give it?", "the CNA's score"); None for the usual choice."""
+    for row in rows:
+        name, _, role = row["publisher"].partition(" (")
+        words = rf"{re.escape(name)}{'|CNA' if role.startswith('CNA') else ''}"
+        if name != "NVD" and re.search(rf"\b(?:does|did|do|according to)\s+(?:the\s+)?(?:{words})\s+(?:give|assign|rate|score|publish|say)"
+                                       rf"|\baccording to\s+(?:the\s+)?(?:{words})\s*(?:[?,.]|$)"
+                                       rf"|\b(?:{words})(?:['’]s)?\s+(?:own\s+)?(?:CVSS\s+)?(?:base\s+)?(?:score|rating)\b", text, re.I):
+            return row
+    return None
+
+
+def not_the_one(text, cve, best, others, down):
+    """What has to be said before the v3 score, when the question asks for the NVD's own score or for CVSS v4 or v2 and that one is not what follows."""
+    said, version = "", OTHER_ASKED.search(text)
+    if version:
+        number = f"{version[1][0]}.0"
+        held = [row for row in others if row["cvss_version"] == number]
+        said = (f"The CVSS v{number} base score of {cve} is {held[0]['base_score']:.1f}, from {held[0]['publisher']}. " if held else
+                f"No CVSS v{number} base score of {cve} was found{' in what could be read' if down else ' in the NVD or the CVE record'}. ")
+    elif NVD_ASKED.search(text) and best and best["publisher"] != "NVD":
+        said = (f"The NVD's score of {cve} cannot be told now, because the NVD did not answer. Another publisher's: " if "the NVD" in down else
+                f"The NVD gives no CVSS v3 score of its own for {cve}. Another publisher's: ")
+    return said
+
+
+def graded(text, score):
+    """"Yes: " or "No: " for "is it critical?", empty for any other question."""
+    held = re.match(r"\W*(?:is|was|does|did|has)\b(?![^?]{0,300}\bnot\b)[^?]{0,300}?\b(critical|high|medium|low)\b(?![\s-]*(?:priority|risk|enough))", text, re.I)
+    return "" if not held or " or " in text else "Yes: " if held[1].lower() == cvss.severity(score) else "No, not " + held[1].lower() + ": "
+
+
+async def nvd(client, cve, tries=2):
+    """The NVD often fails once and answers right after, and its own score is the one that is reported, so it is asked a second time."""
     try:
         held = await client.fetch("nvd", params={"cveId": cve})
         rows = held.json().get("vulnerabilities") or []
         return held, (rows[0]["cve"] if rows else None)
     except SourceDown:
+        return await nvd(client, cve, tries - 1) if tries > 1 else (None, None)
+
+
+async def in_time(call, seconds):
+    try:
+        async with asyncio.timeout(seconds):
+            return await call
+    except TimeoutError:
         return None, None
 
 
@@ -125,7 +169,7 @@ async def answer(ask, client):
     if not named:
         return missing(["the CVE id (such as CVE-2021-44228) or a CVSS v3 vector"], EXAMPLE, METHOD)
     cve = named[0]
-    (nvd_held, entry), (record_held, containers) = await asyncio.gather(nvd(client, cve), record(client, cve))
+    (nvd_held, entry), (record_held, containers) = await asyncio.gather(in_time(nvd(client, cve), ask.options["nvd_wait_s"]), record(client, cve))
     if not nvd_held and not record_held:
         raise SourceDown("neither the NVD nor the CVE Program answered")
     held = [item for item in (nvd_held, record_held) if item]
@@ -149,11 +193,13 @@ async def answer(ask, client):
             evidence=evidence,
             limitations=limits + ["A reserved CVE number has no public record until its details are published."],
         )
-    best = chosen(rows)
+    best = (None if NVD_ASKED.search(ask.question) else asked_publisher(ask.question, rows)) or chosen(rows)
+    first = not_the_one(ask.question, cve, best, others, down)
+    foreign = first.startswith("The NVD")   # the figure asked for is the NVD's, and it is not here
     if not best:
         aside = "; ".join(f"CVSS v{row['cvss_version']} {row['base_score']:.1f} from {row['publisher']}" for row in others)
         return reply(
-            f"{cve} has no CVSS v3 base score yet{': only ' + aside if aside else ''}.{extra}",
+            f"{first}{cve} has no CVSS v3 base score yet{': only ' + aside if aside else ''}.{extra}",
             verdict="no_v3_score",
             method=METHOD,
             confidence="partial" if down else "single",
@@ -165,7 +211,8 @@ async def answer(ask, client):
         )
     score = best["base_score"]
     who = "the NVD" if best["publisher"] == "NVD" else best["publisher"]
-    text = f"The CVSS v{best['cvss_version']} base score of {cve} is {score:.1f} ({cvss.severity(score)}), from {who}; vector {best['vector']}."
+    lead = graded(ask.question, score) if not first else ""
+    text = f"{lead}{'the' if lead else 'The'} CVSS v{best['cvss_version']} base score of {cve} is {score:.1f} ({cvss.severity(score)}), from {who}; vector {best['vector']}."
     differ = [row for row in rows if row is not best and abs(row["base_score"] - score) >= 0.05]
     agree = [row["publisher"] for row in rows if row is not best and row not in differ]
     if agree:
@@ -197,11 +244,11 @@ async def answer(ask, client):
         text += " Every v3 score above was recomputed from its vector and matches."
     rule = "partial" if down or broken else "differs" if differ else "agreed" if agree else "single"
     return reply(
-        text + extra,
-        verdict=cvss.severity(score),
+        first + text + extra,
+        verdict="nvd_score_not_read" if foreign and down else "no_nvd_score" if foreign else cvss.severity(score),
         method=METHOD,
-        confidence=rule,
-        fields={"cvss_score": score},
+        confidence="partial" if foreign else rule,
+        fields={"cvss_score": None if foreign else score},
         cve_id=cve,
         cvss_version=best["cvss_version"],
         vector=best["vector"],
