@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 28 December 2026, 16:14 UTC the public node reported 55 registrations from my wallet: 51 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 28 December 2026, 17:18 UTC the public node reported 55 registrations from my wallet: 51 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -70,7 +70,7 @@ On 28 December 2026, 16:14 UTC the public node reported 55 registrations from my
 | **`macro-print`**<br>Gives a country's figure for a year, with the date it was released. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | approved, 3 of 4 | 11 of 11 cases; adapter 1585 9/10 |
 | **`mail-auth`**<br>Reads the records that stop others from sending mail in a domain's name. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | approved, 3 of 4 | 14 of 14 cases; adapter 947 10/10 |
 | **`malware-hash`**<br>Looks up a file's hash in two malware registries. | `MALWARE_DETECTION_HASH` | [7298](https://devnode.telegraphprotocol.com/api/miners/7298/validation) | approved, 2 of 2 | 12 of 12 cases; foundation 10/10 |
-| **`onchain-metric`**<br>Reads an account's balance and transaction count at a block. | `ONCHAIN_METRIC_VERIFY_GENERAL` | [7424](https://devnode.telegraphprotocol.com/api/miners/7424/validation) | waiting | 17 of 17 cases; adapter 1012 9/10 |
+| **`onchain-metric`**<br>Reads an account's balance and transaction count at a block. | `ONCHAIN_METRIC_VERIFY_GENERAL` | [7424](https://devnode.telegraphprotocol.com/api/miners/7424/validation) | refused, 1 of 4 | 17 of 17 cases; adapter 1012 9/10 |
 | **`paper-search`**<br>Merges three indexes of research papers and removes doubles. | `ACADEMIC_SEARCH_GENERAL` | [7183](https://devnode.telegraphprotocol.com/api/miners/7183/validation) | inconclusive, 0 asked | 11 of 11 cases; adapter 1197 10/10 |
 | **`patch-check`**<br>Reads the recorded test results of a change; it never runs the code. | `CODE_PATCH_VERIFY_GENERAL` | [7144](https://devnode.telegraphprotocol.com/api/miners/7144/validation) | inconclusive, 0 asked | 22 of 22 cases; foundation 10/10, adapter 1557 10/10 |
 | **`payment-id`**<br>Tests card, IBAN and routing numbers with their check digits. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 asked | 14 of 14 cases; adapter 1717 10/10 |
@@ -141,7 +141,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 55 services have 808 test cases, and at the last check 808 came out right. Those checks ran between 25 December 2026, 21:47 and 28 December 2026, 17:04 UTC. For 41 services only an adapter judged the wording, not the foundation model.
+Together the 55 services have 808 test cases, and at the last check 808 came out right. Those checks ran between 25 December 2026, 21:47 and 28 December 2026, 17:17 UTC. For 41 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

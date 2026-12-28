@@ -31,7 +31,7 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 28 Disember 2026, 16:14 UTC nod awam melaporkan 55 pendaftaran daripada dompet saya: 51 aktif, 1 menunggu keputusan dan 3 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 28 Disember 2026, 17:18 UTC nod awam melaporkan 55 pendaftaran daripada dompet saya: 51 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -62,7 +62,7 @@ Pada 28 Disember 2026, 16:14 UTC nod awam melaporkan 55 pendaftaran daripada dom
 | **`macro-print`**<br>Memberi angka sesebuah negara bagi satu tahun, bersama tarikh ia diterbitkan. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | lulus, 3 daripada 4 | 11 daripada 11 kes; adapter 1585 9/10 |
 | **`mail-auth`**<br>Membaca rekod yang menghalang orang lain menghantar e-mel atas nama domain. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | lulus, 3 daripada 4 | 14 daripada 14 kes; adapter 947 10/10 |
 | **`malware-hash`**<br>Mencari cincangan fail dalam dua daftar perisian hasad. | `MALWARE_DETECTION_HASH` | [7298](https://devnode.telegraphprotocol.com/api/miners/7298/validation) | lulus, 2 daripada 2 | 12 daripada 12 kes; model asas 10/10 |
-| **`onchain-metric`**<br>Membaca baki dan bilangan transaksi akaun pada satu blok. | `ONCHAIN_METRIC_VERIFY_GENERAL` | [7424](https://devnode.telegraphprotocol.com/api/miners/7424/validation) | menunggu | 17 daripada 17 kes; adapter 1012 9/10 |
+| **`onchain-metric`**<br>Membaca baki dan bilangan transaksi akaun pada satu blok. | `ONCHAIN_METRIC_VERIFY_GENERAL` | [7424](https://devnode.telegraphprotocol.com/api/miners/7424/validation) | ditolak, 1 daripada 4 | 17 daripada 17 kes; adapter 1012 9/10 |
 | **`paper-search`**<br>Menggabungkan tiga indeks kertas kajian dan membuang pendua. | `ACADEMIC_SEARCH_GENERAL` | [7183](https://devnode.telegraphprotocol.com/api/miners/7183/validation) | inconclusive, 0 ditanya | 11 daripada 11 kes; adapter 1197 10/10 |
 | **`patch-check`**<br>Membaca keputusan ujian yang direkod bagi satu perubahan; kod tidak pernah dijalankan. | `CODE_PATCH_VERIFY_GENERAL` | [7144](https://devnode.telegraphprotocol.com/api/miners/7144/validation) | inconclusive, 0 ditanya | 22 daripada 22 kes; model asas 10/10, adapter 1557 10/10 |
 | **`payment-id`**<br>Menguji nombor kad, IBAN dan nombor bank dengan digit semakannya. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1717 10/10 |
@@ -118,7 +118,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 55 servis mempunyai 808 kes ujian, dan pada semakan terakhir 808 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 28 Disember 2026, 17:04 UTC. Bagi 41 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 55 servis mempunyai 808 kes ujian, dan pada semakan terakhir 808 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 28 Disember 2026, 17:17 UTC. Bagi 41 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 <!-- figures:blind -->

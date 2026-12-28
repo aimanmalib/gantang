@@ -822,3 +822,6 @@
 - The node refused registration 7424 at 16:17 UTC with 1 of 4 graded answers (decision D77). Eight wordings were scored by the active adapter, and the best was scored again on 20 new questions next to three others.
 - Version 1.1.3: shorter sentence, six decimals, and a question for the number of transactions wins over the parameter `metric`. The local judge gives 9 of ten on the golden cases, as before.
 - Eight faults put into copies, one at a time: seven red. The eighth, a balance without its day, stayed green; the test now asks for the day.
+- The first release, commit a98ecfd (image tag `a98ecfd6c0ff`), changed answers only. An update needs a new description, so the rule for the count went into the method text and `onchain-metric-v2.yaml`: commit e0496a9, tag `e0496a942523`,
+  6,236 tests off the host and the 10 of `ujian/test_deploy.py`. Its check passed (17 of 17 cases, 95% of 30 requests within 0.82 s), and registration 7424 was updated at 17:17 UTC, transaction
+  `0x8aba222c513b9e842a88b3525dda2ef792529493e938b187596700b0ac62d7e9`. The result of the new test is not known yet.
