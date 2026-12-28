@@ -849,3 +849,12 @@
   goods paid for beyond the order, and a paper that names two quantities. Each has a case now and turns red.
 - Two sentences in D79 about the scores of the whole field were wrong and are written again from the stored scores of the node.
 - Tests and documents only. The live service is the same, `1e483cd8eea8`, and no registration was updated.
+
+## 28 December 2026: onchain-metric is refused for the third time and dropped
+
+- Registration 7424 was updated once more at 20:55:38 UTC with `onchain-metric-v3.yaml` (version 1.1.4), transaction `0x102f957d44aec41385aa3eba06934cfb0c4a59fafaebb11ebbb76e7938c72599`. The node asked at 21:04 UTC and refused it:
+  answered 4 of 4, 1 of 4 good enough. There will be no fourth try (D80).
+- The inventory was read again at 21:05 UTC: 55 registered, 51 active, 4 refused, 49 claimed. The README is written from it.
+- The scores of epoch 297 for the six services changed by D78 and D79 are in `rekod/skor-epoch.json`: five zeros and 0.80. In the log, `bin-stock` answered its question of that hour with "no record" and `test-regression` with
+  "not enough input"; the other three zeros had an answer.
+- Records and documents only. The live service is the same, `1e483cd8eea8`.

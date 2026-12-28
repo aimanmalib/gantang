@@ -1046,3 +1046,16 @@ scored above 0.9. The local judge passes 8 of the ten judged cases (`rekod/hakim
 - **Asked and not changed.** `patch-check`, `product-code`, `document-seal`, `chain-proof`, `paper-search` and `shipment-delay` got one to three such questions each. No wrong
   figure was found, so the many epochs in which they scored zero or close to it are not explained.
 - **Left alone.** `weather`: in each of the epochs 291 to 296 one or two of the 36 to 42 services scored above 0.3, and none above 0.5, so nothing in our answer stands out as the reason.
+
+## D80. onchain-metric is refused a third time and gets no fourth try
+
+The node read the third description of `onchain-metric` (7424, version 1.1.4) on 28 December 2026 and refused it again: it answered 4 of 4, and 1 of 4 was good enough, where 3 are needed.
+
+- **No further update.** Three versions were sent and each got 1 of 4: the first, the short sentence with six decimals (D77), and the repair of `metric=account_balance`. So neither the
+  wording nor that fault was the cause. The cause is not known: the node shows its result and not its questions.
+- **What was checked before the third update.** Sixteen new questions with address, block, chain and metric filled in, on three chains. No wrong figure was found. One question that mentions USDC beside the ether balance was
+  not answered, the word "gas" in brackets brought a needless doubt, and a question for balance and count together got the count alone. These three stay as they are.
+- **The service stays online and refused**, like `datacenter-pue`, `url-lists` and `route-eta`. It is in the table of the README and is not claimed.
+- **No reserve takes its place.** The one left, `port-congestion`, reads a source whose shared quota was used up at each of 20 readings. So `python -m teras.pantau --open` keeps naming this refusal, and that is right.
+- **Epoch 297, the first after D78 and D79.** `po-check`, `bin-stock`, `sla-math`, `test-regression` and `filing-watch` scored 0 and `fx-midrate` 0.80. The changes did not lift the scores in that epoch. One epoch is one
+  question per service, so this does not show the opposite for later ones. The figures, with those of the field, are under `after` in `rekod/skor-epoch.json`.

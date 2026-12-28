@@ -554,5 +554,91 @@
     "296": 0
    }
   }
+ },
+ "after": {
+  "read_at": "2026-12-28T20:56:00Z",
+  "release": "1e483cd8eea8",
+  "released_at": "2026-12-28T18:12:00Z",
+  "note": "Epoch 297, the first one scored on the answers changed by D78 and D79. One question per service, so one figure each. field: all services scored for the same intent in that epoch.",
+  "scores": {
+   "fx-midrate": {
+    "FX_NOW_EUR": {
+     "297": {
+      "score": 0.8,
+      "scored_at": "2026-12-28T19:10:12Z",
+      "field": {
+       "services": 53,
+       "above_0.9": 16,
+       "zero": 3
+      }
+     }
+    }
+   },
+   "po-check": {
+    "PURCHASE_ORDER_VERIFY_GENERAL": {
+     "297": {
+      "score": 0,
+      "scored_at": "2026-12-28T19:22:20Z",
+      "field": {
+       "services": 18,
+       "above_0.9": 4,
+       "zero": 12
+      }
+     }
+    }
+   },
+   "bin-stock": {
+    "WAREHOUSE_INVENTORY_GENERAL": {
+     "297": {
+      "score": 0,
+      "scored_at": "2026-12-28T19:47:12Z",
+      "field": {
+       "services": 14,
+       "above_0.9": 1,
+       "zero": 11
+      }
+     }
+    }
+   },
+   "sla-math": {
+    "SLA_COMPLIANCE_GENERAL": {
+     "297": {
+      "score": 0,
+      "scored_at": "2026-12-28T20:50:33Z",
+      "field": {
+       "services": 31,
+       "above_0.9": 1,
+       "zero": 30
+      }
+     }
+    }
+   },
+   "test-regression": {
+    "REGRESSION_VERIFY_GENERAL": {
+     "297": {
+      "score": 0,
+      "scored_at": "2026-12-28T19:28:40Z",
+      "field": {
+       "services": 20,
+       "above_0.9": 1,
+       "zero": 15
+      }
+     }
+    }
+   },
+   "filing-watch": {
+    "REGULATORY_FILING_MONITOR_GENERAL": {
+     "297": {
+      "score": 0,
+      "scored_at": "2026-12-28T20:38:30Z",
+      "field": {
+       "services": 39,
+       "above_0.9": 0,
+       "zero": 36
+      }
+     }
+    }
+   }
+  }
  }
 }
