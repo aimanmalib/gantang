@@ -31,7 +31,7 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 28 Disember 2026, 03:26 UTC nod awam melaporkan 51 pendaftaran daripada dompet saya: 47 aktif, 1 menunggu keputusan dan 3 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 28 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 1 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 28 Disember 2026, 04:44 UTC nod awam melaporkan 51 pendaftaran daripada dompet saya: 47 aktif, 1 menunggu keputusan dan 3 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 29 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -49,7 +49,7 @@ Pada 28 Disember 2026, 03:26 UTC nod awam melaporkan 51 pendaftaran daripada dom
 | **`depth-slippage`**<br>Menjumlahkan kedua-dua belah kolam dagangan dalam dolar pada satu blok. | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | [7273](https://devnode.telegraphprotocol.com/api/miners/7273/validation) | lulus, 3 daripada 3 | 14 daripada 14 kes; adapter 948 9/10 |
 | **`dns-records`**<br>Bertanya pelayan zon itu sendiri dan dua penyelesai awam, dan menunjukkan sebarang beza. | `DNS_RECORD_LOOKUP_GENERAL` | [7140](https://devnode.telegraphprotocol.com/api/miners/7140/validation) | lulus, 3 daripada 3 | 14 daripada 14 kes; adapter 1023 9/10, model asas 10/10 |
 | **`document-seal`**<br>Mengira semula cincangan teks atau fail dan menyemak tandatangannya. | `DOCUMENT_AUTHENTICITY_GENERAL` | [7173](https://devnode.telegraphprotocol.com/api/miners/7173/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1528 9/10 |
-| **`endpoint-health`**<br>Membuat tiga permintaan bermasa dan melaporkan kod serta masa balas. | `SERVER_UPTIME_MONITOR_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | dalam giliran | 13 daripada 13 kes; adapter 1431 9/10 |
+| **`endpoint-health`**<br>Membuat tiga permintaan bermasa dan melaporkan kod serta masa balas. | `SERVER_UPTIME_MONITOR_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | lulus, 5 daripada 5 | 13 daripada 13 kes; adapter 1431 9/10 |
 | **`fare-rules`**<br>Membaca syarat tiket dan peraturan 24 jam AS, kemudian menyatakan jumlah yang dipulangkan. | `FARE_RULE_VERIFY_GENERAL` | [7177](https://devnode.telegraphprotocol.com/api/miners/7177/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; model asas 10/10 |
 | **`filing-watch`**<br>Menyenaraikan penyata syarikat kepada pengawal selia AS bagi satu tempoh. | `REGULATORY_FILING_MONITOR_GENERAL` | [7272](https://devnode.telegraphprotocol.com/api/miners/7272/validation) | lulus, 3 daripada 4 | 11 daripada 11 kes; adapter 1445 10/10 |
 | **`fx-midrate`**<br>Membaca kadar pertengahan pasaran dan membandingkannya dengan bank pusat. | `FX_NOW_EUR`<br>`FX_NOW_CAD`<br>`FX_NOW_SEK`<br>`CURRENCY_EXCHANGE_CONVERT` | [7139](https://devnode.telegraphprotocol.com/api/miners/7139/validation) | lulus, 1 daripada 1<br>lulus, 1 daripada 1<br>lulus, 1 daripada 1<br>lulus, 2 daripada 2 | 12 daripada 12 kes; model asas 10/10 |

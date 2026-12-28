@@ -1,0 +1,83 @@
+{
+ "_note": "Written by video/susun.py. Times and pauses: the constants there; figures: fakta.json.",
+ "tempoh": 158.6,
+ "sari": {
+  "maks_perkataan": 9,
+  "tanpa": [
+   "end"
+  ]
+ },
+ "suara": [
+  {
+   "id": "open",
+   "mula": 0.7
+  },
+  {
+   "id": "ask",
+   "mula": 10.48
+  },
+  {
+   "id": "reply",
+   "mula": 16.8
+  },
+  {
+   "id": "curl",
+   "mula": 31.77
+  },
+  {
+   "id": "source",
+   "mula": 39.96
+  },
+  {
+   "id": "kinds",
+   "mula": 48.15
+  },
+  {
+   "id": "table",
+   "mula": 57.93
+  },
+  {
+   "id": "node",
+   "mula": 70.92
+  },
+  {
+   "id": "open_pairs",
+   "mula": 79.68
+  },
+  {
+   "id": "monitor",
+   "mula": 88.44
+  },
+  {
+   "id": "mcp",
+   "mula": 97.91
+  },
+  {
+   "id": "judge",
+   "mula": 114.3
+  },
+  {
+   "id": "replay",
+   "mula": 123.68
+  },
+  {
+   "id": "pool",
+   "mula": 135.94
+  },
+  {
+   "id": "end",
+   "mula": 151.9
+  }
+ ],
+ "teks": {
+  "name": "Gantang",
+  "line": "Every answer is measured.",
+  "event": "Telegraph Season II Hackathon: Part 2",
+  "site": "gantang.aimanmalib.com",
+  "repo": "github.com/aimanmalib/gantang",
+  "repo2": "github.com/aimanmalib/gantang-penilai",
+  "music": "Music: “Deliberate Thought”, Kevin MacLeod (incompetech.com), CC BY 4.0",
+  "ask_at": "10.18",
+  "facts": "{\"stock\": {\"read_at\": \"2026-12-28T04:44:01+00:00\", \"registered\": 51, \"active\": 47, \"waiting\": 1, \"refused\": 3, \"claimed_pairs\": 51, \"pairs_by_test\": {\"approved\": 29, \"inconclusive\": 22}, \"read\": \"28 December 2026, 04:44 UTC\"}, \"rows\": [[\"return-window\", 842, 84], [\"cve-score\", 4195, 84], [\"weather\", 4665, 84]], \"curl\": {\"url\": \"https://gantang.aimanmalib.com/m/invoice-match\", \"question\": \"Invoice INV-2207 is for $12,500.00. The ledger shows $11,800.00 posted and a credit memo for $500. Does it reconcile?\", \"reply\": {\"answer\": \"No. The invoice does not reconcile: the invoice is USD 12,000.00 (USD 12,500.00 less credit USD 500.00) and the ledger shows USD 11,800.00, a difference of USD 200.00 (invoice higher); no credit, payment, tax, freight or discount in the question accounts for it.\", \"discrepancy\": 200, \"method\": \"Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price.\", \"confidence\": 0.99, \"limits\": [\"Uses only the figures in the question; no accounting system was read.\"]}}, \"node\": {\"url\": \"devnode.telegraphprotocol.com/api/miners/7138/validation\", \"slug\": \"gantang-invoice-match\", \"status\": \"active\", \"test\": {\"intent_id\": \"INVOICE_LEDGER_RECONCILE_GENERAL\", \"state\": \"approved\", \"asked\": 5, \"answered\": 5, \"graded\": 5, \"passed\": 5, \"reason\": \"passed 5 of 5 graded questions; needed 3\"}}, \"monitor\": {\"dari\": \"2026-12-26T15:05:29Z\", \"hingga\": \"2026-12-27T23:28:03Z\", \"pusingan\": 390, \"up\": 390, \"selang_min\": 5}, \"judge\": {\"_note\": \"The pair shown while the voice speaks about judges: held-out pair 269 of hotel-availability in github.com/aimanmalib/gantang-penilai, as `skrip/tanya.py hotel-availability --pair 269` printed it; the question is shortened at […].\", \"question\": \"Of the 188 rooms in Juniper Residence, 176 are reserved and 5 are being painted. […] what is left before this booking?\", \"right\": \"Still free at Juniper Residence: 7.\", \"wrong\": \"At Juniper Residence yes, there is availability, with 9 left to sell.\", \"foundation\": [-5.2359, 3.2561], \"adapter\": [7.9858, -9.855]}, \"mcp\": {\"question\": \"Which mail servers (MX records) does telegraphprotocol.com have?\", \"answer\": \"Yes. telegraphprotocol.com has 1 MX record: 0 telegraphprotocol-com.mail.protection.outlook.com (TTL 300 s).\", \"by\": \"Gantang dns-records (id 7140)\", \"day\": \"25 December 2026, 02:25 UTC\", \"cost\": \"0.01 test USDC\", \"receipt\": \"0xcf52a1115eb74a8fd821104f797bf52ef8d2cde709c6aa3cb10af61f0b0a4b32\", \"version\": \"2.4.4\"}, \"replay\": {\"seconds\": 5.0, \"lines\": [\"adapter                       pairs  opponent  adapter  chance  against the record\", \"hotel-availability-v1           300     76.3%   100.0%  0.9985  the same\", \"credit-score-verify-v1          300     79.3%   100.0%  0.9915  the same\", \"cloud-resource-usage-v1         300     75.3%    99.3%  0.9985  the same\", \"flight-availability-v1          300     75.3%    99.7%  0.9985  the same\", \"travel-transit-lock-v1          300     74.7%    99.7%  0.9985  the same\", \"fraud-detection-v1              300     79.3%    99.7%  0.9965  the same\", \"semantic-similarity-v1          300     84.7%   100.0%  0.9700  the same\", \"task-completion-v1              300     88.0%   100.0%  0.8995  the same\", \"agent-task-v1                   300     85.0%    99.3%  0.9330  the same\", \"port-scan-audit-v1              300     84.0%    99.3%  0.9555  the same\", \"carrier-serviceability-v1       300     90.0%    99.7%  0.8125  the same\", \"ship-rate-eta-v1                300     80.0%    99.0%  0.9830  the same\", \"commerce-purchase-verify-v1     300     85.7%   100.0%  0.9520  the same\", \"social-bot-detection-v1         300     71.7%    98.7%  0.9990  the same\", \"\", \"The share of pairs in the right order, and the chance of winning by 2 or more of 30.\", \"Every pair was built again and every figure is the same.\"]}, \"pool\": {\"sent\": 16473, \"counted\": 5351, \"waiting\": 10216, \"held\": 906, \"refused\": 0, \"read\": \"28 December 2026, 04:45 UTC\"}, \"at\": {\"open\": 0.7, \"ask\": 10.48, \"reply\": 16.8, \"curl\": 31.77, \"source\": 39.96, \"kinds\": 48.15, \"table\": 57.93, \"node\": 70.92, \"open_pairs\": 79.68, \"monitor\": 88.44, \"mcp\": 97.91, \"judge\": 114.3, \"replay\": 123.68, \"pool\": 135.94, \"end\": 151.9, \"finish\": 158.6}}"
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "enjin": "pakej-juri",
+ "versi": "15e597a0ee08",
+ "masa": "2026-12-28T05:37:59Z",
+ "mp4": "video/demo.mp4",
+ "sha256_mp4": "b146d1efef3ec81740646ec4afeefec719a004ce4d8bceaa1d00fa6f72117721",
+ "bait_mp4": 28434272,
+ "ukur": {
+  "fail": "video/demo.mp4",
+  "tempoh_video": 158.6,
+  "tempoh_audio": 158.592,
+  "lufs": -16.5,
+  "puncak_dbtp": -3.5,
+  "lebar": 1920,
+  "tinggi": 1080,
+  "semak": {
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "lulus": true
+ },
+ "sebelum": {
+  "lufs": -14.3,
+  "puncak_dbtp": -1.2
+ },
+ "suara": {
+  "penjana": "vp",
+  "id": "Ote1SdIQw1HEueVQdGnX",
+  "model": "eleven_v3",
+  "bahasa": "en",
+  "baris": [
+   {
+    "id": "open",
+    "sha256": "875e55c008ec58898ebb1d9194e9c5d3ba9e8fe91432119629470c3f3a9c27ac"
+   },
+   {
+    "id": "ask",
+    "sha256": "9b0f76ab8a7315bbfedf489152cb76aed76b6f53b6d9b6ca3c3f7eb22f8cc5e6"
+   },
+   {
+    "id": "reply",
+    "sha256": "92eea773e338b9d52a97cc1766f9459b8b914ce9eb32ecaa6e5b1f019acd3e37"
+   },
+   {
+    "id": "curl",
+    "sha256": "520c6c29abaed6e64a3d1a5c65f39639dce835ae4fc3af48d93555ea94b980fe"
+   },
+   {
+    "id": "source",
+    "sha256": "0a9c24c600da1767866cd50eca47aeb842d2ed16d54ccbcddd8815836741135d"
+   },
+   {
+    "id": "kinds",
+    "sha256": "21595032b0834af26348e9db51c7b183b0c73403099c3590c9325c0fa2ec9ec4"
+   },
+   {
+    "id": "table",
+    "sha256": "7fc8f9161742150baa37fd7cdb1ef614493e15ef3a52e912d051507d4e4b974d"
+   },
+   {
+    "id": "node",
+    "sha256": "756cc807d0f3af77dbd1150dca9eb7bd9e8e93dfa626bd4c64843b3218d1061a"
+   },
+   {
+    "id": "open_pairs",
+    "sha256": "f0e0ceca5f786bffb33fd6172c6ba5a65773ec9e8908df613c4b1b2fed105012"
+   },
+   {
+    "id": "monitor",
+    "sha256": "887d70cc650db830f90a8fae58ae43981005d3ab42f4fe9c69bc5fa9a5cd7e5f"
+   },
+   {
+    "id": "mcp",
+    "sha256": "64949dd9063217b82f15ea7ffc6fa6ca7ec4459520892aac4564797d9c449b16"
+   },
+   {
+    "id": "judge",
+    "sha256": "dbe79cb10b5beca647db281c6c3bfece2d2b6db55ac74488de2f10a0e5eb264e"
+   },
+   {
+    "id": "replay",
+    "sha256": "c6b4987b1a54e16ad71941fe24c513ede091288ca7f61c6f24efea67410cd802"
+   },
+   {
+    "id": "pool",
+    "sha256": "4099740696c439c2378b46516ae31ee4b9a38e8734173d963ce60d3456acf921"
+   },
+   {
+    "id": "end",
+    "sha256": "f483d109fe2f9d071586053ce5efaf6188d53b3749ccf1545f836934184272aa"
+   }
+  ]
+ },
+ "hyperframes": "0.9.52",
+ "filem": {
+  "fail": "video/filem.json",
+  "sha256": "22b0ae63bf161c424b222fb44210b36eaca684a640de67c7fc28050b7b6b30c0"
+ },
+ "tema": {
+  "fail": [],
+  "token": {
+   "latar": "sandaran",
+   "dakwat": "sandaran",
+   "aksen": "sandaran",
+   "lembut": "sandaran",
+   "garis": "sandaran",
+   "fon_teks": "sandaran",
+   "fon_paparan": "sandaran",
+   "fon_mono": "sandaran"
+  },
+  "fon_dibuang": []
+ }
+}

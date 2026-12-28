@@ -1,0 +1,8 @@
+{
+ "_note": "The pair shown while the voice speaks about judges: held-out pair 269 of hotel-availability in github.com/aimanmalib/gantang-penilai, as `skrip/tanya.py hotel-availability --pair 269` printed it; the question is shortened at […].",
+ "question": "Of the 188 rooms in Juniper Residence, 176 are reserved and 5 are being painted. […] what is left before this booking?",
+ "right": "Still free at Juniper Residence: 7.",
+ "wrong": "At Juniper Residence yes, there is availability, with 9 left to sell.",
+ "foundation": [-5.2359, 3.2561],
+ "adapter": [7.9858, -9.855]
+}

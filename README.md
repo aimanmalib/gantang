@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 28 December 2026, 03:26 UTC the public node reported 51 registrations from my wallet: 47 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 28 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 1 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 28 December 2026, 04:44 UTC the public node reported 51 registrations from my wallet: 47 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 29 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -57,7 +57,7 @@ On 28 December 2026, 03:26 UTC the public node reported 51 registrations from my
 | **`depth-slippage`**<br>Adds up both sides of a trading pool in dollars at one block. | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | [7273](https://devnode.telegraphprotocol.com/api/miners/7273/validation) | approved, 3 of 3 | 14 of 14 cases; adapter 948 9/10 |
 | **`dns-records`**<br>Asks the zone's own servers and two public resolvers, and shows any difference. | `DNS_RECORD_LOOKUP_GENERAL` | [7140](https://devnode.telegraphprotocol.com/api/miners/7140/validation) | approved, 3 of 3 | 14 of 14 cases; adapter 1023 9/10, foundation 10/10 |
 | **`document-seal`**<br>Recomputes the hash of a text or file and checks its signature. | `DOCUMENT_AUTHENTICITY_GENERAL` | [7173](https://devnode.telegraphprotocol.com/api/miners/7173/validation) | inconclusive, 0 asked | 14 of 14 cases; adapter 1528 9/10 |
-| **`endpoint-health`**<br>Makes three timed requests and reports the code and response time. | `SERVER_UPTIME_MONITOR_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | queued | 13 of 13 cases; adapter 1431 9/10 |
+| **`endpoint-health`**<br>Makes three timed requests and reports the code and response time. | `SERVER_UPTIME_MONITOR_GENERAL` | [7269](https://devnode.telegraphprotocol.com/api/miners/7269/validation) | approved, 5 of 5 | 13 of 13 cases; adapter 1431 9/10 |
 | **`fare-rules`**<br>Reads ticket conditions and the US 24-hour rule, then says what comes back. | `FARE_RULE_VERIFY_GENERAL` | [7177](https://devnode.telegraphprotocol.com/api/miners/7177/validation) | inconclusive, 0 asked | 15 of 15 cases; foundation 10/10 |
 | **`filing-watch`**<br>Lists a company's filings with the US regulator for a period. | `REGULATORY_FILING_MONITOR_GENERAL` | [7272](https://devnode.telegraphprotocol.com/api/miners/7272/validation) | approved, 3 of 4 | 11 of 11 cases; adapter 1445 10/10 |
 | **`fx-midrate`**<br>Reads the mid-market rate and compares it with central banks. | `FX_NOW_EUR`<br>`FX_NOW_CAD`<br>`FX_NOW_SEK`<br>`CURRENCY_EXCHANGE_CONVERT` | [7139](https://devnode.telegraphprotocol.com/api/miners/7139/validation) | approved, 1 of 1<br>approved, 1 of 1<br>approved, 1 of 1<br>approved, 2 of 2 | 12 of 12 cases; foundation 10/10 |

@@ -1,0 +1,76 @@
+{
+ "_note": "The words of the film: `sari` is the caption, `baca` the text read aloud when it differs. Figures come from video/fakta.json; ujian/test_video.py compares them.",
+ "baris": [
+  {
+   "id": "open",
+   "sari": "A gantang is the Malay rice measure. You fill it, you level it, and everyone agrees on the amount. Each grain here is one small service on the Telegraph network."
+  },
+  {
+   "id": "ask",
+   "sari": "I give this one an invoice, a ledger amount and a credit memo. Does it reconcile?"
+  },
+  {
+   "id": "reply",
+   "sari": "No. $12,500, less the credit of $500, is $12,000. The ledger shows $11,800, so $200 is missing. Then it says how sure it is, and what it leaves out. No language model writes this answer.",
+   "baca": "No. Twelve thousand five hundred dollars, less the credit of five hundred, is twelve thousand. The ledger shows eleven thousand eight hundred, so two hundred dollars is missing. Then it says how sure it is, and what it leaves out. No language model writes this answer."
+  },
+  {
+   "id": "curl",
+   "sari": "The same question works from a terminal, with no key and no wallet. The reply is plain JSON, and the method is in it.",
+   "baca": "The same question works from a terminal, with no key and no wallet. The reply is plain jason, and the method is in it."
+  },
+  {
+   "id": "source",
+   "sari": "Others read a public record. This one gives India's growth in 2022, names the World Bank, and gives the time it was read.",
+   "baca": "Others read a public record. This one gives India's growth in twenty twenty-two, names the World Bank, and gives the time it was read."
+  },
+  {
+   "id": "kinds",
+   "sari": "They do different work. One counts the days left to return a jacket. One recomputes how severe a vulnerability is. One sets weather forecasts side by side."
+  },
+  {
+   "id": "table",
+   "sari": "On 28 December the public node listed 51 registrations from my wallet. 47 were active, 1 was waiting, and 3 were refused. The refused ones stay in my table. I do not claim them.",
+   "baca": "On the twenty-eighth of December, the public node listed fifty-one registrations from my wallet. Forty-seven were active, one was waiting, and three were refused. The refused ones stay in my table. I do not claim them."
+  },
+  {
+   "id": "node",
+   "sari": "The network tests every service with its own questions. This is the node's record, not mine. The invoice service passed 5 of 5.",
+   "baca": "The network tests every service with its own questions. This is the node's record, not mine. The invoice service passed five of five."
+  },
+  {
+   "id": "open_pairs",
+   "sari": "For 22 pairs the node wrote inconclusive, with no question asked. They are active, and my own check stands beside each one.",
+   "baca": "For twenty-two pairs the node wrote inconclusive, with no question asked. They are active, and my own check stands beside each one."
+  },
+  {
+   "id": "monitor",
+   "sari": "Another machine checks the server every five minutes. In the first 32 hours, 390 of 390 checks were answered.",
+   "baca": "Another machine checks the server every five minutes. In the first thirty-two hours, three hundred and ninety of three hundred and ninety checks were answered."
+  },
+  {
+   "id": "mcp",
+   "sari": "This request went through the Telegraph MCP server, on the Sepolia test network. My DNS service was asked for the mail servers of a domain. It cost one cent in test dollars, and here is the receipt. That was my own test, not a customer.",
+   "baca": "This request went through the Telegraph M C P server, on the Sepolia test network. My D N S service was asked for the mail servers of a domain. It cost one cent in test dollars, and here is the receipt. That was my own test, not a customer."
+  },
+  {
+   "id": "judge",
+   "sari": "Somebody has to judge the answers too. Here, 7 rooms are left. The general judge prefers the answer that says 9. My adapter prefers the right one.",
+   "baca": "Somebody has to judge the answers too. Here, seven rooms are left. The general judge prefers the answer that says nine. My adapter prefers the right one."
+  },
+  {
+   "id": "replay",
+   "sari": "I registered 14 of these adapters. The node has not decided on any of them yet. You can repeat my test of all 14 from the repository. It took 5 seconds here, and every figure came out the same.",
+   "baca": "I registered fourteen of these adapters. The node has not decided on any of them yet. You can repeat my test of all fourteen from the repository. It took five seconds here, and every figure came out the same."
+  },
+  {
+   "id": "pool",
+   "sari": "The last part is rows for the evaluation pool. I sent 16,473. On 28 December the node had counted more than 5,300 of them. About 10,200 were waiting, and 906 were held back.",
+   "baca": "The last part is rows for the evaluation pool. I sent sixteen thousand, four hundred and seventy-three. On the twenty-eighth of December the node had counted more than five thousand three hundred of them. About ten thousand two hundred were waiting, and nine hundred and six were held back."
+  },
+  {
+   "id": "end",
+   "sari": "Gantang. Every answer is measured."
+  }
+ ]
+}

@@ -936,3 +936,14 @@ The network refused `route-eta` (7326) a third time on 28 December 2026 at 01:12
 - **Figures in the question** are used as stated and nothing is read. A limit that the question asks about, as in "will gusts exceed 90 km/h?", is no fact: it is compared with the forecast.
 - **What it computes that no other service here does.** `weather` gives temperature and the chance of rain and leaves wind and storms out. `storm-alert` turns gusts, rain, thunder and official warnings into one score.
 - **Known limits.** The score comes from a table of our own, so another table can give another level. Official warnings are read for the United States only.
+
+## D72. The film shows the live page and says only figures of its own record
+
+The event asks for a demo of two to five minutes that shows real functionality. The film is 2 minutes 39 seconds.
+
+- **Real replies, drawn frame by frame.** The page is the live site, filmed on a stopped clock so that a slow machine does not make it stutter. The terminal lines are what the commands printed.
+- **One record of facts.** `video/fakta.json` holds every figure the film says, with the time of reading. `ujian/test_video.py` turns red when the words and that record disagree. The record is not renewed when the inventory
+  is: the film names its day, and the README has the newer count.
+- **A question with a gap in it.** The example on the page reconciles. The film asks about another invoice, where 200 dollars are missing, so that nobody takes the prepared example for the answer.
+- **What went badly is said.** Three refused registrations, 22 pairs the node never asked about, 14 adapters without a decision and 906 rows held back are all in the film. The request through the MCP server is named as our own test.
+- **Rendered elsewhere.** The server that answers the questions does not render. Pictures, sound and the film stay out of the repository.

@@ -18,3 +18,10 @@ data-besar/
 *.safetensors
 *.mp4
 *.wav
+# pictures, sound and results of the film; video/README.md says how each is made
+video/assets/
+video/work/
+video/out/
+video/index.html
+video/garis.json
+.hyperframes/

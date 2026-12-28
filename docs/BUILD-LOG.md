@@ -743,3 +743,10 @@
 | `01aa24662d6c` | 3ace151 |
 | `b4bd802c472f` | 19929ee |
 | `768ffe51624c` | 07a6758 |
+
+## 28 December 2026: the demo film
+
+- The film is 158.6 seconds long, 1920 x 1080, sound -16.5 LUFS with a peak of -3.5 dBTP. SHA-256 of the file: `b146d1efef3ec81740646ec4afeefec719a004ce4d8bceaa1d00fa6f72117721`.
+- The first render failed on the worker while it unpacked a clip of 3200 pixels width. The clips are 2560 pixels wide now, and the second render passed. The check before it reported no error; two texts in the terminal
+  part are on screen for a shorter time than they need to be read in full, and the voice says what matters in them.
+- The inventory was read again at 04:44 UTC: 51 registered, 47 active, 1 waiting (`storm-alert`, whose intent is approved), 3 refused; 29 pairs approved and 22 inconclusive.
