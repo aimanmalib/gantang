@@ -12,9 +12,10 @@ from teras.silang import checksum
 
 VERSION = "1.1.3"
 METHOD = (
-    "eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the first "
-    "has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block. A date becomes the last block at or before it (UTC). Two "
-    "blocks give the change between them. Without a block or a date the newest one is read and named."
+    "eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the "
+    "first has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block, and a question for the number of transactions "
+    "gets it whatever `metric` holds, unless it names a balance too. A date becomes the last block at or before it (UTC). Two blocks give the change between them. "
+    "Without a block or a date the newest one is read and named."
 )
 WHY_DISTINCT = (
     "Reads the state as it was after the block asked, from an archive node, not today's balance, and compares it with the figure the question claims."

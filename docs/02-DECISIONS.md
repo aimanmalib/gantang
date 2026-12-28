@@ -1014,4 +1014,5 @@ The node does not publish its questions, so the cause below is what a local meas
 - **What left the sentence** is the address and the chain, which the caller has just sent; both stay in the fields. The block is written without commas, as explorers write it. With commas the same sentence passed 8 of 12.
 - **Six decimals instead of two.** The scored field has six, so the sentence shows the same figure.
 - **The question wins over a parameter that holds its default.** "How many transactions had X sent?" with `metric` = `balance` got a balance. It now gets the count, unless the question itself names a balance.
+- **The published description says so too.** The method text now holds the rule for the count. With that new text registration 7424 is updated, and the node tests it again.
 - **What would refute the cause.** A second refusal with the same reason means that the wording is not it.
