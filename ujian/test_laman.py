@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import create_app
+from skrip.lalu_telegraph import opening, shorten
 from teras import katalog, laman, pantau, papan, tetapan
 from teras.daftar import Records
 
@@ -98,7 +99,6 @@ def test_the_page_lists_what_is_live(pages, language):
     assert read.every("html")[0]["lang"] == language
     assert sorted(attrs["data-name"] for attrs in read.every("details", class_="row")) == sorted(live)
     assert sorted(attrs["value"] for attrs in read.every("option")) == sorted(live)
-    assert f" {len(live)} " in " ".join(read.words)
     names = [attrs["id"] for _, attrs in read.tags if "id" in attrs]
     assert len(names) == len(set(names))
     assert {attrs["href"][1:] for attrs in read.every("a") if attrs["href"].startswith("#")} <= set(names)
@@ -240,6 +240,64 @@ def test_the_watcher_publishes_what_it_read(tmp_path):
     held = json.loads(board.read_text())
     assert held["services"] == {"fx-midrate": {"id": 812, "state": "approved", "intents": {"FX_NOW_EUR": "approved"}}} and held["read_at"]
     assert [path.name for path in board.parent.iterdir()] == ["status.json"]
+
+
+# --- figures of the inventory, the film and the use through the network ------------------------------------------------------------
+
+
+def shown(text):
+    return " ".join(" ".join(Reader(text).words).split())
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_page_counts_what_the_inventory_counts(pages, language, monkeypatch):
+    held = json.loads((ROOT / "rekod" / "inventori.json").read_text(encoding="utf-8"))
+    ui, services = laman.words(language)["ui"], katalog.live()
+
+    def expected(record):
+        count = record["counts"]
+        figures = {"count": count["registered"], "inventory_active": count["active"], "claimed": count["claimed"]}
+        return ui["lede"].format(**figures), ui["states_text"].partition("{time} UTC. ")[2].format(**figures, inventory_time=laman.moment(record["read_at"]))
+    assert all(part in shown(pages[language]) for part in expected(held))
+    other = held | {"read_at": "2026-12-30T04:05:06+00:00", "counts": held["counts"] | {"registered": 903, "active": 902, "claimed": 901}}
+    read = laman._record
+    monkeypatch.setattr(laman, "_record", lambda name: other if name.endswith("inventori.json") else read(name))
+    board = papan.board({name: row(name, "active", "approved") for name in services}, "2026-12-27T01:00:00+00:00")
+    text = shown(laman.render(services, board, language, {}))
+    assert all(part in text and "90" in part for part in expected(other))
+
+
+def test_the_film_is_the_one_in_the_readme(pages):
+    film, readme = tetapan.page()["film"], (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"Video, {film['minutes']} min {film['seconds']} s" in readme and re.findall(r"https://youtu\.be/[\w-]+", readme) == [film["url"]]
+    for text in pages.values():
+        assert [attrs["href"] for attrs in Reader(text).every("a", class_="film")] == [film["url"]]
+        assert f"{film['minutes']} min {film['seconds']} s" in shown(text)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_requests_through_the_network_are_shown_as_our_own_use(pages, language):
+    held, text, ui = json.loads((ROOT / "rekod" / "telegraph.json").read_text(encoding="utf-8")), shown(pages[language]), laman.words(language)["ui"]
+    ids = [request["id"] for request in held["requests"]]
+    assert sorted(ids) == sorted(tetapan.page()["through"]["shown"]) and set(ids) == set(laman.words(language)["through"])
+    assert len(Reader(pages[language]).every("li", class_="paid")) == len(ids) < held["made"]
+    assert ui["through_text"].format(made=held["made"], shown=len(ids), hidden=held["made"] - len(ids)) in text
+    for request in held["requests"]:
+        assert all(part in text for part in (request["receipt"], request["question"], request["answer"], laman.words(language)["through"][request["id"]]))
+        assert re.fullmatch(r"0x[0-9a-f]{64}", request["receipt"])
+    own = [request["own_service"] for request in held["requests"] if request["own_service"]]
+    assert set(own) <= set(katalog.live()) and all(ui["through_own"].format(name=name) in text for name in own)
+    assert text.count(ui["through_other"]) == len(ids) - len(own)
+
+
+def test_the_record_of_requests_names_no_other_team():
+    def record(name, miner, day):
+        return {"id": name, "date_utc": f"2026-12-{day}T00:00:00+00:00", "input": {"question": "Q?"} | ({"miner": miner} if miner else {}),
+                "result": 'Yes. example.com has 1.5 of it. More here. {"a": 1}', "answered_by": "Rival One (id 1)", "cost": {"usd": .01, "receipt": "0x1"}}
+    found = shorten([record("a", "gantang-tvl", 24), record("b", "rival-two", 25), record("c", None, 26)], ["a", "b"])
+    assert found["made"] == 3 and [(row["id"], row["own_service"]) for row in found["requests"]] == [("b", None), ("a", "tvl")]
+    assert "ival" not in json.dumps(found) and found["requests"][0]["answer"] == "Yes. example.com has 1.5 of it."
+    assert opening('No value. {"a": 1}') == "No value."
 
 
 # --- three sets --------------------------------------------------------------------------------------------------------------------

@@ -36,6 +36,7 @@
   </a>
   <nav aria-label="{{nav_label}}">
     <a href="#services">{{nav_services}}</a>
+    <a href="#through">{{nav_through}}</a>
     <a href="#sets">{{nav_sets}}</a>
     <a href="#check">{{nav_check}}</a>
   </nav>
@@ -55,6 +56,7 @@
         <div class="actions">
           <button type="submit" id="send">{{ask}}</button>
           <a class="second" href="#services">{{see_services}}</a>
+          <a class="film" href="{{film_url}}" rel="noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z"/></svg><span>{{film}}</span></a>
         </div>
         <p id="note" class="note">{{direct}} {{language_note}}</p>
       </form>
@@ -89,6 +91,15 @@
       <p id="none" role="status"><span hidden>{{filter_none}}</span></p>
     </div>
     <div class="shelves">{{{shelves}}}</div>
+  </section>
+
+  <section class="band" id="through">
+    <div class="intro">
+      <h2>{{through_heading}}</h2>
+      <p>{{through_text}}</p>
+      <p>{{through_receipts}} <a href="{{deposit_url}}" rel="noreferrer">{{through_deposit}}</a></p>
+    </div>
+    <ul class="ledger">{{{ledger}}}</ul>
   </section>
 
   <section class="band" id="sets">

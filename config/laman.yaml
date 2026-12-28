@@ -4,6 +4,12 @@ languages: {en: /, ms: /ms/}
 status_record: rekod/status.jsonl       # used when GANTANG_STATUS names no readable file
 first_service: invoice-match            # chosen when the page opens; its reply is computed from the question, so the example needs no network
 question_timeout_s: 30
+film: {url: "https://youtu.be/9ZrYU2tZSmw", minutes: 2, seconds: 39}   # the same film as in README.md
+# Requests this team made through the Telegraph MCP server. skrip/lalu_telegraph.py writes the record; what each answer decided is in mesej/ (`through`).
+through:
+  record: rekod/telegraph.json
+  shown: [escrow_deposit, wallet_library_advisories, sepolia_gas, organiser_mail_servers, signing_package_advisories]
+  deposit: "https://sepolia.etherscan.io/tx/0x4d354ed22512103981946e1620680cd5f4286229178c05b690de7d265dfb6181"
 states: [approved, active, waiting, refused, unregistered]   # order of the legend and of the grains, bottom to top
 # Services by group, each with the question the page offers. A reserve is shown once it is switched on in servis.yaml.
 groups:

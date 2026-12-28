@@ -1,0 +1,50 @@
+{
+ "made": 10,
+ "requests": [
+  {
+   "id": "escrow_deposit",
+   "at": "2026-12-27T21:52:18+00:00",
+   "own_service": null,
+   "question": "On the Ethereum Sepolia test network (chain id 11155111), did transaction 0x4d354ed22512103981946e1620680cd5f4286229178c05b690de7d265dfb6181 succeed, and how much of which token did it move from 0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a to 0x72a70e949362670bf8bcead24efc5b8f950aa08b?",
+   "answer": "Sepolia transaction 0x4d354ed22512103981946e1620680cd5f4286229178c05b690de7d265dfb6181 is confirmed and succeeded.",
+   "usd": 0.01,
+   "receipt": "0x25e828fee5d2064592f679d5eedf806019770dc54e0e60e074753e87b1dc6898"
+  },
+  {
+   "id": "wallet_library_advisories",
+   "at": "2026-12-27T21:50:47+00:00",
+   "own_service": null,
+   "question": "Is there any published security advisory (CVE or GHSA) that affects version 2.58.15 of the npm package viem? Name each advisory and the fixed version, or say that none is listed, and give the source.",
+   "answer": "No published security advisory (CVE or GHSA) is listed for npm viem 2.58.15, so there is no fixed version to name.",
+   "usd": 0.03,
+   "receipt": "0xb5862eebfd79540c73278b48c469c887746cdcd4ebdc5bf06300c6f254fa46a4"
+  },
+  {
+   "id": "sepolia_gas",
+   "at": "2026-12-27T21:48:23+00:00",
+   "own_service": null,
+   "question": "What is the gas price on the Ethereum Sepolia test network (chain id 11155111) now, in gwei, and what would a transaction that uses 172,530 gas cost in Sepolia ETH at that price?",
+   "answer": "Current gas price on ethereum-sepolia is 3.3E-8 gwei (base fee 3.1e-08 gwei); testnet gas has no market value.",
+   "usd": 0.01,
+   "receipt": "0xa9c7b03e1463e8086c0cce19a7a4f2a1d6e98f2578c841aab1c462697a26eaf2"
+  },
+  {
+   "id": "organiser_mail_servers",
+   "at": "2026-12-25T02:25:04+00:00",
+   "own_service": "dns-records",
+   "question": "Which mail servers (MX records) does telegraphprotocol.com have?",
+   "answer": "Yes. telegraphprotocol.com has 1 MX record: 0 telegraphprotocol-com.mail.protection.outlook.com (TTL 300 s).",
+   "usd": 0.01,
+   "receipt": "0xcf52a1115eb74a8fd821104f797bf52ef8d2cde709c6aa3cb10af61f0b0a4b32"
+  },
+  {
+   "id": "signing_package_advisories",
+   "at": "2026-12-25T00:15:26+00:00",
+   "own_service": null,
+   "question": "Is there any published security advisory (CVE, GHSA or PYSEC) that affects version 0.14.0 of the Python package eth-account on PyPI? Name each advisory and the fixed version, or say that none is listed, and give the source.",
+   "answer": "No published CVE, GHSA or PYSEC advisory is listed for eth-account 0.14.0 on PyPI, so there is no fixed version to name.",
+   "usd": 0.03,
+   "receipt": "0x13b4e5bc2e156e5a41d6dde0ac60bad63faa40cb2df100e547e6a22eb94f1c85"
+  }
+ ]
+}

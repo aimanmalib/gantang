@@ -15,7 +15,7 @@ from html import escape
 
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from teras import papan
+from teras import inventori, papan
 from teras.tetapan import ROOT, intent_sets, intents_of, limits, page, registration
 
 PAGE = ROOT / "laman"
@@ -101,6 +101,20 @@ def _row(service, question, judged, language, text):
         "descriptor": f'<a href="/yaml/{escape(file)}">{escape(file)}</a>' if file else "-"})
 
 
+@cache
+def _record(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def _ledger(language, text):
+    """The requests this team made through the network, newest first."""
+    return "".join(fill("lalu", text | {
+        "at": row["at"], "time": f"{moment(row['at'])} UTC", "question": row["question"], "answer": row["answer"], "receipt": row["receipt"],
+        "cost": text["through_cost"].format(usd=f"{row['usd']:.2f}"), "decided": words(language)["through"][row["id"]],
+        "by": text["through_own"].format(name=row["own_service"]) if row["own_service"] else text["through_other"]})
+        for row in _record(page()["through"]["record"])["requests"])
+
+
 def _set_columns(text):
     held = intent_sets()
     columns = (("m", held["M"] + held["R"], len(held["R"])), ("k", held["K"], 0), ("a", held["A"], 0))
@@ -122,9 +136,13 @@ def render(services, board, language, sample):
     cfg, base = page(), registration()["public_base"]
     judged = {name: board["services"].get(name, {}) for name in services}
     count = Counter(row.get("state", "unregistered") for row in judged.values())
-    figures = {"count": len(services), "time": moment(board["read_at"]), "shared": shared_intents()} | {state: count[state] for state in cfg["states"]}
+    counted, asked = _record(inventori.settings()["file"]), _record(cfg["through"]["record"])
+    figures = {"count": counted["counts"]["registered"], "inventory_active": counted["counts"]["active"], "claimed": counted["counts"]["claimed"],
+               "inventory_time": moment(counted["read_at"]), "made": asked["made"], "shown": len(asked["requests"]),
+               "hidden": asked["made"] - len(asked["requests"]),
+               "time": moment(board["read_at"]), "shared": shared_intents()} | {state: count[state] for state in cfg["states"]}
     raw = words(language)["ui"]
-    text = raw | {key: raw[key].format(**figures) for key in ("description", "lede", "scene_label", "states_text", "sets_text")}
+    text = raw | {key: raw[key].format(**figures) for key in ("description", "lede", "scene_label", "states_text", "sets_text", "through_text")}
     groups = grouped(services)
     first = cfg["first_service"] if cfg["first_service"] in services else groups[0][1][0][0].name
     questions = {service.name: question for _, rows in groups for service, question in rows}
@@ -152,7 +170,8 @@ def render(services, board, language, sample):
         "shelves": "".join(fill("kumpulan", {
             "group": group, "group_title": words(language)["groups"][group],
             "rows": "".join(_row(service, question, judged[service.name], language, text) for service, question in rows)}) for group, rows in groups),
-        "sets": _set_columns(text),
+        "film": raw["film"].format(**cfg["film"]), "film_url": cfg["film"]["url"], "deposit_url": cfg["through"]["deposit"],
+        "ledger": _ledger(language, text), "sets": _set_columns(text),
         "data": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")})
 
 

@@ -68,6 +68,9 @@ button { background: var(--accent); color: var(--on-accent); min-width: 136px; }
 .second { background: none; color: var(--ink); border-color: var(--ink); min-width: 0; }
 button:hover, .second:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 button[disabled] { cursor: progress; background: var(--tint); border-color: var(--tint); color: var(--ink); }
+.film { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 600; }
+.film svg { flex: none; width: 16px; height: 16px; fill: var(--accent); }
+.film:hover { text-decoration-thickness: 3px; }
 .note { font-size: var(--small); line-height: 1.5; color: var(--soft); margin-top: 6px; max-width: 60ch; }
 
 .stage { position: relative; background: var(--accent); color: var(--on-accent); display: grid; min-width: 0; }
@@ -152,6 +155,17 @@ figcaption { padding: 4px var(--edge) 24px; font-size: var(--small); font-weight
   .judged { grid-column: 3; }
   .inside dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; }
 }
+
+.ledger { border-top: 3px solid var(--ink); }
+.paid { display: grid; gap: 14px; padding: 20px 0 24px; border-bottom: 1px solid var(--line); }
+.paid > * { min-width: 0; }
+.stub { font-size: var(--small); color: var(--soft); }
+.stub time { font-size: var(--text); font-weight: 600; color: var(--ink); }
+.paid dl { display: grid; gap: 10px; }
+.paid dt { font-size: var(--small); color: var(--soft); }
+.paid dd { max-width: 70ch; overflow-wrap: anywhere; }
+.paid .decided { font-weight: 600; }
+@media (min-width: 900px) { .paid { grid-template-columns: 300px minmax(0, 1fr); gap: 0 48px; } }
 
 .sets { display: grid; gap: 32px; }
 .set { border-top: 14px solid var(--accent); padding-top: 14px; min-width: 0; }

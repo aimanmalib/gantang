@@ -1059,3 +1059,12 @@ The node read the third description of `onchain-metric` (7424, version 1.1.4) on
 - **No reserve takes its place.** The one left, `port-congestion`, reads a source whose shared quota was used up at each of 20 readings. So `python -m teras.pantau --open` keeps naming this refusal, and that is right.
 - **Epoch 297, the first after D78 and D79.** `po-check`, `bin-stock`, `sla-math`, `test-regression` and `filing-watch` scored 0 and `fx-midrate` 0.80. The changes did not lift the scores in that epoch. One epoch is one
   question per service, so this does not show the opposite for later ones. The figures, with those of the field, are under `after` in `rekod/skor-epoch.json`.
+
+## D81. The page takes its counts from the inventory and shows our own use of the network
+
+- **Counts.** The number of services on the page is `counts.registered` of `rekod/inventori.json`, the file that the README is written from, and no longer the number of modules that are switched on. The active and the
+  claimed registrations stand beside it with the time of that reading. The verdict of each service still comes from the newer reading of the watcher, so the page shows both times.
+- **Use through Telegraph.** `rekod/telegraph.json` holds five of the ten requests this team made through the MCP server: the question, the first sentence of the answer word for word, the price and the receipt.
+  The page calls them our own use, not independent use. The other five helped to prepare test questions and are only counted. Services of other teams are not named.
+- **A receipt is not a transaction.** Five receipts were looked up at two public endpoints of Sepolia and none was found, while both returned the deposit that paid for the requests. The page says so and links the deposit only.
+- **The film is a link.** The policy of the page allows no address but its own, so nothing is embedded.
