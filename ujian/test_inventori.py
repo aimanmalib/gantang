@@ -66,6 +66,26 @@ def test_an_undecided_pair_is_claimed_in_the_words_of_the_node():
     assert (row["ujian_nod"], row["ditanya"], row["dinilai"], row["skor_epoch"]) == ("inconclusive", 0, 0, None)
 
 
+def test_a_test_under_way_counts_as_queued_and_keeps_the_word_of_the_node():
+    found = build(changes={"tls-cert": (miner(2, "b", "active", checked("CERT", "running", 0)), [])})
+    one = units(found)["tls-cert"]
+    assert (one["dituntut"], one["intent"]) == (True, ["CERT"])
+    assert (one["pasangan"][0]["ujian_nod"], one["pasangan"][0]["kata_nod"]) == ("queued", "running")
+    assert found["counts"]["pairs_by_test"] == {"approved": 1, "queued": 2, "rejected": 1}
+    assert all("kata_nod" not in row for name, other in units(found).items() if name != "tls-cert" for row in other["pasangan"])
+
+
+@pytest.mark.parametrize("word", ["paused", "", None])
+def test_a_word_nobody_knows_stops_the_run(word):
+    with pytest.raises(inventori.Refused, match="CERT for tls-cert"):
+        build(changes={"tls-cert": (miner(2, "b", "active", checked("CERT", word, 0)), [])})
+
+
+def test_the_inventory_in_the_repository_uses_the_four_states():
+    held = json.loads((ROOT / CFG["file"]).read_text(encoding="utf-8"))
+    assert {row["ujian_nod"] for one in held["units"] for row in one["pasangan"]} <= {"approved", "inconclusive", "queued", "rejected"}
+
+
 def test_a_refused_registration_is_listed_and_not_claimed():
     found = build()
     one = units(found)["url-lists"]

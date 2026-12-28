@@ -4,7 +4,9 @@
     uv run python -m teras.inventori --final    # the same with the final marker; refused before the hour in config/inventori.yaml
 
 An active registration is claimed, whatever the node says about its test: approved, inconclusive or queued is written beside each
-intent. A refused registration is listed and not claimed, and a refused intent of an active service is left out of `intent`.
+intent. A test that is under way counts as queued, with the node's own word beside it in `kata_nod`. A word that config/inventori.yaml
+does not name stops the run, because the readers of the file know four states.
+A refused registration is listed and not claimed, and a refused intent of an active service is left out of `intent`.
 The active registrations of our record have to be the ones the node lists for the wallet; otherwise nothing is written.
 """
 import argparse
@@ -70,11 +72,19 @@ def newest_scores(rows):
     return found
 
 
-def pair(intent, tested, scored, record):
+def test_state(name, intent, word, cfg):
+    """{the state of the test, and the node's own word where it is another one}."""
+    state = cfg["undecided"].get(word, word)
+    if state not in cfg["tests"]:
+        raise Refused(f"the node says {word!r} about the test of {intent} for {name}, a word config/inventori.yaml does not name")
+    return {"ujian_nod": state} | ({"kata_nod": word} if word != state else {})
+
+
+def pair(intent, tested, state, scored, record):
     score = scored and {"epoch": scored["epoch_id"], "skor": scored["score"], "masa": scored["scored_at"]}
     if scored and scored.get("failure_reason"):
         score["gagal"] = scored["failure_reason"]
-    return {"intent": intent, "ujian_nod": tested.get("state", "none"), "lulus": tested.get("passed", 0), "dinilai": tested.get("graded", 0),
+    return {"intent": intent, **state, "lulus": tested.get("passed", 0), "dinilai": tested.get("graded", 0),
             "ditanya": tested.get("asked", 0), "skor_epoch": score or None, "rekod_gerbang": record}
 
 
@@ -82,7 +92,8 @@ def unit(name, miner, scores, cfg, why):
     tested, scored = {row["intent_id"]: row for row in miner.get("validation") or []}, newest_scores(scores)
     record, state = gate_record(name), miner["activation_status"]
     intents = list(dict.fromkeys([*miner["supported_intents"], *tested]))
-    pairs = [pair(intent, tested.get(intent, {}), scored.get(intent), record) for intent in intents]
+    pairs = [pair(intent, held, test_state(name, intent, held.get("state", "none"), cfg), scored.get(intent), record)
+             for intent, held in ((intent, tested.get(intent, {})) for intent in intents)]
     return {"id": str(miner["registration_id"]), "nama": name, "keadaan": state, "dituntut": state in cfg["claimed"],
             "intent": [row["intent"] for row in pairs if state not in cfg["claimed"] or row["ujian_nod"] != cfg["refused"]],
             "why_distinct": why, "access_url": f"{registration()['public_base']}/m/{name}", "pasangan": pairs}

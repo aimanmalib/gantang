@@ -17,4 +17,6 @@ timeout_s: 60
 claimed: [active]                         # states of a registration that are entered in the forms
 listed: [active, rejected]                # states that get a unit; every other state is named under `waiting`
 refused: rejected                         # the node's word for a refused registration or intent
+tests: [approved, inconclusive, queued, rejected]   # the states of a tested intent that the readers of the inventory know
+undecided: {running: queued}              # a word of the node for a test without a decision -> the state it counts as; the word itself stays in `kata_nod`
 why: "{does} How it is worked out: {compute}. Read from: {sources}."

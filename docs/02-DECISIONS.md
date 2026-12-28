@@ -915,3 +915,10 @@ On 28 December 2026 the node refused `API_HEALTH_CHECK_GENERAL` for `endpoint-he
 - **The cost is a new test.** An update puts the first intent in the queue again. It was already there since the update of 27 December, so nothing is lost.
 - **The refusal stays on record** in `rekod/status.jsonl`. The README names a refused intent of an active service, says that it is not claimed, and counts it in no figure of what passed.
 - **A pair the node is testing at that moment** is counted with the queued ones. The program that fills the README did not know that state and stopped on it.
+
+## D70. A test that is under way counts as queued in the inventory
+
+The inventory of 28 December 2026, 00:48 UTC, copied the node's word `running` for one pair. Its readers know four states: approved, inconclusive, queued and rejected.
+
+- **Counted as queued, with the node's word beside it.** Both words mean that no decision was made. `ujian_nod` holds `queued` and `kata_nod` holds `running`, and the README still writes "being tested".
+- **The words are in `config/inventori.yaml`.** A word that stands in neither list stops the run and is named, and the older file stays. A new word of the node is then seen when the file is made, not by its readers.

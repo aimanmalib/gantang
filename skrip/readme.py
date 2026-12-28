@@ -40,7 +40,7 @@ def moment(text, language):
 
 def tested(row, language):
     """The node's own word about one pair, with the questions behind it."""
-    return WORDS["tests"][language][row["ujian_nod"]].format(passed=row["lulus"], graded=row["dinilai"], asked=row["ditanya"])
+    return WORDS["tests"][language][row.get("kata_nod", row["ujian_nod"])].format(passed=row["lulus"], graded=row["dinilai"], asked=row["ditanya"])
 
 
 def checked(record, language):
@@ -66,7 +66,6 @@ def headline(found, language):
 def node(found, language):
     counts = found["counts"]
     tests = {name: counts["pairs_by_test"].get(name, 0) for name in ("approved", "inconclusive", "queued")}
-    tests["queued"] += counts["pairs_by_test"].get("running", 0)
     claimed = [(one["nama"], row) for one in found["units"] if one["dituntut"] for row in one["pasangan"]]
     asked = sum(row["ditanya"] for _, row in claimed if row["ujian_nod"] == "inconclusive")
     said = WORDS["node"][language].format(read_at=moment(found["read_at"], language), asked=asked, **tests,

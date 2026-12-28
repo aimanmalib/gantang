@@ -1,27 +1,23 @@
 {
- "read_at": "2026-12-28T00:48:58+00:00",
+ "read_at": "2026-12-28T02:07:35+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
- "active_on_node_list": 44,
+ "active_on_node_list": 45,
  "counts": {
   "registered": 50,
-  "active": 44,
-  "waiting": 4,
-  "refused": 2,
-  "claimed_pairs": 48,
+  "active": 45,
+  "waiting": 2,
+  "refused": 3,
+  "claimed_pairs": 49,
   "pairs_by_test": {
    "approved": 26,
-   "inconclusive": 20,
-   "queued": 1,
-   "rejected": 1,
-   "running": 1
+   "inconclusive": 21,
+   "queued": 2
   }
  },
  "waiting": {
-  "delivery-window": "7257 pending",
   "mail-auth": "7259 pending",
-  "return-window": "7264 pending",
-  "route-eta": "7326 pending"
+  "return-window": "7264 pending"
  },
  "units": [
   {
@@ -287,6 +283,40 @@
    ]
   },
   {
+   "id": "7257",
+   "nama": "delivery-window",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "DELIVERY_WINDOW_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Reads the carrier's published transit time and counts the days. How it is worked out: the carrier's published transit range for the service (quoted, dated), the far range for Alaska and Hawaii where published; with a ship date, days counted after it without the weekdays the carrier does not count and public holidays. Read from: USPS, FedEx and Canada Post service pages (quoted in the configuration); Nager.Date public holidays.",
+   "access_url": "https://gantang.aimanmalib.com/m/delivery-window",
+   "pasangan": [
+    {
+     "intent": "DELIVERY_WINDOW_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/delivery-window.json",
+      "checked_at": "2026-12-26T23:00:28Z",
+      "golden_cases": 12,
+      "golden_correct": 12,
+      "judges": [
+       {
+        "judge": "adapter 1873",
+        "passed": 8,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "7184",
    "nama": "dependency-cve",
    "keadaan": "active",
@@ -456,39 +486,14 @@
    "pasangan": [
     {
      "intent": "SERVER_UPTIME_MONITOR_GENERAL",
-     "ujian_nod": "running",
+     "ujian_nod": "queued",
      "lulus": 0,
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0.5,
-      "masa": "2026-12-27T21:21:12.321877Z"
-     },
-     "rekod_gerbang": {
-      "fail": "rekod/gerbang/endpoint-health.json",
-      "checked_at": "2026-12-28T00:45:43Z",
-      "golden_cases": 13,
-      "golden_correct": 13,
-      "judges": [
-       {
-        "judge": "adapter 1431",
-        "passed": 9,
-        "total": 10
-       }
-      ]
-     }
-    },
-    {
-     "intent": "API_HEALTH_CHECK_GENERAL",
-     "ujian_nod": "rejected",
-     "lulus": 2,
-     "dinilai": 5,
-     "ditanya": 5,
-     "skor_epoch": {
       "epoch": 292,
-      "skor": 0.7347,
-      "masa": "2026-12-27T23:25:01.207262Z"
+      "skor": 0,
+      "masa": "2026-12-28T02:02:43.621734Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/endpoint-health.json",
@@ -712,9 +717,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0.2221,
-      "masa": "2026-12-27T18:58:04.999135Z"
+      "epoch": 292,
+      "skor": 0.8278,
+      "masa": "2026-12-28T01:08:15.431507Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/gas-fee.json",
@@ -788,9 +793,9 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0.0008,
-      "masa": "2026-12-27T19:39:37.458269Z"
+      "epoch": 292,
+      "skor": 0.1748,
+      "masa": "2026-12-28T01:58:34.619304Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/hashprice.json",
@@ -1200,6 +1205,40 @@
    ]
   },
   {
+   "id": "7326",
+   "nama": "route-eta",
+   "keadaan": "rejected",
+   "dituntut": false,
+   "intent": [
+    "ROUTE_ETA_GENERAL"
+   ],
+   "why_distinct": "Gives the distance and driving time between two places. How it is worked out: duration = time in seconds of the fastest way between the coordinates of the two places by car, on foot or by bicycle, with the distance, the main roads and the hour of arrival; distance / speed when the question states both. Read from: Valhalla on OpenStreetMap roads (FOSSGIS), OSRM for long ways; GeoNames through Open-Meteo; OurAirports; Wikipedia; Photon on OpenStreetMap for street addresses.",
+   "access_url": "https://gantang.aimanmalib.com/m/route-eta",
+   "pasangan": [
+    {
+     "intent": "ROUTE_ETA_GENERAL",
+     "ujian_nod": "rejected",
+     "lulus": 1,
+     "dinilai": 5,
+     "ditanya": 5,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/route-eta.json",
+      "checked_at": "2026-12-27T19:07:55Z",
+      "golden_cases": 27,
+      "golden_correct": 27,
+      "judges": [
+       {
+        "judge": "adapter 1102",
+        "passed": 14,
+        "total": 15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "7169",
    "nama": "sanctions-screen",
    "keadaan": "active",
@@ -1411,7 +1450,11 @@
      "lulus": 0,
      "dinilai": 0,
      "ditanya": 0,
-     "skor_epoch": null,
+     "skor_epoch": {
+      "epoch": 292,
+      "skor": 0.002,
+      "masa": "2026-12-28T00:59:48.345815Z"
+     },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/threat-ip.json",
       "checked_at": "2026-12-26T15:59:50Z",
@@ -1599,9 +1642,9 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0.5,
-      "masa": "2026-12-27T18:04:14.855301Z"
+      "epoch": 292,
+      "skor": 0,
+      "masa": "2026-12-28T01:35:45.757372Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tx-receipt.json",
@@ -1624,9 +1667,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0.5,
-      "masa": "2026-12-27T19:49:41.368171Z"
+      "epoch": 292,
+      "skor": 0,
+      "masa": "2026-12-28T01:24:37.548023Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tx-receipt.json",
