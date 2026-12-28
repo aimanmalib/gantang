@@ -471,7 +471,7 @@
 
 ## 26 December 2026: wave 3 meets the judge; vuln-triage repaired a second time
 
-- The eighteen services of wave 3 were released (`79f8502`), asked at the public address and scored by the local judge, with ten cases each (`ukur/hakim/`). Thirteen passed at once. Five
+- The eighteen services of wave 3 were released (`3dbef56`), asked at the public address and scored by the local judge, with ten cases each (`ukur/hakim/`). Thirteen passed at once. Five
   failed (`gas-fee` 2 of 10, `endpoint-health` 4, `tvl` 5, `filing-watch` 6, `depth-slippage` 7) and were reworded; the wordings and scores are in D59.
 - The network had refused `vuln-triage` again (1 good answer of 4). A question for the CVSS score alone is now answered with the score alone.
 - Found on the way in `tvl`: "tvl of aave, ethereum chain excluded" was answered with the value on Ethereum. The test for it only looked at the first words. The answer is now the whole
@@ -482,7 +482,7 @@
     "recent SEC filings of Palantir" lost the company's name. Months, ranges of months or years, a single day and "since" with a year are now read; "before 2020" has no first day, so
     the reply says which period it counted instead;
   - `gas-fee` gave only the gas price for "how expensive is it to send ETH"; `tvl` had no yes or no for "bigger than $3 billion".
-- The five questions were asked again after the release (`e08aad8`) and are read as meant. The ten judged answers of each of the three services are unchanged; the three passed the gate again.
+- The five questions were asked again after the release (`2a93f1d`) and are read as meant. The ten judged answers of each of the three services are unchanged; the three passed the gate again.
 - The eighteen services were registered on Ethereum Sepolia between 16:04 and 16:08 UTC (IDs 7256 to 7273), and the repaired `vuln-triage` is queued again. All 48 services are
   registered; that is not a pass: the network's own scoring of the new ones is still to come.
 
@@ -513,7 +513,7 @@
   fees put the wrong answer above the right one in four of its ten pairs (all questions about the past or a refusal), so its score says little there. In the first sheet the two answers of a pair
   also differed in form; they now differ only in the figure.
 - `malware-hash` is switched on (`hidup: true`), the first reserve to be used.
-- Released from commit 7f4a6a7. The full gate passed before it (4,311 tests). Eight questions about the past were answered correctly at the public address.
+- Released from commit 8bf7a09. The full gate passed before it (4,311 tests). Eight questions about the past were answered correctly at the public address.
 - Updated on Ethereum Sepolia under the same IDs: `reserve-ratio` 7256, `grid-price` 7258, `mail-auth` 7259, `wallet-balance` 7261, `return-window` 7264, `tvl` 7267, `url-lists` 7268, `gas-fee` 7271.
   Registered: `malware-hash` 7298.
 - `tx-receipt` was asked for the same transaction twenty times at the public address, 64 seconds apart: twenty times "confirmed".
@@ -523,13 +523,13 @@
 - `delivery-window` and `tx-receipt` are at 1.1.0: a window or a receipt that the question states is read (decision D61). Each has a new golden case with a second path.
 - `depth-slippage` 1.2.0, `defi-yield` 1.1.0 and `weather` 1.1.0 answer for a past block or day; `paper-search` 1.0.2 reads the title in "Who wrote ...?". Nine golden cases and a second path for each.
 - `fx-midrate` asks for three more intents: CAD, SEK and the general conversion.
-- Released from commit 883669c after the full gate (4,383 tests); eight questions were answered correctly at the public address. Updated under the same IDs: `fx-midrate` 7139 with four intents,
+- Released from commit deb77ce after the full gate (4,383 tests); eight questions were answered correctly at the public address. Updated under the same IDs: `fx-midrate` 7139 with four intents,
   `defi-yield` 7175, `depth-slippage` 7273, `tx-receipt` 7266 and `weather` 7185. `delivery-window` 7257 waits: it is close to its turn, and an update would send it to the end of the queue.
 
 ## 26 December 2026: third release
 
 - `wash-trading` is at 1.1.0 (decision D61): `teras/tandacuci.py` reads the signs that a question states, and four golden cases were added.
-- Released from commit 87fec29 after the full gate (4,403 tests). `wash-trading` 7148 and `delivery-window` 7257 were updated under the same IDs.
+- Released from commit f6cf7a0 after the full gate (4,403 tests). `wash-trading` 7148 and `delivery-window` 7257 were updated under the same IDs.
 - Eighteen more guards were each broken in a copy; a test turned red every time.
 
 ## 26 December 2026: fourth release
@@ -542,7 +542,7 @@
 - The full gate refused the first version of that reading: a long repeated text took 1.5 seconds of processor time. The words of a figure are now looked for within 120 characters of it.
 - Local judge, ten cases each, with the new kinds of question among them: `weather`, `depth-slippage`, `defi-yield` and `wash-trading` 9.
 - The node asked `gas-fee` five questions at 21:08 UTC (two of them about a block or a day in the past) and `tx-receipt` four at 20:23; both were put back in the queue without a decision.
-- Released from commit 37b10d9 after the full gate (4,431 tests).
+- Released from commit 9cf56fb after the full gate (4,431 tests).
 
 ## 26 December 2026: fifth release
 
@@ -560,7 +560,7 @@
 - `defi-yield` 1.1.1 takes the coins of a pair in any order ("ETH-USDC" is listed as USDC-WETH) and knows Ethena.
 - `endpoint-health` 1.2.0 computes an uptime from the figures of a question or a public status page, and says that a check today is no record of a past day. `travel-disruption` 1.1.0 reads "JFK-LAX", says
   the same about a past day, and names what it covers when a place is outside it.
-- Released from commit 06155a5; ten questions were answered as meant at the public address, and the fourteen services touched passed the gate per service again. The local judge read `wallet-balance` (9 of 10)
+- Released from commit 4542675; ten questions were answered as meant at the public address, and the fourteen services touched passed the gate per service again. The local judge read `wallet-balance` (9 of 10)
   and `gas-fee` (8 of 10) again, because the list of chains in a refusal had changed.
 - Between 22:50 and 23:03 UTC the network approved four of the services it had refused or not yet decided: `gas-fee` 3 of 5, `grid-price` 3 of 3, `reserve-ratio` 4 of 5 and `wallet-balance` 5 of 5. That
   supports the cause in D61. The descriptors of `reserve-ratio`, `gas-fee`, `wallet-balance` and `tx-receipt` on chain still carry the texts of version 2: an update would put an approved service back in the
@@ -580,7 +580,7 @@
 - `depth-slippage` (3 of 3) and `wash-trading` (3 of 5) were approved at about 23:15 UTC, `tvl` (4 of 5), `defi-yield` (3 of 4) and `weather` (4 of 5) before that.
 - Local judge, ten cases each: `url-lists`, `token-supply`, `payment-id` and `mail-auth` 10; `weather`, `hashprice` and `depth-slippage` 9. Thirteen new guards were each broken in a copy; a test turned red every time.
 - The full gate caught a fault in the new place lookup: "How long is the drive to Manchester?" was tried as the name of a landmark. Only names written with capitals are shortened now.
-- Released from commit a617987 after the full gate (4,542 tests). Ten questions were answered as meant at the public address, the seven services touched passed the gate per service, and `url-lists` 7268 was
+- Released from commit d11a771 after the full gate (4,542 tests). Ten questions were answered as meant at the public address, the seven services touched passed the gate per service, and `url-lists` 7268 was
   updated under the same ID at 23:54 UTC (its third attempt).
 - By then the network had also approved `tx-receipt` (3 of 4), `endpoint-health` (5 of 5) and the euro intent of `fx-midrate`. Of the services with a decision, 23 are approved and two refused: `url-lists`,
   sent again, and `datacenter-pue`, replaced by `malware-hash`.
@@ -614,7 +614,7 @@
 - The full gate found that one new sentence pattern of `route-eta` took more than 1.5 seconds of processor time on a long repetitive question. The pattern was split in two, and only the first and the last
   600 characters are searched. After that the gate passed on a clean copy (4,661 tests), and `ujian/test_kontrak.py` passed alone in one process.
 - Thirteen faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
-- Released from commit 12e62ad, together with the catalogue page of D62. Three questions, one for each changed service, were answered as meant at the public address in three rounds. The three services passed
+- Released from commit 14315b9, together with the catalogue page of D62. Three questions, one for each changed service, were answered as meant at the public address in three rounds. The three services passed
   the gate per service: p95 3.1 s, 2.4 s and 2.3 s, limit 8 s.
 - `route-eta` was registered as 7326 at 04:05 UTC on 27 December 2026. `python -m teras.pantau --open` then read two services with a refusal, both replaced, and none without an action.
 - Not sent yet: the second intents of `tx-receipt` and `endpoint-health`.
@@ -627,7 +627,7 @@
   now uses the whole field in that case, and `ujian/test_laman.py` counts the wood and grain colours in the committed picture: the old picture has none of either and turns the test red.
 - The leveller came to rest partly behind the phone on wide screens; it now stops beside it. The layout check opened one service before it measured; it now opens all of them.
 - Each of the 50 offered questions was sent to the public address, before and after the release, and each was answered. The questions are the same on the English and the Malay page.
-- Released from commit fe10885 after the full gate on a clean copy (4,662 tests).
+- Released from commit 8c53a6f after the full gate on a clean copy (4,662 tests).
 
 ## 27 December 2026: eighth release
 
@@ -638,9 +638,9 @@
 - Plain questions put to the working tree found three more faults in placing, all repaired: airports said without the word, the middle of a city, and places that share a name.
 - Five golden cases were added and all 21 recorded again; the second path adds up the steps of the recorded way itself.
 - Local judge: 9 of 10. It preferred the good answer to the bad one in six of the ten cases, so this says little, as before.
-- The full gate passed on a copy of commit 2ca67d2 (4,716 tests). Seventeen faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green. One of them, the number of
+- The full gate passed on a copy of commit 2248986 (4,716 tests). Seventeen faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green. One of them, the number of
   inhabitants a city needs, stayed green at first and got its own test.
-- Released from commit bbd5bbc (image tag 583e2f709084, same files). `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 21 of 21 golden cases, p95 5.2 s, limit 8 s.
+- Released from commit 63e55b1 (image tag 583e2f709084, same files). `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 21 of 21 golden cases, p95 5.2 s, limit 8 s.
 - `route-eta` was sent again to the network (update of 7326) at 06:19 UTC. `python -m teras.pantau --open` then read three services with a refusal and none without an action.
 
 ## 27 December 2026: ninth release
@@ -651,7 +651,7 @@
 - Six golden cases were added (27 now). The second path adds the minutes read from the sentence by hand, or the steps of the recorded way.
 - Local judge: 14 of 15. Five cases are new and three references are now written in hours. The case that failed asks for the distance; three sentences that put the distance first scored lower still.
 - The full gate passed on a copy of the working tree (4,757 tests), and the nine deploy tests on the host. 21 faults put into copies, one at a time, each turned a test red; the unchanged copy stayed green.
-- Released from commit 01aa246. `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 27 of 27 golden cases, p95 5.0 s, limit 8 s.
+- Released from commit 3ace151. `/healthz`, three services and the new descriptor answered at the public address in three rounds. `route-eta` passed the gate per service: 27 of 27 golden cases, p95 5.0 s, limit 8 s.
 - `route-eta` was sent again to the network (update of 7326) at 19:09 UTC. `python -m teras.pantau --open` then read three services with a refusal and none without an action. The network has not decided yet.
 - Since the eighth release several services became live by a check that gave no decision, among them `vuln-triage`, `threat-ip`, `payment-id` and `travel-disruption`. Of 50 registrations 44 are active, three
   wait for their first decision and three are refused.
@@ -691,7 +691,7 @@
 ## 28 December 2026: a refused intent, and the package for the judges
 
 - The node refused the second intent of `endpoint-health` at 00:02 UTC (2 of 5). It was dropped (decision D69) and the registration updated at 00:46 UTC, transaction
-  `0xfc8460202861240e7d9fad94a6ee941c70e5597c75dc9a319f17a7d387b1ef0a`. Released from commit b4bd802; the service answers as before, with 13 of 13 cases and 9 of 10 from adapter 1431.
+  `0xfc8460202861240e7d9fad94a6ee941c70e5597c75dc9a319f17a7d387b1ef0a`. Released from commit 19929ee; the service answers as before, with 13 of 13 cases and 9 of 10 from adapter 1431.
 - `skrip/readme.py` stopped on a pair that the node was testing at that moment. It now has words for that state, and it names refused intents of active services. Tests hold both.
 - Two probes in `config/ukur-sumber.yaml` asked for a fixed day in the past. They now ask for yesterday, like the other probes, so they keep testing what the services need. Both sources answered.
 - The inventory was read again: 44 active, 4 waiting, 2 refused, as before.
@@ -707,6 +707,39 @@
 - The full gate found one fault before the release: a long question made of repeated words held the processor for 2.9 seconds, against a limit of 1.5. The search for areas now stops after a fixed number of
   places and names, and three such questions were added to the test.
 - 18 faults put into copies, one at a time, each turned a test red. The unchanged copy stayed green.
-- Released from commit 768ffe5. `storm-alert` was registered as 7422 at 03:15 UTC, transaction `0xda3b01ac86ed6daa30701cb3ebe1c82e3b26f05bcee0a200e2a52434e5b73c12`. Its own check before that: 19 of 19 cases, 95% of
+- Released from commit 07a6758. `storm-alert` was registered as 7422 at 03:15 UTC, transaction `0xda3b01ac86ed6daa30701cb3ebe1c82e3b26f05bcee0a200e2a52434e5b73c12`. Its own check before that: 19 of 19 cases, 95% of
   30 timed requests within 2.07 s. The full gate passed off the host (4,913 tests), and the ten deploy tests on it.
 - Inventory read again at 03:26 UTC: 51 registered, 47 active, 1 waiting (`storm-alert`), 3 refused.
+
+## 28 December 2026: commit ids after the author fix
+
+- Twelve commits of 25 December carried a placeholder author (a test on the build machine had changed the git settings). The author was corrected,
+  so every later commit has a new id. Files, dates and messages are the same. Commit ids in this log are the present ones.
+- An image keeps the tag it was built with, and `release` in `rekod/gerbang/` is that tag. The tags below no longer match a commit id;
+  this is the commit each image was built from (for `583e2f709084`, the commit with the same files).
+
+| Image tag | Commit |
+|---|---|
+| `e07837912616` | 445c56e |
+| `3453071031f3` | 14741f1 |
+| `9f36e79ff40b` | f13512b |
+| `a835f0a16f12` | 80c9b83 |
+| `493ed5401fc4` | f5de162 |
+| `4d44a9e81d58` | 5db3ffb |
+| `dd8ab017db60` | 4051b26 |
+| `34fca80f7769` | b3a92d4 |
+| `94e2d0794f1f` | e44d214 |
+| `dbdabcf13f32` | d1fcdf2 |
+| `6c42fc80b32c` | 9b926f7 |
+| `f784190cab31` | 24adc48 |
+| `e08aad80bb78` | 2a93f1d |
+| `7f4a6a765447` | 8bf7a09 |
+| `883669c4c103` | deb77ce |
+| `87fec29cfeb9` | f6cf7a0 |
+| `06155a5bc49f` | 4542675 |
+| `a61798776af4` | d11a771 |
+| `12e62adfd775` | 14315b9 |
+| `583e2f709084` | 63e55b1 |
+| `01aa24662d6c` | 3ace151 |
+| `b4bd802c472f` | 19929ee |
+| `768ffe51624c` | 07a6758 |
