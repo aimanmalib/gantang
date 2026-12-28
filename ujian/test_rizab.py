@@ -169,7 +169,7 @@ def node(balance, count=7):
 def test_an_archive_node_that_refuses_is_followed_by_the_second():
     client = Typed({"ethereum": node(None), "archive-ethereum": node(None), "archive-ethereum-2": node(hex(15 * 10**17))})
     body = ask("onchain-metric", f"Did {WHO} hold 1.5 ETH on Ethereum at block 18000000?", client)
-    assert body["answer"] == f"Yes, the balance of {WHO} on Ethereum at block 18,000,000 was 1.5 ETH (1,500,000,000 Gwei)."
+    assert body["answer"] == "Yes, the balance at block 18000000 was 1.5 ETH (1,500,000,000 Gwei)."
     assert body["balance_gwei"] == 1.5e9 and body["matches_claim"] is True and "archive-ethereum-2" in client.asked
     client = Typed({"ethereum": node(None), "archive-ethereum": node(None), "archive-ethereum-2": node(None)})
     body = ask("onchain-metric", f"Balance of {WHO} on Ethereum at block 18000000", client)

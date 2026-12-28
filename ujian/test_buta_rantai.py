@@ -229,9 +229,9 @@ def metric(question):
     (f"Did the ETH balance of {WHO} fall by more than 60 ETH between blocks {EARLY} and {LATE}?", "No, the balance"),
     (f"How many transactions did {WHO} send between blocks {EARLY} and {LATE}?", f"{WHO} sent 5 transactions on Ethereum between block 20,000,000 and block 20,050,000"),
     (f"What was the highest ETH balance of {WHO} at block {EARLY}?", "Cannot tell the highest: "),
-    (f"Was the balance of {WHO} zero at block {EARLY}?", f"No, the balance of {WHO}"),
+    (f"Was the balance of {WHO} zero at block {EARLY}?", f"No, the balance at block {EARLY} was 90,000,000,000 Gwei (90 ETH)"),
     (f"Did {WHO} hold at least 100 ETH at block {EARLY}?", "No, not at least 100 ETH: "),
-    (f"What was the ETH balance of {WHO} at block {EARLY}?", f"The balance of {WHO} on Ethereum at block 20,000,000 was 90 ETH")])   # as before
+    (f"What was the ETH balance of {WHO} at block {EARLY}?", f"The balance at block {EARLY} was 90 ETH ")])
 def test_two_blocks_and_what_is_asked_of_them(question, start):
     opens(metric(question), start)
 
@@ -241,9 +241,10 @@ def test_a_second_block_that_is_not_there_yet_is_named():
 
 
 def test_a_day_is_found_on_the_chain_when_the_list_of_block_times_is_down():
-    body = opens(metric(f"How much ETH did {WHO} hold on 1 December 2026 at 00:00 UTC?"), f"The balance of {WHO} on Ethereum at block ")
+    body = opens(metric(f"How much ETH did {WHO} hold on 1 December 2026 at 00:00 UTC?"), "The balance at block ")
     moment = dt.datetime(2026, 12, 1, tzinfo=dt.UTC).timestamp()
     block = int(body["block"])
+    assert body["answer"].startswith(f"The balance at block {block} (1 December 2026, 00:00 UTC) was ")
     assert DAY - 12 * (21_000_000 - block) <= moment < DAY - 12 * (21_000_000 - block - 1)
     opens(metric(f"How did the ETH balance of {WHO} change between 1 March 2026 and 1 December 2026?"), f"The balance of {WHO} fell by 40 ETH ")
 

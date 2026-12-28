@@ -1003,3 +1003,15 @@ with a SHA-256, asked each once at the public address, and compared the answer w
   "Russian shipping company Sovcomflot" as the name.
 - **Classes are repaired, not sentences.** Each repair has tests with other names and figures. The descriptors on chain do not change, so no registration is updated.
 - **Not used as material.** The questions are ours and are in the record. None is offered to the network's question pool, and none came from it.
+
+## D77. onchain-metric answers in the short sentence that the judge can read
+
+On 28 December 2026 the node refused `onchain-metric`: "answered 4 of 4; 1 of 4 graded answers scored at least halfway". The log shows that all four questions came with address, block, chain and metric filled in, and all were answered.
+The node does not publish its questions, so the cause below is what a local measurement supports, not something that was read from the node.
+
+- **Measured on filled-in questions.** The ten judged cases are mostly questions that hold everything in one sentence, and there the old wording passed 9. On 12 balance questions of the other form it passed 9, and on 12 new ones 7; on
+  8 questions for the transaction count 3. "The balance at block 21640000 was ... Gwei (... ETH)." and "The transaction count (nonce) at block 23100000 was 4,973,908." passed 12 of 12 and 8 of 8 of those new ones.
+- **What left the sentence** is the address and the chain, which the caller has just sent; both stay in the fields. The block is written without commas, as explorers write it. With commas the same sentence passed 8 of 12.
+- **Six decimals instead of two.** The scored field has six, so the sentence shows the same figure.
+- **The question wins over a parameter that holds its default.** "How many transactions had X sent?" with `metric` = `balance` got a balance. It now gets the count, unless the question itself names a balance.
+- **What would refute the cause.** A second refusal with the same reason means that the wording is not it.

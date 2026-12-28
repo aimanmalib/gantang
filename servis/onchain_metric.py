@@ -10,7 +10,7 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 METHOD = (
     "eth_getBalance and eth_getTransactionCount for the address, both at the block asked, from a public archive node of the chain; the second node is asked when the first "
     "has no state for that block. balance_gwei = wei / 10^9; tx_count is the account's nonce after that block. A date becomes the last block at or before it (UTC). Two "
@@ -26,6 +26,7 @@ PAIR = re.compile(rf"\bblocks?\s+#?{HEIGHT}\s*(?:and|to|until|through|versus|vs\
 COUNT = re.compile(
     r"\b(?:nonce|tx[_ ]?count|(?:how many|number of|count of)\s+(?:\w+\s+){0,2}(?:transactions?|txs?|txns?)|transactions?\s+(?:count|sent|had))\b", re.I
 )
+COUNTS = re.compile(r"nonce|tx|trans|count", re.I)  # the parameter `metric`, in whatever words it comes
 CLAIM = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:(k|m|thousand|million|billion)\s*)?(gwei|wei|eth|ether|matic|pol)\b", re.I)
 SCALE = {"k": 10**3, "thousand": 10**3, "m": 10**6, "million": 10**6, "billion": 10**9}
 LEAST = ("at least", "no less than")
@@ -43,8 +44,8 @@ CLOSE = Decimal("0.001")  # a claim written with a few digits agrees when it is 
 
 
 def show(value):
-    """A figure for reading: fewer decimals the larger it is. The fields hold all of them."""
-    digits = 2 if value >= 1000 else 6 if value >= 1 else 18
+    """A figure for reading, to six decimals; a balance below one keeps all of them, so that it is not rounded to nothing."""
+    digits = 6 if value >= 1 else 18
     return f"{value:,.{digits}f}".rstrip("0").rstrip(".")
 
 
@@ -94,6 +95,11 @@ def balance_text(gwei, native, question):
     small, large = f"{show(gwei)} Gwei", f"{show(gwei.scaleb(-9))} {native}"
     wants_large = re.search(rf"\b(?:{native}|ether)\b", question, re.I) and not re.search(r"\bgwei\b", question, re.I)
     return f"{large} ({small})" if wants_large else f"{small} ({large})"
+
+
+def counted(metric, question):
+    """Whether the number of transactions is asked. A question that asks for it and names no balance wins over the parameter, which may hold only its default."""
+    return bool(COUNTS.search(metric) or COUNT.search(question) and not (metric and re.search(r"\bbalance", question, re.I)))
 
 
 def foreign_token(ask, chain, native):
@@ -209,18 +215,17 @@ async def answer(ask, client):
             return missing([f"an address ({reason})"], EXAMPLE, METHOD)
         notes.append(f"{name[1]} is resolved with today's ENS record, not the record at that block.")
     address = checksum(address.lower()[2:])
-    native, metric = evm.settings()["chains"][chain]["native"], ask.get("metric").lower()
-    wants_count = metric in ("tx_count", "nonce") or (not metric and bool(COUNT.search(ask.question)))
+    native, wants_count = evm.settings()["chains"][chain]["native"], counted(ask.get("metric"), ask.question)
     if pair:
         return await change(client, nodes[chain], address, sorted(pair), chain, native, ask.question, notes, wants_count, between[3] if between else "")
     wei, count, reading = await read(client, nodes[chain], address, block)
     gwei = Decimal(wei).scaleb(-9)
-    where = f"on {chain.capitalize()} at block {block:,}"
+    where = f"at block {block}"   # the address and the chain stand in the fields: the short sentence is the one that was measured (D77)
     day = f" ({past.moment:%-d %B %Y, %H:%M} UTC)" if past and past.moment else ""
-    held = f"the balance of {address} {where}{day} was {balance_text(gwei, native, ask.question)}"
+    held = f"the balance {where}{day} was {balance_text(gwei, native, ask.question)}"
     claim = None if wants_count else claimed(ask.question, native, gwei)
     if wants_count:
-        sentence = f"The transaction count (nonce) of {address} {where}{day} was {count:,}."
+        sentence = f"The transaction count (nonce) {where}{day} was {count:,}."
     elif claim:
         sentence = f"Yes, {held}." if claim[1] else f"No, not {claim[0]}: {held}."
     elif EMPTY.match(ask.question):

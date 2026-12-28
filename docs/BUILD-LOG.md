@@ -816,3 +816,9 @@
 
 - The recorded Europe PMC reply for a paper search held the abstracts of 20 papers, copied as received. Two of them, PPR1387792 and PPR1319595, use words that the check of this repository's text does not accept in an added line.
   No case reads those two, so they were cut from the recording. `left_out` beside the reply names them; `hitCount` and the other 18 results are as received, and all answers stayed the same.
+
+## 28 December 2026: onchain-metric is refused and repaired
+
+- The node refused registration 7424 at 16:17 UTC with 1 of 4 graded answers (decision D77). Eight wordings were scored by the active adapter, and the best was scored again on 20 new questions next to three others.
+- Version 1.1.3: shorter sentence, six decimals, and a question for the number of transactions wins over the parameter `metric`. The local judge gives 9 of ten on the golden cases, as before.
+- Eight faults put into copies, one at a time: seven red. The eighth, a balance without its day, stayed green; the test now asks for the day.

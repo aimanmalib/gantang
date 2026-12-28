@@ -149,79 +149,6 @@
    ]
   },
   {
-   "service": "onchain-metric",
-   "judge": "adapter 1012",
-   "adapter_hash": "5f2326292f607f8b7c1ce83ad647e27dbbd0e46188813247e1e7b39e69814e6f",
-   "answers_sha256": "8f39434b81e4f378d50274906a3ee066c948f03425483dd46af3233fae5668ae",
-   "load_s": 7.3,
-   "seconds_per_text": 1.5,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "balance-at-block",
-     "ours": 1.9245,
-     "good": 1.7527,
-     "bad": 0.687
-    },
-    {
-     "case": "params-only",
-     "ours": -1.4804,
-     "good": 1.6182,
-     "bad": 0.5302
-    },
-    {
-     "case": "params-nonce",
-     "ours": -5.7761,
-     "good": -8.3339,
-     "bad": -12.0821
-    },
-    {
-     "case": "claim-true",
-     "ours": 4.5998,
-     "good": -2.9208,
-     "bad": -10.7668
-    },
-    {
-     "case": "claim-false",
-     "ours": 1.3915,
-     "good": -10.3123,
-     "bad": -12.4562
-    },
-    {
-     "case": "arbitrum",
-     "ours": 4.4245,
-     "good": 0.3507,
-     "bad": -0.8636
-    },
-    {
-     "case": "how-many-tx",
-     "ours": -1.3184,
-     "good": -0.6719,
-     "bad": -10.3536
-    },
-    {
-     "case": "day",
-     "ours": 6.9291,
-     "good": -2.0008,
-     "bad": -7.5808
-    },
-    {
-     "case": "change",
-     "ours": 2.3533,
-     "good": -1.0583,
-     "bad": -7.1911
-    },
-    {
-     "case": "more-than",
-     "ours": -0.2276,
-     "good": -7.8602,
-     "bad": -6.558
-    }
-   ]
-  },
-  {
    "service": "defi-yield",
    "judge": "adapter 1041",
    "adapter_hash": "df73399950e84fbb8d8d0cd6eaf42d8a11c2009cfae62a91f9e301525c3f4023",
@@ -1386,6 +1313,79 @@
      "ours": 5.7194,
      "good": -1.2601,
      "bad": -5.4925
+    }
+   ]
+  },
+  {
+   "service": "onchain-metric",
+   "judge": "adapter 1012",
+   "adapter_hash": "5f2326292f607f8b7c1ce83ad647e27dbbd0e46188813247e1e7b39e69814e6f",
+   "answers_sha256": "2411a420c03eadf0c38e5e1599c82c8f8208535f0d4ea43492e65e0b8d7883a1",
+   "load_s": 5.2,
+   "seconds_per_text": 1.36,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "balance-at-block",
+     "ours": 1.8955,
+     "good": 1.7527,
+     "bad": 0.687
+    },
+    {
+     "case": "params-only",
+     "ours": 1.4371,
+     "good": 1.6182,
+     "bad": 0.5302
+    },
+    {
+     "case": "params-nonce",
+     "ours": -0.925,
+     "good": -8.3339,
+     "bad": -12.0821
+    },
+    {
+     "case": "claim-true",
+     "ours": -1.6871,
+     "good": -2.9208,
+     "bad": -10.7668
+    },
+    {
+     "case": "claim-false",
+     "ours": 0.767,
+     "good": -10.3123,
+     "bad": -12.4562
+    },
+    {
+     "case": "arbitrum",
+     "ours": -1.6588,
+     "good": 0.3507,
+     "bad": -0.8636
+    },
+    {
+     "case": "how-many-tx",
+     "ours": 1.4373,
+     "good": -0.6719,
+     "bad": -10.3536
+    },
+    {
+     "case": "day",
+     "ours": 2.7168,
+     "good": -2.0008,
+     "bad": -7.5808
+    },
+    {
+     "case": "change",
+     "ours": 1.3186,
+     "good": -1.0583,
+     "bad": -7.1911
+    },
+    {
+     "case": "more-than",
+     "ours": -0.9171,
+     "good": -7.8602,
+     "bad": -6.558
     }
    ]
   }

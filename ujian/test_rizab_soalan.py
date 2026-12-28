@@ -118,11 +118,22 @@ def test_the_unit_asked_for_comes_first(unit, first):
     assert first in balances(f"What was the balance in {unit} of {WHO} at block 18000000?", 15 * 10**17)["answer"]
 
 
-@pytest.mark.parametrize(("wei", "said"), [(1234567891234567891234, "1,234.57 ETH"), (1234567891234567891, "1.234568 ETH"), (12345678912, "0.000000012345678912 ETH"),
+@pytest.mark.parametrize(("wei", "said"), [(1234567891234567891234, "1,234.567891 ETH"), (1234567891234567891, "1.234568 ETH"), (12345678912, "0.000000012345678912 ETH"),
                                           (0, "0 ETH")])
 def test_figures_are_short_and_a_small_balance_is_not_rounded_to_nothing(wei, said):
     body = balances(f"What was the balance in ETH of {WHO} at block 18000000?", wei)
     assert f" was {said} (" in body["answer"] and body["balance_wei"] == str(wei)
+
+
+@pytest.mark.parametrize(("question", "metric", "unit"), [
+    ("How many transactions had {who} sent at block 18000000?", "balance", "transactions"),      # the parameter holds its default
+    ("What was the nonce at block 18000000?", "", "transactions"), ("What was it for {who}?", "transaction_count", "transactions"),
+    ("What was it for {who}?", "tx_count", "transactions"), ("What was it for {who}?", "native balance", "Gwei"),
+    ("What was the balance after the number of transactions sent by then?", "balance", "Gwei")])
+def test_the_question_says_whether_transactions_or_a_balance_are_asked(question, metric, unit):
+    body = balances(question.format(who=WHO), 15 * 10**17, address=WHO, block="18000000", metric=metric)
+    start = "The transaction count (nonce) at block 18000000 was 7." if unit == "transactions" else "The balance at block 18000000 was 1,500,000,000 Gwei (1.5 ETH)."
+    assert body["unit"] == unit and body["answer"] == start and body["address"] == WHO and body["chain"] == "ethereum"
 
 
 def test_two_blocks_give_the_change():

@@ -198,7 +198,7 @@ def metric(question):
 @pytest.mark.parametrize("words", ["by the end of 1 December 2026", "at the close of the day on 1 December 2026", "on 1 December 2026 at the end of the day"])
 def test_the_end_of_a_day_is_its_last_second(words):
     start = metric(f"How many transactions had {WHO} sent by 1 December 2026?")
-    end = opens(metric(f"How many transactions had {WHO} sent {words}?"), "The transaction count (nonce) of")
+    end = opens(metric(f"How many transactions had {WHO} sent {words}?"), "The transaction count (nonce) at block ")
     assert end["value"] - start["value"] in (7199, 7200) and "1 December 2026, 23:59 UTC" in end["answer"] and "00:00 UTC" in start["answer"]
 
 
