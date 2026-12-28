@@ -117,7 +117,8 @@ class Client:
     async def fetch(self, source, params=None, payload=None, headers=None, errors_ok=False, path="", fresh=False, empty=None, shrink=None, part=""):
         """Read a configured source. Tries its fallback addresses in order. `errors_ok` keeps a JSON reply that carries an "error" member; `path` is
         added to the configured address. `fresh` reads the source again whatever the cache holds. `empty` is the HTTP status (or a tuple of them) by which this source says
-        that nothing matches; its reply is then a reading like any other. `shrink` turns the bytes into fewer bytes before they are kept: a long history is
+        that nothing matches; its reply is then a reading like any other. A source with `error_body`
+        reports a refusal with status 200 and an "error" member. `shrink` turns the bytes into fewer bytes before they are kept: a long history is
         up to 32 MB, and the cache holds many readings; `part` names what is kept when the same address
         is shrunk in several ways."""
         entry = sources()[source]
@@ -143,6 +144,8 @@ class Client:
                 try:
                     status, content = await self._http("GET" if body is None else "POST", base + query, sent, body)
                 except (httpx.HTTPError, OSError):
+                    continue
+                if entry.get("error_body") and content[:40].lstrip().startswith(b'{"error"'):   # over the quota: nothing was looked up
                     continue
                 if status in usable and not (body and not errors_ok and b'"error"' in content[:2000]):
                     held = await asyncio.to_thread(shrink, content) if shrink else content

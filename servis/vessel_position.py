@@ -2,20 +2,20 @@
 
 import re
 
-from teras import kapal
+from teras import kapal, lalu
 from teras.balasan import missing, reply
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = (
     "The ship is found by MMSI, by IMO number (its check digit is tested first) or by its whole name in the list of ships heard by Fintraffic's coastal AIS receivers. "
-    "Speed over ground, course, position and time come from its newest report. A speed stated in the question is compared with the reported one. Ships outside the "
-    "northern Baltic Sea are not heard, and that is said instead of a guess."
+    "Speed over ground, course, position and time come from its newest report. A speed stated in the question is compared with the reported one. When the question gives a "
+    "distance and a time, or two positions with their times, the speed is worked out from them. Ships outside the northern Baltic Sea are not heard, and past reports are not "
+    "kept by the source; both are said instead of a guess."
 )
 WHY_DISTINCT = (
     "Reads the ship's own AIS report with its time, tests the IMO check digit, and checks a claimed speed against the report instead of repeating it."
 )
 EXAMPLE = "What is the current speed of the vessel with MMSI 230992580?"
-SPEED = re.compile(r"(?<![\w.])(\d{1,2}(?:\.\d+)?)\s*(?:knots?|kts?|kn)\b", re.I)
 NAMED = re.compile(
     r"\b(?i:M/?V|M/?S|M/?T|S/?S|vessel|ship|tanker|ferry|carrier|boat|called|named|(?:speed|position|location|course|whereabouts)\s+of)(?:\s+the)?\s+"
     r"[\"“']?([A-Z0-9][\w.'&-]*(?:\s+[A-Z0-9][\w.'&-]*){0,4})"
@@ -45,7 +45,29 @@ async def which(client, text, whole):
     return (held[0], held[0]["mmsi"], None, evidence) if held else (None, None, None, evidence)
 
 
+def from_figures(text):
+    """The answer from figures the question states, or None; nothing is read."""
+    found, (fact, limit) = kapal.worked_out(text), kapal.speeds(text)
+    if not found and (fact is None or not limit):
+        return None
+    knots, how = found or (fact, "the speed stated")
+    knots = round(knots, 2)
+    lead = f"{'Yes' if (knots < limit[0]) == limit[1] else 'No'}, " if limit else ""
+    against = f", {'under' if knots < limit[0] else 'over'} the limit of {limit[0]:g} knots" if limit else ""
+    return reply(
+        f"{lead}{'t' if lead else 'T'}he speed is {knots:g} knots ({how}){against}.",
+        verdict="moving" if knots >= STILL_KN else "stationary",
+        method=METHOD,
+        confidence="computed",
+        fields=dict.fromkeys(("latitude", "longitude", "course_deg", "observed_at", "vessel")) | {"speed_knots": knots},
+        evidence=[],
+        limitations=["Worked out from the figures in the question; no position report was read. Between two positions a straight course is assumed."],
+    )
+
+
 async def answer(ask, client):
+    if stated := from_figures(ask.question):
+        return stated
     text = ask.get("vessel") or ask.question
     called = NAMED.search(text)
     if not (kapal.MMSI.search(text) or kapal.IMO.search(text) or ask.get("vessel") or called or re.search(r"\b[A-Z][A-Z0-9 -]{3,}\b", text)):
@@ -68,6 +90,18 @@ async def answer(ask, client):
             limitations=["A ship elsewhere, or with its transmitter off, is not in this source."],
         )
     now, name = reports[0], (ship or {}).get("name", "").strip()
+    asked = lalu.asked(ask.question, client.now())
+    if asked and asked.moment and abs((asked.moment - now.seen).total_seconds()) > ask.options["fresh_min"] * 60:
+        return reply(
+            f"The speed of {name or mmsi} on {asked.moment.day} {asked.moment:%B %Y} is not known here: the source keeps only the newest report of a ship, "
+            f"from {now.seen:%H:%M} UTC on {now.seen.day} {now.seen:%B %Y}.",
+            verdict="not_covered",
+            method=METHOD,
+            confidence="none",
+            fields=empty | {"vessel": name or str(mmsi)},
+            evidence=evidence,
+            limitations=["Past position reports are not public in this source."],
+        )
     who = f"{name} (MMSI {mmsi})" if name else f"The vessel with MMSI {mmsi}"
     age = round((client.now() - now.seen).total_seconds() / 60)
     when = f"at {now.seen:%H:%M} UTC on {now.seen.day} {now.seen:%B %Y}"
@@ -77,9 +111,11 @@ async def answer(ask, client):
         move = f"was stationary ({now.speed:g} knots)"
     else:
         move = f"was moving at {now.speed:g} knots" + (f" on course {now.course:g}°" if now.course is not None else "")
-    claim = SPEED.search(ask.question)
-    agrees = abs(float(claim[1]) - now.speed) <= ask.options["speed_close_kn"] if claim and now.speed is not None else None
-    lead = "" if agrees is None or not YES_NO.match(ask.question) else "Yes, " if agrees else f"No, not {float(claim[1]):g} knots: "
+    claim, limit = kapal.speeds(ask.question)
+    agrees = abs(claim - now.speed) <= ask.options["speed_close_kn"] if claim is not None and now.speed is not None else None
+    lead = "" if agrees is None or not YES_NO.match(ask.question) else "Yes, " if agrees else f"No, not {claim:g} knots: "
+    if limit and now.speed is not None:
+        lead = "Yes, " if (now.speed < limit[0]) == limit[1] else "No, "
     old = age > ask.options["fresh_min"]
     return reply(
         f"{lead}{who} {move} at {place(now.latitude, now.longitude)} {when}.",

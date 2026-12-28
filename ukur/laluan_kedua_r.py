@@ -200,6 +200,11 @@ def audit(recording, case):
 
 # --- vessel-position ---
 def ship(recording, case):
+    if "leg" in case:
+        return {"speed_knots": round(case["leg"][0] / case["leg"][1], 2)}
+    if "spots" in case:       # 1.852 km to the nautical mile
+        start, stop, hours = case["spots"]
+        return {"speed_knots": round(apart_km(start, stop) / 1.852 / hours, 2)}
     row = next(body for key, body in replies(recording, "/ais/v1/locations") if key.endswith(f"mmsi {case['mmsi']}"))["features"][0]
     lon, lat = row["geometry"]["coordinates"]
     seen = datetime.fromtimestamp(row["properties"]["timestampExternal"] // 1000, UTC)

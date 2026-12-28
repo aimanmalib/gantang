@@ -947,3 +947,30 @@ The event asks for a demo of two to five minutes that shows real functionality. 
 - **A question with a gap in it.** The example on the page reconciles. The film asks about another invoice, where 200 dollars are missing, so that nobody takes the prepared example for the answer.
 - **What went badly is said.** Three refused registrations, 22 pairs the node never asked about, 14 adapters without a decision and 906 rows held back are all in the film. The request through the MCP server is named as our own test.
 - **Rendered elsewhere.** The server that answers the questions does not render. Pictures, sound and the film stay out of the repository.
+
+## D73. Four reserves are registered as extra services, and port-congestion is not
+
+`onchain-metric`, `tx-risk`, `contract-audit` and `vessel-position` are switched on. They replace no refused service. Asked 67 plain questions before that, all five reserves had gaps, and these were repaired first:
+dates, limits ("more than 100,000 ETH"), figures that the question states, and weaknesses or risks told in words.
+
+What each one computes that no other service here does:
+
+| Service | Its own work | Nearest service, and the difference |
+|---|---|---|
+| `onchain-metric` | the transaction count at a past block, the change of a balance between two blocks, and yes or no to a claimed balance or limit | `wallet-balance` gives the balance of a coin or token now or in the past. The balance of the native coin at one block is common to both; the count, the change and the comparison are not |
+| `tx-risk` | one score from named signals: sanctioned address, open approvals, poisoned transfers, unpublished code, or red flags in a description | `tx-receipt` says whether a transaction succeeded and judges nothing |
+| `contract-audit` | eleven rules on Solidity source, the powers over a deployed contract, and a table of known weaknesses | `vuln-triage` and `cve-score` read published CVE records, not code |
+| `vessel-position` | speed and position from a ship's own report, and speed from a distance and a time or from two positions | `route-eta` and `shipment-delay` know no ship's position |
+
+- **A table for weaknesses told in words.** `config/kelemahan.yaml` holds 17 entries with SWC number, severity and repair. The answer says that no code was read.
+- **A word in the question itself is no red flag.** "Is this a scam?" adds nothing to the score; "sent after a phishing mail" does.
+- **`vessel-position` hears the northern Baltic Sea only.** For a ship elsewhere, and for a past day, it says so and gives no figure. A test of the network that asks about ships of the whole world can refuse it for that.
+- **`port-congestion` stays a reserve.** Its only source, IMF PortWatch, shares one quota among all its readers. On 28 December 2026 the quota was used up at every reading for more than ten minutes. A service that cannot
+  answer then is not offered to the network.
+- **A fault found on the way.** PortWatch reports the used-up quota with status 200, and the code read that as "this port is not in the list" and kept it for a day. `shipment-delay` was affected too. The reply now
+  counts as a source that did not answer, and it is not kept.
+
+## D74. storm-alert reads warnings issued before the day asked about
+
+The archive of past warnings lists them by the day of issue. A Hurricane Warning issued on 27 September 2022 for Fort Myers was in force on the 28th and was missing from the answer about that day. The archive is now asked for 14 days
+more (`issued_back_days`), and the overlap with the day decides, as before. The descriptor does not change, so the registration is not updated.

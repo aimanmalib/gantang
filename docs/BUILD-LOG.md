@@ -750,3 +750,13 @@
 - The first render failed on the worker while it unpacked a clip of 3200 pixels width. The clips are 2560 pixels wide now, and the second render passed. The check before it reported no error; two texts in the terminal
   part are on screen for a shorter time than they need to be read in full, and the voice says what matters in them.
 - The inventory was read again at 04:44 UTC: 51 registered, 47 active, 1 waiting (`storm-alert`, whose intent is approved), 3 refused; 29 pairs approved and 22 inconclusive.
+
+## 28 December 2026: four more services, and warnings issued before the day asked about
+
+- All five reserves were asked 67 plain questions. Before the repair they read a date as "now", took "more than 100,000 ETH" for a claim of exactly that sum, gave a deposit pattern under the reporting limit a MEDIUM, had no
+  answer for a weakness told in words, and answered a question about a past position with the newest one (decision D73).
+- `onchain-metric`, `tx-risk`, `contract-audit` and `vessel-position` are switched on, each with new golden cases from a second path. `port-congestion` was repaired as well and stays a reserve: the shared quota of its source
+  was used up at each of 20 readings between 07:28 and 07:43 UTC.
+- That source reports the used-up quota with status 200. It was read as "this port is not in the list" and kept for a day, in `shipment-delay` too. Fixed, with a test.
+- `storm-alert` reads warnings issued up to 14 days before the day asked about (decision D74). A golden case holds Fort Myers on 28 September 2022 with its Hurricane Warning.
+- Local judge, ten cases each: `tx-risk` and `contract-audit` 10, `vessel-position` 8. `onchain-metric` passed 7 with "X held ..."; three other wordings were scored, and "The balance of X ... was ..." passed 9 and was taken.

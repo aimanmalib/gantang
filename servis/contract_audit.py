@@ -2,16 +2,17 @@
 
 import re
 
-from teras import evm, solidity
+from teras import evm, lemah, solidity
 from teras.balasan import missing, reply
 from teras.silang import checksum
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = (
     "Source code in the question is cut into functions and tested by fixed rules: state written after an external call (reentrancy), open selfdestruct, delegatecall to a "
     "given address, tx.origin, powerful functions without an access check, ignored call results, randomness from block values, unchecked ecrecover, payments in a loop, "
     "overflow before Solidity 0.8 and a floating compiler version. For an address, the code and owner() are read on chain, and Sourcify says whether the source is "
-    "published, which compiler built it, whether it is a proxy and which powers its ABI holds; published source of the size limit or less is tested by the same rules."
+    "published, which compiler built it, whether it is a proxy and which powers its ABI holds; published source of the size limit or less is tested by the same rules. "
+    "A weakness that the question describes in words is looked up in a fixed table with its severity, SWC number and repair."
 )
 WHY_DISTINCT = "Runs named rules with their SWC numbers and the line of each finding, and for a deployed contract lists who can change it: owner, proxy and powers in the ABI."
 EXAMPLE = 'Audit this contract: contract Bank { mapping(address => uint) b; function withdraw() public { msg.sender.call{value: b[msg.sender]}(""); b[msg.sender] = 0; } }'
@@ -116,8 +117,10 @@ async def of_address(ask, client, address, chain, notes):
         "HIGH" if not body.get("match") or worst(found) in ("Critical", "High") else "MEDIUM" if proxy.get("isProxy") or powers or found else "LOW"
     )
     label = f"{name} ({shown})" if name else shown
+    names = {item["name"].lower() for item in body.get("abi") or [] if item.get("type") == "function"}
+    direct = lemah.direct(ask.question, names, bool(body.get("match")), bool(proxy.get("isProxy")), owner)
     return reply(
-        f"{level} risk: contract {label} on {chain.capitalize()}: {'; '.join(facts)}.",
+        f"{direct}{level} risk: contract {label} on {chain.capitalize()}: {'; '.join(facts)}.",
         verdict=level,
         method=METHOD,
         confidence="partial" if notes else "single",
@@ -138,11 +141,30 @@ async def of_address(ask, client, address, chain, notes):
     )
 
 
+def of_words(text, known):
+    """The answer about a weakness that the question describes."""
+    first, others = known[0], known[1:]
+    number = f", SWC-{first['swc']}" if first["swc"] else ""
+    lead = "No, it is not safe. " if re.match(r"\W*(?:is|are|would|can|should)\b", text, re.I) and lemah.SAFE.search(text) else "Yes. " if YES_NO.match(text) else ""
+    more = f" Also described: {', '.join(row['name'] for row in others)}." if others else ""
+    return reply(
+        f"{lead}{first['severity']} severity: {first['name']}{number}: {first['says']}. Repair: {first['fix']}.{more}",
+        verdict="vulnerable" if first["severity"] in ("Critical", "High") else "warnings",
+        method=METHOD,
+        confidence="partial",
+        findings=[{"rule": row["id"], "severity": row["severity"], "function": None, "line": None, "finding": row["says"]} for row in known],
+        rules=[row["id"] for row in known],
+        limitations=["Answered from the description; no code was read. The severity is the usual one and depends on what the contract holds.", NOT_AN_AUDIT],
+    )
+
+
 async def answer(ask, client):
     text = ask.question
     if solidity.is_source(text):
         return of_source(ask, text)
     target = evm.target(text)
+    if not evm.ADDRESS.search(text) and (known := lemah.described(text)):
+        return of_words(text, known)
     if not target.address or target.other_chain:
         named = f"{target.symbol} is not in the token list; " if target.symbol and not target.other_chain else ""
         return missing([f"the Solidity source, or the contract address on a chain this service reads ({named}{evm.chains()})"], EXAMPLE, METHOD)

@@ -1,0 +1,94 @@
+version: '1'
+kind: miner
+slug: gantang-contract-audit
+name: Gantang contract-audit
+description: 'Eleven rules on Solidity source with SWC numbers and lines; for an address: published source, compiler, proxy, owner and privileged functions; a weakness told in words is found in a fixed table. Runs named rules with their SWC numbers and the line of each finding, and for a deployed contract lists who can change it: owner, proxy and powers in the ABI. Sources: source in the question; public RPC of Ethereum, Polygon, Base and Arbitrum; Sourcify. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/contract-audit
+  external_path: /m/contract-audit
+  method: GET
+  description: 'Source code in the question is cut into functions and tested by fixed rules: state written after an external call (reentrancy), open selfdestruct, delegatecall to a given address, tx.origin, powerful functions without an access check, ignored call results, randomness from block values, unchecked ecrecover, payments in a loop, overflow before Solidity 0.8 and a floating compiler version. For an address, the code and owner() are read on chain, and Sourcify says whether the source is published, which compiler built it, whether it is a proxy and which powers its ABI holds; published source of the size limit or less is tested by the same rules. A weakness that the question describes in words is looked up in a fixed table with its severity, SWC number and repair.'
+  intents:
+  - SMART_CONTRACT_AUDIT_GENERAL
+  params:
+    query:
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+    verdict:
+      type: string
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+intent_mapping:
+  SMART_CONTRACT_AUDIT_GENERAL:
+    endpoint: /m/contract-audit
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+    output:
+      verdict:
+        path: verdict
+      answer:
+        path: answer
+semantics:
+  supported_intents:
+  - SMART_CONTRACT_AUDIT_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

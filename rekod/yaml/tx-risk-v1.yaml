@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-tx-risk
+name: Gantang tx-risk
+description: 'Risk_score = 1 - product of (1 - weight) over the signals found: sanctioned address, open approvals, poisoned transfers, unpublished code, failure, size, or red flags in a description. Names every signal with the weight it carries, so the score can be worked out by hand, and reads approvals and poisoned transfers from the receipt itself. Sources: public RPC of Ethereum, Polygon, Base and Arbitrum; OFAC sanctioned addresses; Sourcify. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/tx-risk
+  external_path: /m/tx-risk
+  method: GET
+  description: 'With a hash: the transaction, its receipt and the code of its receiver are read on the chain that holds it, and tested for an address on the OFAC sanctions list, unlimited token approvals, approvals for a whole NFT collection, zero-value token transfers in the name of somebody else (address poisoning), a receiver contract without published source, a failed call and a large value. With details in words: red flags from a fixed list. Each signal has a fixed weight; risk_score = 1 - product of (1 - weight), and LOW, MEDIUM, HIGH and CRITICAL are fixed bands of it.'
+  intents:
+  - TRANSACTION_RISK_GENERAL
+  params:
+    query:
+      required:
+      - name: transaction
+        type: string
+        intents:
+        - '*'
+        description: Transaction hash or details
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - transaction
+  properties:
+    transaction:
+      type: string
+      description: Transaction hash or details
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    risk_level:
+      type: string
+      description: Transaction risk grade
+    risk_score:
+      type: number
+      description: Transaction risk score from 0 to 1
+    signals:
+      type: array
+      description: Risk signals behind the assessment
+    summary:
+      type: string
+      description: One- or two-sentence summary of the assessment
+intent_mapping:
+  TRANSACTION_RISK_GENERAL:
+    endpoint: /m/tx-risk
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      transaction:
+        from: transaction
+    output:
+      risk_level:
+        path: risk_level
+      risk_score:
+        path: risk_score
+      signals:
+        path: signals
+      summary:
+        path: summary
+semantics:
+  supported_intents:
+  - TRANSACTION_RISK_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

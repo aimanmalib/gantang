@@ -113,8 +113,10 @@ def span(client, start, end):
 
 
 async def past_warnings(client, place, start, end, rule):
-    """([{event}] in force at a point during a past window, reading) from the archive of the Iowa Environmental Mesonet. A row that ends before it starts was withdrawn."""
-    reading = await client.fetch("iem-warnings", params={"lat": round(place.lat, 3), "lon": round(place.lon, 3), "sdate": start.date().isoformat(),
+    """([{event}] in force at a point during a past window, reading) from the archive of the Iowa Environmental Mesonet. A row that ends before it starts was withdrawn.
+    The archive lists warnings by the day of issue, so it is asked for the days before the window as well."""
+    earlier = dt.timedelta(days=rule["issued_back_days"])
+    reading = await client.fetch("iem-warnings", params={"lat": round(place.lat, 3), "lon": round(place.lon, 3), "sdate": (start - earlier).date().isoformat(),
                                                          "edate": (end + dt.timedelta(days=1)).date().isoformat()})
     found = {}
     for row in reading.json().get("events") or []:

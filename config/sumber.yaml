@@ -48,10 +48,12 @@ sources:
   portwatch-ports:
     label: IMF PortWatch port database
     url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query
+    error_body: true   # the quota is reported with status 200
     cache_s: 86400
   portwatch-disruptions:
     label: IMF PortWatch disruption events by port
     url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/disruptions_with_ports/FeatureServer/0/query
+    error_body: true   # the quota is reported with status 200
     cache_s: 3600
   open-meteo:
     label: Open-Meteo weather forecast
@@ -495,6 +497,7 @@ sources:
   portwatch-daily:
     label: IMF PortWatch daily ship calls by port
     url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query
+    error_body: true   # the quota is reported with status 200
     cache_s: 21600
   ais-locations:
     label: Fintraffic Digitraffic AIS positions

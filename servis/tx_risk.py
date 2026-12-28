@@ -8,7 +8,7 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 METHOD = (
     "With a hash: the transaction, its receipt and the code of its receiver are read on the chain that holds it, and tested for an address on the OFAC sanctions list, "
     "unlimited token approvals, approvals for a whole NFT collection, zero-value token transfers in the name of somebody else (address poisoning), a receiver contract "
@@ -28,6 +28,7 @@ AMOUNT = re.compile(
     re.I,
 )
 SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6}
+ASKS = re.compile(r"\W*(?:is|are|was|could|would|does|do|should|can|what|how|which|risk)\b(?!.*\b(?:if|when|for an?|of an?)\b)", re.I)
 DENIED = re.compile(r"\b(?:no|not|never|without|none|isn't|wasn't|nothing)\s+(?:\w+\s+){0,2}$", re.I)
 
 
@@ -158,12 +159,20 @@ async def on_chain(ask, client, tx_hash):
     )
 
 
+def told(text):
+    """The text without the sentences that only ask ("Is this a scam?"): a word in the question itself is no red flag. A sentence with a figure is kept."""
+    parts = re.split(r"(?<=[.?!])\s+", text)
+    kept = [part for part in parts if not (part.endswith("?") and ASKS.match(part) and not re.search(r"\d", part))]
+    return " ".join(kept) or text
+
+
 def in_words(text, rule):
     """[(signal, weight, detail)] for the red flags written in a description."""
-    lowered, found = text.lower(), []
+    text = told(text)
+    found = []
     for name, flag in rule["red_flags"].items():
         for pattern in flag["words"]:
-            hit = next((m for m in re.finditer(rf"\b(?:{pattern})\b", lowered) if not DENIED.search(lowered[max(0, m.start() - 40) : m.start()])), None)
+            hit = next((m for m in re.finditer(rf"\b(?:{pattern})\b", text, re.I) if not DENIED.search(text[max(0, m.start() - 40) : m.start()])), None)
             if hit:
                 found.append((name, flag["weight"], f'{flag["says"]} ("{hit.group()}")'))
                 break

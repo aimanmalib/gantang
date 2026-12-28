@@ -1,0 +1,35 @@
+# contract-audit: weaknesses that a question describes in words. `words`: every group must be found (regular expressions, any case). SWC numbers: https://swcregistry.io
+- {id: reentrancy, name: reentrancy, swc: 107, severity: High, words: ['re-?entran\w*|(?:after|before)\W+(?:\w+\W+){0,3}(?:send\w*|sent|transfer\w*|call\w*|external)|(?:send|transfer|call)\w*\W+(?:\w+\W+){0,6}before\W+(?:\w+\W+){0,3}(?:updat|reduc|zero|set)\w*', 're-?entran\w*|balance\w*|state\b|storage'],
+   says: "an external call is made before the contract updates its own balances, so the receiver can call back in and withdraw again", fix: "update the state before the call (checks, effects, interactions) and add a reentrancy guard"}
+- {id: tx_origin, name: authorization through tx.origin, swc: 115, severity: High, words: ['tx\.?\s?origin'],
+   says: "a malicious contract that the owner is tricked into calling passes the check, because tx.origin stays the owner", fix: "compare msg.sender instead"}
+- {id: initializer, name: an unprotected initializer, swc: 118, severity: Critical, words: ['initiali[sz]\w*', 'unprotect\w*|anyone|anybody|public|proxy|upgradeable|twice|again|without|missing|front-?r[ua]n\w*'],
+   says: "anybody can call it first, or again, and become the owner of the contract", fix: "use an initializer modifier that runs once, call it in the deployment transaction and disable initializers in the implementation"}
+- {id: access_control, name: missing access control, swc: 105, severity: High, words: ['(?:missing|no|lacks?|without|unprotected|broken|insufficient)\W+(?:\w+\W+){0,2}(?:access control|modifier|onlyowner|authori[sz]ation|permission|owner check)|(?:anyone|anybody|any (?:user|address|account)) can (?:call|mint|withdraw|pause|upgrade|change|set)'],
+   says: "anybody can call a function that is meant for the owner, for example to mint, withdraw or change the owner", fix: "restrict it with an owner or role check"}
+- {id: oracle, name: price oracle manipulation, swc: null, severity: High, words: ['(?:spot|reserves?|getreserves|amm|uniswap|pool|pair|oracle|flash ?loan)\b', 'price\w*|manipulat\w*'],
+   says: "the spot price of one pool can be moved inside a single transaction, for example with a flash loan, so an attacker borrows or liquidates at a false price", fix: "use a time-weighted average price or a decentralised feed, with limits on age and deviation"}
+- {id: randomness, name: weak randomness from block values, swc: 120, severity: Medium, words: ['random\w*|lottery|raffle|winner|dice', 'timestamp|block\s?hash|block\.?\s?(?:number|difficulty|values?)|prevrandao|\bnow\b|on-?chain'],
+   says: "validators and other contracts know or influence block values, so the outcome can be predicted or steered", fix: "use a verifiable random function or commit and reveal"}
+- {id: timestamp, name: dependence on block.timestamp, swc: 116, severity: Low, words: ['block\.?\s?timestamp|timestamp dependen\w*'],
+   says: "the validator that builds the block can shift the time by a few seconds", fix: "do not let a few seconds decide a payment, and never use it for randomness"}
+- {id: delegatecall, name: delegatecall to an untrusted address, swc: 112, severity: Critical, words: ['delegatecall'],
+   says: "the called code runs with the storage and the balance of the caller, so it can replace the owner or take everything", fix: "call fixed, trusted libraries only and never take the target from the user"}
+- {id: selfdestruct, name: an unprotected selfdestruct, swc: 106, severity: Critical, words: ['self-?destruct|suicide'],
+   says: "anybody who reaches it can send the balance away, and on older networks remove the code", fix: "remove it or restrict it to the owner"}
+- {id: overflow, name: integer overflow or underflow, swc: 101, severity: High, words: ['(?:over|under)flow\w*|safemath|unchecked (?:block|arithmetic|math)|wraps? around'],
+   says: "before Solidity 0.8, or inside an unchecked block, a result that is too large or below zero wraps around without an error", fix: "compile with Solidity 0.8 or later, or use SafeMath"}
+- {id: unchecked_call, name: an unchecked call result, swc: 104, severity: Medium, words: ['(?:unchecked|ignor\w*|not check\w*|without checking)\W+(?:\w+\W+){0,4}(?:call|send|return|result)\w*|return value\w*\W+(?:\w+\W+){0,5}(?:unchecked|ignored|not checked)'],
+   says: "a failed transfer goes unnoticed and the contract goes on as if it had worked", fix: "require the returned success flag, or use a safe transfer library"}
+- {id: replay, name: signature replay, swc: 121, severity: High, words: ['signature\w*|ecrecover|permit', 'replay\w*|nonce|reus\w*|twice|again|chain ?id'],
+   says: "a signature without a nonce, a chain id and the contract address can be used again, here or on another chain", fix: "sign EIP-712 data with a nonce, a deadline, the chain id and the contract address, and mark it as used"}
+- {id: front_running, name: transaction order dependence (front-running), swc: 114, severity: Medium, words: ['front-?r[ua]n\w*|sandwich\w*|\bmev\b|mempool|slippage|order dependen\w*'],
+   says: "others see the pending transaction and place theirs before it, at the cost of the sender", fix: "set a limit on slippage and a deadline, or use commit and reveal"}
+- {id: loop, name: denial of service through a loop, swc: 128, severity: Medium, words: ['loop\w*|iterat\w*|array', 'unbounded|gas|denial|dos\b|block limit|every (?:user|holder)|all (?:users|holders)|push(?:es|ing)? payments?'],
+   says: "the cost grows with the list until the call no longer fits in a block, and one failing receiver stops everybody", fix: "let each user withdraw alone, or work through the list in parts"}
+- {id: floating_pragma, name: a floating compiler version, swc: 103, severity: Low, words: ['floating pragma|pragma\W+(?:\w+\W+){0,3}(?:floating|not fixed|unlocked)|unlocked pragma'],
+   says: "the contract can be deployed with another compiler than the one it was tested with", fix: "fix the exact version"}
+- {id: private_data, name: private data on chain, swc: 136, severity: Medium, words: ['private\b', 'password|secret|stor\w*|read|visible|hidden'],
+   says: "private stops other contracts only: anybody can read the storage of a contract from a node", fix: "keep secrets off the chain, or store a salted hash"}
+- {id: uncapped_mint, name: a mint function without a limit, swc: null, severity: High, words: ['mint\w*', 'owner|unlimited|uncapped|no (?:cap|limit)|without (?:a )?(?:cap|limit)|arbitrar\w*'],
+   says: "one key can create any number of tokens and make those of all holders worthless", fix: "set a fixed maximum supply, and put the right to mint behind a timelock or a multisignature wallet"}

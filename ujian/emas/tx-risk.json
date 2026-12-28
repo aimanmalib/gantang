@@ -10,5 +10,10 @@
  {"id": "described-params", "params": {"transaction": "Wire of $75,000 to an unknown account after several failed attempts"}, "weights": [0.3, 0.35, 0.2], "expected": {"risk_score": 0.64, "risk_level": "HIGH"}},
  {"id": "denied-words", "params": {"question": "A $200 card payment, no mismatch, not urgent, to a known shop. Risk level?"}, "weights": [], "edge": true, "expected": {"risk_score": 0.0, "risk_level": "LOW"}},
  {"id": "cut-hash", "params": {"question": "Risk of transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204?"}, "verdict": "insufficient_input", "edge": true},
- {"id": "nothing-given", "params": {"question": "Is this transaction risky?"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "nothing-given", "params": {"question": "Is this transaction risky?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "two-countries", "params": {"question": "Card-not-present purchase of $1,250, billing address in Ohio, shipping address in Romania, 3 declined attempts. How risky is it?"}, "weights": [0.35, 0.4, 0.15], "expected": {"risk_score": 0.67, "risk_level": "HIGH"}},
+ {"id": "one-place", "params": {"question": "Online order of $320, billing address in Texas and shipping address in Texas, usual card. Risk?"}, "weights": [], "edge": true, "expected": {"risk_score": 0.0, "risk_level": "LOW"}},
+ {"id": "changed-details", "params": {"question": "A vendor emailed new bank details and asks for payment of $86,400 today. Risk?"}, "weights": [0.6, 0.2], "expected": {"risk_score": 0.68, "risk_level": "HIGH"}},
+ {"id": "small-deposits", "params": {"question": "Customer made nine cash deposits of $9,000 to $9,900 in five days. Risk grade?"}, "weights": [0.35, 0.5, 0.35], "expected": {"risk_score": 0.79, "risk_level": "HIGH"}},
+ {"id": "only-asked", "params": {"question": "A customer pays a $200 invoice to a known supplier. Is this a scam?"}, "weights": [], "edge": true, "expected": {"risk_score": 0.0, "risk_level": "LOW"}}
 ]

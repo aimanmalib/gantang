@@ -1,0 +1,62 @@
+[
+ {
+  "case": "by-mmsi",
+  "reference": "The vessel with MMSI 230992580 (Gudingen) is stationary, with a speed of 0 knots.",
+  "good": "0 knots; the ship is not moving.",
+  "bad": "The vessel is moving at 12.4 knots."
+ },
+ {
+  "case": "params-only",
+  "reference": "Silja Symphony (MMSI 265004000) is moving at 17.4 knots.",
+  "good": "Its speed over ground is 17.4 knots.",
+  "bad": "Its speed over ground is 9.1 knots."
+ },
+ {
+  "case": "by-name",
+  "reference": "The ferry Silja Symphony is sailing at 17.4 knots, course about 253 degrees.",
+  "good": "About 17.4 knots.",
+  "bad": "The ferry is stationary at 0 knots."
+ },
+ {
+  "case": "by-imo",
+  "reference": "The ship with IMO 9214379 is Finlandia, at 59.7345 N, 24.7136 E.",
+  "good": "Finlandia, near 59.73 N, 24.71 E in the Gulf of Finland.",
+  "bad": "The ship is at 51.95 N, 1.28 E, near Harwich."
+ },
+ {
+  "case": "cinderella",
+  "reference": "Viking Cinderella is at 59.7688 N, 23.9724 E, moving at 18.5 knots.",
+  "good": "It sails at 18.5 knots near 59.77 N, 23.97 E.",
+  "bad": "It is moored in Stockholm at 0 knots."
+ },
+ {
+  "case": "at-anchor",
+  "reference": "No, PERTH I is practically stationary, at 0.3 knots.",
+  "good": "It is not moving; its speed is 0.3 knots.",
+  "bad": "Yes, PERTH I is moving at 11 knots."
+ },
+ {
+  "case": "claim-false",
+  "reference": "No, SVENDBORG is moving at only 0.5 knots, not 14.",
+  "good": "No; the report says 0.5 knots.",
+  "bad": "Yes, SVENDBORG is moving at 14 knots."
+ },
+ {
+  "case": "leg",
+  "reference": "The average speed was 15 knots.",
+  "good": "15 knots, since 180 / 12 = 15.",
+  "bad": "The average speed was 18 knots."
+ },
+ {
+  "case": "two-spots",
+  "reference": "The ship travelled about 30 nautical miles in 2 hours, so its speed was about 15 knots.",
+  "good": "Roughly 15 knots.",
+  "bad": "Roughly 30 knots."
+ },
+ {
+  "case": "over-limit",
+  "reference": "Yes, 14.2 knots exceeds the limit of 12 knots by 2.2 knots.",
+  "good": "Yes, it is over the 12 knot limit.",
+  "bad": "No, 14.2 knots is within the 12 knot limit."
+ }
+]

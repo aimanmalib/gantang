@@ -3,13 +3,19 @@
   "arbitrum balance 0xB38e8c17e38363aF6EbdCb3dAE12e0243582891D --block 268435456": "75895668576584648362650",
   "arbitrum nonce 0xB38e8c17e38363aF6EbdCb3dAE12e0243582891D --block 268435456": "4750794",
   "ethereum balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 1000000": "0",
+  "ethereum balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 19500000": "242927194886876679109884",
   "ethereum balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 20000000": "231395184452824250349979",
+  "ethereum balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 20001000": "234148432171571762851824",
   "ethereum balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 21000000": "240458822124881829332476",
+  "ethereum balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 21525890": "273159779888533889649189",
   "ethereum balance 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 --block 18000000": "3933801546759391596841",
   "ethereum balance 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 --block 19000000": "114595637235235526863",
   "ethereum nonce 0x28C6c06298d514Db089934071355E5743bf21d60 --block 1000000": "0",
+  "ethereum nonce 0x28C6c06298d514Db089934071355E5743bf21d60 --block 19500000": "9320397",
   "ethereum nonce 0x28C6c06298d514Db089934071355E5743bf21d60 --block 20000000": "9833363",
+  "ethereum nonce 0x28C6c06298d514Db089934071355E5743bf21d60 --block 20001000": "9833933",
   "ethereum nonce 0x28C6c06298d514Db089934071355E5743bf21d60 --block 21000000": "10671955",
+  "ethereum nonce 0x28C6c06298d514Db089934071355E5743bf21d60 --block 21525890": "11326076",
   "ethereum nonce 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 --block 18000000": "1123",
   "ethereum nonce 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 --block 19000000": "1189",
   "polygon balance 0x28C6c06298d514Db089934071355E5743bf21d60 --block 50000000": "19702136945547615000",
@@ -17,6 +23,11 @@
  },
  "dns": {},
  "http": {
+  "GET https://coins.llama.fi/block/ethereum/1735689600": {
+   "body": "{\"height\":21525890,\"timestamp\":1735689599}",
+   "read_at": "2026-12-28T07:34:05Z",
+   "status": 200
+  },
   "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
    "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x2000e92c\",\"id\":1}\n",
    "read_at": "2026-12-26T17:27:42Z",
@@ -32,14 +43,29 @@
    "read_at": "2026-12-26T17:27:43Z",
    "status": 200
   },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1298be0\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x33711c103a2c8633fcfc\"}",
+   "read_at": "2026-12-28T07:34:08Z",
+   "status": 200
+  },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1312d00\"]}": {
    "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x30fff545039cf4ee799b\"}",
    "read_at": "2026-12-26T17:27:39Z",
    "status": 200
   },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x13130e8\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x31953641d87b7d026ff0\"}",
+   "read_at": "2026-12-28T07:34:07Z",
+   "status": 200
+  },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1406f40\"]}": {
    "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x32eb4c828d23955a85fc\"}",
    "read_at": "2026-12-26T17:27:45Z",
+   "status": 200
+  },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1487582\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x39d805768214b2a08a25\"}",
+   "read_at": "2026-12-28T07:34:05Z",
    "status": 200
   },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getBalance\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0xf4240\"]}": {
@@ -57,14 +83,29 @@
    "read_at": "2026-12-26T17:27:40Z",
    "status": 200
   },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getTransactionCount\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1298be0\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x8e37cd\"}",
+   "read_at": "2026-12-28T07:34:08Z",
+   "status": 200
+  },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getTransactionCount\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1312d00\"]}": {
    "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x960b93\"}",
    "read_at": "2026-12-26T17:27:39Z",
    "status": 200
   },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getTransactionCount\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x13130e8\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x960dcd\"}",
+   "read_at": "2026-12-28T07:34:07Z",
+   "status": 200
+  },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getTransactionCount\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1406f40\"]}": {
    "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0xa2d753\"}",
    "read_at": "2026-12-26T17:27:46Z",
+   "status": 200
+  },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getTransactionCount\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0x1487582\"]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0xacd27c\"}",
+   "read_at": "2026-12-28T07:34:05Z",
    "status": 200
   },
   "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_getTransactionCount\", \"params\": [\"0x28C6c06298d514Db089934071355E5743bf21d60\", \"0xf4240\"]}": {

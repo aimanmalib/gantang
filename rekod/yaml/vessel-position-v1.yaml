@@ -1,0 +1,135 @@
+version: '1'
+kind: miner
+slug: gantang-vessel-position
+name: Gantang vessel-position
+description: 'Speed over ground, course and position from the newest AIS report of the ship; a claimed speed agrees within 1 knot; distance / time when the question states them. Reads the ship''s own AIS report with its time, tests the IMO check digit, and checks a claimed speed against the report instead of repeating it. Sources: Fintraffic Digitraffic AIS (northern Baltic Sea). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/vessel-position
+  external_path: /m/vessel-position
+  method: GET
+  description: The ship is found by MMSI, by IMO number (its check digit is tested first) or by its whole name in the list of ships heard by Fintraffic's coastal AIS receivers. Speed over ground, course, position and time come from its newest report. A speed stated in the question is compared with the reported one. When the question gives a distance and a time, or two positions with their times, the speed is worked out from them. Ships outside the northern Baltic Sea are not heard, and past reports are not kept by the source; both are said instead of a guess.
+  intents:
+  - VESSEL_TELEMETRY_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: vessel
+        type: string
+        intents:
+        - '*'
+        description: Vessel name, MMSI or IMO
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - vessel
+  properties:
+    vessel:
+      type: string
+      description: Vessel name, MMSI or IMO
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    vessel:
+      type: string
+      description: Vessel name, MMSI or IMO
+    speed_knots:
+      type: number
+      description: Speed over ground, knots
+    latitude:
+      type: number
+      description: Latitude
+    longitude:
+      type: number
+      description: Longitude
+    course_deg:
+      type: number
+      description: Course over ground, degrees
+    observed_at:
+      type: string
+      description: Time of the position report
+intent_mapping:
+  VESSEL_TELEMETRY_VERIFY_GENERAL:
+    endpoint: /m/vessel-position
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      vessel:
+        from: vessel
+    output:
+      vessel:
+        path: vessel
+      speed_knots:
+        path: speed_knots
+      latitude:
+        path: latitude
+      longitude:
+        path: longitude
+      course_deg:
+        path: course_deg
+      observed_at:
+        path: observed_at
+semantics:
+  supported_intents:
+  - VESSEL_TELEMETRY_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

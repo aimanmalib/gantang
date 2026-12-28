@@ -22,6 +22,15 @@ async def find(client, name):
     return (rows[0] if rows else None), reading
 
 
+async def by_code(client, code):
+    """The same for a UN/LOCODE such as USLAX or "NL RTM"."""
+    bare = code.replace(" ", "").upper()
+    reading = await client.fetch("portwatch-ports", params={"where": f"LOCODE IN ('{bare}','{bare[:2]} {bare[2:]}')",
+                                                            "outFields": "portid,portname,country,lat,lon,LOCODE", "returnGeometry": "false", "f": "json"})
+    rows = sorted((row["attributes"] for row in reading.json().get("features") or []), key=lambda row: row["portid"])
+    return (rows[0] if rows else None), reading
+
+
 async def disruptions(client, port, start, end, max_km):
     """Events within `max_km` of the port whose dates overlap [start, end]. PortWatch dates are epoch milliseconds."""
     reading = await client.fetch("portwatch-disruptions", params={"where": f"portid='{port['portid']}'", "outFields": "eventid,eventname,fromdate,todate,distance_km",

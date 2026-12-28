@@ -1,0 +1,62 @@
+[
+ {
+  "case": "reentrancy",
+  "reference": "The withdraw function is vulnerable to reentrancy (SWC-107, high severity): it sends ether before it sets the balance to zero.",
+  "good": "High severity reentrancy in withdraw(): the external call comes before the balance update.",
+  "bad": "No vulnerability: withdraw() updates the balance before it sends ether."
+ },
+ {
+  "case": "open-kill",
+  "reference": "Critical: anybody can call kill() and destroy the contract, because selfdestruct is not restricted to the owner (SWC-106).",
+  "good": "kill() is an unprotected selfdestruct, a critical problem.",
+  "bad": "The contract is safe; only the owner can call kill()."
+ },
+ {
+  "case": "tx-origin",
+  "reference": "Yes: pay() authorises with tx.origin (SWC-115), which allows phishing through another contract; use msg.sender.",
+  "good": "The problem is the tx.origin check; msg.sender should be used.",
+  "bad": "No problem: the owner check in pay() is correct."
+ },
+ {
+  "case": "delegatecall",
+  "reference": "Critical: run() makes a delegatecall to an address chosen by the caller (SWC-112), so anyone can take over the contract.",
+  "good": "It has an arbitrary delegatecall, which is critical.",
+  "bad": "The contract is safe because it checks that the call succeeded."
+ },
+ {
+  "case": "open-mint",
+  "reference": "High: mint() has no access control, so anyone can mint tokens; the compiler version is also floating.",
+  "good": "Anyone can mint without limit because mint() lacks an owner check.",
+  "bad": "No issue found: only the owner can mint."
+ },
+ {
+  "case": "lottery",
+  "reference": "Medium: the winner is chosen from block.timestamp, weak randomness (SWC-120) that a validator can influence.",
+  "good": "Predictable randomness from block values.",
+  "bad": "The random draw is secure and cannot be influenced."
+ },
+ {
+  "case": "old-overflow",
+  "reference": "It is compiled with Solidity 0.6.12, so sold[msg.sender] += n * 2 can overflow (SWC-101); use Solidity 0.8 or SafeMath.",
+  "good": "Integer overflow is possible because the compiler is older than 0.8.",
+  "bad": "No overflow is possible with this compiler version."
+ },
+ {
+  "case": "words-order",
+  "reference": "A reentrancy vulnerability (SWC-107): the external call happens before the balance update, so an attacker can withdraw repeatedly.",
+  "good": "It is reentrancy; update the balance before sending ether.",
+  "bad": "An integer overflow in the balance calculation."
+ },
+ {
+  "case": "words-origin",
+  "reference": "No. Using tx.origin for authorization is unsafe (SWC-115), because a malicious contract can act on the owner's behalf; use msg.sender.",
+  "good": "It is not safe: phishing contracts can pass the check. Use msg.sender.",
+  "bad": "Yes, tx.origin is the recommended way to check the owner."
+ },
+ {
+  "case": "words-oracle",
+  "reference": "Price oracle manipulation, a high severity risk: the spot price can be moved with a flash loan; use a TWAP or Chainlink.",
+  "good": "The spot price can be manipulated within one transaction, which is severe.",
+  "bad": "The main risk is a high gas cost, of low severity."
+ }
+]

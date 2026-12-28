@@ -1,0 +1,62 @@
+[
+ {
+  "case": "balance-at-block",
+  "reference": "At Ethereum block 18,000,000 the address 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 held about 3,933.80 ETH, that is 3,933,801,546,759 Gwei.",
+  "good": "The balance was 3,933.8015 ETH (roughly 3.934 trillion Gwei) at block 18000000.",
+  "bad": "The balance at block 18,000,000 was 5,120.44 ETH, or 5,120,440,000,000 Gwei."
+ },
+ {
+  "case": "params-only",
+  "reference": "The balance at block 20,000,000 was 231,395,184,452,824.25 Gwei (231,395.18 ETH).",
+  "good": "About 231,395.18 ETH, which is 2.31395e14 Gwei.",
+  "bad": "The balance at block 20,000,000 was 23,139,518,445,282 Gwei (23,139.5 ETH)."
+ },
+ {
+  "case": "params-nonce",
+  "reference": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 had a transaction count (nonce) of 1,189 at Ethereum block 19,000,000.",
+  "good": "Its nonce at that block was 1189.",
+  "bad": "The address had sent 1,502 transactions at block 19,000,000."
+ },
+ {
+  "case": "claim-true",
+  "reference": "Yes. The address held 3,933.80 ETH at block 18,000,000, so the claim is right.",
+  "good": "That is correct: the balance was 3,933.8015 ETH.",
+  "bad": "No, the address held only 1,204.1 ETH at block 18,000,000."
+ },
+ {
+  "case": "claim-false",
+  "reference": "No. At block 20,000,000 the wallet held about 231,395.18 ETH, not 1,000 ETH.",
+  "good": "The claim is false; the balance was 231,395 ETH.",
+  "bad": "Yes, the wallet held 1,000 ETH at block 20,000,000."
+ },
+ {
+  "case": "arbitrum",
+  "reference": "The balance on Arbitrum at block 268,435,456 was 75,895,668,576,584.65 Gwei (75,895.67 ETH).",
+  "good": "It was about 7.58957e13 Gwei, or 75,895.67 ETH.",
+  "bad": "The balance on Arbitrum was 7,589,566,857,658 Gwei (7,589.6 ETH)."
+ },
+ {
+  "case": "how-many-tx",
+  "reference": "By block 21,000,000 the address had sent 10,671,955 transactions.",
+  "good": "10,671,955 transactions, going by its nonce at that block.",
+  "bad": "By block 21,000,000 the address had sent 8,214,300 transactions."
+ },
+ {
+  "case": "day",
+  "reference": "On 1 January 2025 at 00:00 UTC the wallet held about 273,159.78 ETH.",
+  "good": "Around 273,160 ETH at the start of 1 January 2025.",
+  "bad": "On 1 January 2025 the wallet held about 187,400 ETH."
+ },
+ {
+  "case": "change",
+  "reference": "The balance increased by about 2,753.25 ETH, from 231,395.18 ETH at block 20,000,000 to 234,148.43 ETH at block 20,001,000.",
+  "good": "It grew by roughly 2,753 ETH between the two blocks.",
+  "bad": "The balance fell by about 1,120 ETH between the two blocks."
+ },
+ {
+  "case": "more-than",
+  "reference": "Yes. At block 19,500,000 the wallet held about 242,927.19 ETH, more than 100,000 ETH.",
+  "good": "Yes, it had about 242,927 ETH then.",
+  "bad": "No, the wallet held only 84,300 ETH at block 19,500,000."
+ }
+]

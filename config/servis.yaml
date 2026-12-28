@@ -1045,6 +1045,7 @@ rizab:
       alert_words: [storm, hurricane, tornado, typhoon, wind, gale, flood, blizzard, squall, small craft, marine warning, hazardous seas]
       named_max: 3                               # warnings named in the answer; `alerts` holds all
       past_days_max: 31                          # a longer past window is no storm
+      issued_back_days: 14                       # a warning issued so long before the window can still be in force
       city_states: [new york, washington]        # these names alone mean the city
       levels: [[LOW, 0.3], [MODERATE, 0.6], [HIGH, 0.8], [SEVERE, 1.01]]
       storm_words: '(?i)\b(?:storms?|hurricanes?|typhoons?|cyclones?|tornado(?:es)?|thunderstorms?|severe|risk|alerts?|warnings?|tropical)\b'   # capitalised in questions, never a place
@@ -1072,13 +1073,13 @@ rizab:
     module: onchain_metric
     slug: gantang-onchain-metric
     wave: R
-    hidup: false
+    hidup: true
     register: ONCHAIN_METRIC_VERIFY_GENERAL
     later: []
     options:
       nodes: {ethereum: [archive-ethereum, archive-ethereum-2], polygon: [archive-polygon, archive-polygon-2], arbitrum: [archive-arbitrum, archive-arbitrum-2]}
-    compute: "balance_gwei = eth_getBalance at the block / 10^9; tx_count = eth_getTransactionCount at the block; a claimed balance is compared with it"
-    sources: "public archive nodes of Ethereum, Polygon and Arbitrum"
+    compute: "balance_gwei = eth_getBalance at the block / 10^9; tx_count = eth_getTransactionCount at the block; a date is turned into its block, a claimed balance or limit is compared, and two blocks give the change"
+    sources: "public archive nodes of Ethereum, Polygon and Arbitrum; block times from DefiLlama"
   - name: malware-hash
     module: malware_hash
     slug: gantang-malware-hash
@@ -1098,7 +1099,7 @@ rizab:
     module: tx_risk
     slug: gantang-tx-risk
     wave: R
-    hidup: false
+    hidup: true
     register: TRANSACTION_RISK_GENERAL
     later: []
     options:
@@ -1110,14 +1111,27 @@ rizab:
       large_amount: 50000
       just_under: [9000, 10000]
       red_flags:   # words in a description -> weight; a "no" shortly before a word switches it off
-        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|device)', 'never (?:paid|used|seen) before']}
+        new_receiver: {weight: 0.3, says: "a new or unknown receiver", words: ['(?:new|unknown|unverified|first[- ]time|unfamiliar) (?:\w+ )?(?:recipient|receiver|beneficiary|payee|merchant|vendor|account|wallet|address|contract)', 'never (?:paid|used|seen) before']}
         urgency: {weight: 0.25, says: "pressure to act fast", words: ['urgent(?:ly)?', 'immediately', 'right away', 'act now', 'asap']}
         gift_or_crypto: {weight: 0.4, says: "a payment that cannot be called back", words: ['gift cards?', 'crypto (?:exchange|wallet|atm)', 'bitcoin atm', 'wire to an? individual', 'western union', 'moneygram']}
         odd_hour: {weight: 0.15, says: "an unusual hour", words: ['[1-4](?::\d\d)? ?am', '0[1-4]:\d\d', 'middle of the night', 'midnight', 'unusual (?:hour|time)']}
         odd_place: {weight: 0.3, says: "an unusual place", words: ['(?:foreign|different|new|unusual|high[- ]risk) (?:country|location|jurisdiction|city)', 'vpn', 'tor', 'mismatch\w*', 'ip address (?:in|from)']}
-        many_tries: {weight: 0.35, says: "many tries in a short time", words: ['(?:multiple|several|repeated|many) (?:\w+ )?(?:attempts|declines|declined|failed|transactions|transfers|payments|purchases)', 'declined (?:twice|\d+ times)', 'within (?:minutes|an hour|the hour)', 'rapid(?:ly)?', 'split into']}
+        many_tries: {weight: 0.35, says: "many tries in a short time", words: ['(?:multiple|several|repeated|many) (?:\w+ )?(?:attempts|declines|declined|failed|transactions|transfers|payments|purchases)', '(?:two|three|four|five|six|seven|eight|nine|ten|dozens? of|\d+) (?:\w+ ){0,2}(?:attempts|declines|deposits|withdrawals)', 'declined (?:twice|\d+ times)', 'within (?:minutes|an hour|the hour)', 'rapid(?:ly)?', 'split into']}
         unusual_size: {weight: 0.3, says: "an amount out of pattern", words: ['(?:unusually|much) (?:large|larger|high|higher)', '\d+ ?x (?:the|their|his|her) (?:usual|average|normal)', '\d+ times (?:the|their|his|her|larger|higher)', 'out of (?:pattern|character)']}
-        known_bad: {weight: 0.9, says: "a link to a known bad party", words: ['mixer', 'tornado cash', 'sanctioned', 'blacklisted', 'darknet', 'dark web', 'stolen', 'hacked', 'phishing', 'scam(?:mer)?', 'ransom\w*']}
+        known_bad: {weight: 0.9, says: "a link to a known bad party", words: ['mixer', 'tornado cash', 'sanctioned', 'blacklisted', 'darknet', 'dark web', 'stolen', 'hacked', 'phishing', 'scam(?:mer)?', 'ransom\w*', 'ofac', 'sdn list', 'sanctions list']}
+        new_account: {weight: 0.3, says: "an account without a history", words: ['(?:newly|recently|just) (?:opened|created|registered)', '(?:opened|created|registered) (?:yesterday|today|this (?:morning|week)|(?:\d+|an?|one|two|three) (?:minutes?|hours?|days?) ago)', 'no (?:prior|previous|transaction|account|purchase) (?:\w+ )?history']}
+        new_device: {weight: 0.3, says: "a device not seen before", words: ['(?:new|unknown|unrecogni[sz]ed|different|unfamiliar) (?:device|browser|phone|computer)']}
+        changed_details: {weight: 0.6, says: "payment details that were changed", words: ['(?:new|changed|updated|different|revised) (?:bank|banking|payment|account|wire|beneficiary) (?:\w+ )?(?:details|instructions|information|number)', '(?:details|instructions) (?:\w+ ){0,3}(?:changed|updated)']}
+        impersonation: {weight: 0.6, says: "somebody who claims to be an authority or a known person", words: ['(?:claim(?:s|ed|ing)?|pretend(?:s|ed|ing)?|pos(?:es|ed|ing)) (?:to be|as)', 'impersonat\w*', 'tech support', 'spoofed']}
+        promise: {weight: 0.6, says: "a promise of gain or a contact known only online", words: ['guaranteed (?:\w+ )?(?:returns?|profits?)', '(?:would|will|to) double', 'met (?:\w+ )?online', 'romance', 'trading mentor', 'giveaway']}
+        hidden_owner: {weight: 0.4, says: "a party whose owner is hidden", words: ['shell (?:compan\w+|corporation|entity)', 'offshore', 'nominee', 'anonymous']}
+        listed_place: {weight: 0.6, says: "a country on the FATF call for action", words: ['iran(?:ian)?', 'north korea\w*', 'dprk', 'myanmar']}
+        two_places: {weight: 0.4, says: "a billing and a shipping address in different places", words: ['billing (?:address )?(?:in |is |: ?)(\w+)\b.{0,40}?(?:shipping|delivery) (?:address )?(?:in |to |is |: ?)(?!\1\b)\w+']}
+        quick: {weight: 0.4, says: "two events within minutes of each other", words: ['\d+ min(?:ute)?s? (?:after|later|apart)', 'within \d+ min(?:ute)?s?']}
+        structuring: {weight: 0.5, says: "deposits kept under a reporting limit", words: ['deposits?\b.{0,40}\b9,\d{3}', 'structur(?:ing|ed)', 'smurfing', '(?:just )?(?:under|below) the (?:\w+ )?(?:reporting )?(?:limit|threshold)']}
+        card_absent: {weight: 0.15, says: "a card that was not present", words: ['card[- ]not[- ]present']}
+        open_approval: {weight: 0.5, says: "a wide approval given to a contract", words: ['setapprovalforall', '(?:unlimited|infinite) (?:\w+ )?(?:approval|allowance)']}
+        link: {weight: 0.3, says: "a link sent by others", words: ['link (?:in|from|on|sent|via)', 'clicked']}
     compute: "risk_score = 1 - product of (1 - weight) over the signals found: sanctioned address, open approvals, poisoned transfers, unpublished code, failure, size, or red flags in a description"
     sources: "public RPC of Ethereum, Polygon, Base and Arbitrum; OFAC sanctioned addresses; Sourcify"
   - name: route-eta
@@ -1149,7 +1163,7 @@ rizab:
     module: contract_audit
     slug: gantang-contract-audit
     wave: R
-    hidup: false
+    hidup: true
     register: SMART_CONTRACT_AUDIT_GENERAL
     later: []
     options:
@@ -1158,15 +1172,15 @@ rizab:
       source_max: 60000
       chain_ids: {ethereum: 1, polygon: 137, base: 8453, arbitrum: 42161}
       powers: '(?i)(?:_?mint|issue|pause|unpause|upgrade\w*|blacklist|addBlackList|removeBlackList|destroyBlackFunds|freeze\w*|setOwner|transferOwnership|setFee\w*|setParams|setTax\w*|changeAdmin|deprecate|configureMinter|updateMasterMinter|rescue\w*|sweep\w*|withdrawAll|emergency\w*)$'
-    compute: "eleven rules on Solidity source with SWC numbers and lines; for an address: published source, compiler, proxy, owner and privileged functions"
+    compute: "eleven rules on Solidity source with SWC numbers and lines; for an address: published source, compiler, proxy, owner and privileged functions; a weakness told in words is found in a fixed table"
     sources: "source in the question; public RPC of Ethereum, Polygon, Base and Arbitrum; Sourcify"
   - name: vessel-position
     module: vessel_position
     slug: gantang-vessel-position
     wave: R
-    hidup: false
+    hidup: true
     register: VESSEL_TELEMETRY_VERIFY_GENERAL
     later: []
     options: {fresh_min: 60, speed_close_kn: 1.0}
-    compute: "speed over ground, course and position from the newest AIS report of the ship; a claimed speed agrees within 1 knot"
+    compute: "speed over ground, course and position from the newest AIS report of the ship; a claimed speed agrees within 1 knot; distance / time when the question states them"
     sources: "Fintraffic Digitraffic AIS (northern Baltic Sea)"

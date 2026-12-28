@@ -1,0 +1,62 @@
+[
+ {
+  "case": "ronin-exploit",
+  "reference": "Critical risk: the funds went to 0x098B716B8Aaf21512996dC57EB0615e2383E2f96, the Ronin bridge exploiter, an address on the OFAC sanctions list.",
+  "good": "The transaction is CRITICAL; it involves an OFAC-sanctioned address.",
+  "bad": "Low risk: an ordinary transfer between known parties with no warning signs."
+ },
+ {
+  "case": "params-only",
+  "reference": "Medium risk: the transaction gives a contract an unlimited token approval.",
+  "good": "MEDIUM. It is an unlimited allowance for a token spender.",
+  "bad": "Critical risk: the transaction sends funds to a sanctioned address."
+ },
+ {
+  "case": "nft-approval",
+  "reference": "Medium risk: it is an approval for all NFTs of a collection to another address.",
+  "good": "MEDIUM, because the operator gets control over every NFT of the collection.",
+  "bad": "Low risk: a plain ether transfer without any approval."
+ },
+ {
+  "case": "poisoned-transfer",
+  "reference": "High risk: it contains a zero-value token transfer used for address poisoning.",
+  "good": "HIGH. The zero-value transfer in somebody else's name is an address poisoning attempt.",
+  "bad": "Low risk: a normal token payment between two users."
+ },
+ {
+  "case": "described-high",
+  "reference": "High risk: a new beneficiary, urgency, an odd hour (3 am) and an amount just under 10,000 dollars.",
+  "good": "HIGH, since the amount sits just below the reporting limit and goes to a new payee at 3 am under pressure.",
+  "bad": "Low risk: nothing about this payment is unusual."
+ },
+ {
+  "case": "described-low",
+  "reference": "Low risk: a small purchase at the usual store with the usual card.",
+  "good": "LOW. It fits the customer's normal pattern.",
+  "bad": "High risk: the purchase shows strong signs of card fraud."
+ },
+ {
+  "case": "two-countries",
+  "reference": "High risk: the card was not present, billing and shipping are in different countries, and three attempts were declined.",
+  "good": "HIGH, because of the address mismatch and the repeated declines.",
+  "bad": "Low risk: the order matches the customer's normal behaviour."
+ },
+ {
+  "case": "changed-details",
+  "reference": "High risk: changed bank details sent by email are a typical sign of business email compromise, and the amount is large.",
+  "good": "HIGH. New payment details by email with a large sum due today point to invoice fraud.",
+  "bad": "Low risk: a routine vendor payment."
+ },
+ {
+  "case": "small-deposits",
+  "reference": "High risk: repeated cash deposits just under 10,000 dollars look like structuring to avoid reporting.",
+  "good": "HIGH, a pattern of structuring below the reporting threshold.",
+  "bad": "Low risk: regular cash deposits with no concern."
+ },
+ {
+  "case": "described-params",
+  "reference": "High risk: a large wire to an unknown account after several failed attempts.",
+  "good": "HIGH, given the unknown receiver, the failed attempts and the size.",
+  "bad": "Low risk: an ordinary wire to a known account."
+ }
+]

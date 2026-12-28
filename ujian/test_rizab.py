@@ -17,7 +17,7 @@ from teras.tetapan import sources
 
 SPARE = katalog.spare()
 BUILT = katalog.live() | SPARE
-TAKEN = {"malware-hash", "route-eta", "storm-alert"}   # reserves that have taken the place of a refused service
+TAKEN = {"malware-hash", "route-eta", "storm-alert", "onchain-metric", "tx-risk", "contract-audit", "vessel-position"}   # three replace a refused service, the rest are extra
 
 
 class Typed(Lists):
@@ -55,8 +55,9 @@ def test_a_reserve_that_is_switched_on_joins_the_catalogue(monkeypatch):
     held = copy.deepcopy(tetapan._catalogue())
     next(entry for entry in held["rizab"] if entry["name"] == "port-congestion")["hidup"] = True
     monkeypatch.setattr(tetapan, "_catalogue", lambda: held)
-    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["storm-alert", "port-congestion", "malware-hash", "route-eta"]
-    assert "port-congestion" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 4
+    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["storm-alert", "port-congestion", "onchain-metric", "malware-hash", "tx-risk", "route-eta",
+                                                                                 "contract-audit", "vessel-position"]
+    assert "port-congestion" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 0
 
 
 def test_no_reserve_shares_an_intent_or_an_address_with_a_service():
@@ -168,7 +169,7 @@ def node(balance, count=7):
 def test_an_archive_node_that_refuses_is_followed_by_the_second():
     client = Typed({"ethereum": node(None), "archive-ethereum": node(None), "archive-ethereum-2": node(hex(15 * 10**17))})
     body = ask("onchain-metric", f"Did {WHO} hold 1.5 ETH on Ethereum at block 18000000?", client)
-    assert body["answer"] == f"Yes, {WHO} held 1,500,000,000 Gwei (1.5 ETH) on Ethereum at block 18,000,000."
+    assert body["answer"] == f"Yes, the balance of {WHO} on Ethereum at block 18,000,000 was 1.5 ETH (1,500,000,000 Gwei)."
     assert body["balance_gwei"] == 1.5e9 and body["matches_claim"] is True and "archive-ethereum-2" in client.asked
     client = Typed({"ethereum": node(None), "archive-ethereum": node(None), "archive-ethereum-2": node(None)})
     body = ask("onchain-metric", f"Balance of {WHO} on Ethereum at block 18000000", client)
@@ -222,7 +223,7 @@ def test_an_address_goes_to_the_threat_lists():
 
 HASH = "0x" + "ab" * 32
 FROM, TO, TOKEN, BAD = ("0x" + digit * 40 for digit in "1234")
-TRANSFER, APPROVAL, FOR_ALL = (getattr(SPARE["tx-risk"].module, name) for name in ("TRANSFER", "APPROVAL", "FOR_ALL"))
+TRANSFER, APPROVAL, FOR_ALL = (getattr(BUILT["tx-risk"].module, name) for name in ("TRANSFER", "APPROVAL", "FOR_ALL"))
 
 
 def log(kind, first, second, value):

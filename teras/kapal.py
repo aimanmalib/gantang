@@ -4,6 +4,8 @@ import datetime as dt
 import re
 from dataclasses import dataclass
 
+from teras import ribut
+from teras.cuaca import distance_km
 from teras.klien import SourceDown
 
 MMSI = re.compile(r"\bMMSI\s*(?:number|no\.?)?\s*[:=#]?\s*(\d{9})\b|(?<![\w.])([2-7]\d{8})(?![\w.]\d|\d)", re.I)
@@ -78,3 +80,41 @@ def match(ships, written):
     held = [ship for ship in ships if len(key(ship["name"])) >= 3 and f" {key(ship['name'])} " in text]
     longest = max((len(key(ship["name"])) for ship in held), default=0)
     return [ship for ship in held if len(key(ship["name"])) == longest]
+
+
+KM = {"n": 1.852, "k": 1.0, "m": 1.609344}   # by the first letter of the unit
+LEG = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(nautical miles?|nmi?|km|kilomet(?:er|re)s?|miles?)\b[^?!;]{0,40}?"
+                 r"\b(?:in|over|within|during)\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|days?)\b", re.I)
+SPOT = re.compile(r"(\d{1,2}(?:\.\d+)?)\s*°?\s*([NS])\W{1,3}(\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])\b")
+TIME = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
+KNOTS = re.compile(r"(?<![\w.])(\d{1,2}(?:\.\d+)?)[\s-]*(?:knots?|kts?|kn)\b", re.I)
+
+
+def worked_out(text):
+    """(knots, how) from a distance and a time, or from two positions with their times, or None."""
+    if held := LEG.search(text):
+        hours = float(held[3]) * {"h": 1, "m": 1 / 60, "d": 24}[held[4][0].lower()]
+        if hours:
+            km = float(held[1].replace(",", "")) * KM[held[2][0].lower()]
+            return km / 1.852 / hours, f"{held[1]} {held[2]} in {held[3]} {held[4]}"
+    spots, times = SPOT.findall(text), TIME.findall(text)
+    if len(spots) == 2 and len(times) == 2:
+        ends = [(float(lat) * (1 if ns == "N" else -1), float(lon) * (1 if ew == "E" else -1)) for lat, ns, lon, ew in spots]
+        first, last = (int(hour) * 60 + int(minute) for hour, minute in times)
+        minutes = (last - first) % 1440
+        if minutes:
+            miles = distance_km(*ends[0], *ends[1]) / 1.852
+            return miles / (minutes / 60), f"{miles:.1f} nautical miles between the two positions in {minutes} minutes"
+    return None
+
+
+def speeds(text):
+    """(speed stated as a fact or None, (limit, whether the question is if the ship stays under it) or None)."""
+    fact = limit = None
+    for held in KNOTS.finditer(text):
+        about = ribut.LIMIT.search(text[max(0, held.start() - 30):held.end() + 12])
+        if about and ribut.is_question(text, held.start()):
+            limit = limit or (float(held[1]), bool(re.match(r"below|under|less", about[0], re.I)))
+        else:
+            fact = float(held[1]) if fact is None else fact
+    return fact, limit
