@@ -1035,8 +1035,8 @@ Replaces the order in D5: the newest on-chain feed no longer decides alone.
 
 ## D79. Low scores are traced to forms of question, not to wording
 
-The node publishes a score for each epoch and no questions. `po-check` scored 0 in every epoch while between a sixth and a third of its field scored above 0.9, and the local judge passed its golden
-cases. So new questions of the size and shape that the service log outlines (several lines, tables, 600 characters) were written by hand and asked.
+The node publishes a score for each epoch and no questions. `po-check` scored 0 in each of the epochs 288 to 296, while in each of them between 1 of 17 and 7 of 17 services in its field
+scored above 0.9. The local judge passes 8 of the ten judged cases (`rekod/hakim/2026-12-28.json`), so its cases do not show why. So new questions of the size and shape that the service log outlines (several lines, tables, 600 characters) were written by hand and asked.
 
 - **What failed.** `po-check` took the first row of a register for the order asked for, never added up the lines of an order, and had no answer for ordered against received against
   billed. `bin-stock` stopped at a unit price. `sla-math` did not read an outage log with clock times. In all of these the answer was "no record" or "cannot tell".
@@ -1044,5 +1044,5 @@ cases. So new questions of the size and shape that the service log outlines (sev
 - **What changed.** Those forms are read now, in `teras/pesanan.py`, `teras/stokpek.py`, `teras/gangguan.py`, `teras/tempoh.py` and `servis/test_regression.py`. What is still not understood is named, as before.
 - **Not claimed.** That this lifts the scores. The scores before the change are in `rekod/skor-epoch.json`; later epochs will show it.
 - **Asked and not changed.** `patch-check`, `product-code`, `document-seal`, `chain-proof`, `paper-search` and `shipment-delay` got one to three such questions each. No wrong
-  figure was found, so their scores of zero are not explained.
-- **Left alone.** `weather`: at most one of about 40 services scored above 0.3 in each of the last six epochs, so nothing in our answer stands out as the reason.
+  figure was found, so the many epochs in which they scored zero or close to it are not explained.
+- **Left alone.** `weather`: in each of the epochs 291 to 296 one or two of the 36 to 42 services scored above 0.3, and none above 0.5, so nothing in our answer stands out as the reason.

@@ -56,14 +56,50 @@ def test_the_lines_of_an_order_are_added_up(total, ok, part):
     assert body["verified"] is ok and part in body["answer"] and body["amount"] == float(total.replace(",", ""))
 
 
+@pytest.mark.parametrize(("extras", "total", "ok", "part"), [
+    ("discount $110.00, shipping $152.00", "2,052.00", True, "less discount 110.00, plus shipping 152.00, which is 2,052.00"),
+    ("discount $110.00, shipping $152.00", "2,272.00", False, "220.00 too high"), ("discount $110.00", "1,900.00", True, "less discount 110.00, which is 1,900.00"),
+    ("tax (5%) $100.50, shipping $152.00", "2,262.50", True, "plus tax 100.50, plus shipping 152.00")])
+def test_a_discount_is_taken_off_and_a_charge_is_added(extras, total, ok, part):
+    body = said("po-check", f"PO-6120, Alder Office: 6 desks at $240.00 and 6 chairs at $95.00, {extras}. Total: ${total}. Is it consistent?")   # 1,440 + 570 = 2,010
+    assert body["verified"] is ok and part in body["answer"] and "the lines come to 2,010.00" in body["answer"]
+
+
+@pytest.mark.parametrize(("limit", "ok"), [("2,010", True), ("2,000", False)])
+def test_an_order_that_adds_up_may_still_be_over_the_limit(limit, ok):
+    body = said("po-check", f"PO-6120: 6 desks at $240.00 and 6 chairs at $95.00. Total: $2,010.00. The approval limit is ${limit}. Is it valid?")
+    assert body["verified"] is ok and ("over the approval limit of 2,000.00" in body["answer"]) is not ok
+
+
 @pytest.mark.parametrize(("got", "billed", "price", "ok", "part"), [
     (40, 40, 75, True, "40 ordered at 75.00, 40 received, 40 billed"), (38, 40, 75, False, "2 billed but not received. Payable on what was ordered and received: 2,850.00."),
-    (40, 45, 75, False, "5 more billed than ordered"), (40, 40, 78, False, "billed at 78.00 each against 75.00")])
+    (40, 45, 75, False, "5 more billed than ordered"), (40, 35, 75, False, "5 fewer billed than ordered"), (44, 40, 75, False, "4 more received than ordered"),
+    (38, 38, 75, False, "2 fewer received than ordered"), (40, 40, 78, False, "billed at 78.00 each against 75.00")])
 def test_ordered_received_and_billed_are_compared(got, billed, price, ok, part):
     body = said("po-check", f"PO-5521 was raised on 3 March 2026 for 40 units at $75 each. "
                             f"The goods receipt shows {got} units and the invoice bills {billed} units at ${price} each. "
                             "Should it be paid in full?", po_number="PO-5521", vendor="Kestrel Labs")
     assert body["verified"] is ok and part in body["answer"]
+
+
+def test_the_last_total_is_the_total_of_the_order():
+    body = said("po-check", "PO-6120: 6 desks at $240.00, line total $1,440.00, and 6 chairs at $95.00, line total $570.00. Total: $2,010.00. Is it consistent?")
+    assert body["verified"] is True and body["amount"] == 2010
+
+
+def test_lines_beside_a_second_paper_are_not_added_up_as_one_order():
+    text = "PO-6120: 6 desks at $240.00 and 6 chairs at $95.00. Total: $2,010.00."
+    assert pesanan.added(text).due == 2010 and pesanan.added(f"{text} The invoice says 5 desks.") is None
+
+
+def test_more_than_was_ordered_is_not_payable():
+    body = said("po-check", "PO-5521: 40 units ordered at $75 each. The goods receipt shows 44 units and the invoice bills 45 units at $75 each. Does it match?")
+    assert body["verified"] is False and "Payable on what was ordered and received: 3,000.00." in body["answer"]
+
+
+@pytest.mark.parametrize("text", ["40 units ordered; 10 units ordered; 40 units received", "ordered 40 units plus 12 crates; 40 units received"])
+def test_papers_with_two_quantities_are_not_compared(text):
+    assert pesanan.quantities(text) == {} and pesanan.quantities("40 units ordered; 40 units received") == {"ordered": (40, None), "received": (40, None)}
 
 
 def test_a_word_about_the_vendor_or_the_receiver_is_no_status():

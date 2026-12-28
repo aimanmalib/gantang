@@ -837,6 +837,15 @@
 - A year that stands both in the parameter `period` and in the question was read as two years, that is as no period, so `filing-watch` counted the last 365 days instead of 2025.
   `teras/tempoh.py` now takes a repeated year once. The node fills in `period` beside every question, so this may have touched many of them.
   "1 to 15 October 2026" was read as 15 October alone, and is a span now.
-- `ujian/test_penilaian_nod.py` holds these forms. Each of the guards was broken in a copy, one at a time, and every one turned the tests red; two did so only after a case was added. The epoch scores read before the change are in `rekod/skor-epoch.json`.
+- `ujian/test_penilaian_nod.py` holds these forms. Twenty-five faults were put into copies, one at a time, and every one turned the tests red; two did so only after a case was added. That list was not complete (next section). The epoch scores read before the change are in `rekod/skor-epoch.json`.
 - Released as `1e483cd8eea8` (commit 1e483cd) at 18:12 UTC after 6,286 tests off the host and the 10 of `ujian/test_deploy.py`. The seven changed services passed their own check at the public address.
   No registration was updated. Epoch 296 was the newest one scored, so there are no scores for the new answers yet.
+
+## 28 December 2026: the discount of an order had no test
+
+- The sign of a discount in `teras/pesanan.py` could be turned round and all tests stayed green. The service itself was right: 6 x 240 + 6 x 95 - 110 + 152 = 2,052.
+  Cases with a discount, a tax, an approval limit and a wrong total are added, and the turned sign now makes them fail.
+- Eighteen further faults were then put into copies of `teras/pesanan.py` and `servis/po_check.py`. Four stayed green: lines beside an invoice added up as one order, the first total taken instead of the last,
+  goods paid for beyond the order, and a paper that names two quantities. Each has a case now and turns red.
+- Two sentences in D79 about the scores of the whole field were wrong and are written again from the stored scores of the node.
+- Tests and documents only. The live service is the same, `1e483cd8eea8`, and no registration was updated.
