@@ -785,3 +785,27 @@
 - The whole gate on another machine: 5,048 passed in 105.59 s with four workers, without `ujian/test_deploy.py`; that file, 10 passed, runs where git is.
 - Eleven faults were put in on purpose, one at a time, and each made a test red: three in the yardstick, a slow service, a broken reply, a slow outline, two abbreviations, two in the phrases, and a red test that the gate had to name.
   The test of the phrases let the second fault through at first and was made stricter.
+
+## 28 December 2026: a blind check by reviewers who had not seen the code
+
+- Round 1, 11:53 to 12:02 UTC: 52 services, 260 questions, 182 right, 25 services with fewer than 4 of 5 (decision D76).
+- About 40 services were repaired, the 27 that had passed included where a single answer was wrong. Released from commit 57f8439, image tag `57f843937a7b`.
+- The 260 questions of round 1 were asked again on that release: 131 answers had other words. No right answer became wrong, except three whose source did not answer at that moment and did when asked again.
+- Round 2, 13:07 to 13:15 UTC, new reviewers and new questions for those 25: 99 of 125 right, 8 services still below: `bin-stock`, `sla-math`, `return-window`, `mail-auth`, `tx-risk`, `company-enrich`, `paper-search`,
+  `malware-hash`. Repaired: container contents and lists of deliveries, quarters and times in words, 35 more retailers with the holiday extension of this season, an approval to a wallet without code, scams told in words, the topic
+  and the years of a search, a question about a past DNS record.
+- Wikidata's API takes ten requests a minute from a client without contact details, about three questions. When it refuses, `company-enrich` now reads the same facts from Wikidata's query service: nine questions in a row were answered.
+- The questions of round 2 were asked again on the repaired code: 121 of 125 now give the reference. The other four ask for facts that the open sources do not hold (two headcounts, two file hashes), and the answers say so.
+- Faults put into copies, one at a time: 39 in the first repair and 40 in the second. Three and four of them stayed green at first; those tests were made stricter and then turned red.
+- Local judge, ten cases each, for services whose wording changed: first repair 8 to 10 of ten in `bin-stock`, `defi-yield`, `mail-auth`, `validator-duty`, `storm-alert`, `malware-hash`, `fare-rules`,
+  `paper-search`, `macro-print` and `sanctions-screen`; second repair `paper-search`, `mail-auth` and `malware-hash` 10, `company-enrich`, `sla-math` and `company-register` 9, `delivery-window` 8.
+- Second repair released from commit 886f2c2, image tag `886f2c227c1d`; the gate passed off the host with 6,169 tests.
+- Round 3, 14:43 UTC, eight services: 29 of 40. `return-window`, `tx-risk`, `mail-auth` and `company-enrich` passed. Repaired: stock on a past day, "storage boxes" that hold something, failed requests of a quarter, service hours a day, a title that
+  Crossref ranked 48th. Commit 6cde812, tag `6cde8124d5ff`, 6,190 tests.
+- Round 4, 15:07 UTC, three services: 8 of 15; `bin-stock` passed. `paper-search` had denied papers because "adding" or "2019-2021" stood in no title. Repaired, with damaged boxes, all authors and maintenance told in other words. Commit 7f2aa55,
+  tag `7f2aa555198e`, 6,208 tests.
+- Round 5, 15:40 UTC, two services: 6 of 10; `sla-math` passed. Repaired: "Which papers should I read?" was taken as a topic, a paper described by author and finding, failures left in the budget. Commit d2deb56, tag `d2deb566c5a0`, 6,228 tests.
+- Round 6, 16:01 UTC, `paper-search` alone: 3 of 5, so it stays below the limit, with `malware-hash`. "Academic" was still taken as a topic word (repaired, not asked again). Two of three papers given for a radio burst were about X-ray bursts from
+  the same star, and the two papers of its discovery were not found; that is open.
+- 50 faults put into copies in the repairs after round 3, one at a time, all red in the end. Seven were green at first: six tests were made stricter, and one line that did nothing was removed.
+- Judge on the last wording: `paper-search` 10, `sla-math` 9, `bin-stock` 8 of ten.

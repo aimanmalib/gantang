@@ -153,5 +153,8 @@ def test_the_blind_check_names_who_fell_short_and_counts_each_round(language):
                       "rounds": [{"round": n, "services": 1, "questions": 5, "right": n, "from": "2026-12-28T12:00:00+00:00"} for n in (1, 2)]}
     said = readme.blind(other, language)
     assert "`alpha`" in said and all(figure in said for figure in ({"en": ("1 of 5", "2 of 5", "0 of 1"), "ms": ("1 daripada 5", "2 daripada 5", "0 daripada 1")}[language]))
+    seen = {"en": "not fully blind", "ms": "tidak buta sepenuhnya"}[language]
+    assert seen not in said and seen not in readme.blind({**other, "blind": other["blind"] | {"titles_seen_from_round": 3}}, language)
+    assert seen in readme.blind({**other, "blind": other["blind"] | {"titles_seen_from_round": 2}}, language)
     other["blind"]["not_claimed"] = []
     assert "`" not in readme.blind(other, language)

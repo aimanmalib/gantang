@@ -112,7 +112,10 @@ def blind(found, language):
     first, *later = held["rounds"]
     figures = {"each": held["services"][0]["of"], "needed": held["needed"]}
     parts = [words["first"].format(**figures, **first, day=moment(first["from"], language), below=sum(one["rounds"][0]["right"] < held["needed"] for one in held["services"]))]
-    parts += [words["later"].format(**one, day=moment(one["from"], language)) for one in later]
+    if later:
+        parts.append(", ".join(words["later"].format(**one) for one in later) + ".")
+    if len(held["rounds"]) >= (since := held.get("titles_seen_from_round", 99)):
+        parts.append(words["seen"].format(from_round=since))
     names = ", ".join(f"`{name}`" for name in held["not_claimed"])
     parts.append(words["end"].format(**figures, passed=held["services_passed"], all=len(held["services"])) + (words["left"].format(names=names) if names else ""))
     return " ".join(parts)

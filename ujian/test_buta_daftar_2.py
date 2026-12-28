@@ -395,7 +395,8 @@ def test_the_journal_and_year_before_the_word_paper_limit_the_search():
 @pytest.mark.parametrize(("question", "params", "topic"), [
     ("Papers by Orla Tamsin on tin moths", {"query": "Tamsin tin moths"}, "tin moths"),
     ("I need literature about tin moths, preferably from 2018 onwards.", {}, "tin moths"),
-    ("Is there research showing that tin moths sleep?", {}, "tin moths sleep")])
+    ("Is there research showing that tin moths sleep?", {}, "tin moths sleep"),
+    ("Is there any academic evidence on how tin moths sleep?", {}, "tin moths sleep")])
 def test_names_and_wishes_are_no_topic(question, params, topic):
     body = ask("paper-search", question, indexes(work("10.1000/1", "Tin moths and their sleep")), **params)
     assert body["verdict"] == "found" and body["query"] == topic

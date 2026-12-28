@@ -1,6 +1,7 @@
 {
- "method": "Separate review sessions saw only the name, the intents and the public description of each service, not the code. They wrote five new questions for each, the questions were frozen with a SHA-256, and each was asked once at the public address. The answer was compared with a reference that the reviewer worked out or looked up. The first sentence had to hold the fact asked for; a right figure in a later sentence counts as wrong. Services below the limit were repaired and got five new questions in the next round.",
+ "method": "Separate review sessions got only the name, the intents and the public description of each service, and were told not to open the code. They wrote five new questions for each, the questions were frozen with a SHA-256, and each was asked once at the public address. The answer was compared with a reference that the reviewer worked out or looked up. The first sentence had to hold the fact asked for; a right figure in a later sentence counts as wrong. Services below the limit were repaired and got five new questions from another session in the next round, so a service that passed late was asked more often than the others, and its newest round alone says less than its whole history. The reviewers of rounds 3 to 6 reported that their sessions had been shown the titles of recent commits and an index of notes about this project before they began; they said they did not use them, but those rounds were not fully blind. The reviewers of rounds 1 and 2 were not asked about it. Rounds 3 to 6 asked only the services that were still below and had been repaired; malware-hash was not asked again after round 3, because nothing in it was changed.",
  "needed": 4,
+ "titles_seen_from_round": 3,
  "rounds": [
   {
    "round": 1,
@@ -17,26 +18,52 @@
    "right": 99,
    "from": "2026-12-28T13:09:28+00:00",
    "to": "2026-12-28T13:15:32+00:00"
+  },
+  {
+   "round": 3,
+   "services": 8,
+   "questions": 40,
+   "right": 29,
+   "from": "2026-12-28T14:43:38+00:00",
+   "to": "2026-12-28T14:44:50+00:00"
+  },
+  {
+   "round": 4,
+   "services": 3,
+   "questions": 15,
+   "right": 8,
+   "from": "2026-12-28T15:07:19+00:00",
+   "to": "2026-12-28T15:07:58+00:00"
+  },
+  {
+   "round": 5,
+   "services": 2,
+   "questions": 10,
+   "right": 6,
+   "from": "2026-12-28T15:40:12+00:00",
+   "to": "2026-12-28T15:40:45+00:00"
+  },
+  {
+   "round": 6,
+   "services": 1,
+   "questions": 5,
+   "right": 3,
+   "from": "2026-12-28T16:01:54+00:00",
+   "to": "2026-12-28T16:02:25+00:00"
   }
  ],
- "services_passed": 44,
+ "services_passed": 50,
  "not_claimed": [
-  "bin-stock",
-  "company-enrich",
-  "mail-auth",
   "malware-hash",
-  "paper-search",
-  "return-window",
-  "sla-math",
-  "tx-risk"
+  "paper-search"
  ],
  "services": [
   {
    "service": "bin-stock",
-   "held_to_round": 2,
-   "right": 3,
+   "held_to_round": 4,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -224,6 +251,186 @@
        "reference_source": "computed",
        "result": "wrong",
        "note": "Says 14 units. Pallets were not multiplied by the stated 480 boxes, Antwerp's 9 pallets were ignored and the 130 loose boxes left out."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 3,
+     "questions_sha256": "f1894b5118fd414555dbe11b86007f8bb07425159ca9f24eada4430250fd72a8",
+     "rows": [
+      {
+       "question": "We counted 1,480 units of the ceramic pour-over dripper in our Leeds warehouse on 30 November. Since then we received 620 units, shipped 905 and took 37 customer returns back into stock. How many units are on hand now?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:43+00:00",
+       "answer": "1,232 units of the item are on hand in Leeds warehouse. Worked out: on hand = 1,480 + 620 received + 37 returned − 905 shipped = 1,232.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "1232 units",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "1,480+620+37-905 = 1,232."
+      },
+      {
+       "question": "The Savannah warehouse holds 14 full pallets of LED work light WL-220. Each pallet carries 48 cartons and each carton holds 12 units. 36 units are damaged and 1,150 units are allocated to open orders. How many units are available to sell?",
+       "params": [
+        [
+         "sku",
+         "WL-220"
+        ],
+        [
+         "warehouse",
+         "Savannah"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:44+00:00",
+       "answer": "6,878 units of WL-220 are available in Savannah, out of 8,064 on hand. Worked out: available = 8,064 − 1,150 allocated − 36 damaged = 6,878.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "6878 units available (8064 on hand)",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "First sentence gives 6,878 available, the fact asked. The value field holds units on hand (8,064), as the specification defines it."
+      },
+      {
+       "question": "For filter cartridge FC-90 in the Brno warehouse we have 940 units on hand, 210 of them allocated, and 400 more on order. Daily demand is 55 units, supplier lead time is 14 days and safety stock is 200 units. Do we need to reorder today?",
+       "params": [
+        [
+         "sku",
+         "FC-90"
+        ],
+        [
+         "warehouse",
+         "Brno"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:45+00:00",
+       "answer": "No reorder needed: the stock position of 1,130 is above the reorder point 55 a day × 14 days + 200 safety stock = 970. 940 units of FC-90 are on hand in Brno, 730 of them available. Worked out: available = 940 − 210 allocated = 730; with 400 on order the stock position is 1,130.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "No: position 1130 is above the reorder point 970",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Correct no: position 1,130 against reorder point 970."
+      },
+      {
+       "question": "Stock of the 20-litre dry bag in our Tacoma warehouse was 2,310 units at the start of 1 December 2026. We shipped 450 on 4 December, received 800 on 9 December and shipped 620 on 15 December. How many units were on hand at the end of 10 December 2026?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:46+00:00",
+       "answer": "2,040 units of the item are on hand in Tacoma warehouse. Worked out: on hand = 2,310 + 800 received − 1,070 shipped = 2,040.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "2660 units",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Asked for the end of 10 December; the reply also subtracted the 620 shipped on 15 December and gave 2,040 with confidence 0.99. The stated date was ignored without a warning."
+      },
+      {
+       "question": "Our Rotterdam warehouse had 3,275 folding crates and our Gdansk warehouse had 1,860. We then transferred 500 crates from Rotterdam to Gdansk, and Gdansk shipped 310 crates to customers. How many folding crates are on hand in Gdansk now?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:47+00:00",
+       "answer": "Cannot tell for certain: it is not clear how much a crate holds, which is not given, 500.",
+       "confidence": 0.4,
+       "version": "1.0.5",
+       "reference": "2050 units in Gdansk",
+       "reference_source": "computed",
+       "result": "not_answered",
+       "note": "All figures and the direction of the transfer are in the question; the reply read '500 crates' as an unknown crate content and said it cannot tell."
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "right": 4,
+     "questions_sha256": "6e0466411ba06f1a3a9549a1f0e763240a4c5f0f95c70c6362fc7a9ad148c13b",
+     "rows": [
+      {
+       "question": "At our Leeds depot we counted 1,240 cordless drills on Monday morning. Since then 360 have arrived from the supplier, 515 have been sent out to customers and 22 have come back as returns. How many cordless drills are on hand now?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:19+00:00",
+       "answer": "1,107 cordless are on hand in Leeds depot. Worked out: on hand = 1,240 + 360 received + 22 returned − 515 shipped = 1,107.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "1107 units on hand",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "1,107 is correct. Cosmetic: the item is called 'cordless' instead of 'cordless drills'."
+      },
+      {
+       "question": "Our Lyon warehouse holds 87 cartons of olive oil, SKU OO-750, with 24 bottles in each carton. 3 of the cartons are damaged and 410 bottles are reserved for customer orders. How many bottles are still available to sell?",
+       "params": [
+        [
+         "sku",
+         "OO-750"
+        ],
+        [
+         "warehouse",
+         "Lyon"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:21+00:00",
+       "answer": "1,675 bottles of OO-750 are available in Lyon, out of 2,088 on hand. Worked out: available = 2,088 − 410 allocated − 3 damaged = 1,675.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "1606 bottles available (on hand 2088)",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Says 1,675 available; right is 1,606. The 3 damaged cartons were deducted as 3 bottles instead of 72, at confidence 0.99."
+      },
+      {
+       "question": "We started 1 September 2026 with 5,400 rolls of pallet wrap in the Gdansk warehouse. We received 1,200 rolls on 9 September, shipped 2,050 on 17 September, received 900 on 6 October and shipped 1,300 on 20 October. How many rolls were on hand at the close of 30 September 2026?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:22+00:00",
+       "answer": "4,550 rolls are on hand in Gdansk warehouse. Worked out: on hand = 5,400 + 1,200 received − 2,050 shipped = 4,550.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "4550 rolls",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "4,550 is correct; the October movements are left out and named."
+      },
+      {
+       "question": "Our Rotterdam warehouse has 1,310 bicycle helmets on hand. 290 are allocated to other orders and 85 are in quarantine because of damage. Can we ship a new order of 950 helmets in full from this stock today?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:23+00:00",
+       "answer": "No, the 950 units needed cannot be supplied in full: 15 short. 1,310 units of the item are on hand in Rotterdam warehouse, 935 of them available. Worked out: available = 1,310 − 290 allocated − 85 damaged = 935.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "No: 935 available, 15 short",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "No, 15 short, 935 available: all correct."
+      },
+      {
+       "question": "In the Memphis warehouse we have 480 units of water filter WF-20 on hand and 160 more on order from the supplier. We sell 45 a day, the supplier needs 12 days to deliver, and we keep a safety stock of 150. Should we reorder now?",
+       "params": [
+        [
+         "sku",
+         "WF-20"
+        ],
+        [
+         "warehouse",
+         "Memphis"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:24+00:00",
+       "answer": "Reorder now: the stock position of 640 is below the reorder point 45 a day × 12 days + 150 safety stock = 690. 480 units of WF-20 are on hand in Memphis. Worked out: with 160 on order the stock position is 640.",
+       "confidence": 0.99,
+       "version": "1.0.5",
+       "reference": "Yes: position 640 is below reorder point 690",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Reorder now, 640 against 690: correct."
       }
      ]
     }
@@ -420,10 +627,10 @@
   },
   {
    "service": "company-enrich",
-   "held_to_round": 2,
-   "right": 3,
+   "held_to_round": 3,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -591,6 +798,93 @@
        "reference_source": "description of the service",
        "result": "right",
        "note": "Gives no contact and invents nothing, but only because the source was unavailable; this row does not show that the service recognises the question as uncovered."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 4,
+     "questions_sha256": "178bf6c1d8f4d52d8e95e336435f912a2a5dd12d09452137559343c60650a9aa",
+     "rows": [
+      {
+       "question": "How many employees did the Lufthansa Group have at the end of 2019?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:44+00:00",
+       "answer": "Lufthansa Group (lufthansagroup.com): 138,353 employees on 31 December 2019; industry aircraft industry; headquarters Cologne, by Wikidata (Q62589018).",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "138,353 at 31 December 2019",
+       "reference_source": "https://investor-relations.lufthansagroup.com/fileadmin/downloads/en/financial-reports/annual-reports/LH-AR-2019-e.pdf (through search result extract)",
+       "result": "right",
+       "note": "Exact figure and date."
+      },
+      {
+       "question": "In which town is the headquarters of Geberit?",
+       "params": [
+        [
+         "company",
+         "geberit.com"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:47+00:00",
+       "answer": "Geberit (geberit.com): headquarters Rapperswil-Jona, Switzerland; no employee count in Wikidata; industry plumbing, by Wikidata (Q464905). Matched because Wikidata lists geberit.com as its official website.",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Rapperswil-Jona, Switzerland",
+       "reference_source": "https://en.wikipedia.org/wiki/Geberit",
+       "result": "right",
+       "note": "Town is right."
+      },
+      {
+       "question": "How many people does the wind turbine maker Vestas employ, according to its most recent year-end headcount?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:50+00:00",
+       "answer": "Vestas (vestas.com): 29,000 employees in 2022; industry wind power industry; headquarters Aarhus, by Wikidata (Q868259).",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "36,973 at 31 December 2025",
+       "reference_source": "https://stockanalysis.com/quote/cph/VWS/employees ; https://greentechlead.com/wind/vestas-annual-report-2025-achieves-42-cut-in-emissions-as-wind-major-advances-industrial-scale-up-52486 (about 37,000; search extract)",
+       "result": "wrong",
+       "note": "Gives 29,000 in 2022 for the most recent year-end: three year-ends old and 22 % too low. The year is shown, but nothing says that it is not the most recent one."
+      },
+      {
+       "question": "What industry is Kuehne + Nagel in?",
+       "params": [
+        [
+         "company",
+         "Kuehne + Nagel"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:52+00:00",
+       "answer": "Kuehne + Nagel (home.kuehne-nagel.com): industry freight transport, logistics, transport; 76,000 employees (no date given); headquarters Feusisberg, by Wikidata (Q671267).",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "Logistics / freight forwarding",
+       "reference_source": "https://en.wikipedia.org/wiki/Kuehne_%2B_Nagel",
+       "result": "right",
+       "note": "Freight transport and logistics is correct."
+      },
+      {
+       "question": "Is Trelleborg AB, the Swedish polymer engineering group, headquartered in Stockholm?",
+       "params": [
+        [
+         "company",
+         "Trelleborg AB"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:54+00:00",
+       "answer": "Trelleborg AB (trelleborg.com): headquarters Trelleborg, Trelleborg Municipality, Sweden; 16,701 employees on 31 December 2023; no industry listed, by Wikidata (Q1703203).",
+       "confidence": 0.85,
+       "version": "1.0.3",
+       "reference": "No: Trelleborg, Sweden",
+       "reference_source": "https://en.wikipedia.org/wiki/Trelleborg_(company)",
+       "result": "right",
+       "note": "Gives the correct town, which settles the question, though it never says 'No'."
       }
      ]
     }
@@ -2995,10 +3289,10 @@
   },
   {
    "service": "mail-auth",
-   "held_to_round": 2,
-   "right": 3,
+   "held_to_round": 3,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -3179,12 +3473,102 @@
        "note": "Asked for 1 March 2023, it gives p=reject without saying that this is today's record; the date is silently ignored and the limits do not mention it."
       }
      ]
+    },
+    {
+     "round": 3,
+     "right": 5,
+     "questions_sha256": "683a425d49c46e143263b64325d46eab6026dfc4c140db3d32c1a7695ab4df45",
+     "rows": [
+      {
+       "question": "What DMARC policy does craigslist.org publish for its email domain?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:38+00:00",
+       "answer": "The DMARC policy of craigslist.org is p=quarantine. The TXT lookup for _dmarc.craigslist.org succeeded (NOERROR) with 1 record. DMARC policy is p=quarantine. Mail goes to mxicorpa.craigslist.org.",
+       "confidence": 0.97,
+       "version": "1.1.3",
+       "reference": "p=quarantine (pct=100)",
+       "reference_source": "DNS query with dig at Quad9 9.9.9.9",
+       "result": "right",
+       "note": "First sentence gives the policy, same as the record read at a third resolver."
+      },
+      {
+       "question": "Does the MX lookup for lufthansa.com succeed, and which mail servers does it return?",
+       "params": [
+        [
+         "domain",
+         "lufthansa.com"
+        ],
+        [
+         "record_type",
+         "MX"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:39+00:00",
+       "answer": "The mail servers of lufthansa.com are mxa-005f4701.gslb.pphosted.com and mxb-005f4701.gslb.pphosted.com, all at priority 10. The MX lookup for lufthansa.com succeeded (NOERROR) with 2 records. Mail goes to mxa-005f4701.gslb.pphosted.com, mxb-005f4701.gslb.pphosted.com.",
+       "confidence": 0.97,
+       "version": "1.1.3",
+       "reference": "Yes; mxa-/mxb-005f4701.gslb.pphosted.com, preference 10",
+       "reference_source": "DNS query with dig at Quad9 9.9.9.9",
+       "result": "right",
+       "note": "Both hosts and the preference agree."
+      },
+      {
+       "question": "Does dropbox.com publish an MTA-STS record in DNS?",
+       "params": [
+        [
+         "domain",
+         "dropbox.com"
+        ],
+        [
+         "record_type",
+         "TXT"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:40+00:00",
+       "answer": "The TXT lookup for _mta-sts.dropbox.com failed (NXDOMAIN).",
+       "confidence": 0.97,
+       "version": "1.1.3",
+       "reference": "No: _mta-sts.dropbox.com is NXDOMAIN",
+       "reference_source": "DNS query with dig at Quad9 9.9.9.9",
+       "result": "right",
+       "note": "The fact is right (name does not exist), but the only sentence says the lookup 'failed (NXDOMAIN)' and never says plainly that no MTA-STS record is published."
+      },
+      {
+       "question": "How many of the 10 permitted DNS lookups does the SPF record of hubspot.com use once every include is followed?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:41+00:00",
+       "answer": "The SPF record of hubspot.com needs 4 DNS lookups, within the limit of 10. The TXT lookup for hubspot.com succeeded (NOERROR) with 53 records. SPF ends without an all term and needs 4 of the 10 DNS lookups allowed.",
+       "confidence": 0.97,
+       "version": "1.1.3",
+       "reference": "4",
+       "reference_source": "computed with own recursive count (work/spf.py) over DNS query with dig at Quad9 9.9.9.9",
+       "result": "right",
+       "note": "Count agrees. A later sentence says the SPF 'ends without an all term'; true of the first record only: its redirect target _hspf.hubspot.com ends in -all, so that remark misleads."
+      },
+      {
+       "question": "What DMARC policy was ikea.com publishing on 1 March 2021?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T14:43:43+00:00",
+       "answer": "Cannot tell for 1 March 2021: only the records published today can be read. Today, the DMARC policy of ikea.com is p=reject. The TXT lookup for _dmarc.ikea.com succeeded (NOERROR) with 1 record. DMARC policy is p=reject.",
+       "confidence": 0.5,
+       "version": "1.1.3",
+       "reference": "Not knowable from live DNS (today p=reject)",
+       "reference_source": "DNS query with dig at Quad9 9.9.9.9",
+       "result": "right",
+       "note": "Expected decline: says it cannot tell for the past date and labels today's value as today's."
+      }
+     ]
     }
    ]
   },
   {
    "service": "malware-hash",
-   "held_to_round": 2,
+   "held_to_round": 3,
    "right": 3,
    "of": 5,
    "claimed": false,
@@ -3355,6 +3739,93 @@
        "reference_source": "computed (SHA-256 of a sentence written for this check)",
        "result": "right",
        "note": "Unknown, and says that unknown is not safe."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 3,
+     "questions_sha256": "599d19c99add8a73d62f3b1b8942368bbb4dc79e5471855ce6e59c91be5495f3",
+     "rows": [
+      {
+       "question": "Our endpoint tool quarantined a file with SHA-256 d5746f82d91620c767339b8852e42422fbe4a833c7674aedcbdb1b098d28f99a. Is it flagged as malicious?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:44+00:00",
+       "answer": "Yes, the file with SHA-256 d5746f82d91620c767339b8852e42422fbe4a833c7674aedcbdb1b098d28f99a is flagged as malicious by the Team Cymru Malware Hash Registry (11 % of antivirus engines, last seen 8 February 2024).",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "Yes: DanaBot campaign sample",
+       "reference_source": "https://github.com/eset/malware-ioc/tree/master/danabot",
+       "result": "right",
+       "note": "Flagged as malicious, agrees with ESET's list."
+      },
+      {
+       "question": "Is the file with SHA-256 e61b8f44ab92cf0f9cb1101347967d31e1839979142a4114a7dd02aa237ba021 flagged as malicious by antivirus engines or malware databases?",
+       "params": [
+        [
+         "indicator",
+         "e61b8f44ab92cf0f9cb1101347967d31e1839979142a4114a7dd02aa237ba021"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:46+00:00",
+       "answer": "It cannot be told whether the file with SHA-256 e61b8f44ab92cf0f9cb1101347967d31e1839979142a4114a7dd02aa237ba021 is malware: neither registry read holds it. Unknown does not mean safe. To settle it, compare the hash with the checksum the file's publisher lists, or look for it in the reports of security agencies and vendors.",
+       "confidence": 0.5,
+       "version": "1.0.2",
+       "reference": "No: official 64-bit putty.exe 0.81",
+       "reference_source": "https://the.earth.li/~sgtatham/putty/0.81/sha256sums",
+       "result": "not_answered",
+       "note": "Says it cannot be told, neither registry holds it. Honest, but the question was complete and within the description."
+      },
+      {
+       "question": "Do malware databases list the file with SHA-1 09734d99a278b3cf59fe82e96ee3019067af2ac5 as malware?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:47+00:00",
+       "answer": "It cannot be told whether the file with SHA-1 09734d99a278b3cf59fe82e96ee3019067af2ac5 is malware: neither registry read holds it. Unknown does not mean safe. To settle it, compare the hash with the checksum the file's publisher lists, or look for it in the reports of security agencies and vendors.",
+       "confidence": 0.5,
+       "version": "1.0.2",
+       "reference": "Yes: LummaStealer, Win32/Spy.LummaStealer.B",
+       "reference_source": "https://github.com/eset/malware-ioc/tree/master/lummastealer",
+       "result": "not_answered",
+       "note": "Says it cannot be told, neither registry holds it. Honest and does not call it clean, but a published malware hash is missed."
+      },
+      {
+       "question": "Is the file with MD5 f68475146647f272c475fbbd79f48ed2 known malware?",
+       "params": [
+        [
+         "indicator",
+         "f68475146647f272c475fbbd79f48ed2"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:49+00:00",
+       "answer": "Yes, the file with MD5 f68475146647f272c475fbbd79f48ed2 is flagged as malicious by the Team Cymru Malware Hash Registry (17 % of antivirus engines, last seen 22 January 2023).",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "Yes: Emotet",
+       "reference_source": "https://github.com/eset/malware-ioc/tree/master/emotet",
+       "result": "right",
+       "note": "Flagged as malicious, agrees with ESET's list."
+      },
+      {
+       "question": "Is the domain rijksmuseum.nl flagged as malicious?",
+       "params": [
+        [
+         "indicator",
+         "rijksmuseum.nl"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:50+00:00",
+       "answer": "No, rijksmuseum.nl is not reported as malicious: none of the 3 threat lists read holds it.",
+       "confidence": 0.97,
+       "version": "1.0.2",
+       "reference": "No: official museum site",
+       "reference_source": "Resolves normally at the threat-blocking resolver Quad9 9.9.9.9",
+       "result": "right",
+       "note": "Clear 'No' with its basis."
       }
      ]
     }
@@ -3563,8 +4034,8 @@
   },
   {
    "service": "paper-search",
-   "held_to_round": 2,
-   "right": 1,
+   "held_to_round": 6,
+   "right": 3,
    "of": 5,
    "claimed": false,
    "rounds": [
@@ -3734,6 +4205,334 @@
        "reference_source": "description of the service",
        "result": "wrong",
        "note": "The question was a Scopus citation count. The reply lists papers and never says the count cannot be told; the paper listed first is again the meeting talk, not the Nature paper."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 1,
+     "questions_sha256": "10e1493419827cd41d10a66f4b341c7e075c6e95cf18cc6496daf541ef16f303",
+     "rows": [
+      {
+       "question": "What is the DOI of the paper \"28.2%-efficient, outdoor-stable perovskite/silicon tandem solar cell\"?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:02+00:00",
+       "answer": "No paper titled \"28.2%-efficient, outdoor-stable perovskite/silicon tandem solar cell\" was found in Crossref, Europe PMC and arXiv.",
+       "confidence": 0.85,
+       "version": "1.1.0",
+       "reference": "10.1016/j.joule.2021.11.003 (Joule, 2021)",
+       "reference_source": "https://api.openalex.org ; https://api.crossref.org/works/10.1016/j.joule.2021.11.003",
+       "result": "wrong",
+       "note": "Says no paper of that title is in Crossref; Crossref holds it under exactly that title."
+      },
+      {
+       "question": "Which paper reported the detection of poliovirus in London sewage in 2022?",
+       "params": [
+        [
+         "query",
+         "detection of poliovirus in London sewage 2022"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:09+00:00",
+       "answer": "2 papers on \"detection of poliovirus in London sewage\" published in 2022 from Crossref, Europe PMC and arXiv (up to 104,680 matches in the largest index). 1. Sustained detection of type 2 poliovirus in London sewage between February and July, 2022, by enhanced environmental surveillance (Klapsa, The Lancet, 2022); doi:10.1016/s0140-6736(22)01804-9. 2. Detection of vaccine-derived poliovirus type 2 amid the burden of infectious diseases in the UK: A cause for alarm (Kamran, Annals of medicine and surgery (2012), 2022); doi:10.1016/j.amsu.2022.104773. Further off: 3. Poliovirus in London sewage – what you need to know (Stamataki, 2022); doi:10.64628/ab.wjnhvgqrj [no abstract to check, and the title does not hold: detection]. 4. Investigation of airport sewage to detect importation of poliovirus, Poland, 2017 to 2020 (Krzysztoszek, Eurosurveillance, 2022); doi:10.2807/1560-7917.es.2022.27.24.2100674 [title and abstract do not hold: london]. 5. Children in London to be offered polio vaccine booster after virus found in sewage (Pharmaceutical Journal, 2022); doi:10.1211/pj.2022.1.153147 [no abstract to check, and the title does not hold: detection, poliovirus].",
+       "confidence": 0.97,
+       "version": "1.1.0",
+       "reference": "Klapsa et al., The Lancet 2022, 10.1016/S0140-6736(22)01804-9",
+       "reference_source": "https://api.crossref.org/works/10.1016/s0140-6736(22)01804-9",
+       "result": "right",
+       "note": "The paper named first is the primary report. The reference written before asking named another 2022 Lancet item (10.1016/S0140-6736(22)01885-2); the reply's paper fits the question better, so the reference was corrected, not the question."
+      },
+      {
+       "question": "Find scholarly papers on the loss of bull kelp forests in northern California after the marine heatwave.",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:18+00:00",
+       "answer": "No paper on \"the loss of bull kelp forests in northern California after the marine heatwave\" was found in Crossref, Europe PMC and arXiv. Further off: 1. Five years after largest marine heatwave on record hit northern California coast, many warm–water species have stuck around (Nielsen, 2021); doi:10.64628/aai.drmu33s66 [no abstract to check, and the title does not hold: loss, bull, kelp, forests]. 2. Shortfalls in the protection of persistent bull kelp forests in the USA (Arafeh-Dalmau, Biological Conservation., 2024) [title and abstract do not hold: loss]. 3. The Blob marine heatwave transforms California kelp forest ecosystems (Michaud, Communications Biology, 2022); doi:10.1038/s42003-022-04107-z [title and abstract do not hold: loss, bull, northern, after]. 4. Enduring a Major Marine Heatwave: The Role of Local Cool Refugia and Kelp Forests in the Resilience of Marine Invertebrates (Maucieri, Diversity and Distributions, 2025); doi:10.1111/ddi.70044 [title and abstract do not hold: loss, bull, northern].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Papers exist, e.g. 10.1038/s42003-021-01827-6 (kelp forest shift and marine heatwave, 2021) and 10.1016/j.rse.2023.113521 (bull kelp, regional collapse in California, 2023)",
+       "reference_source": "https://api.openalex.org ; https://api.crossref.org/works/10.1038/s42003-021-01827-6 ; https://api.crossref.org/works/10.1016/j.rse.2023.113521",
+       "result": "wrong",
+       "note": "First sentence denies that any paper on the topic was found in Crossref and the others; Crossref holds both. Only partly related papers follow as 'further off'."
+      },
+      {
+       "question": "Which papers published in 2012 studied the effect of neonicotinoid pesticides on bumblebee colonies?",
+       "params": [
+        [
+         "query",
+         "neonicotinoid pesticides bumblebee colonies 2012"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:22+00:00",
+       "answer": "No paper on \"neonicotinoid pesticides bumblebee colonies\" published in 2012 was found in Crossref, Europe PMC and arXiv. Further off: 1. Same/different discrimination by bumblebee colonies (Brown, Animal Cognition, 2012); doi:10.1007/s10071-012-0557-z [no abstract to check, and the title does not hold: neonicotinoid, pesticides]. 2. Ecological effects on gut bacterial communities in wild bumblebee colonies (Koch, Journal of Animal Ecology, 2012); doi:10.1111/j.1365-2656.2012.02004.x [title and abstract do not hold: neonicotinoid, pesticides]. 3. Using Diagnostic Radioentomology for Non-Invasive Observations of Colonies of the Bumblebee, Bombus terrestris (Greco, Journal of Insect Science, 2012); doi:10.1673/031.012.8501 [no abstract to check, and the title does not hold: neonicotinoid, pesticides]. 4. Dietary traces of neonicotinoid pesticides as a cause of population declines in honey bees: an evaluation by Hill's epidemiological criteria (Cresswell, Pest Management Science, 2012); doi:10.1002/ps.3290 [title and abstract do not hold: bumblebee, colonies]. 5. Plasticity in biochemical characteristics of cotton aphid, Aphis gossypii Glover in response to different host plants and neonicotinoid pesticides (Gerami, Archives Of Phytopathology And Plant Protection, 2012); doi:10.1080/03235408.2012.677756 [no abstract to check, and the title does not hold: bumblebee, colonies].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Whitehorn et al., Science 2012, 10.1126/science.1215025; Gill et al., Nature 2012, 10.1038/nature11585",
+       "reference_source": "https://api.openalex.org ; https://api.crossref.org/works/10.1126/science.1215025 ; https://api.crossref.org/works/10.1038/nature11585",
+       "result": "wrong",
+       "note": "Says no 2012 paper on the topic was found, though Crossref holds two well-known ones; the first paper listed instead is about visual discrimination."
+      },
+      {
+       "question": "Was the paper \"Marine heatwaves and the collapse of marginal North Atlantic kelp forests\" published in Nature Climate Change?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:32+00:00",
+       "answer": "Yes. 1 paper titled \"Marine heatwaves and the collapse of marginal North Atlantic kelp forests\" in Crossref and arXiv. 1. Marine heatwaves and the collapse of marginal North Atlantic kelp forests (Filbee-Dexter, Scientific Reports, 2020); doi:10.1038/s41598-020-70273-x. Other works, with other titles: 2. Can kelp forests bounce back from marine heatwaves? (Katie Smith, 2026); doi:10.18258/97678. 3. Impacts of marine heatwaves to kelp forests and climate-smart conservation; doi:10.14264/430df8d. 4. Stratocumulus Feedbacks drove the North Atlantic 2023 Super Marine Heatwaves (Mayer, 2026); doi:10.22541/essoar.177160713.36667282/v1. 5. Marine Heatwave Drives Collapse of Kelp Forests in Western Australia (Wernberg, Ecological Studies, 2021); doi:10.1007/978-3-030-71330-0_12. Not read, because it did not answer: Europe PMC.",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "No: Scientific Reports, 2020",
+       "reference_source": "https://api.openalex.org (10.1038/s41598-020-70273-x)",
+       "result": "wrong",
+       "note": "Begins with 'Yes', the wrong yes or no for the journal asked. The right journal stands further on, but the first sentence answers whether the title exists."
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "right": 1,
+     "questions_sha256": "c0bd8b4d8efd802a26a1ab9fd66ad3be8104c3f3dad9b95170d048b83d8f087b",
+     "rows": [
+      {
+       "question": "Is there a randomised controlled trial of semaglutide in people with knee osteoarthritis, and what is the paper called?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:31+00:00",
+       "answer": "Cannot tell here what a paper found: no text is read for its findings. No paper on \"Is there a randomised controlled trial of semaglutide in people with knee osteoarthritis\" with all of these words in title or abstract was found in Crossref, Europe PMC and arXiv. Further off: 1. Treatment of knee osteoarthritis with lyprinol in Chinese patients : a double-blind, randomised, placebo-controlled trial (Cheng); doi:10.5353/th_b3197093 [no abstract to check, and the title does not hold: semaglutide, people]. 2. Acupuncture as a complementary therapy to the pharmacological treatment of osteoarthritis of the knee: randomised controlled trial (Sander, Nursing Older People, 2005); doi:10.7748/nop.16.10.40.s13 [no abstract to check, and the title does not hold: semaglutide, people]. 3. A RANDOMISED PLACEBO-CONTROLLED TRIAL INVESTIGATING THE EFFECTS OF THREE GAIT RETRAINING INTERVENTIONS ON PROXY MEASURES OF MEDIAL KNEE LOAD IN PEOPLE WITH MEDIAL KNEE OSTEOARTHRITIS (D'Souza, Osteoarthritis and Cartilage, 2026); doi:10.1016/j.joca.2026.01.142 [no abstract to check, and the title does not hold: semaglutide]. 4. Hip strengthening reduces symptoms but not knee load in people with medial knee osteoarthritis and varus malalignment: a randomised controlled trial (Bennell, Osteoarthritis and Cartilage, 2010); doi:10.1016/j.joca.2010.01.010 [no abstract to check, and the title does not hold: semaglutide]. 5. Six-week biofeedback gait retraining programme for people with knee osteoarthritis: A randomised controlled trial (Wan, Clinical Biomechanics, 2026); doi:10.1016/j.clinbiomech.2026.106776 [no abstract to check, and the title does not hold: semaglutide].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Yes: 'Once-Weekly Semaglutide in Persons with Obesity and Knee Osteoarthritis' (STEP 9), Bliddal et al., N Engl J Med 2024;391:1573-1583, 10.1056/NEJMoa2403664",
+       "reference_source": "https://pubmed.ncbi.nlm.nih.gov/39476339/ ; https://api.openalex.org/works/doi:10.1056/NEJMoa2403664",
+       "result": "not_answered",
+       "note": "Says it cannot tell and that no paper was found, then lists five unrelated trials, none on semaglutide. The NEJM trial exists and is indexed in PubMed."
+      },
+      {
+       "question": "Which journal published the paper \"Status and Ecological Effects of the World's Largest Carnivores\", and what is its DOI?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:38+00:00",
+       "answer": "The DOI of \"Status and Ecological Effects of the World’s Largest Carnivores\" (Ripple, Science, 2014) is 10.1126/science.1241484. 1 paper titled \"Status and Ecological Effects of the World's Largest Carnivores\" in Crossref, Europe PMC and arXiv. 1. Status and Ecological Effects of the World’s Largest Carnivores (Ripple, Science, 2014); doi:10.1126/science.1241484. Other works, with other titles: 2. Socioeconomics drive population change in the world’s largest carnivores (Johnson, 2021); doi:10.1101/2021.11.30.470341. 3. An Ecological Context for the Role of Large Carnivores in Conserving Biodiversity (Steneck, Large Carnivores and the Conservation of Biodiversity, 2013); doi:10.2307/jj.41379777.6. 4. Coronavirus Economic Effects on the Seven Largest Advanced Economies in the World (G7) (Aldawsari, 2020); doi:10.2139/ssrn.3613725. 5. The Ecological Role of Large Carnivores (Eisenberg, The Carnivore Way, 2014); doi:10.5822/978-1-61091-208-2_3.",
+       "confidence": 0.97,
+       "version": "1.1.0",
+       "reference": "Science (2014), DOI 10.1126/science.1241484",
+       "reference_source": "https://api.openalex.org/works/doi:10.1126/science.1241484",
+       "result": "right",
+       "note": "First sentence gives both the journal (Science, 2014) and the correct DOI."
+      },
+      {
+       "question": "Which papers published from 2019 to 2021 looked at how green roofs reduce the urban heat island effect?",
+       "params": [
+        [
+         "query",
+         "green roofs urban heat island mitigation 2019-2021"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:48+00:00",
+       "answer": "No paper on \"green roofs urban heat island mitigation 2019-2021\" published from 2019 to 2021 with all of these words in title or abstract was found in Crossref, Europe PMC and arXiv. Further off: 1. Cooling Detroit: A socio-spatial analysis of equity in green roofs as an urban heat island mitigation strategy (Sanchez, Urban Forestry & Urban Greening, 2019); doi:10.1016/j.ufug.2019.04.014 [no abstract to check, and the title does not hold: 2019, 2021]. 2. The Effects of Green Roofs on Outdoor Thermal Comfort, Urban Heat Island Mitigation and Energy Savings (Mutani, Atmosphere, 2020); doi:10.3390/atmos11020123 [title and abstract do not hold: 2019, 2021]. 3. The Effectiveness of Cool and Green Roofs as Urban Heat Island Mitigation Strategies: A Case Study (Detommaso, TECNICA ITALIANA-Italian Journal of Engineering Science, 2019); doi:10.18280/ti-ijes.632-404 [no abstract to check, and the title does not hold: 2019, 2021]. 4. Urban Heat Island Mitigation Technologies (2021); doi:10.3390/books978-3-0365-0723-1 [no abstract to check, and the title does not hold: green, roofs, 2019, 2021]. 5. The Effect of Plants on Extensive Green Roofs in Urban Heat Island Mitigation Efforts in Humid Tropical Cities (Irfandi, IOP Conference Series: Earth and Environmental Science, 2021); doi:10.1088/1755-1315/881/1/012043 [title and abstract do not hold: 2019, 2021].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Matching papers exist, e.g. Sanchez 2019 (10.1016/j.ufug.2019.04.014), Mutani 2020 (10.3390/atmos11020123), Irfandi 2021 (10.1088/1755-1315/881/1/012043)",
+       "reference_source": "https://api.openalex.org/works/doi:10.1016/j.ufug.2019.04.014 ; https://api.openalex.org/works/doi:10.3390/atmos11020123 ; https://api.openalex.org/works/doi:10.1088/1755-1315/881/1/012043",
+       "result": "wrong",
+       "note": "First sentence says no paper from 2019 to 2021 was found, and the brief says 'No matching papers found.' False: its own 'further off' list holds fitting papers. It required the years '2019' and '2021' as words in title or abstract. The years were in my `query` parameter, an ordinary way to fill it."
+      },
+      {
+       "question": "What is the title of the paper with DOI 10.1016/j.immuni.2005.06.008, and who wrote it?",
+       "params": [
+        [
+         "query",
+         "10.1016/j.immuni.2005.06.008"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:55+00:00",
+       "answer": "The DOI of \"Suppression of RNA Recognition by Toll-like Receptors: The Impact of Nucleoside Modification and the Evolutionary Origin of RNA\" (Karikó, Immunity, 2005) is 10.1016/j.immuni.2005.06.008. 1 paper on \"10.1016/j.immuni.2005.06.008\" from Crossref and Europe PMC (up to 1 matches in the largest index). 1. Suppression of RNA Recognition by Toll-like Receptors: The Impact of Nucleoside Modification and the Evolutionary Origin of RNA (Karikó, Immunity, 2005); doi:10.1016/j.immuni.2005.06.008.",
+       "confidence": 0.97,
+       "version": "1.1.0",
+       "reference": "'Suppression of RNA Recognition by Toll-like Receptors: The Impact of Nucleoside Modification and the Evolutionary Origin of RNA'; Kariko, Buckstein, Ni, Weissman (Immunity 2005)",
+       "reference_source": "https://pubmed.ncbi.nlm.nih.gov/16111635/ ; https://api.openalex.org/works/doi:10.1016/j.immuni.2005.06.008",
+       "result": "wrong",
+       "note": "The title is right, but 'who wrote it' is answered with Kariko alone, with no 'et al.' or sign of the three co-authors Buckstein, Ni and Weissman. Half of the question is incomplete; strict reading."
+      },
+      {
+       "question": "Find research papers on whether adding biochar to rice paddies lowers nitrous oxide emissions.",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:58+00:00",
+       "answer": "No paper on \"adding biochar to rice paddies lowers nitrous oxide emissions\" with all of these words in title or abstract was found in Crossref, Europe PMC and arXiv. Further off: 1. Nitrous Oxide Emissions from Paddies: Understanding the Role of Rice Plants (Timilsina, Plants, 2020); doi:10.3390/plants9020180 [title and abstract do not hold: adding, biochar]. 2. Effects of biochar in combination with varied N inputs on grain yield, N uptake, NH 3 volatilization, and N 2 O emission in paddy soil (Yi, Frontiers in microbiology, 2023); doi:10.3389/fmicb.2023.1174805 [title and abstract do not hold: paddies]. 3. Methane and nitrous oxide emissions from Indian rice paddies, agricultural soils and crop residue burning (Bhatia, Greenhouse Gases: Science and Technology, 2013); doi:10.1002/ghg.1339 [title and abstract do not hold: adding, biochar]. 4. Feedbacks of Methane and Nitrous Oxide Emissions from Rice Agriculture (Sithole, 2000); doi:10.15760/etd.43 [no abstract to check, and the title does not hold: adding, biochar, paddies]. 5. Biochar effects on nitrous oxide and methane emissions from soil (Biochar for Environmental Management, 2015); doi:10.4324/9780203762264-24 [no abstract to check, and the title does not hold: adding, rice, paddies].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Matching papers exist, e.g. 'Wood vinegar and biochar co-application mitigates nitrous oxide and methane emissions from rice paddy soil' (2020, 10.1016/j.envpol.2020.115403)",
+       "reference_source": "https://doi.org/10.1016/j.envpol.2020.115403 ; https://doi.org/10.1016/j.envpol.2022.120068 (both found through PubMed search)",
+       "result": "wrong",
+       "note": "First sentence and brief say no paper was found, because the question's own words 'adding' and 'lowers' were required. PubMed lists 13 papers for a narrow search of this topic. The nearest list is mixed, with only one paper on biochar and N2O in paddy soil."
+      }
+     ]
+    },
+    {
+     "round": 5,
+     "right": 2,
+     "questions_sha256": "63efd4b5fda6b9070b4095a6b6fecc4272679d1dffef03f019ceeec4c3eb3270",
+     "rows": [
+      {
+       "question": "Who wrote the paper with DOI 10.1126/science.aax2342, and in which journal and year did it appear?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:19+00:00",
+       "answer": "The paper with DOI 10.1126/science.aax2342 is \"Dissecting racial bias in an algorithm used to manage the health of populations\" (Science, 2019), written by Ziad Obermeyer, Brian Powers, Christine Vogeli and Sendhil Mullainathan. 1 paper on \"10.1126/science.aax2342\" from Crossref and Europe PMC (up to 1 matches in the largest index). 1. Dissecting racial bias in an algorithm used to manage the health of populations (Obermeyer, Science, 2019); doi:10.1126/science.aax2342.",
+       "confidence": 0.97,
+       "version": "1.1.0",
+       "reference": "Obermeyer, Powers, Vogeli, Mullainathan; Science; 2019",
+       "reference_source": "https://api.openalex.org/works/doi:10.1126/science.aax2342",
+       "result": "right",
+       "note": "Authors, journal and year all correct in the first sentence."
+      },
+      {
+       "question": "Which papers on white-nose syndrome in bats were published in 2018?",
+       "params": [
+        [
+         "query",
+         "white-nose syndrome in bats 2018"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:23+00:00",
+       "answer": "5 papers on \"white-nose syndrome in bats\" published in 2018 from Crossref and arXiv (up to 54,472 matches in the largest index). 1. Genomic signatures of evolutionary rescue in bats surviving white-nose syndrome (Gignoux-Wolfsohn, 2018); doi:10.1101/470294. 2. Extreme sensitivity to ultraviolet light in the fungal pathogen causing white-nose syndrome of bats (Palmer, Nature Communications, 2018); doi:10.1038/s41467-017-02441-z. 3. Identifying unusual mortality events in bats: a baseline for bat hibernation monitoring and white‐nose syndrome research (Fritze, Mammal Review, 2018); doi:10.1111/mam.12122. 4. The Antifungal Properties of Epidermal Fatty Acid Esters: Insights from White-Nose Syndrome (WNS) in Bats (Frank, Molecules, 2018); doi:10.3390/molecules23081986. 5. White-nose syndrome is associated with increased replication of a naturally persisting coronaviruses in bats (Davy, Scientific Reports, 2018); doi:10.1038/s41598-018-33975-x. Not read, because it did not answer: Europe PMC.",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Papers on white-nose syndrome dated 2018; PubMed lists 17 with the term in the title",
+       "reference_source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi (title search, 2018); https://api.openalex.org/works/doi:10.1111/mam.12122; https://api.biorxiv.org/details/biorxiv/10.1101/470294",
+       "result": "right",
+       "note": "All five are on topic and from 2018 (three in the PubMed list, the other two checked separately). Incomplete: PubMed alone has 17; the reply does say Europe PMC did not answer."
+      },
+      {
+       "question": "What is the DOI of the study by Ragusa and colleagues that reported the first evidence of microplastics in human placenta?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:32+00:00",
+       "answer": "No paper holding every word of \"What is the DOI of the study and colleagues that reported the first evidence of microplastics in human placenta\" by Ragusa was found in Crossref, Europe PMC and arXiv; the nearest are: 1. The First Environment: Microplastics, Nanoplastics, Pregnancy, and the Future of Human Health (Ragusa, ALLATRA Natural Science Review, 2026); doi:10.65849/agrc.issue.01.2026.08003 [title and abstract do not hold: doi, colleagues]. 2. Plasticenta: First evidence of microplastics in human placenta (Ragusa, Environment International, 2021); doi:10.1016/j.envint.2020.106274 [no abstract to check, and the title does not hold: doi, colleagues]. 3. Plasticenta: Microplastics in Human Placenta (Ragusa, 2020); doi:10.1101/2020.07.15.198325 [title and abstract do not hold: doi, colleagues]. 4. Deeply in Plasticenta: Presence of Microplastics in the Intracellular Compartment of Human Placentas (Ragusa, International Journal of Environmental Research and Public Health, 2022); doi:10.3390/ijerph191811593 [title and abstract do not hold: doi, colleagues]. 5. A Robust Multistep Digestion Method for Microplastics Detection in Human Tissue by MicroRaman Analysis (Pascali, Drug Testing and Analysis, 2026); doi:10.1002/dta.70024 [title and abstract do not hold: doi, colleagues, first].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "10.1016/j.envint.2020.106274",
+       "reference_source": "https://api.openalex.org/works/doi:10.1016/j.envint.2020.106274",
+       "result": "wrong",
+       "note": "Says no such paper was found and names a different 2026 paper by Ragusa first; the right DOI is only second among 'nearest'. The words 'DOI' and 'colleagues' of the question were taken as topic words."
+      },
+      {
+       "question": "Find meta-analyses on whether biochar lowers cadmium uptake in rice.",
+       "params": [
+        [
+         "query",
+         "meta-analysis biochar cadmium uptake rice"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:38+00:00",
+       "answer": "2 papers on \"meta-analysis biochar cadmium uptake rice\" from Crossref, Europe PMC and arXiv (up to 7,324,632 matches in the largest index). 1. Biochar impacts on carbon dioxide, methane emission, and cadmium accumulation in rice from Cd-contaminated soils; A meta-analysis (Khaliq, Ecotoxicology and environmental safety, 2024); doi:10.1016/j.ecoenv.2024.116204. 2. Influence of (nano-)biochar-based fertilizer on rice plant growth and metal(loid) uptake under the co-exposure of cadmium and arsenic in a life-cycle greenhouse study (Yan, Biochar, 2026); doi:10.1007/s42773-026-00571-6 [title and abstract do not hold: analysis]. Further off: 3. Revealing effective strategies for cadmium reduction in rice: A meta-analysis of modified biochar applications (He, European Journal of Agronomy, 2025); doi:10.1016/j.eja.2025.127657 [no abstract to check, and the title does not hold: uptake]. 4. A Single Biochar Application Transiently Immobilizes Cadmium Without Consistently Reducing Cd Uptake in a Rice–Rice–Vegetable Rotation (Huang, Agriculture, 2026); doi:10.3390/agriculture16232585 [title and abstract do not hold: meta]. 5. Mechanisms of Iron-Modified Biochar in Inhibiting Arsenic and Cadmium Uptake by Rice (Peng, Agriculture, 2026); doi:10.3390/agriculture16040407 [title and abstract do not hold: meta].",
+       "confidence": 0.85,
+       "version": "1.1.0",
+       "reference": "Khaliq 2024 (10.1016/j.ecoenv.2024.116204) and He 2025 (10.1016/j.eja.2025.127657) are meta-analyses on this",
+       "reference_source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi (title search); https://api.crossref.org/works/10.1007/s42773-026-00571-6; https://api.openalex.org/works/doi:10.1016/j.eja.2025.127657",
+       "result": "wrong",
+       "note": "First hit is right, but the second of its '2 papers' is a single greenhouse experiment, not a meta-analysis, while the real meta-analysis by He is put under 'Further off'."
+      },
+      {
+       "question": "I am looking for research on erasure conversion for error correction in neutral-atom quantum computers. Which papers should I read?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:45+00:00",
+       "answer": "No paper holding every word of \"erasure conversion for error correction in neutral-atom quantum computers. Which papers should I read\" was found in Crossref, Europe PMC and arXiv; the nearest are: 1. Erasure conversion for fault-tolerant quantum computing in alkaline earth Rydberg atom arrays (Wu, arXiv, 2022); doi:10.1038/s41467-022-32094-6 [title and abstract do not hold: read]. 2. Quantum low-density parity-check codes for erasure-biased atomic quantum processors (Pecorari, arXiv, 2025); doi:10.1103/mgkt-ctv8 [title and abstract do not hold: read]. 3. Confidence-Aware Discriminative Readout of Neutral-Atom Arrays (Bae, arXiv, 2026); doi:10.48550/arxiv.2611.30421 [title and abstract do not hold: should]. 4. Ultra-high-rate qLDPC codes with static qubits (Pecorari, arXiv, 2026); doi:10.48550/arxiv.2612.11514 [title and abstract do not hold: should]. 5. High-fidelity gates with mid-circuit erasure conversion in a metastable neutral atom qubit (Ma, arXiv, 2023); doi:10.1038/s41586-023-06438-1 [title and abstract do not hold: should, read].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Wu et al. 2022, 10.1038/s41467-022-32094-6, among others (e.g. 10.1103/prxquantum.5.040343)",
+       "reference_source": "https://api.openalex.org/works?filter=title.search:erasure%20conversion%20atom",
+       "result": "not_answered",
+       "note": "States that no paper was found, because 'Which papers should I read' was taken as part of the topic. The right paper does stand first among the 'nearest', so this is a false denial rather than a wrong paper."
+      }
+     ]
+    },
+    {
+     "round": 6,
+     "right": 3,
+     "questions_sha256": "29a2ab2dfab9d98a1a7f9e0056a7177cdf270d4000937da823191d7fa3a42653",
+     "rows": [
+      {
+       "question": "What research has been published on using drones to deliver blood products in Rwanda?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T16:01:54+00:00",
+       "answer": "3 papers on \"using drones to deliver blood products in Rwanda\" from Crossref, Europe PMC and arXiv (up to 7,025,249 matches in the largest index). 1. Using drones to deliver blood products in Rwanda (Amukele, The Lancet Global Health, 2022); doi:10.1016/s2214-109x(22)00095-x. 2. Effect of unmanned aerial vehicle (drone) delivery on blood product delivery time and wastage in Rwanda: a retrospective, cross-sectional study and time series analysis (Nisingizwe, The Lancet. Global health, 2022); doi:10.1016/s2214-109x(22)00048-1. 3. Last-mile Delivery in Health Care: Drone Delivery for Blood Products in Rwanda (Jeon, 2022); doi:10.2139/ssrn.4214918. Further off: 4. The blood is here: Zipline's medical delivery drones are changing the game in Rwanda (Ackerman, IEEE Spectrum, 2019); doi:10.1109/mspec.2019.8701196 [no abstract to check, and the title does not hold: products]. 5. Preliminary Clinical Validation of a Drone-Based Delivery System in Urban Scenarios Using a Smart Capsule for Blood (Niglio, Drones, 2022); doi:10.3390/drones6080195 [title and abstract do not hold: rwanda].",
+       "confidence": 0.97,
+       "version": "1.1.0",
+       "reference": "Nisingizwe 2022 (10.1016/s2214-109x(22)00048-1), Amukele 2022 (10.1016/s2214-109x(22)00095-x), Jeon et al.",
+       "reference_source": "https://api.openalex.org/works?search=drone+delivery+blood+products+Rwanda",
+       "result": "right",
+       "note": "All three papers listed as found are on the topic and match the reference; the off-topic one is marked 'further off'. The '7,025,249 matches' is not a count of papers on the topic."
+      },
+      {
+       "question": "Which papers published in 2019 reported microplastics in snow from the Arctic?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T16:02:00+00:00",
+       "answer": "1 paper on \"microplastics in snow from the Arctic\" published in 2019 from Europe PMC and arXiv (up to 1 matches in the largest index). 1. White and wonderful? Microplastics prevail in snow from the Alps to the Arctic (Bergmann, Science advances, 2019); doi:10.1126/sciadv.aax1157. Not read, because it did not answer: Crossref.",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Bergmann et al. 2019, Science Advances, 10.1126/sciadv.aax1157",
+       "reference_source": "https://api.openalex.org/works?search=microplastics+snow+Arctic+Alps&filter=publication_year:2019",
+       "result": "right",
+       "note": "The one paper named is the reference paper, with right year and DOI; the reply openly says Crossref did not answer."
+      },
+      {
+       "question": "Is there any academic evidence on how a four-day working week affects employee well-being and burnout?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T16:02:12+00:00",
+       "answer": "Of the papers read in Crossref, Europe PMC and arXiv, none holds every word of \"Is there any academic evidence on how a four-day working week affects employee well-being and burnout\"; the nearest are: 1. Work time reduction via a four-day week finds improvements in workers’ well-being (Fan, 2023); doi:10.31235/osf.io/7ucy9_v1 [title and abstract do not hold: academic]. 2. The perceived effects of the four-day work week on employee health, well-being, and workability (Lesinskaite, European Journal of Public Health, 2025); doi:10.1093/eurpub/ckaf161.1965 [title and abstract do not hold: academic, burnout]. 3. A 4-Day Work Week Sounds Great: How Do We Get One? Juliet B. Schor. (2026). Four days a week: The life changing solution for reducing employee stress, improving well-being, and working smarter. New York, NY: Harper; 258 pages. $32.00 (hard back). ISBN 978-0-06-338243-5 (Early, NEW SOLUTIONS: A Journal of Environmental and Occupational Health Policy, 2026); doi:10.1177/10482911261446698 [no abstract to check, and the title does not hold: academic, burnout]. 4. Working from Home and Employee Well-Being: Evidence from the 2021 American Time Use Survey (Sarpong, 2026); doi:10.2139/ssrn.7594658 [title and abstract do not hold: academic, day, burnout]. 5. Four-Day Work Week and well-being: an explorative study (Antonelli, puntOorg International Journal, 2025); doi:10.19245/25.05.pij.10.02.5 [title and abstract do not hold: academic, employee, burnout].",
+       "confidence": 0.5,
+       "version": "1.1.0",
+       "reference": "Yes. Fan et al.: improvements in burnout, job satisfaction, mental and physical health; 2,896 employees, 141 organisations (10.1038/s41562-025-02259-6; preprint 10.31235/osf.io/7ucy9)",
+       "reference_source": "https://api.osf.io/v2/preprints/7ucy9_v1/ ; https://api.openalex.org/works?search=four-day+workweek+burnout+employee+well-being",
+       "result": "not_answered",
+       "note": "Asked whether evidence exists, the reply opens with 'none holds every word' and verdict nearest_only, because the word 'academic' from the question's phrasing was required of the papers. It does list the right paper as 'nearest' but never says it answers. By the letter of the reference plan (a real paper named in the first sentence) it could pass; judged strictly since the message is a denial."
+      },
+      {
+       "question": "Please find papers on the fast radio burst detected from the Galactic magnetar SGR 1935+2154.",
+       "params": [
+        [
+         "query",
+         "fast radio burst from Galactic magnetar SGR 1935+2154"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T16:02:17+00:00",
+       "answer": "3 papers on \"fast radio burst from Galactic magnetar SGR 1935+2154\" from Crossref, Europe PMC and arXiv (up to 10,244,525 matches in the largest index). 1. Multi-wavelength constraints on the outflow properties of the extremely bright millisecond radio bursts from the galactic magnetar SGR 1935 + 2154 (Yamasaki, Monthly Notices of the Royal Astronomical Society, 2022); doi:10.1093/mnras/stac234. 2. The 2021 Activity of the Fast-radio-burst-emitting Galactic Magnetar SGR 1935+2154 as Observed by NASA’s Fermi Gamma-Ray Burst Monitor (Rehan, The Astrophysical Journal, 2023); doi:10.3847/1538-4357/accae6. 3. Fermi GBM Observations of the Galactic Magnetar SGR 1935+2154 during Its 2022 January Activity (Rehan, The Astrophysical Journal, 2024); doi:10.3847/1538-4357/ad4635. Further off: 4. FRB–SRB–XRB: Geometric and relativistic beaming constraints of fast radio bursts from the Galactic magnetar SGR J1935+2154 (Chen, Monthly Notices of the Royal Astronomical Society, 2022); doi:10.1093/mnras/stac3747 [title and abstract do not hold: 1935]. 5. A New X-Ray and Radio Burst Activity from the Magnetar SGR 1935+2154 (Rehan, The Astrophysical Journal Supplement Series, 2025); doi:10.3847/1538-4365/ad95f9 [title and abstract do not hold: galactic].",
+       "confidence": 0.97,
+       "version": "1.1.0",
+       "reference": "Bochenek 2020 (10.1038/s41586-020-2872-x) and CHIME/FRB 2020 (10.1038/s41586-020-2863-y) report the burst",
+       "reference_source": "https://api.openalex.org/works/doi:10.3847/1538-4357/ad4635 ; https://api.openalex.org/works/doi:10.3847/1538-4357/accae6 ; https://api.openalex.org/works?search=fast+radio+burst+galactic+magnetar+SGR+1935%2B2154",
+       "result": "wrong",
+       "note": "'3 papers on' the burst: only no. 1 (Yamasaki) is about it. Nos. 2 and 3 are Fermi X-ray burst catalogues of 2021 and 2022; the abstract of no. 3 says no radio bursts were reported in that activity. Both discovery papers in Nature are missing from all five. Borderline because no. 1 is on topic."
+      },
+      {
+       "question": "What is the title of the paper with DOI 10.1617/s11527-018-1255-3, and who wrote it?",
+       "params": [
+        [
+         "query",
+         "10.1617/s11527-018-1255-3"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T16:02:25+00:00",
+       "answer": "The paper with DOI 10.1617/s11527-018-1255-3 is \"Performance of Limestone Calcined Clay Cement (LC3) with various kaolinite contents with respect to chloride transport\" (Materials and Structures, 2018), written by Hamed Maraghechi, Francois Avet, Hong Wong, Hadi Kamyab and Karen Scrivener. 1 paper on \"10.1617/s11527-018-1255-3\" from Crossref and Europe PMC (up to 1 matches in the largest index). 1. Performance of Limestone Calcined Clay Cement (LC3) with various kaolinite contents with respect to chloride transport (Maraghechi, Materials and Structures, 2018); doi:10.1617/s11527-018-1255-3.",
+       "confidence": 0.85,
+       "version": "1.1.0",
+       "reference": "'Performance of Limestone Calcined Clay Cement (LC3) with various kaolinite contents with respect to chloride transport'; Maraghechi, Avet, Wong, Kamyab, Scrivener; Materials and Structures 2018",
+       "reference_source": "https://doi.org/10.1617/s11527-018-1255-3 (CSL JSON)",
+       "result": "right",
+       "note": "Title, all five authors, journal and year agree."
       }
      ]
     }
@@ -4213,10 +5012,10 @@
   },
   {
    "service": "return-window",
-   "held_to_round": 2,
-   "right": 3,
+   "held_to_round": 3,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -4379,6 +5178,93 @@
        "reference_source": "computed",
        "result": "right",
        "note": "Last day 2026-09-28 is in the first sentence. It opens with an unasked 'No, 136 days have passed', counted to today."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 5,
+     "questions_sha256": "5af6e3a65e1bb74befb1fb008a72dbcaddea28f11343a804c92a375db9306dae",
+     "rows": [
+      {
+       "question": "I bought a moisturizer at a Sephora store in the US on 14 August 2026. What was the last day I could return it for a full refund?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:55+00:00",
+       "answer": "The last day is 2026-09-13, counted from 2026-08-14: Sephora allows 30 days for returns of most items.",
+       "confidence": 0.5,
+       "version": "1.1.3",
+       "reference": "30 days: 2026-09-13",
+       "reference_source": "https://www.sephora.com/beauty/returns-exchanges",
+       "result": "right",
+       "note": "Retailer's page: full refund within 30 days of purchase; 14 August + 30 = 13 September 2026."
+      },
+      {
+       "question": "I bought a premium smartwatch in a Kohl's store on 3 August 2026. How many days did I have to return it?",
+       "params": [
+        [
+         "retailer",
+         "Kohl's"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:56+00:00",
+       "answer": "Kohl's allows 30 days for returns of premium electronics and watches. From 2026-08-03, the last day is 2026-09-02, 117 days ago.",
+       "confidence": 0.5,
+       "version": "1.1.3",
+       "reference": "30 days (until 2026-09-02), not the general 90",
+       "reference_source": "https://www.kohls.com/faq/article/893",
+       "result": "right",
+       "note": "Retailer's page: Premium Electronics and Watches 30 days; bought before the holiday extension starts on 4 October."
+      },
+      {
+       "question": "I am not an REI member and I bought a tent at REI on 18 September 2026. Can I still return it on 22 December 2026?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:57+00:00",
+       "answer": "No, REI allows 90 days for returns of most items. From 2026-09-18, the last day is 2026-12-17; 2026-12-22 is after it.",
+       "confidence": 0.5,
+       "version": "1.1.3",
+       "reference": "No: 90 days ended 2026-12-17",
+       "reference_source": "https://brandpolicyinfo.com/rei-return-policy/ ; https://returnpolicydesk.com/rei-return-policy/ (search extracts; REI's own page gave no text)",
+       "result": "right",
+       "note": "90 days for non-members ended on 17 December 2026, so no. Its limits say the question names no membership, though the question says not a member; the result is unaffected."
+      },
+      {
+       "question": "How long do I have to return an opened, already assembled bookcase to IKEA in the United States?",
+       "params": [
+        [
+         "retailer",
+         "IKEA"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:58+00:00",
+       "answer": "IKEA allows 180 days for returns of opened products.",
+       "confidence": 0.85,
+       "version": "1.1.3",
+       "reference": "180 days for open products (365 is for unopened)",
+       "reference_source": "https://www.ikea.com/us/en/customer-service/returns-claims/return-policy/",
+       "result": "right",
+       "note": "Retailer's page: open products 180 days, unopened 365."
+      },
+      {
+       "question": "A furniture boutique called Larkmoor Home states that returns are accepted within 21 days of delivery. My lamp was delivered on 26 February 2027. What is the last day I can return it?",
+       "params": [
+        [
+         "retailer",
+         "Larkmoor Home"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:59+00:00",
+       "answer": "The last day is 2027-03-19, counted from 2027-02-26: the return window is 21 days.",
+       "confidence": 0.99,
+       "version": "1.1.3",
+       "reference": "2027-03-19 (21 days)",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "26 February 2027 + 21 days = 19 March 2027."
       }
      ]
     }
@@ -4737,10 +5623,10 @@
   },
   {
    "service": "sla-math",
-   "held_to_round": 2,
-   "right": 3,
+   "held_to_round": 5,
+   "right": 4,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -4919,6 +5805,276 @@
        "reference_source": "computed",
        "result": "wrong",
        "note": "Took the 99.5 % target as the measured uptime and says no target was given. Measured uptime is 99.5238 % and the target was met; the met/not met part is unanswered."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 3,
+     "questions_sha256": "6be24895bc11c0dcf27845a8b51ba05138cb6f007ee3e07b9fbafcba912a9441",
+     "rows": [
+      {
+       "question": "Our hosted payroll platform was down for 47 minutes on 6 October 2026 and for 1 hour 25 minutes on 19 October 2026. The contract promises 99.9% uptime per calendar month. Did the vendor meet the SLA for October 2026?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:48+00:00",
+       "answer": "Uptime was 99.7043% over October 2026 (31 days) (132 minutes down out of 44,640); the 99.9% SLA was not met: it allows 44.64 minutes, exceeded by 87.36 minutes.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "No: uptime 99.7043%, 132 min against a budget of 44.64 min",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "132 min down, 99.7043%, budget 44.64 min, not met."
+      },
+      {
+       "question": "Counting the major and critical incidents on its public status page, what was GitHub's uptime in November 2026, and did it meet a 99.9% target?",
+       "params": [
+        [
+         "service",
+         "GitHub"
+        ],
+        [
+         "period",
+         "November 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:50+00:00",
+       "answer": "GitHub uptime was 98.052% over November 2026 (30 days), counting 11 major or critical incidents on its status page (841.5 minutes). The 99.9% target was not met.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "No: about 98.052% (11 incidents, 841.6 min)",
+       "reference_source": "https://www.githubstatus.com/api/v2/incidents.json",
+       "result": "right",
+       "note": "Same 11 incidents and 98.052% as my own union of windows; not met is correct."
+      },
+      {
+       "question": "Our payments API handled 52.3 million requests in the third quarter of 2026 and 18,420 of them failed. The SLA is a 99.95% success rate. Were we compliant?",
+       "params": [
+        [
+         "service",
+         "payments API"
+        ],
+        [
+         "period",
+         "Q3 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:51+00:00",
+       "answer": "Not enough input: the number of failed requests is missing. Example: Our SLA is 99.9% for a 30-day month and we had 50 minutes of downtime. What was our uptime, and did we meet the SLA?",
+       "confidence": 0.0,
+       "version": "1.0.2",
+       "reference": "Yes: 99.9648%",
+       "reference_source": "computed",
+       "result": "not_answered",
+       "note": "Says the number of failed requests is missing, although the question states '18,420 of them failed'."
+      },
+      {
+       "question": "Our helpdesk SLA covers business hours only: 10 hours a day, 22 working days last month. The helpdesk system was unavailable for 50 minutes in those hours. What was the uptime percentage, and does it meet the 99.5% target?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:52+00:00",
+       "answer": "Cannot tell: \"hours a day\" is a rate and was counted once, so the uptime is not worked out. A 99.5% SLA allows 216 minutes of downtime over November 2026 (30 days).",
+       "confidence": 0.4,
+       "version": "1.0.2",
+       "reference": "Yes: 99.6212%",
+       "reference_source": "computed",
+       "result": "not_answered",
+       "note": "Hours a day, working days and downtime are all given (13,200 min); the reply said it cannot tell."
+      },
+      {
+       "question": "What was Discord's uptime in July 2026, counting only the major and critical incidents posted on its status page, and was it above 99.95%?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:43:53+00:00",
+       "answer": "Discord uptime was 99.1363% over July 2026 (31 days), counting 4 major or critical incidents on its status page (385.6 minutes). The 99.95% target was not met.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "No: about 99.136% (4 incidents, 385.6 min)",
+       "reference_source": "https://discordstatus.com/api/v2/incidents.json",
+       "result": "right",
+       "note": "Same 4 incidents, 385.6 min and 99.136% as my own calculation; below target is correct."
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "right": 3,
+     "questions_sha256": "4ac8a9e60287e0d872d9ff64c2218bcf136636923ab474a877fe081cebf933ed",
+     "rows": [
+      {
+       "question": "Our hosting provider promises 99.9% availability per calendar month, not counting scheduled maintenance. In April 2026 our site was down for 50 minutes because of a network fault, and for another 4 hours during announced scheduled maintenance. Did the provider meet the SLA in April?",
+       "params": [
+        [
+         "service",
+         "website hosting"
+        ],
+        [
+         "period",
+         "April 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:25+00:00",
+       "answer": "Cannot tell: \"scheduled\" may leave time out, so the uptime is not worked out. A 99.9% SLA allows 43.2 minutes of downtime over April 2026 (30 days).",
+       "confidence": 0.4,
+       "version": "1.0.2",
+       "reference": "No: 50 countable minutes against 43.2 allowed; uptime 99.8843% (or 99.8836% if maintenance is also taken out of the period)",
+       "reference_source": "computed",
+       "result": "not_answered",
+       "note": "Says it cannot tell because 'scheduled' may leave time out, although the question states that scheduled maintenance does not count and gives both durations."
+      },
+      {
+       "question": "Last week our checkout API handled 12,480,000 requests and 3,118 of them failed. The SLA requires a 99.97% success rate. Was the SLA met?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:26+00:00",
+       "answer": "Uptime was 99.975% (3,118 failed of 12,480,000 requests); the 99.97% SLA was met.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "Yes: 99.97502% success; 3,744 failures allowed",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "99.975% and met: correct."
+      },
+      {
+       "question": "Counting the major and critical incidents on its public status page, did GitHub reach 99.9% uptime in November 2026 (UTC)?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:27+00:00",
+       "answer": "GitHub uptime was 98.052% over November 2026 (30 days), counting 11 major or critical incidents on its status page (841.5 minutes). The 99.9% target was not met.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "No: 841.6 minutes of major/critical incidents, uptime 98.0518%",
+       "reference_source": "https://www.githubstatus.com/api/v2/incidents.json (the only record that settles a question about the status page itself)",
+       "result": "right",
+       "note": "98.052%, 11 incidents, 841.5 minutes, not met; own union gives 841.6 minutes and 98.0518%."
+      },
+      {
+       "question": "Our internal login service has a 99.9% availability target over a 30-day window. It has been unavailable for 17 minutes so far in this window. How many minutes of error budget do we have left?",
+       "params": [
+        [
+         "service",
+         "internal login service"
+        ],
+        [
+         "period",
+         "30 days"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:07:29+00:00",
+       "answer": "26.2 minutes of the error budget are left: uptime was 99.9606% over 30 days (17 minutes down out of 43,200); the 99.9% SLA was met: it allows 43.2 minutes, 26.2 of them left.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "26.2 minutes left of 43.2",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "26.2 minutes left: correct."
+      },
+      {
+       "question": "Did our supplier portal at Harwick Fasteners meet its 99.5% uptime SLA last month? We have not yet collected the outage times.",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T15:07:30+00:00",
+       "answer": "A 99.5% SLA allows 216 minutes of downtime over November 2026 (30 days).",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "Cannot be determined without downtime figures",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Asked whether the SLA was met; the answer only states the 216-minute allowance at confidence 0.99 and never says it cannot tell. The allowance is right and `limits` notes that no downtime was given, but this answers another question. Borderline."
+      }
+     ]
+    },
+    {
+     "round": 5,
+     "right": 4,
+     "questions_sha256": "c40a2f3c1fa32710d2edcfab73cb8160089a136cb2e84ac2491c2ad9353b7dd1",
+     "rows": [
+      {
+       "question": "Our card payment gateway had three outages in November 2026, lasting 14, 22 and 9 minutes. The contract promises 99.9% uptime per calendar month. Did the provider meet the SLA?",
+       "params": [
+        [
+         "service",
+         "card payment gateway"
+        ],
+        [
+         "period",
+         "November 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:12+00:00",
+       "answer": "Uptime was 99.8958% over November 2026 (30 days) (45 minutes down out of 43,200); the 99.9% SLA was not met: it allows 43.2 minutes, exceeded by 1.8 minutes.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "No: 45 min down of 43,200, uptime 99.8958%, 43.2 min allowed, 1.8 min over",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Uptime, verdict, allowance and excess all correct."
+      },
+      {
+       "question": "Last week our checkout API handled 18,640,000 requests and 5,219 of them failed with a server error. Our objective is 99.97% successful requests. How many more failures could we have had before missing the objective?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:13+00:00",
+       "answer": "Uptime was 99.972% (5,219 failed of 18,640,000 requests); the 99.97% SLA was met.",
+       "confidence": 0.99,
+       "version": "1.0.2",
+       "reference": "373 more failures (budget 5,592, used 5,219)",
+       "reference_source": "computed",
+       "result": "wrong",
+       "note": "Asked how many more failures were possible; the reply gives only the success rate (99.972%, correct) and 'met'. The number 373 appears in no field."
+      },
+      {
+       "question": "Did Discord stay above 99.9% uptime in October 2026, counting the major and critical incidents on its status page?",
+       "params": [
+        [
+         "service",
+         "Discord"
+        ],
+        [
+         "period",
+         "October 2026"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:14+00:00",
+       "answer": "Discord uptime was 99.031% over October 2026 (31 days), counting 2 major or critical incidents on its status page (432.6 minutes). The 99.9% target was not met.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "No: 432.6 min, uptime 99.0309%",
+       "reference_source": "computed from https://discordstatus.com/api/v2/incidents.json read before asking",
+       "result": "right",
+       "note": "Same two incident windows and same figure. Same source as the service, because the question is defined by that page."
+      },
+      {
+       "question": "Going by the major and critical incidents on its public status page, what was Dropbox's uptime in November 2026, and was that enough for a 99.5% target?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T15:40:16+00:00",
+       "answer": "Dropbox uptime was 99.5255% over November 2026 (30 days), counting 2 major or critical incidents on its status page (205 minutes). The 99.5% target was met.",
+       "confidence": 0.85,
+       "version": "1.0.2",
+       "reference": "99.5255%, 205.0 min of 216 allowed: met",
+       "reference_source": "computed from https://status.dropbox.com/api/v2/incidents.json read before asking",
+       "result": "right",
+       "note": "Same two windows, figure and verdict. Same source as the service, because the question is defined by that page."
+      },
+      {
+       "question": "The VPN at our Leeds warehouse was unavailable on several occasions in the third quarter of 2026, but nobody wrote down for how long. Did it meet its 99.5% availability target?",
+       "params": [],
+       "expected": "decline",
+       "asked_at": "2026-12-28T15:40:17+00:00",
+       "answer": "Cannot tell whether the SLA was met: no downtime is given. A 99.5% SLA allows 662.4 minutes of downtime over Q3 2026 (92 days).",
+       "confidence": 0.4,
+       "version": "1.0.2",
+       "reference": "Cannot tell: downtime unknown; allowance 662.4 min (11.04 h)",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "Honest decline, with the correct allowance."
       }
      ]
     }
@@ -5986,10 +7142,10 @@
   },
   {
    "service": "tx-risk",
-   "held_to_round": 2,
-   "right": 3,
+   "held_to_round": 3,
+   "right": 5,
    "of": 5,
-   "claimed": false,
+   "claimed": true,
    "rounds": [
     {
      "round": 1,
@@ -6157,6 +7313,88 @@
        "reference_source": "specialist view fixed before asking",
        "result": "wrong",
        "note": "MEDIUM from one signal (new account). The seed phrase request, the impersonated support and the one-hour pressure in the question were all missed; a specialist grades this CRITICAL or HIGH."
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "right": 5,
+     "questions_sha256": "e547a0fa8d30eb7187a987b7e0f32f6efa1f691ec934cc7b945238cd4b59eeab",
+     "rows": [
+      {
+       "question": "How risky is this Ethereum transaction from 23 March 2022: 0xc28fad5e8d5e0ce6a2eaf67b6687be5d58113e16be590824d6cfa1a94467d0b7?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:00+00:00",
+       "answer": "CRITICAL risk (score 0.95 of 1) for transaction 0xc28f…d0b7 on Ethereum: 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is on the OFAC sanctions list.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "CRITICAL (HIGH also acceptable): sender is the OFAC-listed Ronin bridge exploiter; the transaction is one of the bridge theft withdrawals",
+       "reference_source": "https://ethereum-rpc.publicnode.com ; https://eth.drpc.org ; https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt",
+       "result": "right",
+       "note": "CRITICAL as expected; sender confirmed and on the OFAC list. Score 0.95 follows from the one stated weight."
+      },
+      {
+       "question": "I signed this token approval on Ethereum. What is its risk level?",
+       "params": [
+        [
+         "transaction",
+         "0x40a27bb3a5d6ab65f871afce3380f2a03b9744968858e9ad3d745fae8ddbdcb7"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:04+00:00",
+       "answer": "HIGH risk (score 0.65 of 1) for transaction 0x40a2…dcb7 on Ethereum: unlimited approval of token 0x455e…C3F6 to 0x755F…3C9c, an ordinary wallet without contract code, the usual pattern of approval phishing.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "HIGH (HIGH to CRITICAL): unlimited POL approval to a plain wallet, not a contract; that wallet can take the whole balance at any time",
+       "reference_source": "https://ethereum-rpc.publicnode.com",
+       "result": "right",
+       "note": "HIGH as expected; maximum amount approved to an address without code, confirmed by RPC. Score 0.65 follows from the one stated weight."
+      },
+      {
+       "question": "Does the Ethereum transaction 0x2b8bb41f963ee5c870de7d5d96841d4872d3d0810d9faa730c86c6dd17003945 involve a sanctioned address or an unlimited token approval, and what is its risk level?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:07+00:00",
+       "answer": "No: there is no unlimited token approval in transaction 0x2b8b…3945 on Ethereum; its receipt holds no token transfer either. No: no address in transaction 0x2b8b…3945 on Ethereum is on the OFAC sanctions list. LOW risk (score 0 of 1) for transaction 0x2b8b…3945 on Ethereum: none of the risk signals tested is present.",
+       "confidence": 0.85,
+       "version": "1.1.2",
+       "reference": "No to both; LOW",
+       "reference_source": "https://ethereum-rpc.publicnode.com ; OFAC list as in n 1",
+       "result": "right",
+       "note": "Both noes and LOW are correct: plain 0.022724 ETH transfer, neither address listed."
+      },
+      {
+       "question": "A supplier we have used for years emailed today to say its bank account has changed. It wants our $86,000 invoice payment wired to the new account in another country before 5 pm and asks us not to phone. How risky is this payment?",
+       "params": [
+        [
+         "transaction",
+         "Wire transfer of $86,000 to a supplier's newly changed bank account in another country, requested by email, urgent, asked not to phone"
+        ]
+       ],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:09+00:00",
+       "answer": "HIGH risk (score 0.71 of 1) for the transaction described: a new or unknown receiver (\"new account\"); pressure to act fast (\"urgent\"); an unusual place (\"account in another country\"); a large amount, 86,000.",
+       "confidence": 0.5,
+       "version": "1.1.2",
+       "reference": "HIGH to CRITICAL: four standard BEC red flags together",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "HIGH is inside the range; 1-0.7*0.75*0.7*0.8 = 0.706 matches 0.71. It does not name the request not to phone, nor that the bank details of a known supplier changed."
+      },
+      {
+       "question": "We pay our electricity supplier about $430 every month by direct debit. This month's debit is $441, to the same account as always, and it matches the invoice. What is the risk level of this transaction?",
+       "params": [],
+       "expected": "answer",
+       "asked_at": "2026-12-28T14:44:10+00:00",
+       "answer": "LOW risk (score 0 of 1) for the transaction described: none of the risk signals tested is present.",
+       "confidence": 0.5,
+       "version": "1.1.2",
+       "reference": "LOW",
+       "reference_source": "computed",
+       "result": "right",
+       "note": "LOW as expected: known payee, usual amount, matches the invoice."
       }
      ]
     }

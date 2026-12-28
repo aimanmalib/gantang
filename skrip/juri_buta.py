@@ -71,7 +71,8 @@ def build(folders, cfg):
     services = [{"service": name, "held_to_round": last[name], "right": held[last[name] - 1][name]["right"], "of": cfg["questions"],
                  "claimed": held[last[name] - 1][name]["right"] >= cfg["needed"],
                  "rounds": [{"round": number, **found[name]} for number, found in enumerate(held, 1) if name in found]} for name in sorted(last)]
-    return {"method": cfg["method"], "needed": cfg["needed"], "rounds": [{"round": number, **summed(found)} for number, found in enumerate(held, 1)],
+    return {"method": cfg["method"], "needed": cfg["needed"], "titles_seen_from_round": cfg["titles_seen_from_round"],
+            "rounds": [{"round": number, **summed(found)} for number, found in enumerate(held, 1)],
             "services_passed": sum(one["claimed"] for one in services), "not_claimed": [one["service"] for one in services if not one["claimed"]], "services": services}
 
 

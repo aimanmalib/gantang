@@ -985,3 +985,20 @@ On 28 December 2026 the gate was stopped twice at a limit of 900 seconds on a cr
   every time and still fails.
 - **The gate stops at the first red test** and names it.
 - **Two readers in the answer path are faster and give the same result:** the search for sentence ends and the search for protocol names. Old and new were compared on 53,904 and 6,303 texts without a difference.
+
+## D76. A blind check decides which services are claimed
+
+Every test in this repository was written by somebody who had seen the code. So separate review sessions were given only the name, the intents and the public description of each service. They wrote five new questions for each, froze them
+with a SHA-256, asked each once at the public address, and compared the answer with a reference they had worked out or looked up.
+
+- **The limit is four of five.** A service below it is repaired and gets five new questions in the next round, written by another session. One that stays below is named in the README and in `not_claimed` of the record.
+- **Strict on purpose.** The first sentence has to hold the fact asked for. A right figure in the second sentence was counted as wrong, because a caller, and the node, may read no further.
+- **Every round stays in the record.** Six rounds on 28 December 2026: 182 of 260 right with 25 services below the limit, then 99 of 125, 29 of 40, 8 of 15, 6 of 10 and 3 of 5. The later rounds asked only services that were still below.
+- **Not fully blind.** The reviewers of rounds 3 to 6 reported that their sessions had been shown the titles of recent commits and an index of notes before they began. They said they did not use them; the record and the README say so all the same.
+- **When it stops.** Asking until a service passes would measure patience, not the service. `paper-search` was at 1, 1, 2 and 3 of five in its last four rounds and stays below the limit; what the sixth round found was repaired but not
+  asked again. `malware-hash` got no more questions after round 3, because nothing in it was changed: two open registries do not hold most published hashes, and it says so.
+- **What it found.** The same few faults, in many services: a name or figure in the question that was not read ("The Home Depot", "36 cases of 24"); "No" where nothing had been checked (a hash that the registry does not hold, a test run
+  without an earlier one); a past day answered with the value of now; and a correct answer that opened with another fact than the one asked. The worst was an all-clear from `sanctions-screen`, which had looked up
+  "Russian shipping company Sovcomflot" as the name.
+- **Classes are repaired, not sentences.** Each repair has tests with other names and figures. The descriptors on chain do not change, so no registration is updated.
+- **Not used as material.** The questions are ours and are in the record. None is offered to the network's question pool, and none came from it.
