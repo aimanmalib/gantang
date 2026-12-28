@@ -1,23 +1,22 @@
 {
- "read_at": "2026-12-28T02:07:35+00:00",
+ "read_at": "2026-12-28T03:26:45+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
- "active_on_node_list": 45,
+ "active_on_node_list": 47,
  "counts": {
-  "registered": 50,
-  "active": 45,
-  "waiting": 2,
+  "registered": 51,
+  "active": 47,
+  "waiting": 1,
   "refused": 3,
-  "claimed_pairs": 49,
+  "claimed_pairs": 51,
   "pairs_by_test": {
-   "approved": 26,
-   "inconclusive": 21,
-   "queued": 2
+   "approved": 28,
+   "inconclusive": 22,
+   "queued": 1
   }
  },
  "waiting": {
-  "mail-auth": "7259 pending",
-  "return-window": "7264 pending"
+  "storm-alert": "7422 pending"
  },
  "units": [
   {
@@ -38,9 +37,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 291,
+      "epoch": 292,
       "skor": 0,
-      "masa": "2026-12-27T19:24:49.515174Z"
+      "masa": "2026-12-28T02:33:05.089126Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/bin-stock.json",
@@ -334,9 +333,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0,
-      "masa": "2026-12-27T21:21:32.623263Z"
+      "epoch": 292,
+      "skor": 0.1101,
+      "masa": "2026-12-28T02:18:31.344747Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dependency-cve.json",
@@ -410,9 +409,9 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0,
-      "masa": "2026-12-27T18:40:51.605577Z"
+      "epoch": 292,
+      "skor": 0.9899,
+      "masa": "2026-12-28T02:10:57.918696Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dns-records.json",
@@ -874,9 +873,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 291,
-      "skor": 0.9876,
-      "masa": "2026-12-27T19:10:11.095718Z"
+      "epoch": 292,
+      "skor": 0.5,
+      "masa": "2026-12-28T03:00:14.323079Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/ip-location.json",
@@ -925,6 +924,40 @@
        {
         "judge": "adapter 1585",
         "passed": 9,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "7259",
+   "nama": "mail-auth",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "EMAIL_SECURITY_GENERAL"
+   ],
+   "why_distinct": "Reads the records that stop others from sending mail in a domain's name. How it is worked out: lookup_ok = DNS status NOERROR for the record asked; SPF terms that query DNS counted through every include against the limit of 10; DMARC tags at _dmarc; DKIM keys at the listed selectors. Read from: Cloudflare and Google public resolvers (DNS over HTTPS).",
+   "access_url": "https://gantang.aimanmalib.com/m/mail-auth",
+   "pasangan": [
+    {
+     "intent": "EMAIL_SECURITY_GENERAL",
+     "ujian_nod": "approved",
+     "lulus": 3,
+     "dinilai": 4,
+     "ditanya": 4,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/mail-auth.json",
+      "checked_at": "2026-12-26T23:52:32Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
+      "judges": [
+       {
+        "judge": "adapter 947",
+        "passed": 10,
         "total": 10
        }
       ]
@@ -1205,6 +1238,40 @@
    ]
   },
   {
+   "id": "7264",
+   "nama": "return-window",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "RETURN_POLICY_VERIFY_GENERAL"
+   ],
+   "why_distinct": "Quotes the shop's own policy and works out the last day to return. How it is worked out: the window the retailer's own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window. Read from: return-policy pages of 40 retailers, quoted with address and date; dates in the question.",
+   "access_url": "https://gantang.aimanmalib.com/m/return-window",
+   "pasangan": [
+    {
+     "intent": "RETURN_POLICY_VERIFY_GENERAL",
+     "ujian_nod": "inconclusive",
+     "lulus": 0,
+     "dinilai": 0,
+     "ditanya": 0,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/return-window.json",
+      "checked_at": "2026-12-26T23:00:30Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "7326",
    "nama": "route-eta",
    "keadaan": "rejected",
@@ -1370,9 +1437,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 291,
+      "epoch": 292,
       "skor": 0,
-      "masa": "2026-12-27T20:39:57.160115Z"
+      "masa": "2026-12-28T02:37:01.147968Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/test-regression.json",
@@ -1489,9 +1556,9 @@
      "dinilai": 2,
      "ditanya": 2,
      "skor_epoch": {
-      "epoch": 291,
+      "epoch": 292,
       "skor": 1,
-      "masa": "2026-12-27T20:37:17.657301Z"
+      "masa": "2026-12-28T02:52:59.4062Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tls-cert.json",
@@ -1603,9 +1670,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 291,
+      "epoch": 292,
       "skor": 0,
-      "masa": "2026-12-27T21:17:43.43245Z"
+      "masa": "2026-12-28T03:19:24.657637Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tvl.json",
@@ -1662,10 +1729,10 @@
     },
     {
      "intent": "CRYPTO_TRANSFER_VERIFY_GENERAL",
-     "ujian_nod": "queued",
-     "lulus": 0,
-     "dinilai": 0,
-     "ditanya": 0,
+     "ujian_nod": "approved",
+     "lulus": 2,
+     "dinilai": 3,
+     "ditanya": 3,
      "skor_epoch": {
       "epoch": 292,
       "skor": 0,
@@ -1929,9 +1996,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 291,
+      "epoch": 292,
       "skor": 0,
-      "masa": "2026-12-27T18:36:56.435974Z"
+      "masa": "2026-12-28T02:42:35.889221Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/weather.json",

@@ -709,3 +709,4 @@
 - 18 faults put into copies, one at a time, each turned a test red. The unchanged copy stayed green.
 - Released from commit 768ffe5. `storm-alert` was registered as 7422 at 03:15 UTC, transaction `0xda3b01ac86ed6daa30701cb3ebe1c82e3b26f05bcee0a200e2a52434e5b73c12`. Its own check before that: 19 of 19 cases, 95% of
   30 timed requests within 2.07 s. The full gate passed off the host (4,913 tests), and the ten deploy tests on it.
+- Inventory read again at 03:26 UTC: 51 registered, 47 active, 1 waiting (`storm-alert`), 3 refused.

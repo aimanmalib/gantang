@@ -9,7 +9,7 @@
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <!-- figures:headline -->
-50 small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.
+51 small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.
 
 Every reply gives the method and what the answer leaves out. A reply read from a record also names the source and the time it was read.
 <!-- /figures -->
@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 28 December 2026, 02:07 UTC the public node reported 50 registrations from my wallet: 45 active, 2 waiting for a decision and 3 refused. The node tests each service with its own questions. 26 pairs of service and intent passed. For 21 more the node wrote "inconclusive" with 0 questions asked, and 2 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 28 December 2026, 03:26 UTC the public node reported 51 registrations from my wallet: 47 active, 1 waiting for a decision and 3 refused. The node tests each service with its own questions. 28 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 1 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -67,7 +67,7 @@ On 28 December 2026, 02:07 UTC the public node reported 50 registrations from my
 | **`invoice-match`**<br>Compares an invoice with the ledger and the credit notes, and puts a figure on every difference. | `INVOICE_LEDGER_RECONCILE_GENERAL` | [7138](https://devnode.telegraphprotocol.com/api/miners/7138/validation) | approved, 5 of 5 | 24 of 24 cases; adapter 1442 10/10, foundation 10/10 |
 | **`ip-location`**<br>Gives the place, network and operator of an address. | `IP_GEOLOCATION_GENERAL` | [7172](https://devnode.telegraphprotocol.com/api/miners/7172/validation) | inconclusive, 0 asked | 11 of 11 cases; adapter 1883 10/10 |
 | **`macro-print`**<br>Gives a country's figure for a year, with the date it was released. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | approved, 3 of 4 | 11 of 11 cases; adapter 1585 9/10 |
-| **`mail-auth`**<br>Reads the records that stop others from sending mail in a domain's name. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | waiting | 14 of 14 cases; adapter 947 10/10 |
+| **`mail-auth`**<br>Reads the records that stop others from sending mail in a domain's name. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | approved, 3 of 4 | 14 of 14 cases; adapter 947 10/10 |
 | **`malware-hash`**<br>Looks up a file's hash in two malware registries. | `MALWARE_DETECTION_HASH` | [7298](https://devnode.telegraphprotocol.com/api/miners/7298/validation) | approved, 2 of 2 | 12 of 12 cases; foundation 10/10 |
 | **`paper-search`**<br>Merges three indexes of research papers and removes doubles. | `ACADEMIC_SEARCH_GENERAL` | [7183](https://devnode.telegraphprotocol.com/api/miners/7183/validation) | inconclusive, 0 asked | 11 of 11 cases; adapter 1197 10/10 |
 | **`patch-check`**<br>Reads the recorded test results of a change; it never runs the code. | `CODE_PATCH_VERIFY_GENERAL` | [7144](https://devnode.telegraphprotocol.com/api/miners/7144/validation) | inconclusive, 0 asked | 22 of 22 cases; foundation 10/10, adapter 1557 10/10 |
@@ -75,11 +75,12 @@ On 28 December 2026, 02:07 UTC the public node reported 50 registrations from my
 | **`po-check`**<br>Holds an order against the record: number, vendor, total, status and limits. | `PURCHASE_ORDER_VERIFY_GENERAL` | [7143](https://devnode.telegraphprotocol.com/api/miners/7143/validation) | approved, 4 of 4 | 13 of 13 cases; adapter 1480 8/10, foundation 10/10 |
 | **`product-code`**<br>Checks the digits of a barcode, book, phone or vehicle number, and looks for recalls. | `PRODUCT_AUTHENTICITY_GENERAL` | [7174](https://devnode.telegraphprotocol.com/api/miners/7174/validation) | inconclusive, 0 asked | 15 of 15 cases; adapter 1049 8/10 |
 | **`reserve-ratio`**<br>Reads the reserve attested for an asset and compares it with the supply. | `ASSET_RESERVE_ATTESTATION_GENERAL` | [7256](https://devnode.telegraphprotocol.com/api/miners/7256/validation) | approved, 4 of 5 | 15 of 15 cases; adapter 1446 10/10 |
-| **`return-window`**<br>Quotes the shop's own policy and works out the last day to return. | `RETURN_POLICY_VERIFY_GENERAL` | [7264](https://devnode.telegraphprotocol.com/api/miners/7264/validation) | waiting | 15 of 15 cases; foundation 10/10 |
+| **`return-window`**<br>Quotes the shop's own policy and works out the last day to return. | `RETURN_POLICY_VERIFY_GENERAL` | [7264](https://devnode.telegraphprotocol.com/api/miners/7264/validation) | inconclusive, 0 asked | 15 of 15 cases; foundation 10/10 |
 | **`route-eta`**<br>Gives the distance and driving time between two places. | `ROUTE_ETA_GENERAL` | [7326](https://devnode.telegraphprotocol.com/api/miners/7326/validation) | refused, 1 of 5 | 27 of 27 cases; adapter 1102 14/15 |
 | **`sanctions-screen`**<br>Compares a name with the US, EU, UK and UN lists. | `SANCTIONS_SCREENING_MATCH_GENERAL` | [7169](https://devnode.telegraphprotocol.com/api/miners/7169/validation) | inconclusive, 0 asked | 15 of 15 cases; adapter 1982 9/10 |
 | **`shipment-delay`**<br>Gives the chance of missing a deadline from the slack and the named risks. | `SHIPMENT_DELAY_RISK_GENERAL` | [7147](https://devnode.telegraphprotocol.com/api/miners/7147/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1641 9/10 |
 | **`sla-math`**<br>Works out uptime, the downtime allowed and the minutes over it. | `SLA_COMPLIANCE_GENERAL` | [7263](https://devnode.telegraphprotocol.com/api/miners/7263/validation) | approved, 3 of 5 | 13 of 13 cases; adapter 1795 9/10 |
+| **`storm-alert`**<br>Scores wind, rain, thunder and US warnings for a place, on a past day or ahead. | `STORM_ALERT_GENERAL` | [7422](https://devnode.telegraphprotocol.com/api/miners/7422/validation) | waiting | 19 of 19 cases; adapter 1010 9/10 |
 | **`test-regression`**<br>Compares two runs test by test and names what broke. | `REGRESSION_VERIFY_GENERAL` | [7145](https://devnode.telegraphprotocol.com/api/miners/7145/validation) | inconclusive, 0 asked | 14 of 14 cases; foundation 9/10, adapter 1429 8/10 |
 | **`text-overlap`**<br>Measures how much of one text stands word for word in another. | `PLAGIARISM_DETECTION_GENERAL` | [7176](https://devnode.telegraphprotocol.com/api/miners/7176/validation) | inconclusive, 0 asked | 11 of 11 cases; adapter 1476 10/10 |
 | **`threat-ip`**<br>Names the blocklists that hold an address and the attacks reported. | `THREAT_IP_REPUTATION_GENERAL` | [7270](https://devnode.telegraphprotocol.com/api/miners/7270/validation) | inconclusive, 0 asked | 13 of 13 cases; foundation 10/10 |
@@ -87,7 +88,7 @@ On 28 December 2026, 02:07 UTC the public node reported 50 registrations from my
 | **`token-supply`**<br>Reads the total supply at a numbered block and the burned part beside it. | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | [7149](https://devnode.telegraphprotocol.com/api/miners/7149/validation) | approved, 5 of 5 | 15 of 15 cases; adapter 1070 10/10 |
 | **`travel-disruption`**<br>Reads ground stops at US airports and the status of London lines. | `TRAVEL_DISRUPTION_GENERAL` | [7265](https://devnode.telegraphprotocol.com/api/miners/7265/validation) | inconclusive, 0 asked | 12 of 12 cases; foundation 8/10 |
 | **`tvl`**<br>Gives the value held in a protocol, chain or pool, today or on a past day. | `TVL_LOOKUP_GENERAL` | [7267](https://devnode.telegraphprotocol.com/api/miners/7267/validation) | approved, 4 of 5 | 17 of 17 cases; adapter 1014 9/10 |
-| **`tx-receipt`**<br>Says whether a transaction went through, what it moved and what it cost. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | approved, 3 of 4<br>queued | 14 of 14 cases; foundation 10/10 |
+| **`tx-receipt`**<br>Says whether a transaction went through, what it moved and what it cost. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | approved, 3 of 4<br>approved, 2 of 3 | 14 of 14 cases; foundation 10/10 |
 | **`url-lists`**<br>Looks a link up in six lists and gives the age of its domain. | `URL_SAFE_GENERAL` | [7268](https://devnode.telegraphprotocol.com/api/miners/7268/validation) | refused, 0 of 4 | 13 of 13 cases; adapter 1790 10/10 |
 | **`validator-duty`**<br>Reads the status, balance and penalties of an Ethereum validator. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | approved, 3 of 3 | 11 of 11 cases; adapter 1089 9/10 |
 | **`vendor-check`**<br>Tests the VAT number, the registered name and the sanctions lists. | `VENDOR_VERIFY_GENERAL` | [7180](https://devnode.telegraphprotocol.com/api/miners/7180/validation) | inconclusive, 0 asked | 12 of 12 cases; adapter 1432 9/10 |
@@ -136,7 +137,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 50 services have 723 test cases, and at the last check 723 came out right. Those checks ran between 25 December 2026, 21:47 and 28 December 2026, 00:45 UTC. For 36 services only an adapter judged the wording, not the foundation model.
+Together the 51 services have 742 test cases, and at the last check 742 came out right. Those checks ran between 25 December 2026, 21:47 and 28 December 2026, 03:15 UTC. For 37 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is
