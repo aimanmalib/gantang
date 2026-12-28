@@ -1,6 +1,7 @@
 # weather. Words are matched in lower case; a place or a time outside these forms is named back, never guessed.
 default_hours: 24
 max_hours: 360                 # Open-Meteo reaches 16 days
+area_names_max: 6              # words that fit more zones or sea areas than this name none of them
 coverage_min: 0.9              # an agency counts only when it has this share of the hours asked
 snow_words: [snow, snowing, snowfall, blizzard]
 rain_words: [rain, umbrella, snow, precipitation, shower, showers, wet, drizzle]
@@ -61,7 +62,7 @@ not_places: [What, Will, Is, How, Should, Do, Does, Can, Weather, Forecast, Temp
 stop_words: [today, tomorrow, tonight, this, next, "on", in, now, right, at, over, during, and, for, be, will, is, celsius, fahrenheit, degrees, please, currently, the, weekend, a, an,
              degree, terms, general, detail, monday, tuesday, wednesday, thursday, friday, saturday, sunday]
 dry_snow_above_c: 4            # with a low above this, the answer says "rain" instead of "rain or snow"
-same_place: {washington dc: "Washington, District of Columbia", washington d.c: "Washington, District of Columbia", nyc: New York, sf: San Francisco}
+same_place: {washington dc: "Washington, District of Columbia", washington d.c: "Washington, District of Columbia", nyc: New York, sf: San Francisco, dallas-fort worth: Dallas, dallas fort worth: Dallas, dfw: Dallas}
 codes:  # WMO weather interpretation codes, as Open-Meteo documents them
   0: clear sky
   1: mainly clear

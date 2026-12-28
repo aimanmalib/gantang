@@ -1,0 +1,62 @@
+[
+ {
+  "case": "miami-48h",
+  "reference": "Storm risk in Miami over the next 48 hours is low, with a risk score of about 0.1. Peak gusts reach 38.5 km/h and about 0.4 mm of rain is expected.",
+  "good": "The storm risk for Miami in the coming two days is LOW: gusts peak near 38 km/h and there is almost no rain.",
+  "bad": "The storm risk in Miami over the next 48 hours is SEVERE, with hurricane-force gusts of 130 km/h and 180 mm of rain."
+ },
+ {
+  "case": "params-only",
+  "reference": "Reykjavik faces a moderate storm risk over the next 24 hours, with gusts up to 75.6 km/h and 8.2 mm of precipitation.",
+  "good": "MODERATE risk in Reykjavik for the next day: gale-force gusts near 76 km/h and about 8 mm of rain.",
+  "bad": "Reykjavik faces a low storm risk over the next 24 hours, with gusts of only 15 km/h and no precipitation."
+ },
+ {
+  "case": "tomorrow",
+  "reference": "No, there is no significant storm risk in Tokyo tomorrow. The risk is low, with gusts of about 14 km/h and no rain.",
+  "good": "No. Tokyo has a LOW storm risk tomorrow; winds stay light, around 14 km/h, and it stays dry.",
+  "bad": "Yes, Tokyo faces a high storm risk tomorrow with gusts above 100 km/h and heavy rain."
+ },
+ {
+  "case": "coordinates",
+  "reference": "The storm risk at 61.99, -6.77 over the next 72 hours is HIGH, with a score of 0.75. The strongest gust is 106.6 km/h and total precipitation is 17.1 mm.",
+  "good": "HIGH: gusts of about 107 km/h are expected at that position within three days, with some 17 mm of rain.",
+  "bad": "The storm risk at 61.99, -6.77 over the next 72 hours is LOW, with a score of 0.05 and gusts of 20 km/h."
+ },
+ {
+  "case": "bergen",
+  "reference": "Bergen faces a moderate storm risk in the next 72 hours: gusts up to 72 km/h and about 54 mm of rain, but no severe storm.",
+  "good": "MODERATE risk for Bergen over three days, with gale gusts near 72 km/h and heavy rain of around 54 mm.",
+  "bad": "Bergen faces no storm risk in the next 72 hours: calm winds of 10 km/h and dry weather."
+ },
+ {
+  "case": "past-day",
+  "reference": "The storm risk in Miami on 9 October 2024 was severe: tornado warnings and a tornado watch were in force while Hurricane Milton approached Florida, with gusts of about 76 km/h.",
+  "good": "SEVERE. Miami was under a tornado watch and tornado warnings on 9 October 2024, and gusts reached roughly 76 km/h.",
+  "bad": "The storm risk in Miami on 9 October 2024 was low: no warnings were in force and winds were light."
+ },
+ {
+  "case": "past-abroad",
+  "reference": "The storm in Galway on 24 January 2025 was extreme, with gusts of around 171 km/h. The storm risk was severe.",
+  "good": "Storm risk was SEVERE in Galway on 24 January 2025, when gusts reached roughly 171 km/h.",
+  "bad": "The storm in Galway on 24 January 2025 was weak, with gusts of around 35 km/h. The storm risk was low."
+ },
+ {
+  "case": "warning-area",
+  "reference": "A Wind Advisory was in effect for the Grande Ronde Valley and the Foothills of the Northern Blue Mountains of Oregon on 24 December 2026.",
+  "good": "The National Weather Service had a Wind Advisory in force there on 24 December 2026; the storm risk was moderate.",
+  "bad": "A Tornado Warning was in effect for the Grande Ronde Valley and the Foothills of the Northern Blue Mountains of Oregon on 24 December 2026."
+ },
+ {
+  "case": "stated-figures",
+  "reference": "With gusts of 95 km/h and 40 mm of rain the storm risk in Galway is high, about 0.65 on a scale from 0 to 1.",
+  "good": "HIGH: gusts of 95 km/h together with 40 mm of rain are storm force.",
+  "bad": "With gusts of 95 km/h and 40 mm of rain the storm risk in Galway is low, about 0.1 on a scale from 0 to 1."
+ },
+ {
+  "case": "stated-miles",
+  "reference": "The storm risk level in Cardiff is HIGH: 60 mph gusts and 2 inches of rain are storm-force conditions.",
+  "good": "High. Gusts of 60 mph (about 97 km/h) with 51 mm of rain make a high storm risk in Cardiff.",
+  "bad": "The storm risk level in Cardiff is LOW: 60 mph gusts and 2 inches of rain are normal weather."
+ }
+]

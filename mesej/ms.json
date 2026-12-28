@@ -288,7 +288,7 @@
   },
   "storm-alert": {
    "title": "Amaran ribut",
-   "does": "Memberi skor angin, hujan dan guruh bagi jam yang mendatang."
+   "does": "Memberi skor angin, hujan, guruh dan amaran AS bagi satu tempat, pada hari lalu atau akan datang."
   },
   "port-congestion": {
    "title": "Kesesakan pelabuhan",

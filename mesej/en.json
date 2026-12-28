@@ -288,7 +288,7 @@
   },
   "storm-alert": {
    "title": "Storm alert",
-   "does": "Scores wind, rain and thunder over the hours ahead."
+   "does": "Scores wind, rain, thunder and US warnings for a place, on a past day or ahead."
   },
   "port-congestion": {
    "title": "Port congestion",

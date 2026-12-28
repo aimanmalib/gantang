@@ -84,6 +84,10 @@ probes:
     source: met-norway
     query: lat=64.14&lon=-21.94
     expect: timeseries
+  iem-warnings:
+    source: iem-warnings
+    query: lat=25.77&lon=-80.19&sdate=2024-10-09&edate=2024-10-10
+    expect: Tornado Watch
   nws:
     source: nws
     path: /points/40.71,-74.01

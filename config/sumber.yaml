@@ -73,6 +73,10 @@ sources:
     label: US National Weather Service forecast
     url: https://api.weather.gov
     cache_s: 3600
+  iem-warnings:   # storm-alert: warnings of the past
+    label: Iowa Environmental Mesonet archive of US National Weather Service warnings
+    url: https://mesonet.agron.iastate.edu/json/vtec_events_bypoint.py
+    cache_s: 86400
   metar:
     label: Aviation Weather Center METAR observations (NOAA)
     url: https://aviationweather.gov/api/data/metar

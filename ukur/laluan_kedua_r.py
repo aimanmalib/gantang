@@ -33,25 +33,60 @@ def curve(points, value):
     return points[below] + share * (points[above] - points[below])
 
 
+STORMY = "storm|hurricane|tornado|typhoon|wind|gale|flood|blizzard|squall|small craft|marine warning|hazardous seas"
+LEAST = {"tornado warning": 85, "hurricane warning": 85, "warning": 60, "watch": 35, "advisory": 35}   # first match counts
+
+
+def grade(points):
+    level = "LOW" if points < 30 else "MODERATE" if points < 60 else "HIGH" if points < 80 else "SEVERE"
+    return {"risk_score": round(float(points) / 100, 2), "risk_level": level}
+
+
+def past_events(recording, near, start, end):
+    """Names of the storm warnings that overlap a past window, from the archive's reply for the point."""
+    names = set()
+    for key, body in replies(recording, "vtec_events_bypoint"):
+        lat, lon = (float(re.search(rf"\b{axis} (-?[\d.]+)", key)[1]) for axis in ("lat", "lon"))
+        if apart_km((lat, lon), near) < 25:
+            for row in body["events"]:
+                begins, ends = (datetime.fromisoformat(row[at]).replace(tzinfo=None) for at in ("issue", "expire"))
+                if begins < ends and begins < end and ends > start and re.search(STORMY, row["name"], re.I):
+                    names.add(row["name"])
+    return names
+
+
 def storm(recording, case):
-    body = next(body for key, body in replies(recording, "open-meteo.com/v1/forecast") if apart_km((body["latitude"], body["longitude"]), case["near"]) < 25)
-    local = datetime.fromisoformat(recording["recorded_at"]).astimezone(UTC).replace(tzinfo=None) + timedelta(seconds=body["utc_offset_seconds"])
-    start = local.replace(minute=0, second=0, microsecond=0)
+    if "given" in case:
+        gust, rain = Fraction(case["given"]["gust"]), Fraction(case["given"]["rain"])
+        return {"peak_gust_kmh": round(float(gust), 1), "precipitation_mm": round(float(rain), 1)} | grade(max(curve(GUSTS, gust), curve(RAIN, rain)))
+    hours, past = case.get("ahead", 24), case.get("date")
+    bodies = [body for key, body in replies(recording, "open-meteo.com/v1/") if "hourly" in body and apart_km((body["latitude"], body["longitude"]), case["near"]) < 25]
+    if past:
+        start = datetime.fromisoformat(past)
+        body = next(body for body in bodies if body["hourly"]["time"][0] <= start.strftime("%Y-%m-%dT%H:%M") < body["hourly"]["time"][-1])
+    else:
+        body = bodies[0]
+        start = datetime.fromisoformat(recording["recorded_at"]).astimezone(UTC).replace(tzinfo=None) + timedelta(seconds=body["utc_offset_seconds"])
+        start = start.replace(minute=0, second=0, microsecond=0)
     if "day" in case:
         start = start.replace(hour=0) + timedelta(days=case["day"])
-    hours = case.get("ahead", 24)
     table = body["hourly"]
     rows = [row for row in zip(table["time"], table["wind_gusts_10m"], table["precipitation"], table["weather_code"], strict=True)
             if start < datetime.fromisoformat(row[0]) <= start + timedelta(hours=hours)]
     gust, rain = max(Fraction(str(row[1])) for row in rows), sum(Fraction(str(row[2])) for row in rows)
-    points = [curve(GUSTS, gust), curve(RAIN, rain * 24 / hours), max({95: 35, 96: 50, 99: 60}.get(row[3], 0) for row in rows)]
-    warned = [row["properties"]["event"] for key, body in replies(recording, "/alerts/active")
-              if apart_km([float(part) for part in key.split("point ")[1].split(",")], case["near"]) < 25 for row in body["features"]]
-    if any(re.search("storm|hurricane|tornado|typhoon|wind|gale|flood|blizzard|squall", event, re.I) for event in warned):
-        raise ValueError("a warning was in force when this was recorded; choose another place")
-    score = float(max(points)) / 100
-    level = "LOW" if score < 0.3 else "MODERATE" if score < 0.6 else "HIGH" if score < 0.8 else "SEVERE"
-    return {"peak_gust_kmh": float(gust), "precipitation_mm": round(float(rain), 1), "risk_score": round(score, 2), "risk_level": level}
+    points = [curve(GUSTS, gust), curve(RAIN, rain * 24 / max(hours, 24)), max({95: 35, 96: 50, 99: 60}.get(row[3], 0) for row in rows)]
+    if past:
+        shift = timedelta(seconds=body["utc_offset_seconds"])
+        names = past_events(recording, case["near"], start - shift, start - shift + timedelta(hours=hours))
+        if case.get("warned") and case["warned"] not in names:
+            raise ValueError(f"{case['warned']} is not in the archive's reply")
+        points += [next((value for word, value in LEAST.items() if word in name.lower()), 0) for name in names]
+    else:
+        warned = [row["properties"]["event"] for key, body in replies(recording, "/alerts/active?point")
+                  if apart_km([float(part) for part in key.split("point ")[1].split(",")], case["near"]) < 25 for row in body["features"]]
+        if any(re.search(STORMY, event, re.I) for event in warned):
+            raise ValueError("a warning was in force when this was recorded; choose another place")
+    return {"peak_gust_kmh": round(float(gust), 1), "precipitation_mm": round(float(rain), 1)} | grade(max(points))
 
 
 # --- port-congestion ---

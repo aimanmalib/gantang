@@ -1030,7 +1030,8 @@ rizab:
     module: storm_alert
     slug: gantang-storm-alert
     wave: R
-    hidup: false
+    hidup: true
+    replaces: route-eta      # refused three times by 28 December 2026
     register: STORM_ALERT_GENERAL
     later: []
     asks_opposite: [safe, calm, clear, fair, quiet, 'not', '\w+n''t']
@@ -1040,12 +1041,16 @@ rizab:
       rain_mm_24h: [[0, 0], [10, 0.1], [30, 0.35], [60, 0.6], [100, 0.8], [200, 1]]
       thunder: {95: 0.35, 96: 0.5, 99: 0.6}      # WMO weather codes: thunderstorm, with slight hail, with heavy hail
       alert_floor: {Extreme: 0.85, Severe: 0.6, Moderate: 0.35, Minor: 0.3}   # severity words of the US National Weather Service
-      alert_words: [storm, hurricane, tornado, typhoon, wind, gale, flood, blizzard, squall]
+      event_floor: {warning: 0.6, watch: 0.35, advisory: 0.35, tornado warning: 0.85, hurricane warning: 0.85, extreme wind warning: 0.85}   # when only the name is known
+      alert_words: [storm, hurricane, tornado, typhoon, wind, gale, flood, blizzard, squall, small craft, marine warning, hazardous seas]
+      named_max: 3                               # warnings named in the answer; `alerts` holds all
+      past_days_max: 31                          # a longer past window is no storm
+      city_states: [new york, washington]        # these names alone mean the city
       levels: [[LOW, 0.3], [MODERATE, 0.6], [HIGH, 0.8], [SEVERE, 1.01]]
       storm_words: '(?i)\b(?:storms?|hurricanes?|typhoons?|cyclones?|tornado(?:es)?|thunderstorms?|severe|risk|alerts?|warnings?|tropical)\b'   # capitalised in questions, never a place
       asks_yes_no: '\W*(?:is|are|will|does|do|has|should|could|can)\b'
-    compute: "risk_score = highest of three fixed tables (strongest gust, precipitation per 24 h, thunder) over the window, raised by an active US National Weather Service warning"
-    sources: "Open-Meteo hourly forecast; US National Weather Service alerts"
+    compute: "risk_score = highest of three fixed tables (strongest gust, precipitation per 24 h, thunder) over the window, past or ahead, raised by a US National Weather Service warning in force; figures and warnings given in the question are used as stated"
+    sources: "Open-Meteo hourly forecast and historical analysis; US National Weather Service alerts and zones; Iowa Environmental Mesonet warning archive"
   - name: port-congestion
     module: port_congestion
     slug: gantang-port-congestion

@@ -922,3 +922,17 @@ The inventory of 28 December 2026, 00:48 UTC, copied the node's word `running` f
 
 - **Counted as queued, with the node's word beside it.** Both words mean that no decision was made. `ujian_nod` holds `queued` and `kata_nod` holds `running`, and the README still writes "being tested".
 - **The words are in `config/inventori.yaml`.** A word that stands in neither list stops the run and is named, and the older file stays. A new word of the node is then seen when the file is made, not by its readers.
+
+## D71. storm-alert takes the place of route-eta and learns areas, past days and stated figures
+
+The network refused `route-eta` (7326) a third time on 28 December 2026 at 01:12 UTC: 1 of 5. The cause named in D65 is refuted, and it is not repaired a fourth time. It stays online, refused.
+
+- **What had to change first.** Asked the kinds of question that had refused other services, the reserve failed most of them. It knew no county, forecast zone or sea area, read "Florida" as a place in Cuba, had no answer
+  for a past day, and threw away gusts and rain that the question gave.
+- **Areas.** `config/kawasan.csv` holds the forecast zones, counties and sea areas of the US National Weather Service, because its warnings name places that way. Warnings are asked for every zone of the area,
+  and the weather is read for the first one. A town keeps its name: only a list, a name with the word county and a sea area are read as areas first. A county name that several states share is not guessed.
+- **The past.** Gusts and rain of a past window come from Open-Meteo, the warnings of that time from the archive of the Iowa Environmental Mesonet. The archive gives no severity, so the floor follows from the name.
+  "Yesterday" is a day of the place, not of UTC.
+- **Figures in the question** are used as stated and nothing is read. A limit that the question asks about, as in "will gusts exceed 90 km/h?", is no fact: it is compared with the forecast.
+- **What it computes that no other service here does.** `weather` gives temperature and the chance of rain and leaves wind and storms out. `storm-alert` turns gusts, rain, thunder and official warnings into one score.
+- **Known limits.** The score comes from a table of our own, so another table can give another level. Official warnings are read for the United States only.
