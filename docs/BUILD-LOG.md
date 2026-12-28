@@ -864,3 +864,13 @@
 - The film of 28 December is on YouTube, unlisted: https://youtu.be/9ZrYU2tZSmw. The uploaded file and `video/demo.mp4` have the same SHA-256, the one in `video/JANA.json` (`b146d1ef...`).
 - Both README files link it beside the live page and say that its figures are those of 28 December. `ujian/test_readme.py` fails when one of them loses the link or names another film.
 - Documents and one test only. The live service is the same, `1e483cd8eea8`, and no registration was updated.
+
+## 29 December 2026: the page links the film and shows our own requests
+
+- The page takes its counts from `rekod/inventori.json` (55 registered, 51 active, 49 claimed), links the film beside the two buttons, and has a section with five of our ten requests through Telegraph (D81).
+  `skrip/lalu_telegraph.py` writes `rekod/telegraph.json` from the full records, which are kept in another repository. The preview picture and the two pictures in the README are new.
+- The first release (bf765383192c) did not start: the page imported the inventory module, which needs `skrip/`, and the image does not hold that folder. The release script put `1e483cd8eea8` back by itself.
+  A test now starts the page in a folder that holds only the files named in `.dockerignore`; it is red with the old import.
+- Released as `643013986eb2` after 6,311 tests off the host and the 10 of `ujian/test_deploy.py`. Twelve faults were put into copies, one at a time, and each turned the tests red.
+  WebKit showed no overflow at eight combinations of width, language and theme, from 320 to 1,440 pixels, at the public address.
+- No registration was updated.
