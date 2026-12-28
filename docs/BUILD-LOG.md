@@ -811,3 +811,8 @@
 - Judge on the last wording: `paper-search` 10, `sla-math` 9, `bin-stock` 8 of ten.
 - The record, the README and the repair of "academic" were released from commit b2ef23f, image tag `b2ef23ff18a3`, after a gate of 6,229 tests. The inventory was read again: 55 registered, 51 active, 1 waiting, 3 refused. It claims 49 services,
   because `malware-hash` and `paper-search` are below the limit; that change is in the tool that writes the inventory and needed no release.
+
+## 28 December 2026: two papers leave a recorded reply
+
+- The recorded Europe PMC reply for a paper search held the abstracts of 20 papers, copied as received. Two of them, PPR1387792 and PPR1319595, use words that the check of this repository's text does not accept in an added line.
+  No case reads those two, so they were cut from the recording. `left_out` beside the reply names them; `hitCount` and the other 18 results are as received, and all answers stayed the same.
