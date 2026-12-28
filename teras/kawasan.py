@@ -4,7 +4,8 @@ import csv
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, lru_cache
+from itertools import islice
 
 from teras import cuaca, syarikat
 from teras.tempat import Place
@@ -14,7 +15,7 @@ COUNTY = re.compile(r"\s+(?:county|parish|borough|census area|municipality)$|^(?
 STATE_AFTER = re.compile(r"^(.*?)(?:\s*,\s*|\s+)([A-Za-z][A-Za-z. ]*)$")
 # Where the name of an area ends inside a question.
 AFTER = re.compile(
-    r"\b(?:for|in|at|near|around|across|of|affecting|covering)\s+(?=((?:the\s+)?[^?!]+?)(?=\s+(?:(?:over|during)\b|(?:today|tomorrow|tonight|right\s+now|now|within|until|this|as\s+of)\b|"
+    r"\b(?:for|in|at|near|around|across|of|affecting|covering)\s+(?=((?:the\s+)?[^?!]{1,600}?)(?=\s+(?:(?:over|during)\b|(?:today|tomorrow|tonight|right\s+now|now|within|until|this|as\s+of)\b|"
     r"on\s+(?:the\s+)?(?:\d|[A-Z][a-z]+(?:\s+\d|\?|\s*$))|in\s+the\s+(?:next|coming)|for\s+the\s+(?:next|coming)|(?:in|for|at|from)\s+\d|yesterday\b|(?:is|was|are|were|will|has|given)\b)|[?!]|\.(?:\s|$)|$))")
 
 
@@ -67,6 +68,7 @@ def split_state(part):
     return part, ""
 
 
+@lru_cache(maxsize=1024)
 def matches(part, several):
     """Rows of one name. A bare name is read as an area only in a list or when it is no county, since towns and counties share names."""
     part = re.sub(r"^the\s+|\s+(?:US|USA|United States)$", "", part.strip(" .,;:"), flags=re.I)
@@ -80,11 +82,17 @@ def matches(part, several):
     return [row for row in found or wider(part, name) if not state or row["state"] in ("", state)]
 
 
+@cache
+def words_of():
+    """[(kind, words of the name, row)] of zones and sea areas."""
+    return [(kind, frozenset(title.split()), row) for (kind, title), rows in table().items() if kind != "county" for row in rows]
+
+
 def wider(part, name):
     """Zones and sea areas whose name holds every word asked: "Coastal St. Johns" is now four zones, and a sea area may be written without its distance."""
     held = []
     for kind, words in (("sea", set(fold(part).split())), ("zone", set(fold(name).split()))):
-        held += [row for (other, title), rows in table().items() if other == kind and len(words) > 1 and words <= set(title.split()) for row in rows]
+        held += [row for other, title, row in words_of() if other == kind and words <= title] if len(words) > 1 else []
     found = list({row["code"]: row for row in held}.values())
     return found if len(found) <= cuaca.settings()["area_names_max"] else []
 
@@ -99,7 +107,7 @@ def written(row):
 def read(text, sure=False):
     """The areas a name or list stands for, or None. In a list without states, the state that holds most of the names is meant.
     `sure`: only what cannot be a town, which is a list, a name with the word county and a sea area."""
-    parts = [part for part in re.split(r"\s*;\s*", text.strip()) if part.strip(" .")]
+    parts = [part for part in re.split(r"\s*;\s*", text.strip()) if part.strip(" .")][:cuaca.settings()["area_list_max"]]
     if sure and len(parts) == 1 and not COUNTY.search(split_state(parts[0].strip(" .,"))[0]) and ("sea", fold(re.sub(r"^the\s+", "", parts[0].strip()))) not in table():
         return None
     held = [rows for part in parts if (rows := matches(part, len(parts) > 1))]
@@ -132,5 +140,5 @@ def whole_state(name, cities):
 
 def in_text(text):
     """The areas a question names: of all the readings, the one with the most areas. Only what cannot be a town."""
-    found = [held for match in AFTER.finditer(text) if (held := read(match[1], sure=True))]
+    found = [held for match in islice(AFTER.finditer(text), cuaca.settings()["area_tries_max"]) if (held := read(match[1], sure=True))]
     return max(found, key=lambda held: (held.others, bool(held.place)), default=None)

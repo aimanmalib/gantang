@@ -18,7 +18,8 @@ REPEATED = ["1 units ", "invoice 5 units at $5 ledger ,", "1" + " " * 50, "a.", 
             "$5 total ", "1 has been ", "A-1 $5 and ", "invoice 1001 $5 ", "$5 for ", "We paid $5. ", ". ", '"', "a:", "we paid $5 more ", "the payment of $5 cleared, ",
             "8% tax added in the ledger ", "word ", "the credit left $5 and ", "Acme ", "the ledger was $5 now ",
             "the $5 credit applies ", "the $5 credit is applied on the invoice ", "on Friday we got the $5 credit issued on the invoice ",
-            "contract A { ", "function f() public { ", "x.call{value: 1}(\"\"); ", "Port of ", "from A to ", "0x", "/* ", "A B ", "25 ships ", "wire $5 to a new "]
+            "contract A { ", "function f() public { ", "x.call{value: 1}(\"\"); ", "Port of ", "from A to ", "0x", "/* ", "A B ", "25 ships ", "wire $5 to a new ",
+            "for Lake; ", "in Lake County ", "for Foothills of Oregon; "]
 
 
 @pytest.fixture(scope="module")

@@ -695,3 +695,15 @@
 - `skrip/readme.py` stopped on a pair that the node was testing at that moment. It now has words for that state, and it names refused intents of active services. Tests hold both.
 - Two probes in `config/ukur-sumber.yaml` asked for a fixed day in the past. They now ask for yesterday, like the other probes, so they keep testing what the services need. Both sources answered.
 - The inventory was read again: 44 active, 4 waiting, 2 refused, as before.
+
+## 28 December 2026: storm-alert in the place of route-eta
+
+- The inventory held a state of the node that its readers do not know. Fixed (decision D70), and the node was read again.
+- The node refused `route-eta` a third time at 01:12 UTC (1 of 5). `storm-alert`, a reserve, takes its place (decision D71).
+- Before it was switched on, 16 plain questions were put to it. It could not place six of the areas, had no answer for two past days, read "Florida" as Cuba and ignored stated gusts. After the repair all 16 were answered.
+- 19 golden cases, seven of them new. The second path in `ukur/laluan_kedua_r.py` reads the recorded replies with its own code, the warnings of the past included.
+- The local judge, adapter 1010, passed 9 of 10. The case that failed says that nothing threatens Tokyo. Three other wordings were scored against two styles of reference on eight cases: the present one passed
+  14 of 16, the others 13, 12 and 7, so it stayed.
+- The full gate found one fault before the release: a long question made of repeated words held the processor for 2.9 seconds, against a limit of 1.5. The search for areas now stops after a fixed number of
+  places and names, and three such questions were added to the test.
+- 18 faults put into copies, one at a time, each turned a test red. The unchanged copy stayed green.

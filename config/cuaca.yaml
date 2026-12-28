@@ -1,6 +1,8 @@
 # weather. Words are matched in lower case; a place or a time outside these forms is named back, never guessed.
 default_hours: 24
 max_hours: 360                 # Open-Meteo reaches 16 days
+area_tries_max: 12             # places in a question where the name of an area may begin; a longer question is read no further
+area_list_max: 40              # areas read of one list
 area_names_max: 6              # words that fit more zones or sea areas than this name none of them
 coverage_min: 0.9              # an agency counts only when it has this share of the hours asked
 snow_words: [snow, snowing, snowfall, blizzard]
