@@ -2,6 +2,7 @@
 default_language: en
 languages: {en: /, ms: /ms/}
 status_record: rekod/status.jsonl       # used when GANTANG_STATUS names no readable file
+inventory_record: rekod/inventori.json   # its counts stand on the page; `file` in config/inventori.yaml is the same file
 first_service: invoice-match            # chosen when the page opens; its reply is computed from the question, so the example needs no network
 question_timeout_s: 30
 film: {url: "https://youtu.be/9ZrYU2tZSmw", minutes: 2, seconds: 39}   # the same film as in README.md

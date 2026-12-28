@@ -1,7 +1,10 @@
 """The catalogue page: complete in both languages, true to the catalogue and to the network's verdicts, and safe to put on the public address."""
 import json
 import re
+import shutil
 import struct
+import subprocess
+import sys
 import zlib
 from collections import Counter
 from html.parser import HTMLParser
@@ -12,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from skrip.lalu_telegraph import opening, shorten
-from teras import katalog, laman, pantau, papan, tetapan
+from teras import inventori, katalog, laman, pantau, papan, tetapan
 from teras.daftar import Records
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -242,6 +245,23 @@ def test_the_watcher_publishes_what_it_read(tmp_path):
     assert [path.name for path in board.parent.iterdir()] == ["status.json"]
 
 
+# --- the image ---------------------------------------------------------------------------------------------------------------------
+
+
+def test_the_page_is_made_with_only_the_files_of_the_image(tmp_path):
+    kept = [line[1:].strip("/") for line in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines() if line.startswith("!")]
+    assert "teras" in kept and "skrip" not in kept
+    for name in kept:
+        if (ROOT / name).is_dir():
+            shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copy(ROOT / name, tmp_path / name)
+    code = ("from fastapi.testclient import TestClient; from app import create_app\n"
+            "with TestClient(create_app()) as client: print([client.get(path).status_code for path in ('/', '/ms/', '/healthz')])")
+    done = subprocess.run([sys.executable, "-W", "ignore", "-c", code], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == "[200, 200, 200]", done.stderr[-600:]
+
+
 # --- figures of the inventory, the film and the use through the network ------------------------------------------------------------
 
 
@@ -265,6 +285,10 @@ def test_the_page_counts_what_the_inventory_counts(pages, language, monkeypatch)
     board = papan.board({name: row(name, "active", "approved") for name in services}, "2026-12-27T01:00:00+00:00")
     text = shown(laman.render(services, board, language, {}))
     assert all(part in text and "90" in part for part in expected(other))
+
+
+def test_the_page_reads_the_file_that_the_inventory_writes():
+    assert tetapan.page()["inventory_record"] == inventori.settings()["file"]
 
 
 def test_the_film_is_the_one_in_the_readme(pages):

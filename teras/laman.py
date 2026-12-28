@@ -15,7 +15,7 @@ from html import escape
 
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from teras import inventori, papan
+from teras import papan
 from teras.tetapan import ROOT, intent_sets, intents_of, limits, page, registration
 
 PAGE = ROOT / "laman"
@@ -136,7 +136,7 @@ def render(services, board, language, sample):
     cfg, base = page(), registration()["public_base"]
     judged = {name: board["services"].get(name, {}) for name in services}
     count = Counter(row.get("state", "unregistered") for row in judged.values())
-    counted, asked = _record(inventori.settings()["file"]), _record(cfg["through"]["record"])
+    counted, asked = _record(cfg["inventory_record"]), _record(cfg["through"]["record"])
     figures = {"count": counted["counts"]["registered"], "inventory_active": counted["counts"]["active"], "claimed": counted["counts"]["claimed"],
                "inventory_time": moment(counted["read_at"]), "made": asked["made"], "shown": len(asked["requests"]),
                "hidden": asked["made"] - len(asked["requests"]),
