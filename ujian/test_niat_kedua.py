@@ -4,6 +4,7 @@ from test_gelombang_3c import GIVER, MOVE, TAKER, TX, Chain, ask
 
 from servis.endpoint_health import subject
 from teras import katalog
+from teras.tetapan import intents_of
 
 SERVICES = katalog.live()["endpoint-health"].entry["options"]["services"]
 
@@ -25,7 +26,7 @@ def test_a_named_api_is_asked_at_its_own_address():
     assert all(address.startswith("https://") for address in SERVICES.values())
 
 
-@pytest.mark.parametrize(("name", "count"), [("tx-receipt", 2), ("endpoint-health", 2)])
-def test_both_intents_are_asked_for(name, count):
-    entry = katalog.live()[name].entry
-    assert len([entry["register"], *entry["also"]]) == count and entry["later"] == []
+def test_only_the_intents_that_were_not_refused_are_asked_for():
+    asked = {name: intents_of(katalog.live()[name].entry) for name in ("tx-receipt", "endpoint-health")}
+    assert asked == {"tx-receipt": ["ONCHAIN_TX_LOOKUP_GENERAL", "CRYPTO_TRANSFER_VERIFY_GENERAL"],
+                     "endpoint-health": ["SERVER_UPTIME_MONITOR_GENERAL"]}   # API_HEALTH_CHECK_GENERAL was refused and dropped (D69)
