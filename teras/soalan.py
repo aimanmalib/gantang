@@ -129,10 +129,14 @@ def tokens(text):
     return tuple(sorted(found, key=lambda token: token.start))
 
 
+# The mark comes first and the abbreviations before it second: the other way round every letter of the text is tried against all of them.
+STOP = re.compile(r"[.?!](?=\s|$)(?<!\bno.)(?<!\bvs.)(?<!\bacct.)(?<!\bi\.e.)(?<!\be\.g.)(?<!\bincl.)(?<!\bexcl.)|\n+", re.I)
+
+
 def sentences(text):
     """Spans of sentences. A full stop inside a number or an abbreviation does not end one."""
     spans, start = [], 0
-    for match in re.finditer(r"(?<!\bno)(?<!\bvs)(?<!\bacct)(?<!\bi\.e)(?<!\be\.g)(?<!\bincl)(?<!\bexcl)[.?!](?=\s|$)|\n+", text, re.I):
+    for match in STOP.finditer(text):
         if text[start:match.end()].strip():
             spans.append((start, match.end()))
         start = match.end()

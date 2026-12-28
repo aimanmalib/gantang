@@ -775,3 +775,13 @@
 
 - Inventory read again at 08:26 UTC: 55 registered, 48 active (`storm-alert` since this morning), 4 waiting (the four new ones), 3 refused; 30 pairs approved and 22 inconclusive.
 - PortWatch answered "quota exceeded" at every one of the readings taken after the release as well, so `port-congestion` was not registered later in the day either.
+
+## 28 December 2026: a gate that ran out of time
+
+- The gate for the commit `eb9c2cd` was stopped twice at 900 seconds, at 94% and 97% of the tests, on a machine with a load of 31 to 141. The first run also showed one red test; the output ended before its name, and the second run did not
+  repeat it. It could not be identified. The checks of processor time are the likely place, because the same work costs more on a crowded machine; that is not proven.
+- Changes (D75): long questions without the test client, one measure of the log outline per fragment, processor time taken again at most twice, one service per contract server, a stop at the first red test with its name, two faster readers.
+- Processor time on one other machine, one process each: long questions 98.0 s before and 59.6 s after, contract 13.0 s before and 11.1 s after. This was before the two readers were changed.
+- The whole gate on another machine: 5,048 passed in 105.59 s with four workers, without `ujian/test_deploy.py`; that file, 10 passed, runs where git is.
+- Eleven faults were put in on purpose, one at a time, and each made a test red: three in the yardstick, a slow service, a broken reply, a slow outline, two abbreviations, two in the phrases, and a red test that the gate had to name.
+  The test of the phrases let the second fault through at first and was made stricter.

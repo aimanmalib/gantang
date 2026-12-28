@@ -5,7 +5,6 @@ import datetime as dt
 import io
 import json
 import re
-import time
 import zipfile
 
 import pytest
@@ -16,6 +15,7 @@ from teras import angkagas, katalog, klien, lalu, llama, pasaran, resitteks, tan
 from teras.ambang import decided
 from teras.klien import Client, Reading, SourceDown
 from teras.nisbah import stated
+from ujian import pantas
 from ujian.test_emas import ask
 from ukur.rakaman import FOLDER, Recorder
 
@@ -388,16 +388,15 @@ def test_one_null_is_asked_again(service):
     ["block ", "2025-01-01 ", "12:00 ", "end of ", "5 gwei ", "1,000 ", "base fee ", "energy ", "SP15 ", "flagged by ", "5 of 5 ", "http://a", "0x", "wei 5 ", "result "],
 )
 def test_long_repeated_text_stays_quick(part):
-    text = (part * 8000)[:8000]
-    started = time.process_time()
-    lalu.asked(text, NOW)
-    lalu.chain_in(text)
-    angkagas.given(text, 21000)
-    tanda.scanned(text)
-    decided(text, {"answer": "The value is 1.", "value": 1})
-    for name in ("wallet-balance", "grid-price"):
-        asyncio.run(run(BUILT[name], {"question": text}, Pool(lambda *_: False)))
-    assert time.process_time() - started < 2
+    def work(text):
+        lalu.asked(text, NOW)
+        lalu.chain_in(text)
+        angkagas.given(text, 21000)
+        tanda.scanned(text)
+        decided(text, {"answer": "The value is 1.", "value": 1})
+        for name in ("wallet-balance", "grid-price"):
+            asyncio.run(run(BUILT[name], {"question": text}, Pool(lambda *_: False)))
+    pantas.within(2, work, pantas.filled(part))
 
 
 LEDGER = "Invoice INV-31 is $12,500.00, credit memo CM-4 is $500.00. The ledger still shows {}. "

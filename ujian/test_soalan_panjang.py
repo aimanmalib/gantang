@@ -2,14 +2,14 @@
 
 Kept apart from the reply contract (test_kontrak.py) because it is by far the slowest check; the full gate runs both.
 """
-import time
+import asyncio
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app import create_app
-from teras import katalog
+from app import outline, run
+from teras import balasan, katalog
 from teras.tetapan import limits
+from ujian import pantas
 from ukur.rakaman import Replay
 
 SERVED = katalog.live() | katalog.spare()
@@ -22,16 +22,19 @@ REPEATED = ["1 units ", "invoice 5 units at $5 ledger ,", "1" + " " * 50, "a.", 
             "for Lake; ", "in Lake County ", "for Foothills of Oregon; "]
 
 
-@pytest.fixture(scope="module")
-def http():
-    return {name: TestClient(create_app(Replay(name), SERVED if name in katalog.spare() else None), raise_server_exceptions=False) for name in BUILT}
-
-
 @pytest.mark.parametrize("name", BUILT)
-def test_long_repetitive_questions_do_not_hold_the_server(http, name):
-    """Processor time, not wall time, so a busy machine does not change the result."""
-    size = limits()["max_question_chars"]
+def test_long_repetitive_questions_do_not_hold_the_server(name):
+    """Processor time, not wall time, so a busy machine does not change the result. The service is asked the way the server asks it; going
+    over HTTP would add the test client's own work of writing 8,000 characters into an address."""
+    service, client = SERVED[name], Replay(name)
+
+    def work(text):
+        assert balasan.problems(asyncio.run(run(service, {"question": text}, client))) == []
     for part in REPEATED:
-        started = time.process_time()
-        assert http[name].get(f"/m/{name}", params={"question": (part * size)[:size]}).status_code == 200
-        assert time.process_time() - started < 1.5, part
+        pantas.within(1.5, work, pantas.filled(part, limits()["max_question_chars"]))
+
+
+def test_the_outline_for_the_log_is_quick_too():
+    """The other half of the server's work reads the question the same way for every service."""
+    for part in REPEATED:
+        pantas.within(0.5, lambda text: outline(SERVED[BUILT[0]], {"question": text}), pantas.filled(part, limits()["max_question_chars"]))

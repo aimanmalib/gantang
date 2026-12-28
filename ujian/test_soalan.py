@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 
 from servis.invoice_match import answer
+from teras import llama, soalan
 from teras.dokumen import read
 from teras.katalog import Ask
 from teras.soalan import tokens
@@ -56,3 +57,16 @@ def test_invoice_wordings(text, verdict, discrepancy):
 def test_two_currencies_without_a_rate_asks_for_the_rate():
     body = asyncio.run(answer(Ask("The invoice is €1,000 and the ledger shows $1,080."), None))
     assert body["verdict"] == "insufficient_input" and "exchange rate" in body["missing"][0]
+
+
+@pytest.mark.parametrize(("text", "parts"), [
+    ("Paid. Posted?\nYes!", ["Paid.", "Posted?", "Yes!"]), ("Rate 1.5 is fine. Ok", ["Rate 1.5 is fine.", "Ok"]),
+    *((f"See {short}. 5 here. End", [f"See {short}. 5 here.", "End"]) for short in ("no", "No", "vs", "acct", "i.e", "e.g", "incl", "EXCL")),
+    ("A piano. Next", ["A piano.", "Next"]), ("", [])])
+def test_a_sentence_does_not_end_at_an_abbreviation(text, parts):
+    assert [text[start:end].strip() for start, end in soalan.sentences(text)] == parts
+
+
+def test_every_run_of_words_is_a_phrase_and_says_whether_it_is_written_as_a_name():
+    assert list(llama.phrases("sky Aave's v3", longest=2)) == [
+        ("sky aave", 0, 10, True), ("aave v3", 4, 13, True), ("sky", 0, 3, False), ("aave", 4, 10, True), ("v3", 11, 13, True)]

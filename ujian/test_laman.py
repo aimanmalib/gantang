@@ -121,9 +121,12 @@ def colours(png):
         rule, now = raw[start], bytearray(raw[start + 1:start + 1 + line])
         for i in range(line) if rule else ():
             left, up, corner = now[i - step] if i >= step else 0, above[i], above[i - step] if i >= step else 0
-            guess = left + up - corner
-            paeth = min((left, up, corner), key=lambda value: abs(guess - value))
-            now[i] = (now[i] + (0, left, up, (left + up) // 2, paeth)[rule]) & 255
+            if rule == 4:
+                far = abs(up - corner), abs(left - corner), abs(left + up - 2 * corner)  # how far left, up and corner are from the guess
+                add = (left, up, corner)[far.index(min(far))]
+            else:
+                add = (0, left, up, (left + up) // 2)[rule]
+            now[i] = (now[i] + add) & 255
         count.update(bytes(now[i:i + 3]).hex() for i in range(0, line, step))
         above = now
     return count

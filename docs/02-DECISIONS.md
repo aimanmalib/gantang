@@ -974,3 +974,14 @@ What each one computes that no other service here does:
 
 The archive of past warnings lists them by the day of issue. A Hurricane Warning issued on 27 September 2022 for Fort Myers was in force on the 28th and was missing from the answer about that day. The archive is now asked for 14 days
 more (`issued_back_days`), and the overlap with the day decides, as before. The descriptor does not change, so the registration is not updated.
+
+## D75. The gate does the same checks with less work, and names a red test at once
+
+On 28 December 2026 the gate was stopped twice at a limit of 900 seconds on a crowded machine, at 94% and 97% of the tests. One test had also failed in the first of the two runs, and nothing said which one.
+
+- **No check was dropped.** Long questions are put to each service the way the server does it, without the test client writing 8,000 characters into an address, and the outline for the log, which is the same for every service, is
+  measured once per fragment. The contract tests mount the one service they ask.
+- **Processor time is taken again when it is too high,** at most twice more and with a slightly shorter question (`ujian/pantas.py`). On a crowded machine the same work costs several times more. Work that is slow by itself is slow
+  every time and still fails.
+- **The gate stops at the first red test** and names it.
+- **Two readers in the answer path are faster and give the same result:** the search for sentence ends and the search for protocol names. Old and new were compared on 53,904 and 6,303 texts without a difference.

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Everything that has to pass before a commit. Needs uv and git; no test touches the network.
+# Everything that has to pass before a commit. Needs Python and git, and fetches uv when it is missing; no test touches the network.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 fail() { echo "gate: $*" >&2; exit 1; }
 
+command -v uv >/dev/null || { pip install -q uv --break-system-packages 2>/dev/null || pip install -q uv; }
+export PATH="$HOME/.local/bin:$PATH"
 uv sync --frozen --quiet
 
 # No language model in the answer path.
@@ -20,6 +22,7 @@ done < <(find . -name '*.py' -not -path './.venv/*')
 
 uv run --frozen --quiet ruff check --quiet . &
 lint=$!
-uv run --frozen --quiet pytest -n "${GATE_WORKERS:-4}" || { wait "$lint" || true; fail "tests failed"; }
+# One red test makes the gate red, so it stops there and names the test: a caller with a time limit would otherwise see only a dot F.
+uv run --frozen --quiet pytest -x -n "${GATE_WORKERS:-4}" || { wait "$lint" || true; fail "tests failed"; }
 wait "$lint" || fail "lint failed"
 echo "gate: passed"

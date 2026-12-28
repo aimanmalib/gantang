@@ -1,12 +1,11 @@
 """route-eta: which two places a sentence names, and where they are. Sources are typed in; no network."""
-import time
-
 import pytest
 from test_rizab import BUILT, ENDS, ask, osrm
 
 from servis import route_eta
 from teras import alamat
 from teras.tetapan import services
+from ujian import pantas
 
 
 def row(name, lat, lon, land="GB", kind="PPL", people=1000):
@@ -54,9 +53,7 @@ def test_the_ends_of_a_long_text_are_searched_at_its_start_and_its_end():
 
 @pytest.mark.parametrize("part", ["leave a at b ", "I'm in a and ", "from a to ", "to a from ", "between a and ", "1,2,3,"])
 def test_repetition_is_read_quickly(part):
-    started = time.process_time()
-    route_eta.ends_in((part * 8000)[:8000])
-    assert time.process_time() - started < 0.5
+    pantas.within(0.5, route_eta.ends_in, pantas.filled(part))
 
 
 @pytest.mark.parametrize(("written", "name"), [

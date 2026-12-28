@@ -76,12 +76,12 @@ async def chains(client):
 
 def phrases(text, longest=5):
     """(plain words, start, end, written like a name) for every run of up to `longest` words."""
-    words = [(match.group(), match.start(), match.end()) for match in re.finditer(r"[A-Za-z0-9][\w.&'’+]*(?:-[\w.]+)*", text)]
+    words = [(plain(re.sub(r"['’]s?$", "", word)), match.start(), match.end(), word[:1].isupper() or bool(re.search(r"\d", word)))
+             for match in re.finditer(r"[A-Za-z0-9][\w.&'’+]*(?:-[\w.]+)*", text) for word in (match.group(),)]
     for size in range(min(longest, len(words)), 0, -1):
         for at in range(len(words) - size + 1):
             run = words[at:at + size]
-            yield (plain(" ".join(re.sub(r"['’]s?$", "", word) for word, _, _ in run)), run[0][1], run[-1][2],
-                   any(word[:1].isupper() or re.search(r"\d", word) for word, _, _ in run))
+            yield " ".join(word for word, _, _, _ in run if word), run[0][1], run[-1][2], any(proper for _, _, _, proper in run)
 
 
 def said(text, tables, aliases, given, skip, floor):
@@ -91,7 +91,7 @@ def said(text, tables, aliases, given, skip, floor):
     for words, start, end, proper in phrases(text):
         if not words or (words in skip and not given) or any(start < b and a < end for a, b in used):
             continue
-        key = plain(aliases.get(words, words))
+        key = plain(aliases[words]) if words in aliases else words
         item = next((table[key] for table in tables if key in table), None)
         if item is None or not (given or words in aliases or (proper and item.tvl >= floor)):
             continue

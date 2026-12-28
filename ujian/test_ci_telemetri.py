@@ -2,7 +2,6 @@
 answered wrongly, or is a form that must stay doubtful."""
 import asyncio
 import json
-import time
 from pathlib import Path
 
 import pytest
@@ -10,7 +9,7 @@ import pytest
 from app import run
 from teras import ci, katalog, telemetri
 from teras.klien import Client, SourceDown
-from ujian import ulangan
+from ujian import pantas, ulangan
 from ukur.rakaman import Replay
 
 
@@ -157,9 +156,9 @@ def test_a_thousands_comma_is_not_a_list():
 
 @pytest.mark.parametrize(("name", "part"), [(name, part) for name, parts in (("datacenter-pue", ulangan.TELEMETRY), ("patch-check", ulangan.CI)) for part in parts])
 def test_repeated_fragments_cost_little(name, part):
-    started = time.process_time()
-    body = ask(name, (part * 8000)[:8000])
-    assert body["verdict"] != "error" and time.process_time() - started < 2
+    def work(text):
+        assert ask(name, text)["verdict"] != "error"
+    pantas.within(2, work, pantas.filled(part))
 
 
 def test_a_run_whose_jobs_cannot_be_read_still_has_its_conclusion():

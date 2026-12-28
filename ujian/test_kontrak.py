@@ -51,9 +51,15 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "vessel-position": {"vessel", "speed_knots", "latitude", "longitude", "course_deg", "observed_at"}}
 
 
+def server(name):
+    """A server with this one service; the first live service gets the whole catalogue, for the pages that list every service. Mounting
+    all of them once per service costs more than the checks themselves."""
+    return TestClient(create_app(Replay(name), None if name == LIVE[0] else {name: SERVED[name]}), raise_server_exceptions=False)
+
+
 @pytest.fixture(scope="module")
 def http():
-    return {name: TestClient(create_app(Replay(name), SERVED if name in katalog.spare() else None), raise_server_exceptions=False) for name in BUILT}
+    return {name: server(name) for name in BUILT}
 
 
 def test_healthz_names_the_running_commit(http, monkeypatch):
