@@ -16,6 +16,8 @@ Setiap balasan memberi kaedah dan apa yang tidak diliputi. Balasan yang dibaca d
 
 Penyertaan **Telegraph Season II Hackathon: Part 2**, trek Miners / Providers.
 
+Langsung (Live): https://gantang.aimanmalib.com/ms/ · Video, 2 min 39 s, bahasa Inggeris, dengan angka 28 Disember 2026: https://youtu.be/9ZrYU2tZSmw · Adapter penilai: https://github.com/aimanmalib/gantang-penilai
+
 ## Tanya satu
 
 Tanpa kunci dan tanpa dompet. Soalan ditulis dalam bahasa Inggeris:

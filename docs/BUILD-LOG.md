@@ -858,3 +858,9 @@
 - The scores of epoch 297 for the six services changed by D78 and D79 are in `rekod/skor-epoch.json`: five zeros and 0.80. In the log, `bin-stock` answered its question of that hour with "no record" and `test-regression` with
   "not enough input"; the other three zeros had an answer.
 - Records and documents only. The live service is the same, `1e483cd8eea8`.
+
+## 29 December 2026: the film has its link
+
+- The film of 28 December is on YouTube, unlisted: https://youtu.be/9ZrYU2tZSmw. The uploaded file and `video/demo.mp4` have the same SHA-256, the one in `video/JANA.json` (`b146d1ef...`).
+- Both README files link it beside the live page and say that its figures are those of 28 December. `ujian/test_readme.py` fails when one of them loses the link or names another film.
+- Documents and one test only. The live service is the same, `1e483cd8eea8`, and no registration was updated.

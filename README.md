@@ -18,7 +18,7 @@ Every reply gives the method and what the answer leaves out. A reply read from a
 
 Entry for the **Telegraph Season II Hackathon: Part 2**, track Miners / Providers.
 
-Live: https://gantang.aimanmalib.com · Evaluator adapters: https://github.com/aimanmalib/gantang-penilai
+Live: https://gantang.aimanmalib.com · Video, 2 min 39 s, with the figures of 28 December 2026: https://youtu.be/9ZrYU2tZSmw · Evaluator adapters: https://github.com/aimanmalib/gantang-penilai
 
 ## Ask one
 

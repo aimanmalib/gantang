@@ -137,6 +137,15 @@ def test_the_event_and_the_track_are_named():
     assert all("Telegraph Season II Hackathon: Part 2" in text and "Miners / Providers" in text for text in TEXTS.values())
 
 
+def test_both_languages_link_the_same_film_beside_the_live_page():
+    films = []
+    for text in TEXTS.values():
+        line, = [one for one in text.splitlines() if "https://youtu.be/" in one]
+        assert "Live" in line and "https://gantang.aimanmalib.com" in line
+        films += re.findall(r"https://youtu\.be/([\w-]{11})(?![\w-])", line)
+    assert len(films) == len(TEXTS) and len(set(films)) == 1
+
+
 def test_the_mark_of_the_page_is_the_logo():
     drawn = [re.sub(r"^<svg[^>]*>", "", (readme.ROOT / name).read_text(encoding="utf-8")) for name in ("brand/logo.svg", "laman/aset/tanda.svg")]
     assert drawn[0] == drawn[1]
