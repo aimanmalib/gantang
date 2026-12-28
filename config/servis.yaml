@@ -981,8 +981,7 @@ servis:
     slug: gantang-endpoint-health
     wave: 3
     hidup: true
-    register: SERVER_UPTIME_MONITOR_GENERAL
-    also: [API_HEALTH_CHECK_GENERAL]   # taken on 27 December 2026, six hours after the first intent was approved
+    register: SERVER_UPTIME_MONITOR_GENERAL   # API_HEALTH_CHECK_GENERAL was refused on 28 December 2026 and dropped (D69)
     later: []
     asks_opposite: ['down', 'offline', 'broken', 'unreachable', 'outage', 'fail\w*', 'errors?', 'erroring', 'dead', 'pages?', 'not', '\w+n''t']
     options:

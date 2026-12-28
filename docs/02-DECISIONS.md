@@ -905,3 +905,12 @@ The network refused `route-eta` (7326) a second time on 27 December 2026 at 08:0
   of 280 on port 80 of the same server, and none of 280 at another site. The fault lies before the services, on the way to or in the shared proxy at port 443. The cause is not known.
 - **What it means.** The monitor opens three connections at a time and had no failure in 1,170 requests. A caller that opens many at the same moment can lose a few of them.
 - **These requests went straight to the server.** They are not use through the network and are not counted as such.
+
+## D69. The refused second intent of endpoint-health is dropped
+
+On 28 December 2026 the node refused `API_HEALTH_CHECK_GENERAL` for `endpoint-health`: "answered 5 of 5; 2 of 5 graded answers scored at least halfway". The service was already active for
+`SERVER_UPTIME_MONITOR_GENERAL`, which the node had approved with 5 of 5.
+
+- **Dropped, not repaired.** A second intent is an extra. The service stays registered for the intent it was built for, and the registration is updated with that one intent.
+- **The cost is a new test.** An update puts the first intent in the queue again. It was already there since the update of 27 December, so nothing is lost.
+- **The refusal stays on record** in `rekod/status.jsonl`. No figure of the README counts the dropped pair.

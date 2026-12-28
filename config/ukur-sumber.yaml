@@ -74,7 +74,7 @@ probes:
     expect: wind_gusts_10m_max
   open-meteo-archive:
     source: open-meteo-archive
-    query: latitude=51.508&longitude=-0.126&start_date=2026-11-01&end_date=2026-11-01&hourly=temperature_2m
+    query: latitude=51.508&longitude=-0.126&start_date={date}&end_date={date}&hourly=temperature_2m
     expect: temperature_2m
   open-meteo-places:
     source: open-meteo-places
@@ -618,7 +618,7 @@ probes:
     expect: tvl
   elering:
     source: elering
-    query: start=2025-11-01T12:00:00Z&end=2025-11-01T12:59:59Z
+    query: start={date}T12:00:00Z&end={date}T12:59:59Z
     expect: price
   esplora-address:
     source: esplora-address
