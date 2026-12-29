@@ -7,7 +7,7 @@
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <!-- figures:headline -->
-57 servis kecil untuk rangkaian Telegraph. Setiap satu mengira jawapannya daripada angka dalam soalan, atau membacanya daripada rekod awam yang dinamakan.
+58 servis kecil untuk rangkaian Telegraph. Setiap satu mengira jawapannya daripada angka dalam soalan, atau membacanya daripada rekod awam yang dinamakan.
 
 Setiap balasan memberi kaedah dan apa yang tidak diliputi. Balasan yang dibaca daripada rekod turut menamakan sumber dan masa ia dibaca.
 <!-- /figures -->
@@ -33,7 +33,7 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 29 Disember 2026, 19:31 UTC nod awam melaporkan 57 pendaftaran daripada dompet saya: 52 aktif, 1 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 34 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 29 Disember 2026, 20:46 UTC nod awam melaporkan 58 pendaftaran daripada dompet saya: 52 aktif, 2 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 34 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -42,7 +42,7 @@ Pada 29 Disember 2026, 19:31 UTC nod awam melaporkan 57 pendaftaran daripada dom
 | **`air-temp`**<br>Memberi suhu sesuatu tempat sekarang, dengan bacaan stesen terdekat di sebelahnya. | `WEATHER_CHECK_TEMPERATURE` | [7756](https://devnode.telegraphprotocol.com/api/miners/7756/validation) | lulus, 1 daripada 1 | 13 daripada 13 kes; model asas 10/10 |
 | **`bin-stock`**<br>Mengira stok yang ada, baki yang boleh dijanjikan dan masa untuk memesan semula. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1484 8/10 |
 | **`chain-proof`**<br>Membuktikan akaun pada setiap rantaian dengan cincangan blok yang dikira semula. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1022 9/10 |
-| **`coin-price`**<br>Membaca harga syiling daripada kontrak suapannya di sebelah senarai pasaran, sekarang atau pada hari lepas. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | menunggu | 16 daripada 16 kes; model asas 10/10 |
+| **`coin-price`**<br>Membaca harga syiling daripada kontrak suapannya di sebelah senarai pasaran, sekarang atau pada hari lepas. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | menunggu | 18 daripada 18 kes; model asas 10/10 |
 | **`company-enrich`**<br>Memberi bilangan pekerja bersama tarikhnya, industri dan ibu pejabat. | `B2B_IDENTITY_ENRICHMENT_GENERAL` | [7186](https://devnode.telegraphprotocol.com/api/miners/7186/validation) | inconclusive, 0 ditanya | 10 daripada 10 kes; adapter 1804 9/10 |
 | **`company-register`**<br>Memberi nama sah, nombor, status dan alamat dalam daftar. | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | [7150](https://devnode.telegraphprotocol.com/api/miners/7150/validation) | inconclusive, 0 ditanya | 14 daripada 14 kes; adapter 1434 10/10 |
 | **`contract-audit`**<br>Menguji kod sumber kontrak dengan sebelas peraturan dan menamakan barisnya. | `SMART_CONTRACT_AUDIT_GENERAL` | [7426](https://devnode.telegraphprotocol.com/api/miners/7426/validation) | lulus, 4 daripada 5 | 17 daripada 17 kes; adapter 939 10/10 |
@@ -89,6 +89,7 @@ Pada 29 Disember 2026, 19:31 UTC nod awam melaporkan 57 pendaftaran daripada dom
 | **`tx-receipt`**<br>Menyatakan sama ada transaksi berjaya, apa yang dipindahkan dan kosnya. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | lulus, 3 daripada 4<br>lulus, 2 daripada 3 | 14 daripada 14 kes; model asas 10/10 |
 | **`tx-risk`**<br>Menjumlahkan tanda amaran bernama pada satu transaksi kepada satu skor. | `TRANSACTION_RISK_GENERAL` | [7425](https://devnode.telegraphprotocol.com/api/miners/7425/validation) | lulus, 3 daripada 3 | 17 daripada 17 kes; adapter 1554 10/10 |
 | **`url-lists`**<br>Mencari pautan dalam enam senarai dan memberi umur domainnya. | `URL_SAFE_GENERAL` | [7268](https://devnode.telegraphprotocol.com/api/miners/7268/validation) | ditolak, 0 daripada 4 | 13 daripada 13 kes; adapter 1790 10/10 |
+| **`us-share`**<br>Membaca harga saham AS daripada kontrak suapannya dan menyatakan sama ada pasaran dibuka. | `STOCK_PRICE_US_EQUITY` | [7768](https://devnode.telegraphprotocol.com/api/miners/7768/validation) | menunggu | 15 daripada 15 kes; model asas 10/10 |
 | **`validator-duty`**<br>Membaca status, baki dan denda pengesah Ethereum. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | lulus, 3 daripada 3 | 11 daripada 11 kes; adapter 1089 9/10 |
 | **`vendor-check`**<br>Menguji nombor VAT, nama berdaftar dan senarai sekatan. | `VENDOR_VERIFY_GENERAL` | [7180](https://devnode.telegraphprotocol.com/api/miners/7180/validation) | inconclusive, 0 ditanya | 12 daripada 12 kes; adapter 1432 9/10 |
 | **`vessel-position`**<br>Membaca laporan kedudukan terbaharu kapal di utara Laut Baltik. | `VESSEL_TELEMETRY_VERIFY_GENERAL` | [7427](https://devnode.telegraphprotocol.com/api/miners/7427/validation) | lulus, 3 daripada 3 | 15 daripada 15 kes; adapter 1103 8/10 |
@@ -122,7 +123,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 57 servis mempunyai 837 kes ujian, dan pada semakan terakhir 837 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 29 Disember 2026, 19:09 UTC. Bagi 43 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 58 servis mempunyai 854 kes ujian, dan pada semakan terakhir 854 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 29 Disember 2026, 20:27 UTC. Bagi 43 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 <!-- figures:blind -->

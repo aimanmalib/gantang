@@ -9,7 +9,7 @@
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <!-- figures:headline -->
-57 small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.
+58 small services for the Telegraph network. Each one computes its answer from the figures in the question, or reads it from a named public record.
 
 Every reply gives the method and what the answer leaves out. A reply read from a record also names the source and the time it was read.
 <!-- /figures -->
@@ -39,7 +39,7 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 29 December 2026, 19:31 UTC the public node reported 57 registrations from my wallet: 52 active, 1 waiting for a decision and 4 refused. The node tests each service with its own questions. 34 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 29 December 2026, 20:46 UTC the public node reported 58 registrations from my wallet: 52 active, 2 waiting for a decision and 4 refused. The node tests each service with its own questions. 34 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -48,7 +48,7 @@ On 29 December 2026, 19:31 UTC the public node reported 57 registrations from my
 | **`air-temp`**<br>Gives the temperature of a place now, with the nearest station's reading beside it. | `WEATHER_CHECK_TEMPERATURE` | [7756](https://devnode.telegraphprotocol.com/api/miners/7756/validation) | approved, 1 of 1 | 13 of 13 cases; foundation 10/10 |
 | **`bin-stock`**<br>Works out what is on hand, what is free to promise and when to reorder. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 asked | 15 of 15 cases; adapter 1484 8/10 |
 | **`chain-proof`**<br>Proves an account on each chain against a block hash it recomputes. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1022 9/10 |
-| **`coin-price`**<br>Reads a coin's price from its feed contract beside a market list, now or on a past day. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | waiting | 16 of 16 cases; foundation 10/10 |
+| **`coin-price`**<br>Reads a coin's price from its feed contract beside a market list, now or on a past day. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | waiting | 18 of 18 cases; foundation 10/10 |
 | **`company-enrich`**<br>Gives staff numbers with their date, industry and head office. | `B2B_IDENTITY_ENRICHMENT_GENERAL` | [7186](https://devnode.telegraphprotocol.com/api/miners/7186/validation) | inconclusive, 0 asked | 10 of 10 cases; adapter 1804 9/10 |
 | **`company-register`**<br>Gives the legal name, number, status and address on the register. | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | [7150](https://devnode.telegraphprotocol.com/api/miners/7150/validation) | inconclusive, 0 asked | 14 of 14 cases; adapter 1434 10/10 |
 | **`contract-audit`**<br>Tests contract source against eleven rules and names the lines. | `SMART_CONTRACT_AUDIT_GENERAL` | [7426](https://devnode.telegraphprotocol.com/api/miners/7426/validation) | approved, 4 of 5 | 17 of 17 cases; adapter 939 10/10 |
@@ -95,6 +95,7 @@ On 29 December 2026, 19:31 UTC the public node reported 57 registrations from my
 | **`tx-receipt`**<br>Says whether a transaction went through, what it moved and what it cost. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | approved, 3 of 4<br>approved, 2 of 3 | 14 of 14 cases; foundation 10/10 |
 | **`tx-risk`**<br>Adds up named warning signs of a transaction into one score. | `TRANSACTION_RISK_GENERAL` | [7425](https://devnode.telegraphprotocol.com/api/miners/7425/validation) | approved, 3 of 3 | 17 of 17 cases; adapter 1554 10/10 |
 | **`url-lists`**<br>Looks a link up in six lists and gives the age of its domain. | `URL_SAFE_GENERAL` | [7268](https://devnode.telegraphprotocol.com/api/miners/7268/validation) | refused, 0 of 4 | 13 of 13 cases; adapter 1790 10/10 |
+| **`us-share`**<br>Reads a US share's price from its feed contracts and says whether the market is open. | `STOCK_PRICE_US_EQUITY` | [7768](https://devnode.telegraphprotocol.com/api/miners/7768/validation) | waiting | 15 of 15 cases; foundation 10/10 |
 | **`validator-duty`**<br>Reads the status, balance and penalties of an Ethereum validator. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | approved, 3 of 3 | 11 of 11 cases; adapter 1089 9/10 |
 | **`vendor-check`**<br>Tests the VAT number, the registered name and the sanctions lists. | `VENDOR_VERIFY_GENERAL` | [7180](https://devnode.telegraphprotocol.com/api/miners/7180/validation) | inconclusive, 0 asked | 12 of 12 cases; adapter 1432 9/10 |
 | **`vessel-position`**<br>Reads the newest position report of a ship in the northern Baltic. | `VESSEL_TELEMETRY_VERIFY_GENERAL` | [7427](https://devnode.telegraphprotocol.com/api/miners/7427/validation) | approved, 3 of 3 | 15 of 15 cases; adapter 1103 8/10 |
@@ -143,7 +144,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 57 services have 837 test cases, and at the last check 837 came out right. Those checks ran between 25 December 2026, 21:47 and 29 December 2026, 19:09 UTC. For 43 services only an adapter judged the wording, not the foundation model.
+Together the 58 services have 854 test cases, and at the last check 854 came out right. Those checks ran between 25 December 2026, 21:47 and 29 December 2026, 20:27 UTC. For 43 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

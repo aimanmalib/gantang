@@ -908,3 +908,19 @@
   and the node approved it at 19:23:17 UTC, one question of one.
 - The inventory was read again at 19:31 UTC: 57 registered, 52 active, 1 waiting (`coin-price`: judged and passed, not switched on yet), 4 refused, 50 claimed. The live page shows the older counts until the next release.
 - No epoch score exists yet for either service, so nothing is said about their rank.
+
+## 29 December 2026: the price of a US share, and a coin that is not listed is named
+
+- **`us-share`** answers `STOCK_PRICE_US_EQUITY` (D85): the newest round of the share's Chainlink feeds on Arbitrum One, BNB Chain and Polygon, with the tokenised share and the state of the market beside it. It knows 16 shares and funds;
+  any other is named as unknown, and past days are refused.
+- **`coin-price` 1.0.2** no longer gives the price of USDT when the price of an unknown coin is asked in USDT (D86). At the public address both "What is the price of KNC in USDT?" and "What is the current price of KNC in US dollars?" now answer
+  that KNC is not among the coins the service knows.
+- **No service for the Australian exchange.** The exchange asks for an agreement, and the terms of the six sites we read forbid it. The quotations are in `docs/SOURCES.md`.
+- Released as `0472766b3b02` after 6,569 tests off the host and the 10 of `ujian/test_deploy.py`. The judge passed 10 of 10 answers of each of the two services. A first full run had passed its tests and failed on eleven lines that were too long.
+- At 20:26 UTC, with the market open, five prices at the public address stood against the tokenised shares of another issuer: AAPL -0.04 %, MSFT -0.30 %, GOOGL +0.12 %, AMZN -0.12 %, NVDA -0.52 %. The feed of NVDA was almost two hours old at that moment;
+  a feed is written again only after a move of up to half a percent.
+- Thirty faults were put into copies, one at a time. Twenty-seven turned the tests red in the first round. Three did not, so three cases were added, and the same three faults are red now.
+- Registered on Ethereum Sepolia: `us-share` 7768 (transaction `0x1f395e62624a4007ba45375b7ad9cc991e390ca3e2208ccae84063c410746252`). `coin-price` keeps its descriptor and was not sent again.
+- `cve-score`, `fx-midrate` and `tls-cert` answer as before.
+- The inventory was read again at 20:46 UTC: 58 registered, 52 active, 2 waiting (`coin-price`: judged and passed, not switched on yet; `us-share`: in the queue of the node), 4 refused, 50 claimed. The README is written from it.
+  The live page shows older counts until the next release.
