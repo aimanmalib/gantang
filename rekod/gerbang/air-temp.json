@@ -1,0 +1,98 @@
+{
+ "service": "air-temp",
+ "passed": true,
+ "checked_at": "2026-12-29T18:32:48Z",
+ "release": "8bf183522ee0",
+ "version": "1.0.0",
+ "register": "WEATHER_CHECK_TEMPERATURE",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/air-temp-v1.yaml",
+  "sha256": "0x382f142c30c11b775afae9cb6d9bd19210ba001ccc21b4edd6c3e765f714a616"
+ },
+ "golden": {
+  "cases": 13,
+  "edge": 5,
+  "correct": 13
+ },
+ "judge": {
+  "record": "2026-12-29.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "asked": {
+    "question": "What is the current air temperature in London, in degrees Celsius?"
+   },
+   "field": "temperature_c",
+   "got": 11.1,
+   "reference": 9.790637
+  },
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "asked": {
+    "location": "London"
+   },
+   "field": "temperature_c",
+   "got": 11.1,
+   "reference": 9.790637
+  },
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "asked": {
+    "question": "What is the current air temperature in Karachi, in degrees Celsius?"
+   },
+   "field": "temperature_c",
+   "got": 16.7,
+   "reference": 16.117229
+  },
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "asked": {
+    "location": "Karachi"
+   },
+   "field": "temperature_c",
+   "got": 16.7,
+   "reference": 16.117229
+  },
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "asked": {
+    "question": "What is the current air temperature in Tokyo, in degrees Celsius?"
+   },
+   "field": "temperature_c",
+   "got": 3.2,
+   "reference": 1.615733
+  },
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "asked": {
+    "location": "Tokyo"
+   },
+   "field": "temperature_c",
+   "got": 3.2,
+   "reference": 1.615733
+  }
+ ],
+ "sources": [
+  "metar",
+  "metar-station",
+  "open-meteo-archive",
+  "open-meteo-now",
+  "open-meteo-places"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 4.06,
+  "max_s": 5.19,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}

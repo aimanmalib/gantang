@@ -1,0 +1,132 @@
+{
+ "service": "coin-price",
+ "passed": true,
+ "checked_at": "2026-12-29T18:31:07Z",
+ "release": "8bf183522ee0",
+ "version": "1.0.0",
+ "register": "CRYPTO_PRICE_USD",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/coin-price-v1.yaml",
+  "sha256": "0x70380ea25b6b701676221e4180d8304913e3e08b3311a2bfd2e614019dc9080c"
+ },
+ "golden": {
+  "cases": 16,
+  "edge": 6,
+  "correct": 16
+ },
+ "judge": {
+  "record": "2026-12-29.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "question": "What is the current price of BTC in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 47816.4,
+   "reference": 47853.727579
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "symbol": "BTC"
+   },
+   "field": "price_usd",
+   "got": 47816.4,
+   "reference": 47853.727579
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "question": "What is the current price of ETH in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 1529.44,
+   "reference": 1531.530549
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "symbol": "ETH"
+   },
+   "field": "price_usd",
+   "got": 1529.44,
+   "reference": 1531.530549
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "question": "What is the current price of SOL in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 58.78791325,
+   "reference": 58.889189
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "symbol": "SOL"
+   },
+   "field": "price_usd",
+   "got": 58.78791325,
+   "reference": 58.889189
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "question": "What is the current price of BNB in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 455.94846635,
+   "reference": 456.643
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "symbol": "BNB"
+   },
+   "field": "price_usd",
+   "got": 455.94846635,
+   "reference": 456.643
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "question": "What is the current price of XRP in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 0.7451130754999999,
+   "reference": 0.746355
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "asked": {
+    "symbol": "XRP"
+   },
+   "field": "price_usd",
+   "got": 0.7451130754999999,
+   "reference": 0.746355
+  }
+ ],
+ "sources": [
+  "arbitrum",
+  "price-at",
+  "price-now"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 2.0,
+  "max_s": 3.2,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}
