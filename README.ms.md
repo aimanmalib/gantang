@@ -33,13 +33,13 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 29 Disember 2026, 18:48 UTC nod awam melaporkan 57 pendaftaran daripada dompet saya: 51 aktif, 2 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 33 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 29 Disember 2026, 19:31 UTC nod awam melaporkan 57 pendaftaran daripada dompet saya: 52 aktif, 1 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 34 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:table -->
 | Servis | Intent | Pendaftaran | Ujian nod | Semakan terakhir saya |
 |---|---|---|---|---|
-| **`air-temp`**<br>Memberi suhu sesuatu tempat sekarang, dengan bacaan stesen terdekat di sebelahnya. | `WEATHER_CHECK_TEMPERATURE` | [7756](https://devnode.telegraphprotocol.com/api/miners/7756/validation) | menunggu | 13 daripada 13 kes; model asas 10/10 |
+| **`air-temp`**<br>Memberi suhu sesuatu tempat sekarang, dengan bacaan stesen terdekat di sebelahnya. | `WEATHER_CHECK_TEMPERATURE` | [7756](https://devnode.telegraphprotocol.com/api/miners/7756/validation) | lulus, 1 daripada 1 | 13 daripada 13 kes; model asas 10/10 |
 | **`bin-stock`**<br>Mengira stok yang ada, baki yang boleh dijanjikan dan masa untuk memesan semula. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 ditanya | 15 daripada 15 kes; adapter 1484 8/10 |
 | **`chain-proof`**<br>Membuktikan akaun pada setiap rantaian dengan cincangan blok yang dikira semula. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 ditanya | 13 daripada 13 kes; adapter 1022 9/10 |
 | **`coin-price`**<br>Membaca harga syiling daripada kontrak suapannya di sebelah senarai pasaran, sekarang atau pada hari lepas. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | menunggu | 16 daripada 16 kes; model asas 10/10 |
@@ -122,7 +122,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 57 servis mempunyai 837 kes ujian, dan pada semakan terakhir 837 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 29 Disember 2026, 18:32 UTC. Bagi 43 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 57 servis mempunyai 837 kes ujian, dan pada semakan terakhir 837 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 29 Disember 2026, 19:09 UTC. Bagi 43 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 <!-- figures:blind -->

@@ -39,13 +39,13 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 29 December 2026, 18:48 UTC the public node reported 57 registrations from my wallet: 51 active, 2 waiting for a decision and 4 refused. The node tests each service with its own questions. 33 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 29 December 2026, 19:31 UTC the public node reported 57 registrations from my wallet: 52 active, 1 waiting for a decision and 4 refused. The node tests each service with its own questions. 34 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:table -->
 | Service | Intent | Registration | Node's test | My latest check |
 |---|---|---|---|---|
-| **`air-temp`**<br>Gives the temperature of a place now, with the nearest station's reading beside it. | `WEATHER_CHECK_TEMPERATURE` | [7756](https://devnode.telegraphprotocol.com/api/miners/7756/validation) | waiting | 13 of 13 cases; foundation 10/10 |
+| **`air-temp`**<br>Gives the temperature of a place now, with the nearest station's reading beside it. | `WEATHER_CHECK_TEMPERATURE` | [7756](https://devnode.telegraphprotocol.com/api/miners/7756/validation) | approved, 1 of 1 | 13 of 13 cases; foundation 10/10 |
 | **`bin-stock`**<br>Works out what is on hand, what is free to promise and when to reorder. | `WAREHOUSE_INVENTORY_GENERAL` | [7178](https://devnode.telegraphprotocol.com/api/miners/7178/validation) | inconclusive, 0 asked | 15 of 15 cases; adapter 1484 8/10 |
 | **`chain-proof`**<br>Proves an account on each chain against a block hash it recomputes. | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | [7170](https://devnode.telegraphprotocol.com/api/miners/7170/validation) | inconclusive, 0 asked | 13 of 13 cases; adapter 1022 9/10 |
 | **`coin-price`**<br>Reads a coin's price from its feed contract beside a market list, now or on a past day. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | waiting | 16 of 16 cases; foundation 10/10 |
@@ -143,7 +143,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 57 services have 837 test cases, and at the last check 837 came out right. Those checks ran between 25 December 2026, 21:47 and 29 December 2026, 18:32 UTC. For 43 services only an adapter judged the wording, not the foundation model.
+Together the 57 services have 837 test cases, and at the last check 837 came out right. Those checks ran between 25 December 2026, 21:47 and 29 December 2026, 19:09 UTC. For 43 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

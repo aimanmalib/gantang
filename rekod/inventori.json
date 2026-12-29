@@ -1,25 +1,58 @@
 {
- "read_at": "2026-12-29T18:48:16+00:00",
+ "read_at": "2026-12-29T19:31:01+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
- "active_on_node_list": 51,
+ "active_on_node_list": 52,
  "counts": {
   "registered": 57,
-  "active": 51,
-  "claimed": 49,
-  "waiting": 2,
+  "active": 52,
+  "claimed": 50,
+  "waiting": 1,
   "refused": 4,
-  "claimed_pairs": 53,
+  "claimed_pairs": 54,
   "pairs_by_test": {
-   "approved": 33,
+   "approved": 34,
    "inconclusive": 22
   }
  },
  "waiting": {
-  "air-temp": "7756 pending",
   "coin-price": "7755 pending"
  },
  "units": [
+  {
+   "id": "7756",
+   "nama": "air-temp",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "WEATHER_CHECK_TEMPERATURE"
+   ],
+   "why_distinct": "Gives the temperature of a place now, with the nearest station's reading beside it. How it is worked out: air temperature now = the current value of a weather model that is fed with measurements, for the coordinates of the place, with the newest reading of the nearest weather station beside it; for a past day or hour the value of the historical analysis. Read from: Open-Meteo (current conditions, historical analysis and place names of GeoNames), METAR station reports.",
+   "access_url": "https://gantang.aimanmalib.com/m/air-temp",
+   "pasangan": [
+    {
+     "intent": "WEATHER_CHECK_TEMPERATURE",
+     "ujian_nod": "approved",
+     "lulus": 1,
+     "dinilai": 1,
+     "ditanya": 1,
+     "skor_epoch": null,
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/air-temp.json",
+      "checked_at": "2026-12-29T18:32:48Z",
+      "golden_cases": 13,
+      "golden_correct": 13,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
   {
    "id": "7178",
    "nama": "bin-stock",
@@ -38,9 +71,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 304,
+      "epoch": 305,
       "skor": 0,
-      "masa": "2026-12-29T16:55:42.149674Z"
+      "masa": "2026-12-29T19:11:56.257793Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/bin-stock.json",
@@ -76,9 +109,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 303,
+      "epoch": 305,
       "skor": 0,
-      "masa": "2026-12-29T13:34:25.729586Z"
+      "masa": "2026-12-29T19:24:40.451747Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/chain-proof.json",
@@ -114,9 +147,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0.0429,
-      "masa": "2026-12-29T16:58:41.464358Z"
+      "epoch": 305,
+      "skor": 0,
+      "masa": "2026-12-29T19:18:19.669076Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/company-enrich.json",
@@ -152,9 +185,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 303,
-      "skor": 0.0016,
-      "masa": "2026-12-29T14:39:19.991977Z"
+      "epoch": 305,
+      "skor": 0.0024,
+      "masa": "2026-12-29T19:27:56.346113Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/company-register.json",
@@ -190,9 +223,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0,
-      "masa": "2026-12-29T16:40:26.808298Z"
+      "epoch": 305,
+      "skor": 0.5,
+      "masa": "2026-12-29T19:19:08.160681Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/contract-audit.json",
@@ -1219,9 +1252,9 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0.9998,
-      "masa": "2026-12-29T17:01:15.700355Z"
+      "epoch": 305,
+      "skor": 0.9995,
+      "masa": "2026-12-29T19:23:09.939111Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/po-check.json",
@@ -1333,9 +1366,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 303,
-      "skor": 0.0152,
-      "masa": "2026-12-29T14:25:46.372362Z"
+      "epoch": 305,
+      "skor": 0,
+      "masa": "2026-12-29T19:28:23.456728Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/return-window.json",
@@ -1443,9 +1476,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0.0051,
-      "masa": "2026-12-29T16:51:50.070638Z"
+      "epoch": 305,
+      "skor": 0,
+      "masa": "2026-12-29T19:26:44.764565Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/shipment-delay.json",
@@ -1481,9 +1514,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 304,
+      "epoch": 305,
       "skor": 0,
-      "masa": "2026-12-29T17:00:34.07124Z"
+      "masa": "2026-12-29T19:26:31.063388Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sla-math.json",
@@ -1595,9 +1628,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0.3964,
-      "masa": "2026-12-29T16:25:59.081667Z"
+      "epoch": 305,
+      "skor": 0,
+      "masa": "2026-12-29T19:18:45.224151Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/text-overlap.json",
@@ -1785,9 +1818,9 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0,
-      "masa": "2026-12-29T16:12:14.633187Z"
+      "epoch": 305,
+      "skor": 0.0098,
+      "masa": "2026-12-29T19:26:43.173239Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tvl.json",
@@ -1849,9 +1882,9 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "epoch": 303,
-      "skor": 0.9877,
-      "masa": "2026-12-29T13:43:26.847938Z"
+      "epoch": 305,
+      "skor": 0.5,
+      "masa": "2026-12-29T19:29:41.98231Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tx-receipt.json",
@@ -2073,9 +2106,9 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "epoch": 304,
-      "skor": 0.5,
-      "masa": "2026-12-29T16:33:43.928966Z"
+      "epoch": 305,
+      "skor": 0,
+      "masa": "2026-12-29T19:30:37.028858Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/vuln-triage.json",

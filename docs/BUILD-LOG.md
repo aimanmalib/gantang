@@ -899,3 +899,12 @@
 - `weather`, `cve-score`, `fx-midrate` and `tls-cert` keep their descriptors, and the last three answer as before.
 - The inventory was read again at 18:48 UTC: 57 registered, 51 active, 2 waiting, 4 refused, 49 claimed. The README is written from it. The live page still shows the counts of 28 December until the next release:
   a restart now could cut into the questions of the node, which has both services in its queue.
+
+## 29 December 2026: the node takes `air-temp` and refuses `coin-price` once
+
+- `air-temp` (7756) was approved at 18:49:40 UTC, one question of one. `coin-price` (7755) was refused at 18:48:56 UTC: "no readable value for any question (answered 1 of 1)". The price stood in the field the node names.
+- `coin-price` 1.0.1 calls its unit "US dollars", as the node's description does; it was "USD per" and the symbol of the coin. That this was the reason is not proven (D84).
+- Released as `71ac19bf597a` after 6,462 tests off the host and the 10 of `ujian/test_deploy.py`. Registration 7755 was updated once at 19:11:13 UTC with `coin-price-v2.yaml` (transaction `0x0e522e3db554712ca185f15a59311881e398103e1d14044480940daa36841806`),
+  and the node approved it at 19:23:17 UTC, one question of one.
+- The inventory was read again at 19:31 UTC: 57 registered, 52 active, 1 waiting (`coin-price`: judged and passed, not switched on yet), 4 refused, 50 claimed. The live page shows the older counts until the next release.
+- No epoch score exists yet for either service, so nothing is said about their rank.
