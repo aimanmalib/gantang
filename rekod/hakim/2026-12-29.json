@@ -1,0 +1,152 @@
+{
+ "date": "2026-12-29",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
+ "runs": [
+  {
+   "service": "coin-price",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "cfc6905c56c90c9fed0189b25ae834385bcfe043f9bdb7b59fb6d91a2f7e4a9b",
+   "load_s": 7.7,
+   "seconds_per_text": 1.45,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "btc-now",
+     "ours": 5.2032,
+     "good": 4.91,
+     "bad": 5.0602
+    },
+    {
+     "case": "eth-param-only",
+     "ours": 5.4255,
+     "good": 5.1275,
+     "bad": 3.7962
+    },
+    {
+     "case": "sol-now",
+     "ours": 5.6539,
+     "good": 5.666,
+     "bad": 4.4802
+    },
+    {
+     "case": "bnb-now",
+     "ours": 5.6986,
+     "good": 5.8407,
+     "bad": 4.7241
+    },
+    {
+     "case": "xrp-by-name",
+     "ours": 5.6948,
+     "good": 5.79,
+     "bad": 4.2142
+    },
+    {
+     "case": "dogecoin-lower-case",
+     "ours": 5.699,
+     "good": 5.5202,
+     "bad": 4.797
+    },
+    {
+     "case": "bitcoin-cash-is-not-bitcoin",
+     "ours": 5.307,
+     "good": 5.1988,
+     "bad": 4.6437
+    },
+    {
+     "case": "pair-as-symbol",
+     "ours": 5.5933,
+     "good": 5.7016,
+     "bad": 0.8744
+    },
+    {
+     "case": "amount",
+     "ours": 5.8791,
+     "good": 5.5014,
+     "bad": 3.9304
+    },
+    {
+     "case": "past-day",
+     "ours": 5.9322,
+     "good": 5.3841,
+     "bad": 5.021
+    }
+   ]
+  },
+  {
+   "service": "air-temp",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "febc948dae1bfcee4c8f253a44bc262f0f1945a26553893ae6c018f4af4a4a12",
+   "load_s": 7.7,
+   "seconds_per_text": 1.07,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "london-now",
+     "ours": 5.672,
+     "good": 5.39,
+     "bad": 2.4892
+    },
+    {
+     "case": "karachi-param-only",
+     "ours": 5.1814,
+     "good": 4.6895,
+     "bad": 1.6207
+    },
+    {
+     "case": "tokyo-now",
+     "ours": 5.4836,
+     "good": 5.4607,
+     "bad": 1.629
+    },
+    {
+     "case": "nairobi",
+     "ours": 5.5688,
+     "good": 5.6865,
+     "bad": 2.2469
+    },
+    {
+     "case": "accent",
+     "ours": 5.6208,
+     "good": 5.1741,
+     "bad": 0.6196
+    },
+    {
+     "case": "chicago-fahrenheit",
+     "ours": 5.9199,
+     "good": 5.7224,
+     "bad": 3.9086
+    },
+    {
+     "case": "paris-texas",
+     "ours": 5.8366,
+     "good": 5.7818,
+     "bad": -0.4327
+    },
+    {
+     "case": "freezing",
+     "ours": 5.8128,
+     "good": 5.8468,
+     "bad": 2.2121
+    },
+    {
+     "case": "past-day",
+     "ours": 5.6558,
+     "good": 5.8479,
+     "bad": 4.3007
+    },
+    {
+     "case": "past-hour",
+     "ours": 5.7921,
+     "good": 5.9116,
+     "bad": 4.283
+    }
+   ]
+  }
+ ]
+}
