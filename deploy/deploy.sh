@@ -24,8 +24,9 @@ has_image() { [ -n "$1" ] && docker image inspect "$APP:$1" >/dev/null 2>&1; }
 
 start() {  # $1 = commit
   say "starting $APP:$1"
-  mkdir -p "$DATA_DIR"
-  IMAGE_TAG="$1" DATA_DIR="$DATA_DIR" docker compose -f "$ROOT/deploy/compose.yml" up -d --force-recreate >/dev/null 2>&1 || return 1
+  mkdir -p "$DATA_DIR" "$QUESTIONS_DIR"
+  chmod 1733 "$QUESTIONS_DIR"   # the user of the container adds its file, which only that user can read; no one else can list the folder
+  IMAGE_TAG="$1" DATA_DIR="$DATA_DIR" QUESTIONS_DIR="$QUESTIONS_DIR" docker compose -f "$ROOT/deploy/compose.yml" up -d --force-recreate >/dev/null 2>&1 || return 1
   local i health=none
   for ((i = 0; i < HEALTH_TRIES; i++)); do
     health=$(docker inspect -f '{{.State.Health.Status}}' "$APP" 2>/dev/null || echo none)

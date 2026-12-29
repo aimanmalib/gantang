@@ -18,6 +18,11 @@ def limits():
 
 
 @cache
+def recording():
+    return _yaml("rakaman.yaml")
+
+
+@cache
 def words():
     return _yaml("kata.yaml")
 

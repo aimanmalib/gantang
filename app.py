@@ -2,8 +2,9 @@
 
     uv run python app.py            # listens on 0.0.0.0:8080 (HOST and PORT override it)
 
-Questions are never written anywhere. The server access log is off because it would contain them; one line per request records the
-service, the verdict, the time taken and an outline (size, which parameters, does it hold a URL, a table ...).
+Direct questions are never written anywhere. Those that come through the Telegraph node are kept privately for a limited time
+(teras/rakamnod.py). The server access log is off because it would contain both; one line per request records the service, the verdict,
+the time taken and an outline (size, which parameters, does it hold a URL, a table ...).
 """
 import asyncio
 import logging
@@ -14,8 +15,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
+from starlette.background import BackgroundTask
 
-from teras import arah, balasan, katalog, laman
+from teras import arah, balasan, katalog, laman, rakamnod
 from teras.klien import Client, SourceDown
 from teras.pagar import Blocked
 from teras.tetapan import ROOT, limits
@@ -105,8 +107,10 @@ def create_app(client=None, services=None):
             started = time.monotonic()
             asked = dict(request.query_params)
             body = await run(service, asked, source_client)
-            log.info("service=%s verdict=%s ms=%d %s", service.name, body.get("verdict", "value"), (time.monotonic() - started) * 1000, outline(service, asked))
-            return JSONResponse(body, headers={"Cache-Control": "no-store"})
+            ms = round((time.monotonic() - started) * 1000)
+            log.info("service=%s verdict=%s ms=%d %s", service.name, body.get("verdict", "value"), ms, outline(service, asked))
+            after = BackgroundTask(rakamnod.keep, service.name, asked, body, ms) if rakamnod.wanted(request.headers) else None
+            return JSONResponse(body, headers={"Cache-Control": "no-store"}, background=after)
 
         app.get(f"/m/{service.name}", name=service.name, summary=service.entry["compute"], openapi_extra={"parameters": openapi_params(service)})(endpoint)
 

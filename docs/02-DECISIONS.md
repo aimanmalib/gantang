@@ -1068,3 +1068,21 @@ The node read the third description of `onchain-metric` (7424, version 1.1.4) on
   The page calls them our own use, not independent use. The other five helped to prepare test questions and are only counted. Services of other teams are not named.
 - **A receipt is not a transaction.** Five receipts were looked up at two public endpoints of Sepolia and none was found, while both returned the deposit that paid for the requests. The page says so and links the deposit only.
 - **The film is a link.** The policy of the page allows no address but its own, so nothing is embedded.
+
+## D82. Questions that come through the node are kept privately for a limited time
+
+Menindih: D7, for questions that arrive through the Telegraph node. For direct calls D7 stands.
+
+- **Why.** In 117 of 489 pairs of epoch and service, two other services scored 0.9 or more and ours scored under 0.5, and the log line without words did not show why (D79, D80). The node sends each question to our own
+  address, so we read what we were asked; nothing is fetched from the node.
+- **What is kept.** The parameters as they arrived, our answer, the service, the time and the duration, one line of JSON for each request (`teras/rakamnod.py`, `config/rakaman.yaml`).
+- **What is not.** The page, the monitor from outside and every direct call. The node is known by the address its host name resolves to, as the shared proxy sees it; a header that a caller sends is dropped there
+  (tried from outside). Its User-Agent is the default of a Go program and is not used as a mark. Requests that anyone makes through the network come from the same address, so they are kept too.
+- **Where.** `state/soalan/` on the host, a folder of its own and the only place the container may write to. The file can be read by the user of the container only (mode 0600). It is not in the repository, the image,
+  a backup, a report or another machine.
+- **What it is for.** To see the form of the questions that score low, so that a general reader can be repaired and tested with new questions of our own. No answer is looked up in it, and no answer is stored for a
+  question seen before.
+- **It cannot cost an answer.** The line is written after the reply has gone out. A full disk, a missing folder or a full file gives one line in the log without words of the question. The file stops growing at 100 MB.
+- **Who deletes it, and when.** This team, when the results of the event are recorded, at the latest on 31 January 2027. From that day nothing is kept, whatever the folder holds (`until`), and a scheduled job on the
+  host removes the file that morning.
+- **Said in public in the same release.** The service contract and the page, in both languages.

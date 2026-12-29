@@ -14,7 +14,9 @@ Every service in `config/servis.yaml` follows this contract. The intent specific
 - Missing input is a 200 reply that names the missing field. The node counts a 4xx as unanswered.
 - No language model runs while a service answers. The same question gives the same numbers for the same reading of the source.
 - Upstream timeout 8 s, whole request 20 s. Cache per source. `retrieved_at` is when the source was read, not when the reply was sent.
-- Questions are not stored. Only counts, codes and latency are.
+- Questions of direct calls are not stored. Only counts, codes, latency and an outline without words are.
+- Questions that arrive through the Telegraph node are kept with their answers in one private file on our host, to see which forms of question score low.
+  They are not published, not shared and never used as an answer. The file is deleted when the results of the event are recorded, at the latest on 31 January 2027 (D82).
 
 ## Intents scored on a field
 

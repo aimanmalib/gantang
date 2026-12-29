@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCKER = r'''#!/bin/bash
 echo "docker $*" >>"$FAKE/calls"
 case "$1" in
-  compose) echo "$IMAGE_TAG" >"$FAKE/running"; [ -d "$DATA_DIR" ] && echo "$DATA_DIR" >"$FAKE/data" ;;
+  compose) echo "$IMAGE_TAG" >"$FAKE/running"; [ -d "$DATA_DIR" ] && echo "$DATA_DIR" >"$FAKE/data"
+    stat -c '%a %n' "$QUESTIONS_DIR" >"$FAKE/questions" ;;
   image) grep -qxF "${3#*:}" "$FAKE/images" ;;
   inspect) if grep -qxF "$(cat "$FAKE/running")" "$FAKE/sick"; then echo unhealthy; else echo healthy; fi ;;
   exec) cat "$FAKE/route" 2>/dev/null ;;
@@ -93,6 +94,7 @@ def test_release_then_undo_and_undo_again(host):
     assert host.read("route") == (ROOT / "deploy" / "traefik.yaml").read_text().strip()
     assert "state" not in host.read("context").split()  # built from the commit, not from the folder
     assert host.read("data") == str(host.repo / "state" / "data")  # the folder exists before the container mounts it
+    assert host.read("questions") == f"1733 {host.repo / 'state' / 'soalan'}"  # the container can add a file, others cannot list the folder
     second = host.commit("two")
     assert host.deploy().returncode == 0
     assert (host.recorded("CURRENT"), host.recorded("PREVIOUS"), host.read("running")) == (second, first, second)

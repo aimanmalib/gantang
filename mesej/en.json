@@ -21,7 +21,7 @@
   "asking": "Measuring",
   "see_services": "See all services",
   "film": "Film, {minutes} min {seconds} s",
-  "direct": "Direct call, not through Telegraph. The question goes to this server and is not stored.",
+  "direct": "Direct call, not through Telegraph. The question goes to this server and is not stored. Questions that arrive through Telegraph are kept privately until the hackathon results are out, to see which ones score low.",
   "language_note": "The services read questions in English.",
   "reply_label": "Reply",
   "reply_sample": "Example reply",

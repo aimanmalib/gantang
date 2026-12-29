@@ -1,4 +1,4 @@
-# Started by deploy/deploy.sh, which sets IMAGE_TAG and DATA_DIR. No published port: the shared proxy reaches the container by name.
+# Started by deploy/deploy.sh, which sets IMAGE_TAG, DATA_DIR and QUESTIONS_DIR. No published port: the shared proxy reaches the container by name.
 name: gantang
 
 services:
@@ -13,8 +13,10 @@ services:
       GANTANG_SANCTIONS_DB: /data/sanctions.sqlite   # sanctions lists (skrip/sekatan_sqlite.py), refreshed daily; without it sanctions-screen answers "unavailable"
       GANTANG_GEO_DB: /data/dbip-city-lite.mmdb      # DB-IP City Lite, published monthly; without it ip-location gives the routing facts alone
       GANTANG_STATUS: /data/status.json              # how the network judged each service, written by teras/pantau.py; without it the page shows the committed record
+      GANTANG_QUESTIONS: /soalan                     # private record of questions that come through the node (D82); empty = nothing is kept
     volumes:
       - ${DATA_DIR:?set by deploy.sh}:/data:ro
+      - ${QUESTIONS_DIR:?set by deploy.sh}:/soalan   # the only place the container may write to
     labels:
       entri: 2027-telegraph-season-ii-hackathon-part-2
     cpus: 2

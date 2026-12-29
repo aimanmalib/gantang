@@ -21,7 +21,7 @@
   "asking": "Menyukat",
   "see_services": "Lihat semua servis",
   "film": "Filem (Inggeris), {minutes} min {seconds} s",
-  "direct": "Panggilan terus, bukan melalui Telegraph. Soalan dihantar ke pelayan ini dan tidak disimpan.",
+  "direct": "Panggilan terus, bukan melalui Telegraph. Soalan dihantar ke pelayan ini dan tidak disimpan. Soalan yang tiba melalui Telegraph disimpan secara peribadi sehingga keputusan hackathon keluar, untuk melihat soalan mana yang mendapat skor rendah.",
   "language_note": "Servis membaca soalan dalam bahasa Inggeris.",
   "reply_label": "Balasan",
   "reply_sample": "Contoh balasan",

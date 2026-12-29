@@ -1,0 +1,9 @@
+# Private record of the questions that arrive through the Telegraph node (docs/02-DECISIONS.md D82). Used only when GANTANG_QUESTIONS names a folder.
+# A request counts as the node's when it comes from one of these addresses: the one that the host name of the node (`node` in config/daftar.yaml)
+# resolves to, seen on its own calls of 29 December 2026. Its User-Agent is the default of a Go program, which anyone may send, so it is no mark.
+# Everything else, the page, the monitor and every direct call, is answered and not kept.
+addresses: [13.237.89.59]
+address_header: x-real-ip   # set by the shared proxy, which drops the one a caller sends
+file: soalan.jsonl
+max_bytes: 100000000   # the file stops growing here; answers go on
+until: 2027-01-31       # from this day (UTC) nothing is kept; the file is deleted once the results are recorded, at the latest on this day
