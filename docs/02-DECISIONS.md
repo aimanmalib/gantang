@@ -1103,3 +1103,13 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   the limit of 2 °C that evening for the reason above. The reference is now the model of the Norwegian Meteorological Institute for all three. That is another model and not a measurement: it catches a wrong place, unit or hour, not an error
   that both models share. Coins are checked against exchange pools on BNB Chain, which the service does not read.
 - **Beyond the question of the node.** Past days and hours, amounts, other currencies and yes or no against a limit are answered; forecasts, market value and humidity are refused by name.
+
+## D84. `coin-price` gives its unit in the words of the node
+
+- On 29 December 2026 at 18:48:56 UTC the node asked `coin-price` for the price of SOL. The reply held 58.856917 in `price_usd`, and the node refused the service: "no readable value for any question (answered 1 of 1)". `air-temp` passed 43 seconds
+  later with the same form of descriptor.
+- **What was compared.** The mapping in our descriptor points at the same field, in the same way, as those of twelve services the node approved for this intent. Seven of them answered the same question to us, none with a `unit`; ours had one, and it said "USD per SOL" where the node's
+  description says "US dollars". The documentation asks for the names and the units of that description. So the unit is now "US dollars", and a test holds it to the node's own word.
+- **The cause is not proven.** `fx-midrate` passed `CURRENCY_EXCHANGE_CONVERT` with "EUR per USD" where the description says "EUR", and the documentation does not say that a unit in the reply is read at all. A fault at the node on that one question
+  explains the refusal as well. An approval after this change will not tell the two apart.
+- One update is sent. If the node refuses it again for the same reason, the unit was not the cause, and the next step is a question to the organisers and not a third version.

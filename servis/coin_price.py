@@ -9,9 +9,11 @@ from teras.balasan import missing, reply, unavailable
 from teras.soalan import NUMBER, currency_words, number
 from teras.tetapan import coins, currencies
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 METHOD = ("Two readings are taken: the newest round of the coin's Chainlink feed on Arbitrum One, read from the contract, and the market price in DefiLlama's open list. "
-          "The newer one is the price; the gap to the other is shown. A past day is answered with the price at its end, 24:00 UTC.")
+          "The newer one is the price; the gap to the other is shown. A past day is answered with the price at its end, 24:00 UTC. "
+          "The value is in US dollars for one coin.")
+UNIT = "US dollars"  # the word of the node's own description of the intent (D84)
 WHY_DISTINCT = ("Reads the price from the feed contract itself beside a market list, gives the time of each reading and the gap between them, "
                 "and prices a past day or an amount too.")
 EXAMPLE = "What is the current price of BTC in US dollars?"
@@ -97,7 +99,7 @@ async def dated(client, question, symbol, past, rule):
     first = f"{held + ', ' if held else ''}{'the' if held else 'The'} price of {symbol} {when} was ${show(price.usd)}, by DefiLlama's list of past prices."
     if start and start[0]:
         first += f" At the start of that day it was ${show(start[0].usd)}."
-    return reply(first, method=METHOD, confidence="partial" if past.vague else "single", value=price.usd, unit=f"USD per {symbol}", fields={"price_usd": price.usd},
+    return reply(first, method=METHOD, confidence="partial" if past.vague else "single", value=price.usd, unit=UNIT, fields={"price_usd": price.usd},
                  symbol=symbol, price_as_of=stamped(price), evidence=[found.evidence for found in [price, *start] if found],
                  limitations=[*past.note(), "Markets differ by some tenths of a percent, and \"closing price\" means 24:00 UTC here because coins trade without a break."])
 
@@ -179,6 +181,6 @@ async def answer(ask, client):
     if more or any(not found for found in prices.values()):
         limits.insert(0, f"No price is given for {', '.join([*(name for name, found in prices.items() if not found), *more])}.")
     return reply(text, method=METHOD, confidence="partial" if left or (code and not exchange) else "differs" if differs else "agreed" if apart is not None else "single",
-                 value=held[0].usd, unit=f"USD per {symbol}", fields={"price_usd": held[0].usd}, symbol=symbol, price_as_of=stamped(held[0]), difference_pct=apart, **amounts,
+                 value=held[0].usd, unit=UNIT, fields={"price_usd": held[0].usd}, symbol=symbol, price_as_of=stamped(held[0]), difference_pct=apart, **amounts,
                  prices_usd={name: found[0].usd for name, found in prices.items() if found},
                  evidence=[*(price.evidence for found in prices.values() for price in found), *(exchange[1] if exchange else [])], limitations=limits)

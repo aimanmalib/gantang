@@ -4,11 +4,13 @@ import datetime as dt
 import json
 
 import pytest
+from ujian_emas import cases
 
 from app import run
 from teras import balasan, katalog, syiling
 from teras.klien import Client, SourceDown
-from teras.tetapan import coins
+from teras.tetapan import ROOT, coins
+from ukur.rakaman import Replay
 
 NOW = dt.datetime(2026, 12, 29, 18, 0, tzinfo=dt.UTC)
 LONDON = {"name": "London", "latitude": 51.5, "longitude": -0.12, "country_code": "GB", "country": "United Kingdom", "population": 9000000, "feature_code": "PPLC"}
@@ -96,7 +98,7 @@ def test_the_newer_reading_is_the_price_and_the_other_one_is_shown():
     assert old_feed["price_usd"] == 50100 and "Chainlink BTC/USD on Arbitrum reads $50,000.00, 0.20 % less (17:30 UTC)" in old_feed["answer"]
     new_feed = ask("coin-price", "price of BTC?", Told(listed(age=40, BTC=50100), {"BTC": (50000, 3)}))
     assert new_feed["price_usd"] == 50000 and new_feed["price_as_of"] == "2026-12-29T17:57:00Z" and new_feed["confidence_rule"] == "agreed"
-    assert new_feed["unit"] == "USD per BTC" and new_feed["value"] == 50000 and len(new_feed["evidence"]) == 2
+    assert new_feed["unit"] == "US dollars" and new_feed["value"] == 50000 and len(new_feed["evidence"]) == 2
 
 
 def test_a_gap_a_lost_source_and_a_stale_feed_lower_the_confidence():
@@ -241,3 +243,11 @@ def test_a_pool_price_is_read_from_either_side(monkeypatch):
     monkeypatch.setattr("httpx.Client.post", post)
     urls = {"pancakeswap": {"rpc": "x", "factory": "0x" + "f" * 40, "usdt": usdt, "coins": {"A": [low, 100], "B": [high, 100]}}}
     assert rujukan.pool_prices(urls) == {"A": 4.0, "B": 4.0}
+
+
+@pytest.mark.parametrize("name, intent", [("coin-price", "CRYPTO_PRICE_USD"), ("air-temp", "WEATHER_CHECK_TEMPERATURE")])
+def test_the_unit_is_the_one_the_node_names(name, intent):
+    known = json.loads((ROOT / "teras" / "spek-intent.json").read_text(encoding="utf-8"))
+    field = known.get("intents", known)[intent]["medan"][0]
+    replies = [asyncio.run(run(katalog.live()[name], case["params"], Replay(name))) for case in cases(name)]
+    assert {reply["unit"] for reply in replies if reply.get(field["name"]) is not None} == {field["unit"]}
