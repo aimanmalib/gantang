@@ -1,18 +1,18 @@
 {
  "service": "coin-price",
  "passed": true,
- "checked_at": "2026-12-29T19:09:54Z",
- "release": "71ac19bf597a",
- "version": "1.0.1",
+ "checked_at": "2026-12-29T20:27:44Z",
+ "release": "0472766b3b02",
+ "version": "1.0.2",
  "register": "CRYPTO_PRICE_USD",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/coin-price-v2.yaml",
   "sha256": "0x6854e54696ea6914f76a3baba7271befd03c7a51808d1011f0231bae83766af5"
  },
  "golden": {
-  "cases": 16,
-  "edge": 6,
-  "correct": 16
+  "cases": 18,
+  "edge": 8,
+  "correct": 18
  },
  "judge": {
   "record": "2026-12-29.json",
@@ -31,8 +31,8 @@
     "question": "What is the current price of BTC in US dollars?"
    },
    "field": "price_usd",
-   "got": 47877.28674124,
-   "reference": 47935.229865
+   "got": 47882.45451439,
+   "reference": 47942.594102
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -40,8 +40,8 @@
     "symbol": "BTC"
    },
    "field": "price_usd",
-   "got": 47877.28674124,
-   "reference": 47935.229865
+   "got": 47882.45451439,
+   "reference": 47942.594102
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -49,8 +49,8 @@
     "question": "What is the current price of ETH in US dollars?"
    },
    "field": "price_usd",
-   "got": 1530.60404763,
-   "reference": 1531.983307
+   "got": 1531.47328555,
+   "reference": 1534.048086
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -58,8 +58,8 @@
     "symbol": "ETH"
    },
    "field": "price_usd",
-   "got": 1530.60404763,
-   "reference": 1531.983307
+   "got": 1531.47328555,
+   "reference": 1534.048086
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -67,8 +67,8 @@
     "question": "What is the current price of SOL in US dollars?"
    },
    "field": "price_usd",
-   "got": 59.0260555,
-   "reference": 59.081925
+   "got": 58.96,
+   "reference": 58.905367
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -76,8 +76,8 @@
     "symbol": "SOL"
    },
    "field": "price_usd",
-   "got": 59.0260555,
-   "reference": 59.081925
+   "got": 58.96,
+   "reference": 58.905367
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -85,8 +85,8 @@
     "question": "What is the current price of BNB in US dollars?"
    },
    "field": "price_usd",
-   "got": 457.03586759999996,
-   "reference": 457.274344
+   "got": 457.27,
+   "reference": 457.694596
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -94,8 +94,8 @@
     "symbol": "BNB"
    },
    "field": "price_usd",
-   "got": 457.03586759999996,
-   "reference": 457.274344
+   "got": 457.27,
+   "reference": 457.694596
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -103,8 +103,8 @@
     "question": "What is the current price of XRP in US dollars?"
    },
    "field": "price_usd",
-   "got": 0.7458972975000001,
-   "reference": 0.746642
+   "got": 0.747991296,
+   "reference": 0.748697
   },
   {
    "intent": "CRYPTO_PRICE_USD",
@@ -112,8 +112,8 @@
     "symbol": "XRP"
    },
    "field": "price_usd",
-   "got": 0.7458972975000001,
-   "reference": 0.746642
+   "got": 0.747991296,
+   "reference": 0.748697
   }
  ],
  "sources": [
@@ -124,8 +124,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.91,
-  "max_s": 0.91,
+  "p95_s": 0.98,
+  "max_s": 1.01,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

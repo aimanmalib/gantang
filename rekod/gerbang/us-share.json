@@ -1,0 +1,133 @@
+{
+ "service": "us-share",
+ "passed": true,
+ "checked_at": "2026-12-29T20:27:44Z",
+ "release": "0472766b3b02",
+ "version": "1.0.0",
+ "register": "STOCK_PRICE_US_EQUITY",
+ "yaml": {
+  "url": "https://gantang.aimanmalib.com/yaml/us-share-v1.yaml",
+  "sha256": "0xaba3e49b6087a8031f9db8c3c6e49dcabee24e2fe5aca6e6653251cc00b61213"
+ },
+ "golden": {
+  "cases": 15,
+  "edge": 7,
+  "correct": 15
+ },
+ "judge": {
+  "record": "2026-12-29.json",
+  "runs": [
+   {
+    "judge": "foundation",
+    "cases": 10,
+    "passed": 10
+   }
+  ]
+ },
+ "scored_fields": [
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "question": "What is the current share price of AAPL in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 343.335,
+   "reference": 343.475479
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "ticker": "AAPL"
+   },
+   "field": "price_usd",
+   "got": 343.335,
+   "reference": 343.475479
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "question": "What is the current share price of MSFT in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 460.68,
+   "reference": 462.053
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "ticker": "MSFT"
+   },
+   "field": "price_usd",
+   "got": 460.68,
+   "reference": 462.053
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "question": "What is the current share price of GOOGL in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 286.015,
+   "reference": 285.663492
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "ticker": "GOOGL"
+   },
+   "field": "price_usd",
+   "got": 286.015,
+   "reference": 285.663492
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "question": "What is the current share price of AMZN in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 273.265,
+   "reference": 273.602772
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "ticker": "AMZN"
+   },
+   "field": "price_usd",
+   "got": 273.265,
+   "reference": 273.602772
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "question": "What is the current share price of NVDA in US dollars?"
+   },
+   "field": "price_usd",
+   "got": 139.445,
+   "reference": 140.173526
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "asked": {
+    "ticker": "NVDA"
+   },
+   "field": "price_usd",
+   "got": 139.445,
+   "reference": 140.173526
+  }
+ ],
+ "sources": [
+  "arbitrum",
+  "bsc",
+  "polygon",
+  "price-now"
+ ],
+ "ssrf": null,
+ "timing": {
+  "requests": 30,
+  "p95_s": 1.0,
+  "max_s": 1.11,
+  "limit_s": 8
+ },
+ "intent_sets": "apart, checked against the node"
+}
