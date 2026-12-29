@@ -924,3 +924,13 @@
 - `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - The inventory was read again at 20:46 UTC: 58 registered, 52 active, 2 waiting (`coin-price`: judged and passed, not switched on yet; `us-share`: in the queue of the node), 4 refused, 50 claimed. The README is written from it.
   The live page shows older counts until the next release.
+
+## 29 December 2026: the node's epoch scores beside my own check
+
+- The README, the page and the inventory show for each pair the mean of the node's newest epoch scores, at most ten (D87). At 21:17 UTC, over epochs 285 to 305, 53 of 56 pairs of active services had a score: 13 with a mean of 0.5 or more and 40 below it.
+  The table is sorted by that mean, so the weak services are as easy to find as the strong ones.
+- Three means (`po-check`, `dns-records`, `tx-receipt`) were worked out again from `/scores` without the module and agree with the record.
+- Released as `cba519917311`. Off the host 6,581 tests ran in two halves, and one of them failed: a time limit for a long question to `sla-math`, 1.56 s of processor time against 1.5 s on a shared machine. No code it measures was changed, and its file passed
+  60 of 60 when it was run again. The 10 of `ujian/test_deploy.py` passed.
+- Twenty-three faults were put into copies, one at a time, and every one turned the tests red.
+- The live page now counts 58 services, as the inventory does.

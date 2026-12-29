@@ -83,7 +83,7 @@ def test_the_sentence_counts_the_pairs_again(language):
     for held in other["scores"]["services"].values():
         for intent in held:
             held[intent] = None
-    values = {active[0]["nama"]: 0.5, active[1]["nama"]: 0.49, active[2]["nama"]: 0.1}
+    values = {active[0]["nama"]: 0.496, active[1]["nama"]: 0.494, active[2]["nama"]: 0.1}   # the first is printed as 0.50
     for name, mean in values.items():
         intent = next(iter(other["scores"]["services"][name]))
         other["scores"]["services"][name][intent] = {"purata": mean, "bilangan": 4, "epoch_pertama": 401, "epoch_terakhir": 404}

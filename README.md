@@ -43,7 +43,7 @@ On 29 December 2026, 21:17 UTC the public node reported 58 registrations from my
 <!-- /figures -->
 
 <!-- figures:scores -->
-After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 29 December 2026, 21:17 UTC, over epochs 285 to 305: 53 of 56 pairs of active services have a score, 12 with a mean of 0.5 or more and 41 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
+After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 29 December 2026, 21:17 UTC, over epochs 285 to 305: 53 of 56 pairs of active services have a score, 13 with a mean of 0.5 or more and 40 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
 <!-- /figures -->
 
 <!-- figures:table -->

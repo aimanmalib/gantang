@@ -37,7 +37,7 @@ Pada 29 Disember 2026, 21:17 UTC nod awam melaporkan 58 pendaftaran daripada dom
 <!-- /figures -->
 
 <!-- figures:scores -->
-Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak 10, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada 29 Disember 2026, 21:17 UTC, bagi epoch 285 hingga 305: 53 daripada 56 pasangan servis aktif mempunyai skor, 12 dengan purata 0.5 atau lebih dan 41 di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus.
+Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak 10, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada 29 Disember 2026, 21:17 UTC, bagi epoch 285 hingga 305: 53 daripada 56 pasangan servis aktif mempunyai skor, 13 dengan purata 0.5 atau lebih dan 40 di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus.
 <!-- /figures -->
 
 <!-- figures:table -->

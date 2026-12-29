@@ -94,7 +94,7 @@ def scores(found, language):
     """What the column of scores means, with the pairs of active services counted."""
     held = [skor.of(found["scores"], one["nama"], row["intent"]) for one in found["units"] if one["keadaan"] in ACTIVE for row in one["pasangan"]]
     have = [one for one in held if one]
-    good = sum(one["purata"] >= CFG["score_middle"] for one in have)
+    good = sum(float(skor.shown(one)) >= CFG["score_middle"] for one in have)   # as the table prints it, so a reader counts the same
     return WORDS["scores"][language].format(read_at=moment(found["scores"]["read_at"], language), newest=found["scores"]["newest"], pairs=len(held), scored=len(have),
                                             middle=CFG["score_middle"], good=good, low=len(have) - good, first=min(one["epoch_pertama"] for one in have),
                                             last=max(one["epoch_terakhir"] for one in have))
