@@ -884,3 +884,18 @@
 - Fourteen faults were put into copies, one at a time, and each turned the tests red. The first round had shown one that did not: without the folder setting only a log line gave it away, and the test now looks for that line.
 - WebKit showed no overflow at eight combinations of width, language and theme, from 320 to 1,440 pixels, at the public address. `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - No service changed its answers and no registration was updated, so no score is expected to move by this.
+
+## 29 December 2026: two services, the price of a coin and the air temperature of a place
+
+- **`coin-price`** answers `CRYPTO_PRICE_USD` and **`air-temp`** answers `WEATHER_CHECK_TEMPERATURE` (D83). The first reads the Chainlink feed of a coin on Arbitrum beside the price list of DefiLlama and leads with the newer one;
+  a coin it does not know is named and not guessed. The second leads with the current value of Open-Meteo and puts the latest reading of the nearest weather station beside it.
+- Released as `8bf183522ee0`. The full run passed with 6,460 tests off the host, and the 10 of `ujian/test_deploy.py` apart. The judge passed 10 of 10 answers of each service.
+- At the public address at 18:34 UTC the five prices were within 0.11 % of the spot price of Coinbase: BTC 0.05, ETH 0.11, SOL 0.01, BNB 0.09, XRP 0.01.
+- The temperatures of the same minute, for 18:30 UTC: London 11.1 °C (station 11), Karachi 16.7 °C (station 16), Tokyo 3.2 °C (station Haneda 7, read at 18:00). The two readings of Tokyo are 3.8 degrees apart, and the answer says so
+  and carries a lower confidence. Which of them the node holds as right is not known.
+- The first gate run stopped `air-temp`: the case of London came back without a temperature. That run asks the sources from the build session, which had very little processor time; the public service had not been asked at all. The second run passed 13 of 13.
+- Registered on Ethereum Sepolia: `coin-price` 7755 (transaction `0x65c147bbabbc38a87534455e7cbdfe16e93ce0cb904ca912140e33839a1b95bc`) and `air-temp` 7756 (`0xfca3e96cd39339c3cf3474af7ef82355c8d81a85ad1024daa4e22d59e8381386`).
+- Twenty-five faults were put into copies, one at a time, and each turned the tests red. Two earlier rounds did not count, because the copies lacked recordings that the tests read.
+- `weather`, `cve-score`, `fx-midrate` and `tls-cert` keep their descriptors, and the last three answer as before.
+- The inventory was read again at 18:48 UTC: 57 registered, 51 active, 2 waiting, 4 refused, 49 claimed. The README is written from it. The live page still shows the counts of 28 December until the next release:
+  a restart now could cut into the questions of the node, which has both services in its queue.
