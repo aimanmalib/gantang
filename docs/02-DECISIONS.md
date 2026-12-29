@@ -1113,3 +1113,21 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **The cause is not proven.** `fx-midrate` passed `CURRENCY_EXCHANGE_CONVERT` with "EUR per USD" where the description says "EUR", and the documentation does not say that a unit in the reply is read at all. A fault at the node on that one question
   explains the refusal as well. An approval after this change will not tell the two apart.
 - One update is sent. If the node refuses it again for the same reason, the unit was not the cause, and the next step is a question to the organisers and not a third version.
+
+## D85. `us-share` reads share prices from feed contracts, and no service answers for the Australian exchange
+
+- **Why.** `STOCK_PRICE_US_EQUITY` is scored by comparing one number within 1 %. It joins set M; sets K and A are unchanged.
+- **The price is the newest round of the share's Chainlink feeds** on Arbitrum One, BNB Chain and Polygon. One feed is written only when the price moves by 0.3 to 0.5 % or once a day. The rounds of the networks fall at different minutes, so the
+  newest of them is closer to the market than any single feed. On 29 December 2026 at 19:55 UTC the feed of Apple was 2.5 hours old on Arbitrum and 1.5 hours old on Polygon.
+- **The tokenised share is shown and never leads.** It trades around the clock and is another instrument: that evening the token of Pfizer was 5.7 % above the share in a price almost four hours old. When every feed is silent the service says so and
+  does not give the token's price as that of the share.
+- **How old a price may be** follows the trading hours: a round counts when it was written since the opening of the last but one session. So the close of 31 December holds until 4 January, and a feed that has stopped is not called current.
+- **Sixteen shares and funds** have such a feed on the three networks. Any other share is named as unknown, the class C share of Alphabet too. The feeds of tokenised shares on Base and Ethereum are left out, because they carry the terms of their issuer.
+- **Past days are refused by name.** The rounds of the past are on chain, but finding one takes a dozen calls, and the node asks for the current price.
+- **`asx-share` is not built.** The exchange asks for an agreement, and the terms of the six sites we read forbid automated reading or passing the data on. The quotations are at the end of `docs/SOURCES.md`.
+
+## D86. A coin that is not listed is named, also beside the currency of the price
+
+- "What is the price of KNC in USDT?" was answered with the price of USDT, the only coin the reader knew in that sentence. D83 says that nothing is guessed from another coin, and here that was not true.
+- The word after "price of" is now read. If it is no listed coin and no plain word, the answer says that it is not among the coins the service knows. Without any listed coin in the question a code in capitals is enough.
+- A coin that is listed and stands directly behind such a word is still priced ("the price of spot BTC"). `us-share` uses the same reader. The descriptor of `coin-price` does not change, so its registration is not sent again.

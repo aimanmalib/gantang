@@ -1,0 +1,30 @@
+# Shares that us-share knows: those with a Chainlink feed "<ticker> / USD" that follows the trading hours of the New York exchanges.
+# feeds = the contract on each network: description(), decimals() (8) and the newest round of every one were read on 29 December 2026. The newest round of all networks is the price.
+# token = the tokenised share in the price list of DefiLlama, shown beside the feed. names = other names people write, in any case; longer names are tried first.
+# Tickers that are also ordinary words: read as a share in capitals only.
+capitals_only: [META, COIN, MS]
+known:
+  AAPL: {company: "Apple", names: [apple, apple inc], token: apple-xstock, feeds: {arbitrum: "0x8d0CC5f38f9E802475f2CFf4F9fc7000C2E1557c", bsc: "0xb7Ed5bE7977d61E83534230f3256C021e0fae0B6", polygon: "0x7E7B45b08F68EC69A99AAb12e42FcCB078e10094"}}
+  MSFT: {company: "Microsoft", names: [microsoft, microsoft corporation], token: microsoft-xstock, feeds: {arbitrum: "0xDde33fb9F21739602806580bdd73BAd831DcA867", bsc: "0x5D209cE1fBABeAA8E6f9De4514A74FFB4b34560F", polygon: "0xC43081d9EA6d1c53f1F0e525504d47Dd60de12da"}}
+  GOOGL: {company: "Alphabet, class A", names: [alphabet, alphabet class a, google], token: alphabet-xstock, feeds: {arbitrum: "0x1D1a83331e9D255EB1Aaf75026B60dFD00A252ba", bsc: "0xeDA73F8acb669274B15A977Cb0cdA57a84F18c2a", polygon: "0x1b32682C033b2DD7EFdC615FA82d353e254F39b5"}}
+  AMZN: {company: "Amazon", names: [amazon, amazon.com], token: amazon-xstock, feeds: {arbitrum: "0xd6a77691f071E98Df7217BED98f38ae6d2313EBA", bsc: "0x51d08ca89d3e8c12535BA8AEd33cDf2557ab5b2a", polygon: "0xf9184b8E5da48C19fA4E06f83f77742e748cca96"}}
+  NVDA: {company: "Nvidia", names: [nvidia, nvidia corporation], token: nvidia-xstock, feeds: {arbitrum: "0x4881A4418b5F2460B21d6F08CD5aA0678a7f262F", bsc: "0xea5c2Cbb5cD57daC24E26180b19a929F3E9699B8"}}
+  META: {company: "Meta Platforms", names: [meta platforms, meta, facebook], token: meta-xstock, feeds: {arbitrum: "0xcd1bd86fDc33080DCF1b5715B6FCe04eC6F85845", bsc: "0xfc76E9445952A3C31369dFd26edfdfb9713DF5Bb"}}
+  TSLA: {company: "Tesla", names: [tesla, tesla motors], token: tesla-xstock, feeds: {arbitrum: "0x3609baAa0a9b1f0FE4d6CC01884585d0e191C3E3", bsc: "0xEEA2ae9c074E87596A85ABE698B2Afebc9B57893", polygon: "0x567E67f456c7453c583B6eFA6F18452cDee1F5a8"}}
+  COIN: {company: "Coinbase", names: [coinbase, coinbase global], token: coinbase-xstock, feeds: {arbitrum: "0x950DC95D4E537A14283059bADC2734977C454498", bsc: "0x2d1AB79D059e21aE519d88F978cAF39d74E31AEB"}}
+  NFLX: {company: "Netflix", names: [netflix], token: netflix-xstock, feeds: {bsc: "0x1fE6c9Bd9B29e5810c2819f37dDa8559739ebeC9"}}
+  JPM: {company: "JPMorgan Chase", names: [jpmorgan chase, jp morgan chase, jpmorgan, jp morgan, j.p. morgan], token: jpmorgan-chase-xstock, feeds: {bsc: "0x8f26ba94180371baA2D2C143f96b6886DCACA250"}}
+  MS: {company: "Morgan Stanley", names: [morgan stanley], feeds: {bsc: "0x6b25F7f189c3f26d3caC43b754578b67Fc8d952A"}}
+  PFE: {company: "Pfizer", names: [pfizer], token: pfizer-xstock, feeds: {bsc: "0xe96fFdE2ba50E0e869520475ee1bC73cA2dEE326"}}
+  MRNA: {company: "Moderna", names: [moderna], token: moderna-xstock, feeds: {bsc: "0x6101F4DFBb24Cac3D64e28A815255B428b93639f"}}
+  GME: {company: "GameStop", names: [gamestop], token: gamestop-xstock, feeds: {bsc: "0x66cD2975d02f5F5cdEF2E05cBca12549B1a5022D"}}
+  SPY: {company: "SPDR S&P 500 ETF", names: [spdr s&p 500 etf trust, spdr s&p 500 etf, spdr s&p 500], token: sp500-xstock, feeds: {arbitrum: "0x46306F3795342117721D8DEd50fbcF6DF2b3cc10", bsc: "0xb24D1DeE5F9a3f761D286B56d2bC44CE1D02DF7e"}}
+  QQQ: {company: "Invesco QQQ", names: [invesco qqq trust, invesco qqq], token: nasdaq-xstock, feeds: {bsc: "0x9A41B56b2c24683E2f23BdE15c14BC7c4a58c3c4"}}
+# Trading hours of the New York exchanges, in New York time; holidays and early closings from https://www.nyse.com/markets/hours-calendars, read on 29 December 2026.
+session: {zone: America/New_York, opens: "09:30", closes: "16:00", closes_early: "13:00"}
+holidays: [2026-12-25, 2027-01-01, 2027-01-18, 2027-02-15, 2027-03-26, 2027-05-31, 2027-06-18, 2027-07-05, 2027-09-06, 2027-11-25, 2027-12-24,
+           2028-01-17, 2028-02-21, 2028-04-14, 2028-05-29, 2028-06-19, 2028-07-04, 2028-09-04, 2028-11-23, 2028-12-25]
+early: [2026-12-24, 2027-11-26, 2028-07-03, 2028-11-24]
+# Words for something other than the price: named in the reply as not given.
+not_given_words: [market cap, market capitalisation, market capitalization, trading volume, volume, dividend, dividend yield, p e ratio, pe ratio, price to earnings, earnings, eps, revenue,
+                  52-week high, 52-week low, all-time high, previous close, opening price, day high, day low, after-hours, after hours, premarket, pre-market, percent change, target price, price target, forecast]

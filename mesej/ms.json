@@ -139,6 +139,10 @@
    "title": "Kadar tukaran",
    "does": "Membaca kadar pertengahan pasaran dan membandingkannya dengan bank pusat."
   },
+  "us-share": {
+   "title": "Harga saham AS",
+   "does": "Membaca harga saham AS daripada kontrak suapannya dan menyatakan sama ada pasaran dibuka."
+  },
   "coin-price": {
    "title": "Harga syiling",
    "does": "Membaca harga syiling daripada kontrak suapannya di sebelah senarai pasaran, sekarang atau pada hari lepas."

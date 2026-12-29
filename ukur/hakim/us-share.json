@@ -1,0 +1,62 @@
+[
+ {
+  "case": "aapl-now",
+  "reference": "The current share price of AAPL is $344.03 US dollars.",
+  "good": "AAPL trades at about $343.34 right now.",
+  "bad": "The current share price of AAPL is $463.51 US dollars."
+ },
+ {
+  "case": "msft-now",
+  "reference": "The current share price of MSFT is $461.60 US dollars.",
+  "good": "MSFT trades at about $460.68 right now.",
+  "bad": "The current share price of MSFT is $621.92 US dollars."
+ },
+ {
+  "case": "googl-now",
+  "reference": "The current share price of GOOGL is $286.59 US dollars.",
+  "good": "GOOGL trades at about $286.02 right now.",
+  "bad": "The current share price of GOOGL is $386.13 US dollars."
+ },
+ {
+  "case": "amzn-now",
+  "reference": "The current share price of AMZN is $273.82 US dollars.",
+  "good": "AMZN trades at about $273.27 right now.",
+  "bad": "The current share price of AMZN is $368.91 US dollars."
+ },
+ {
+  "case": "nvda-param-only",
+  "reference": "The current share price of NVDA is $139.73 US dollars.",
+  "good": "NVDA trades at about $139.45 right now.",
+  "bad": "The current share price of NVDA is $188.26 US dollars."
+ },
+ {
+  "case": "tesla-by-name",
+  "reference": "The current share price of Tesla is $384.91 US dollars.",
+  "good": "Tesla trades at about $384.14 right now.",
+  "bad": "The current share price of Tesla is $518.59 US dollars."
+ },
+ {
+  "case": "meta-by-old-name",
+  "reference": "The current share price of Meta Platforms is $722.30 US dollars.",
+  "good": "Meta Platforms trades at about $720.86 right now.",
+  "bad": "The current share price of Meta Platforms is $973.16 US dollars."
+ },
+ {
+  "case": "jpmorgan-one-network",
+  "reference": "The current share price of JPMorgan Chase is $311.83 US dollars.",
+  "good": "JPMorgan Chase trades at about $311.21 right now.",
+  "bad": "The current share price of JPMorgan Chase is $420.13 US dollars."
+ },
+ {
+  "case": "fund",
+  "reference": "The current share price of SPY is $736.12 US dollars.",
+  "good": "SPY trades at about $734.65 right now.",
+  "bad": "The current share price of SPY is $991.78 US dollars."
+ },
+ {
+  "case": "no-token-listed",
+  "reference": "The current share price of Morgan Stanley is $167.47 US dollars.",
+  "good": "Morgan Stanley trades at about $167.14 right now.",
+  "bad": "The current share price of Morgan Stanley is $225.64 US dollars."
+ }
+]

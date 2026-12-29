@@ -86,6 +86,11 @@ def coins():
 
 
 @cache
+def shares():
+    return _yaml("saham.yaml")
+
+
+@cache
 def product_codes():
     return _yaml("kodproduk.yaml")
 

@@ -76,6 +76,10 @@
    "intent": "WEATHER_CHECK_TEMPERATURE"
   },
   {
+   "family": "STOCK_PRICE_US_EQUITY",
+   "intent": "STOCK_PRICE_US_EQUITY"
+  },
+  {
    "family": "CRYPTO_PRICE_USD",
    "intent": "CRYPTO_PRICE_USD"
   },

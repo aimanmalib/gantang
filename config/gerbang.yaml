@@ -17,7 +17,7 @@ guarded:
   document-seal: {document: "http://127.0.0.1/"}
 guard_tests: [ujian/test_pagar.py, ujian/test_pagar_3c.py]
 # Files that decide an answer. The release at the public address must have the same ones as the commit that is checked.
-answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/syiling.yaml, config/sumber.yaml, config/syarikat.yaml,
+answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/syiling.yaml, config/saham.yaml, config/sumber.yaml, config/syarikat.yaml,
                  config/token.yaml, config/nod.yaml, config/cuaca.yaml, config/sekatan.yaml, config/kodproduk.yaml, config/larian.yaml,
                  config/ci.yaml, config/ci-ayat.yaml, config/nama-cve.yaml, config/telemetri.yaml, config/bayaran.yaml, config/peruncit.yaml, config/peruncit-2.yaml, config/perjalanan.yaml, uv.lock]
 # Readings that no service uses (MET Norway excepted: weather reads it), to check the fields the network scores as numbers.
@@ -35,6 +35,9 @@ reference:
       SOL: ["0x570A5D26f7765Ecb712C0924E4De545B89fD43dF", 2500]
       BNB: ["0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", 100]
       XRP: ["0x1D2F0da169ceB9fC7B3144628dB156f3F6c60dBE", 2500]
+  ondo:                  # another issuer's tokenised shares, in the list of DefiLlama; us-share shows those of xStocks only and never takes its price from either
+    url: "https://coins.llama.fi/prices/current/"
+    shares: {AAPL: apple-ondo-tokenized-stock, MSFT: microsoft-ondo-tokenized-stock, GOOGL: alphabet-class-a-ondo-tokenized-stock, AMZN: amazon-ondo-tokenized-stock, NVDA: nvidia-ondo-tokenized-stock}
   osv-vulns: "https://api.osv.dev/v1/vulns/{key}"   # the CVSS v3 vector of each CVE asked, scored by teras/cvss.py; cve-score reads the NVD and the CVE record instead
   circl-vulns: "https://vulnerability.circl.lu/api/vulnerability/{key}"   # for a CVE that OSV does not hold
   cleanbrowsing: "185.228.168.9"   # CleanBrowsing's security filter (DNS); url-lists and threat-ip ask Cloudflare and Quad9 instead

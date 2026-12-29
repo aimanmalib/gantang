@@ -3,79 +3,6 @@
  "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
  "runs": [
   {
-   "service": "coin-price",
-   "judge": "foundation",
-   "adapter_hash": null,
-   "answers_sha256": "cfc6905c56c90c9fed0189b25ae834385bcfe043f9bdb7b59fb6d91a2f7e4a9b",
-   "load_s": 7.7,
-   "seconds_per_text": 1.45,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "btc-now",
-     "ours": 5.2032,
-     "good": 4.91,
-     "bad": 5.0602
-    },
-    {
-     "case": "eth-param-only",
-     "ours": 5.4255,
-     "good": 5.1275,
-     "bad": 3.7962
-    },
-    {
-     "case": "sol-now",
-     "ours": 5.6539,
-     "good": 5.666,
-     "bad": 4.4802
-    },
-    {
-     "case": "bnb-now",
-     "ours": 5.6986,
-     "good": 5.8407,
-     "bad": 4.7241
-    },
-    {
-     "case": "xrp-by-name",
-     "ours": 5.6948,
-     "good": 5.79,
-     "bad": 4.2142
-    },
-    {
-     "case": "dogecoin-lower-case",
-     "ours": 5.699,
-     "good": 5.5202,
-     "bad": 4.797
-    },
-    {
-     "case": "bitcoin-cash-is-not-bitcoin",
-     "ours": 5.307,
-     "good": 5.1988,
-     "bad": 4.6437
-    },
-    {
-     "case": "pair-as-symbol",
-     "ours": 5.5933,
-     "good": 5.7016,
-     "bad": 0.8744
-    },
-    {
-     "case": "amount",
-     "ours": 5.8791,
-     "good": 5.5014,
-     "bad": 3.9304
-    },
-    {
-     "case": "past-day",
-     "ours": 5.9322,
-     "good": 5.3841,
-     "bad": 5.021
-    }
-   ]
-  },
-  {
    "service": "air-temp",
    "judge": "foundation",
    "adapter_hash": null,
@@ -145,6 +72,152 @@
      "ours": 5.7921,
      "good": 5.9116,
      "bad": 4.283
+    }
+   ]
+  },
+  {
+   "service": "us-share",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "f711e2c2f48bfc0ed3bb941bcf711b5728d1965ab2d0f8c85759705d557717fc",
+   "load_s": 6.4,
+   "seconds_per_text": 1.74,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "aapl-now",
+     "ours": 5.8478,
+     "good": 5.6559,
+     "bad": 2.7958
+    },
+    {
+     "case": "msft-now",
+     "ours": 5.9446,
+     "good": 5.7635,
+     "bad": 4.308
+    },
+    {
+     "case": "googl-now",
+     "ours": 5.9485,
+     "good": 5.6527,
+     "bad": 3.8167
+    },
+    {
+     "case": "amzn-now",
+     "ours": 5.9399,
+     "good": 5.6405,
+     "bad": 3.0531
+    },
+    {
+     "case": "nvda-param-only",
+     "ours": 5.8388,
+     "good": 5.3963,
+     "bad": 2.3033
+    },
+    {
+     "case": "tesla-by-name",
+     "ours": 5.8691,
+     "good": 5.6814,
+     "bad": 4.2851
+    },
+    {
+     "case": "meta-by-old-name",
+     "ours": 5.6745,
+     "good": 5.5251,
+     "bad": 2.208
+    },
+    {
+     "case": "jpmorgan-one-network",
+     "ours": 5.8219,
+     "good": 5.6308,
+     "bad": 3.7391
+    },
+    {
+     "case": "fund",
+     "ours": 5.8744,
+     "good": 5.5808,
+     "bad": 4.3608
+    },
+    {
+     "case": "no-token-listed",
+     "ours": 5.1488,
+     "good": 5.5496,
+     "bad": 4.3562
+    }
+   ]
+  },
+  {
+   "service": "coin-price",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "cfc6905c56c90c9fed0189b25ae834385bcfe043f9bdb7b59fb6d91a2f7e4a9b",
+   "load_s": 6.4,
+   "seconds_per_text": 1.75,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "btc-now",
+     "ours": 5.2032,
+     "good": 4.91,
+     "bad": 5.0602
+    },
+    {
+     "case": "eth-param-only",
+     "ours": 5.4255,
+     "good": 5.1275,
+     "bad": 3.7962
+    },
+    {
+     "case": "sol-now",
+     "ours": 5.6539,
+     "good": 5.666,
+     "bad": 4.4802
+    },
+    {
+     "case": "bnb-now",
+     "ours": 5.6986,
+     "good": 5.8407,
+     "bad": 4.7241
+    },
+    {
+     "case": "xrp-by-name",
+     "ours": 5.6948,
+     "good": 5.79,
+     "bad": 4.2142
+    },
+    {
+     "case": "dogecoin-lower-case",
+     "ours": 5.699,
+     "good": 5.5202,
+     "bad": 4.797
+    },
+    {
+     "case": "bitcoin-cash-is-not-bitcoin",
+     "ours": 5.307,
+     "good": 5.1988,
+     "bad": 4.6437
+    },
+    {
+     "case": "pair-as-symbol",
+     "ours": 5.5933,
+     "good": 5.7016,
+     "bad": 0.8744
+    },
+    {
+     "case": "amount",
+     "ours": 5.8791,
+     "good": 5.5014,
+     "bad": 3.9304
+    },
+    {
+     "case": "past-day",
+     "ours": 5.9322,
+     "good": 5.3841,
+     "bad": 5.021
     }
    ]
   }

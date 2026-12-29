@@ -1141,6 +1141,19 @@ servis:
          dew point: the dew point, sea temperature: the temperature of the water, water temperature: the temperature of the water}
     compute: "air temperature now = the current value of a weather model that is fed with measurements, for the coordinates of the place, with the newest reading of the nearest weather station beside it; for a past day or hour the value of the historical analysis"
     sources: "Open-Meteo (current conditions, historical analysis and place names of GeoNames), METAR station reports"
+  - name: us-share
+    module: us_share
+    slug: gantang-us-share
+    wave: 4        # added on 30 December 2026 (D85)
+    hidup: true
+    register: STOCK_PRICE_US_EQUITY
+    later: []
+    options:
+      token_max_age_h: 3     # an older price of the tokenised share is not shown
+      apart_pct: 2           # above it the feed and the tokenised share are said to differ
+      shares_max: 5
+    compute: "share price in US dollars = the newest round of the share's price feeds on up to three networks, with the state of the market and the price of the tokenised share beside it; amounts and other currencies are converted"
+    sources: "Chainlink feeds on Arbitrum One, BNB Chain and Polygon, DefiLlama coins API; for other currencies ECB, Bank of Canada and Sveriges Riksbank"
 # Reserves. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md). It is built and tested like the others, but it answers
 # nobody and is not registered until its `hidup` is true; then it belongs to the catalogue above.
 rizab:

@@ -55,7 +55,7 @@ def test_a_reserve_that_is_switched_on_joins_the_catalogue(monkeypatch):
     held = copy.deepcopy(tetapan._catalogue())
     next(entry for entry in held["rizab"] if entry["name"] == "port-congestion")["hidup"] = True
     monkeypatch.setattr(tetapan, "_catalogue", lambda: held)
-    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["coin-price", "air-temp", "storm-alert",
+    assert [entry["name"] for entry in tetapan.services.__wrapped__()][48:] == ["coin-price", "air-temp", "us-share", "storm-alert",
                                                                                  "port-congestion", "onchain-metric", "malware-hash", "tx-risk", "route-eta",
                                                                                  "contract-audit", "vessel-position"]
     assert "port-congestion" not in {entry["name"] for entry in tetapan.reserves.__wrapped__()} and len(tetapan.reserves.__wrapped__()) == 0

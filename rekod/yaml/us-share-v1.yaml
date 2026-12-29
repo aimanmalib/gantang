@@ -1,0 +1,110 @@
+version: '1'
+kind: miner
+slug: gantang-us-share
+name: Gantang us-share
+description: 'Share price in US dollars = the newest round of the share''s price feeds on up to three networks, with the state of the market and the price of the tokenised share beside it; amounts and other currencies are converted. Reads the share price from feed contracts on up to three networks, says when it was written and whether the market is open, and names a share it has no feed for instead of guessing. Sources: Chainlink feeds on Arbitrum One, BNB Chain and Polygon, DefiLlama coins API; for other currencies ECB, Bank of Canada and Sveriges Riksbank. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/us-share
+  external_path: /m/us-share
+  method: GET
+  description: The Chainlink feeds of the share on Arbitrum One, BNB Chain and Polygon are read from their contracts, and the newest round is the price. The price of the tokenised share in DefiLlama's open list stands beside it as a check. Outside the hours of the New York exchanges the price is that of the last session. The value is in US dollars for one share.
+  intents:
+  - STOCK_PRICE_US_EQUITY
+  params:
+    query:
+      required:
+      - name: ticker
+        type: string
+        intents:
+        - '*'
+        description: Stock ticker, e.g. AAPL
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - ticker
+  properties:
+    ticker:
+      type: string
+      description: Stock ticker, e.g. AAPL
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    price_usd:
+      type: number
+      description: Current share price of {key}, in US dollars
+intent_mapping:
+  STOCK_PRICE_US_EQUITY:
+    endpoint: /m/us-share
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      ticker:
+        from: ticker
+    output:
+      price_usd:
+        path: price_usd
+semantics:
+  supported_intents:
+  - STOCK_PRICE_US_EQUITY
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

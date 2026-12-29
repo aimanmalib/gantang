@@ -1,4 +1,4 @@
-"""Second path of coin-price and air-temp. Same rule as ukur/laluan_kedua.py: nothing is imported from the services or their helpers."""
+"""Second path of coin-price, us-share and air-temp. Same rule as ukur/laluan_kedua.py: nothing is imported from the services or their helpers."""
 import json
 import re
 from datetime import datetime
@@ -53,4 +53,15 @@ def warmth(recording, case):
     return {"temperature_c": hours[case["hour"]] if "hour" in case else round(sum(hours.values()) / 24, 1)}
 
 
-PATHS = {"coin-price": coin, "air-temp": warmth}
+def share(recording, case):
+    """The newest round among the recorded feeds of the share, and the amount worked out from it."""
+    price = max(found for found in (round_of(recording, address) for address in case["feeds"]) if found)[1]
+    figures = {"price_usd": float(price)}
+    if "units" in case:
+        figures["total_usd"] = float(Fraction(case["units"]) * price)
+    if "dollars" in case:
+        figures["amount"] = float(Fraction(case["dollars"]) / price)
+    return figures
+
+
+PATHS = {"us-share": share, "coin-price": coin, "air-temp": warmth}

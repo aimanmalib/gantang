@@ -5,7 +5,11 @@ chain: arbitrum
 # Symbols that are also ordinary words: read as a coin in capitals only.
 capitals_only: [LINK, DOT, NEAR, ATOM, OP, ARB, SUI, SEI, TON, TIA, UNI, COMP, SUSHI, PUMP, CAKE, MANA, SAND, TRUMP, APE, DASH, GRT, RON, AERO, AR, RENDER, VIRTUAL, HYPE, RUNE, JUP, FLR, WIF, NEO, THETA, DAI, PYTH, ONDO, MORPHO, FET, POL, ICP, TAO, CRO, ENS, VET, KAS, FIL, FRAX, ORDI, MNT, STX]
 quote_suffixes: [USDT, USDC, USD]   # "BTCUSDT" and "BTC/USD" mean BTC
-coins:
+# Words that may follow "price of" or stand in capitals without being a name.
+not_a_name: [coin, coins, crypto, cryptocurrency, token, tokens, share, shares, stock, stocks, equity, it, its, this, that, these, those, them, each, both, one, my, your, our, all, any,
+             what, which, how, give, tell, us, usa, utc, gmt, est, edt, et, api, etf, ath, atl, cex, dex, defi, nft, nyse, nasdaq, amex, sec, llc, inc, corp, id, ok, faq, json, vs, dca, roi, pe, eps, ipo,
+             current, latest, live, spot, today, market, closing, last, real-time, check, get, the, find, tell, show, please, is, are, does, do, did, can, could, will, has, and, or, if, in, on, at, for, of]
+known:
   "BTC": {id: bitcoin, names: [bitcoin], feed: "0x6ce185860a4963106506C203335A2910413708e9"}
   "ETH": {id: ethereum, names: [ethereum, ether], feed: "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612"}
   "SOL": {id: solana, names: [solana], feed: "0x24ceA4b8ce57cdA5058b924B9B9987992450590c"}

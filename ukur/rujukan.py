@@ -132,7 +132,16 @@ def known_files(_):
     return {key: files[key] for key in intent_specs()["MALWARE_DETECTION_HASH"]["penilai"]["question_keys"]}
 
 
+def other_tokens(urls):
+    """Dollars for each share the network asks about: the price of another issuer's tokenised share. us-share takes its price from the feeds and shows the
+    token of xStocks. It is an instrument that follows the share, not the share: it catches a wrong share, unit or day, not a gap of some tenths of a percent."""
+    rule = urls["ondo"]
+    reply = httpx.get(rule["url"] + ",".join(f"coingecko:{name}" for name in rule["shares"].values()), headers={"User-Agent": limits()["user_agent"]}, timeout=20)
+    held = reply.raise_for_status().json()["coins"]
+    return {ticker: held[f"coingecko:{name}"]["price"] for ticker, name in rule["shares"].items()}
+
+
 REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars,
-              "WEATHER_CHECK_TEMPERATURE": thermometers, "CRYPTO_PRICE_USD": pool_prices, "CVE_LOOKUP_CVSS": vector_scores,
+              "WEATHER_CHECK_TEMPERATURE": thermometers, "CRYPTO_PRICE_USD": pool_prices, "STOCK_PRICE_US_EQUITY": other_tokens, "CVE_LOOKUP_CVSS": vector_scores,
               "URL_SCAN_VERDICT": safe_links, "THREAT_INTELLIGENCE_INDICATOR": reported,
               "MALWARE_DETECTION_HASH": known_files}

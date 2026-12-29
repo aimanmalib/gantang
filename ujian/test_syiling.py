@@ -7,7 +7,7 @@ import pytest
 from ujian_emas import cases
 
 from app import run
-from teras import balasan, katalog, syiling
+from teras import balasan, harga, katalog
 from teras.klien import Client, SourceDown
 from teras.tetapan import ROOT, coins
 from ukur.rakaman import Replay
@@ -49,7 +49,7 @@ class Told(Client):
         return Reading(source, json.dumps(page(path, params) if callable(page) else page) if not isinstance(page, str) else page)
 
     async def eth_call(self, chain, address, data):
-        symbol = next((symbol for symbol, row in coins()["coins"].items() if row.get("feed") == address), None)
+        symbol = next((symbol for symbol, row in coins()["known"].items() if row.get("feed") == address), None)
         if symbol not in self.feeds:
             raise SourceDown("the node is down")
         price, age = self.feeds[symbol]
@@ -58,7 +58,7 @@ class Told(Client):
 
 
 def listed(age=1, **prices):
-    moment, known = int(NOW.timestamp()) - age * 60, coins()["coins"]
+    moment, known = int(NOW.timestamp()) - age * 60, coins()["known"]
     return {"price-now": {"coins": {f"coingecko:{known[symbol]['id']}": {"price": price, "symbol": symbol, "timestamp": moment} for symbol, price in prices.items()}}}
 
 
@@ -75,17 +75,17 @@ def ask(name, question, client, **params):
     ("ETH/USD", ["ETH"]), ("two ethers", ["ETH"]), ("the link is near the dot", []), ("LINK and DOT", ["LINK", "DOT"]), ("$SOL", ["SOL"]), ("a solution", []),
     ("btc btc bitcoin", ["BTC"]), ("USDT", ["USDT"]), ("pre-BTC", []), ("the graph", ["GRT"]), ("What will you do, sir?", [])])
 def test_coins_are_read_by_name_and_symbol(text, symbols):
-    assert [symbol for symbol, _, _ in syiling.named(text)] == symbols
+    assert [symbol for symbol, _, _ in harga.named(text, coins)] == symbols
 
 
 @pytest.mark.parametrize(("word", "symbol"), [("btc", "BTC"), ("link", "LINK"), ("Near", "NEAR"), ("$op", "OP"), ("eth-usd", "ETH"), ("SOLUSDT", "SOL"), ("Shiba Inu", "SHIB"),
                                               ("usdt", "USDT"), ("QQZZ", None), ("", None)])
 def test_the_parameter_takes_a_symbol_in_any_case(word, symbol):
-    assert syiling.given(word) == symbol
+    assert harga.given(word, coins) == symbol
 
 
 def test_the_coin_list_is_sound():
-    rows = coins()["coins"]
+    rows = coins()["known"]
     names = [name.lower() for row in rows.values() for name in row["names"]]
     assert len(names) == len(set(names)) and len({row["id"] for row in rows.values()}) == len(rows) and set(coins()["capitals_only"]) <= set(rows)
     assert not {symbol.lower() for symbol in rows} & {name for symbol, row in rows.items() for name in row["names"] if name != symbol.lower()}
@@ -164,7 +164,7 @@ def test_an_hour_of_today_is_no_longer_now():
 
 
 def test_prices_below_a_dollar_keep_their_digits():
-    from servis.coin_price import show
+    from teras.harga import show
     assert [show(x) for x in ("48072.05", "1", "0.7481173995", "0.00000374004376", "0")] == ["48,072.05", "1.00", "0.748117", "0.00000374004", "0.00"]
 
 
@@ -245,7 +245,7 @@ def test_a_pool_price_is_read_from_either_side(monkeypatch):
     assert rujukan.pool_prices(urls) == {"A": 4.0, "B": 4.0}
 
 
-@pytest.mark.parametrize("name, intent", [("coin-price", "CRYPTO_PRICE_USD"), ("air-temp", "WEATHER_CHECK_TEMPERATURE")])
+@pytest.mark.parametrize("name, intent", [("coin-price", "CRYPTO_PRICE_USD"), ("us-share", "STOCK_PRICE_US_EQUITY"), ("air-temp", "WEATHER_CHECK_TEMPERATURE")])
 def test_the_unit_is_the_one_the_node_names(name, intent):
     known = json.loads((ROOT / "teras" / "spek-intent.json").read_text(encoding="utf-8"))
     field = known.get("intents", known)[intent]["medan"][0]

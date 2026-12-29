@@ -14,5 +14,7 @@
  {"id": "past-hour", "params": {"question": "What was the price of ETH at 15:00 UTC on 2 November 2026?"}, "coin": ["ethereum", "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612"], "on": 1793631600, "expected": {"price_usd": 2287.9692042065985}},
  {"id": "unknown-coin", "edge": true, "params": {"symbol": "QQZZ"}, "verdict": "not_covered"},
  {"id": "no-coin", "edge": true, "params": {"question": "What is the price today?"}, "verdict": "insufficient_input"},
- {"id": "the-future", "edge": true, "params": {"question": "What will Solana cost next month?"}, "verdict": "not_covered"}
+ {"id": "the-future", "edge": true, "params": {"question": "What will Solana cost next month?"}, "verdict": "not_covered"},
+ {"id": "unknown-coin-in-tether", "edge": true, "params": {"question": "What is the price of KNC in USDT?"}, "verdict": "not_covered"},
+ {"id": "unknown-coin-in-dollars", "edge": true, "params": {"question": "What is the current price of KNC in US dollars?"}, "verdict": "not_covered"}
 ]

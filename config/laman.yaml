@@ -27,6 +27,7 @@ groups:
   market:
     fx-midrate: "How much is 100 US dollars in EUR right now?"
     coin-price: "What is the current price of BTC in US dollars?"
+    us-share: "What is the current share price of AAPL in US dollars?"
     macro-print: "What was the GDP growth of India in 2022?"
     grid-price: "What was the CAISO day-ahead price at SP15 on 2025-06-01 at 18:00?"
     gas-fee: "What is the gas price on Polygon right now?"

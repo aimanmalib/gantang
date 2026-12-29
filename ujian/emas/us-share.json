@@ -1,0 +1,17 @@
+[
+ {"id": "aapl-now", "params": {"question": "What is the current share price of AAPL in US dollars?"}, "feeds": ["0x8d0CC5f38f9E802475f2CFf4F9fc7000C2E1557c", "0xb7Ed5bE7977d61E83534230f3256C021e0fae0B6", "0x7E7B45b08F68EC69A99AAb12e42FcCB078e10094"], "expected": {"price_usd": 343.335}},
+ {"id": "msft-now", "params": {"question": "What is the current share price of MSFT in US dollars?", "ticker": "MSFT"}, "feeds": ["0xDde33fb9F21739602806580bdd73BAd831DcA867", "0x5D209cE1fBABeAA8E6f9De4514A74FFB4b34560F", "0xC43081d9EA6d1c53f1F0e525504d47Dd60de12da"], "expected": {"price_usd": 460.68}},
+ {"id": "googl-now", "params": {"question": "What is the current share price of GOOGL in US dollars?"}, "feeds": ["0x1D1a83331e9D255EB1Aaf75026B60dFD00A252ba", "0xeDA73F8acb669274B15A977Cb0cdA57a84F18c2a", "0x1b32682C033b2DD7EFdC615FA82d353e254F39b5"], "expected": {"price_usd": 286.015}},
+ {"id": "amzn-now", "params": {"question": "What is the current share price of AMZN in US dollars?"}, "feeds": ["0xd6a77691f071E98Df7217BED98f38ae6d2313EBA", "0x51d08ca89d3e8c12535BA8AEd33cDf2557ab5b2a", "0xf9184b8E5da48C19fA4E06f83f77742e748cca96"], "expected": {"price_usd": 273.265}},
+ {"id": "nvda-param-only", "params": {"ticker": "nvda"}, "feeds": ["0x4881A4418b5F2460B21d6F08CD5aA0678a7f262F", "0xea5c2Cbb5cD57daC24E26180b19a929F3E9699B8"], "expected": {"price_usd": 139.445}},
+ {"id": "tesla-by-name", "params": {"question": "What is Tesla stock trading at right now?"}, "feeds": ["0x3609baAa0a9b1f0FE4d6CC01884585d0e191C3E3", "0xEEA2ae9c074E87596A85ABE698B2Afebc9B57893", "0x567E67f456c7453c583B6eFA6F18452cDee1F5a8"], "expected": {"price_usd": 384.14}},
+ {"id": "meta-by-old-name", "edge": true, "params": {"question": "Facebook share price today"}, "feeds": ["0xcd1bd86fDc33080DCF1b5715B6FCe04eC6F85845", "0xfc76E9445952A3C31369dFd26edfdfb9713DF5Bb"], "expected": {"price_usd": 720.855}},
+ {"id": "jpmorgan-one-network", "edge": true, "params": {"question": "How much is one JPMorgan Chase share?"}, "feeds": ["0x8f26ba94180371baA2D2C143f96b6886DCACA250"], "expected": {"price_usd": 311.21}},
+ {"id": "amount", "params": {"question": "What are 25 shares of Netflix worth?"}, "feeds": ["0x1fE6c9Bd9B29e5810c2819f37dDa8559739ebeC9"], "units": "25", "expected": {"price_usd": 63.225, "total_usd": 1580.625}},
+ {"id": "dollars", "edge": true, "params": {"question": "How many Coinbase shares can I buy with $5,000?"}, "feeds": ["0x950DC95D4E537A14283059bADC2734977C454498", "0x2d1AB79D059e21aE519d88F978cAF39d74E31AEB"], "dollars": "5000", "expected": {"price_usd": 95.83, "amount": 52.17572785140353}},
+ {"id": "fund", "params": {"question": "What does the SPDR S&P 500 ETF trade at?"}, "feeds": ["0x46306F3795342117721D8DEd50fbcF6DF2b3cc10", "0xb24D1DeE5F9a3f761D286B56d2bC44CE1D02DF7e"], "expected": {"price_usd": 734.65}},
+ {"id": "no-token-listed", "edge": true, "params": {"question": "Morgan Stanley share price in US dollars"}, "feeds": ["0x6b25F7f189c3f26d3caC43b754578b67Fc8d952A"], "expected": {"price_usd": 167.14}},
+ {"id": "share-without-a-feed", "edge": true, "params": {"question": "What is the current share price of PLTR in US dollars?"}, "verdict": "not_covered"},
+ {"id": "other-class-of-share", "edge": true, "params": {"question": "What is the share price of GOOG (Alphabet)?"}, "verdict": "not_covered"},
+ {"id": "a-past-day", "edge": true, "params": {"question": "What did Apple close at on 14 March 2026?"}, "verdict": "not_covered"}
+]

@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
+from teras import lalu
 from teras.klien import SourceDown, stamp
 from teras.tetapan import currencies
 
@@ -28,7 +29,7 @@ async def feed(client, code, entry):
     if len(words) != 5 or len(decimals) != 1 or not 0 < words[1] < 2**255:
         raise SourceDown(f"the {code}/USD feed on {entry['chain']} returned no price")
     as_of = stamp(dt.datetime.fromtimestamp(words[3], dt.UTC))
-    name = f"Chainlink {code}/USD on {entry['chain'].capitalize()}"
+    name = f"Chainlink {code}/USD on {lalu.label(entry['chain'])}"
     return code, Rate(Decimal(words[1]).scaleb(-decimals[0]), "feed", name, as_of, reading.evidence(contract=entry["address"], as_of=as_of))
 
 
