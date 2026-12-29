@@ -15,7 +15,7 @@ from html import escape
 
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from teras import papan
+from teras import papan, skor
 from teras.tetapan import ROOT, intent_sets, intents_of, limits, page, registration
 
 PAGE = ROOT / "laman"
@@ -84,6 +84,17 @@ def _links(items):
     return ", ".join(f"<code>{escape(item)}</code>" for item in items)
 
 
+def _scores(service, text):
+    """The node's mean of every intent. The intent is named where a service has more than one."""
+    held, wanted, lines = _record(page()["score_record"]), intents_of(service.entry), []
+    for intent in wanted:
+        found = skor.of(held, service.name, intent)
+        said = text["score_none"] if found is None else text["score_line"].format(
+            mean=skor.shown(found), epochs=found["bilangan"], first=found["epoch_pertama"], last=found["epoch_terakhir"])
+        lines.append((f"<code>{escape(intent)}</code>: " if len(wanted) > 1 else "") + escape(said))
+    return "<br>".join(lines)
+
+
 def _descriptor(name):
     """The newest descriptor of a service in the folder that /yaml/ serves."""
     versions = [int(path.stem.rpartition("-v")[2]) for path in (ROOT / limits()["yaml_dir"]).glob(f"{name}-v*.yaml")]
@@ -97,6 +108,7 @@ def _row(service, question, judged, language, text):
     return fill("baris", text | {
         "name": name, "service_title": spoken["title"], "does": spoken["does"], "question": question, "state": state, "state_word": text[f"state_{state}"],
         "compute": service.entry["compute"], "reads": service.entry["sources"], "intents": _links(intents_of(service.entry)),
+        "scored": _scores(service, text),
         "registered": f'<a href="{escape(node)}">{number}</a>' if number else "-",
         "descriptor": f'<a href="/yaml/{escape(file)}">{escape(file)}</a>' if file else "-"})
 
@@ -137,12 +149,14 @@ def render(services, board, language, sample):
     judged = {name: board["services"].get(name, {}) for name in services}
     count = Counter(row.get("state", "unregistered") for row in judged.values())
     counted, asked = _record(cfg["inventory_record"]), _record(cfg["through"]["record"])
-    figures = {"count": counted["counts"]["registered"], "inventory_active": counted["counts"]["active"], "claimed": counted["counts"]["claimed"],
+    scores = _record(cfg["score_record"])
+    figures = {"score_time": moment(scores["read_at"]), "newest": scores["newest"],
+               "count": counted["counts"]["registered"], "inventory_active": counted["counts"]["active"], "claimed": counted["counts"]["claimed"],
                "inventory_time": moment(counted["read_at"]), "made": asked["made"], "shown": len(asked["requests"]),
                "hidden": asked["made"] - len(asked["requests"]),
                "time": moment(board["read_at"]), "shared": shared_intents()} | {state: count[state] for state in cfg["states"]}
     raw = words(language)["ui"]
-    text = raw | {key: raw[key].format(**figures) for key in ("description", "lede", "scene_label", "states_text", "sets_text", "through_text")}
+    text = raw | {key: raw[key].format(**figures) for key in ("description", "lede", "scene_label", "states_text", "score_text", "sets_text", "through_text")}
     groups = grouped(services)
     first = cfg["first_service"] if cfg["first_service"] in services else groups[0][1][0][0].name
     questions = {service.name: question for _, rows in groups for service, question in rows}

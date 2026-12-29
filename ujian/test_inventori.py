@@ -51,8 +51,12 @@ def node(changes=None, listed=(1, 2, 3)):
     return get
 
 
-def build(**more):
+def both(**more):
     return inventori.build({name: row["registration_id"] for name, (row, _) in NODE.items()}, node(**more), CFG, READ_AT)
+
+
+def build(**more):
+    return both(**more)[0]
 
 
 def units(found):
@@ -95,7 +99,7 @@ def test_a_refused_registration_is_listed_and_not_claimed():
 
 def test_a_service_below_the_limit_of_the_blind_check_is_active_and_not_claimed():
     held = {name: row["registration_id"] for name, (row, _) in NODE.items()}
-    found = inventori.build(held, node(), CFG | {"short": ["invoice-match", "url-lists"]}, READ_AT)
+    found = inventori.build(held, node(), CFG | {"short": ["invoice-match", "url-lists"]}, READ_AT)[0]
     one, plain = units(found)["invoice-match"], build()["counts"]
     assert (one["keadaan"], one["dituntut"], one["intent"]) == ("active", False, ["INVOICE"]) and one["sebab_tidak_dituntut"] == CFG["short_why"]
     assert "sebab_tidak_dituntut" not in units(found)["url-lists"]
@@ -117,12 +121,14 @@ def test_the_counts_add_up():
                                  "pairs_by_test": {"approved": 1, "inconclusive": 1, "queued": 1, "rejected": 1}}
 
 
-def test_the_score_is_the_one_of_the_latest_epoch_and_a_failed_call_says_why():
-    found = units(build())
-    first = found["invoice-match"]["pasangan"][0]
+def test_the_score_of_a_pair_is_the_mean_of_its_epochs_and_the_record_holds_each_one():
+    found, scores = both()
+    first = units(found)["invoice-match"]["pasangan"][0]
     assert (first["lulus"], first["dinilai"]) == (4, 5)
-    assert first["skor_epoch"] == {"epoch": 291, "skor": 0.9, "masa": "epoch 291"}
-    assert found["tx-receipt"]["pasangan"][0]["skor_epoch"] == {"epoch": 291, "skor": 0, "masa": "epoch 291", "gagal": "timeout"}
+    assert first["skor_epoch"] == {"purata": 0.5, "bilangan": 3, "epoch_pertama": 289, "epoch_terakhir": 291, "masa_terakhir": "epoch 291"}
+    assert scores["services"]["invoice-match"]["INVOICE"] == first["skor_epoch"] | {"skor": {"289": 0.2, "290": 0.4, "291": 0.9}}
+    assert [row["skor_epoch"] and row["skor_epoch"]["purata"] for row in units(found)["tx-receipt"]["pasangan"]] == [0, None]
+    assert scores["read_at"] == found["read_at"] == READ_AT and scores["services"]["route-eta"] == {"ROUTE": None}
 
 
 def test_our_own_check_stands_beside_every_pair():
@@ -160,11 +166,11 @@ def test_a_busy_node_is_asked_again_and_a_silent_one_stops_the_inventory():
 
 
 def test_only_the_marker_asked_for_is_written(tmp_path):
-    inventori.write(build(), CFG, tmp_path)
+    inventori.write(*both(), CFG, tmp_path)
     draft, final = (tmp_path / CFG["markers"][kind] for kind in ("draft", "final"))
     assert json.loads(draft.read_text(encoding="utf-8"))["active"] == 3 and not final.exists()
-    inventori.write(build(), CFG, tmp_path, final=True)
-    assert final.exists()
+    inventori.write(*both(), CFG, tmp_path, final=True)
+    assert final.exists() and json.loads((tmp_path / CFG["score_file"]).read_text(encoding="utf-8")) == both()[1]
 
 
 def test_the_final_marker_waits_for_its_hour():

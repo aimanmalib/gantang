@@ -3,7 +3,8 @@
     uv run python skrip/readme.py           # writes the blocks between <!-- figures:NAME --> and <!-- /figures -->
     uv run python skrip/readme.py --check   # exit 1 when a file does not say what the records say
 
-Run it after `python -m teras.inventori` or `python skrip/kebolehpercayaan.py`. The words are in config/readme.json; everything outside the blocks is written by hand.
+Run it after `python -m teras.inventori`, `python skrip/skor_nod.py` or `python skrip/kebolehpercayaan.py`.
+The words are in config/readme.json; everything outside the blocks is written by hand.
 """
 import datetime as dt
 import json
@@ -16,11 +17,12 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
-from teras import inventori  # noqa: E402
+from teras import inventori, skor  # noqa: E402
 from teras.tetapan import intents_of, services  # noqa: E402
 
 WORDS = json.loads((ROOT / "config" / "readme.json").read_text(encoding="utf-8"))
-ACTIVE = inventori.settings()["claimed"]
+CFG = inventori.settings()
+ACTIVE = CFG["claimed"]
 FILES = {"README.md": "en", "README.ms.md": "ms"}
 BLOCK = re.compile(r"(<!-- figures:(\w+) -->\n).*?(<!-- /figures -->)", re.S)
 
@@ -30,7 +32,7 @@ def records():
     def held(name):
         return json.loads((ROOT / name).read_text(encoding="utf-8"))
     server = yaml.safe_load((ROOT / "deploy" / "compose.yml").read_text(encoding="utf-8"))["services"]["gantang-api"]
-    return held(inventori.settings()["file"]) | {"reliability": held(held("config/kebolehpercayaan.json")["record"]), "cpus": server["cpus"],
+    return held(CFG["file"]) | {"scores": held(CFG["score_file"]), "reliability": held(held("config/kebolehpercayaan.json")["record"]), "cpus": server["cpus"],
                                                  "blind": held(held("config/juri-buta.json")["record"]),
                                                  "watch": held("config/pantau-luar.json")}
 
@@ -51,14 +53,21 @@ def checked(record, language):
 
 
 def rows(found):
-    """[(service, registration, its pairs)] by name; a registration that waits has no unit and gets its intents from the catalogue."""
+    """[(service, registration, its pairs)], the best mean of the node first and services without a score last.
+
+    A registration that waits has no unit and gets its intents from the catalogue."""
     listed = [(one["nama"], one["id"], one["pasangan"]) for one in found["units"]]
     catalogue = {entry["name"]: entry for entry in services()}
     for name, said in found["waiting"].items():
         record = inventori.gate_record(name)
         listed.append((name, said.split()[0], [{"intent": intent, "ujian_nod": "waiting", "lulus": 0, "dinilai": 0, "ditanya": 0, "rekod_gerbang": record}
                                                for intent in intents_of(catalogue[name])]))
-    return sorted(listed)
+
+    def place(row):
+        means = [found["purata"] for pair in row[2] if (found := skor.of(scores, row[0], pair["intent"]))]
+        return (-sum(means) / len(means) if means else 1, row[0])
+    scores = found["scores"]
+    return sorted(listed, key=place)
 
 
 def headline(found, language):
@@ -76,12 +85,28 @@ def node(found, language):
     return said + (WORDS["node_refused"][language].format(intents=refused) if refused else "")
 
 
+def scored(found, name, intent, language):
+    held = skor.of(found["scores"], name, intent)
+    return WORDS["score"][language].format(mean=skor.shown(held), epochs=held["bilangan"]) if held else WORDS["no_score"][language]
+
+
+def scores(found, language):
+    """What the column of scores means, with the pairs of active services counted."""
+    held = [skor.of(found["scores"], one["nama"], row["intent"]) for one in found["units"] if one["keadaan"] in ACTIVE for row in one["pasangan"]]
+    have = [one for one in held if one]
+    good = sum(one["purata"] >= CFG["score_middle"] for one in have)
+    return WORDS["scores"][language].format(read_at=moment(found["scores"]["read_at"], language), newest=found["scores"]["newest"], pairs=len(held), scored=len(have),
+                                            middle=CFG["score_middle"], good=good, low=len(have) - good, first=min(one["epoch_pertama"] for one in have),
+                                            last=max(one["epoch_terakhir"] for one in have))
+
+
 def table(found, language):
     said = json.loads((ROOT / "mesej" / f"{language}.json").read_text(encoding="utf-8"))["services"]
-    lines = [WORDS["table"][language], "|---|---|---|---|---|"]
+    lines = [WORDS["table"][language], "|---|---|---|---|---|---|"]
     for name, number, pairs in rows(found):
         lines.append(f"| **`{name}`**<br>{said[name]['does']} | {'<br>'.join(f'`{row['intent']}`' for row in pairs)} "
                      f"| [{number}]({found['node']}/api/miners/{number}/validation) | {'<br>'.join(tested(row, language) for row in pairs)} "
+                     f"| {'<br>'.join(scored(found, name, row['intent'], language) for row in pairs)} "
                      f"| {checked(pairs[0]['rekod_gerbang'], language)} |")
     return "\n".join(lines)
 
@@ -122,7 +147,7 @@ def blind(found, language):
     return " ".join(parts)
 
 
-BLOCKS = {"headline": headline, "node": node, "table": table, "checks": checks, "blind": blind, "reliability": reliability}
+BLOCKS = {"headline": headline, "node": node, "scores": scores, "table": table, "checks": checks, "blind": blind, "reliability": reliability}
 
 
 def filled(text, found, language):

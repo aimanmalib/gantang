@@ -1,6 +1,6 @@
 """The inventory: every registration of our wallet with the network's own words about it, read fresh from the node.
 
-    uv run python -m teras.inventori            # read the node, write rekod/inventori.json and the draft marker
+    uv run python -m teras.inventori            # read the node, write rekod/inventori.json, rekod/skor-nod.json and the draft marker
     uv run python -m teras.inventori --final    # the same with the final marker; refused before the hour in config/inventori.yaml
 
 An active registration is claimed, whatever the node says about its test: approved, inconclusive or queued is written beside each
@@ -23,6 +23,7 @@ from pathlib import Path
 import httpx
 import yaml
 
+from teras import skor
 from teras.daftar import Records
 from teras.tetapan import ROOT, limits, registration, services
 
@@ -64,15 +65,6 @@ def gate_record(name):
             "judges": [{"judge": run["judge"], "passed": run["passed"], "total": run["cases"]} for run in held["judge"]["runs"]]}
 
 
-def newest_scores(rows):
-    """{intent: its row of the latest epoch}."""
-    found = {}
-    for row in rows or []:
-        if row["epoch_id"] > found.get(row["intent_id"], {"epoch_id": -1})["epoch_id"]:
-            found[row["intent_id"]] = row
-    return found
-
-
 def test_state(name, intent, word, cfg):
     """{the state of the test, and the node's own word where it is another one}."""
     state = cfg["undecided"].get(word, word)
@@ -81,20 +73,17 @@ def test_state(name, intent, word, cfg):
     return {"ujian_nod": state} | ({"kata_nod": word} if word != state else {})
 
 
-def pair(intent, tested, state, scored, record):
-    score = scored and {"epoch": scored["epoch_id"], "skor": scored["score"], "masa": scored["scored_at"]}
-    if scored and scored.get("failure_reason"):
-        score["gagal"] = scored["failure_reason"]
+def pair(intent, tested, state, record):
+    """One intent of a service. `skor_epoch` is filled by teras/skor.py."""
     return {"intent": intent, **state, "lulus": tested.get("passed", 0), "dinilai": tested.get("graded", 0),
-            "ditanya": tested.get("asked", 0), "skor_epoch": score or None, "rekod_gerbang": record}
+            "ditanya": tested.get("asked", 0), "skor_epoch": None, "rekod_gerbang": record}
 
 
-def unit(name, miner, scores, cfg, why):
-    tested, scored = {row["intent_id"]: row for row in miner.get("validation") or []}, newest_scores(scores)
+def unit(name, miner, cfg, why):
+    tested = {row["intent_id"]: row for row in miner.get("validation") or []}
     record, state = gate_record(name), miner["activation_status"]
-    intents = list(dict.fromkeys([*miner["supported_intents"], *tested]))
-    pairs = [pair(intent, held, test_state(name, intent, held.get("state", "none"), cfg), scored.get(intent), record)
-             for intent, held in ((intent, tested.get(intent, {})) for intent in intents)]
+    pairs = [pair(intent, held, test_state(name, intent, held.get("state", "none"), cfg), record)
+             for intent, held in ((intent, tested.get(intent, {})) for intent in skor.intents(miner))]
     short = state in cfg["claimed"] and name in cfg.get("short", ())
     return {"id": str(miner["registration_id"]), "nama": name, "keadaan": state, "dituntut": state in cfg["claimed"] and not short,
             **({"sebab_tidak_dituntut": cfg["short_why"]} if short else {}),
@@ -118,28 +107,33 @@ def counts(units, waiting, cfg):
             "pairs_by_test": dict(sorted(tests.items()))}
 
 
-def build(registered, get, cfg, read_at):
-    """The whole inventory. `registered` = {service: registration id} from our own record."""
+def read_node(registered, get, cfg):
+    """[(service, its registration, its scores)] by name. `registered` = {service: registration id} from our own record."""
     def one(item):
         name, number = item
         miner = get(cfg["miner"].format(id=number))
         return name, miner["miner"], get(cfg["scores"].format(slug=miner["miner"]["slug"]))["scores"]
 
-    wallet = cfg["wallet"]
     with ThreadPoolExecutor(cfg["readers"]) as pool:
-        listing = pool.submit(get, cfg["list"])
-        read = sorted(pool.map(one, registered.items()), key=lambda row: row[0])
+        return sorted(pool.map(one, registered.items()), key=lambda row: row[0])
+
+
+def build(registered, get, cfg, read_at):
+    """(the whole inventory, the record of the scores), both from one reading."""
+    wallet, read, listing = cfg["wallet"], read_node(registered, get, cfg), get(cfg["list"])
     if strangers := [name for name, miner, _ in read if miner["miner_address"].lower() != wallet.lower()]:
         raise Refused(f"another wallet holds the registration of {', '.join(strangers)}")
     why = reasons(cfg)
-    units = [unit(name, miner, scores, cfg, why[name]) for name, miner, scores in read if miner["activation_status"] in cfg["listed"]]
+    units = [unit(name, miner, cfg, why[name]) for name, miner, _ in read if miner["activation_status"] in cfg["listed"]]
     waiting = {name: f"{miner['registration_id']} {miner['activation_status']}" for name, miner, _ in read if miner["activation_status"] not in cfg["listed"]}
-    on_list = {str(row["id"]) for row in listing.result() if row["wallet_address"].lower() == wallet.lower() and row["activation_status"] in cfg["claimed"]}
+    on_list = {str(row["id"]) for row in listing if row["wallet_address"].lower() == wallet.lower() and row["activation_status"] in cfg["claimed"]}
     ours = {one["id"] for one in units if one["keadaan"] in cfg["claimed"]}
     if on_list != ours:
         raise Refused(f"the node lists {len(on_list)} active registrations and our record {len(ours)}; different: {', '.join(sorted(on_list ^ ours))}")
-    return {"read_at": read_at, "node": registration()["node"], "wallet": wallet, "active_on_node_list": len(on_list),
-            "counts": counts(units, waiting, cfg), "waiting": waiting, "units": units}
+    found = {"read_at": read_at, "node": registration()["node"], "wallet": wallet, "active_on_node_list": len(on_list),
+             "counts": counts(units, waiting, cfg), "waiting": waiting, "units": units}
+    scores = skor.record(read, cfg, found["node"], read_at)
+    return skor.join(found, scores), scores
 
 
 def put(path, text):
@@ -151,9 +145,14 @@ def put(path, text):
     os.replace(fresh, path)
 
 
-def write(found, cfg, root, final=False):
-    """The file first, the marker after it: who sees the marker finds the file."""
-    put(root / cfg["file"], json.dumps(found, indent=1, ensure_ascii=False) + "\n")
+def as_text(held):
+    return json.dumps(held, indent=1, ensure_ascii=False) + "\n"
+
+
+def write(found, scores, cfg, root, final=False):
+    """The files first, the marker after them: who sees the marker finds the files."""
+    put(root / cfg["score_file"], as_text(scores))
+    put(root / cfg["file"], as_text(found))
     put(root / cfg["markers"]["final" if final else "draft"], json.dumps({"read_at": found["read_at"], **found["counts"]}) + "\n")
 
 
@@ -172,11 +171,11 @@ def main(argv=None):
     cfg["short"] = json.loads((ROOT / cfg["short_from"]).read_text(encoding="utf-8"))["not_claimed"]
     registered = Records(ROOT / registration()["records"]).registered()
     try:
-        found = build(registered, reader(cfg), cfg, now.isoformat(timespec="seconds"))
+        found, scores = build(registered, reader(cfg), cfg, now.isoformat(timespec="seconds"))
     except Refused as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1
-    write(found, cfg, ROOT, args.final)
+    write(found, scores, cfg, ROOT, args.final)
     print(f"active: {found['active_on_node_list']} on the node's list, {found['counts']['active']} in {cfg['file']}")
     print(json.dumps({"read_at": found["read_at"], **found["counts"], "waiting_names": found["waiting"]}, indent=1))
     return 0

@@ -1,5 +1,5 @@
 {
-  "note": "Words of the blocks that skrip/readme.py writes into README.md and README.ms.md. {names} are filled from rekod/inventori.json, rekod/gerbang/ and rekod/kebolehpercayaan.json.",
+  "note": "Words of the blocks that skrip/readme.py writes into README.md and README.ms.md. {names} are filled from rekod/inventori.json, rekod/skor-nod.json, rekod/gerbang/ and rekod/kebolehpercayaan.json.",
   "months": {
     "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     "ms": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
@@ -50,9 +50,15 @@
       "capacity": "Kapasiti datang daripada satu ukuran, pada {measured} UTC. Mesin lain menghantar {at_once} permintaan serentak kepada setiap satu daripada {services} servis yang mengira jawapannya, satu servis selepas yang lain. Gagal atau salah: {wrong} daripada {asked}. Bagi setiap servis, 95% daripada permintaan tamat dalam: {each}. Permintaan paling lambat mengambil {slowest} s. Permintaan ini terus ke pelayan saya dan tidak dikira sebagai penggunaan melalui rangkaian."
     }
   },
+  "scores": {
+    "en": "After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most {newest}, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on {read_at} UTC, over epochs {first} to {last}: {scored} of {pairs} pairs of active services have a score, {good} with a mean of {middle} or more and {low} below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.",
+    "ms": "Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak {newest}, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada {read_at} UTC, bagi epoch {first} hingga {last}: {scored} daripada {pairs} pasangan servis aktif mempunyai skor, {good} dengan purata {middle} atau lebih dan {low} di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus."
+  },
+  "score": {"en": "{mean} ({epochs})", "ms": "{mean} ({epochs})"},
+  "no_score": {"en": "none", "ms": "tiada"},
   "table": {
-    "en": "| Service | Intent | Registration | Node's test | My latest check |",
-    "ms": "| Servis | Intent | Pendaftaran | Ujian nod | Semakan terakhir saya |"
+    "en": "| Service | Intent | Registration | Node's test | Node's score | My latest check |",
+    "ms": "| Servis | Intent | Pendaftaran | Ujian nod | Skor nod | Semakan terakhir saya |"
   },
   "tests": {
     "en": {"approved": "approved, {passed} of {graded}", "inconclusive": "inconclusive, {asked} asked", "queued": "queued", "running": "being tested", "rejected": "refused, {passed} of {graded}", "waiting": "waiting"},

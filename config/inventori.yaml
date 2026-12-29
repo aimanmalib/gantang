@@ -9,6 +9,9 @@ wallet: "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a"   # the public address that
 list: /api/miners?limit=5000              # every live registration; the default limit cuts the list short
 miner: /api/miners/{id}
 scores: /scores?miner={slug}&limit=100    # scoring rows of one service, newest first
+score_file: rekod/skor-nod.json           # what teras/skor.py keeps of those rows; the README, the page and the inventory read it
+epochs: 10                                # the mean of a pair covers its newest epochs, at most this many
+score_middle: 0.5                         # the README counts the pairs whose mean is at or above this and below it
 readers: 4                                # requests at the same time
 tries: 6
 pause_s: 5                                # after a 429 or a failed request, times the number of the try

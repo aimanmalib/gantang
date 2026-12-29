@@ -1131,3 +1131,14 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - "What is the price of KNC in USDT?" was answered with the price of USDT, the only coin the reader knew in that sentence. D83 says that nothing is guessed from another coin, and here that was not true.
 - The word after "price of" is now read. If it is no listed coin and no plain word, the answer says that it is not among the coins the service knows. Without any listed coin in the question a code in capitals is enough.
 - A coin that is listed and stands directly behind such a word is still priced ("the price of spot BTC"). `us-share` uses the same reader. The descriptor of `coin-price` does not change, so its registration is not sent again.
+
+## D87. The node's own epoch scores stand beside my check, low ones included
+
+- **Why.** Anyone can open `/scores` at the node and see how a service did there. A table that showed my own cases alone, nearly all right, would leave out the less flattering half.
+- **The figure** is the mean of the newest epochs of a pair, at most ten (`epochs` in `config/inventori.yaml`). An epoch without a score is left out, because the node did not say zero. A score of zero counts. The number of epochs is shown, since a
+  mean of two says little.
+- **One record.** `rekod/skor-nod.json` holds each mean with the scores behind it. The README, the page and `skor_epoch` in the inventory all read it, and a test is red when one of them differs. `python -m teras.inventori` writes it from the
+  same reading as the states; `skrip/skor_nod.py` reads the scores alone.
+- **`skor_epoch` in the inventory has a new form**: the mean, the number of epochs, the first and the last. It used to be the newest single score, which jumps between 0 and 1.
+- **The table is sorted by that mean**, of a service with several intents by the mean of its pairs. The node's order among services of other teams is not kept or shown.
+- `rekod/skor-epoch.json` stays as it is: it is the reading before the changes of D78 and D79.
