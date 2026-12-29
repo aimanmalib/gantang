@@ -390,7 +390,7 @@ def test_the_world_a_threshold_and_a_second_country():
     assert ask("macro-print", "What was unemployment in the world in 2020, by the World Bank?", worldbank())["country"] == "WLD"
     assert ask("macro-print", "Was unemployment in Spain above 5% in 2020?", worldbank())["answer"].startswith("Yes. Unemployment rate in Spain was 6.5 %")
     both = ask("macro-print", "How did unemployment in Spain compare with Ireland in 2020?", worldbank())
-    assert "Not looked up:" in both["answer"] and both["confidence"] <= 0.5
+    assert [figure["country"] for figure in both["figures"]] == ["ESP", "IRL"] and "Not looked up" not in both["answer"]
 
 
 NEW = "Our boat guide starts with the hull, because rot begins there. Rinse the ropes in fresh water, then dry them in the shade for a day. Oil the winches and pump too."

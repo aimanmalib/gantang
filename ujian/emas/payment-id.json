@@ -12,5 +12,6 @@
  {"id": "iban-de-check-digits-wrong", "params": {"question": "Is DE89370400440532013001 a valid IBAN?"}, "number": "DE89370400440532013001", "kind": "iban", "edge": true, "expected": {"valid": false}},
  {"id": "iban-norway-short", "params": {"question": "Is NO93 8601 1117 947 a correct IBAN?"}, "number": "NO9386011117947", "kind": "iban", "expected": {"valid": true}},
  {"id": "aba-routing", "params": {"question": "Is routing number 021000021 valid?"}, "number": "021000021", "kind": "aba", "expected": {"valid": true}},
- {"id": "nothing-to-check", "params": {"question": "Is this payment method valid?"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "nothing-to-check", "params": {"question": "Is this payment method valid?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "iban-placeholder-check-digits", "edge": true, "params": {"bin": "37040044", "question": "Validate the placeholder IBAN DE12370400440532013000: which check digits does it need, and what is its bank code?"}, "number": "DE12 3704 0044 0532 0130 00", "kind": "iban", "bank": "37040044", "expected": {"valid": false, "check_digits_needed": "89", "bank_code": "37040044"}}
 ]

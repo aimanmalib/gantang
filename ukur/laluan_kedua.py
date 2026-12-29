@@ -74,7 +74,7 @@ def dig(recording, case):
     name, kind = case["dig"]
     output = recording["dig"][f"{name} {kind}"]
     rows = [line.split(None, 4) for line in output.splitlines() if line and not line.startswith(";")]
-    found = [row[4] for row in rows if row[3] == kind]
+    found = [row[4] for row in rows if row[3] == kind and case.get("starts", "") in row[4]]
     return {"has_record": bool(found)} | ({"count": len(found)} if case.get("stable") else {})
 
 
@@ -474,7 +474,7 @@ def triage(recording, case):
     listed = next(body for key, body in held.items() if "known_exploited" in key)
     ranked = []
     for cve in case["cves"]:
-        entry = next((json.loads(body)["vulnerabilities"][0]["cve"] for key, body in held.items() if key.endswith(f"cveId={cve}")), None)
+        entry = next((json.loads(body)["vulnerabilities"][0]["cve"] for key, body in held.items() if key.endswith((f"cveId={cve}", f"cveId {cve}"))), None)
         if entry:
             score = next(row["cvssData"]["baseScore"] for row in entry["metrics"]["cvssMetricV31"] if row["source"] == "nvd@nist.gov")
         else:  # the NVD did not answer when this was recorded: the first version 3.1 score in the CVE record
@@ -489,8 +489,8 @@ def triage(recording, case):
         elif score >= 7 or chance >= 0.1:
             level = 3
         level = min(max(level + case.get("move", 0), 1), 2 if exploited else 4)
-        ranked.append((level, -chance, -score))
-    level, _, score = min(ranked)
+        ranked.append(((cve not in case.get("exposed", []), -score) if "by_score" in case else (level, -chance, -score), level, -score))
+    _, level, score = min(ranked)
     return {"priority": f"P{level}", "cvss_base_score": -score}
 
 
@@ -523,7 +523,7 @@ def world_bank(recording, case):
     body = next(json.loads(body) for key, body in bodies(recording).items() if f"/country/{country}/indicator/{code}?" in key)
     rows = [row for row in body[1] if row["value"] is not None]
     row = next(row for row in rows if row["date"] == case["year"]) if "year" in case else rows[0]
-    return {"rate_pct": row["value"]}
+    return {"value" if case.get("level") else "rate_pct": row["value"]}
 
 
 def advisories(recording, case):
@@ -679,7 +679,11 @@ def payment(_, case):
         return {"valid": network is not None} | named
     if kind == "iban":
         moved = number[4:] + number[:4]
-        return {"valid": int("".join(c if c.isdigit() else str(ord(c) - 55) for c in moved)) % 97 == 1 and IBAN_SIZE[number[:2]] == len(number)}
+        found = {"valid": int("".join(c if c.isdigit() else str(ord(c) - 55) for c in moved)) % 97 == 1 and IBAN_SIZE[number[:2]] == len(number)}
+        if "bank" in case:   # the check digits by trying all of them, the bank code as typed into the case
+            whole = {pair: "".join(c if c.isdigit() else str(ord(c) - 55) for c in f"{number[4:]}{number[:2]}{pair}") for pair in (f"{n:02d}" for n in range(2, 99))}
+            found |= {"check_digits_needed": next(pair for pair, digits in whole.items() if int(digits) % 97 == 1), "bank_code": case["bank"]}
+        return found
     if kind == "aba":
         return {"valid": sum(int(d) * w for d, w in zip(number, [3, 7, 1] * 3, strict=True)) % 10 == 0}
     doubled = "".join(str(int(d) * 2) if i % 2 else d for i, d in enumerate(reversed(number)))

@@ -32,7 +32,7 @@ servis:
     register: DNS_RECORD_LOOKUP_GENERAL
     later: []
     asks_opposite: ['no', missing, without, 'lack\w*', 'not', '\w+n''t']
-    options: {max_names: 3, nameservers_asked: 2, zone_labels_max: 6}
+    options: {max_names: 3, nameservers_asked: 2, zone_labels_max: 6, recent_days: 30}   # a day further back than recent_days gets no yes or no from the records of now
     compute: "records from the zone's own name servers compared with two public resolvers; differences are shown"
     sources: "authoritative name servers, Cloudflare and Google public resolvers"
   - name: po-check
@@ -578,18 +578,72 @@ servis:
     later: []
     options:
       default_indicator: unemployment rate     # the intent names this one; a question that names no indicator gets it
-      indicators:                              # name -> World Bank code
+      max_figures: 6                           # figures in one answer when a question names several countries, years or indicators
+      indicators:                              # name -> World Bank code; between two names that fit the same words the first one here wins
         unemployment rate: SL.UEM.TOTL.ZS
-        inflation rate: FP.CPI.TOTL.ZG
-        GDP growth: NY.GDP.MKTP.KD.ZG
         youth unemployment rate: SL.UEM.1524.ZS
+        female unemployment rate: SL.UEM.TOTL.FE.ZS
+        male unemployment rate: SL.UEM.TOTL.MA.ZS
         labour force participation rate: SL.TLF.CACT.ZS
-      indicator_words:                         # words that name an indicator; the earliest in the question wins
-        youth unemployment rate: [youth unemployment]
+        inflation rate: FP.CPI.TOTL.ZG
+        GDP deflator inflation: NY.GDP.DEFL.KD.ZG
+        GDP per capita growth: NY.GDP.PCAP.KD.ZG
+        GDP growth: NY.GDP.MKTP.KD.ZG
+        GDP per capita at purchasing power parity: NY.GDP.PCAP.PP.CD
+        GDP per capita: NY.GDP.PCAP.CD
+        GDP at purchasing power parity: NY.GDP.MKTP.PP.CD
+        real GDP: NY.GDP.MKTP.KD
+        nominal GDP: NY.GDP.MKTP.CD
+        GNI per capita: NY.GNP.PCAP.CD
+        gross national income: NY.GNP.MKTP.CD
+        population growth: SP.POP.GROW
+        population: SP.POP.TOTL
+        life expectancy at birth: SP.DYN.LE00.IN
+        central government debt: GC.DOD.TOTL.GD.ZS
+        current account balance: BN.CAB.XOKA.GD.ZS
+        exports of goods and services: NE.EXP.GNFS.ZS
+        imports of goods and services: NE.IMP.GNFS.ZS
+        foreign direct investment, net inflows: BX.KLT.DINV.WD.GD.ZS
+        real interest rate: FR.INR.RINR
+        lending interest rate: FR.INR.LEND
+        Gini index: SI.POV.GINI
+        total reserves: FI.RES.TOTL.CD
+      indicator_words:                         # patterns that name an indicator, in small letters; the longest match wins
+        youth unemployment rate: ['youth unemployment', 'unemployment[^.?!]{0,20}\b(?:youth|15-24|young)']
+        female unemployment rate: ['(?:female|women''?s?) unemployment', 'unemployment[^.?!]{0,20}\b(?:female|women)']
+        male unemployment rate: ['(?:male|men''?s) unemployment', 'unemployment[^.?!]{0,20}\b(?:male|men)']
         unemployment rate: [unemployment, jobless, unemployed]
-        inflation rate: [inflation, cpi, consumer prices, consumer price]
-        GDP growth: [gdp growth, economic growth, growth of gdp, gdp]
-        labour force participation rate: [labour force participation, labor force participation, participation rate]
+        labour force participation rate: ['labou?r force participation', participation rate]
+        GDP deflator inflation: ['(?:inflation[^.?!]{0,30})?gdp deflator']
+        inflation rate: [inflation, cpi, 'consumer prices?']
+        GDP per capita growth: ['gdp per (?:capita|head|person)[^.?!]{0,60}\bgr[eo]w\w*', 'growth (?:of|in) (?:real )?gdp per (?:capita|head|person)']
+        GDP growth: ['gdp[^.?!]{0,60}\bgr[eo]w\w*', '\bgr[eo]w\w*[^.?!]{0,40}\bgdp', 'economic growth', 'econom(?:y|ies)[^.?!]{0,40}\b(?:gr[eo]w\w*|shr[aiu]nk|contract\w*|expand\w*)']
+        GDP per capita at purchasing power parity: ['gdp per (?:capita|head|person)[^.?!]{0,20}\b(?:ppp|purchasing power)', '(?:ppp|purchasing power)[^.?!]{0,30}gdp per (?:capita|head|person)']
+        GDP per capita: ['(?:nominal )?gdp per (?:capita|head|person)', 'per[- ]capita gdp']
+        GDP at purchasing power parity: ['gdp[^.?!]{0,20}\b(?:ppp|purchasing power)', '(?:ppp|purchasing power)[^.?!]{0,30}\bgdp']
+        real GDP: ['real gdp', 'gdp[^.?!]{0,20}\bconstant\b', 'constant[- ](?:price|dollar)s? gdp']
+        nominal GDP: ['(?:nominal )?(?<!% of )(?<!percent of )(?<!percentage of )(?<!share of )(?<!to )(?<!to-)gdp', gross domestic product, size of the economy]
+        GNI per capita: ['gni per (?:capita|head|person)', 'gross national income per (?:capita|head|person)']
+        gross national income: [gni, gross national income]
+        population growth: ['population growth', 'population[^.?!]{0,30}\bgr[eo]w\w*']
+        population: ['(?:total )?population', inhabitants, how many people]
+        life expectancy at birth: [life expectancy]
+        central government debt: ['(?:central |general )?(?:government|public|national|sovereign) debt', 'debt[- ]to[- ]gdp']
+        current account balance: [current account]
+        exports of goods and services: [exports]
+        imports of goods and services: [imports]
+        foreign direct investment, net inflows: [foreign direct investment, fdi]
+        real interest rate: [real interest rate]
+        lending interest rate: [lending interest rate, lending rate]
+        Gini index: [gini]
+        total reserves: [total reserves, foreign reserves, foreign exchange reserves]
+      units:                                   # words in the name of a World Bank series -> the unit in the answer; the first that fits
+        '% of GDP': '% of GDP'
+        '%': '%'
+        'US$': US dollars
+        'international $': international dollars
+        'years': years
+        'Population, total': people
       country_aliases:                         # common name -> name in the World Bank country list
         usa: United States
         u.s.: United States

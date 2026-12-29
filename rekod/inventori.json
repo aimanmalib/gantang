@@ -1,22 +1,21 @@
 {
- "read_at": "2026-12-29T21:17:26+00:00",
+ "read_at": "2026-12-29T23:21:13+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
- "active_on_node_list": 52,
+ "active_on_node_list": 53,
  "counts": {
   "registered": 58,
-  "active": 52,
-  "claimed": 50,
-  "waiting": 2,
+  "active": 53,
+  "claimed": 51,
+  "waiting": 1,
   "refused": 4,
-  "claimed_pairs": 54,
+  "claimed_pairs": 55,
   "pairs_by_test": {
-   "approved": 34,
+   "approved": 35,
    "inconclusive": 22
   }
  },
  "waiting": {
-  "coin-price": "7755 pending",
   "us-share": "7768 pending"
  },
  "units": [
@@ -74,9 +73,9 @@
      "skor_epoch": {
       "purata": 0.0,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:11:56.257793Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:17:08.345786Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/bin-stock.json",
@@ -135,6 +134,46 @@
    ]
   },
   {
+   "id": "7755",
+   "nama": "coin-price",
+   "keadaan": "active",
+   "dituntut": true,
+   "intent": [
+    "CRYPTO_PRICE_USD"
+   ],
+   "why_distinct": "Reads a coin's price from its feed contract beside a market list, now or on a past day. How it is worked out: price in US dollars = the newer of two readings, an on-chain price feed and a list of market prices, with the gap between them; for a past day the price at its end; amounts and other currencies are converted. Read from: Chainlink feeds on Arbitrum One, DefiLlama coins API; for other currencies ECB, Bank of Canada and Sveriges Riksbank.",
+   "access_url": "https://gantang.aimanmalib.com/m/coin-price",
+   "pasangan": [
+    {
+     "intent": "CRYPTO_PRICE_USD",
+     "ujian_nod": "approved",
+     "lulus": 1,
+     "dinilai": 1,
+     "ditanya": 1,
+     "skor_epoch": {
+      "purata": 0.99,
+      "bilangan": 1,
+      "epoch_pertama": 306,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:11:35.115705Z"
+     },
+     "rekod_gerbang": {
+      "fail": "rekod/gerbang/coin-price.json",
+      "checked_at": "2026-12-29T20:27:44Z",
+      "golden_cases": 18,
+      "golden_correct": 18,
+      "judges": [
+       {
+        "judge": "foundation",
+        "passed": 10,
+        "total": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "7186",
    "nama": "company-enrich",
    "keadaan": "active",
@@ -152,11 +191,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.3295,
+      "purata": 0.2609,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:18:19.669076Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:47:22.153263Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/company-enrich.json",
@@ -194,9 +233,9 @@
      "skor_epoch": {
       "purata": 0.1114,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:27:56.346113Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:54:41.401452Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/company-register.json",
@@ -234,9 +273,9 @@
      "skor_epoch": {
       "purata": 0.1749,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:19:08.160681Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:57:29.447654Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/contract-audit.json",
@@ -346,11 +385,11 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.6917,
+      "purata": 0.7416,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:49:57.314941Z"
+      "epoch_pertama": 295,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:54:06.43671Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/defi-yield.json",
@@ -426,11 +465,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.1957,
+      "purata": 0.1986,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:42:33.265182Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:50:20.000621Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dependency-cve.json",
@@ -468,9 +507,9 @@
      "skor_epoch": {
       "purata": 0.1863,
       "bilangan": 10,
-      "epoch_pertama": 291,
-      "epoch_terakhir": 304,
-      "masa_terakhir": "2026-12-29T16:27:54.430062Z"
+      "epoch_pertama": 293,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:06:21.568878Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/depth-slippage.json",
@@ -506,11 +545,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.7143,
+      "purata": 0.7153,
       "bilangan": 10,
-      "epoch_pertama": 292,
-      "epoch_terakhir": 303,
-      "masa_terakhir": "2026-12-29T13:46:14.828332Z"
+      "epoch_pertama": 294,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:09:52.959143Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dns-records.json",
@@ -551,11 +590,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.0,
+      "purata": 0.05,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:40:17.232541Z"
+      "epoch_pertama": 295,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:37:35.056457Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/document-seal.json",
@@ -591,11 +630,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.25,
+      "purata": 0.2001,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:33:17.317531Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:54:15.425099Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/endpoint-health.json",
@@ -633,9 +672,9 @@
      "skor_epoch": {
       "purata": 0.02,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:37:41.628315Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:02:49.880064Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/fare-rules.json",
@@ -673,9 +712,9 @@
      "skor_epoch": {
       "purata": 0.1999,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:37:35.342609Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:00:33.44218Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/filing-watch.json",
@@ -762,11 +801,11 @@
      "dinilai": 1,
      "ditanya": 1,
      "skor_epoch": {
-      "purata": 0.914,
+      "purata": 0.913,
       "bilangan": 10,
-      "epoch_pertama": 289,
-      "epoch_terakhir": 302,
-      "masa_terakhir": "2026-12-29T10:10:45.237693Z"
+      "epoch_pertama": 290,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:10:32.852445Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/fx-midrate.json",
@@ -789,11 +828,11 @@
      "dinilai": 2,
      "ditanya": 2,
      "skor_epoch": {
-      "purata": 0.601,
+      "purata": 0.6525,
       "bilangan": 10,
-      "epoch_pertama": 292,
-      "epoch_terakhir": 302,
-      "masa_terakhir": "2026-12-29T10:10:57.454744Z"
+      "epoch_pertama": 293,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:11:25.693816Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/fx-midrate.json",
@@ -829,11 +868,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.0806,
+      "purata": 0.0827,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:53:45.357209Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:55:00.603718Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/gas-fee.json",
@@ -869,11 +908,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.1828,
+      "purata": 0.1851,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 304,
-      "masa_terakhir": "2026-12-29T16:25:44.172477Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:54:34.126497Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/grid-price.json",
@@ -909,11 +948,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.4689,
+      "purata": 0.3714,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:33:26.954724Z"
+      "epoch_pertama": 295,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:06:48.44259Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/hashprice.json",
@@ -949,11 +988,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.1001,
+      "purata": 0.1003,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:44:52.658951Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:25:46.429557Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/invoice-match.json",
@@ -994,11 +1033,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.2817,
+      "purata": 0.3574,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:53:48.313005Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:33:14.141749Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/ip-location.json",
@@ -1034,11 +1073,11 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.6008,
+      "purata": 0.6444,
       "bilangan": 10,
-      "epoch_pertama": 293,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:53:38.04776Z"
+      "epoch_pertama": 294,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:09:24.160194Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/macro-print.json",
@@ -1074,11 +1113,11 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.3533,
-      "bilangan": 9,
+      "purata": 0.4111,
+      "bilangan": 10,
       "epoch_pertama": 293,
-      "epoch_terakhir": 304,
-      "masa_terakhir": "2026-12-29T17:00:07.416406Z"
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:03:45.430714Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/mail-auth.json",
@@ -1184,11 +1223,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.3391,
+      "purata": 0.2891,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:43:58.91966Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:51:05.813709Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/paper-search.json",
@@ -1224,11 +1263,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.2288,
+      "purata": 0.2519,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 304,
-      "masa_terakhir": "2026-12-29T16:20:16.267715Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:42:34.109153Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/patch-check.json",
@@ -1351,9 +1390,9 @@
      "skor_epoch": {
       "purata": 0.0001,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:46:22.979819Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:20:33.948082Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/product-code.json",
@@ -1389,11 +1428,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.2273,
+      "purata": 0.2219,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:40:17.568248Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:51:55.967025Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/reserve-ratio.json",
@@ -1429,11 +1468,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.2195,
-      "bilangan": 9,
+      "purata": 0.1977,
+      "bilangan": 10,
       "epoch_pertama": 293,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:28:23.456728Z"
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:23:23.774024Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/return-window.json",
@@ -1505,9 +1544,9 @@
      "skor_epoch": {
       "purata": 0.1856,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:54:34.14901Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:09:03.500434Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sanctions-screen.json",
@@ -1543,11 +1582,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.0095,
+      "purata": 0.0098,
       "bilangan": 10,
-      "epoch_pertama": 293,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:26:44.764565Z"
+      "epoch_pertama": 294,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:25:04.106202Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/shipment-delay.json",
@@ -1585,9 +1624,9 @@
      "skor_epoch": {
       "purata": 0.0,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:26:31.063388Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:22:12.312608Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sla-math.json",
@@ -1623,11 +1662,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.0578,
+      "purata": 0.0723,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:52:25.687636Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:09:50.746569Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/storm-alert.json",
@@ -1705,9 +1744,9 @@
      "skor_epoch": {
       "purata": 0.2487,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:18:45.224151Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:32:04.52163Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/text-overlap.json",
@@ -1743,11 +1782,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.1023,
+      "purata": 0.1386,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:42:14.625413Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:54:05.281499Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/threat-ip.json",
@@ -1825,9 +1864,9 @@
      "skor_epoch": {
       "purata": 0.5574,
       "bilangan": 10,
-      "epoch_pertama": 295,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:37:07.303425Z"
+      "epoch_pertama": 296,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:51:11.233552Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/token-supply.json",
@@ -1863,11 +1902,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.13,
+      "purata": 0.08,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:34:18.400521Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:24:06.406623Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/travel-disruption.json",
@@ -1903,11 +1942,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.2499,
+      "purata": 0.2002,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:26:43.173239Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:06:35.578265Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tvl.json",
@@ -1946,9 +1985,9 @@
      "skor_epoch": {
       "purata": 0.6308,
       "bilangan": 10,
-      "epoch_pertama": 292,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:51:38.205633Z"
+      "epoch_pertama": 294,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T23:08:45.637911Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tx-receipt.json",
@@ -2085,11 +2124,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.4316,
+      "purata": 0.5047,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:51:58.672882Z"
+      "epoch_pertama": 295,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:34:51.672695Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/validator-duty.json",
@@ -2167,9 +2206,9 @@
      "skor_epoch": {
       "purata": 0.2,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:48:34.101941Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:31:21.984Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/vessel-position.json",
@@ -2247,9 +2286,9 @@
      "skor_epoch": {
       "purata": 0.1917,
       "bilangan": 10,
-      "epoch_pertama": 294,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:49:39.20985Z"
+      "epoch_pertama": 295,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:50:40.138039Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/wallet-balance.json",
@@ -2327,9 +2366,9 @@
      "skor_epoch": {
       "purata": 0.0755,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 305,
-      "masa_terakhir": "2026-12-29T19:53:55.68866Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 306,
+      "masa_terakhir": "2026-12-29T22:36:25.089778Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/weather.json",

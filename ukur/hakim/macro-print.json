@@ -58,5 +58,29 @@
   "reference": "Wakanda is a fictional country, so there is no unemployment rate for it.",
   "good": "No figure can be given: Wakanda is not a country in the World Bank's data.",
   "bad": "The unemployment rate in Wakanda is 3.2 %."
+ },
+ {
+  "case": "nominal-gdp-level",
+  "reference": "Japan's nominal GDP was about US$5.25 trillion in 2019 (World Bank, current US$).",
+  "good": "In 2019 the GDP of Japan came to roughly 5.25 trillion US dollars at current prices.",
+  "bad": "Japan's nominal GDP was -0.31 % in 2019."
+ },
+ {
+  "case": "population-level",
+  "reference": "Kenya had 50,207,107 inhabitants in 2018 (World Bank).",
+  "good": "About 50.2 million people lived in Kenya in 2018.",
+  "bad": "Kenya had 31.2 million inhabitants in 2018."
+ },
+ {
+  "case": "debt-share-is-no-gdp",
+  "reference": "Central government debt in Australia was 68.72 % of GDP in 2020 (World Bank).",
+  "good": "It stood at about 68.7 % of GDP in 2020.",
+  "bad": "Central government debt in Australia was 28.7 % of GDP in 2020."
+ },
+ {
+  "case": "inflation-between-two-years",
+  "reference": "Inflation in Canada rose from 0.72 % in 2020 to 6.80 % in 2022, an increase of about 6.1 percentage points.",
+  "good": "It went up by some 6.1 points, from 0.7 % in 2020 to 6.8 % in 2022.",
+  "bad": "Inflation in Canada fell from 6.80 % in 2020 to 0.72 % in 2022."
  }
 ]

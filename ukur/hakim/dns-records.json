@@ -58,5 +58,17 @@
   "reference": "No. example.com has no CNAME record.",
   "good": "There is no CNAME record at example.com.",
   "bad": "example.com has a CNAME record that points to www.example.com."
+ },
+ {
+  "case": "dmarc-below-the-name-sent",
+  "reference": "Yes. stripe.com publishes a DMARC record at _dmarc.stripe.com, and its policy is p=reject.",
+  "good": "It does, and the policy is reject.",
+  "bad": "No, stripe.com publishes no DMARC record."
+ },
+ {
+  "case": "spf-among-the-text-records",
+  "reference": "The SPF record of mozilla.org is v=spf1 include:%{i}._ip.%{h}._ehlo.%{d}._spf.vali.email include:_spf.mozilla.com include:_spf.google.com include:spf.fundraiseup.com ~all",
+  "good": "mozilla.org publishes v=spf1 with includes for vali.email, _spf.mozilla.com, _spf.google.com and spf.fundraiseup.com, ending in ~all.",
+  "bad": "mozilla.org has no SPF record."
  }
 ]

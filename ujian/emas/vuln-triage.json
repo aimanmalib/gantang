@@ -11,5 +11,6 @@
  {"id": "small-letters", "params": {"question": "cve-2024-6387 severity and priority please"}, "cves": ["CVE-2024-6387"], "edge": true, "expected": {"priority": "P1", "cvss_base_score": 8.1}},
  {"id": "not-exposed", "params": {"question": "CVE-2021-23337 on a server that is not internet-facing: priority?"}, "cves": ["CVE-2021-23337"], "move": 1, "edge": true, "expected": {"priority": "P3", "cvss_base_score": 7.2}},
  {"id": "no-such-cve", "edge": true, "params": {"question": "How urgent is CVE-2099-99999?"}, "verdict": "not_found"},
- {"id": "nothing-named", "edge": true, "params": {"question": "Which vulnerability is worst?"}, "verdict": "insufficient_input"}
+ {"id": "nothing-named", "edge": true, "params": {"question": "Which vulnerability is worst?"}, "verdict": "insufficient_input"},
+ {"id": "order-set-by-the-question", "edge": true, "params": {"cve_id": "CVE-2024-3400", "question": "Prioritise CVE-2024-3400 in a firewall (internal only); CVE-2023-38545 in curl (internet-facing); CVE-2022-0847 in the linux kernel (internal only). Internet-facing systems come first, then CVSS v3.1 base score."}, "cves": ["CVE-2024-3400", "CVE-2023-38545", "CVE-2022-0847"], "by_score": true, "exposed": ["CVE-2023-38545"], "move": -1, "expected": {"priority": "P1", "cvss_base_score": 9.8}}
 ]

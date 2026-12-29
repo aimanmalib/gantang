@@ -265,11 +265,12 @@ def test_a_rate_is_told_from_a_total_over_a_period(text, rate):
     ({"bin": "41111111"}, 0.85, "Yes, BIN 41111111 is a valid Visa prefix: it falls in a range Visa publishes.", "A BIN has no check digit, so only its range is checked."),
     ({"bin": "99999912"}, 0.85, "No, BIN 99999912 is not a valid card prefix: it falls in no published card network range.", None),
     ("Is DE89 3704 0044 0532 0130 00 ok to pay?", 0.99, "Yes, the IBAN DE89370400440532013000 is structurally valid: its check digits leave 1 under mod 97 and it "
-     "has the 22 characters DE uses.", None),
-    ("Is DE89370400440532013001 a valid IBAN?", 0.99, "No, the IBAN DE89370400440532013001 is not valid: its check digits fail the mod 97 test.", None),
+     "has the 22 characters DE uses. Its bank code is 37040044.", None),
+    ("Is DE89370400440532013001 a valid IBAN?", 0.99, "No, the IBAN DE89370400440532013001 is not valid: its check digits fail the mod 97 test (remainder 28, not 1). "
+     "The check digits it needs are 62, not 89. Its length is right: 22 characters, DE uses 22. Its bank code is 37040044.", None),
     ("Is the IBAN GB08WEST12345698765 valid?", 0.99, "No, the IBAN GB08WEST12345698765 is not valid: GB IBANs have 22 characters, this one has 19.", None),
-    ("Is NO93 8601 1117 947 a correct IBAN?", 0.5, "Yes, the IBAN NO9386011117947 is structurally valid: its check digits leave 1 under mod 97.",
-     "NO is not in the IBAN registry table here, so only the check digits were tested.")])
+    ("Is NO93 8601 1117 947 a correct IBAN?", 0.99, "Yes, the IBAN NO9386011117947 is structurally valid: its check digits leave 1 under mod 97 and it "
+     "has the 15 characters NO uses. Its bank code is 8601.", None)])
 def test_payment_id_sentence(params, confidence, answer, limit):
     body = ask("payment-id", params)
     valid = answer.startswith("Yes")

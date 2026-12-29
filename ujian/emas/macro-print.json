@@ -9,5 +9,9 @@
  {"id": "south-korea-jobless", "edge": true, "params": {"question": "jobless rate in South Korea, not North Korea"}, "series": ["KOR", "SL.UEM.TOTL.ZS"], "expected": {"rate_pct": 2.683}},
  {"id": "year-not-published", "edge": true, "params": {"indicator": "unemployment rate", "country": "Japan", "year": "2030"}, "verdict": "no_data"},
  {"id": "unknown-country", "edge": true, "params": {"question": "Unemployment rate in Wakanda?"}, "verdict": "insufficient_input"},
- {"id": "unknown-indicator", "edge": true, "params": {"question": "What is the trade balance of Malaysia?"}, "verdict": "insufficient_input"}
+ {"id": "unknown-indicator", "edge": true, "params": {"question": "What is the trade balance of Malaysia?"}, "verdict": "insufficient_input"},
+ {"id": "nominal-gdp-level", "params": {"indicator": "nominal GDP (current US$)", "country": "Japan", "year": "2019", "question": "Give the World Bank's nominal GDP (current US$) of Japan for 2019."}, "series": ["JPN", "NY.GDP.MKTP.CD"], "year": "2019", "level": true, "expected": {"value": 5245755000479.03}},
+ {"id": "population-level", "params": {"indicator": "total population", "country": "Kenya", "year": "2018", "question": "How many people lived in Kenya in 2018?"}, "series": ["KEN", "SP.POP.TOTL"], "year": "2018", "level": true, "expected": {"value": 50207107}},
+ {"id": "debt-share-is-no-gdp", "edge": true, "params": {"indicator": "government debt (% of GDP)", "country": "Australia", "year": "2020", "question": "What was central government debt as a share of GDP in Australia in 2020?"}, "series": ["AUS", "GC.DOD.TOTL.GD.ZS"], "year": "2020", "expected": {"rate_pct": 68.7173351048078}},
+ {"id": "inflation-between-two-years", "edge": true, "params": {"indicator": "inflation, consumer prices", "country": "Canada", "year": "2022", "question": "How did consumer price inflation in Canada change between 2020 and 2022?"}, "series": ["CAN", "FP.CPI.TOTL.ZG"], "year": "2020", "expected": {"rate_pct": 0.716999632307827}}
 ]

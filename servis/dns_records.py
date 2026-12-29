@@ -3,14 +3,15 @@ import asyncio
 import ipaddress
 import re
 
-from teras import namadomain
+from teras import arah, lalu, namadomain, rekodnama
 from teras.balasan import missing, refused, reply, unavailable
 from teras.klien import SourceDown
 from teras.pagar import Blocked, is_public
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = ("The name is asked at the zone's own name servers and at two public resolvers. has_record is true when at least one record of the asked type comes back; "
-          "the authoritative answer decides when they differ.")
+          "the authoritative answer decides when they differ. A question for an SPF, DMARC or DKIM record counts only a text record of that kind. "
+          "Only the records of now can be read, not those of a past day.")
 WHY_DISTINCT = "Asks the authoritative servers directly and compares them with two resolvers, so a stale cache or a failed DNSSEC check is visible."
 EXAMPLE = "Does example.com have an MX record?"
 TYPES = ("AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA", "SRV", "PTR", "DS", "A")
@@ -40,7 +41,7 @@ def understand(ask, max_names):
     names = [(m.start(), m.group().rstrip(".")) for m in namadomain.DOMAIN.finditer(text)]
     rest = namadomain.DOMAIN.sub(lambda m: " " * len(m.group()), text)
     ips = [(at, ip) for at, ip in addresses(text) if not RESOLVER_BEFORE.search(text[:at])]
-    types = [asked] if asked in TYPES else []
+    types = rekodnama.types(asked, rest) if asked in TYPES else []
     if not types:
         upper = [(m.start(), m.group()) for m in re.finditer(rf"\b(?:{'|'.join(TYPES)})\b", rest)]
         lower = [(m.start(), m.group().upper()) for m in re.finditer(rf"\b(?:{'|'.join(TYPES[:-1])})\b", rest, re.I)]
@@ -49,8 +50,9 @@ def understand(ask, max_names):
     given = ask.get("name")
     if given:
         host = re.sub(r"^[a-z]+://", "", given, flags=re.I).split("/")[0].split("@")[-1]
-        subjects = [host]
-        expected = [name for _, name in names if name.lower() != host.lower().rstrip(".")] if names and EXPECTS.search(text) else []
+        subjects = rekodnama.subjects(host, [name for _, name in names], text, asked)
+        known = {host.lower().rstrip("."), *(name.lower() for name in subjects)}
+        expected = [name for _, name in names if name.lower() not in known] if names and EXPECTS.search(text) else []
     elif names:
         subjects, expected = [names[0][1]], []
         for (before, previous), (at, name) in zip(names, names[1:], strict=False):
@@ -59,7 +61,7 @@ def understand(ask, max_names):
         subjects, expected, ips = [ip for _, ip in ips[:1]], [], ips[1:]
     expected += [ip for _, ip in ips if ip not in subjects]
     expected += re.findall(r"[\"“']([^\"”']{3,})[\"”']", text) if "TXT" in types else []
-    if re.search(r"\bdmarc\b", rest, re.I) and not asked:
+    if re.search(r"\bdmarc\b", rest, re.I) and not asked and not given:
         subjects = [name if name.lower().startswith("_dmarc.") else f"_dmarc.{name}" for name in subjects]
     return list(dict.fromkeys(subjects))[:max_names], types, expected
 
@@ -140,6 +142,11 @@ def describe(name, kind, own, public, reason, signed):
     return has, records, rule, said, notes
 
 
+def rest_of(text):
+    """The question without its names and addresses, whose figures are no dates."""
+    return IP.sub(" ", namadomain.DOMAIN.sub(" ", text))
+
+
 async def answer(ask, client):
     settings = ask.options
     names, types, expected = understand(ask, settings["max_names"])
@@ -172,6 +179,10 @@ async def answer(ask, client):
             rules.append("partial")
             continue
         has, records, rule, said, more = describe(name, kind, own, public, reason, signed)
+        if kind == "TXT" and (sought := rekodnama.sought(name, ask.question)) and has:
+            has, said = rekodnama.picked(sought, name, records, ask.question)
+        if kind == "MX" and has and len(records) > 1 and rekodnama.FIRST.search(ask.question):
+            more.insert(0, rekodnama.tried_first(records))
         sentences.append(said)
         notes += [f"{kind}: {note}" for note in more] if len(jobs) > 1 else more
         rules.append(rule)
@@ -191,6 +202,14 @@ async def answer(ask, client):
         head = "Yes, it matches. " if matches else f"No, {' and '.join(absent)} is not in the answer. "
     elif len(rows) > 1 and len({row["has_record"] for row in rows}) > 1:
         head = ""
+    if first["has_record"] and not expected and rekodnama.SHOWS.match(arah.asked(ask.question) or ask.question):
+        head = ""   # "what are", "list": there is nothing to say yes to
+    past = lalu.asked(rest_of(ask.question), client.now())
+    if past and past.moment:
+        day = f"{past.moment:%-d %B %Y}"
+        old = (client.now() - past.moment).days > settings["recent_days"]
+        head = "" if old else head
+        notes.insert(0, f"These are the records of now, read on {client.now():%-d %B %Y}; those of {day} cannot be read.")
     text = head + ". ".join(sentences) + ". " + " ".join(dict.fromkeys(notes))
     rule = min(rules, key=["partial", "single", "differs", "agreed"].index)
     limitations = ["A reading at one moment from one location; names that answer by region can differ elsewhere."]

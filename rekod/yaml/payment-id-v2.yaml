@@ -1,0 +1,130 @@
+version: '1'
+kind: miner
+slug: gantang-payment-id
+name: Gantang payment-id
+description: 'Card number: Luhn check and a length its network publishes; BIN: inside a published IIN range (longest prefix wins); IBAN: registry length and ISO 7064 mod 97-10; ABA routing number: 3-7-1 checksum and an assigned routing symbol. Checks card numbers, BINs, IBANs and routing numbers with the published checksums and ranges, says which check failed, and masks card numbers. Sources: figures in the question; published IIN ranges and the SWIFT IBAN Registry lengths (config/bayaran.yaml). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/payment-id
+  external_path: /m/payment-id
+  method: GET
+  description: 'Arithmetic on the identifier, nothing looked up: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network publishes; a BIN (first 6 to 8 digits) must fall in a network''s published IIN range, the longest matching prefix deciding; an IBAN must have its country''s length in the SWIFT IBAN Registry and leave 1 under ISO 7064 mod 97-10; an ABA routing number must pass the 3-7-1 checksum and start with a Federal Reserve routing symbol. For an IBAN the mod 97 remainder, the check digits it needs and the bank code inside it are given. Several identifiers in one question are each tested. Ranges and lengths are in config/bayaran.yaml.'
+  intents:
+  - PAYMENT_METHOD_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: bin
+        type: integer
+        intents:
+        - '*'
+        description: Card number prefix (BIN, the first 6 to 8 digits); a job's params are public, so never a full card number
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - bin
+  properties:
+    bin:
+      type: integer
+      description: Card number prefix (BIN, the first 6 to 8 digits); a job's params are public, so never a full card number
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    network:
+      type: string
+      description: Card network or payment scheme identified (e.g. Visa, Mastercard)
+    issuing_bank:
+      type: string
+      description: Issuing bank, when identifiable
+    issuing_country:
+      type: string
+      description: Issuing country, when identifiable
+    valid:
+      type: boolean
+      description: Whether the card number / IBAN is structurally valid (checksum passes)
+    card_type:
+      type: string
+      description: Card type (debit, credit, prepaid)
+intent_mapping:
+  PAYMENT_METHOD_VERIFY_GENERAL:
+    endpoint: /m/payment-id
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      bin:
+        from: bin
+    output:
+      network:
+        path: network
+      issuing_bank:
+        path: issuing_bank
+      issuing_country:
+        path: issuing_country
+      valid:
+        path: valid
+      card_type:
+        path: card_type
+semantics:
+  supported_intents:
+  - PAYMENT_METHOD_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

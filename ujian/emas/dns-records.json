@@ -12,5 +12,7 @@
  {"id": "no-such-name", "edge": true, "params": {"question": "Is there a CAA record for nope-does-not-exist-9921.com?"}, "dig": ["nope-does-not-exist-9921.com", "CAA"], "stable": true, "expected": {"has_record": false, "count": 0}},
  {"id": "name-without-type", "edge": true, "params": {"name": "example.com", "record_type": "CNAME"}, "dig": ["example.com", "CNAME"], "stable": true, "expected": {"has_record": false, "count": 0}},
  {"id": "private-address", "edge": true, "params": {"name": "169.254.169.254", "record_type": "A"}, "verdict": "refused"},
- {"id": "no-name", "edge": true, "params": {"question": "Which records are there?"}, "verdict": "insufficient_input"}
+ {"id": "no-name", "edge": true, "params": {"question": "Which records are there?"}, "verdict": "insufficient_input"},
+ {"id": "dmarc-below-the-name-sent", "edge": true, "params": {"name": "stripe.com", "record_type": "TXT", "question": "Does stripe.com publish a DMARC record, and which policy does it set?"}, "dig": ["_dmarc.stripe.com", "TXT"], "starts": "v=DMARC1", "expected": {"has_record": true}},
+ {"id": "spf-among-the-text-records", "params": {"name": "mozilla.org", "record_type": "TXT", "question": "What is the SPF record of mozilla.org?"}, "dig": ["mozilla.org", "TXT"], "starts": "v=spf1", "expected": {"has_record": true}}
 ]

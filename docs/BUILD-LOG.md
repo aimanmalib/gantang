@@ -936,3 +936,12 @@
 - The live page now counts 58 services, as the inventory does.
 - Added afterwards: the record names the slug of each of the 58 services at the node. Its `source` had a `{slug}` that nothing in the file filled in. The slugs were read from the node at 22:02 UTC; the scores, the README and the page are still
   those of 21:17 UTC. The page does not use the slugs, so there was no release for this.
+
+## 30 December 2026: four services read more of the question
+
+- `vuln-triage` 1.3.0, `macro-print` 1.1.0, `dns-records` 1.1.0 and `payment-id` 1.1.0 (D88). Each shape was found beside its epoch score and then repaired on questions of our own.
+- **Shapes that went wrong:** an order the question sets itself, with an asset beside each CVE; a level (GDP in dollars) asked and a growth rate given; a DMARC record asked with the bare domain as the name; two record types in one question; an IBAN whose
+  working is asked, answered with a bare no; two identifiers in one question, one of them left out.
+- **Two faults found on the way.** Norway had no IBAN length, because YAML reads `NO` as false. The World Bank took 11.4 s for a series that nobody had asked for lately, more than the 8 s one call may take; it now has 16 s.
+- Eight golden cases were added with their second paths. Local judge: `macro-print` 13 of 14, `payment-id` 11 of 11, `vuln-triage` 11 of 11, `dns-records` 11 of 12.
+- The inventory was read again at 23:21 UTC on 29 December: 58 registered, 53 active (`coin-price` is switched on), 1 waiting (`us-share`), 4 refused, 51 claimed.

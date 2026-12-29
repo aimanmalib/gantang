@@ -1143,3 +1143,17 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **`skor_epoch` in the inventory has a new form**: the mean, the number of epochs, the first and the last. It used to be the newest single score, which jumps between 0 and 1.
 - **The table is sorted by that mean**, of a service with several intents by the mean of its pairs. The node's order among services of other teams is not kept or shown.
 - `rekod/skor-epoch.json` stays as it is: it is the reading before the changes of D78 and D79.
+
+## D88. What the question sets or names wins over the usual reading
+
+- **Why.** The recorded questions (D82) beside their scores showed answers that were right for another question. The shapes are described here; the texts stay private, and every test uses questions of our own.
+- **`vuln-triage` keeps an order the question sets** ("internet-facing first, then CVSS"), and an asset named beside one CVE counts for that CVE alone. Without such a rule the order stays priority, EPSS, CVSS. Figures the question gives for a CVE
+  are used only where no register has a score, and the answer says which ids that concerns.
+- **`macro-print` tells a level from a growth rate.** "Nominal GDP" was answered with GDP growth, because the word GDP alone stood for growth. The longest words now decide among 28 indicators, a level comes with its unit, and `rate_pct` stays empty
+  for it. Two years or two countries are read and compared instead of the second being named as not looked up.
+- **`dns-records` looks below the name it is sent.** A DMARC, DKIM or named record under that name is read where it stands, an SPF question counts only an SPF record, and "the A and AAAA records" reads both. For a day more than 30 days back the
+  records of now get no yes or no. For any past day the answer says that only the records of now can be read.
+- **`payment-id` gives the working of an IBAN**: the remainder, the check digits it needs and the bank code inside it. It tests every identifier in the question, and a valid number of another network than the one named is a no. Norway had no
+  length, because YAML reads a bare `NO` as false.
+- **No bank names.** The German bank code file can be downloaded, but I found no terms on its page that say it may be used in a service. The answer says that the bank cannot be told.
+- The four descriptors changed with their METHOD. The registrations are not sent again: an approved service that is sent again goes back into the queue.

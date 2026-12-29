@@ -1,36 +1,31 @@
 """Macroeconomic indicators of the World Bank: the value for a country and year, or the latest one published, with the date of the release."""
 
+import asyncio
 import re
 
-from teras import arah
+from teras import arah, ekonomi
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = (
     "The country is found in the World Bank's own country list (name, ISO code, or a common name listed in the configuration); the indicator by its World "
     "Bank code or a listed name; the series is read from the World Bank Indicators API. Without a year the newest year that has a value is reported. "
-    "rate_pct is the World Bank's figure as published, in percent; nothing is estimated or filled in."
+    "rate_pct is the World Bank's figure as published, in percent; a level, such as GDP in US dollars or a population, stands in value with its unit. Two "
+    "countries or two years are read one by one and compared. Nothing is estimated or filled in."
 )
 WHY_DISTINCT = "Reports the year and release date with the figure, names the World Bank code and its estimate method, and never fills in a missing year."
 EXAMPLE = "What was the unemployment rate in Malaysia in 2023?"
-YEAR = re.compile(r"\b(19[6-9]\d|20\d\d)\b")
 
 
-def indicator_of(ask, rule):
-    """(code, name) from the parameter or the question; the default indicator only when neither is sent (parameters alone); else None."""
-    text = f"{ask.get('indicator')} {ask.question}".lower()
-    code = re.search(r"\b[a-z]{2}(?:\.[a-z0-9]+){2,4}\b", text)
-    if code:
-        wanted = code[0].upper()
-        return next(((wanted, name) for name, held in rule["indicators"].items() if held == wanted), (wanted, wanted))
-    hits = [(text.find(word), name) for name, words in rule["indicator_words"].items() for word in words if re.search(rf"\b{re.escape(word)}\b", text)]
-    if hits:
-        name = min(hits)[1]
-        return rule["indicators"][name], name
+def indicators_of(ask, rule):
+    """[(code, name)], the one of the parameter first; the default indicator only when neither parameter nor question is sent; [] when none is known."""
+    given, asked = ekonomi.indicators(ask.get("indicator"), rule), ekonomi.indicators(ask.question, rule)
+    if given or asked:
+        return list(dict.fromkeys(given + asked))
     if ask.get("indicator") or ask.question:  # a question that names no listed indicator may ask for another one: it is not given the default
-        return None
-    return rule["indicators"][rule["default_indicator"]], rule["default_indicator"]
+        return []
+    return [(rule["indicators"][rule["default_indicator"]], rule["default_indicator"])]
 
 
 PUBLISHER = re.compile(r"\b(?:the\s+)?World Bank(?: Group)?(?:['’]s)?", re.I)   # who publishes, not the country "World"
@@ -46,7 +41,7 @@ def unlisted(text, countries, rule):
 
 
 def named_indicator(name, rule):
-    return any(re.search(rf"\b{re.escape(word)}\b", name, re.I) for words in rule["indicator_words"].values() for word in words)
+    return any(re.search(rf"(?<!\w)(?:{word})(?!\w)", name, re.I) for words in rule["indicator_words"].values() for word in words)
 
 
 def country_of(text, countries, aliases):
@@ -73,17 +68,76 @@ def other_countries(text, chosen, countries, aliases):
             continue
         before, low = low[max(0, at.start() - 12):at.start()], low.replace(name, " ")
         if names[name]["id"] != chosen["id"] and names[name]["name"] not in found and not re.search(r"\bnot\s+$", before) and not PART.search(before):
-            found.append(names[name]["name"])
-    return found[:3]
+            found.append(names[name])
+    return found
+
+
+def as_written(rows, text, aliases):
+    """The countries in the order the question names them."""
+    low = text.lower()
+
+    def first(row):
+        spelled = [row["name"].lower(), *(alias for alias, target in aliases.items() if target == row["name"])]
+        return min((low.find(name) for name in spelled if name in low), default=len(low))
+    return sorted(rows, key=first)
+
+
+async def several(client, chosen, countries, years, rule, listed):
+    """One reply for a question that names more than one country, year or indicator: every figure is read, and two of a kind are compared."""
+    wanted = [(code, label, country, year) for code, label in chosen for country in countries for year in years or [""]]
+    wanted, left = wanted[:rule["max_figures"]], wanted[rule["max_figures"]:]
+    series = list(dict.fromkeys((country["id"], code) for code, _, country, _ in wanted))
+    held = await asyncio.gather(*(client.fetch("worldbank", path=f"/{place}/indicator/{code}", params={"format": "json", "per_page": 100}) for place, code in series))
+    bodies = {key: reading.json() for key, reading in zip(series, held, strict=True)}
+    found, said, titles, missed = [], [], {}, False
+    for code, label, country, year in wanted:
+        body = bodies[country["id"], code]
+        rows = [row for row in (body[1] if isinstance(body, list) and len(body) > 1 else None) or [] if row.get("value") is not None]
+        row = next((item for item in rows if item["date"] == str(year)), None) if year else next(iter(rows), None)
+        where = f"the {country['name']}" if country["name"] in rule["with_the"] else country["name"]
+        if not row:
+            said.append(f"no value of the {label} in {where}{f' in {year}' if year else ''} is published")
+            missed = True
+            continue
+        titles[code] = row["indicator"]["value"]
+        unit = ekonomi.unit_of(titles[code], code, rule)
+        found.append({"indicator": code, "country": country["id"], "where": where, "year": int(row["date"]), "value": row["value"], "unit": unit})
+        said.append(f"the {label} in {where} was {ekonomi.written(row['value'], unit)} in {row['date']}")
+    lead = compared(found, dict(chosen)) if len(wanted) == len(found) == 2 else ""
+    text = "; ".join(said)
+    text = f"{lead}{text[0].upper()}{text[1:]}. By the World Bank ({'; '.join(f'{title}, {code}' for code, title in titles.items()) or 'no series'})."
+    if left:
+        text += f" Not looked up: {'; '.join(f'{label}, {country['name']} {year}'.strip() for _, label, country, year in left)}."
+    head = found[0] if found else {"value": None, "unit": ""}
+    share = head["unit"].startswith("%")
+    return reply(text, verdict="no_data" if not found else None, value=head["value"], unit="percent" if share else head["unit"] or "value",
+                 method=METHOD, confidence="partial" if left or missed else "single", fields={"rate_pct": head["value"] if share else None},
+                 indicator=chosen[0][0], country=countries[0]["id"], figures=found, evidence=[listed, *(reading.evidence() for reading in held)],
+                 limitations=["Figures are annual and are revised when the World Bank updates the series."])
+
+
+def compared(found, labels):
+    """The first sentence for two figures of one indicator: the rise or fall between two years, or which country is higher."""
+    one, two = found
+    if one["indicator"] != two["indicator"]:
+        return ""
+    label, (gap, size) = labels[one["indicator"]], ekonomi.change(one["value"], two["value"], one["unit"])
+    if one["country"] == two["country"]:
+        moved = f"{'rose' if gap > 0 else 'fell'} by {size}" if gap else "did not change"
+        return f"The {label} in {one['where']} {moved} between {one['year']} and {two['year']}. "
+    if one["year"] != two["year"] or not gap:
+        return ""
+    high, low = (two, one) if gap > 0 else (one, two)
+    return f"The {label} was higher in {high['where']} than in {low['where']}{f' by {size}' if one['unit'].startswith('%') else ''}. "
 
 
 async def answer(ask, client):
     rule = ask.options
-    chosen = indicator_of(ask, rule)
-    if chosen is None:
+    chosen = indicators_of(ask, rule)
+    if not chosen:
         listed = ", ".join(rule["indicators"])
         return missing([f"an indicator this service knows (one of: {listed}, or a World Bank code)"], EXAMPLE, METHOD)
-    code, label = chosen
+    code, label = chosen[0]
     list_held = await client.fetch("worldbank-countries", params={"format": "json", "per_page": 400})
     countries = list_held.json()[1]
     given, asked = ask.get("country"), PUBLISHER.sub(" ", ask.question)
@@ -105,7 +159,12 @@ async def answer(ask, client):
         )
     if not country:
         return missing(["the country"], EXAMPLE, METHOD)
-    year = ask.get("year") or next(iter(YEAR.findall(ask.question)), "")
+    years = ekonomi.years(ask.get("year"), ask.question)
+    others = other_countries(asked, country, countries, rule["country_aliases"])
+    if len(chosen) * (1 + len(others)) * max(len(years), 1) > 1:
+        places = [country, *others] if given else as_written([country, *others], asked, rule["country_aliases"])
+        return await several(client, chosen, places, years, rule, list_held.evidence())
+    year = next(iter(years), "")
     held = await client.fetch("worldbank", path=f"/{country['id']}/indicator/{code}", params={"format": "json", "per_page": 100})
     body = held.json()
     if not isinstance(body, list) or len(body) < 2 or body[1] is None:
@@ -142,9 +201,11 @@ async def answer(ask, client):
         )
     latest = rows[0]
     row = next((item for item in rows if item["date"] == str(year)), None) if year else latest
+    unit = ekonomi.unit_of(title, code, rule)
     if not row:
         return reply(
-            f"The World Bank has no value of {title} for {where} in {year}; the latest is {latest['value']:g} % in {latest['date']}. No figure is given for {year}.",
+            f"The World Bank has no value of {title} for {where} in {year}; the latest is {ekonomi.written(latest['value'], unit)} in {latest['date']}. "
+            f"No figure is given for {year}.",
             verdict="no_data",
             method=METHOD,
             confidence="single",
@@ -157,21 +218,17 @@ async def answer(ask, client):
             limitations=limits,
         )
     value = row["value"]
-    unit = "%" if "%" in title or code.endswith((".ZS", ".ZG")) else ""
-    first = f"{label[0].upper()}{label[1:]} in {where} was {value:g}{' %' if unit else ''} in {row['date']}"
+    first = f"{label[0].upper()}{label[1:]} in {where} was {ekonomi.written(value, unit)} in {row['date']}"
     text = f"{first}{' (the latest year published)' if row is latest and not year else ''}, by the World Bank ({title}, {code}), last updated {updated}."
-    verdict = arah.compared(ask.question, value)   # "was it above 12 %?"
+    verdict = arah.compared(ask.question, value) if unit.startswith("%") else None   # "was it above 12 %?"
     text = f"{verdict}. {text}" if verdict else text
-    others = other_countries(asked, country, countries, rule["country_aliases"])
-    if others:
-        text += f" Not looked up: {', '.join(others)}. Ask about one country at a time."
     return reply(
         text,
         value=value,
-        unit="percent" if unit else "value",
+        unit="percent" if unit.startswith("%") else unit or "value",
         method=METHOD,
-        confidence="partial" if others else "single",
-        fields={"rate_pct": value},
+        confidence="single",
+        fields={"rate_pct": value if unit.startswith("%") else None},
         indicator=code,
         indicator_name=title,
         country=country["id"],

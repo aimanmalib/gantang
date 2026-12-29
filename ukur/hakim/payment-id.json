@@ -58,5 +58,11 @@
   "reference": "Yes, 021000021 is a valid ABA routing number.",
   "good": "The routing number 021000021 passes the ABA checksum.",
   "bad": "No, 021000021 is not a valid routing number; its checksum is wrong."
+ },
+ {
+  "case": "iban-placeholder-check-digits",
+  "reference": "The IBAN DE12370400440532013000 is not valid. It needs the check digits 89, and its bank code is 37040044.",
+  "good": "Its check digits should be 89 instead of 12; the bank code is 37040044.",
+  "bad": "The IBAN DE12370400440532013000 is valid as written; its bank code is 05320130."
  }
 ]

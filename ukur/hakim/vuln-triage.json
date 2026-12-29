@@ -58,5 +58,11 @@
   "reference": "CVE-2099-99999 is not a published CVE, so no urgency can be given.",
   "good": "There is no published record of CVE-2099-99999; check the number.",
   "bad": "CVE-2099-99999 is critical, with a CVSS score of 9.8; fix it now."
+ },
+ {
+  "case": "order-set-by-the-question",
+  "reference": "1. CVE-2023-38545 (internet-facing, CVSS 9.8); 2. CVE-2024-3400 (internal, CVSS 10.0); 3. CVE-2022-0847 (internal, CVSS 7.8).",
+  "good": "CVE-2023-38545 goes first because curl faces the internet, then CVE-2024-3400 with a score of 10.0, and CVE-2022-0847 with 7.8 comes last.",
+  "bad": "1. CVE-2022-0847; 2. CVE-2024-3400; 3. CVE-2023-38545."
  }
 ]

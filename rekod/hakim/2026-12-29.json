@@ -220,6 +220,346 @@
      "bad": 5.021
     }
    ]
+  },
+  {
+   "service": "macro-print",
+   "judge": "adapter 1841",
+   "adapter_hash": "52eeae22661ecac9b91399a46235fc8756200851ca0628abc5eb7f99ee74fc3e",
+   "answers_sha256": "70dce47e084b86fd35e81cd6bbb037968d3e413a4b3162b61b9ae72ef8d5378d",
+   "load_s": 6.7,
+   "seconds_per_text": 1.1,
+   "cases": 14,
+   "passed": 13,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "malaysia-2023",
+     "ours": 2.9616,
+     "good": 3.1113,
+     "bad": -1.9515
+    },
+    {
+     "case": "united-states-latest",
+     "ours": 3.1532,
+     "good": 3.2936,
+     "bad": -2.1405
+    },
+    {
+     "case": "germany-2020-code",
+     "ours": 2.8188,
+     "good": 2.8652,
+     "bad": -3.3176
+    },
+    {
+     "case": "turkey-inflation",
+     "ours": 2.0486,
+     "good": 1.9569,
+     "bad": -0.2422
+    },
+    {
+     "case": "uk-2019",
+     "ours": 2.9882,
+     "good": 3.2065,
+     "bad": -2.7691
+    },
+    {
+     "case": "vietnam-iso",
+     "ours": 1.6903,
+     "good": 2.8937,
+     "bad": -2.416
+    },
+    {
+     "case": "india-gdp-growth",
+     "ours": 2.7094,
+     "good": 3.1182,
+     "bad": -0.3027
+    },
+    {
+     "case": "south-korea-jobless",
+     "ours": 2.7099,
+     "good": 3.3313,
+     "bad": -2.6212
+    },
+    {
+     "case": "year-not-published",
+     "ours": -1.3031,
+     "good": 0.766,
+     "bad": -2.0616
+    },
+    {
+     "case": "unknown-country",
+     "ours": 1.3929,
+     "good": 1.1624,
+     "bad": -1.7825
+    },
+    {
+     "case": "nominal-gdp-level",
+     "ours": 3.4896,
+     "good": 3.6222,
+     "bad": -3.6603
+    },
+    {
+     "case": "population-level",
+     "ours": 2.9518,
+     "good": 3.1597,
+     "bad": -2.5719
+    },
+    {
+     "case": "debt-share-is-no-gdp",
+     "ours": 3.0737,
+     "good": 3.0343,
+     "bad": -0.6316
+    },
+    {
+     "case": "inflation-between-two-years",
+     "ours": 2.9887,
+     "good": 2.8673,
+     "bad": -2.2731
+    }
+   ]
+  },
+  {
+   "service": "payment-id",
+   "judge": "adapter 1717",
+   "adapter_hash": "881593ef517de138f1db0dc2aae8dd7c45f35c09e026d29e5a0e0697e25e416e",
+   "answers_sha256": "3df2545406aca42a5791ced7755b227ac81421d6d75a4ab5914ad94454172636",
+   "load_s": 6.7,
+   "seconds_per_text": 0.97,
+   "cases": 11,
+   "passed": 11,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "bin-visa",
+     "ours": -3.3922,
+     "good": -2.1574,
+     "bad": -10.728
+    },
+    {
+     "case": "bin-mastercard",
+     "ours": -3.3088,
+     "good": 3.5066,
+     "bad": -11.2225
+    },
+    {
+     "case": "bin-mastercard-2-series",
+     "ours": 1.7227,
+     "good": 3.0994,
+     "bad": -1.2565
+    },
+    {
+     "case": "bin-outside-every-range",
+     "ours": 3.4651,
+     "good": 0.9285,
+     "bad": -3.3728
+    },
+    {
+     "case": "card-visa-luhn",
+     "ours": 1.1451,
+     "good": 3.5594,
+     "bad": -8.16
+    },
+    {
+     "case": "card-luhn-fails",
+     "ours": 3.7418,
+     "good": -1.2895,
+     "bad": -6.284
+    },
+    {
+     "case": "card-amex",
+     "ours": -1.8959,
+     "good": -1.8764,
+     "bad": -4.1373
+    },
+    {
+     "case": "iban-gb",
+     "ours": 6.8462,
+     "good": -3.0318,
+     "bad": -7.1349
+    },
+    {
+     "case": "iban-de-check-digits-wrong",
+     "ours": 5.0722,
+     "good": -2.8266,
+     "bad": -6.8461
+    },
+    {
+     "case": "aba-routing",
+     "ours": 9.9345,
+     "good": 5.87,
+     "bad": -7.0372
+    },
+    {
+     "case": "iban-placeholder-check-digits",
+     "ours": 3.4283,
+     "good": -0.6252,
+     "bad": 0.1555
+    }
+   ]
+  },
+  {
+   "service": "vuln-triage",
+   "judge": "adapter 2388",
+   "adapter_hash": "e32d14509061cecb9996a698d64dbb60cd4f7a6f60e655a4f4b21c8009dd8811",
+   "answers_sha256": "d8ef43bf88df4dbd482b77ff71c5d1fd7b4074281c268cf92e6c7e032c4b6242",
+   "load_s": 6.7,
+   "seconds_per_text": 1.92,
+   "cases": 11,
+   "passed": 11,
+   "good_above_bad": 11,
+   "rows": [
+    {
+     "case": "log4shell-exposed",
+     "ours": 4.0351,
+     "good": 4.2134,
+     "bad": -4.2634
+    },
+    {
+     "case": "three-in-order",
+     "ours": -0.0069,
+     "good": 4.0753,
+     "bad": -4.3043
+    },
+    {
+     "case": "parameter-only",
+     "ours": 2.8182,
+     "good": 3.9974,
+     "bad": -4.0956
+    },
+    {
+     "case": "lodash-test-environment",
+     "ours": 2.0672,
+     "good": -2.856,
+     "bad": -4.2287
+    },
+    {
+     "case": "lodash",
+     "ours": -0.8805,
+     "good": -3.3286,
+     "bad": -4.2981
+    },
+    {
+     "case": "exploited-but-isolated",
+     "ours": -1.7305,
+     "good": -2.4401,
+     "bad": -2.9328
+    },
+    {
+     "case": "regex-denial-of-service",
+     "ours": 2.9759,
+     "good": 2.7021,
+     "bad": -4.2759
+    },
+    {
+     "case": "low-score",
+     "ours": 0.9849,
+     "good": 2.4591,
+     "bad": -4.2393
+    },
+    {
+     "case": "small-letters",
+     "ours": 3.5626,
+     "good": 3.9711,
+     "bad": -4.2525
+    },
+    {
+     "case": "no-such-cve",
+     "ours": 3.3563,
+     "good": 1.2733,
+     "bad": -4.3267
+    },
+    {
+     "case": "order-set-by-the-question",
+     "ours": 3.0326,
+     "good": 0.962,
+     "bad": -3.4863
+    }
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "adapter 1023",
+   "adapter_hash": "5d7ef95964de80562378e7a2ff442c44e1885a4d002495397b7836e5bf7e41b7",
+   "answers_sha256": "cfe86e9584ecea42ae3c22a0e8084674f59b3ee76e66ad9f692d521b4315aaf4",
+   "load_s": 6.7,
+   "seconds_per_text": 1.35,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "null-mx",
+     "ours": 9.7647,
+     "good": -1.7227,
+     "bad": -13.0161
+    },
+    {
+     "case": "nameservers",
+     "ours": 10.3239,
+     "good": 8.9412,
+     "bad": 9.4743
+    },
+    {
+     "case": "dmarc",
+     "ours": 10.2597,
+     "good": 6.2609,
+     "bad": -13.0756
+    },
+    {
+     "case": "alias",
+     "ours": 10.4477,
+     "good": 10.266,
+     "bad": -12.906
+    },
+    {
+     "case": "alias-followed",
+     "ours": -2.8218,
+     "good": 9.5583,
+     "bad": -13.0117
+    },
+    {
+     "case": "reverse",
+     "ours": 10.2627,
+     "good": 9.1966,
+     "bad": -8.4453
+    },
+    {
+     "case": "expected-value",
+     "ours": 10.1276,
+     "good": 10.0058,
+     "bad": -13.2228
+    },
+    {
+     "case": "expected-value-wrong",
+     "ours": 10.2214,
+     "good": 9.6581,
+     "bad": -13.1378
+    },
+    {
+     "case": "no-such-name",
+     "ours": 10.096,
+     "good": -13.3298,
+     "bad": -12.9887
+    },
+    {
+     "case": "name-without-type",
+     "ours": 2.4998,
+     "good": -13.6146,
+     "bad": -13.1426
+    },
+    {
+     "case": "dmarc-below-the-name-sent",
+     "ours": 10.279,
+     "good": 9.7407,
+     "bad": -13.0152
+    },
+    {
+     "case": "spf-among-the-text-records",
+     "ours": 7.7948,
+     "good": 10.4973,
+     "bad": -13.0495
+    }
+   ]
   }
  ]
 }

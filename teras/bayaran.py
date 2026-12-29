@@ -2,6 +2,7 @@
 
 Pure arithmetic over config/bayaran.yaml; nothing is looked up on the network.
 """
+import re
 from dataclasses import dataclass
 from functools import cache
 
@@ -54,6 +55,9 @@ class Iban:
     country: str
     length_ok: bool | None   # None = a country this table does not list
     checksum_ok: bool
+    remainder: int          # of the rearranged number under mod 97; 1 in a valid IBAN
+    check_digits: str       # the ones this country, bank code and account need
+    bank_code: str | None
 
 
 def iban(text):
@@ -62,8 +66,18 @@ def iban(text):
     country = compact[:2]
     wanted = settings()["iban_lengths"].get(country)
     moved = compact[4:] + compact[:4]
-    number = "".join(str(int(char, 36)) for char in moved)
-    return Iban(compact, country, None if wanted is None else len(compact) == wanted, int(number) % 97 == 1)
+    remainder = int("".join(str(int(char, 36)) for char in moved)) % 97
+    without = int("".join(str(int(char, 36)) for char in f"{compact[4:]}{country}00")) % 97
+    first, size = settings()["iban_bank"].get(country, (0, 0))
+    return Iban(compact, country, None if wanted is None else len(compact) == wanted, remainder == 1, remainder, f"{98 - without:02d}",
+                compact[first:first + size] if size and len(compact) == wanted else None)
+
+
+def networks_named(text):
+    """The card networks a text names, the published ones and their other spellings."""
+    low, held = text.lower(), settings()
+    names = {name.lower(): name for name in held["networks"]} | held["network_words"]
+    return {name for word, name in names.items() if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", low)}
 
 
 def aba(digits):
@@ -73,6 +87,14 @@ def aba(digits):
     head = int(digits[:2])
     known = any(low <= head <= high for _, low, high in map(_prefixes, settings()["aba_prefixes"]))
     return weighted % 10 == 0, known
+
+
+def district(digits):
+    """(number, city) of the Federal Reserve district in the first two digits of a routing number, None for 00 and 80."""
+    head = int(digits[:2])
+    number = head - next((add for add in (60, 20) if head > add), 0)
+    cities = settings()["aba_districts"]
+    return (number, cities[number - 1]) if 1 <= number <= len(cities) else None
 
 
 def masked(digits):

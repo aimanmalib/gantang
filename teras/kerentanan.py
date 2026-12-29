@@ -29,6 +29,7 @@ class Finding:
     epss: float | None = None
     percentile: float | None = None
     epss_day: str | None = None
+    said_exploited: bool = False  # by the question itself, not by a register
     down: list = field(default_factory=list)
     readings: list = field(default_factory=list)
 

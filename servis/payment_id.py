@@ -5,11 +5,12 @@ from teras import arah, bayaran
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 METHOD = ("Arithmetic on the identifier, nothing looked up: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network "
           "publishes; a BIN (first 6 to 8 digits) must fall in a network's published IIN range, the longest matching prefix deciding; an IBAN must have "
           "its country's length in the SWIFT IBAN Registry and leave 1 under ISO 7064 mod 97-10; an ABA routing number must pass the 3-7-1 checksum and "
-          "start with a Federal Reserve routing symbol. Ranges and lengths are in config/bayaran.yaml.")
+          "start with a Federal Reserve routing symbol. For an IBAN the mod 97 remainder, the check digits it needs and the bank code inside it are given. "
+          "Several identifiers in one question are each tested. Ranges and lengths are in config/bayaran.yaml.")
 WHY_DISTINCT = "Checks card numbers, BINs, IBANs and routing numbers with the published checksums and ranges, says which check failed, and masks card numbers."
 EXAMPLE = "Is BIN 457173 a valid card prefix, and which network is it?"
 IBAN = re.compile(r"(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]){10,32}(?![A-Za-z0-9])")
@@ -19,7 +20,8 @@ CARD_WORDS = re.compile(r"\b(?:bins?|iins?|prefix|cards?|network|issuer)\b", re.
 DIGITS = re.compile(r"(?<![\d-])\d{9}(?![\d-])")
 # What no figure in the number tells, with the words that ask for it.
 UNREAD = {"which bank it belongs to": re.compile(r"\b(?:which|what|whose|name of the) (?:bank|issuer|institution)\b|\bissu(?:er|ing bank)\b"
-                                             r"|\bbank (?:is|does|issued|holds)\b|\bwho issued\b", re.I),
+                                             r"|\bbank (?:is|does|issued|holds|name)\b|\bwho issued\b|\bbank,? (?:and )?BIC\b|\bBIC\b"
+                                             r"|\b(?:associated|affiliated) with\b|\bissued by\b", re.I),
           "whether it is a prepaid, debit or credit card": re.compile(
               r"\bpre-?paid\b|\bdebit\b|\bcredit (?:or|vs)\b|\b(?:is|are) (?:it|this|they|these) (?:a )?credit\b|\bcard type\b|\bwh(?:at|ich) (?:type|kind) of card\b", re.I),
           "which country it was issued in": re.compile(r"\b(?:which|what) country\b|\bcountry of issue\b|\bissuing country\b|\bissued in\b", re.I),
@@ -77,13 +79,19 @@ def iban_reply(text):
         sentence = f"Yes, the IBAN {held.text} is structurally valid: its check digits leave 1 under mod 97" + (
             f" and it has the {wanted} characters {held.country} uses." if wanted else ".")
     elif not held.checksum_ok:
-        sentence = f"No, the IBAN {held.text} is not valid: its check digits fail the mod 97 test."
+        sentence = (f"No, the IBAN {held.text} is not valid: its check digits fail the mod 97 test (remainder {held.remainder}, not 1). "
+                    f"The check digits it needs are {held.check_digits}, not {held.text[2:4]}.")
+        if wanted:
+            sentence += f" Its length is {'right' if held.length_ok else 'wrong'}: {len(held.text)} characters, {held.country} uses {wanted}."
     else:
         sentence = f"No, the IBAN {held.text} is not valid: {held.country} IBANs have {wanted} characters, this one has {len(held.text)}."
+    if held.bank_code:
+        sentence += f" Its bank code is {held.bank_code}."
     notes = [] if wanted else [f"{held.country} is not in the IBAN registry table here, so only the check digits were tested."]
     return reply(sentence, verdict="valid" if valid else "invalid", method=METHOD, confidence="computed" if wanted else "partial",
                  fields={"network": "IBAN", "issuing_bank": None, "issuing_country": held.country, "valid": valid, "card_type": None},
-                 checks={"mod97": held.checksum_ok, "length": len(held.text), "length_registered": wanted}, kind="IBAN",
+                 checks={"mod97": held.checksum_ok, "remainder": held.remainder, "length": len(held.text), "length_registered": wanted}, kind="IBAN",
+                 check_digits_needed=held.check_digits, bank_code=held.bank_code,
                  limitations=[*notes, LIMIT, "The bank code inside the IBAN is not looked up."])
 
 
@@ -98,7 +106,7 @@ def aba_reply(digits):
         text = f"No, the routing number {digits} is not valid: no Federal Reserve routing symbol starts with {digits[:2]}."
     return reply(text, verdict="valid" if valid else "invalid", method=METHOD, confidence="computed",
                  fields={"network": "ABA routing number", "issuing_bank": None, "issuing_country": "US", "valid": valid, "card_type": None},
-                 checks={"checksum": passes, "prefix_assigned": known}, kind="ABA routing number",
+                 checks={"checksum": passes, "prefix_assigned": known}, kind="ABA routing number", routing=digits,
                  limitations=[LIMIT, "The bank that holds the routing number is not looked up."])
 
 
@@ -116,8 +124,58 @@ def faced(body, question):
     return body | {"answer": text, "confidence": limits()["confidence"]["partial"], "confidence_rule": "partial"}
 
 
+def on_network(body, question):
+    """A valid number of another network than the one the question names is no yes."""
+    named, network = bayaran.networks_named(question), body.get("network")
+    if body.get("kind") not in ("BIN", "card number") or not body.get("valid") or not network or not named or network in named:
+        return body
+    what = body["answer"].removeprefix("Yes, ").split(" is ")[0]
+    return body | {"answer": f"No, {what} is not {' or '.join(sorted(named))}: it is {network}. {arah.plain_lead(body['answer'])}"}
+
+
+def others(text, first):
+    """Replies for the further identifiers a question names, each tested like the first; at most three."""
+    rule, more = bayaran.settings(), []
+    more += [iban_reply(m.group()) for m in IBAN.finditer(text) if m.group()[:2] in rule["iban_lengths"]]
+    rest = IBAN.sub(" ", text)
+    cards = [plain(m.group()) for m in CARD.finditer(rest)]
+    more += [card_reply(digits, False) for digits in cards]
+    if first["kind"] != "IBAN" and re.search(rule["aba_words"], rest, re.I):
+        more += [aba_reply(m.group()) for m in DIGITS.finditer(rest)]
+    if first["kind"] == "ABA routing number" and (m := BIN_TEXT.search(rest)) and len(plain(m[1])) <= rule["bin_digits"][1]:
+        more.append(bin_reply(plain(m[1])))
+    fresh = {body["answer"]: body for body in more if body["answer"] != first["answer"]}
+    return list(fresh.values())[:3]
+
+
+def detailed(body, question):
+    """The length of a network's cards, or the Federal Reserve district of a routing number, when the question asks for it."""
+    more = ""
+    if body["kind"] == "BIN" and body["valid"] and re.search(r"\b(?:how many digits|length|how long)\b", question, re.I):
+        *most, last = map(str, bayaran.settings()["networks"][body["network"]]["lengths"])
+        more = f" {body['network']} card numbers have {', '.join(most) + ' or ' if most else ''}{last} digits."
+    asks_district = body["kind"] == "ABA routing number" and body["valid"] and re.search(r"\bdistrict\b|\bfederal reserve\b", question, re.I)
+    if asks_district and (held := bayaran.district(body["routing"])):
+        more = f" Its first two digits stand for Federal Reserve district {held[0]} ({held[1]})."
+    return body | {"answer": body["answer"] + more}
+
+
 async def answer(ask, client):
-    return faced(await checked(ask), ask.question)
+    first = await checked(ask)
+    if first.get("verdict") not in ("valid", "invalid"):
+        return first
+    bodies = [detailed(on_network(body, ask.question), ask.question) for body in (first, *others(ask.question, first))]
+    if len(bodies) == 1:
+        return faced(bodies[0], ask.question)
+    bodies.sort(key=lambda body: body["kind"] != "BIN")   # the BIN is what the intent asks for
+    valid = all(body["valid"] for body in bodies)
+    whole = bodies[0] | {"answer": " ".join(body["answer"] for body in bodies), "valid": valid, "verdict": "valid" if valid else "invalid",
+                         "identifiers": [{key: body[key] for key in ("kind", "network", "valid", "checks") if key in body} for body in bodies]}
+    asked = [what for what, words in UNREAD.items() if words.search(ask.question)]
+    if not asked:
+        return whole
+    cannot = f" Cannot tell {' or '.join(asked)}: only the numbers themselves are checked, no register of banks or cards is read."
+    return whole | {"answer": whole["answer"] + cannot, "confidence": limits()["confidence"]["partial"], "confidence_rule": "partial"}
 
 
 async def checked(ask):
