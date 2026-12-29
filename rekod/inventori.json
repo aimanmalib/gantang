@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-29T23:21:13+00:00",
+ "read_at": "2026-12-29T23:47:14+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
  "active_on_node_list": 53,
@@ -553,19 +553,14 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dns-records.json",
-      "checked_at": "2026-12-25T21:48:14Z",
-      "golden_cases": 14,
-      "golden_correct": 14,
+      "checked_at": "2026-12-29T23:46:33Z",
+      "golden_cases": 16,
+      "golden_correct": 16,
       "judges": [
        {
         "judge": "adapter 1023",
-        "passed": 9,
-        "total": 10
-       },
-       {
-        "judge": "foundation",
-        "passed": 10,
-        "total": 10
+        "passed": 11,
+        "total": 12
        }
       ]
      }
@@ -1081,14 +1076,14 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/macro-print.json",
-      "checked_at": "2026-12-25T21:49:23Z",
-      "golden_cases": 11,
-      "golden_correct": 11,
+      "checked_at": "2026-12-29T23:46:32Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
       "judges": [
        {
-        "judge": "adapter 1585",
-        "passed": 9,
-        "total": 10
+        "judge": "adapter 1841",
+        "passed": 13,
+        "total": 14
        }
       ]
      }
@@ -1316,14 +1311,14 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/payment-id.json",
-      "checked_at": "2026-12-26T23:52:27Z",
-      "golden_cases": 14,
-      "golden_correct": 14,
+      "checked_at": "2026-12-29T23:46:25Z",
+      "golden_cases": 15,
+      "golden_correct": 15,
       "judges": [
        {
         "judge": "adapter 1717",
-        "passed": 10,
-        "total": 10
+        "passed": 11,
+        "total": 11
        }
       ]
      }
@@ -2252,14 +2247,14 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/vuln-triage.json",
-      "checked_at": "2026-12-26T15:58:43Z",
-      "golden_cases": 13,
-      "golden_correct": 13,
+      "checked_at": "2026-12-29T23:46:26Z",
+      "golden_cases": 14,
+      "golden_correct": 14,
       "judges": [
        {
-        "judge": "adapter 1439",
-        "passed": 10,
-        "total": 10
+        "judge": "adapter 2388",
+        "passed": 11,
+        "total": 11
        }
       ]
      }

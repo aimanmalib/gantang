@@ -39,11 +39,11 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 29 December 2026, 23:21 UTC the public node reported 58 registrations from my wallet: 53 active, 1 waiting for a decision and 4 refused. The node tests each service with its own questions. 35 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 29 December 2026, 23:47 UTC the public node reported 58 registrations from my wallet: 53 active, 1 waiting for a decision and 4 refused. The node tests each service with its own questions. 35 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:scores -->
-After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 29 December 2026, 23:21 UTC, over epochs 285 to 306: 54 of 57 pairs of active services have a score, 15 with a mean of 0.5 or more and 39 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
+After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 29 December 2026, 23:47 UTC, over epochs 285 to 306: 54 of 57 pairs of active services have a score, 15 with a mean of 0.5 or more and 39 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -54,15 +54,15 @@ After the test the node keeps asking. In each epoch, a few hours long, it asks a
 | **`coin-price`**<br>Reads a coin's price from its feed contract beside a market list, now or on a past day. | `CRYPTO_PRICE_USD` | [7755](https://devnode.telegraphprotocol.com/api/miners/7755/validation) | approved, 1 of 1 | 0.99 (1) | 18 of 18 cases; foundation 10/10 |
 | **`fx-midrate`**<br>Reads the mid-market rate and compares it with central banks. | `FX_NOW_EUR`<br>`FX_NOW_CAD`<br>`FX_NOW_SEK`<br>`CURRENCY_EXCHANGE_CONVERT` | [7139](https://devnode.telegraphprotocol.com/api/miners/7139/validation) | approved, 1 of 1<br>approved, 1 of 1<br>approved, 1 of 1<br>approved, 2 of 2 | 0.92 (10)<br>none<br>0.91 (10)<br>0.65 (10) | 12 of 12 cases; foundation 10/10 |
 | **`defi-yield`**<br>Splits a pool's yield into base and rewards, with its size. | `CRYPTO_YIELD_RATE_GENERAL` | [7175](https://devnode.telegraphprotocol.com/api/miners/7175/validation) | approved, 3 of 4 | 0.74 (10) | 14 of 14 cases; adapter 1041 9/10 |
-| **`dns-records`**<br>Asks the zone's own servers and two public resolvers, and shows any difference. | `DNS_RECORD_LOOKUP_GENERAL` | [7140](https://devnode.telegraphprotocol.com/api/miners/7140/validation) | approved, 3 of 3 | 0.72 (10) | 14 of 14 cases; adapter 1023 9/10, foundation 10/10 |
-| **`macro-print`**<br>Gives a country's figure for a year, with the date it was released. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | approved, 3 of 4 | 0.64 (10) | 11 of 11 cases; adapter 1585 9/10 |
-| **`payment-id`**<br>Tests card, IBAN and routing numbers with their check digits. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 asked | 0.56 (8) | 14 of 14 cases; adapter 1717 10/10 |
+| **`dns-records`**<br>Asks the zone's own servers and two public resolvers, and shows any difference. | `DNS_RECORD_LOOKUP_GENERAL` | [7140](https://devnode.telegraphprotocol.com/api/miners/7140/validation) | approved, 3 of 3 | 0.72 (10) | 16 of 16 cases; adapter 1023 11/12 |
+| **`macro-print`**<br>Gives a country's figure for a year, with the date it was released. | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [7179](https://devnode.telegraphprotocol.com/api/miners/7179/validation) | approved, 3 of 4 | 0.64 (10) | 15 of 15 cases; adapter 1841 13/14 |
+| **`payment-id`**<br>Tests card, IBAN and routing numbers with their check digits. | `PAYMENT_METHOD_VERIFY_GENERAL` | [7262](https://devnode.telegraphprotocol.com/api/miners/7262/validation) | inconclusive, 0 asked | 0.56 (8) | 15 of 15 cases; adapter 1717 11/11 |
 | **`token-supply`**<br>Reads the total supply at a numbered block and the burned part beside it. | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | [7149](https://devnode.telegraphprotocol.com/api/miners/7149/validation) | approved, 5 of 5 | 0.56 (10) | 15 of 15 cases; adapter 1070 10/10 |
 | **`tx-receipt`**<br>Says whether a transaction went through, what it moved and what it cost. | `ONCHAIN_TX_LOOKUP_GENERAL`<br>`CRYPTO_TRANSFER_VERIFY_GENERAL` | [7266](https://devnode.telegraphprotocol.com/api/miners/7266/validation) | approved, 3 of 4<br>approved, 2 of 3 | 0.63 (10)<br>0.44 (10) | 14 of 14 cases; foundation 10/10 |
 | **`validator-duty`**<br>Reads the status, balance and penalties of an Ethereum validator. | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | [7171](https://devnode.telegraphprotocol.com/api/miners/7171/validation) | approved, 3 of 3 | 0.50 (10) | 11 of 11 cases; adapter 1089 9/10 |
 | **`tx-risk`**<br>Adds up named warning signs of a transaction into one score. | `TRANSACTION_RISK_GENERAL` | [7425](https://devnode.telegraphprotocol.com/api/miners/7425/validation) | approved, 3 of 3 | 0.50 (2) | 17 of 17 cases; adapter 1554 10/10 |
 | **`delivery-window`**<br>Reads the carrier's published transit time and counts the days. | `DELIVERY_WINDOW_VERIFY_GENERAL` | [7257](https://devnode.telegraphprotocol.com/api/miners/7257/validation) | inconclusive, 0 asked | 0.50 (2) | 12 of 12 cases; adapter 1873 8/10 |
-| **`vuln-triage`**<br>Puts vulnerabilities in the order to fix them, by a fixed table. | `VULNERABILITY_TRIAGE_GENERAL` | [7182](https://devnode.telegraphprotocol.com/api/miners/7182/validation) | inconclusive, 0 asked | 0.47 (10) | 13 of 13 cases; adapter 1439 10/10 |
+| **`vuln-triage`**<br>Puts vulnerabilities in the order to fix them, by a fixed table. | `VULNERABILITY_TRIAGE_GENERAL` | [7182](https://devnode.telegraphprotocol.com/api/miners/7182/validation) | inconclusive, 0 asked | 0.47 (10) | 14 of 14 cases; adapter 2388 11/11 |
 | **`mail-auth`**<br>Reads the records that stop others from sending mail in a domain's name. | `EMAIL_SECURITY_GENERAL` | [7259](https://devnode.telegraphprotocol.com/api/miners/7259/validation) | approved, 3 of 4 | 0.41 (10) | 14 of 14 cases; adapter 947 10/10 |
 | **`hashprice`**<br>Works out what a unit of mining power earned at a given block. | `MINING_HASHPRICE_VERIFY_GENERAL` | [7260](https://devnode.telegraphprotocol.com/api/miners/7260/validation) | approved, 3 of 3 | 0.37 (10) | 12 of 12 cases; adapter 1020 9/10 |
 | **`ip-location`**<br>Gives the place, network and operator of an address. | `IP_GEOLOCATION_GENERAL` | [7172](https://devnode.telegraphprotocol.com/api/miners/7172/validation) | inconclusive, 0 asked | 0.36 (10) | 11 of 11 cases; adapter 1883 10/10 |
@@ -149,7 +149,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 58 services have 854 test cases, and at the last check 854 came out right. Those checks ran between 25 December 2026, 21:47 and 29 December 2026, 20:27 UTC. For 43 services only an adapter judged the wording, not the foundation model.
+Together the 58 services have 862 test cases, and at the last check 862 came out right. Those checks ran between 25 December 2026, 21:47 and 29 December 2026, 23:46 UTC. For 44 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

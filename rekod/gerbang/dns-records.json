@@ -1,31 +1,26 @@
 {
  "service": "dns-records",
  "passed": true,
- "checked_at": "2026-12-25T21:48:14Z",
- "release": "dbdabcf13f32",
- "version": "1.0.0",
+ "checked_at": "2026-12-29T23:46:33Z",
+ "release": "0f578ec21086",
+ "version": "1.1.0",
  "register": "DNS_RECORD_LOOKUP_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/dns-records-v2.yaml",
-  "sha256": "0xf7c81a54418e76b8c3cb56080514bb8f8e1ee8584b5858993f7de34ca10a2571"
+  "url": "https://gantang.aimanmalib.com/yaml/dns-records-v3.yaml",
+  "sha256": "0x98943a85d173131c1b9807e108b6fa03ceaab5bd39158c7c4afc2d0aba4a69d0"
  },
  "golden": {
-  "cases": 14,
-  "edge": 6,
-  "correct": 14
+  "cases": 16,
+  "edge": 7,
+  "correct": 16
  },
  "judge": {
-  "record": "2026-12-24.json",
+  "record": "2026-12-29.json",
   "runs": [
    {
     "judge": "adapter 1023",
-    "cases": 10,
-    "passed": 9
-   },
-   {
-    "judge": "foundation",
-    "cases": 10,
-    "passed": 10
+    "cases": 12,
+    "passed": 11
    }
   ]
  },
@@ -35,13 +30,13 @@
   "doh-google"
  ],
  "ssrf": {
-  "tests_passed": 62,
+  "tests_passed": 107,
   "inside_address": "refused"
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.0,
-  "max_s": 1.09,
+  "p95_s": 0.99,
+  "max_s": 1.28,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

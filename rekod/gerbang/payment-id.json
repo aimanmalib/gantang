@@ -1,26 +1,26 @@
 {
  "service": "payment-id",
  "passed": true,
- "checked_at": "2026-12-26T23:52:27Z",
- "release": "a61798776af4",
- "version": "1.0.1",
+ "checked_at": "2026-12-29T23:46:25Z",
+ "release": "0f578ec21086",
+ "version": "1.1.0",
  "register": "PAYMENT_METHOD_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/payment-id-v1.yaml",
-  "sha256": "0x0423bf1512418bc52fb1374bd1c210764996fb594b085dc40a8ef90d08d00f12"
+  "url": "https://gantang.aimanmalib.com/yaml/payment-id-v2.yaml",
+  "sha256": "0x82d73d693a907ef8cea4c953063a27042488c737b3fc1511399479e595f06a99"
  },
  "golden": {
-  "cases": 14,
-  "edge": 6,
-  "correct": 14
+  "cases": 15,
+  "edge": 7,
+  "correct": 15
  },
  "judge": {
-  "record": "2026-12-26.json",
+  "record": "2026-12-29.json",
   "runs": [
    {
     "judge": "adapter 1717",
-    "cases": 10,
-    "passed": 10
+    "cases": 11,
+    "passed": 11
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.59,
-  "max_s": 0.6,
+  "p95_s": 0.39,
+  "max_s": 0.78,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

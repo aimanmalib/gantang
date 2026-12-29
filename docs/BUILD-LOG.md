@@ -937,11 +937,15 @@
 - Added afterwards: the record names the slug of each of the 58 services at the node. Its `source` had a `{slug}` that nothing in the file filled in. The slugs were read from the node at 22:02 UTC; the scores, the README and the page are still
   those of 21:17 UTC. The page does not use the slugs, so there was no release for this.
 
-## 30 December 2026: four services read more of the question
+## 29 December 2026: four services read more of the question
 
 - `vuln-triage` 1.3.0, `macro-print` 1.1.0, `dns-records` 1.1.0 and `payment-id` 1.1.0 (D88). Each shape was found beside its epoch score and then repaired on questions of our own.
 - **Shapes that went wrong:** an order the question sets itself, with an asset beside each CVE; a level (GDP in dollars) asked and a growth rate given; a DMARC record asked with the bare domain as the name; two record types in one question; an IBAN whose
   working is asked, answered with a bare no; two identifiers in one question, one of them left out.
 - **Two faults found on the way.** Norway had no IBAN length, because YAML reads `NO` as false. The World Bank took 11.4 s for a series that nobody had asked for lately, more than the 8 s one call may take; it now has 16 s.
 - Eight golden cases were added with their second paths. Local judge: `macro-print` 13 of 14, `payment-id` 11 of 11, `vuln-triage` 11 of 11, `dns-records` 11 of 12.
-- The inventory was read again at 23:21 UTC on 29 December: 58 registered, 53 active (`coin-price` is switched on), 1 waiting (`us-share`), 4 refused, 51 claimed.
+- Released as `0f578ec21086` at 23:42 UTC on 29 December. Off the host 4,898 tests passed, and the golden cases in a run of their own; the 10 of `ujian/test_deploy.py` passed on the host. A first run had one red test: two countries were read in
+  the order of their length, not in the order the question names them.
+- Thirty-four faults were put into copies. Of the first 32, five left the tests green; cases were added, and those five are red now, as are two more for the last lines written.
+- At the public address the four services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. Epoch 307 is the first that can score this release, so no lift is claimed.
+- The inventory was read again at 23:47 UTC on 29 December: 58 registered, 53 active (`coin-price` is switched on), 1 waiting (`us-share`), 4 refused, 51 claimed.
