@@ -1,8 +1,6 @@
 """weather and ip-location: places, periods, agencies and address ranges. No network."""
 import asyncio
-import csv
 import datetime as dt
-import io
 import json
 
 import pytest
@@ -148,26 +146,19 @@ def test_the_hour_nearest_to_now():
     assert weather.this_hour(series, hour + dt.timedelta(hours=3)) is None
 
 
-def test_the_temperature_reference_reads_three_publishers(monkeypatch):
-    sheet = io.StringIO()
-    rows = csv.writer(sheet, delimiter=";")
-    rows.writerows([["surface observations", "Parameter", "dry_bulb_temperature_at_2_meter_above_ground"], ["03772", "Unit", "Grad C"], ["Datum", "Uhrzeit", "Temp"],
-                    ["25.12.26", "06:00", "---"], ["25.12.26", "05:00", "12,2"]])
-    pages = {"dwd": sheet.getvalue(), "time": "2026-12-25T15:10:00+09:00", "map/20261225151000": json.dumps({"44132": {"temp": [6.3, 0]}}),
-             "karachi": json.dumps({"current": {"temperature_2m": 21.9}})}
+def test_the_temperature_reference_is_read_between_the_two_hours(monkeypatch):
+    hour = dt.datetime.now(dt.UTC).replace(minute=0, second=0, microsecond=0)
+    rows = [{"time": (hour + dt.timedelta(hours=n)).isoformat(), "data": {"instant": {"details": {"air_temperature": value}}}} for n, value in enumerate((8.0, 8.0, 20.0))]
 
     class Page:
-        def __init__(self, text):
-            self.text, self.content = text, text.encode("latin-1")
-
         def raise_for_status(self):
             return self
 
         def json(self):
-            return json.loads(self.text)
-    monkeypatch.setattr("httpx.Client.get", lambda self, url: Page(pages[url]))
-    urls = {"dwd-heathrow": "dwd", "jma-time": "time", "jma-map": "map/{time}", "jma-tokyo": "44132", "karachi": "karachi"}
-    assert rujukan.thermometers(urls) == {"London": 12.2, "Tokyo": 6.3, "Karachi": 21.9}
+            return {"properties": {"timeseries": rows}}
+    monkeypatch.setattr("httpx.Client.get", lambda self, url, params: Page())
+    assert rujukan.thermometers({"met-norway": "x", "cities": {"London": {"lat": 1, "lon": 2}}}) == {"London": 8.0}
+    assert rujukan.between([(hour, 4.0), (hour + dt.timedelta(hours=1), 6.0)], hour + dt.timedelta(minutes=30)) == 5.0
 
 
 # --- ip-location --------------------------------------------------------------------------------------------------------------------------

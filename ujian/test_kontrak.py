@@ -22,6 +22,7 @@ SPEC_FIELDS = {"invoice-match": {"reconciled", "discrepancy", "explanation"}, "f
                "wash-trading": {"subject", "verdict", "wash_volume_pct", "signals", "summary"}, "tls-cert": {"certificate_valid"},
                "company-register": {"legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated"}, "token-supply": {"total_supply"},
                "sanctions-screen": {"name", "matched", "matches", "lists", "match_score"},
+               "coin-price": {"price_usd"}, "air-temp": {"temperature_c"},
                "weather": {"location", "when", "temp_max_c", "temp_min_c", "precipitation_probability_pct", "condition"},
                "validator-duty": {"effective_balance"}, "ip-location": {"ip", "country", "city", "latitude", "longitude", "isp"},
                "document-seal": {"document", "authentic", "verdict", "evidence"}, "chain-proof": {"address", "status", "chains", "consistent", "summary"},

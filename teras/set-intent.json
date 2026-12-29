@@ -76,6 +76,10 @@
    "intent": "WEATHER_CHECK_TEMPERATURE"
   },
   {
+   "family": "CRYPTO_PRICE_USD",
+   "intent": "CRYPTO_PRICE_USD"
+  },
+  {
    "family": "VALIDATOR_PERFORMANCE_VERIFY",
    "intent": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
   },

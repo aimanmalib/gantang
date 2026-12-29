@@ -1,0 +1,18 @@
+[
+ {"id": "btc-now", "params": {"question": "What is the current price of BTC in US dollars?"}, "coin": ["bitcoin", "0x6ce185860a4963106506C203335A2910413708e9"], "expected": {"price_usd": 47978.79}},
+ {"id": "eth-param-only", "params": {"symbol": "ETH"}, "coin": ["ethereum", "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612"], "expected": {"price_usd": 1534.22509892}},
+ {"id": "sol-now", "params": {"question": "What is the current price of SOL in US dollars?", "symbol": "SOL"}, "coin": ["solana", "0x24ceA4b8ce57cdA5058b924B9B9987992450590c"], "expected": {"price_usd": 59.08583458}},
+ {"id": "bnb-now", "params": {"question": "What is the current price of BNB in US dollars?"}, "coin": ["binancecoin", "0x6970460aabF80C5BE983C6b74e5D06dEDCA95D4A"], "expected": {"price_usd": 456.89686}},
+ {"id": "xrp-by-name", "params": {"question": "How much is one Ripple token right now?"}, "coin": ["ripple", "0xB4AD57B52aB9141de9926a3e0C8dc6264c2ef205"], "expected": {"price_usd": 0.74700454}},
+ {"id": "dogecoin-lower-case", "params": {"question": "price of dogecoin today"}, "coin": ["dogecoin", "0x9A7FB1b3950837a8D9b40517626E11D4127C098C"], "expected": {"price_usd": 0.04601987}},
+ {"id": "bitcoin-cash-is-not-bitcoin", "edge": true, "params": {"question": "What does Bitcoin Cash trade at?"}, "coin": ["bitcoin-cash", null], "expected": {"price_usd": 179.866842525}},
+ {"id": "pair-as-symbol", "edge": true, "params": {"symbol": "avax-usd"}, "coin": ["avalanche-2", "0x8bf61728eeDCE2F32c456454d87B5d6eD6150208"], "expected": {"price_usd": 5.52739}},
+ {"id": "small-price", "edge": true, "params": {"question": "What is the price of Shiba Inu?"}, "coin": ["shiba-inu", "0x0E278D14B4bf6429dDB0a1B353e2Ae8A4e128C93"], "expected": {"price_usd": 3.0366712e-06}},
+ {"id": "amount", "params": {"question": "How much are 2.5 ETH worth in dollars?"}, "coin": ["ethereum", "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612"], "units": "2.5", "expected": {"price_usd": 1534.22509892, "total_usd": 3835.5627473}},
+ {"id": "dollars-to-coins", "params": {"question": "How many LINK can I buy with $1,500?"}, "coin": ["chainlink", "0x86E53CF1B870786351Da77A57575e79CB55812CB"], "dollars": "1500", "expected": {"price_usd": 7.44983349, "amount": 201.34678204733942}},
+ {"id": "past-day", "params": {"question": "What was the price of Bitcoin on 14 March 2026?"}, "coin": ["bitcoin", "0x6ce185860a4963106506C203335A2910413708e9"], "on": 1773532800, "expected": {"price_usd": 71217.09695351071}},
+ {"id": "past-hour", "params": {"question": "What was the price of ETH at 15:00 UTC on 2 November 2026?"}, "coin": ["ethereum", "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612"], "on": 1793631600, "expected": {"price_usd": 2287.9692042065985}},
+ {"id": "unknown-coin", "edge": true, "params": {"symbol": "QQZZ"}, "verdict": "not_covered"},
+ {"id": "no-coin", "edge": true, "params": {"question": "What is the price today?"}, "verdict": "insufficient_input"},
+ {"id": "the-future", "edge": true, "params": {"question": "What will Solana cost next month?"}, "verdict": "not_covered"}
+]

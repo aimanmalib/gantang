@@ -139,6 +139,10 @@
    "title": "Exchange rate",
    "does": "Reads the mid-market rate and compares it with central banks."
   },
+  "coin-price": {
+   "title": "Coin price",
+   "does": "Reads a coin's price from its feed contract beside a market list, now or on a past day."
+  },
   "macro-print": {
    "title": "Economic figure",
    "does": "Gives a country's figure for a year, with the date it was released."
@@ -302,6 +306,10 @@
   "weather": {
    "title": "Weather",
    "does": "Sets the forecasts of two or three agencies side by side."
+  },
+  "air-temp": {
+   "title": "Air temperature",
+   "does": "Gives the temperature of a place now, with the nearest station's reading beside it."
   },
   "travel-disruption": {
    "title": "Travel disruption",

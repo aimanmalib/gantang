@@ -59,6 +59,10 @@ sources:
     label: Open-Meteo weather forecast
     url: https://api.open-meteo.com/v1/forecast
     cache_s: 3600
+  open-meteo-now:   # air-temp: the current value, renewed every quarter of an hour
+    label: Open-Meteo current conditions
+    url: https://api.open-meteo.com/v1/forecast
+    cache_s: 300
   open-meteo-archive:   # weather: past days
     label: Open-Meteo historical weather (ERA5 and ECMWF analysis)
     url: https://archive-api.open-meteo.com/v1/archive
@@ -385,6 +389,10 @@ sources:
     label: DefiLlama block numbers by time, open API
     url: https://coins.llama.fi/block
     cache_s: 86400
+  price-now:   # coin-price
+    label: DefiLlama current prices, open API
+    url: https://coins.llama.fi/prices/current
+    cache_s: 30
   price-at:
     label: DefiLlama historical prices, open API
     url: https://coins.llama.fi/prices/historical

@@ -101,12 +101,6 @@ probes:
     path: /EGLC.TXT
     expect: EGLC
     min_bytes: 40
-  dwd-heathrow:
-    url: https://opendata.dwd.de/weather/weather_reports/poi/03772-BEOB.csv
-    expect: dry_bulb_temperature
-  jma-time:
-    url: https://www.jma.go.jp/bosai/amedas/data/latest_time.txt
-    expect: "+09:00"
   companies-house-bulk:
     url: http://download.companieshouse.gov.uk/en_output.html
     expect: BasicCompanyData
@@ -612,6 +606,14 @@ probes:
     source: block-at
     path: /ethereum/1700000000
     expect: height
+  price-now:
+    source: price-now
+    path: /coingecko:bitcoin,coingecko:solana
+    expect: price
+  open-meteo-now:
+    source: open-meteo-now
+    query: latitude=51.509&longitude=-0.126&current=temperature_2m&timezone=UTC
+    expect: temperature_2m
   price-at:
     source: price-at
     path: /1700000000/coingecko:ethereum

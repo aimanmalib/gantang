@@ -44,7 +44,7 @@ def _catalogue():
 
 @cache
 def services():
-    """The catalogue: the 48 services, then every reserve that has been switched on."""
+    """The catalogue: the planned services, then every reserve that has been switched on."""
     held = _catalogue()
     return held["servis"] + [entry for entry in held["rizab"] if entry["hidup"]]
 
@@ -78,6 +78,11 @@ def telemetry():
 @cache
 def currencies():
     return _yaml("matawang.yaml")
+
+
+@cache
+def coins():
+    return _yaml("syiling.yaml")
 
 
 @cache

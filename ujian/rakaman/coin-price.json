@@ -1,0 +1,161 @@
+{
+ "dns": {},
+ "http": {
+  "GET https://coins.llama.fi/prices/current/coingecko:avalanche-2": {
+   "body": "{\"coins\":{\"coingecko:avalanche-2\":{\"price\":5.53645135,\"symbol\":\"AVAX\",\"timestamp\":1798566316,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:binancecoin": {
+   "body": "{\"coins\":{\"coingecko:binancecoin\":{\"price\":456.89686,\"symbol\":\"BNB\",\"timestamp\":1798566333,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:bitcoin": {
+   "body": "{\"coins\":{\"coingecko:bitcoin\":{\"price\":48004.1,\"symbol\":\"BTC\",\"timestamp\":1798566316,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:14Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:bitcoin-cash": {
+   "body": "{\"coins\":{\"coingecko:bitcoin-cash\":{\"price\":179.866842525,\"symbol\":\"BCH\",\"timestamp\":1798566416,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:chainlink": {
+   "body": "{\"coins\":{\"coingecko:chainlink\":{\"price\":7.44983349,\"symbol\":\"LINK\",\"timestamp\":1798566548,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:dogecoin": {
+   "body": "{\"coins\":{\"coingecko:dogecoin\":{\"price\":0.04601038215,\"symbol\":\"DOGE\",\"timestamp\":1798566350,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:ethereum": {
+   "body": "{\"coins\":{\"coingecko:ethereum\":{\"price\":1535.838717,\"symbol\":\"ETH\",\"timestamp\":1798566316,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:ripple": {
+   "body": "{\"coins\":{\"coingecko:ripple\":{\"price\":0.7481173995,\"symbol\":\"XRP\",\"timestamp\":1798566416,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:shiba-inu": {
+   "body": "{\"coins\":{\"coingecko:shiba-inu\":{\"price\":0.0000030366712,\"symbol\":\"SHIB\",\"timestamp\":1798566548,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/current/coingecko:solana": {
+   "body": "{\"coins\":{\"coingecko:solana\":{\"price\":59.204803000000005,\"symbol\":\"SOL\",\"timestamp\":1798566316,\"confidence\":0.999}}}",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/historical/1773446400/coingecko:bitcoin": {
+   "body": "{\"coins\":{\"coingecko:bitcoin\":{\"symbol\":\"BTC\",\"price\":70965.08676748586,\"timestamp\":1773446403,\"confidence\":0.99}}}",
+   "read_at": "2026-12-29T17:49:18Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/historical/1773532800/coingecko:bitcoin": {
+   "body": "{\"coins\":{\"coingecko:bitcoin\":{\"symbol\":\"BTC\",\"price\":71217.09695351071,\"timestamp\":1773532800,\"confidence\":0.99}}}",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "GET https://coins.llama.fi/prices/historical/1793631600/coingecko:ethereum": {
+   "body": "{\"coins\":{\"coingecko:ethereum\":{\"symbol\":\"ETH\",\"price\":2287.9692042065985,\"timestamp\":1793631600,\"confidence\":0.99}}}",
+   "read_at": "2026-12-29T17:49:18Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x0E278D14B4bf6429dDB0a1B353e2Ae8A4e128C93\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000012\"}\n",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x24ceA4b8ce57cdA5058b924B9B9987992450590c\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x6970460aabF80C5BE983C6b74e5D06dEDCA95D4A\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x6ce185860a4963106506C203335A2910413708e9\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x86E53CF1B870786351Da77A57575e79CB55812CB\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x8bf61728eeDCE2F32c456454d87B5d6eD6150208\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0x9A7FB1b3950837a8D9b40517626E11D4127C098C\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0x313ce567\", \"to\": \"0xB4AD57B52aB9141de9926a3e0C8dc6264c2ef205\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000000000000000000008\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x0E278D14B4bf6429dDB0a1B353e2Ae8A4e128C93\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000020000000000002434000000000000000000000000000000000000000000000000000002c699603800000000000000000000000000000000000000000000000000000000006b33d76d000000000000000000000000000000000000000000000000000000006b33d77a0000000000000000000000000000000000000000000000020000000000002434\"}\n",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x24ceA4b8ce57cdA5058b924B9B9987992450590c\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000020000000000018d2100000000000000000000000000000000000000000000000000000001602dd422000000000000000000000000000000000000000000000000000000006b33f27d000000000000000000000000000000000000000000000000000000006b33f28a0000000000000000000000000000000000000000000000020000000000018d21\"}\n",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000002000000000003229800000000000000000000000000000000000000000000000000000023b8b1b744000000000000000000000000000000000000000000000000000000006b33f27a000000000000000000000000000000000000000000000000000000006b33f2860000000000000000000000000000000000000000000000020000000000032298\"}\n",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x6970460aabF80C5BE983C6b74e5D06dEDCA95D4A\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000002000000000000eb130000000000000000000000000000000000000000000000000000000aa423d2b9000000000000000000000000000000000000000000000000000000006b33f194000000000000000000000000000000000000000000000000000000006b33f1a1000000000000000000000000000000000000000000000002000000000000eb13\"}\n",
+   "read_at": "2026-12-29T17:49:15Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x6ce185860a4963106506C203335A2910413708e9\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000020000000000023ef30000000000000000000000000000000000000000000000000000045d17df9bc0000000000000000000000000000000000000000000000000000000006b33f276000000000000000000000000000000000000000000000000000000006b33f2820000000000000000000000000000000000000000000000020000000000023ef3\"}\n",
+   "read_at": "2026-12-29T17:49:14Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x86E53CF1B870786351Da77A57575e79CB55812CB\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000020000000000003a10000000000000000000000000000000000000000000000000000000002cacdce2000000000000000000000000000000000000000000000000000000006b33efaa000000000000000000000000000000000000000000000000000000006b33efb60000000000000000000000000000000000000000000000020000000000003a10\"}\n",
+   "read_at": "2026-12-29T17:49:17Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x8bf61728eeDCE2F32c456454d87B5d6eD6150208\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000002000000000001d28e0000000000000000000000000000000000000000000000000000000020f220b8000000000000000000000000000000000000000000000000000000006b33f274000000000000000000000000000000000000000000000000000000006b33f281000000000000000000000000000000000000000000000002000000000001d28e\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0x9A7FB1b3950837a8D9b40517626E11D4127C098C\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x00000000000000000000000000000000000000000000000200000000000195220000000000000000000000000000000000000000000000000000000000463883000000000000000000000000000000000000000000000000000000006b33f278000000000000000000000000000000000000000000000000000000006b33f2840000000000000000000000000000000000000000000000020000000000019522\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  },
+  "POST https://arbitrum-one-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_call\", \"params\": [{\"data\": \"0xfeaf968c\", \"to\": \"0xB4AD57B52aB9141de9926a3e0C8dc6264c2ef205\"}, \"latest\"]}": {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0000000000000000000000000000000000000000000000020000000000002141000000000000000000000000000000000000000000000000000000000473d6a6000000000000000000000000000000000000000000000000000000006b33f27a000000000000000000000000000000000000000000000000000000006b33f2860000000000000000000000000000000000000000000000020000000000002141\"}\n",
+   "read_at": "2026-12-29T17:49:16Z",
+   "status": 200
+  }
+ },
+ "recorded_at": "2026-12-29T17:49:14Z"
+}

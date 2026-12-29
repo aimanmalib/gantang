@@ -246,7 +246,7 @@ servis:
     wave: 2
     hidup: true
     register: WEATHER_FORECAST_GENERAL
-    later: []   # WEATHER_CHECK_TEMPERATURE is not claimed: the station reading and the reference differed by 2.1 °C in Karachi (limit 2)
+    later: []   # WEATHER_CHECK_TEMPERATURE is answered by air-temp, which gives the value for the place and not that of the station
     compute: "high, low and rain chance of the period asked, from the hourly forecasts of two or three agencies side by side; current temperature = nearest station reading; past days from a historical analysis"
     sources: "Open-Meteo (forecast and historical analysis), MET Norway, US National Weather Service, METAR station reports"
   - name: validator-duty
@@ -1111,6 +1111,36 @@ servis:
       other_lists: [AbuseIPDB, VirusTotal, Spamhaus SBL, Spamhaus XBL, Spamhaus PBL, Spamhaus ZEN, SpamCop, SORBS, Barracuda, Cisco Talos, GreyNoise, AlienVault, FireHOL, DShield, URLhaus, ThreatFox, OpenPhish, PhishTank]   # asked by name, not read
     compute: "which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers"
     sources: "Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9"
+  - name: coin-price
+    module: coin_price
+    slug: gantang-coin-price
+    wave: 4        # added on 29 December 2026 (D83)
+    hidup: true
+    register: CRYPTO_PRICE_USD
+    later: []
+    options:
+      feed_max_age_h: 26     # a feed reports at least once a day
+      list_max_age_h: 3      # an older price of the list is not called current
+      apart_pct: 1.5         # above it the two readings are said to differ
+      coins_max: 5
+      past_gap_h: 12         # the farthest a dated price may lie from the moment asked
+    compute: "price in US dollars = the newer of two readings, an on-chain price feed and a list of market prices, with the gap between them; for a past day the price at its end; amounts and other currencies are converted"
+    sources: "Chainlink feeds on Arbitrum One, DefiLlama coins API; for other currencies ECB, Bank of Canada and Sveriges Riksbank"
+  - name: air-temp
+    module: air_temp
+    slug: gantang-air-temp
+    wave: 4        # added on 29 December 2026 (D83)
+    hidup: true
+    register: WEATHER_CHECK_TEMPERATURE
+    later: []
+    options:
+      apart_c: 2             # degrees between the model and the station above which they are said to differ
+      not_given:             # words in the question: what is named as not given
+        {feels like: the felt temperature, feel like: the felt temperature, apparent: the felt temperature, wind chill: wind chill, heat index: the heat index, humidity: humidity,
+         humid: humidity, wind: wind, windy: wind, rain: rain, raining: rain, snow: snow, snowing: snow, uv index: the UV index, air quality: air quality, pressure: air pressure,
+         dew point: the dew point, sea temperature: the temperature of the water, water temperature: the temperature of the water}
+    compute: "air temperature now = the current value of a weather model that is fed with measurements, for the coordinates of the place, with the newest reading of the nearest weather station beside it; for a past day or hour the value of the historical analysis"
+    sources: "Open-Meteo (current conditions, historical analysis and place names of GeoNames), METAR station reports"
 # Reserves. A reserve replaces a service that failed three times (see docs/SERVICE-CONTRACT.md). It is built and tested like the others, but it answers
 # nobody and is not registered until its `hidup` is true; then it belongs to the catalogue above.
 rizab:

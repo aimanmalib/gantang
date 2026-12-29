@@ -30,6 +30,7 @@ WEEKDAY = re.compile(r"\blast\s+(mon|tues|wednes|thurs|fri|satur|sun)day\b", re.
 ISO = re.compile(r"\b(\d{4})[-/](\d{2})[-/](\d{2})(T(?=\d))?", re.I)
 SLASHED = re.compile(r"(?<![\d/.])(\d{1,2})/(\d{1,2})/((?:19|20)\d\d)(?![\d/])")
 IN_YEAR = re.compile(r"\b(?:in|during|for|of|throughout)\s+((?:19|20)\d\d)\b(?!-)", re.I)
+TODAY_AT = re.compile(r"\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?!\w)", re.I)
 END = re.compile(rf"\b(end|start|beginning|close|turn)\s+of\s+(?:the\s+year\s+)?(?:{NAME}\s+)?((?:19|20)\d\d)\b", re.I)
 
 
@@ -175,6 +176,13 @@ def asked(text, now):
         end = dt.datetime.combine(found[1], dt.time(), dt.UTC)
         return Past(moment=end - dt.timedelta(days=1), has_time=False, until=end, vague=found[2]) if end <= now else None
     return None
+
+
+def today_at(text):
+    """The time of day of "at 6 am today" or "this morning at 6:30", or None."""
+    found = TODAY_AT.search(text) if re.search(r"\b(?:today|this (?:morning|afternoon|evening))\b", text, re.I) else None
+    held = clock(found[1], found[2], None, found[3]) if found and (found[2] or found[3]) else None
+    return held[0] if held else None
 
 
 def two(text, now):

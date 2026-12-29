@@ -26,6 +26,7 @@ groups:
     payment-id: "Is the IBAN GB82 WEST 1234 5698 7654 32 valid?"
   market:
     fx-midrate: "How much is 100 US dollars in EUR right now?"
+    coin-price: "What is the current price of BTC in US dollars?"
     macro-print: "What was the GDP growth of India in 2022?"
     grid-price: "What was the CAISO day-ahead price at SP15 on 2025-06-01 at 18:00?"
     gas-fee: "What is the gas price on Polygon right now?"
@@ -72,6 +73,7 @@ groups:
     contract-audit: "contract Wallet { address owner; function kill() public { selfdestruct(payable(msg.sender)); } }"
   world:
     weather: "What is the weather forecast for Kuala Lumpur tomorrow?"
+    air-temp: "What is the current air temperature in London, in degrees Celsius?"
     travel-disruption: "Is there a ground stop at JFK?"
     storm-alert: "What is the storm risk in Miami over the next 48 hours?"
     port-congestion: "How congested is the port of Rotterdam right now?"

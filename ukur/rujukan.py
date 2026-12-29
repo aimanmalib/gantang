@@ -41,23 +41,43 @@ def hundred_dollars(urls):
     return {code: 100 * rate for code, rate in rates(urls).items()}
 
 
-def heathrow(text):
-    """Air temperature of the newest hour in the German Weather Service's file of station 03772 (London Heathrow)."""
-    rows = list(csv.reader(io.StringIO(text), delimiter=";"))
-    column = rows[0].index("dry_bulb_temperature_at_2_meter_above_ground")
-    return next(float(row[column].replace(",", ".")) for row in rows[3:] if row[column] != "---")
+def between(rows, now):
+    """The value at `now` on the straight line between the two hours around it; rows are (time, value)."""
+    before, after = max(row for row in rows if row[0] <= now), min(row for row in rows if row[0] > now)
+    return before[1] + (after[1] - before[1]) * ((now - before[0]) / (after[0] - before[0]))
 
 
 def thermometers(urls):
-    """Air temperature in the three cities the network asks about. London and Tokyo: other weather services' readings of other stations. Karachi has no open
-    official feed, so Open-Meteo's analysis is used: the service reads its forecast, but takes the current temperature from station reports alone."""
+    """Air temperature now in the three cities the network asks about, from the model of the Norwegian Meteorological Institute. air-temp does not read it.
+    A single station is no reference here: it stands somewhere else than the place asked for (D83)."""
+    now = dt.datetime.now(dt.UTC)
     with httpx.Client(headers={"User-Agent": limits()["user_agent"]}, timeout=20) as client:
-        def read(url):
-            return client.get(url).raise_for_status()
-        moment = dt.datetime.fromisoformat(read(urls["jma-time"]).text.strip())
-        return {"London": heathrow(read(urls["dwd-heathrow"]).content.decode("latin-1")),
-                "Tokyo": read(urls["jma-map"].replace("{time}", f"{moment:%Y%m%d%H%M%S}")).json()[urls["jma-tokyo"]]["temp"][0],
-                "Karachi": read(urls["karachi"]).json()["current"]["temperature_2m"]}
+        def read(place):
+            rows = client.get(urls["met-norway"], params=place).raise_for_status().json()["properties"]["timeseries"]
+            return between([(dt.datetime.fromisoformat(row["time"]), row["data"]["instant"]["details"]["air_temperature"]) for row in rows[:4]], now)
+        return {city: read(place) for city, place in urls["cities"].items()}
+
+
+def word(value):
+    """A number or an address as one 32-byte word of a contract call."""
+    return f"{value:064x}" if isinstance(value, int) else value[2:].lower().rjust(64, "0")
+
+
+def pool_prices(urls):
+    """Dollars for each coin the network asks about, from the PancakeSwap v3 pool against USDT that `urls` names on BNB Chain. coin-price reads neither.
+    A pool holds the square root of (token1 / token0) times 2^96; all tokens here have 18 decimals, and the token with the smaller address is token0."""
+    rule = urls["pancakeswap"]
+    with httpx.Client(headers={"User-Agent": limits()["user_agent"]}, timeout=20) as client:
+        def call(to, data):
+            reply = client.post(rule["rpc"], json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": to, "data": data}, "latest"]})
+            return reply.raise_for_status().json()["result"]
+
+        def price(coin):
+            token, fee = rule["coins"][coin]
+            pool = "0x" + call(rule["factory"], "0x1698ee82" + word(token) + word(rule["usdt"]) + word(fee))[-40:]   # getPool(token, token, fee)
+            ratio = (int(call(pool, "0x3850c7bd")[2:66], 16) / 2**96) ** 2                                             # slot0()
+            return ratio if int(token, 16) < int(rule["usdt"], 16) else 1 / ratio
+        return {coin: price(coin) for coin in rule["coins"]}
 
 
 def certificates(_):
@@ -113,6 +133,6 @@ def known_files(_):
 
 
 REFERENCES = {"SSL_VERIFICATION_CERT": certificates, "FX_NOW_EUR": rates, "FX_NOW_CAD": rates, "FX_NOW_SEK": rates, "CURRENCY_EXCHANGE_CONVERT": hundred_dollars,
-              "WEATHER_CHECK_TEMPERATURE": thermometers, "CVE_LOOKUP_CVSS": vector_scores,
+              "WEATHER_CHECK_TEMPERATURE": thermometers, "CRYPTO_PRICE_USD": pool_prices, "CVE_LOOKUP_CVSS": vector_scores,
               "URL_SCAN_VERDICT": safe_links, "THREAT_INTELLIGENCE_INDICATOR": reported,
               "MALWARE_DETECTION_HASH": known_files}

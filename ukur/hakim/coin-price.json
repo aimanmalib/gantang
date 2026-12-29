@@ -1,0 +1,62 @@
+[
+ {
+  "case": "btc-now",
+  "reference": "The current price of BTC is $48,026.77 US dollars.",
+  "good": "BTC trades at about $47,978.79 right now.",
+  "bad": "The current price of BTC is $64,771.37 US dollars."
+ },
+ {
+  "case": "eth-param-only",
+  "reference": "The current price of ETH is $1,535.76 US dollars.",
+  "good": "ETH trades at about $1,534.23 right now.",
+  "bad": "The current price of ETH is $2,071.20 US dollars."
+ },
+ {
+  "case": "sol-now",
+  "reference": "The current price of SOL is $59.14 US dollars.",
+  "good": "SOL trades at about $59.09 right now.",
+  "bad": "The current price of SOL is $79.77 US dollars."
+ },
+ {
+  "case": "bnb-now",
+  "reference": "The current price of BNB is $457.35 US dollars.",
+  "good": "BNB trades at about $456.90 right now.",
+  "bad": "The current price of BNB is $616.81 US dollars."
+ },
+ {
+  "case": "xrp-by-name",
+  "reference": "The current price of XRP is $0.7478 US dollars.",
+  "good": "XRP trades at about $0.747 right now.",
+  "bad": "The current price of XRP is $1.01 US dollars."
+ },
+ {
+  "case": "dogecoin-lower-case",
+  "reference": "The current price of Dogecoin is $0.04607 US dollars.",
+  "good": "Dogecoin trades at about $0.04602 right now.",
+  "bad": "The current price of Dogecoin is $0.06213 US dollars."
+ },
+ {
+  "case": "bitcoin-cash-is-not-bitcoin",
+  "reference": "The current price of Bitcoin Cash is $180.05 US dollars.",
+  "good": "Bitcoin Cash trades at about $179.87 right now.",
+  "bad": "The current price of Bitcoin Cash is $242.82 US dollars."
+ },
+ {
+  "case": "pair-as-symbol",
+  "reference": "The current price of AVAX is $5.53 US dollars.",
+  "good": "AVAX trades at about $5.53 right now.",
+  "bad": "The current price of AVAX is $7.46 US dollars."
+ },
+ {
+  "case": "amount",
+  "reference": "2.5 ETH are worth about $3,839.40.",
+  "good": "About $3,835.56 at the current price.",
+  "bad": "2.5 ETH are worth about $9,588.91."
+ },
+ {
+  "case": "past-day",
+  "reference": "Bitcoin closed at about $71,217.10 on 14 March 2026.",
+  "good": "On 14 March 2026 the closing price of BTC was $71,252.71.",
+  "bad": "Bitcoin closed at about $47,715.45 on 14 March 2026."
+ }
+]

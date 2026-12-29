@@ -61,6 +61,13 @@ def fold(text):
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if c.isalnum())
 
 
+async def quiet(task):
+    try:
+        return await task
+    except (SourceDown, TimeoutError, KeyError, TypeError, ValueError):  # one agency less, never no answer
+        return None
+
+
 async def find(client, name):
     """(Place, reading) for a name or "latitude,longitude"; (None, reading) when the gazetteer has none."""
     if coords := tempat.by_figures(name) or tempat.by_figures(" ".join(re.findall(r"\(([^)]*)\)", name)), whole=False):

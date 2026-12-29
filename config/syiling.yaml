@@ -1,0 +1,116 @@
+# Coins that coin-price knows. id = the name of the coin in the DefiLlama price API, which carries the identifiers of CoinGecko. feed = the Chainlink feed "<symbol> / USD" on
+# Arbitrum One: description(), decimals() and the newest round of each one were read on 29 December 2026, and each was within 1.1 % of the DefiLlama price of that minute.
+# names = other names people write, in any case. Longer names are tried first, so "bitcoin cash" is not read as bitcoin.
+chain: arbitrum
+# Symbols that are also ordinary words: read as a coin in capitals only.
+capitals_only: [LINK, DOT, NEAR, ATOM, OP, ARB, SUI, SEI, TON, TIA, UNI, COMP, SUSHI, PUMP, CAKE, MANA, SAND, TRUMP, APE, DASH, GRT, RON, AERO, AR, RENDER, VIRTUAL, HYPE, RUNE, JUP, FLR, WIF, NEO, THETA, DAI, PYTH, ONDO, MORPHO, FET, POL, ICP, TAO, CRO, ENS, VET, KAS, FIL, FRAX, ORDI, MNT, STX]
+quote_suffixes: [USDT, USDC, USD]   # "BTCUSDT" and "BTC/USD" mean BTC
+coins:
+  "BTC": {id: bitcoin, names: [bitcoin], feed: "0x6ce185860a4963106506C203335A2910413708e9"}
+  "ETH": {id: ethereum, names: [ethereum, ether], feed: "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612"}
+  "SOL": {id: solana, names: [solana], feed: "0x24ceA4b8ce57cdA5058b924B9B9987992450590c"}
+  "BNB": {id: binancecoin, names: [bnb, binance coin, bnb coin], feed: "0x6970460aabF80C5BE983C6b74e5D06dEDCA95D4A"}
+  "XRP": {id: ripple, names: [ripple], feed: "0xB4AD57B52aB9141de9926a3e0C8dc6264c2ef205"}
+  "ADA": {id: cardano, names: [cardano], feed: "0xD9f615A9b820225edbA2d821c4A696a0924051c6"}
+  "DOGE": {id: dogecoin, names: [dogecoin], feed: "0x9A7FB1b3950837a8D9b40517626E11D4127C098C"}
+  "AVAX": {id: avalanche-2, names: [avalanche], feed: "0x8bf61728eeDCE2F32c456454d87B5d6eD6150208"}
+  "DOT": {id: polkadot, names: [polkadot], feed: "0xa6bC5bAF2000424e90434bA7104ee399dEe80DEc"}
+  "LINK": {id: chainlink, names: [chainlink], feed: "0x86E53CF1B870786351Da77A57575e79CB55812CB"}
+  "LTC": {id: litecoin, names: [litecoin], feed: "0x5698690a7B7B84F6aa985ef7690A8A7288FBc9c8"}
+  "UNI": {id: uniswap, names: [uniswap], feed: "0x9C917083fDb403ab5ADbEC26Ee294f6EcAda2720"}
+  "ATOM": {id: cosmos, names: [cosmos hub, cosmos], feed: "0xCDA67618e51762235eacA373894F0C79256768fa"}
+  "NEAR": {id: near, names: [near protocol], feed: "0xBF5C3fB2633e924598A46B9D07a174a9DBcF57C0"}
+  "APT": {id: aptos, names: [aptos], feed: "0xdc49F292ad1bb3DAb6C11363d74ED06F38b9bd9C"}
+  "SUI": {id: sui, names: [sui network], feed: "0x4a85B128EBDaFC24d5CB611e161376ffDECeB289"}
+  "SEI": {id: sei-network, names: [sei network], feed: "0xCc9742d77622eE9abBF1Df03530594f9097bDcB3"}
+  "TIA": {id: celestia, names: [celestia], feed: "0x4096b9bfB4c34497B7a3939D4f629cf65EBf5634"}
+  "TON": {id: the-open-network, names: [toncoin, the open network], feed: "0x0301e5D0A8f7490444ebd1921E3d0f0fe7722786"}
+  "ARB": {id: arbitrum, names: [arbitrum], feed: "0xb2A824043730FE05F3DA2efaFa1CBbe83fa548D6"}
+  "OP": {id: optimism, names: [optimism], feed: "0x205aaD468a11fd5D34fA7211bC6Bad5b3deB9b98"}
+  "POL": {id: polygon-ecosystem-token, names: [polygon, matic], feed: "0x82BA56a2fADF9C14f17D08bc51bDA0bDB83A8934"}
+  "AAVE": {id: aave, names: [aave], feed: "0xaD1d5344AaDE45F43E596773Bcc4c423EAbdD034"}
+  "CRV": {id: curve-dao-token, names: [curve dao, curve dao token], feed: "0xaebDA2c976cfd1eE1977Eac079B4382acb849325"}
+  "LDO": {id: lido-dao, names: [lido dao, lido], feed: "0xA43A34030088E6510FecCFb77E88ee5e7ed0fE64"}
+  "COMP": {id: compound-governance-token, names: [compound token], feed: "0xe7C53FFd03Eb6ceF7d208bC4C13446c76d1E5884"}
+  "SNX": {id: havven, names: [synthetix], feed: "0x054296f0D036b95531B4E14aFB578B80CFb41252"}
+  "SUSHI": {id: sushi, names: [sushiswap], feed: "0xb2A8BA74cbca38508BA1632761b56C897060147C"}
+  "YFI": {id: yearn-finance, names: [yearn finance, yearn], feed: "0x745Ab5b69E01E2BE1104Ca84937Bb71f96f5fB21"}
+  "PENDLE": {id: pendle, names: [pendle], feed: "0x66853E19d73c0F9301fe099c324A1E9726953433"}
+  "GMX": {id: gmx, names: [gmx], feed: "0xDB98056FecFff59D032aB628337A4887110df3dB"}
+  "ENA": {id: ethena, names: [ethena], feed: "0x9eE96caa9972c801058CAA8E23419fc6516FbF7e"}
+  "HYPE": {id: hyperliquid, names: [hyperliquid], feed: "0xf9ce4fE2F0EcE0362cb416844AE179a49591D567"}
+  "PEPE": {id: pepe, names: [pepe], feed: "0x02DEd5a7EDDA750E3Eb240b54437a54d57b74dBE"}
+  "SHIB": {id: shiba-inu, names: [shiba inu], feed: "0x0E278D14B4bf6429dDB0a1B353e2Ae8A4e128C93"}
+  "WIF": {id: dogwifcoin, names: [dogwifhat], feed: "0xF7Ee427318d2Bd0EEd3c63382D0d52Ad8A68f90D"}
+  "TRUMP": {id: official-trump, names: [official trump], feed: "0x373510BDa1ab7e873c731968f4D81B685f520E4B"}
+  "APE": {id: apecoin, names: [apecoin], feed: "0x221912ce795669f628c51c69b7d0873eDA9C03bB"}
+  "AXS": {id: axie-infinity, names: [axie infinity], feed: "0x5B58aA6E0651Ae311864876A55411F481aD86080"}
+  "GRT": {id: the-graph, names: [the graph], feed: "0x0F38D86FceF4955B705F35c9e41d1A16e0637c73"}
+  "STX": {id: blockstack, names: [stacks], feed: "0x3a9659C071dD3C37a8b1A2363409A8D41B2Feae3"}
+  "XTZ": {id: tezos, names: [tezos], feed: "0xf3451Fd5eddE08cDAE95A6233BaD69DE95552a61"}
+  "ZEC": {id: zcash, names: [zcash], feed: "0x21082CA28570f0ccfb089465bFaEfDc77b00D367"}
+  "XMR": {id: monero, names: [monero], feed: "0x8c76E8cab5ef3B410a318DDb82d83Ed47D7d2701"}
+  "TAO": {id: bittensor, names: [bittensor], feed: "0x6aCcBB82aF71B8a576B4C05D4aF92A83A035B991"}
+  "CRO": {id: crypto-com-chain, names: [cronos], feed: "0xea320E4d688B143A3bFBF1b4a5cc4B986fCa086c"}
+  "CAKE": {id: pancakeswap-token, names: [pancakeswap], feed: "0x256654437f1ADA8057684b18d742eFD14034C400"}
+  "XDC": {id: xdce-crowd-sale, names: [xdc network], feed: "0x3b9c34dC5B6BfC1dE896496aFCEf1ca705D0c762"}
+  "ORDI": {id: ordinals, names: [ordi], feed: "0x76998C22eEa325A11dc6971Cedcf533E9740F854"}
+  "RON": {id: ronin, names: [ronin], feed: "0x29D57534598BF8Adda2CC2FbDe4B7502387B8177"}
+  "1INCH": {id: "1inch", names: [], feed: "0x4bC735Ef24bf286983024CAd5D03f0738865Aaef"}
+  "WLFI": {id: world-liberty-financial, names: [world liberty financial], feed: "0x4b13Dd76De990Db9A2Dab58D35C2c02E5e3AE848"}
+  "PUMP": {id: pump-fun, names: [pump.fun], feed: "0x0C997958ccE7A0403AEA7E34d14bbaDA897B5bb3"}
+  "BERA": {id: berachain-bera, names: [berachain], feed: "0x4f861F14246229530a881D32C8d26D78b8c48BE6"}
+  "MORPHO": {id: morpho, names: [morpho], feed: "0x1E48733Eeee02468b674b69958b046EB6A0a7d94"}
+  "ZRO": {id: layerzero, names: [layerzero], feed: "0x1940fEd49cDBC397941f2D336eb4994D599e568B"}
+  "AERO": {id: aerodrome-finance, names: [aerodrome], feed: "0x0B2aB7AE5276F6f466f8e62953138B106dD19A63"}
+  "MNT": {id: mantle, names: [mantle], feed: "0x37DDEE84dE03d039e1Bf809b7a01EDd2c4665771"}
+  "AR": {id: arweave, names: [arweave], feed: "0x26DC0763135Db2EC0dC4563148AC57eB48Ed0BAd"}
+  "WBTC": {id: wrapped-bitcoin, names: [wrapped bitcoin, wrapped btc], feed: "0xd0C7101eACbB49F3deCcCc166d238410D6D46d57"}
+  "STETH": {id: staked-ether, names: [lido staked ether, staked ether, lido steth], feed: "0x07C5b924399cc23c24a95c8743DE4006a32b7f2a"}
+  "PAXG": {id: pax-gold, names: [pax gold], feed: "0x2BA975D4D7922cD264267Af16F3bD177F206FE3c"}
+  "USDT": {id: tether, names: [tether], feed: "0x3f3f5dF88dC9F13eac63DF89EC16ef6e7E25DdE7"}
+  "USDC": {id: usd-coin, names: [usd coin], feed: "0x50834F3163758fcC1Df9973b6e91f0F0F0434aD3"}
+  "DAI": {id: dai, names: [dai], feed: "0xc5C8E77B397E531B8EC06BFb0048328B30E9eCfB"}
+  "PYUSD": {id: paypal-usd, names: [paypal usd], feed: "0x3d50d699A812A0f66F36876DF47B2aE68e781736"}
+  "USDE": {id: ethena-usde, names: [ethena usde], feed: "0x88AC7Bca36567525A866138F03a6F6844868E0Bc"}
+  "FRAX": {id: frax, names: [], feed: "0x0809E3d38d1B4214958faf06D8b1B1a2b73f2ab8"}
+  "TRX": {id: tron, names: [tron]}
+  "BCH": {id: bitcoin-cash, names: [bitcoin cash]}
+  "ETC": {id: ethereum-classic, names: [ethereum classic]}
+  "XLM": {id: stellar, names: [stellar lumens, stellar]}
+  "HBAR": {id: hedera-hashgraph, names: [hedera]}
+  "ALGO": {id: algorand, names: [algorand]}
+  "FIL": {id: filecoin, names: [filecoin]}
+  "ICP": {id: internet-computer, names: [internet computer]}
+  "VET": {id: vechain, names: [vechain]}
+  "KAS": {id: kaspa, names: [kaspa]}
+  "INJ": {id: injective-protocol, names: [injective]}
+  "RENDER": {id: render-token, names: [render token]}
+  "FET": {id: fetch-ai, names: [fetch.ai]}
+  "JUP": {id: jupiter-exchange-solana, names: []}
+  "BONK": {id: bonk, names: [bonk]}
+  "FLOKI": {id: floki, names: [floki]}
+  "MANA": {id: decentraland, names: [decentraland]}
+  "SAND": {id: the-sandbox, names: [the sandbox]}
+  "IMX": {id: immutable-x, names: [immutable x, immutable]}
+  "QNT": {id: quant-network, names: []}
+  "OKB": {id: okb, names: [okb]}
+  "BGB": {id: bitget-token, names: []}
+  "WLD": {id: worldcoin-wld, names: [worldcoin]}
+  "JTO": {id: jito-governance-token, names: []}
+  "PYTH": {id: pyth-network, names: [pyth network]}
+  "XAUT": {id: tether-gold, names: [tether gold]}
+  "DASH": {id: dash, names: []}
+  "KCS": {id: kucoin-shares, names: []}
+  "FLR": {id: flare-networks, names: [flare network]}
+  "ONDO": {id: ondo-finance, names: [ondo finance]}
+  "VIRTUAL": {id: virtual-protocol, names: [virtuals protocol]}
+  "FARTCOIN": {id: fartcoin, names: [fartcoin]}
+  "NEO": {id: neo, names: []}
+  "IOTA": {id: iota, names: [iota]}
+  "THETA": {id: theta-token, names: [theta network]}
+  "CHZ": {id: chiliz, names: [chiliz]}
+  "ENS": {id: ethereum-name-service, names: [ethereum name service]}
+  "RUNE": {id: thorchain, names: [thorchain]}
+# Words for something other than the price: named in the reply as not given.
+not_given_words: [market cap, market capitalisation, market capitalization, trading volume, volume, circulating supply, all-time high, all time high, ath, all-time low, dominance, 24h change, 24-hour change, percent change, highest, lowest]

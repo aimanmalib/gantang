@@ -1,0 +1,110 @@
+version: '1'
+kind: miner
+slug: gantang-air-temp
+name: Gantang air-temp
+description: 'Air temperature now = the current value of a weather model that is fed with measurements, for the coordinates of the place, with the newest reading of the nearest weather station beside it; for a past day or hour the value of the historical analysis. Gives the value for the place itself rather than for an airport, and puts the nearest station''s dated reading and its distance beside it, so the gap can be seen. Sources: Open-Meteo (current conditions, historical analysis and place names of GeoNames), METAR station reports. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/air-temp
+  external_path: /m/air-temp
+  method: GET
+  description: 'The place is looked up in GeoNames through Open-Meteo. The temperature is Open-Meteo''s current value for those coordinates, 2 m above the ground: a weather model fed with measurements, renewed every 15 minutes. The latest METAR reading of the nearest station stands beside it. A past day or hour is read from the historical analysis.'
+  intents:
+  - WEATHER_CHECK_TEMPERATURE
+  params:
+    query:
+      required:
+      - name: location
+        type: string
+        intents:
+        - '*'
+        description: City or place name, or latitude,longitude
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - location
+  properties:
+    location:
+      type: string
+      description: City or place name, or latitude,longitude
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    temperature_c:
+      type: number
+      description: Current air temperature in {key}, in degrees Celsius
+intent_mapping:
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: /m/air-temp
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      location:
+        from: location
+    output:
+      temperature_c:
+        path: temperature_c
+semantics:
+  supported_intents:
+  - WEATHER_CHECK_TEMPERATURE
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

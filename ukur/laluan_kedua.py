@@ -10,7 +10,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 
-from ukur import laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_r
+from ukur import laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_5, laluan_kedua_r
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -760,7 +760,7 @@ PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-che
          "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
          "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value, "delivery-window": transit,
          "payment-id": payment, "sla-math": uptime, "hashprice": block_hashprice, "wallet-balance": held_balance, "mail-auth": mail_lookup,
-         "return-window": policy_days, "tvl": tvl} | laluan_kedua_3c.PATHS | laluan_kedua_r.PATHS
+         "return-window": policy_days, "tvl": tvl} | laluan_kedua_3c.PATHS | laluan_kedua_5.PATHS | laluan_kedua_r.PATHS
 
 
 def expected(service, recording, case):

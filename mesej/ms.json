@@ -139,6 +139,10 @@
    "title": "Kadar tukaran",
    "does": "Membaca kadar pertengahan pasaran dan membandingkannya dengan bank pusat."
   },
+  "coin-price": {
+   "title": "Harga syiling",
+   "does": "Membaca harga syiling daripada kontrak suapannya di sebelah senarai pasaran, sekarang atau pada hari lepas."
+  },
   "macro-print": {
    "title": "Angka ekonomi",
    "does": "Memberi angka sesebuah negara bagi satu tahun, bersama tarikh ia diterbitkan."
@@ -302,6 +306,10 @@
   "weather": {
    "title": "Cuaca",
    "does": "Meletakkan ramalan dua atau tiga agensi sebelah-menyebelah."
+  },
+  "air-temp": {
+   "title": "Suhu udara",
+   "does": "Memberi suhu sesuatu tempat sekarang, dengan bacaan stesen terdekat di sebelahnya."
   },
   "travel-disruption": {
    "title": "Gangguan perjalanan",

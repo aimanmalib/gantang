@@ -49,13 +49,6 @@ def this_hour(agencies, now):
     return (mean([value for value, _ in held]), [agency for _, agency in held]) if held else None
 
 
-async def quiet(task):
-    try:
-        return await task
-    except (SourceDown, TimeoutError, KeyError, TypeError, ValueError):  # one agency less, never no answer
-        return None
-
-
 async def answer(ask, client):
     text = ask.question
     name = ask.get("location") or (coords.group() if (coords := cuaca.COORDS.search(text)) else cuaca.place_name(text))
@@ -136,7 +129,7 @@ async def answer(ask, client):
 async def gather(client, place):
     """(Open-Meteo series, UTC offset, station observation, MET Norway series, NWS series); None for each one that could not be read."""
     nearest = asyncio.wait_for(cuaca.station(client, place), cuaca.settings()["station"]["wait_s"])
-    first, observed, norway, usa = await asyncio.gather(quiet(cuaca.open_meteo(client, place)), quiet(nearest), quiet(cuaca.met_norway(client, place)),
-                                                        quiet(cuaca.nws(client, place)) if place.country == "US" else asyncio.sleep(0))
+    first, observed, norway, usa = await asyncio.gather(cuaca.quiet(cuaca.open_meteo(client, place)), cuaca.quiet(nearest), cuaca.quiet(cuaca.met_norway(client, place)),
+                                                        cuaca.quiet(cuaca.nws(client, place)) if place.country == "US" else asyncio.sleep(0))
     main, offset = first or (None, None)
     return main, offset, observed, norway, usa

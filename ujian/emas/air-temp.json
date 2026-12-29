@@ -1,0 +1,15 @@
+[
+ {"id": "london-now", "params": {"question": "What is the current air temperature in London, in degrees Celsius?"}, "at": [51.50853, -0.12574], "expected": {"temperature_c": 11.3}},
+ {"id": "karachi-param-only", "params": {"location": "Karachi"}, "at": [24.8608, 67.0104], "expected": {"temperature_c": 17.2}},
+ {"id": "tokyo-now", "params": {"question": "What is the current air temperature in Tokyo, in degrees Celsius?", "location": "Tokyo"}, "at": [35.6895, 139.69171], "expected": {"temperature_c": 3.5}},
+ {"id": "nairobi", "params": {"question": "How warm is it in Nairobi right now?"}, "at": [-1.28333, 36.81667], "expected": {"temperature_c": 18.4}},
+ {"id": "chicago-fahrenheit", "edge": true, "params": {"question": "What is the temperature in Chicago now in Fahrenheit?"}, "at": [41.85003, -87.65005], "expected": {"temperature_c": 4.7}},
+ {"id": "paris-texas", "edge": true, "params": {"question": "Current temperature in Paris, Texas"}, "at": [33.66094, -95.55551], "expected": {"temperature_c": 12.2}},
+ {"id": "coordinates", "edge": true, "params": {"location": "-33.8678,151.2073"}, "at": [-33.8678, 151.2073], "expected": {"temperature_c": 25.1}},
+ {"id": "freezing", "params": {"question": "Is it below freezing in Helsinki?"}, "at": [60.16952, 24.93545], "expected": {"temperature_c": 2.7}},
+ {"id": "accent", "params": {"question": "What is the air temperature in Reykjavík at the moment?"}, "at": [64.13548, -21.89541], "expected": {"temperature_c": -3.2}},
+ {"id": "past-day", "params": {"question": "What was the temperature in Madrid on 14 March 2026?"}, "at": [40.4165, -3.70256], "day": "2026-03-14", "expected": {"temperature_c": 10.4}},
+ {"id": "past-hour", "params": {"question": "How warm was it in Rome on 2 August 2026 at 15:00?"}, "at": [41.89193, 12.51133], "day": "2026-08-02", "hour": 15, "expected": {"temperature_c": 33.0}},
+ {"id": "unknown-place", "edge": true, "params": {"location": "Qwzxtown Zz"}, "verdict": "insufficient_input"},
+ {"id": "tomorrow", "edge": true, "params": {"question": "What will the temperature be in Oslo tomorrow?"}, "verdict": "not_covered"}
+]

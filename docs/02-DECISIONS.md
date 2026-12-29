@@ -1086,3 +1086,20 @@ Menindih: D7, for questions that arrive through the Telegraph node. For direct c
 - **Who deletes it, and when.** This team, when the results of the event are recorded, at the latest on 31 January 2027. From that day nothing is kept, whatever the folder holds (`until`), and a scheduled job on the
   host removes the file that morning.
 - **Said in public in the same release.** The service contract and the page, in both languages.
+
+## D83. Two services for a coin's price and the air temperature now
+
+Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed. `weather` still does not claim it.
+
+- **Why these.** `CRYPTO_PRICE_USD` and `WEATHER_CHECK_TEMPERATURE` are scored by comparing one number, not by a judge of wording. The first joins set M; the second was in it. Sets K and A are unchanged.
+- **`coin-price`** reads the coin's Chainlink feed on Arbitrum One from the contract, and DefiLlama's open price list. The newer reading is the price and the other one is shown with its gap. A feed is written when the
+  price moves past a step or once a day, so on 29 December 2026 the XRP feed was 0.4 % behind the list while the BTC feed was seconds old. A mean would carry half of that delay, and "the newer one" can be checked by the caller.
+- **106 coins**, not the five the node asks about. A coin that is not in `config/syiling.yaml` is named as unknown; nothing is guessed from a similar symbol. Symbols that are ordinary words (LINK, NEAR, DOT) count in capitals only.
+- **`air-temp`** leads with the current value of a weather model for the coordinates of the place, and puts the nearest station beside it with its distance. The question names a city, and the station is often an airport well
+  outside it: at 17:45 UTC on 29 December the model gave 3.5 °C for Tokyo and the station at Haneda, 17 km away, 7 °C.
+- **What speaks against it.** The Japanese agency's own station in Tokyo read 5.6 °C at that time, 2.1 °C above the model. In a night like that one the model can be the worse of the two, so both are in the answer and a gap of more
+  than 2 °C lowers the confidence. In the node's epochs 291 to 304 the services that name Open-Meteo as their source averaged about 0.85.
+- **The reference of our own check changed with it.** It was a station for London and Tokyo and Open-Meteo for Karachi. Open-Meteo is now read by the service, so it can no longer check it, and the station in Tokyo would have failed
+  the limit of 2 °C that evening for the reason above. The reference is now the model of the Norwegian Meteorological Institute for all three. That is another model and not a measurement: it catches a wrong place, unit or hour, not an error
+  that both models share. Coins are checked against exchange pools on BNB Chain, which the service does not read.
+- **Beyond the question of the node.** Past days and hours, amounts, other currencies and yes or no against a limit are answered; forecasts, market value and humidity are refused by name.

@@ -17,17 +17,24 @@ guarded:
   document-seal: {document: "http://127.0.0.1/"}
 guard_tests: [ujian/test_pagar.py, ujian/test_pagar_3c.py]
 # Files that decide an answer. The release at the public address must have the same ones as the commit that is checked.
-answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/sumber.yaml, config/syarikat.yaml,
+answering_code: [app.py, teras, servis, config/servis.yaml, config/had.yaml, config/kata.yaml, config/matawang.yaml, config/syiling.yaml, config/sumber.yaml, config/syarikat.yaml,
                  config/token.yaml, config/nod.yaml, config/cuaca.yaml, config/sekatan.yaml, config/kodproduk.yaml, config/larian.yaml,
                  config/ci.yaml, config/ci-ayat.yaml, config/nama-cve.yaml, config/telemetri.yaml, config/bayaran.yaml, config/peruncit.yaml, config/peruncit-2.yaml, config/perjalanan.yaml, uv.lock]
-# Readings that no service uses (one exception, explained in ukur/rujukan.py), to check the fields the network scores as numbers.
+# Readings that no service uses (MET Norway excepted: weather reads it), to check the fields the network scores as numbers.
 reference:
   norges-bank: "https://data.norges-bank.no/api/data/EXR/B.USD+EUR+CAD+SEK+GBP+JPY.NOK.SP?format=csv&lastNObservations=1"
-  dwd-heathrow: "https://opendata.dwd.de/weather/weather_reports/poi/03772-BEOB.csv"
-  jma-time: "https://www.jma.go.jp/bosai/amedas/data/latest_time.txt"
-  jma-map: "https://www.jma.go.jp/bosai/amedas/data/map/{time}.json"
-  jma-tokyo: "44132"     # AMeDAS station number of Tokyo
-  karachi: "https://api.open-meteo.com/v1/forecast?latitude=24.861&longitude=67.01&current=temperature_2m"
+  met-norway: "https://api.met.no/weatherapi/locationforecast/2.0/compact"   # read by weather, not by air-temp
+  cities: {London: {lat: 51.509, lon: -0.126}, Karachi: {lat: 24.861, lon: 67.01}, Tokyo: {lat: 35.69, lon: 139.692}}
+  pancakeswap:           # [token on BNB Chain, fee of its deepest pool against USDT on 29 December 2026]; coin-price reads no exchange
+    rpc: "https://bsc-rpc.publicnode.com"
+    factory: "0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865"
+    usdt: "0x55d398326f99059fF775485246999027B3197955"
+    coins:
+      BTC: ["0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c", 500]
+      ETH: ["0x2170Ed0880ac9A755fd29B2688956BD959F933F8", 100]
+      SOL: ["0x570A5D26f7765Ecb712C0924E4De545B89fD43dF", 2500]
+      BNB: ["0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", 100]
+      XRP: ["0x1D2F0da169ceB9fC7B3144628dB156f3F6c60dBE", 2500]
   osv-vulns: "https://api.osv.dev/v1/vulns/{key}"   # the CVSS v3 vector of each CVE asked, scored by teras/cvss.py; cve-score reads the NVD and the CVE record instead
   circl-vulns: "https://vulnerability.circl.lu/api/vulnerability/{key}"   # for a CVE that OSV does not hold
   cleanbrowsing: "185.228.168.9"   # CleanBrowsing's security filter (DNS); url-lists and threat-ip ask Cloudflare and Quad9 instead

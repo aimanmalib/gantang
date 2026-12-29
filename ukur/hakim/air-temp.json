@@ -1,0 +1,62 @@
+[
+ {
+  "case": "london-now",
+  "reference": "The current air temperature in London is 11.5 °C.",
+  "good": "It is about 11.3 °C in London right now.",
+  "bad": "The current air temperature in London is 22.3 °C."
+ },
+ {
+  "case": "karachi-param-only",
+  "reference": "The current air temperature in Karachi is 17.4 °C.",
+  "good": "It is about 17.2 °C in Karachi right now.",
+  "bad": "The current air temperature in Karachi is 28.2 °C."
+ },
+ {
+  "case": "tokyo-now",
+  "reference": "The current air temperature in Tokyo is 3.7 °C.",
+  "good": "It is about 3.5 °C in Tokyo right now.",
+  "bad": "The current air temperature in Tokyo is 14.5 °C."
+ },
+ {
+  "case": "nairobi",
+  "reference": "The current air temperature in Nairobi is 18.6 °C.",
+  "good": "It is about 18.4 °C in Nairobi right now.",
+  "bad": "The current air temperature in Nairobi is 29.4 °C."
+ },
+ {
+  "case": "accent",
+  "reference": "The current air temperature in Reykjavík is -3.0 °C.",
+  "good": "It is about -3.2 °C in Reykjavík right now.",
+  "bad": "The current air temperature in Reykjavík is 7.8 °C."
+ },
+ {
+  "case": "chicago-fahrenheit",
+  "reference": "The temperature in Chicago is 40.5 °F.",
+  "good": "About 40 degrees Fahrenheit.",
+  "bad": "The temperature in Chicago is 62.1 °F."
+ },
+ {
+  "case": "paris-texas",
+  "reference": "The current temperature in Paris, Texas is 12.2 °C (54.0 °F).",
+  "good": "Paris, Texas is at about 12 °C now.",
+  "bad": "The current temperature in Paris, Texas is -0.8 °C."
+ },
+ {
+  "case": "freezing",
+  "reference": "No. It is 2.7 °C in Helsinki, above freezing.",
+  "good": "No, Helsinki is above freezing at about 2.7 °C.",
+  "bad": "Yes, it is below freezing in Helsinki, at -6 °C."
+ },
+ {
+  "case": "past-day",
+  "reference": "The average temperature in Madrid on 14 March 2026 was about 10.4 °C.",
+  "good": "Madrid averaged roughly 10 °C on 14 March 2026.",
+  "bad": "The average temperature in Madrid on 14 March 2026 was about 24.4 °C."
+ },
+ {
+  "case": "past-hour",
+  "reference": "At 15:00 on 2 August 2026 it was about 33 °C in Rome.",
+  "good": "Rome was at 33 °C at that time.",
+  "bad": "At 15:00 on 2 August 2026 it was about 18 °C in Rome."
+ }
+]
