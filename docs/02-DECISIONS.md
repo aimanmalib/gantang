@@ -1139,6 +1139,7 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   mean of two says little.
 - **One record.** `rekod/skor-nod.json` holds each mean with the scores behind it. The README, the page and `skor_epoch` in the inventory all read it, and a test is red when one of them differs. `python -m teras.inventori` writes it from the
   same reading as the states; `skrip/skor_nod.py` reads the scores alone.
+- **`slugs` in the record** gives the name under which the node lists each service. It is what goes into `{slug}` of `source`, so any mean can be looked up at the node from the record alone.
 - **`skor_epoch` in the inventory has a new form**: the mean, the number of epochs, the first and the last. It used to be the newest single score, which jumps between 0 and 1.
 - **The table is sorted by that mean**, of a service with several intents by the mean of its pairs. The node's order among services of other teams is not kept or shown.
 - `rekod/skor-epoch.json` stays as it is: it is the reading before the changes of D78 and D79.

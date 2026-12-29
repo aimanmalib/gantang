@@ -8,7 +8,7 @@ import pytest
 
 from skrip import readme, skor_nod
 from teras import inventori, katalog, laman, papan, skor
-from teras.tetapan import ROOT, intents_of, page
+from teras.tetapan import ROOT, intents_of, page, services
 
 CFG = inventori.settings()
 HELD = json.loads((ROOT / CFG["score_file"]).read_text(encoding="utf-8"))
@@ -34,11 +34,19 @@ def test_a_missing_epoch_is_left_out_and_is_not_a_zero():
 
 def test_a_pair_without_a_score_has_none():
     assert skor.summary([], 10) is None and skor.summary(rows({300: None}), 10) is None
-    miner = {"supported_intents": ["A", "B"], "validation": [{"intent_id": "C"}]}
-    held = skor.record([("one", miner, rows({300: 0.4}) + rows({300: 1}, "B") + rows({300: 1}, "Z")), ("two", {"supported_intents": ["A"]}, None)], CFG, "node", "now")
+    miner = {"slug": "team-one", "supported_intents": ["A", "B"], "validation": [{"intent_id": "C"}]}
+    first = ("one", miner, rows({300: 0.4}) + rows({300: 1}, "B") + rows({300: 1}, "Z"))
+    held = skor.record([first, ("two", {"slug": "team-two", "supported_intents": ["A"]}, None)], CFG, "node", "now")
     assert {intent: found and found["purata"] for intent, found in held["services"]["one"].items()} == {"A": 0.4, "B": 1, "C": None}
     assert held["services"]["two"] == {"A": None} and skor.of(held, "three", "A") is None and skor.of(held, "one", "Z") is None
+    assert held["slugs"] == {"one": "team-one", "two": "team-two"}
     assert "rank" not in json.dumps(held)
+
+
+def test_the_record_names_the_slug_under_which_the_node_lists_each_service():
+    registered = {entry["name"]: entry["slug"] for entry in services()}
+    assert set(HELD["slugs"]) == set(HELD["services"]) and "{slug}" in HELD["source"]
+    assert HELD["slugs"] == {name: registered[name] for name in HELD["services"]}
 
 
 def test_every_mean_of_the_record_is_the_mean_of_the_scores_beside_it():

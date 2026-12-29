@@ -22,8 +22,9 @@ def intents(miner):
 
 
 def record(read, cfg, node, read_at):
-    """The whole record from [(service, its registration at the node, its rows of /scores)]."""
+    """The whole record from [(service, its registration at the node, its rows of /scores)]. `slugs` fill the `{slug}` of `source`, so every mean can be looked up."""
     return {"read_at": read_at, "source": node + cfg["scores"], "newest": cfg["epochs"],
+            "slugs": {name: miner["slug"] for name, miner, _ in read},
             "services": {name: {intent: summary([row for row in rows or [] if row["intent_id"] == intent], cfg["epochs"]) for intent in intents(miner)}
                          for name, miner, rows in read}}
 

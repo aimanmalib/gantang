@@ -934,3 +934,5 @@
   60 of 60 when it was run again. The 10 of `ujian/test_deploy.py` passed.
 - Twenty-three faults were put into copies, one at a time, and every one turned the tests red.
 - The live page now counts 58 services, as the inventory does.
+- Added afterwards: the record names the slug of each of the 58 services at the node. Its `source` had a `{slug}` that nothing in the file filled in. The slugs were read from the node at 22:02 UTC; the scores, the README and the page are still
+  those of 21:17 UTC. The page does not use the slugs, so there was no release for this.
