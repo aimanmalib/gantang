@@ -874,3 +874,13 @@
 - Released as `643013986eb2` after 6,311 tests off the host and the 10 of `ujian/test_deploy.py`. Twelve faults were put into copies, one at a time, and each turned the tests red.
   WebKit showed no overflow at eight combinations of width, language and theme, from 320 to 1,440 pixels, at the public address.
 - No registration was updated.
+
+## 29 December 2026: questions that come through the node are kept, privately and for a limited time
+
+- **The mark.** The headers of the requests to our own container were watched for 80 minutes, with the names of the parameters and without their values. Between 16:09 and 16:27 UTC nineteen requests came in besides those of the monitor,
+  all from the address that the host name of the node resolves to; the ones read in full had the default User-Agent of a Go program. A request from outside with forged address headers arrived with its real address. So the mark is the address.
+- **The record** (D82): `teras/rakamnod.py`, `config/rakaman.yaml`, one writable folder in `deploy/compose.yml`. The contract and the page changed in the same release, because the old sentence was no longer true.
+- Released as `fc6422665162` at 16:38 UTC. The full run on that commit passed: 6,327 tests, and the 10 of `ujian/test_deploy.py` apart. The first record came at 16:41:33 UTC, three minutes later, with mode 0600. The direct calls of the release check, the page check and the monitor in between are not in it.
+- Fourteen faults were put into copies, one at a time, and each turned the tests red. The first round had shown one that did not: without the folder setting only a log line gave it away, and the test now looks for that line.
+- WebKit showed no overflow at eight combinations of width, language and theme, from 320 to 1,440 pixels, at the public address. `cve-score`, `fx-midrate` and `tls-cert` answer as before.
+- No service changed its answers and no registration was updated, so no score is expected to move by this.
