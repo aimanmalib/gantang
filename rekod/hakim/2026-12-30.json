@@ -659,97 +659,6 @@
    ]
   },
   {
-   "service": "fare-rules",
-   "judge": "adapter 2235",
-   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
-   "answers_sha256": "67cda108b06e55838821e392a3f129b6079ed99416e10800b372a7395f5b8e0d",
-   "load_s": 3.9,
-   "seconds_per_text": 1.12,
-   "cases": 13,
-   "passed": 13,
-   "good_above_bad": 13,
-   "rows": [
-    {
-     "case": "inside-24-hours",
-     "ours": 4.8324,
-     "good": 4.0387,
-     "bad": -3.8579
-    },
-    {
-     "case": "past-24-hours",
-     "ours": 4.9966,
-     "good": 4.9236,
-     "bad": -5.0685
-    },
-    {
-     "case": "too-close-to-departure",
-     "ours": 0.9735,
-     "good": 4.7093,
-     "bad": -5.3294
-    },
-    {
-     "case": "exactly-seven-days",
-     "ours": 4.9399,
-     "good": 3.1254,
-     "bad": -3.9026
-    },
-    {
-     "case": "refund-after-fee",
-     "ours": 5.0473,
-     "good": 5.0081,
-     "bad": -5.3347
-    },
-    {
-     "case": "cost-of-change",
-     "ours": 4.7569,
-     "good": 4.6758,
-     "bad": -4.1867
-    },
-    {
-     "case": "airline-cancelled",
-     "ours": 5.0162,
-     "good": 4.9931,
-     "bad": -3.8212
-    },
-    {
-     "case": "flight-moved",
-     "ours": 4.8381,
-     "good": 3.4653,
-     "bad": -4.8928
-    },
-    {
-     "case": "flexible",
-     "ours": 3.7492,
-     "good": 4.9506,
-     "bad": -4.7129
-    },
-    {
-     "case": "parameter-only",
-     "ours": 3.734,
-     "good": 3.9427,
-     "bad": -5.3382
-    },
-    {
-     "case": "late-change-by-the-schedule",
-     "ours": 0.2152,
-     "good": 2.5085,
-     "bad": -3.2318
-    },
-    {
-     "case": "half-comes-back",
-     "ours": 0.4588,
-     "good": 0.0842,
-     "bad": -4.3618
-    },
-    {
-     "case": "no-saturday-night",
-     "ours": 4.9508,
-     "good": 4.6988,
-     "bad": -4.766
-    }
-   ]
-  },
-  {
    "service": "wash-trading",
    "judge": "adapter 981",
    "adapter_hash": "079a82ca326244a568b0d3ba9fb6e2bd28c2dc61d8522dd019efed34b2410ee4",
@@ -934,6 +843,97 @@
      "ours": 1.9878,
      "good": -1.1091,
      "bad": -3.5392
+    }
+   ]
+  },
+  {
+   "service": "fare-rules",
+   "judge": "adapter 2235",
+   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
+   "answers_sha256": "d9fd7c6e24482bfbdc3b5c7f60208dd291a2b58515503938a91305fe1f11a2ff",
+   "load_s": 3.9,
+   "seconds_per_text": 1.15,
+   "cases": 13,
+   "passed": 13,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "inside-24-hours",
+     "ours": 4.8324,
+     "good": 4.0387,
+     "bad": -3.8579
+    },
+    {
+     "case": "past-24-hours",
+     "ours": 4.9966,
+     "good": 4.9236,
+     "bad": -5.0685
+    },
+    {
+     "case": "too-close-to-departure",
+     "ours": 0.9735,
+     "good": 4.7093,
+     "bad": -5.3294
+    },
+    {
+     "case": "exactly-seven-days",
+     "ours": 4.9399,
+     "good": 3.1254,
+     "bad": -3.9026
+    },
+    {
+     "case": "refund-after-fee",
+     "ours": 5.0473,
+     "good": 5.0081,
+     "bad": -5.3347
+    },
+    {
+     "case": "cost-of-change",
+     "ours": 4.7569,
+     "good": 4.6758,
+     "bad": -4.1867
+    },
+    {
+     "case": "airline-cancelled",
+     "ours": 5.0162,
+     "good": 4.9931,
+     "bad": -3.8212
+    },
+    {
+     "case": "flight-moved",
+     "ours": 4.8381,
+     "good": 3.4653,
+     "bad": -4.8928
+    },
+    {
+     "case": "flexible",
+     "ours": 3.7492,
+     "good": 4.9506,
+     "bad": -4.7129
+    },
+    {
+     "case": "parameter-only",
+     "ours": 3.734,
+     "good": 3.9427,
+     "bad": -5.3382
+    },
+    {
+     "case": "late-change-by-the-schedule",
+     "ours": 1.6644,
+     "good": 2.5085,
+     "bad": -3.2318
+    },
+    {
+     "case": "half-comes-back",
+     "ours": 3.7239,
+     "good": 0.0842,
+     "bad": -4.3618
+    },
+    {
+     "case": "no-saturday-night",
+     "ours": 4.9508,
+     "good": 4.6988,
+     "bad": -4.766
     }
    ]
   }
