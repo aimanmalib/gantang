@@ -60,6 +60,8 @@ def other_form(name):
 
 def place(text):
     """(country code, jurisdiction code, the words as written) or (None, None, None). US states give US-XX."""
+    if re.fullmatch(r"[A-Z]{2}", text.strip()) and text.strip() in {str(code) for code in settings()["countries"]}:   # the parameter holds the code: "NL"
+        return text.strip(), text.strip(), text.strip()
     found = []
     for code, names in settings()["countries"].items():
         for name in names:

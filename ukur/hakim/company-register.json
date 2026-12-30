@@ -58,5 +58,17 @@
   "reference": "トヨタ自動車株式会社 (registration 1803-01-018771) is an active company according to its LEI record.",
   "good": "Yes, トヨタ自動車株式会社 is active; its registry number is 1803-01-018771.",
   "bad": "No, トヨタ自動車株式会社 is dissolved and no longer active."
+ },
+ {
+  "case": "address-abroad",
+  "reference": "Yes, Ferrari N.V. is an active company under Dutch law, with its address in Maranello, Italy.",
+  "good": "Ferrari N.V. is active; it is registered in the Netherlands under number 64060977.",
+  "bad": "No, Ferrari N.V. is dissolved."
+ },
+ {
+  "case": "lei-and-status",
+  "reference": "The LEI of Siemens AG is W38RGI023J3WT1HWRP32, and the company is active.",
+  "good": "Siemens AG has the LEI W38RGI023J3WT1HWRP32 and its status is active.",
+  "bad": "The LEI of Siemens AG is 549300RIVY5EX8RCON76 and the company is inactive."
  }
 ]

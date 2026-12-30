@@ -2,20 +2,22 @@
 import ipaddress
 import re
 
-from teras import namadomain, senarai, tarikh
+from teras import namadomain, senarai, tarikh, telemetriip
 from teras.arah import asked, led, only_first, plain_lead
 from teras.balasan import missing, reply, unavailable
 from teras.pagar import is_public
 from teras.soalan import MONTH
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = ("An IP address is looked up in Feodo Tracker (botnet servers), Spamhaus DROP (hijacked and criminal networks, by CIDR block), blocklist.de "
           "(attacks reported in the last 24 hours), IPsum (how many public blocklists hold it) and the Tor exit list. A domain is looked up in "
           "Phishing.Database and in two filtering resolvers (Cloudflare 1.1.1.2 and Quad9). malicious = at least one threat list holds it. The Tor "
-          "exit list alone does not make an address malicious: many people share an exit.")
+          "exit list alone does not make an address malicious: many people share an exit. Evidence that the question gives itself (an abuse confidence, attack "
+          "counts, the return code of a DNS blocklist, a "
+          "published indicator with a conclusion) is weighed first, in the verdict words the question offers.")
 WHY_DISTINCT = "Names the lists that hold the address, the CIDR block and the number of attack reports, and keeps a Tor exit apart from a threat."
 EXAMPLE = "Is 185.220.101.4 a malicious IP address?"
-ADDRESS = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|(?=[0-9a-f:]*:[0-9a-f:]*:)[0-9a-f:]{3,39})(?![\w:]|\.\d)", re.I)
+ADDRESS = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)|(?=[0-9a-f:]*:[0-9a-f:]*:)[0-9a-f:]{3,39}(?![\w:]|\.\d))", re.I)
 OTHER = re.compile(r"\b(?:CVE-\d{4}-\d{4,}|[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64})\b", re.I)
 WAS = re.compile(r"\b(?:was|were|did|had|been|held|as of)\b", re.I)
 IS = re.compile(r"\W*(?:is|are|does|do|can|should)\b", re.I)
@@ -136,11 +138,24 @@ def report(question, what, rows, unread, notes, rule, today):
                  lists=senarai.table(rows), evidence=[item for row in rows for item in row.evidence], limitations=[*notes, NO_LIST])
 
 
+def given(value, told, kind):
+    """The reply for a question that brings its own evidence."""
+    text, bad = told
+    return reply(text, verdict=kind, method=METHOD, confidence="partial", fields={"malicious": bad if kind != "conclusion" else None}, indicator=value,
+                 **({"supported": bad} if kind == "conclusion" else {}), limitations=["Weighed from what the question states; the figures and quotations were not checked."])
+
+
 async def answer(ask, client):
     kind, value = subject(ask)
     if kind is None:
         return missing([f"an IP address or a domain ({value} is neither)" if value else "the IP address or domain"], EXAMPLE, METHOD)
     if kind == "ip":
+        if told := telemetriip.by_code(refanged(ask.question)):
+            return given(next(iter(others(ask.question, value)), value) if telemetriip.CODE.fullmatch(value) else value, told, "return_code")
+        if told := telemetriip.by_publication(ask.question, value):
+            return given(value, told, "conclusion")
+        if told := telemetriip.by_telemetry(ask.question, value):
+            return given(value, told, "telemetry")
         if not is_public(value):
             return reply(f"{value} is not a public address, so no public threat list covers it.", verdict="not_public", method=METHOD, confidence="computed",
                          fields={"malicious": None}, indicator=value, limitations=["Private and reserved ranges are used again in every network (RFC 6890)."])

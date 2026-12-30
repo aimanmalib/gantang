@@ -11,5 +11,9 @@
  {"id": "clean-domain", "params": {"question": "Is example.com reported as malicious?"}, "host": "example.com", "expected": {"malicious": false, "lists_flagging": 0}},
  {"id": "just-outside-the-block", "params": {"indicator": "1.10.32.0"}, "address": "1.10.32.0", "edge": true, "expected": {"malicious": false, "lists_flagging": 0}},
  {"id": "private-address", "params": {"question": "Is 192.168.1.10 malicious?"}, "verdict": "not_public", "edge": true},
- {"id": "a-hash", "params": {"indicator": "44d88612fea8a8f36de82e1278abb02f"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "a-hash", "params": {"indicator": "44d88612fea8a8f36de82e1278abb02f"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "telemetry-with-verdict-words", "params": {"question": "Rate the IP 45.142.193.77 from this telemetry: 91% AbuseIPDB confidence, 312 SSH login attempts. Verdict: BENIGN, HIGH_RISK, INTERNAL_PRIVATE or RESERVED_BOGON."}, "verdict": "telemetry", "edge": true},
+ {"id": "blocklist-return-code", "params": {"question": "Our mail gateway got 127.0.0.4 back from zen.spamhaus.org for 45.142.193.77. What does that return code say about the reputation of the address?"}, "verdict": "return_code", "edge": true},
+ {"id": "conclusion-inside-the-bulletin", "params": {"question": "A CERT bulletin of 4 March 2024 (CERTFR-2024-CTI-003) lists the ip-dst indicator 45.142.193.77. Conclusion under review: the address was historically associated with the campaign and may warrant investigation."}, "verdict": "conclusion", "edge": true},
+ {"id": "conclusion-too-far", "params": {"question": "A CERT bulletin of 4 March 2024 (CERTFR-2024-CTI-003) lists the ip-dst indicator 45.142.193.77. Conclusion under review: a match in our logs is conclusive proof that we were compromised."}, "verdict": "conclusion", "edge": true}
 ]

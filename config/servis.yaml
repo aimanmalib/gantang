@@ -65,7 +65,7 @@ servis:
     later: []
     asks_opposite: [broken, 'breaks?', '(?:did|has|have|was|were|is|are|do|does) (?:[\w-]+ ){1,5}?(?<!pass or )(?<!passed or )(?<!pass or a )fail\w*', 'bugs?', 'bugg?y', wrong, 'errors?', 'regress\w*', still, 'not', '\w+n''t', 'block\w*']
     options: {keep_spacing: true, apply_fuzz_lines: 3}  # diffs keep their indentation; a hunk may sit 3 lines from where its header says
-    compute: "The recorded CI result of a public run, commit or pull request, or the results in the question combined failure-first; a diff's hunks, fit and syntax; no code is run"
+    compute: "The recorded CI result of a public run, commit or pull request, or the results in the question combined failure-first; a diff's hunks, fit and syntax; answered in the verdict words the question offers; no code is run"
     sources: "GitHub REST API, GitLab.com REST API, or results and diff written in the question"
   - name: test-regression
     module: test_regression
@@ -1209,7 +1209,7 @@ servis:
     options:
       own_lists: {feodo: 'feodo', spamhaus-drop: 'spamhaus', blocklist-de: 'blocklist\.de', ipsum: 'ipsum', phishing-database: 'phishing\.?\s?database', quad9: 'quad9', cloudflare-filter: 'cloudflare(?=.{0,20}(?:filter|block|list|malware))'}
       other_lists: [AbuseIPDB, VirusTotal, Spamhaus SBL, Spamhaus XBL, Spamhaus PBL, Spamhaus ZEN, SpamCop, SORBS, Barracuda, Cisco Talos, GreyNoise, AlienVault, FireHOL, DShield, URLhaus, ThreatFox, OpenPhish, PhishTank]   # asked by name, not read
-    compute: "which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers"
+    compute: "which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers; telemetry, blocklist return codes and published indicators in the question are weighed as given"
     sources: "Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9"
   - name: coin-price
     module: coin_price
@@ -1416,7 +1416,7 @@ rizab:
       source_max: 60000
       chain_ids: {ethereum: 1, polygon: 137, base: 8453, arbitrum: 42161}
       powers: '(?i)(?:_?mint|issue|pause|unpause|upgrade\w*|blacklist|addBlackList|removeBlackList|destroyBlackFunds|freeze\w*|setOwner|transferOwnership|setFee\w*|setParams|setTax\w*|changeAdmin|deprecate|configureMinter|updateMasterMinter|rescue\w*|sweep\w*|withdrawAll|emergency\w*)$'
-    compute: "eleven rules on Solidity source with SWC numbers and lines; for an address: published source, compiler, proxy, owner and privileged functions; a weakness told in words is found in a fixed table"
+    compute: "rules on Solidity source (reentrancy, access, oracle, replay, slippage and more) with SWC numbers, lines and a repair for each finding; for an address: published source, compiler, proxy, owner and privileged functions; a weakness told in words is found in a fixed table"
     sources: "source in the question; public RPC of Ethereum, Polygon, Base and Arbitrum; Sourcify"
   - name: vessel-position
     module: vessel_position

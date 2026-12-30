@@ -1,0 +1,94 @@
+version: '1'
+kind: miner
+slug: gantang-threat-ip
+name: Gantang threat-ip
+description: 'Which lists hold the address (exact, or inside a CIDR block), how many attacks were reported in 24 hours, how many public blocklists carry it; a Tor exit alone is not malicious; domains through Phishing.Database and two filtering resolvers; telemetry, blocklist return codes and published indicators in the question are weighed as given. Names the lists that hold the address, the CIDR block and the number of attack reports, and keeps a Tor exit apart from a threat. Sources: Feodo Tracker, Spamhaus DROP, blocklist.de, IPsum, Tor exit list; Phishing.Database, Cloudflare 1.1.1.2, Quad9. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/threat-ip
+  external_path: /m/threat-ip
+  method: GET
+  description: 'An IP address is looked up in Feodo Tracker (botnet servers), Spamhaus DROP (hijacked and criminal networks, by CIDR block), blocklist.de (attacks reported in the last 24 hours), IPsum (how many public blocklists hold it) and the Tor exit list. A domain is looked up in Phishing.Database and in two filtering resolvers (Cloudflare 1.1.1.2 and Quad9). malicious = at least one threat list holds it. The Tor exit list alone does not make an address malicious: many people share an exit. Evidence that the question gives itself (an abuse confidence, attack counts, the return code of a DNS blocklist, a published indicator with a conclusion) is weighed first, in the verdict words the question offers.'
+  intents:
+  - THREAT_IP_REPUTATION_GENERAL
+  params:
+    query:
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+    verdict:
+      type: string
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+intent_mapping:
+  THREAT_IP_REPUTATION_GENERAL:
+    endpoint: /m/threat-ip
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+    output:
+      verdict:
+        path: verdict
+      answer:
+        path: answer
+semantics:
+  supported_intents:
+  - THREAT_IP_REPUTATION_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

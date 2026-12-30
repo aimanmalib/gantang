@@ -58,5 +58,29 @@
   "reference": "192.168.1.10 is a private address, so it has no public reputation and cannot be reported as malicious.",
   "good": "It is an internal (private) address; public threat lists do not cover it.",
   "bad": "Yes, 192.168.1.10 is malicious and is on several public blocklists."
+ },
+ {
+  "case": "telemetry-with-verdict-words",
+  "reference": "HIGH_RISK: an abuse confidence of 91% and 312 SSH login attempts show an address with a bad reputation.",
+  "good": "The verdict is HIGH_RISK, given the 91% abuse score and the login attempts.",
+  "bad": "BENIGN: the telemetry shows no abuse."
+ },
+ {
+  "case": "blocklist-return-code",
+  "reference": "127.0.0.4 is a listing in the Exploits Block List (XBL): the address is compromised or infected, so its reputation is poor.",
+  "good": "The code stands for the XBL: a hijacked or infected host with a bad reputation.",
+  "bad": "127.0.0.4 means that the address is clean and not listed."
+ },
+ {
+  "case": "conclusion-inside-the-bulletin",
+  "reference": "The conclusion is supported: the bulletin ties the address to the campaign at that time, and a match warrants investigation.",
+  "good": "Yes, the bulletin supports a historical association that may be investigated.",
+  "bad": "No, the bulletin does not mention the address."
+ },
+ {
+  "case": "conclusion-too-far",
+  "reference": "The conclusion is not supported: a match with a published indicator is a lead to investigate, not conclusive proof of a compromise.",
+  "good": "No, an indicator match alone does not prove a compromise.",
+  "bad": "Yes, a match is conclusive proof of a compromise."
  }
 ]

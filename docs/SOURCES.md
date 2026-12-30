@@ -119,6 +119,9 @@ anyone to read; the address goes through the same guard (public addresses, ports
 | `blocklist-de` | blocklist.de, `api.blocklist.de` | [API page](https://www.blocklist.de/en/api.html) | "To query an IP, there is no apikey needed!" | One address per question, kept for 15 minutes |
 | `rdap-bootstrap` | IANA, `data.iana.org/rdap/dns.json` | [Licensing terms](https://www.iana.org/help/licensing-terms) | The protocol registries are under CC0 | Read once a day, to find the registry of a top-level domain |
 
+**Return codes of a DNS blocklist** (`threat-ip`): `config/dnsbl.yaml` holds the meaning of the nine codes that Spamhaus publishes in its
+[DNSBL usage FAQ](https://www.spamhaus.org/faqs/dnsbl-usage/) (read on 30 December 2026). The blocklist itself is not queried.
+
 **Files the caller links to** (`document-seal`) are read once, to hash them, through the same guard: public addresses, ports 80 and 443, at most 1 MB and three redirects.
 Nothing of the file is kept but its hash in the answer.
 

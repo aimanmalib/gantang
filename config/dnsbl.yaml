@@ -1,0 +1,22 @@
+# threat-ip: what a reply of a DNS blocklist means. The return codes are those Spamhaus publishes for ZEN (docs/SOURCES.md); no query is sent.
+zone: '\bspamhaus\b|\bzen\b|\bdnsbl\b|\bblock\s?list\b|\breturn\s+codes?\b'
+codes:
+  127.0.0.2: {list: the Spamhaus Block List (SBL), bad: true, says: "it is under the control of spammers or used for spam and other malicious activity"}
+  127.0.0.3: {list: the CSS part of the Spamhaus Block List, bad: true, says: "it was found automatically as a sender of low-reputation or snowshoe spam"}
+  127.0.0.4: {list: the Exploits Block List (XBL), bad: true, says: "it is infected or hijacked, for example by malware, a bot or an open proxy"}
+  127.0.0.9: {list: Spamhaus DROP, bad: true, says: "its network is hijacked or leased by criminals, and its traffic should be dropped"}
+  127.0.0.10: {list: "the Policy Block List (PBL), kept by the internet provider", bad: false, says: "it is an end-user address that should not send mail directly; that is a policy and no sign of abuse"}
+  127.0.0.11: {list: "the Policy Block List (PBL), kept by Spamhaus", bad: false, says: "it is an end-user address that should not send mail directly; that is a policy and no sign of abuse"}
+  127.255.255.252: {list: null, bad: null, says: "the name of the blocklist was typed wrongly"}
+  127.255.255.254: {list: null, bad: null, says: "the query came through a public resolver, which is refused"}
+  127.255.255.255: {list: null, bad: null, says: "too many queries were sent"}
+# The verdict words a question offers, by what they mean.
+words:
+  bad: [HIGH_RISK, HIGH RISK, MALICIOUS, SUSPICIOUS, BLOCK, BAD, DANGEROUS]
+  good: [BENIGN, LOW_RISK, LOW RISK, CLEAN, SAFE, ALLOW, GOOD, HARMLESS]
+  private: [INTERNAL_PRIVATE, PRIVATE, INTERNAL]
+  reserved: [RESERVED_BOGON, BOGON, RESERVED]
+confidence_bad: 50        # an abuse confidence in percent from here on counts as bad
+# Words of a conclusion that goes further than a published indicator can, and words of one that stays inside it.
+beyond: '\bconclusive\w*|\bprov(?:es?|en|ing)\b|\bproof\b|\bdefinitive\w*|\bcertain(?:ly|ty)?\b|\bguarantee\w*|\balways\b|\b(?:today|current(?:ly)?|still|now)\b|\bpresent[- ]day\b|\bwithout (?:a |any )?(?:separate |further |additional )?(?:confirmation|investigation|verification|check)|\bevery\b|\bguilty\b|\bowner\b|\bresponsible\b|\bnever\b'
+within: '\bhistoric\w*|\bassociat\w+|\bpotential\w*|\bpossibl\w+|\bmay\b|\bmight\b|\breported\b|\blisted\b|\blinked\b|\bpublished\b|\bat th(?:e|at) time\b|\bindicat\w+|\bwarrants? (?:an? )?(?:investigation|check)\w*|\bshould be investigated\b'

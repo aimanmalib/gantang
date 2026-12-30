@@ -12,5 +12,8 @@
  {"id": "leading-words-and-long-suffix", "params": {"question": "Registration status of Siemens Aktiengesellschaft in Germany"}, "lei": "W38RGI023J3WT1HWRP32", "expected": {"active": true, "registration_id": "HRB 6684", "legal_name": "Siemens Aktiengesellschaft"}},
  {"id": "accented-name", "edge": true, "params": {"company": "Nestle S.A.", "jurisdiction": "Switzerland"}, "lei": "KY37LUS27QQX7BB93L28", "expected": {"active": true, "registration_id": "CHE-105.909.036", "legal_name": "NESTLÉ S.A."}},
  {"id": "unknown-company", "edge": true, "params": {"company": "Zzyzx Quantum Pickle Holdings Ltd", "jurisdiction": "United Kingdom"}, "verdict": "not_found"},
- {"id": "unknown-jurisdiction", "edge": true, "params": {"company": "Apple Inc.", "jurisdiction": "Atlantis"}, "verdict": "insufficient_input"}
+ {"id": "unknown-jurisdiction", "edge": true, "params": {"company": "Apple Inc.", "jurisdiction": "Atlantis"}, "verdict": "insufficient_input"},
+ {"id": "address-abroad", "edge": true, "params": {"question": "Is Ferrari N.V., domiciled in the Netherlands, active?", "company": "Ferrari N.V.", "jurisdiction": "Netherlands"}, "lei": "549300RIVY5EX8RCON76", "expected": {"active": true, "registration_id": "64060977", "legal_name": "FERRARI N.V."}},
+ {"id": "country-code", "edge": true, "params": {"company": "ASML Holding N.V.", "jurisdiction": "NL"}, "lei": "724500Y6DUVHQD6OXN27", "expected": {"active": true, "registration_id": "17085815", "legal_name": "ASML Holding N.V."}},
+ {"id": "lei-and-status", "edge": true, "params": {"question": "What is the Legal Entity Identifier (LEI) of Siemens AG in Germany and is it active?", "company": "Siemens AG", "jurisdiction": "Germany"}, "lei": "W38RGI023J3WT1HWRP32", "expected": {"active": true, "registration_id": "HRB 6684", "legal_name": "Siemens Aktiengesellschaft"}}
 ]
