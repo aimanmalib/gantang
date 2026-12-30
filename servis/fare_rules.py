@@ -2,17 +2,19 @@
 
 import re
 
-from teras import arah, tambang
+from teras import arah, tambang, tambangkata
 from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
 
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 METHOD = (
     "The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR "
     "259.5(b)(4), a booking "
     "made at least 7 days before departure can be cancelled without penalty (or held unpaid) for 24 hours; and 14 CFR part 260, a refund is due when "
     "the airline cancels or significantly changes the flight and the passenger does not travel. Refund = fare − fee; cost of a change = fee + fare difference. "
+    "A fee schedule by days before departure, an advance purchase and a minimum or maximum stay are applied to the dates in the question. "
+    "A flight that the airline cancelled is also refunded under article 8 of Regulation (EC) 261/2004 when it leaves from the European Union. "
     "When only a fare name is given, the usual meaning of that name is stated as such."
 )
 WHY_DISTINCT = "Combines the ticket's own conditions with the US 24-hour rule and refund rule, computes what is left after the fee, and says which rule decided."
@@ -59,11 +61,29 @@ def decide(found, rule):
             "partial",
             "refund_url",
         )
+    if airline and found["cancelled"] and not found["us"]:
+        return (
+            True,
+            f"Yes, the airline must refund the full fare: {airline.replace('the airline', 'it')}, and a passenger who declines another flight gets the money back "
+            f"even on a non-refundable ticket "
+            "(United States: 14 CFR part 260, for flights to, from or within the country; European Union: article 8 of Regulation (EC) 261/2004, for flights that "
+            "leave from it).",
+            sure,
+            "refund_url",
+        )
     if airline:
         return (
             True,
             f"Yes, a full refund is due{where}: {airline}, and US rules (14 CFR part 260) then give a refund even on a non-refundable ticket if you do not travel or "
             f"accept another flight.",
+            sure,
+            "refund_url",
+        )
+    if found["moved_h"] and found["refundable"] is False:
+        return (
+            False,
+            f"No, a refund is not due by right: the airline moved the flight by {found['moved_h']:g} hours, and US rules (14 CFR part 260) give one from {limit} hours "
+            f"on {'an international' if found.get('international') else 'a domestic'} itinerary; the fare itself is non-refundable.",
             sure,
             "refund_url",
         )
@@ -107,10 +127,36 @@ def decide(found, rule):
     return None, "It cannot be told whether the fare is refundable: the question gives no refund condition.", "partial", None
 
 
+def from_rule(ask, today, found):
+    """The reply when a schedule of days, an advance purchase, a length of stay or a bare fare code decides the question; None when none of them does."""
+    basis, taken = tambang.BASIS.search(ask.question), "The rules are taken as the question states them; the airline's published conditions are not looked up."
+    if found["cancelled"] or found["moved_h"]:
+        return None
+    if held := tambangkata.by_schedule(ask.question, today):
+        change = held["kind"] == "change"
+        back = None if change or held["fee"] is None or held["fare"] is None else held["fee"] < held["fare"]
+        return reply(f"{held['answer']}.", method=METHOD, confidence="computed", verdict={True: "refundable", False: "non_refundable", None: "unknown"}[back],
+                     fields={"fare": ask.get("fare") or "the fare in the question", "refundable": back, "change_fee": held["fee"] if change else None,
+                             "rules": [f"{held['kind']} fee by days before departure"]},
+                     currency=held["currency"] or None, fare_amount=held["fare"], refund_amount=held["back"], change_cost=held["cost"],
+                     cancellation_fee=None if change else held["fee"], limitations=[taken])
+    if kept := tambangkata.by_conditions(ask.question, today):
+        return reply(f"{kept[1]}.", method=METHOD, confidence="computed", verdict="fare_rule_met" if kept[0] else "fare_rule_broken",
+                     fields={"fare": ask.get("fare") or "the fare in the question", "refundable": None, "change_fee": None, "rules": [kept[1]]}, limitations=[taken])
+    if basis and found["refundable"] is None and not found["amounts"] and found["since"] is None and not found["usual"]:
+        code = basis[1].upper()
+        return reply(f"{tambangkata.bare_code(ask.question, code)}.", method=METHOD, confidence="partial", verdict="unknown",
+                     fields={"fare": ask.get("fare") or code, "refundable": None, "change_fee": None, "rules": []},
+                     limitations=["Fare notes are filed by the airlines and are not public; nothing is guessed from the letters of a code."])
+    return None
+
+
 async def answer(ask, client):
     rule = ask.options
     text = ". ".join(part for part in (ask.get("fare"), ask.question) if part)
     found = tambang.understand(text, client.now().date(), rule)
+    if settled := from_rule(ask, client.now().date(), found):
+        return settled
     found["international"] = bool(tambang.NOTICED.search(text))
     amounts, currency = found["amounts"], found["currency"]
     if "cancel_fee" not in amounts and "fare" in amounts and (share := tambang.penalty_share(text)) is not None:

@@ -79,7 +79,7 @@ SUBJECT = re.compile(
     r"\b(?:[A-Z][\w-]+\s+){0,3}(?:[Bb]asic|[Ee]conomy|[Bb]usiness|[Ff]irst|[Ff]lex\w*|[Ss]aver|[Ll]ight|[Aa]nytime|[Rr]efundable|[Nn]on-?refundable)(?:\s+(?:[Ee]conomy"
     r"|[Cc]lass|[Ff]lex|[Ll]ight|[Ss]aver|[Ff]are|[Tt]icket))*"
 )
-BASIS = re.compile(r"\bfare\s+basis(?:\s+code)?\s*(?:is|of|:)?\s*([A-Z][A-Z0-9]{2,14})\b", re.I)
+BASIS = re.compile(r"\bfare\s+basis(?:\s+code)?\s*(?:is|of|:)?\s*[`'\"‘“]?([A-Z][A-Z0-9]{2,14})\b", re.I)
 
 
 def hours(match):

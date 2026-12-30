@@ -48,7 +48,18 @@ PARTS = [   # the part of the volume that a sentence gives in figures: (pattern,
 ]
 BOTH = re.compile(r"\b(?:both|between|each other|itself|themselves|self[- ]?trad\w+)\b", re.I)   # the owner stands on the two sides of one trade, not only on one
 PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%\s+of\s+(?:the\s+|all\s+)?(?:\w+\s+)?volume\b", re.I)
-SCALE = {"k": 10**3, "thousand": 10**3, "m": 10**6, "million": 10**6, "billion": 10**9}
+LOOPED = any_of(   # words for volume that went round
+    r"circular(?:ly)?\b", r"(?:in\s+)?(?:closed\s+)?loops?\b", r"round[- ]?trip\w*", r"self[- ]?trad\w+", r"(?:match\w*|fill\w*|trad\w+\s+with)\s+(?:their|its)\s+own\b",
+    r"(?:with|to)\s+(?:itself|themselves)\b", r"back[- ]and[- ]forth\b", r"wash[- ]trad\w+")
+OWNED = any_of(   # accounts that belong together: their volume went round only when they stand on both sides of it
+    rf"(?:affiliated|linked|related|connected|colluding|clustered|commonly\s+(?:owned|controlled))\s+{WALLET}\b",
+    rf"{WALLET}\s+(?:that\s+(?:are|were)\s+)?funded\s+(?:by|from)\s+(?:the\s+same|one|a\s+single|a\s+common)\b",
+    r"(?:controlled|owned|operated)\s+by\s+(?:the\s+same|one|a\s+single)\b")
+AMONG = re.compile(r"\b(?:between|among(?:st)?|within|each\s+other|both\s+sides)\b", re.I)
+SUM = re.compile(r"(?P<sign>[$€£])?\s?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(?P<scale>k|m|bn?|thousand|million|billion)?\b(?:\s?(?P<unit>USD[CT]?|ETH"
+                 r"|WETH|BTC|SOL|DAI|EUR|BNB)\b)?(?!\s*(?:%|[-\w]*trades?\b|sales?\b|wallets?\b|minutes?|hours?|h\b))", re.I)
+NOT_VOLUME = re.compile(r"\b(?:liquidity|median|average|mean|price|market\s+cap\w*|tvl|reserves?|fees?|largest|smallest)\b[^.;,\d]{0,25}$", re.I)
+SCALE = {"b": 10**9, "bn": 10**9, "k": 10**3, "thousand": 10**3, "m": 10**6, "million": 10**6, "billion": 10**9}
 
 
 def part(text):
@@ -65,6 +76,55 @@ def part(text):
         if (m := PERCENT.search(piece)) and 0 < Decimal(m[1]) <= 100:
             return Decimal(m[1]), None, None
     return None
+
+
+def looped(text):
+    """(share in percent, part, total) of the volume that the question itself says went round; None when it gives no such figures.
+    There must be two amounts of volume, the smaller one in a clause that says so, or one percentage in such a clause."""
+    text = re.sub(r"\([^()]*\)", lambda m: " " * len(m[0]), text)
+    said = [(a, b) for a, b in sentences(text) if not text[a:b].rstrip().endswith("?")]
+    amounts = {}
+    for a, b in said:
+        for m in SUM.finditer(text, a, b):
+            if (m["sign"] or m["unit"]) and not NOT_VOLUME.search(text[a:m.start()]):
+                amounts.setdefault(Decimal(m["n"].replace(",", "")) * SCALE.get((m["scale"] or "").lower(), 1), []).append((m.start(), m.end(), a, b))
+    top = max(amounts, default=None)
+
+    def marked(start, end, a, b, share=False):
+        """The sign stands in the same clause: after the amount up to the end of the sentence or the next amount, or just before it."""
+        others = [s for places in amounts.values() for s, *_ in places if s > end]
+        after = text[end:b if share else min([b, *others])]
+        before = re.split(r"[,;]\s", text[a:start])[-1]
+        for form in (LOOPED, OWNED) if AMONG.search(text, a, b) else (LOOPED,):
+            for piece in (after, before):
+                if sign := form.search(piece):
+                    return not NOT.search(piece[:sign.start()])
+        return False
+
+    parts = [value for value, places in amounts.items() if value != top and any(marked(*place) for place in places)]
+    if len(parts) == 1 and len(amounts) == 2:
+        return parts[0] * 100 / top, parts[0], top
+    shares = {Decimal(m[1]) for a, b in said if "volume" in text[a:b].lower() for m in re.finditer(r"(\d{1,3}(?:\.\d+)?)\s?%\s+of\b", text[a:b])
+              if not SHARE.search(text[a:b]) and marked(a + m.start(), a + m.end(), a, b, True)}
+    if len(shares) == 1 and not parts and (share := shares.pop()) <= 100:
+        return share, None, None
+    return None
+
+
+MEMBER = re.compile(r"(?<![\w-])(?P<name>[A-Z][\w-]{0,20})\s*(?:=|:|is)\s*(?:0x[0-9a-fA-F]{4,40}\s*)?\((?P<said>[^()]*)\)")
+CLUSTER = re.compile(rf"\b(?P<kind>{WALLET})\s+(?P<names>[A-Z][\w-]{{0,20}}(?:\s*(?:,\s*and|,|and|&)\s*[A-Z][\w-]{{0,20}})+)\b(?P<said>[^.?]*)", re.I)
+TIED = any_of(r"affiliated\b", r"linked\b", r"related\b", r"one\s+(?:\w+\s+)?cluster\b", r"same\s+(?:owner|entity|person|cluster"
+    r"|deployer)\b", r"funded\s+(?:by|from)\s+(?:the\s+same|one|a\s+single|deployer)\b",
+              r"controlled\s+by\s+(?:the\s+same|one|a\s+single)\b", r"ring\s+wallet\b")
+
+
+def cluster(text, parties):
+    """The parties of the trades that the question says belong together: "A = 0x… (relay, affiliated)" or "wallets A, B and C were all funded from one deployer"."""
+    told = {m["name"] for m in MEMBER.finditer(text) if (sign := TIED.search(m["said"])) and not NOT.search(m["said"][:sign.start()])}
+    for m in CLUSTER.finditer(text):
+        if (sign := TIED.search(m["said"])) and not NOT.search(m["said"][:sign.start()]):
+            told |= set(re.findall(r"[A-Z][\w-]{0,20}", m["names"]))
+    return sorted(told & set(parties))
 
 
 def stated(text, share_pct):

@@ -71,6 +71,8 @@ def packages(text, rule):
             guessed = not named and re.search(r"\(\s*v?\d", match[0])   # "build (1.2.3)" is a package only when the question names an ecosystem
             if not guessed and version.rstrip(SENTENCE_END) not in read and name.lower() not in rule["not_packages"]:
                 found.append((match.start(), Package(name, version.rstrip(SENTENCE_END), named, match[0].rstrip(SENTENCE_END))))
+    sure = {(item.name.lower(), item.version) for _, item in found if item.ecosystem}   # "django==4.2.0" and later "Django 4.2.0": one package
+    found = [(at, item) for at, item in found if item.ecosystem or (item.name.lower(), item.version) not in sure]
     unique = list({(item.name.lower(), item.version, item.ecosystem): item for _, item in sorted(found, key=lambda pair: pair[0])}.values())
     return unique[: rule["max_packages"]], unique[rule["max_packages"] :]
 

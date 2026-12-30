@@ -11,7 +11,7 @@ servis:
     later: []
     asks_opposite: ['mis-?match\w*', 'discrepan\w*', 'differ\w*', 'variances?', wrong, 'errors?', 'exceptions?', 'problems?', 'issues?', 'over-?(?:bill|charg|paid|pay)\w*', 'under-?(?:bill|charg|paid|pay)\w*',
                     'short\w*', missing, unmatched, unreconciled, 'dup\w*', 'gaps?', 'off', 'disput\w*', 'reject\w*', 'hold', 'held', 'block\w*', 'not', '\w+n''t']
-    compute: "three-way match of invoice, order and goods received against the ledger, with every difference valued and explained"
+    compute: "three-way match of invoice, order and goods received against the ledger, with every difference valued and explained; itemised lines worked out one by one, tax included"
     sources: "figures in the question"
   - name: fx-midrate
     module: fx_midrate
@@ -188,7 +188,7 @@ servis:
       not_parties: [The, Then, And, Later, After, Next, Finally, Also, First, Second, Third, Is, Was, Does, Do, Did, In, On, At, It, This, That, We, They, He,
                     She, Trade, Trades, Transfer, Check, Detect, When, While, If, Yesterday, Today, January, February, March, April, May, June, July,
                     August, September, October, November, December, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]  # capitalised words that open a sentence and are never a party
-    compute: "circular share of the volume: self-trades, two-party round trips and three-party cycles in the trades given; for a token or pool, round trips by non-contract recipients in Uniswap Swap events over a recent block window"
+    compute: "circular share of the volume: self-trades, two-party round trips and three-party cycles in the trades given; for a token or pool, round trips by non-contract recipients in Uniswap Swap events over a recent block window; a share that the question states in figures is graded by the same limits"
     sources: "trades written in the question; Uniswap v2 / v3 Swap events through public RPCs (Ethereum, Polygon, Base, Arbitrum)"
   - name: tls-cert
     module: tls_cert
@@ -407,7 +407,7 @@ servis:
         "no": [basic economy, economy light, light fare, saver, super saver, promo fare, promotional fare, blue basic, hand baggage only, wanna get away]
         "yes": [fully flexible, flex fare, flexible fare, economy flex, business flex, anytime fare, full-fare economy, full fare economy, refundable fare]
       us_words: [united states, us, u.s., usa, american airlines, delta, united airlines, southwest, jetblue, alaska airlines, spirit, frontier, hawaiian, allegiant, dot, new york, jfk, los angeles, lax, chicago, miami, san francisco, sfo, boston, seattle, atlanta, dallas, denver, houston, washington, newark, orlando, las vegas]
-    compute: "refundability and fees from the ticket conditions given, the US 24-hour rule from booking and departure times, and the amount left after the fee"
+    compute: "refundability and fees from the ticket conditions given, the US 24-hour rule from booking and departure times, and the amount left after the fee; fee schedules by days before departure, advance purchase and length of stay from the dates given"
     sources: "conditions in the question; 14 CFR 259.5(b)(4) and part 260 (US DOT)"
   - name: bin-stock
     module: bin_stock
@@ -456,6 +456,17 @@ servis:
     register: SECURITY_REVIEW_GENERAL
     later: []
     options:
+      ids_ranked: 12           # ids shown when the question asks for them by name or by severity
+      evidence:                # facts told about a finding (patterns): `ok` speaks against it, `bad` shows that it works
+        firm: []
+        bad: ['returned (?!4\d\d)(?:the )?(?:\w+ )?\d+', 'succeeded', 'was (?:executed|read|written|returned|leaked|downloaded)', 'executed', 'leaked', 'got (?:a )?(?:shell|root|access)', 'response (?:contained|included|showed)',
+              'call(?:back|ed back)', 'bypassed', 'reproduced', 'logged in (?:as|without)', 'without authenticat\w+', 'crashed', 'was reached', 'returns the (?:file|contents?|secret)', 'popped']
+        ok: ['\w+\s?=\s?(?:False|false|0|off|None)', 'normali[sz]ed', 'saniti[sz]ed', 'escaped', 'validated', 'parameteri[sz]ed', 'bound parameters?', 'constant', 'hard-?coded', 'reject(?:s|ed)', 'block(?:s|ed)',
+             'disabled', 'turned off', 'not (?:reachable|exposed|used|enabled|shown|called|installed)', 'never (?:\w+ )?(?:called|used|reached|loaded|parsed)', 'fixed to', 'allow-?list\w*', 'clos(?:es|ed)',
+             'only (?:configured |used |the )?\w+', 'no (?:other |user |request |external )?(?:\w+ )?(?:is shown|are shown|reaches|reach|input|data|route|path)', 'patched', 'requires? (?:admin|authenticat\w+|local)',
+             'limited to', 'read-only', '40[134]', 'failed', 'denied', 'refused']
+        clean: ['(?!)']
+        skip: ['if', 'whether']
       max_packages: 10
       ids_shown: 5                 # advisory ids named in the answer; the rest are counted ("and 39 more") and listed in `issues`
       insecure_from: high          # an advisory of this severity or worse makes the verdict Insecure
@@ -482,8 +493,17 @@ servis:
         commons-collections: commons-collections:commons-collections
         fastjson: com.alibaba:fastjson
         snakeyaml: org.yaml:snakeyaml
-      not_packages: [openssl, openssh, nginx, apache, tomcat, linux, windows, ubuntu, debian, macos, android, ios, mysql, postgresql, curl, chrome, firefox, wordpress, version, release, from, to, upgrade, update, since, before, after, and, or, of, 'on', in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than, are, run, runs, stay, stuck, pinned, it, app, server, package, library, module, now, still, currently, our, my, your, this, that, does, do, has, have, can, should, which, what, we, i]
+      not_packages: [including, through, until, below, earlier, fixed, patched, affected, versions, openssl, openssh, nginx, apache, tomcat, linux, windows, ubuntu, debian, macos, android, ios, mysql, postgresql, curl, chrome, firefox, wordpress, version, release, from, to, upgrade, update, since, before, after, and, or, of, 'on', in, at, is, was, use, uses, using, running, python, node, java, go, ruby, php, npm, pypi, maven, cve, top, the, about, over, under, than, are, run, runs, stay, stuck, pinned, it, app, server, package, library, module, now, still, currently, our, my, your, this, that, does, do, has, have, can, should, which, what, we, i]
       code_patterns:               # weakness -> CWE, severity and pattern, read only when the text holds code
+        any origin allowed with credentials: {cwe: CWE-942, severity: high, fix: "compare the Origin header with a fixed list of trusted origins, answer only those, and send Vary: Origin",
+          why: "the Origin header of any website is sent back together with Allow-Credentials: true, so a hostile page can call the API with the cookies of a signed-in user and read the answers",
+          pattern: "(?is)(?=.*allow-credentials[\"'\\]\\s:=,]{1,8}true)(?=.*access-control-allow-origin[\"'\\]\\s:=,]{1,8}(?:\\w+\\.)*(?:headers?\\b.{0,12})?origin\\b)"}
+        path traversal: {cwe: CWE-22, severity: high, fix: "resolve the path and check that it stays inside the folder that is served",
+          why: "a name from the request is used as a file path, so ../ reaches files outside the folder", pattern: "(?i)\\b(?:open|readfile(?:sync)?|sendfile|send_file|createreadstream)\\s*\\([^)\\n]{0,60}\\b(?:request\\.|req\\.(?:query|params|body)|\\$_(?:get|post|request))"}
+        server-side request forgery: {cwe: CWE-918, severity: high, fix: "allow only listed hosts and refuse private addresses",
+          why: "the server fetches an address that the caller chooses, so internal services can be reached", pattern: "(?i)\\b(?:requests\\.(?:get|post)|urlopen|fetch|axios\\.(?:get|post)|curl_init)\\s*\\(\\s*(?:request\\.|req\\.(?:query|params|body)|\\$_(?:get|post|request))"}
+        token accepted without its signature: {cwe: CWE-347, severity: high, fix: "verify the signature with a fixed algorithm",
+          why: "the token is read without checking who signed it, so anybody can write one", pattern: "(?i)verify_signature[\"']?\\s*:\\s*False|\\balgorithms?[\"']?\\s*[:=]\\s*\\[?\\s*[\"']none[\"']|jwt\\.decode\\([^)\\n]*verify\\s*=\\s*False"}
         SQL injection: {cwe: CWE-89, severity: high, fix: "use bound parameters", pattern: "(?i)[\"'](?:select|insert|update|delete)\\b[^\"'\\n]*(?:=|\\(|like|values)\\s*'?[\"']\\s*(?:\\+|%|\\.\\s*\\$)|f[\"'](?:select|insert|update|delete)\\b[^\"\\n]*\\{|`(?:select|insert|update|delete)\\b[^`]*\\$\\{"}
         OS command injection: {cwe: CWE-78, severity: high, fix: "pass a list of arguments without a shell", pattern: "\\b(?:os\\.(?:system|popen)|child_process\\.exec|exec(?:Sync)?|shell_exec|passthru|system)\\s*\\(\\s*(?:f[\"'][^\"'\\n]*\\{|[\"'`][^\"'`\\n]*(?:[\"']\\s*[+.]|\\$\\{))|subprocess\\.\\w+\\([^)\\n]*shell\\s*=\\s*True"}
         code injection: {cwe: CWE-95, severity: high, fix: "parse the input instead of running it", pattern: "\\beval\\s*\\(\\s*(?:request|req\\.|input\\(|user|\\$_|params|data)"}

@@ -8,7 +8,7 @@ import pytest
 
 from app import run
 from teras import balasan, katalog
-from ukur import laluan_kedua, laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_5, laluan_kedua_r
+from ukur import laluan_kedua, laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_5, laluan_kedua_6, laluan_kedua_r
 from ukur.gerbang import wrong
 from ukur.rakaman import Replay
 
@@ -43,8 +43,8 @@ def test_expected_values_come_from_the_second_path(name, case):
 
 def test_second_path_imports_nothing_from_the_services():
     for part, allowed in (
-            (laluan_kedua, {"ukur.laluan_kedua_3c", "ukur.laluan_kedua_4b", "ukur.laluan_kedua_5", "ukur.laluan_kedua_r"}),
-            (laluan_kedua_3c, set()), (laluan_kedua_4b, set()), (laluan_kedua_5, set()), (laluan_kedua_r, set())):
+            (laluan_kedua, {"ukur.laluan_kedua_3c", "ukur.laluan_kedua_4b", "ukur.laluan_kedua_5", "ukur.laluan_kedua_6", "ukur.laluan_kedua_r"}),
+            (laluan_kedua_3c, set()), (laluan_kedua_4b, set()), (laluan_kedua_5, set()), (laluan_kedua_6, set()), (laluan_kedua_r, set())):
         tree = ast.parse(Path(part.__file__).read_text(encoding="utf-8"))
         names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         names |= {f"{node.module}.{alias.name}" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) for alias in node.names}

@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-fare-rules
+name: Gantang fare-rules
+description: 'Refundability and fees from the ticket conditions given, the US 24-hour rule from booking and departure times, and the amount left after the fee; fee schedules by days before departure, advance purchase and length of stay from the dates given. Combines the ticket''s own conditions with the US 24-hour rule and refund rule, computes what is left after the fee, and says which rule decided. Sources: conditions in the question; 14 CFR 259.5(b)(4) and part 260 (US DOT). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/fare-rules
+  external_path: /m/fare-rules
+  method: GET
+  description: 'The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR 259.5(b)(4), a booking made at least 7 days before departure can be cancelled without penalty (or held unpaid) for 24 hours; and 14 CFR part 260, a refund is due when the airline cancels or significantly changes the flight and the passenger does not travel. Refund = fare − fee; cost of a change = fee + fare difference. A fee schedule by days before departure, an advance purchase and a minimum or maximum stay are applied to the dates in the question. A flight that the airline cancelled is also refunded under article 8 of Regulation (EC) 261/2004 when it leaves from the European Union. When only a fare name is given, the usual meaning of that name is stated as such.'
+  intents:
+  - FARE_RULE_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: fare
+        type: string
+        intents:
+        - '*'
+        description: Fare, fare basis or ticket
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - fare
+  properties:
+    fare:
+      type: string
+      description: Fare, fare basis or ticket
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    fare:
+      type: string
+      description: The fare, fare basis or ticket checked
+    refundable:
+      type: boolean
+      description: Whether the fare is refundable
+    change_fee:
+      type: number
+      description: Fee to change the ticket
+    rules:
+      type: array
+      description: The fare rules that apply
+intent_mapping:
+  FARE_RULE_VERIFY_GENERAL:
+    endpoint: /m/fare-rules
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      fare:
+        from: fare
+    output:
+      fare:
+        path: fare
+      refundable:
+        path: refundable
+      change_fee:
+        path: change_fee
+      rules:
+        path: rules
+semantics:
+  supported_intents:
+  - FARE_RULE_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

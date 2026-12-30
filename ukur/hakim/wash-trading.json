@@ -58,5 +58,23 @@
   "reference": "Verdict: wash trading; about 90.9 % of the volume is circular.",
   "good": "Wash trading: roughly 91 % of the volume goes round in circles.",
   "bad": "Verdict: organic, no wash trading; about 31 % of the volume is circular."
+ },
+ {
+  "case": "most-of-the-volume-in-loops",
+  "reference": "Wash trading: $1,196,000 of $1,840,000 is circular, a share of 65%.",
+  "good": "Yes, most of the volume is wash traded; about 65 % goes round among the affiliated wallets.",
+  "bad": "The volume is organic: only about 6.5% is circular."
+ },
+ {
+  "case": "a-small-part-in-loops",
+  "reference": "The circular share is 1.7% ($19,040 of $1,120,000), so the volume is mostly organic and not wash traded.",
+  "good": "No. Just 1.70 % of the volume is circular, far too little to call the token's volume wash traded.",
+  "bad": "Yes, the volume is wash traded: 17% of it moves in circular loops."
+ },
+ {
+  "case": "affiliated-wallets-in-a-ledger",
+  "reference": "Yes, wash trading: P and Q, one affiliated cluster, moved 550,000 of 800,000 LUM between themselves in a closed loop, a wash share of 68.75%.",
+  "good": "The pattern indicates wash trading. About 68.8 % of the volume is between the affiliated wallets P and Q, and the loop P to Q to P closes.",
+  "bad": "No, the verdict is organic, with a wash share of 4.1%."
  }
 ]

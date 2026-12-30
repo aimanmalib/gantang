@@ -58,5 +58,23 @@
   "reference": "No, the fare is non-refundable; a change costs EUR 70.",
   "good": "Economy Light cannot be refunded, and changing it costs a fee of EUR 70.",
   "bad": "Yes, the fare is refundable, and changes are free."
+ },
+ {
+  "case": "late-change-by-the-schedule",
+  "reference": "You pay USD 155: the change is 17 days before departure, so the USD 120 fee applies, plus the USD 35 fare difference.",
+  "good": "USD 155 in total, made up of the higher change fee of USD 120 and USD 35 for the dearer flight, because fewer than 21 days are left.",
+  "bad": "You pay USD 75: the USD 40 fee plus the USD 35 fare difference."
+ },
+ {
+  "case": "half-comes-back",
+  "reference": "EUR 170. The cancellation is 17 days before departure, which falls in the 50% band.",
+  "good": "Half of the fare, EUR 170, is refunded, since 17 days lie between 29 and 7.",
+  "bad": "The full EUR 340 comes back, because the ticket was cancelled before departure."
+ },
+ {
+  "case": "no-saturday-night",
+  "reference": "No. The trip runs from Monday to Friday, so it has no Saturday night and breaks the minimum stay rule.",
+  "good": "It does not comply: returning on Friday 9 October means no Saturday night away.",
+  "bad": "Yes, it complies, because the stay is shorter than 30 days."
  }
 ]

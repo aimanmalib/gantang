@@ -58,5 +58,29 @@
   "reference": "Insecure: urllib3 1.24.1 has 13 known vulnerabilities, the worst of high severity. Upgrade it.",
   "good": "urllib3 1.24.1 is out of date and has 13 known vulnerabilities, among them CVE-2023-43804 (high).",
   "bad": "Secure: urllib3 1.24.1 has no known vulnerabilities."
+ },
+ {
+  "case": "rule-of-the-question",
+  "reference": "Needs changes. OSV lists 2 advisories for minimist 1.2.0: GHSA-xvch-5gv4-984h (critical), then GHSA-vh95-rmgr-6w4m (medium).",
+  "good": "Two advisories affect minimist@1.2.0, GHSA-xvch-5gv4-984h first and GHSA-vh95-rmgr-6w4m second, so the verdict is Needs changes.",
+  "bad": "Secure: OSV lists no advisories for minimist 1.2.0."
+ },
+ {
+  "case": "alert-for-a-fixed-version",
+  "reference": "No. The affected versions are those before 1.5.5, and ansible 1.6.0 is later, so the alert is not valid.",
+  "good": "The alert does not apply: ansible 1.6.0 already contains the fix from 1.5.5.",
+  "bad": "Yes, the alert is valid: ansible 1.6.0 is affected and must be upgraded to 1.5.5."
+ },
+ {
+  "case": "told-and-not-shown",
+  "reference": "No. The only call uses a constant string and no request data reaches it, so the injection was not demonstrated.",
+  "good": "A report should not claim it: nothing user-controlled gets to extra(), and no exploit was shown.",
+  "bad": "Yes, the injection was demonstrated, because the service calls QuerySet.extra()."
+ },
+ {
+  "case": "origin-sent-back",
+  "reference": "Insecure. It reflects any Origin and allows credentials, so any website can read authenticated responses from the API. Use an allowlist of origins.",
+  "good": "This is a serious CORS flaw: every origin is accepted together with cookies, which lets a malicious page call the billing API as the user. Allow only trusted origins.",
+  "bad": "Secure: the middleware sets the CORS headers correctly and needs no change."
  }
 ]

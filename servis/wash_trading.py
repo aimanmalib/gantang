@@ -2,16 +2,18 @@
 import asyncio
 from decimal import Decimal
 
-from teras import evm, pertukaran, pindahan, tandacuci
+from teras import arah, evm, pertukaran, pindahan, tandacuci
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 METHOD = ("Trades become a directed graph of who sent how much to whom. Circular volume = trades with oneself, then round trips between two parties, then "
           "three-party cycles, each taken at its smallest leg in a fixed order. wash_volume_pct = circular volume / total volume x 100. For a token or pool "
           "address, the Uniswap Swap events of the last block window are read: a buy is pool -> recipient, a sale is recipient -> pool, and round trips by "
           "recipients that are contracts (routers, arbitrage and MEV bots) are reported but not counted. On chain the verdict is at most likely_wash_trading. "
-          "When the question states facts and no list of trades, the signs in them are named: one owner on both sides is wash trading by definition, "
+          "When the question says which wallets belong together, everything they trade among themselves is counted. When it states how much of the volume went "
+          "round, that share is worked out and graded by the same limits. "
+          "When it states facts and no list of trades, the signs in them are named: one owner on both sides is wash trading by definition, "
           "other signs only point to it.")
 WHY_DISTINCT = "Computes the circular share of the volume itself, from the trades given or from swap events read on chain, and shows every loop it counted."
 EXAMPLE = "A sold 500 XYZ to B, B sold 500 XYZ to C and C sold 500 XYZ back to A. Is this wash trading?"
@@ -77,6 +79,29 @@ def from_trades(ask, edges, unread, lost):
                                                "A loop proves circular flow, not intent: market makers can also trade back and forth."])
 
 
+def from_cluster(ask, edges, held, unread):
+    """The reply for trades between wallets of which some belong together: what they trade among themselves is no change of owner, whether or not a loop closes."""
+    options, total = ask.options, sum(a for _, _, a in edges)
+    inside = [edge for edge in edges if edge[0] in held and edge[1] in held]
+    moved = sum((a for _, _, a in inside), Decimal(0))
+    share = round(moved * 100 / total, 6)
+    verdict = grade(share, len(edges) >= options["min_trades"], options)
+    rings = [ring for ring, _ in pindahan.analyse(inside)["loops"]] if inside and len(held) <= options["max_parties"] else []
+    loop = f" The transfers close the loop {' → '.join(short(n) for n in [*rings[0], rings[0][0]])}." if rings else " No closed loop was found among them." if inside else ""
+    others = sorted({name for edge in edges for name in edge[:2]} - set(held))
+    lead = {"wash_trading": "Yes, wash trading", "likely_wash_trading": "Yes, likely wash trading", "organic": "No, organic for the most "
+        "part", "inconclusive": label("inconclusive")}[verdict]
+    head = (f"{lead}: the affiliated wallets {listed([short(n) for n in held])} moved {amount(moved)} of {amount(total)} among themselves, a wash share "
+            f"of {share:.2f} % of the volume.{loop}"
+            + (f" Trades with {listed([short(n) for n in others])} are not counted as wash." if others else ""))
+    return reply(arah.led(ask.question, head), method=METHOD, confidence="partial" if unread else "computed", verdict=verdict,
+                 fields={"subject": ask.get("subject") or "the trades in the question", "verdict": verdict, "wash_volume_pct": share,
+                         "signals": [f"{len(inside)} of {len(edges)} trades are between affiliated "
+                                     f"wallets", *(loop_text(ring, low) for ring, low in pindahan.analyse(inside)["loops"])],
+                         "summary": head}, trades=[{"from": a, "to": b, "amount": v} for a, b, v in edges], circular_volume=moved, total_volume=total, not_read=unread,
+                 limitations=["Which wallets belong together is taken from the question.", "Only the trades written in the question are counted."])
+
+
 def listed(words):
     return ", ".join(words[:-1]) + " and " + words[-1] if len(words) > 1 else words[0]
 
@@ -99,6 +124,23 @@ def from_signs(ask, strong, weak, traded=False):
                  fields={"subject": ask.get("subject") or "the trading described in the question", "verdict": verdict, "signals": strong + weak, "summary": head}
                  | ({"wash_volume_pct": share} if part else {}),
                  limitations=["The facts are taken as the question states them; no trades were counted" + ("." if part else " and no share is given.")])
+
+
+def from_figures(ask, share, some, total):
+    """The reply for a question that says itself how much of the volume went round."""
+    options, share = ask.options, round(share, 6)
+    verdict = grade(share, True, options)
+    figures = f" ({amount(some)} of {amount(total)})" if some else ""
+    lead = {"wash_trading": "Yes, wash trading", "likely_wash_trading": "Yes, likely wash trading", "organic": "No, the volume as a whole is not wash traded"}[verdict]
+    head = f"{lead}: {share:.2f} % of the volume{figures} is circular, by the figures in the question"
+    if verdict == "organic":
+        head += (f". That part shows the pattern of wash trading; the other {100 - share:.2f} % does not, and the share is below the {options['likely_share_pct']} % from "
+                 "which a volume is called likely wash traded here")
+    return reply(arah.led(ask.question, f"{head}."), method=METHOD, confidence="partial", verdict=verdict,
+                 fields={"subject": ask.get("subject") or "the trading described in the question", "verdict": verdict, "wash_volume_pct": share,
+                         "signals": [f"circular volume{figures}"], "summary": f"{head}."}, circular_volume=some, total_volume=total,
+                 limitations=[f"The figures are taken as the question states them. {options['wash_share_pct']} % and more is called wash trading, "
+                              f"{options['likely_share_pct']} % and more likely wash trading.", "A loop proves circular flow, not intent."])
 
 
 def wallets(edges, names, counted):
@@ -203,9 +245,14 @@ async def answer(ask, client):
     if not edges:
         edges, unread, lost = pindahan.read(text, ask.options["not_parties"])
     strong, weak, denied = tandacuci.stated(ask.question, ask.options["concentration_share"] * 100)
+    held = tandacuci.cluster(ask.question, {name for edge in edges for name in edge[:2]})
+    if len(held) > 1 and not lost:
+        return from_cluster(ask, edges, held, unread)
     if edges:
         body = from_trades(ask, edges, unread, lost)
         return from_signs(ask, strong, weak, traded=True) if strong and body["verdict"] in ("organic", "inconclusive") else body
+    if told := tandacuci.looped(ask.question):
+        return from_figures(ask, *told)
     if strong or weak:
         return from_signs(ask, strong, weak)
     if denied and not evm.ADDRESS.search(text):

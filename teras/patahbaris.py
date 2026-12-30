@@ -53,3 +53,14 @@ def tables(text):
     if "\n" in text or not TABLE_RULE.search(text):
         return text
     return re.sub(r"\|[ \t]+(?=\|)", "|\n", re.sub(r"^([^|]*\S)\s*(?=\|)", r"\1\n", text))
+
+
+def rows(text):
+    """The rows of a table written with |, each a list of cells: line by line, or, when the rows were run together, cut at the empty cell between two rows."""
+    if "|" not in text:
+        return []
+    inner = text[text.index("|"):text.rindex("|") + 1]
+    lines = inner.split("\n") if "\n" in inner else re.split(r"(?<=\|)[ \t]+(?=\|)", inner)
+    cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines if line.strip().strip("|").strip()]
+    cells = [row for row in cells if not all(re.fullmatch(r":?-{2,}:?", cell) for cell in row)]
+    return cells if cells and len(cells[0]) > 1 and all(len(row) == len(cells[0]) for row in cells) else []

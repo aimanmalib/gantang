@@ -58,5 +58,29 @@
   "reference": "No. The lines add up to $1,800.00 (10 x $80.00 + 4 x $250.00), so the stated total of $1,900.00 is $100.00 too high.",
   "good": "The invoice total is wrong: its lines come to $1,800.00, $100.00 less than what was billed and posted.",
   "bad": "Everything agrees: the invoice total and the ledger are both $1,900.00."
+ },
+ {
+  "case": "lines-with-tax-a-cent-apart",
+  "reference": "Yes. The lines come to EUR 3,120.30 net, 25% VAT brings the invoice to EUR 3,900.38, and the ledger and the payment both show 3,900.37, a cent of rounding.",
+  "good": "It ties out: net 3,120.30 plus 25% VAT is about 3,900.37, which was posted and paid in full.",
+  "bad": "No. The ledger entry is EUR 780.07 too high, because the VAT was posted twice."
+ },
+ {
+  "case": "lines-posted-without-the-tax",
+  "reference": "No. The invoice is NOK 2,521.13 with 25% VAT, but the ledger shows only the net 2,016.90, so NOK 504.23 of VAT is missing. The payments cover the full invoice.",
+  "good": "It does not tie out: the ledger leaves out the VAT of NOK 504.23; the invoice comes to NOK 2,521.13.",
+  "bad": "Yes, everything ties out: the invoice and the ledger are both NOK 2,016.90."
+ },
+ {
+  "case": "agreement-with-a-free-run",
+  "reference": "Reconciled: true, discrepancy 0. Five boxes at $17 are $85 and four runs at $12 are $48, together $133; the failed run is free.",
+  "good": "The invoice matches: 5 x 17 + 4 x 12 = 133 dollars, with nothing charged for the failed run.",
+  "bad": "Not reconciled: five runs at $12 make $60, so the invoice should be $145 and is $12 short."
+ },
+ {
+  "case": "one-of-two-orders-overbilled",
+  "reference": "PO-8102 fails: 72 boxes of masks were billed but only 27 were ordered and received, an overbilling of 45 boxes or $414.00. PO-8101 matches.",
+  "good": "The masks line, PO-8102, does not match. It bills 72 boxes instead of 27, which is $414.00 too much.",
+  "bad": "PO-8101 fails to match: the gloves were billed at the wrong price. PO-8102 is correct."
  }
 ]

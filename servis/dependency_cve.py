@@ -3,18 +3,20 @@
 import asyncio
 import re
 
-from teras import cvss, pakej
+from teras import amaranpakej, cvss, pakej
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = (
     'Packages are read from the forms name@version (npm), name==version (PyPI), group:artifact:version (Maven), module vX (Go), "name": "version" '
     "(package.json) and 'name 1.2.3' with the ecosystem named in the question (else npm and PyPI are both asked, and that is said). Each version is looked "
     "up in OSV; advisories that are aliases of each other count once. Severity is the CVSS v3 base score recomputed from the advisory's vector, else the "
     "advisory's own label. Secrets (CWE-798) and a few well-known weaknesses in pasted code (such as CWE-89, CWE-78 and CWE-841) are found by fixed patterns. Verdict: "
     "Insecure = a leaked secret, or a weakness or advisory of high or critical severity; Needs changes = any other finding; "
-    "Secure = every package read, its ecosystem known, and no finding."
+    "Secure = every package read, its ecosystem known, and no finding. A verdict rule that the question states is used instead. One advisory named with one version is "
+    "answered for that advisory: listed by OSV, or inside the affected versions the question gives. A finding told in words, without a version or code, is weighed "
+    "by the facts given for and against it."
 )
 WHY_DISTINCT = "Counts advisories once across their aliases, recomputes each CVSS score from its vector, names the version that fixes each one, and never repeats a secret."
 EXAMPLE = "Review lodash@4.17.15 and requests==2.19.0"
@@ -85,7 +87,9 @@ def merged(rows):
 
 def weaknesses(text, rule):
     """[{"weakness", "cwe", "severity", "fix"}] for each code pattern of the configuration that the text shows."""
-    return [{"weakness": name, **{key: held[key] for key in ("cwe", "severity", "fix")}} for name, held in rule["code_patterns"].items() if re.search(held["pattern"], text)]
+    return [{"weakness": name}
+            | {key: held[key] for key in ("cwe", "severity", "fix", "why") if key in held}
+            for name, held in rule["code_patterns"].items() if re.search(held["pattern"], text)]
 
 
 def verdict_of(found, leaks, rule):
@@ -112,11 +116,61 @@ def opening(wanted, reviews, found, leaks, weak, rule):
                 fixes.append((package.name.split(":")[-1] + " " if len(checked) > 1 else "") + f"to {max(ups, key=pakej.numbers)} or later")
         if fixes:
             parts[-1] += "; upgrade " + ", ".join(fixes)
-    code = [f"hard-coded {kind} (CWE-798)" for kind, _ in leaks] + [f"{row['weakness']} ({row['cwe']})" for row in weak]
+    told = [f"{row['weakness']} ({row['cwe']}, {row['severity']} severity): {row['why']}" if "why" in row else f"{row['weakness']} ({row['cwe']})" for row in weak]
+    code = [f"hard-coded {kind} (CWE-798)" for kind, _ in leaks] + told
     if code:
         lead = f"{len(code)} {'weakness' if len(code) == 1 else 'weaknesses'} in the code: " if not checked else "in the code: "
-        parts.append(lead + ", ".join(code) + ". " + "; ".join([*(["revoke and replace the secret"] * bool(leaks)), *(row["fix"] for row in weak)]).capitalize())
+        parts.append(lead + ", ".join(code) + ". " + "; ".join(text[0].upper() + text[1:] for text in [*(["revoke and replace the "
+            "secret"] * bool(leaks)), *(row["fix"] for row in weak)]))
     return "; ".join(parts).rstrip(".") + "."
+
+
+def ranked(question, wanted, found, rule):
+    """(verdict, answer) by the question's own rule for the number of advisories, the most serious first; None when the question states no such rule."""
+    if not (held := amaranpakej.by_rule(question, len(found))):
+        return None
+    verdict, said = held
+    rows = []
+    for row in found[:rule["ids_ranked"]]:
+        first = next((name for name in row["advisories"] if name.startswith("GHSA")), row["advisories"][0])
+        rows.append(f"{first} ({', '.join([*([row['id']] if row['id'] != first else []), row['severity'] + (f' {row["cvss_v3"]}' if row['cvss_v3'] else '')])})")
+    more = f" and {len(found) - len(rows)} more" if len(found) > len(rows) else ""
+    names = " and ".join(f"{package.name.split(':')[-1]} {package.version}" for package in wanted)
+    noun = "advisory affects" if len(found) == 1 else "advisories affect"
+    order = ", most severe first" if len(rows) > 1 else ""
+    return verdict, f"{verdict}: {len(found)} OSV {noun} {names}{order}{': ' + ', '.join(rows) + more if rows else ''}. The rule in the question gives {verdict} for {said}."
+
+
+async def record_of(ident, package, client):
+    """(versions that fix it, evidence) of an advisory that OSV does not list for the version: its own record, or, when that names no package, the one of an alias."""
+    held = await client.fetch("osv-advisory", path=ident, empty=404)
+    fixes, seen = pakej.fixed_in(held.json(), package), [held.evidence()]
+    other = next((name for name in held.json().get("aliases", []) if name.startswith("GHSA")), None)
+    if not fixes and other:
+        held = await client.fetch("osv-advisory", path=other, empty=404)
+        fixes, seen = pakej.fixed_in(held.json(), package), [*seen, held.evidence()]
+    return fixes, seen
+
+
+async def one_alert(question, package, vulns, client, rule):
+    """(applies, answer, extra evidence) for the one advisory that the question names, or None."""
+    names = amaranpakej.named(question)
+    if len(names) != 1:
+        return None
+    ident = names[0]
+    row = next((vuln for vuln in vulns if ident in (vuln["id"], *vuln.get("aliases", []))), None)
+    more, fixes = [], pakej.fixed_in(row, package) if row else []
+    if not row:
+        try:
+            fixes, more = await record_of(ident, package, client)
+        except SourceDown:
+            pass   # the versions in the question still decide
+        if not fixes and not amaranpakej.stated_range(question, package.version):
+            return None
+    applies, told = amaranpakej.alert(question, package, ident, row, fixes)
+    if applies and (against := amaranpakej.out_of_reach(question, rule["evidence"])):
+        told = f"No, not by the facts given, although the version is affected: {against}. {told.split(': ', 1)[1]}"
+    return applies, told, more
 
 
 async def answer(ask, client):
@@ -126,6 +180,10 @@ async def answer(ask, client):
     leaks = pakej.secrets(text, rule["secret_patterns"])
     weak = weaknesses(text, rule)
     if not wanted and not leaks and not weak:
+        if told := amaranpakej.described(ask.question, rule["evidence"]):
+            return reply(told[1], verdict="Demonstrated" if told[0] else "Not demonstrated", method=METHOD, confidence="partial",
+                         fields={"vulnerability_count": int(told[0]), "issues": [], "summary": told[1]},
+                         limitations=["The facts are taken as the question states them; nothing was tested and no code was read."])
         return missing(["a package with its version (such as lodash@4.17.15 or requests==2.19.0), or code with a weakness this service knows"], EXAMPLE, METHOD)
     reviews = await asyncio.gather(*(review(client, package, rule["guess_ecosystems"]) for package in wanted))
     if wanted and all(held is None for _, held, _, _ in reviews):
@@ -137,7 +195,16 @@ async def answer(ask, client):
     issues = [f"{kind} (CWE-798)" for kind, _ in leaks] + [f"{row['weakness']} ({row['cwe']})" for row in weak] + [row["id"] for row in found]
     count = len(found) + len(leaks) + len(weak)
     summary = f"{verdict}: {count} known {'vulnerability or weakness' if count == 1 else 'vulnerabilities or weaknesses'} found."
-    body, notes = opening(wanted, reviews, found, leaks, weak, rule), []
+    body, notes, more = opening(wanted, reviews, found, leaks, weak, rule), [], []
+    whole = all(held is not None for _, held, _, _ in reviews) and not leaks and not weak
+    if by_rule := ranked(ask.question, wanted, found, rule) if whole else None:
+        verdict, body = by_rule
+        summary = f"{verdict}: {summary.split(': ', 1)[1]}"
+    elif whole and len({(package.name.lower(), package.version) for package in wanted}) == 1 and (
+            one := await one_alert(ask.question, wanted[0], [vuln for _, _, vulns, _ in reviews for vuln in vulns], client, rule)):
+        applies, body, more = one
+        notes.append(f"Only the advisory named was judged. OSV lists {len(found)} for this version in all.")
+        verdict = verdict if applies else "Not affected"
     for package, (ecosystem, held, _, tried) in zip(wanted, reviews, strict=True):
         if held is None:
             notes.append(f"{package.name} {package.version}: not checked, OSV did not answer.")
@@ -151,7 +218,7 @@ async def answer(ask, client):
     if left_out:
         notes.append(f"Not looked up: {', '.join(package.written for package in left_out)}; at most {rule['max_packages']} packages are read at once.")
     unsure = any(held is None or not package.ecosystem for package, (_, held, _, _) in zip(wanted, reviews, strict=True)) or left_out
-    evidence = list({held.url: held.evidence() for _, held, _, _ in reviews if held}.values())
+    evidence = list({held.url: held.evidence() for _, held, _, _ in reviews if held}.values()) + more
     return reply(
         body,
         verdict=verdict,

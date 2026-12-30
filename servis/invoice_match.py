@@ -5,14 +5,15 @@ All arithmetic is decimal and uses only the figures in the question.
 import re
 from decimal import Decimal
 
-from teras import arah
+from teras import arah, invoisbaris, invoiskata, invoispesanan
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 from teras.struktur import hinges, repeated_goods, unmatched
 
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 METHOD = ("Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, "
-          "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price.")
+          "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price. "
+          "Lines given as quantity x item at price, in a table, or as prices per item with counts are worked out one by one, tax rounded once; a cent is rounding.")
 WHY_DISTINCT = "Recomputes the invoice line by line, values each quantity and price exception, and tests which named item explains the ledger difference."
 EXAMPLE = "Invoice INV-7 is $1,080.00 including 8% tax. The ledger shows $1,000.00. Do they reconcile?"
 UNPOSTED = re.compile(r"\b(?:not|no|only|missing|without|never|nothing)\b|n't\b")  # said of an invoice that has no ledger entry
@@ -115,6 +116,9 @@ def finish(text, reconciled, gap, loose, code, question="", **details):
         listed = " and ".join(value if isinstance(value, str) else money(value, code) for value in loose[:5])
         notes = [f"Not used in the calculation: {listed}. If this amount belongs to the invoice or the ledger, say which, and ask again."]
         text += f" This reading is not certain: {listed} could not be placed."
+    elif gap and invoiskata.NAME_IT.search(question):   # "identify the discrepancy" is answered with the amount first
+        rest = arah.plain_lead(text).removeprefix("The invoice does not reconcile: ")
+        text = f"The discrepancy is {money(abs(cents(gap)), code)}: {rest[0].lower()}{rest[1:]}"
     elif HOW_MUCH.match(arah.asked(question)):   # "by how much" is answered with the amount first
         text = f"{money(abs(cents(gap)), code)}: {arah.plain_lead(text)[0].lower()}{arah.plain_lead(text)[1:]}"
     return reply(text, method=METHOD, confidence="unplaced" if loose else "computed", verdict="reconciled" if reconciled else "not_reconciled",
@@ -126,6 +130,15 @@ async def answer(ask, client):
     text = ask.text()
     if ask.question and not any(char.isdigit() for char in ask.question):
         text = ". ".join([ask.question, *ask.params.values()])
+    lines, total, code = invoispesanan.read(ask.question)
+    if lines:
+        good, over, told = invoispesanan.told(lines, total, code)
+        return finish(told, good, over, [], code, invoice_total=total, supported_amount=sum(line.billed * line.price - line.over for line in lines),
+                      lines=[line._asdict() for line in lines])
+    if held := invoisbaris.read(ask.question, {name: ask.get(name) or "" for name in ("invoice", "ledger")}):
+        good, gap, told = invoiskata.told(held)
+        return finish(told, good, gap, [], held.code, invoice_total=invoisbaris.worked(held)[2], ledger_total=held.ledger,
+                      lines=[{"item": row.item, "quantity": row.count, "price": row.price, "amount": row.worth} for row in held.rows])
     books = Books(text)
     several = None if books.mixed else many(books)
     if several:

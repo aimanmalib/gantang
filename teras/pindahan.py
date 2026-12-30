@@ -9,6 +9,7 @@ from collections import defaultdict
 from decimal import Decimal
 from itertools import permutations
 
+from teras import patahbaris
 from teras.soalan import sentences
 
 ROLE = r"(?i:wallet|account|address|trader|user|desk|entity)"
@@ -33,6 +34,9 @@ FORMS = [  # (pattern, sender group, receiver group, amount group); earlier form
     (re.compile(rf"\b{AMOUNT}{UNIT}\s+from\s+{PARTY}\s+to\s+{PARTY}"), 3, 4, 1),
     (re.compile(rf"\b{PARTY}\s*(?:->|→|=>|to)\s*{PARTY}\s*[:,=]?\s*(?:for\s+)?{COIN}{AMOUNT}"), 1, 2, 3),
 ]
+ARROW = re.compile(r"\s*(->|→|=>)\s*")
+COLUMNS = {"buyer": r"buyer|to|receiver|recipient|buyer wallet", "seller": r"seller|from|sender|seller "
+    r"wallet", "amount": r"amount|volume|value|size|quantity|(?:amount|value|volume) \W?\w+\W?"}
 TRADED = re.compile(r"\b(?:sold|sells|bought|buys|sent|sends|transferred|transfers|traded|trades with|swapped)\b", re.I)
 
 
@@ -69,6 +73,22 @@ def alike(names):
             if x == y or (len(x) != len(y) and min(x, y, key=len) in (max(x, y, key=len)[:min(len(x), len(y))], max(x, y, key=len)[-min(len(x), len(y)):]))]
 
 
+def listed_trades(text):
+    """A table with | whose header names a buyer, a seller and an amount, written out as sentences; any other text as it is."""
+    rows = patahbaris.rows(text)
+    if len(rows) < 2:
+        return text
+    at = {key: next((i for i, cell in enumerate(rows[0]) if re.fullmatch(form, cell, re.I)), None) for key, form in COLUMNS.items()}
+    if None in at.values() or not all(re.search(r"\d", row[at["amount"]]) for row in rows[1:]):
+        return text
+    said = " ".join(f"{role(row[at['seller']])} sold {row[at['amount']]} to {role(row[at['buyer']])}." for row in rows[1:])
+    return f"{text[:text.index('|')]} {said} {text[text.rindex('|') + 1:]}"
+
+
+def role(name):
+    return name if name[:1].isupper() or name.startswith("0x") else f"wallet {name}"
+
+
 def parse(text, not_parties=()):
     """The trades and the unread sentences of read()."""
     return read(text, not_parties)[:2]
@@ -78,6 +98,7 @@ def read(text, not_parties=()):
     """([(sender, receiver, amount)], [sentences with a figure that no form read], [those of them that tell of a trade]).
     `not_parties`: capitalised words that start a sentence, not a name."""
     skip = set(not_parties)
+    text = ARROW.sub(r" \1 ", listed_trades(text))
     # When a trade took place says nothing about who traded with whom.
     text = CLOCK.sub(lambda found: " " * (len(found.group()) - 1) + (":" if found.group().endswith(":") else " "), text)
     edges, unread, lost = [], [], []

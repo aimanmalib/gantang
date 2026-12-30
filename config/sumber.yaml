@@ -127,6 +127,13 @@ sources:
   osv:
     label: OSV, open source vulnerability database (Google)
     url: https://api.osv.dev/v1/query
+    fallback: [https://api.osv.dev/v1/query]   # asked once more: one request in the night of 29 December 2026 hung for the whole 8 s, the next one took 0.4 s
+    timeout_s: 6
+    cache_s: 21600
+  osv-advisory:
+    label: OSV, open source vulnerability database (Google)
+    url: https://api.osv.dev/v1/vulns/
+    timeout_s: 6
     cache_s: 21600
   vies:
     label: VIES VAT number validation (European Commission)

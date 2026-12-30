@@ -10,7 +10,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 
-from ukur import laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_5, laluan_kedua_r
+from ukur import laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_5, laluan_kedua_6, laluan_kedua_r
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -777,5 +777,7 @@ def expected(service, recording, case):
     """What the case should give, or None for a case that expects a refusal or a request for more input."""
     if "verdict" in case:
         return None
-    new, figures = laluan_kedua_4b.expected(service, recording, case)
+    new, figures = laluan_kedua_6.expected(service, recording, case)
+    if not new:
+        new, figures = laluan_kedua_4b.expected(service, recording, case)
     return figures if new else PATHS[service](recording, case)
