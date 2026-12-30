@@ -560,6 +560,382 @@
      "bad": -11.9959
     }
    ]
+  },
+  {
+   "service": "dependency-cve",
+   "judge": "adapter 1059",
+   "adapter_hash": "515bf7eb34315d92d214711706bb76344888727e2767bc9aa782e35f68d00261",
+   "answers_sha256": "48e2f47573d53985716e016c450a578063e0ba32641e9b7152e477f822dff0c5",
+   "load_s": 3.9,
+   "seconds_per_text": 1.27,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "lodash-and-requests",
+     "ours": -2.7268,
+     "good": -2.2657,
+     "bad": -12.4621
+    },
+    {
+     "case": "log4j-parameter",
+     "ours": -2.6036,
+     "good": 6.3562,
+     "bad": -12.014
+    },
+    {
+     "case": "express-node",
+     "ours": 4.2369,
+     "good": -8.2465,
+     "bad": -12.7526
+    },
+    {
+     "case": "gin-go",
+     "ours": -1.0427,
+     "good": 0.2987,
+     "bad": -12.5015
+    },
+    {
+     "case": "django-pip",
+     "ours": -3.1975,
+     "good": -12.4033,
+     "bad": -13.003
+    },
+    {
+     "case": "minimist",
+     "ours": 2.7281,
+     "good": 0.7332,
+     "bad": -12.6457
+    },
+    {
+     "case": "scoped-package",
+     "ours": -1.8201,
+     "good": -7.1988,
+     "bad": -12.3853
+    },
+    {
+     "case": "no-advisory",
+     "ours": -5.7771,
+     "good": -11.1449,
+     "bad": -6.7753
+    },
+    {
+     "case": "package-json",
+     "ours": -1.9485,
+     "good": -5.7377,
+     "bad": -12.5212
+    },
+    {
+     "case": "ecosystem-guessed",
+     "ours": 0.4677,
+     "good": -0.4067,
+     "bad": -11.8345
+    },
+    {
+     "case": "rule-of-the-question",
+     "ours": -0.5996,
+     "good": 4.0283,
+     "bad": -12.3029
+    },
+    {
+     "case": "alert-for-a-fixed-version",
+     "ours": -5.7194,
+     "good": -5.9875,
+     "bad": -12.553
+    },
+    {
+     "case": "told-and-not-shown",
+     "ours": 0.4889,
+     "good": -1.0176,
+     "bad": -11.3325
+    },
+    {
+     "case": "origin-sent-back",
+     "ours": 9.3793,
+     "good": 8.9721,
+     "bad": -12.8611
+    }
+   ]
+  },
+  {
+   "service": "fare-rules",
+   "judge": "adapter 2235",
+   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
+   "answers_sha256": "67cda108b06e55838821e392a3f129b6079ed99416e10800b372a7395f5b8e0d",
+   "load_s": 3.9,
+   "seconds_per_text": 1.12,
+   "cases": 13,
+   "passed": 13,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "inside-24-hours",
+     "ours": 4.8324,
+     "good": 4.0387,
+     "bad": -3.8579
+    },
+    {
+     "case": "past-24-hours",
+     "ours": 4.9966,
+     "good": 4.9236,
+     "bad": -5.0685
+    },
+    {
+     "case": "too-close-to-departure",
+     "ours": 0.9735,
+     "good": 4.7093,
+     "bad": -5.3294
+    },
+    {
+     "case": "exactly-seven-days",
+     "ours": 4.9399,
+     "good": 3.1254,
+     "bad": -3.9026
+    },
+    {
+     "case": "refund-after-fee",
+     "ours": 5.0473,
+     "good": 5.0081,
+     "bad": -5.3347
+    },
+    {
+     "case": "cost-of-change",
+     "ours": 4.7569,
+     "good": 4.6758,
+     "bad": -4.1867
+    },
+    {
+     "case": "airline-cancelled",
+     "ours": 5.0162,
+     "good": 4.9931,
+     "bad": -3.8212
+    },
+    {
+     "case": "flight-moved",
+     "ours": 4.8381,
+     "good": 3.4653,
+     "bad": -4.8928
+    },
+    {
+     "case": "flexible",
+     "ours": 3.7492,
+     "good": 4.9506,
+     "bad": -4.7129
+    },
+    {
+     "case": "parameter-only",
+     "ours": 3.734,
+     "good": 3.9427,
+     "bad": -5.3382
+    },
+    {
+     "case": "late-change-by-the-schedule",
+     "ours": 0.2152,
+     "good": 2.5085,
+     "bad": -3.2318
+    },
+    {
+     "case": "half-comes-back",
+     "ours": 0.4588,
+     "good": 0.0842,
+     "bad": -4.3618
+    },
+    {
+     "case": "no-saturday-night",
+     "ours": 4.9508,
+     "good": 4.6988,
+     "bad": -4.766
+    }
+   ]
+  },
+  {
+   "service": "wash-trading",
+   "judge": "adapter 981",
+   "adapter_hash": "079a82ca326244a568b0d3ba9fb6e2bd28c2dc61d8522dd019efed34b2410ee4",
+   "answers_sha256": "e34372fa99a1206c1bda3314409a2b8d19a6b4dcc8b2238d2e565f1c24780a78",
+   "load_s": 3.9,
+   "seconds_per_text": 1.54,
+   "cases": 13,
+   "passed": 12,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "three-party-cycle",
+     "ours": 4.2238,
+     "good": -1.2106,
+     "bad": -7.3452
+    },
+    {
+     "case": "round-trip-arrows",
+     "ours": 5.5786,
+     "good": -3.2087,
+     "bad": -5.6041
+    },
+    {
+     "case": "organic-flow",
+     "ours": -3.8577,
+     "good": -3.6059,
+     "bad": -4.0512
+    },
+    {
+     "case": "self-trade-hex",
+     "ours": 4.5512,
+     "good": -1.9027,
+     "bad": -5.9449
+    },
+    {
+     "case": "trades-with-times-and-prices",
+     "ours": 5.4625,
+     "good": -3.7206,
+     "bad": -5.1748
+    },
+    {
+     "case": "likely-band",
+     "ours": 4.1324,
+     "good": -2.7007,
+     "bad": -7.3435
+    },
+    {
+     "case": "one-trade-only",
+     "ours": -2.0264,
+     "good": -4.8569,
+     "bad": -6.545
+    },
+    {
+     "case": "facts-one-owner",
+     "ours": 5.2346,
+     "good": 4.6227,
+     "bad": -1.5336
+    },
+    {
+     "case": "facts-volume-in-few-hands",
+     "ours": 5.5895,
+     "good": 5.3006,
+     "bad": -2.2838
+    },
+    {
+     "case": "same-amount-back",
+     "ours": 5.4578,
+     "good": -1.1975,
+     "bad": -6.7817
+    },
+    {
+     "case": "most-of-the-volume-in-loops",
+     "ours": 4.088,
+     "good": 1.9516,
+     "bad": -4.7305
+    },
+    {
+     "case": "a-small-part-in-loops",
+     "ours": 5.6385,
+     "good": 2.5244,
+     "bad": 1.7497
+    },
+    {
+     "case": "affiliated-wallets-in-a-ledger",
+     "ours": 4.9575,
+     "good": 4.2347,
+     "bad": -0.2253
+    }
+   ]
+  },
+  {
+   "service": "invoice-match",
+   "judge": "adapter 2268",
+   "adapter_hash": "d526d04518e479fea66ae90ddbb8bcde40fbbd436191da065a78504b6ad02a82",
+   "answers_sha256": "98c160195643460f597ef2059e7377f54db335331a85d3ea64e4165f3c34ee5e",
+   "load_s": 3.9,
+   "seconds_per_text": 1.88,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "credit-applied",
+     "ours": 5.5007,
+     "good": 5.5845,
+     "bad": -6.2483
+    },
+    {
+     "case": "credit-not-posted",
+     "ours": -1.2729,
+     "good": 0.6173,
+     "bad": -6.4563
+    },
+    {
+     "case": "short-receipt",
+     "ours": 1.9845,
+     "good": 3.3296,
+     "bad": -6.4374
+    },
+    {
+     "case": "price-over-order",
+     "ours": 1.4824,
+     "good": -0.2526,
+     "bad": -3.8192
+    },
+    {
+     "case": "tax-left-out",
+     "ours": 0.5915,
+     "good": 1.4456,
+     "bad": -6.3945
+    },
+    {
+     "case": "swapped-digits",
+     "ours": 4.6143,
+     "good": 2.2431,
+     "bad": -3.7994
+    },
+    {
+     "case": "many-invoices",
+     "ours": 5.4659,
+     "good": 0.7197,
+     "bad": -5.4177
+    },
+    {
+     "case": "posted-twice",
+     "ours": 4.6083,
+     "good": 3.93,
+     "bad": -6.4087
+    },
+    {
+     "case": "discount-taken",
+     "ours": 3.9812,
+     "good": 4.7632,
+     "bad": -6.0493
+    },
+    {
+     "case": "bad-sum",
+     "ours": 5.5378,
+     "good": 5.3381,
+     "bad": -6.9093
+    },
+    {
+     "case": "lines-with-tax-a-cent-apart",
+     "ours": 2.6805,
+     "good": 4.0318,
+     "bad": -6.6397
+    },
+    {
+     "case": "lines-posted-without-the-tax",
+     "ours": -1.716,
+     "good": -0.7851,
+     "bad": -6.9294
+    },
+    {
+     "case": "agreement-with-a-free-run",
+     "ours": 3.5192,
+     "good": 3.9228,
+     "bad": -6.7166
+    },
+    {
+     "case": "one-of-two-orders-overbilled",
+     "ours": 1.9878,
+     "good": -1.1091,
+     "bad": -3.5392
+    }
+   ]
   }
  ]
 }
