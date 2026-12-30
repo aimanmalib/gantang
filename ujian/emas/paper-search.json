@@ -9,5 +9,6 @@
  {"id": "long-question", "edge": true, "params": {"question": "Find recent research on the effect of intermittent fasting on insulin sensitivity in adults with type 2 diabetes and obesity"}, "expected": {"total_matches": 6161950}},
  {"id": "one-word", "edge": true, "params": {"query": "photosynthesis"}, "expected": {"total_matches": 60133}},
  {"id": "no-topic", "edge": true, "params": {"question": "papers?"}, "verdict": "insufficient_input"},
- {"id": "title-and-year", "params": {"question": "Who wrote Attention Is All You Need and in what year?"}, "title": "Attention Is All You Need", "expected": {"total_matches": 1178540}}
+ {"id": "title-and-year", "params": {"question": "Who wrote Attention Is All You Need and in what year?"}, "title": "Attention Is All You Need", "expected": {"total_matches": 1178540}},
+ {"id": "retracted-beside-a-letter-of-the-same-title", "edge": true, "params": {"question": "Was the paper \"Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children\" retracted?"}, "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children", "expected": {"total_matches": 133987}}
 ]

@@ -208,7 +208,11 @@ def supply(recording, case):
     """totalSupply / 10^decimals, decoded from the two recorded replies."""
     total = int(call_result(recording, case["chain"], case["contract"], "0x18160ddd"), 16)
     decimals = int(call_result(recording, case["chain"], case["contract"], "0x313ce567"), 16)
-    return {"total_supply": float(Fraction(total, 10**decimals))}
+    figures = {"total_supply": float(Fraction(total, 10**decimals))}
+    if "burn" in case:   # balanceOf() of each burn address, added up as raw amounts
+        raw = sum(int(call_result(recording, case["chain"], case["contract"], "0x70a08231" + holder.removeprefix("0x").lower().zfill(64)), 16) for holder in case["burn"])
+        figures["at_burn_addresses"] = float(Fraction(raw, 10**decimals))
+    return figures
 
 
 def certificate(recording, case):

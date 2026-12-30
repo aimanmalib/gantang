@@ -7,6 +7,7 @@ import re
 import zipfile
 from datetime import UTC, datetime
 from fractions import Fraction
+from urllib.parse import quote
 
 
 def calls(recording, method, block):
@@ -182,7 +183,7 @@ def old_sky(recording, case):
 
 def found_by_title(recording, case):
     """The largest count of the three indexes for exactly this title."""
-    held = [row["body"] for key, row in recording["http"].items() if re.search(rf"[ 2]{case['title']}(?:&|%22&)", key)]
+    held = [row["body"] for key, row in recording["http"].items() if re.search(rf"[ 2]{re.escape(quote(case['title'], safe=' '))}(?:&|%22&)", key)]
     counts = [re.search(r'(?:"total-results":|"hitCount":|totalResults>)(\d+)', body) for body in held]
     return {"total_matches": max(int(count[1]) for count in counts if count)}
 

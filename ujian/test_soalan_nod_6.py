@@ -243,6 +243,71 @@ def test_whether_a_paper_was_retracted(row, more, start):
     assert told.startswith(start) and ("expression of concern is recorded" in told) == (row.get("updated-by") == NOTICES[:1])
 
 
+
+# a paper and a letter about it that carries the same title, as Crossref lists them
+TITLE = "Zeolite dust and sleep in mice"
+LETTER = work(TITLE, DOI="10.5555/letter", author=[{"family": "Sabline", "given": "A."}])
+GONE = work(f"RETRACTED: {TITLE}", DOI="10.5555/paper", **{"updated-by": NOTICES[1:]})
+
+
+def two_records(question, *rows, **more):
+    return said("paper-search", question, {"api.crossref.org": {"message": {"items": list(rows), "total-results": len(rows)}}} | more)
+
+
+@pytest.mark.parametrize("rows", [(LETTER, GONE), (GONE, LETTER)])
+@pytest.mark.parametrize("title", [TITLE, f"RETRACTED: {TITLE}"])
+def test_the_retracted_one_of_two_records_with_one_title_leads(rows, title):
+    body = two_records(f'Was the paper "{title}" retracted?', *rows)
+    assert body["answer"].startswith(f'Yes: "{TITLE}" (Orvane, Quill Journal, 2019) was retracted on 2020-06-04')
+    assert "Other records of the same title, with a DOI of their own: journal article (Sabline, Quill Journal, 2019), doi:10.5555/letter." in body["answer"]
+    assert body["dois"] == ["10.5555/paper"] and "Other works" not in body["answer"]
+
+
+def test_a_retracted_preprint_leads_only_when_the_question_is_about_that():
+    draft = GONE | {"type": "posted-content"}
+    assert two_records(f'Was the paper "{TITLE}" retracted?', LETTER, draft)["dois"] == ["10.5555/paper"]
+    body = two_records(f'Who wrote the paper "{TITLE}"?', LETTER, draft)
+    assert body["dois"] == ["10.5555/letter"] and "doi:10.5555/paper, retracted on 2020-06-04." in body["answer"]
+    assert two_records(f'Who wrote the paper "{TITLE}"?', LETTER, GONE)["dois"] == ["10.5555/paper"]
+
+
+def test_the_author_in_the_question_chooses_before_the_retraction():
+    body = two_records(f'Was the paper "{TITLE}" by Sabline retracted?', LETTER, GONE)
+    assert body["answer"].startswith(f'No: no retraction of "{TITLE}" (Sabline,') and "doi:10.5555/paper, retracted on 2020-06-04." in body["answer"]
+
+
+
+@pytest.mark.parametrize("title", ["Zeolite dust", "Zeolite dust is all we breathe"])
+def test_quoted_words_are_a_title_when_the_question_is_about_a_retraction(title):
+    body = two_records(f'Was "{title}" retracted?', work(title))
+    assert body["answer"].startswith(f'No: no retraction of "{title}" (Orvane, ') and "Yes" not in body["answer"] and body["dois"] == ["10.5555/abc.1"]
+
+
+def test_a_title_that_speaks_of_retractions_asks_for_none():
+    title = "Why retracted papers are still cited"
+    assert not makalahrekod.asked(f'Who wrote "{title}"?') and makalahrekod.asked(f'Was "{title}" retracted?')
+
+
+def test_of_two_longer_titles_the_retracted_one_leads():
+    rows = [row | {"title": [row["title"][0] + end]} for row, end in ((LETTER, ": a comment"), (GONE, ": a cohort"))]
+    assert two_records(f'Was the paper "{TITLE}" retracted?', *rows)["answer"].startswith(f'Yes: "{TITLE}: a cohort" (Orvane')
+
+
+def test_a_reading_without_a_doi_goes_to_the_record_of_its_author():
+    core = {"title": TITLE, "pubYear": "2019", "authorList": {"author": [{"lastName": "Orvane"}]}, "source": "MED", "id": "7",
+            "pubTypeList": {"pubType": ["Retracted Publication"]}}
+    paper, letter = two_records(f'Was the paper "{TITLE}" retracted?', LETTER, work(TITLE, DOI="10.5555/paper"),
+                                europepmc={"hitCount": 1, "resultList": {"result": [core]}})["papers"][0], "10.5555/letter"
+    assert paper["doi"] == "10.5555/paper" and paper["retracted"] is True and [row["doi"] for row in paper["other_records"]] == [letter]
+
+
+def test_the_retracted_paper_of_1998_and_the_letter_of_the_same_title():
+    case = next(case for case in json.loads((ROOT / "ujian/emas/paper-search.json").read_text(encoding="utf-8")) if case["id"].startswith("retracted-beside"))
+    body = asyncio.run(run(LIVE["paper-search"], case["params"], Replay("paper-search")))
+    assert body["answer"].startswith("Yes: ") and "(Wakefield, " in body["answer"] and "was retracted on 2010-02-06" in body["answer"] and "(Sabra, " in body["answer"]
+    assert body["dois"][0] == "10.1016/s0140-6736(97)11096-0"
+
+
 def test_a_paper_about_retractions_is_not_retracted():
     assert makalahrekod.retraction(makalah.Paper("Retracted papers and how they are cited", None, "2020", None, None)) is None
 
@@ -344,3 +409,16 @@ def test_the_supply_stands_alone_in_the_sentence():
     body = asyncio.run(run(LIVE["token-supply"], {"question": "What is the total supply of SHIB?"}, Replay("token-supply")))
     assert re.fullmatch(r"The total supply of SHIB on Ethereum is [\d,.]+ tokens at block [\d,]+, read from contract 0x\w{40}\.", body["answer"])
     assert body["at_burn_addresses"] > 0 and any("sit at burn addresses" in text for text in body["limits"]) and any("No chain was named" in text for text in body["limits"])
+
+
+@pytest.mark.parametrize("question, holders", [("How many SHIB tokens sit at the dead address on Ethereum?", [f"{0xdead:064x}"]),
+                                               ("How many SHIB were burned on Ethereum?", [f"{0:064x}", f"{0xdead:064x}"])])
+def test_the_amount_at_a_burn_address_is_the_recorded_balance(question, holders):
+    """The balances as the contract gave them, divided by hand: SHIB has 18 decimals."""
+    raw = [int(json.loads(held["body"])["result"], 16) for holder in holders for key, held in Replay("token-supply").data["http"].items()
+           if "0x70a08231" + holder in key and "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE" in key]
+    assert len(raw) == len(holders) and sum(raw) > 10**18
+    body = asyncio.run(run(LIVE["token-supply"], {"question": question}, Replay("token-supply")))
+    whole, part = divmod(sum(raw), 10**18)
+    told = re.match(r"([\d,]+)(?:\.(\d+))? SHIB sit at the burn address", body["answer"])
+    assert int(told[1].replace(",", "")) == whole and abs(int((told[2] or "0").ljust(6, "0")) - part / 10**12) <= 1

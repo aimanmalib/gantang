@@ -1247,7 +1247,7 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   state proves for that epoch (active or not, never slashed, stake withdrawn), and no balance. The efficiency of a past epoch is still not given.
 - **An IMO number is screened** (`ships` in the summary of the lists), of a ship or of a shipping company, from the OFAC and UK files. The EU file has no field for it, so a question about the EU list alone gets "cannot tell". Seven figures are asked for; fewer are never cleared.
   Counted against the XML edition of the OFAC list, which the service does not read.
-- **A retracted paper is led by its retraction** (`teras/makalahrekod.py`), from the notices that Crossref ties to a paper and from the publication type in Europe PMC. "No retraction is recorded" names the indexes that were read. A question that lists fields for one paper gets these fields.
+- **A retracted paper is led by its retraction** (`teras/makalahrekod.py`; which of several records with one title that is, see D95), from the notices that Crossref ties to a paper and from the publication type in Europe PMC. "No retraction is recorded" names the indexes that were read. A question that lists fields for one paper gets these fields.
 - **Words after "on" in quotation marks are a topic**, not a title, when the question asks for papers in the plural. What the reply should hold ("and list the first results") is no part of the topic. Crossref takes one request at a time, so ours wait for each other,
   and no index is waited for longer than 6 seconds: the reply names the indexes it was read from.
 - **A question about the registry record of an address gets the record first**: country, holder and date, and that this says nothing about where the machine is.
@@ -1258,3 +1258,14 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **DNS records of now for a past day.** For a day within the last weeks the sentence with the records carries the day of the reading, and the limits say that the day asked may have had others. For an older day the answer itself still says that it cannot be read, now with a
   lower confidence, although the local judge likes the short form better.
 - The descriptors changed with their METHOD. The registrations are not sent again (D88).
+
+## D95. One title, several records, one of them retracted
+
+- **Why.** An independent check asked whether a paper of 1998 in The Lancet was retracted, by its title. The reply was "No" with a confidence of 0.97, about a letter in the same journal that carries the same title. The paper itself, which Crossref lists as "RETRACTED: ...", stood under other works.
+- **"RETRACTED:" before a title is a mark, not a part of it** (`makalah.paper_key`). Records that differ only by that mark are records of one title.
+- **Which one leads.** What the question says around the title (journal, year, author) chooses first, as before. Between records that fit alike, the retracted one leads when the question is about a retraction. For any other question the kind decides first (journal article before preprint),
+  and the retracted one leads among its kind. The others are named behind it, each with its own retraction.
+- **Quoted words are a title** when the question asks whether they were retracted, however few they are. The words inside the quotation marks do not make it a question about a retraction.
+- **A reading without a DOI** goes to the record of its year and first author, or a retraction could land on the wrong one of two.
+- "Yes, a paper of this title exists" is left out of a reply that opens with the retraction: after "No: no retraction" it read as a contradiction.
+- **The price:** a paper that was retracted and then published again under exactly the same title is told as retracted, with the new record named behind it.

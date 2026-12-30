@@ -6,6 +6,8 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field, replace
 
+from teras import makalahrekod
+
 ATOM = {"a": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom", "os": "http://a9.com/-/spec/opensearch/1.1/"}
 
 ARXIV_DOI = "10.48550/arxiv."
@@ -50,6 +52,11 @@ def clean(text):
 def title_key(title):
     plain = "".join(c for c in unicodedata.normalize("NFKD", title.lower()) if not unicodedata.combining(c))
     return " ".join(re.findall(r"[^\W_]+", plain))
+
+
+def paper_key(title):
+    """The key under which records are one paper: "RETRACTED: ..." is the title that it was before."""
+    return title_key(makalahrekod.bare(title))
 
 
 def venue_key(venue):
@@ -185,15 +192,16 @@ def one_record(rows):
     return held
 
 
-def merged(lists, smoothing, fits=None):
+def merged(lists, smoothing, fits=None, retracted_first=False):
     """Reciprocal rank fusion: a paper scores 1 / (smoothing + place) in every index that lists it; same DOI or same title = same paper.
 
     The records of one title keep their own DOI, venue and year. The one that stands for the paper is the record that fits the question best (`fits`), then the journal
-    article, the meeting paper, and anything else (an arXiv paper, a reprint) last, the oldest first; the rest are its `others`."""
+    article, the meeting paper, and anything else (an arXiv paper, a reprint) last, the oldest first; the rest are its `others`.
+    Between records that fit alike, a retracted one stands first among its kind, and before every kind when the question is about that (`retracted_first`)."""
     groups, by_doi, by_title = [], {}, {}
     for index, papers in lists.items():
         for place, paper in enumerate(papers, 1):
-            group = (by_doi.get(paper.doi) if paper.doi else None) or by_title.get(title_key(paper.title))
+            group = (by_doi.get(paper.doi) if paper.doi else None) or by_title.get(paper_key(paper.title))
             if group is None:
                 group = {"found_in": {}, "records": {}}
                 groups.append(group)
@@ -201,14 +209,17 @@ def merged(lists, smoothing, fits=None):
             group["records"].setdefault(paper.doi or "", []).append(paper)
             if paper.doi:
                 by_doi[paper.doi] = group
-            by_title[title_key(paper.title)] = group
+            by_title[paper_key(paper.title)] = group
     joined, order = [], {"journal article": 0, "proceedings article": 1}
     for group in groups:
-        for paper in group["records"].pop("", []):   # a reading without a DOI belongs to the record of its year
-            same_year = next((doi for doi, rows in group["records"].items() if paper.year == rows[0].year), paper.links[0] if paper.links else "?")
+        for paper in group["records"].pop("", []):   # a reading without a DOI belongs to the record of its year, of the same author if there is one
+            years = {doi: paper.first_author == rows[0].first_author for doi, rows in group["records"].items() if paper.year == rows[0].year}
+            same_year = max(years, key=years.get, default=paper.links[0] if paper.links else "?")
             group["records"].setdefault(same_year, []).append(paper)
         records = [one_record(rows) for rows in group["records"].values()]
         rank = {id(row): order.get(row.kind, 2 if row.kind or arxiv_number(row.doi) else 1) for row in records}
-        records.sort(key=lambda row: (tuple(-part for part in fits(row)) if fits else (), rank[id(row)], row.year or "9999" if rank[id(row)] == 2 else ""))
+        sound = {id(row): not makalahrekod.retraction(row) for row in records}
+        records.sort(key=lambda row: (tuple(-part for part in fits(row)) if fits else (), retracted_first and sound[id(row)], rank[id(row)], sound[id(row)],
+                                      row.year or "9999" if rank[id(row)] == 2 else ""))
         joined.append(replace(records[0], found_in=group["found_in"], others=records[1:]))
     return sorted(joined, key=lambda paper: -sum(1 / (smoothing + place) for place in paper.found_in.values()))

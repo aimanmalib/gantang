@@ -9,13 +9,13 @@ from teras import carian, makalah, makalahrekod
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 METHOD = (
-    "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and "
-    "Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; "
-    "a journal DOI is kept over an arXiv one. Papers are ranked by reciprocal rank fusion: each index that lists a paper adds 1 / (60 + its place). "
-    "total_matches is the largest of the three indexes' own counts, since their sets overlap. Retractions are read from the notices that Crossref ties to a "
-    "paper and from the publication type in Europe PMC."
+    "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and Europe "
+    'PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case, punctuation and a leading "RETRACTED:" are set aside, '
+    "are one paper; a journal DOI is kept over an arXiv one. Papers are ranked by reciprocal rank fusion: each index that lists a paper adds 1 / (60 + its "
+    "place). total_matches is the largest of the three indexes' own counts, since their sets overlap. Retractions are read from the notices that Crossref "
+    "ties to a paper and from the publication type in Europe PMC."
 )
 WHY_DISTINCT = "Searches three open indexes at once, removes duplicates by DOI and title, and shows which index found each paper and at what place."
 EXAMPLE = "Find papers on CRISPR gene editing in sickle cell disease"
@@ -36,9 +36,9 @@ def title_in(text):
 
 
 def titled(papers, asked):
-    """The papers with the title asked for; when there is none, those that differ from it by a subtitle only."""
-    ours = makalah.title_key(asked)
-    keys = [(makalah.title_key(paper.title), paper) for paper in papers]
+    """The papers with the title asked for, marked as retracted or not; when there is none, those that differ from it by a subtitle only."""
+    ours = makalah.paper_key(asked)
+    keys = [(makalah.paper_key(paper.title), paper) for paper in papers]
     pairs = [(*sorted((ours, theirs), key=len), paper) for theirs, paper in keys]
     return [paper for theirs, paper in keys if theirs == ours] or [paper for short, long, paper in pairs if len(short.split()) > 3 and long.startswith(f"{short} ")]
 
@@ -182,14 +182,15 @@ async def answer(ask, client):
         asked, _ = carian.limits_of(ask.question, client.now(), rule)
         limits = carian.joined(limits, asked)
     facts = carian.facts_of(ask.question)
-    fact = bool(facts)
-    quoted = title_in(ask.question) or (SHORT.search(ask.question) if fact or CLAIMED.search(ask.question) else None)
+    fact, retraction_asked = bool(facts), makalahrekod.asked(ask.question)
+    of_title = retraction_asked or CLAIMED.search(ask.question)   # what is quoted is a title
+    quoted = title_in(ask.question) or (SHORT.search(ask.question) if fact or of_title else None)
     quoted = None if quoted and makalahrekod.SPOKEN_TOPIC.search(ask.question[:quoted.start() + 1]) else quoted   # "literature on "X"": a topic, not a title
-    name = quoted[1].strip(" ?.!,") if quoted else carian.named_title(ask.question)
+    name = makalahrekod.bare(quoted[1].strip(" ?.!,")) if quoted else carian.named_title(ask.question)
     if not name and AUTHORS.search(ask.question):
         name = query_of(SimpleNamespace(question=ask.question, get=lambda _: ""), rule)
     doi = makalah.doi_of(ask.get("query") or ask.question) or makalah.doi_of(ask.question)
-    claimed = bool(name) and not doi and bool(not quoted or fact or CLAIMED.search(ask.question) or len(name.split()) > 5)
+    claimed = bool(name) and not doi and bool(not quoted or fact or of_title or len(name.split()) > 5)
     around = ask.question.replace(name, " ") if claimed else ""
     if doi or claimed:   # what stands around a title chooses between its records; only for a short title does it limit the search
         limits = carian.around_title(around, client.now(), rule) if claimed and len(name.split()) < 4 else carian.Limits()
@@ -212,7 +213,7 @@ async def answer(ask, client):
     def fits(paper):
         return carian.asked_of(paper, around) if claimed else (limits.holds_year(paper.year), not limits.journal or makalah.same_venue(paper.venue, limits.journal))
 
-    papers = makalah.merged({index: result[1][0] for index, result in done.items()}, rule["fusion_smoothing"], fits)
+    papers = makalah.merged({index: result[1][0] for index, result in done.items()}, rule["fusion_smoothing"], fits, retraction_asked)
     if not claimed and not doi:
         papers = [paper for paper in papers if all(fits(paper)) and (not limits.author or paper.by(limits.author))]
     total = max(result[1][1] for result in done.values())
@@ -220,7 +221,7 @@ async def answer(ask, client):
     if doi:
         on, off = papers[:shown], []
     elif claimed:
-        same = titled(papers, text)
+        same = sorted(titled(papers, text), key=lambda paper: retraction_asked and not makalahrekod.retraction(paper))
         on, off = same[:shown], [paper for paper in papers if paper not in same and share(paper.title, text) >= 0.5][: max(shown - len(same), 0)]
     else:
         on, off, lacks = sorted_out(papers, text, rule)
@@ -247,10 +248,8 @@ async def answer(ask, client):
         written = f"It cannot be told whether there is {what}: {' and '.join(down)} did not answer. {written.removeprefix(yes).removeprefix(no)}"
     if claimed and on and carian.PUT_IN.search(around):
         written = written.removeprefix(yes)   # the question is about the journal or year, not whether the paper exists
-    if (claimed or doi) and on and on[0].others:
-        written += " Other records of the same title, with a DOI of their own: " + "; ".join(
-            f"{row.kind or 'record'}{about(row)}{', doi:' + row.doi if row.doi else ''}" for row in on[0].others[:3])
-        written += (f"; and {len(on[0].others) - 3} more" if len(on[0].others) > 3 else "") + "."
+    if (claimed or doi) and on:
+        written += makalahrekod.others(on[0])
     if off and not on and not claimed and not down:   # the nearest are not denied: only their words were compared
         written = f"Of the papers read in {read_from}, none holds every word {topic.replace('on ', 'of ', 1)}; the nearest are: {listed(off, 1, lacks)}"
     elif off:
@@ -260,6 +259,7 @@ async def answer(ask, client):
     named = on[0] if on and (claimed or doi) else None
     held = [INDEXES[index] for index in done if index != "arxiv"]
     if named and (told := makalahrekod.told(named, ask.question, held, client.now())):
+        written = written.removeprefix(yes)   # the question was not whether the paper exists
         lead, sure = told, sure or not carian.untold(ask.question, rule)
     if down and on and lead.startswith("No, ") and rule["journal"]:   # the paper of that journal may stand in the index that was not read
         lead, sure = f"It cannot be told whether {rule['journal']} has a paper of this title. The record found: {listed(on[:1])}", False

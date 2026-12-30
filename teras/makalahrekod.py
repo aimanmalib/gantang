@@ -8,7 +8,17 @@ COUNTS = re.compile(r"\bcitation counts?\b|\bcitations?\b|\bcited\b", re.I)
 FIELDS = {"journal": r"\bjournals?\b|\bvenues?\b", "year": r"\b(?:publication )?years?\b|\bpublication date\b", "PMID": r"\bPMID\b|\bPubMed id\b",
           "open": r"\bopen[- ]access\b",
           "cited": r"\bcitation counts?\b|\bnumber of citations\b|\btimes cited\b", "authors": r"\bauthors?\b", "title": r"\btitle\b", "doi": r"\bDOI\b"}
-MARKED = re.compile(r"^\W*(?:(?i:retracted)|WITHDRAWN)\b(?:\s+(?i:article|paper))?\s*[:\])]")
+MARKED = re.compile(r"^\W*(?:(?i:retracted)|WITHDRAWN)\b(?:\s+(?i:article|paper|chapter))?\s*[:\])]")
+
+
+def bare(title):
+    """A title without the mark of a retraction that a publisher puts before it."""
+    return MARKED.sub("", title).strip() or title
+
+
+def asked(question):
+    """Whether a question is about a retraction; the words of a quoted title do not count."""
+    return bool(RETRACTION.search(re.sub(r"[\"“][^\"”]*[\"”]", " ", question)))
 
 
 def by(paper):
@@ -24,16 +34,16 @@ def retraction(paper):
 def status(paper, question, indexes):
     """The sentence about its standing: always when it was retracted; otherwise only when the question asks. "" when there is nothing to say."""
     yes_no = re.search(r"(?:^|[.!:]\s+)(?:is|was|has|have)\b[^?]{0,400}\b(?:retracted|withdrawn)\b", question, re.I)
-    bare = MARKED.sub("", paper.title).strip()
+    title = bare(paper.title)
     if notice := retraction(paper):
         told = f" was retracted on {notice['on']}" if notice["on"] else " has been retracted"
         told += f" (notice: doi:{notice['doi']})" if notice["doi"] else ""
-        return f"{'Yes: ' if yes_no else ''}\"{bare}\" ({by(paper)}){told}, so it is not reliable evidence and should not be cited as such."
+        return f"{'Yes: ' if yes_no else ''}\"{title}\" ({by(paper)}){told}, so it is not reliable evidence and should not be cited as such."
     if not RETRACTION.search(question) or not indexes:
         return ""
     other = [notice["kind"].replace("_", " ") for notice in paper.notices]
     more = f" An {' and an '.join(dict.fromkeys(other))} is recorded." if other else ""
-    return f"{'No: n' if yes_no else 'N'}o retraction of \"{bare}\" ({by(paper)}) is recorded in {' or '.join(indexes)}.{more}"
+    return f"{'No: n' if yes_no else 'N'}o retraction of \"{title}\" ({by(paper)}) is recorded in {' or '.join(indexes)}.{more}"
 
 
 def fields(paper, question):
@@ -46,6 +56,19 @@ def fields(paper, question):
              "open": ("open access", {True: "yes", False: "no"}.get(paper.open_access)), "cited": ("citation count", counts), "doi": ("DOI", paper.doi)}
     told = "; ".join(f"{label}: {value or 'not given by the records'}" for name, (label, value) in known.items() if name in asked)
     return f"\"{paper.title}\"; {told}."
+
+
+def others(paper, most=3):
+    """The sentence about the other records of the same title, each with its retraction, or ""."""
+    if not paper.others:
+        return ""
+    rows = []
+    for row in paper.others[:most]:
+        notice = retraction(row)
+        gone = f", retracted{' on ' + notice['on'] if notice['on'] else ''}" if notice else ""
+        rows.append(f"{row.kind or 'record'}{f' ({by(row)})' if by(row) else ''}{', doi:' + row.doi if row.doi else ''}{gone}")
+    more = f"; and {len(paper.others) - most} more" if len(paper.others) > most else ""
+    return f" Other records of the same title, with a DOI of their own: {'; '.join(rows)}{more}."
 
 
 def told(paper, question, indexes, now):
