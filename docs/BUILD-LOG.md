@@ -1059,3 +1059,14 @@
 - The new recording of `paper-search` held the Europe PMC replies whole. The same two papers as on 28 December (PPR1387792 and PPR1319595) and the name of a university in the addresses of four authors use words that the check of this repository's text does not accept in an added line.
 - `skrip/rakam.py` now keeps only the fields that the service reads, as it does for other sources, and cuts those two papers; `left_out` beside the reply names them. A new recording can no longer bring them back.
 - The other 161 papers read the same as before, `hitCount` is as received, and the answers to all golden cases are the same. Nothing that answers a question changed, so there is no new release.
+
+## 30 December 2026: the retracted one of two papers with one title
+
+- An independent check found a wrong answer given with confidence 0.97: asked by its title whether a retracted paper of 1998 in The Lancet was retracted, `paper-search` said "No", about a letter with the same title. Cause and rules are in D95. `paper-search` is 1.2.1.
+- The same question is now a golden case, recorded with all three indexes. It needed a longer wait for Crossref than the service allows; at the public address the first of three rounds went without that index and said "Yes" with confidence 0.5, the other two with 0.97 and the date.
+- My own questions showed two more faults, both repaired: "No: no retraction" was followed by "Yes. 1 paper titled ...", and quoted words of a short title ("Attention Is All You Need") were searched as a topic.
+- The same check changed the sign of the power of ten for the balances at the burn addresses in `token-supply`, and no test noticed. A golden case now takes `at_burn_addresses` from the second path, and a test compares the sentence with the recorded balances. The service itself was right and did not change.
+- Nineteen faults were put into copies, one at a time, those two among them. Eighteen were red at once; for the last, a title typed with "RETRACTED:" in front, a check was added and it is red too.
+- Off the host 5,429 tests passed in three parts, and the golden cases in a run of their own; those of `ujian/test_deploy.py` passed on the host. Local judge: `paper-search` 9 of 10 and `token-supply` 2 of 10, both as before.
+- Released as `5087bf903273` at 16:49 UTC on 30 December. My own check passed for `paper-search` (12 of 12 cases, slowest 7.4 s); `token-supply` stays below the mark of the local judge with 18 of 18 cases right. `cve-score`, `fx-midrate` and `tls-cert` answer as before.
+- The inventory was read again at 16:53 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.

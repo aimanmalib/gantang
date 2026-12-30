@@ -261,6 +261,7 @@ def test_the_retracted_one_of_two_records_with_one_title_leads(rows, title):
     assert body["answer"].startswith(f'Yes: "{TITLE}" (Orvane, Quill Journal, 2019) was retracted on 2020-06-04')
     assert "Other records of the same title, with a DOI of their own: journal article (Sabline, Quill Journal, 2019), doi:10.5555/letter." in body["answer"]
     assert body["dois"] == ["10.5555/paper"] and "Other works" not in body["answer"]
+    assert body["query"] == TITLE   # Europe PMC lists the paper without the mark: the indexes are asked for the title itself
 
 
 def test_a_retracted_preprint_leads_only_when_the_question_is_about_that():
