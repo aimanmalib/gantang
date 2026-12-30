@@ -309,7 +309,7 @@
   },
   "contract-audit": {
    "title": "Contract rules",
-   "does": "Tests contract source against eleven rules and names the lines."
+   "does": "Tests contract source against known weaknesses, names the lines and the repair."
   },
   "weather": {
    "title": "Weather",

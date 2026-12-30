@@ -2,15 +2,17 @@
 
 import re
 
-from teras import evm, lemah, solidity
+from teras import evm, lemah, soliditilanjut, solidity
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = (
     "Source code in the question is cut into functions and tested by fixed rules: state written after an external call (reentrancy), open selfdestruct, delegatecall to a "
     "given address, tx.origin, powerful functions without an access check, ignored call results, randomness from block values, unchecked ecrecover, payments in a loop, "
+    "signatures that work twice, swaps without a minimum output, tokens taken from an address the caller names, prices of a single pool, stale feeds, open payments, "
+    "unchecked arithmetic, division before multiplication, "
     "overflow before Solidity 0.8 and a floating compiler version. For an address, the code and owner() are read on chain, and Sourcify says whether the source is "
     "published, which compiler built it, whether it is a proxy and which powers its ABI holds; published source of the size limit or less is tested by the same rules. "
     "A weakness that the question describes in words is looked up in a fixed table with its severity, SWC number and repair."
@@ -46,11 +48,12 @@ def table(found):
 def of_source(ask, text):
     at = re.search(r"pragma\s+solidity|(?:abstract\s+)?\bcontract\s+\w+\s*(?:\bis\b[^{;?]*)?\{|\bfunction\s*\w*\s*\(", text)
     source = text[at.start() :]
-    found, functions = solidity.findings(source), solidity.functions(solidity.blanked(source))
+    found, functions = soliditilanjut.findings(source), solidity.functions(solidity.blanked(source))
     grave = [hit for hit in found if hit.severity in ("Critical", "High")]
     put = text[: at.start()]
     name = next((name for name, (words, _) in ASKED.items() if re.search(words, put, re.I)), None) if YES_NO.match(put) else None
     hit = [one for one in found if name and one.rule in ASKED[name][1]]
+    guarded = "; ".join(soliditilanjut.guards(source)) if not found else ""
     if name and hit:
         found = hit + [one for one in found if one not in hit]
         answer = f"Yes: {told(found, ask.options['told_max'])}."
@@ -61,6 +64,14 @@ def of_source(ask, text):
         lead = ("No, it is not safe: " if re.search(r"\bsafe|secure\b", put, re.I) else "Yes: ") if YES_NO.match(ask.question) and grave else ""
         head = f"{counted(len(found), 'finding')}, the worst {worst(found)}. "
         answer = f"{lead}{head if not lead else head[0].lower() + head[1:]}{told(found, ask.options['told_max'])}."
+        if len(found) == 1 or len(functions) == 1:   # one function: the main weakness in full, the others by name
+            what, repair = soliditilanjut.parted(found[0].says)
+            kind = f"{soliditilanjut.named(found[0].rule)} ({found[0].severity.lower()} severity)"
+            answer = f"{lead or 'Vulnerability: '}{kind}. {what}." + (f" Fix: {repair}." if repair else "")
+            more = [soliditilanjut.parted(one.says)[0].removeprefix(f"{one.where}() ") for one in found[1 : ask.options["told_max"]]]
+            answer += f" Also: {'; '.join(more)}." if more else ""
+    elif guarded:
+        answer = f"No vulnerability was found: {guarded}."
     else:
         answer = f"No known weak pattern was found in the {counted(len(functions), 'function')} of this source."
     return reply(

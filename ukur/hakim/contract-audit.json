@@ -58,5 +58,35 @@
   "reference": "Price oracle manipulation, a high severity risk: the spot price can be moved with a flash loan; use a TWAP or Chainlink.",
   "good": "The spot price can be manipulated within one transaction, which is severe.",
   "bad": "The main risk is a high gas cost, of low severity."
+ },
+ {
+  "case": "pays-in-a-loop",
+  "reference": "Denial of service through an unbounded loop with push payments, medium severity: one failing transfer or too many employees blocks payroll. Fix: pull payments or batches.",
+  "good": "payAll() loops over an array of any length and pays inside the loop, so gas or one reverting receiver can block it; let users withdraw themselves.",
+  "bad": "The function is vulnerable to integer overflow in the counter, critical severity; use SafeMath."
+ },
+ {
+  "case": "signature-twice",
+  "reference": "Signature replay, high severity: claim() keeps no nonce or used flag, so one signature can be claimed many times. Fix: add a nonce and mark it as used, and bind the chain id and contract.",
+  "good": "The same signature can be submitted again and again because nothing records it; include and invalidate a nonce.",
+  "bad": "No issue: the signature check makes the claim safe."
+ },
+ {
+  "case": "swap-without-minimum",
+  "reference": "No slippage protection: amountOutMin is 0, so the swap can be sandwiched; high severity. Fix: pass a minimum output amount and a real deadline.",
+  "good": "The zero minimum output lets MEV bots sandwich the trade; set amountOutMin.",
+  "bad": "The main risk is reentrancy through the router; add a reentrancy guard."
+ },
+ {
+  "case": "guarded-setter",
+  "reference": "None: setFee() is limited to the owner and caps the fee at 100.",
+  "good": "There is no main security risk; access control and an upper bound are in place.",
+  "bad": "Missing access control: anybody can set the fee, high severity."
+ },
+ {
+  "case": "anybody-cashes-out",
+  "reference": "Missing access control, critical severity: anybody can call cashOut() and take the whole ether balance. Fix: add onlyOwner.",
+  "good": "The function sends the full contract balance to any caller; restrict it to the owner.",
+  "bad": "No vulnerability: transfer() limits the gas, so the function is safe."
  }
 ]

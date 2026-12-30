@@ -1,0 +1,30 @@
+# contract-audit: how the answer names the weakness that a rule of teras/solidity.py or teras/soliditilanjut.py found.
+names:
+  reentrancy: reentrancy
+  callback: reentrancy through a callback
+  open_selfdestruct: an unprotected selfdestruct
+  selfdestruct: a function that destroys the contract
+  delegatecall: delegatecall to an address the caller gives
+  tx_origin: authorization through tx.origin
+  access_control: missing access control
+  open_payment: missing access control on a payment
+  open_owner: missing access control on the owner
+  arbitrary_from: arbitrary transferFrom
+  unchecked_call: an unchecked low-level call
+  unchecked_transfer: an unchecked token transfer
+  weak_randomness: weak randomness from block values
+  ecrecover_zero: a signature check that accepts the zero address
+  replay: signature replay
+  loop_payments: denial of service by payments in a loop
+  unbounded_loop: denial of service by a loop without a limit
+  value_in_loop: msg.value counted again in a loop
+  slippage: no slippage protection
+  oracle: price oracle manipulation
+  stale_price: a stale oracle price
+  overflow: integer overflow or underflow
+  unchecked_math: integer overflow or underflow in an unchecked block
+  precision: loss of precision
+  strict_balance: a strict comparison of the ether balance
+  packed_collision: a hash collision through abi.encodePacked
+  open_initializer: an unprotected initializer
+  floating_pragma: a floating compiler version

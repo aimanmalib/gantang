@@ -309,7 +309,7 @@
   },
   "contract-audit": {
    "title": "Peraturan kontrak",
-   "does": "Menguji kod sumber kontrak dengan sebelas peraturan dan menamakan barisnya."
+   "does": "Menguji kod sumber kontrak terhadap kelemahan yang diketahui, menamakan baris dan pembaikannya."
   },
   "weather": {
    "title": "Cuaca",
