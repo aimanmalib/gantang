@@ -1253,8 +1253,8 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **A question about the registry record of an address gets the record first**: country, holder and date, and that this says nothing about where the machine is.
 - **The sentence about a place names the place.** Coordinates stand in the fields, and in the sentence only when the question asks for them; a question about the country alone gets no network operator in the sentence. The coordinates of a place file are those of a city
   or a region, and in the sentence they looked more exact than they are.
-- **The sentence about a supply holds the supply, the block and the contract.** What sits at the burn addresses, the number of decimals and the chain that was assumed stand in the fields and limits. The judge of this intent was adapter 1070 on 26 December and is
-  adapter 2067 now; the new one scored the longer sentence near 1 and this one near 4.
+- **The sentence about a supply holds the supply, the block and the contract.** What sits at the burn addresses, the number of decimals and the chain that was assumed stand in the fields and limits. The local judge with the adapter of the node
+  (2067) marked the longer sentence near 1 and this one near 4. The node itself had given the longer one up to 0.99 for plain questions (epochs 303, 304 and 310), so a gain there is not expected from the wording; the zeros came with questions of other shapes.
 - **DNS records of now for a past day.** For a day within the last weeks the sentence with the records carries the day of the reading, and the limits say that the day asked may have had others. For an older day the answer itself still says that it cannot be read, now with a
   lower confidence, although the local judge likes the short form better.
 - The descriptors changed with their METHOD. The registrations are not sent again (D88).

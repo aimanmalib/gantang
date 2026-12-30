@@ -1032,3 +1032,24 @@
 - Released as `5868fba293b9` at 10:54 UTC on 30 December. At the public address 29 listed addresses, spread over the whole list and with two of the eight that had been missing, all match. The repaired questions answer in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
   My own check passed for the four services at the first try. No lift is claimed.
 - The inventory was read again at 11:00 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
+
+## 30 December 2026: past validator states, ships, retracted papers, networks that are not read
+
+- `ip-location` 1.1.0, `paper-search` 1.2.0, `validator-duty` 1.1.0, `dns-records` 1.1.1, `gas-fee` 2.1.0, `token-supply` 1.2.0 and `sanctions-screen` 1.3.0 (D94), found and repaired as in D88.
+- **Shapes that went wrong:** the registry record of an address instead of its place; an address without a known place; whether a paper was retracted; a list of fields for one paper; a topic in quotation marks; the balance of a validator at a past epoch; DNS records of a day in the past;
+  the two parts of a gas price; a gas price with the block height; the amount at a burn address; why balances move without a transfer; a token on "OP Mainnet" or "Ethereum Sepolia", which was read on Ethereum; an IMO number, which was read as a name and got "No".
+- All 2,135 IMO numbers in the XML edition of the OFAC list, which the service does not read, are in the summary; the UK list adds 693.
+- Six golden cases were added: 2 for `sanctions-screen`, 2 for `token-supply` and 2 for `validator-duty`. The sources of `paper-search` were recorded again, because Crossref is now asked for the notices of a paper too.
+- Local judge: `ip-location` and `validator-duty` 10 of 10, `sanctions-screen` 14 of 14, `paper-search` 9 of 10, `dns-records` 11 of 12, `gas-fee` 8 of 10. `token-supply` passes 2 of 10: the judge that the node uses for this intent (adapter 2067) gives right and wrong reference
+  answers nearly the same mark, and ours stand 0.03 to 1.1 below the right one. The old sentence passed none.
+- Wordings were scored side by side. Coordinates in the sentence about a place cost about ten points, so they stand there only when asked for. A supply without the burn addresses, the decimals and the assumed chain moved from about 1 to 3.8. The amount at a burn address moved from -3.3 to 1.3 and the reason
+  why balances move from -4.5 to 4.3. The short form for DNS records of a past day scored better and was not taken for older days, because it hides that the records are those of now.
+- Forty-nine faults were put into copies, one at a time. Two passed unseen in the first round and a third made its test hang instead of fail; cases were added or shortened, and all 49 are red now.
+- **The gate stopped three mistakes:** recordings that no longer matched the request to Crossref, a golden case for ships without its reading, and an older test that expected the longer sentence. A pattern of the new reader needed minutes for a question with a long run of blanks; blanks are
+  now joined first. Off the host 5,413 tests passed in three parts, and the golden cases in a run of their own; those of `ujian/test_deploy.py` passed on the host.
+- Released as `1922f211f07c` at 14:15 UTC on 30 December. My own check passed for `ip-location`, `dns-records`, `gas-fee`, `sanctions-screen` and `validator-duty`; `token-supply` is below the mark of the local judge and its record says so. **`paper-search` failed it:** questions that arrive together
+  now wait for each other at Crossref, and the slowest took 12.7 s where 8 are allowed. No index is waited for longer than 6 s now (7 s still gave 8.02), and it passed with 7.0 s in `493fa8e0a121`, live since 14:32 UTC. The price: a lone question goes without Crossref when that index is slow; 5 of 12 readings
+  that day took longer than 6 s. The reply names the indexes it was read from.
+- At the public address the repaired shapes answer in seven rounds over the three releases, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
+- Epochs 310 and 311 came before this release: `token-supply` 0.99 and 0.88, `ip-location` 0.96 and 0.07, `dns-records` 0 and 1.00, `paper-search` 0.99 and 0, `validator-duty` 0.50 and 0, `gas-fee` 0.50 and 0.09, `sanctions-screen` 0.48 and 0.51. No lift is claimed.
+- The inventory was read again at 14:32 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
