@@ -1191,3 +1191,21 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **`shipment-delay` grades what is described.** Low water, a closed border or a reported transport problem raise the odds; a calm sea or papers filed in advance lower them. The factors are stated assumptions, like those of D25. A parcel with no port and no
   mode is no longer treated as an ocean container. When a question refers to figures that did not come with it, the answer names them and assumes nothing.
 - The four descriptors changed with their METHOD. The registrations are not sent again (D88).
+
+## D91. Invoices line by line, fees by the day, stated shares, and one advisory at a time
+
+- **Why.** The same reading as in D88 to D90, for `invoice-match`, `fare-rules`, `wash-trading` and `dependency-cve`. The recorded texts stay private; tests and golden cases use invoices, tickets, trades and packages of our own.
+- **An itemised invoice is read whole or not at all** (`teras/invoisbaris.py`). Quantities and prices come from "12 x item at 5.00", a table, or a price per item with the count that goes with it. Every figure of the question must have a part; with one
+  figure left over the general reading takes the question as before. Tax is rounded once, at the end, and one cent of difference is called rounding. A balance after a part payment also stays with the general reading, because it is not the amount posted.
+- **One invoice over several orders** is checked line against line (`teras/invoispesanan.py`), and only when orders, receipts and billed lines are equal in number.
+- **Rules that depend on the day** (`teras/jadualfi.py`): a fee schedule by days before departure, an advance purchase, a minimum and a maximum stay. A schedule counts only when every price has one condition beside it, and a day that two rules claim is not
+  decided.
+- **An airline cancellation names both laws.** When the question gives no country, the answer cites 14 CFR part 260 and article 8 of Regulation (EC) 261/2004, each with the flights it covers. Before, only the first was named.
+- **A bare fare code cannot be read.** The answer says that the airline keeps the rules in the fare notes and where the passenger finds them. It does not guess an allowance.
+- **A share of the volume that the question states** is worked out and graded by the limits the service already has (50 % and 20 %). Accounts with one owner count only when the sentence puts them on both sides of the trades. Wallets that the question calls one cluster are counted for what
+  they trade among themselves, also when no loop closes.
+- **`dependency-cve` answers for the advisory that is asked about.** OSV's list for the version decides, together with the affected versions that the question gives; when the two differ the answer says so. A verdict rule stated in the question replaces ours.
+  A finding told in words, without a version or code, is weighed by the facts for and against it (`teras/petunjuk.py`), as in D90.
+- **Four weaknesses in pasted code were added** (CWE-942, CWE-22, CWE-918, CWE-347), each with its reason and severity in the answer.
+- **OSV is asked a second time** when the first request hangs: one took the whole eight seconds, the next one 0.4 s. Each try now has six.
+- The four descriptors changed with their METHOD. The registrations are not sent again (D88).
