@@ -28,11 +28,11 @@ FREE_CHANGE = re.compile(
 KINDS = {
     "no_show_fee": r"no[- ]?show\s+(?:fee|penalty|charge)s?",
     "change_fee": r"(?:change|changes|rebooking|reissue|exchange|modification)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to"
-    r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|changing\s+(?:(?:the|my|your|a|this)\s+)?(?:\w+\s+)?costs?|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
+    r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|for\s+(?:re-?issue|rebooking|exchange)\b|changing\s+(?:(?:the|my|your|a|this)\s+)?(?:\w+\s+)?costs?|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
     "cancel_fee": r"(?:cancel\w*|refund)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to|per)\s+(?:a\s+)?(?:cancel\w*|refund\w*)"
     r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refunds?\s+(?:is\s+|are\s+)?(?:allowed"
     r"|permitted|possible)\s+(?:less|minus|with|for|at)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",
-    "difference": r"more|extra|fare\s+difference|difference\s+in\s+fare|price\s+difference",
+    "difference": r"more|extra|higher|fare\s+difference|difference\s+in\s+fare|price\s+difference",
     "new_fare": r"new\s+(?:fare|flight|ticket)",
     "fare": r"fare|ticket|paid|price|booked|bought|purchased|costs?",
 }
@@ -57,7 +57,7 @@ LEAVES = re.compile(
     re.I,
 )
 CANCELLED = re.compile(
-    r"\b(?:airlines?|airways|carrier|they|flight|(?-i:[A-Z][a-z]{2,}))\s+(?:has\s+|have\s+|was\s+|is\s+|been\s+)*cancel+ed\b|\bcancel+ed\s+by\s+the\s+(?:airline|carrier)\b",
+    r"\b(?:airlines?|airways|carrier|they|flight|(?-i:(?!You\b|She\b|Passenger|Travell?er|Customer|Who\b)[A-Z][a-z]{2,}))\s+(?:has\s+|have\s+|was\s+|is\s+|been\s+)*cancel+ed\b|\bcancel+ed\s+by\s+the\s+(?:airline|carrier)\b",
     re.I,
 )
 AIRLINE_ONLY = re.compile(r"\s+(?:only|solely|just)\s+(?:if|when|in\s+case)\s+(?:the\s+)?(?:airline|carrier|flight)\b", re.I)
@@ -69,7 +69,7 @@ AFTER_BOOKING = r"(?!\s+(?:after|before|of)\s+(?:the\s+|my\s+|their\s+)?(?:booki
 MOVED = re.compile(rf"\b(?:delayed|moved|changed(?!\s+(?:my|our|his|her|their|your)\s+(?:minds?|plans?)\b)|rescheduled|postponed|late|delay)\b"
                    rf"[^.?!]{{0,45}}?\b{SPAN}{AFTER_BOOKING}"
                    rf"|\b{SPAN}\s+(?:delay|late|later|earlier\s+than)", re.I)
-BY_TRAVELLER = re.compile(r"\b(?:i|we|he|she|passenger|traveller|traveler)\s+(?:(?:have|has|had|just)\s+)?$", re.I)   # "I moved my flight by 3 hours"
+BY_TRAVELLER = re.compile(r"\b(?:i|we|you|he|she|passenger|traveller|traveler)\s+(?:(?:have|has|had|just)\s+)?$", re.I)   # "I moved my flight by 3 hours"
 AT = re.compile(r"\s*(?:,|at|around)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", re.I)
 WENT = re.compile(r"\bcancel\w*\b[^.?!]{0,30}?\bat(?=\s+\d)", re.I)   # "If I cancel at 20:00 on the same day"
 SAME_DAY = re.compile(r"\b(?:the\s+|that\s+)?same\s+(?:day|evening|afternoon|night)\b|\blater\s+that\s+day\b", re.I)

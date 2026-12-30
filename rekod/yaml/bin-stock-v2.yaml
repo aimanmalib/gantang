@@ -1,0 +1,136 @@
+version: '1'
+kind: miner
+slug: gantang-bin-stock
+name: Gantang bin-stock
+description: 'Units on hand from the counts and movements given, less allocated and damaged units, plus stock on order; reorder point against lead-time demand. Works out on hand, available and stock position step by step and shows the sum, instead of repeating the first number in the record. Sources: data in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/bin-stock
+  external_path: /m/bin-stock
+  method: GET
+  description: Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is at or below the reorder point; without one, reorder point = daily demand × lead time + safety stock. Several warehouses are given apart and added. Units in two groups are taken off once, returns count when they pass inspection, and a count is set beside postings still open.
+  intents:
+  - WAREHOUSE_INVENTORY_GENERAL
+  params:
+    query:
+      required:
+      - name: sku
+        type: string
+        intents:
+        - '*'
+        description: Item or SKU
+      - name: warehouse
+        type: string
+        intents:
+        - '*'
+        description: Warehouse or location
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - sku
+  - warehouse
+  properties:
+    sku:
+      type: string
+      description: Item or SKU
+    warehouse:
+      type: string
+      description: Warehouse or location
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    sku:
+      type: string
+      description: The item or SKU
+    warehouse:
+      type: string
+      description: The warehouse or location
+    quantity:
+      type: number
+      description: Units on hand
+    as_of:
+      type: string
+      description: Time of the inventory reading
+intent_mapping:
+  WAREHOUSE_INVENTORY_GENERAL:
+    endpoint: /m/bin-stock
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      sku:
+        from: sku
+      warehouse:
+        from: warehouse
+    output:
+      sku:
+        path: sku
+      warehouse:
+        path: warehouse
+      quantity:
+        path: quantity
+      as_of:
+        path: as_of
+semantics:
+  supported_intents:
+  - WAREHOUSE_INVENTORY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

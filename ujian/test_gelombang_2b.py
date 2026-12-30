@@ -284,7 +284,7 @@ def test_ways_to_write_non_refundable(words):
 
 def test_the_cost_of_a_change_comes_first_when_asked():
     body = ask("fare-rules", "I want to change my flight. Original fare $300, new fare $380, change fee $50. Total cost?")
-    assert body["change_cost"] == 130 and body["answer"].startswith("Change fee")
+    assert body["change_cost"] == 130 and body["answer"].startswith("The change costs USD 130.00")
 
 
 def test_a_penalty_in_percent():
@@ -294,7 +294,7 @@ def test_a_penalty_in_percent():
 
 def test_changes_for_an_amount_and_a_dearer_flight():
     body = ask("fare-rules", "My fare allows changes for $99. The new flight is $45 more. How much will I pay in total?")
-    assert body["change_cost"] == 144 and body["answer"].startswith("Change fee")
+    assert body["change_cost"] == 144 and body["answer"].startswith("The change costs USD 144.00")
 
 
 def test_no_changes_comes_first_when_a_change_is_asked():

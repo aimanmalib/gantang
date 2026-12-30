@@ -7,10 +7,11 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = (
     "Source code in the question is cut into functions and tested by fixed rules: state written after an external call (reentrancy), open selfdestruct, delegatecall to a "
-    "given address, tx.origin, powerful functions without an access check, ignored call results, randomness from block values, unchecked ecrecover, payments in a loop, "
+    "given address, tx.origin, powerful functions without an access check, ignored call results, unsafe token approvals, randomness from block "
+    "values, unchecked ecrecover, payments in a loop, "
     "signatures that work twice, swaps without a minimum output, tokens taken from an address the caller names, prices of a single pool, stale feeds, open payments, "
     "unchecked arithmetic, division before multiplication, "
     "overflow before Solidity 0.8 and a floating compiler version. For an address, the code and owner() are read on chain, and Sourcify says whether the source is "

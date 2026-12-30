@@ -8,13 +8,13 @@ from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.nisbah import from_feed, stated
 
-VERSION = "1.3.0"
-METHOD = ("The asset is found by its symbol, a listed name or its token contract. Its Proof of Reserve feed (listed in the configuration, each checked by "
+VERSION = "1.4.0"
+METHOD = ("The asset is found by its symbol, a listed name, its token contract or its feed. Its Proof of Reserve feed (listed in the configuration, each checked by "
           "description()) is read with latestRoundData() and decimals() through a public Ethereum RPC; the block number is read in the same moment. attested_reserve = "
           "the feed's answer / 10^decimals x 10^6, in micro-units of the underlying asset (BTC, ETH, USD, grams of gold, ounces of silver). A block or day the "
           "question names is read at that block from an archive node. Supply = totalSupply() of the token on Ethereum at the same block. With a reserve and a supply "
-          "stated in the question, reserve ratio = (reserve - debts to take off) / supply; bridged tokens and their copies elsewhere are one claim when "
-          "the question says so, and the ratio is held against the coverage promised. An asset without a feed gets its issuer's own statement, quoted, and no figure.")
+          "stated in the question, reserve ratio = (reserve - debts to take off - what two reports both count) / supply; bridged tokens and their copies elsewhere are one "
+          "claim when the question says so, and the ratio is held against the coverage promised. An asset without a feed gets its issuer's own statement and no figure.")
 WHY_DISTINCT = "Reads the attestation from the Proof of Reserve contract itself, names the block, the round's update time and the auditor kind, with nothing scraped."
 EXAMPLE = "What reserves back WBTC according to its Proof of Reserve?"
 YES_NO = re.compile(r"(?:^|[.?!,]\s+)(?:is|are|does|do|was|were)\b[^.?!]*\b(?:backed|reserved|collaterali[sz]ed|backing|covered)\b[^.?!]*\?", re.I)
@@ -24,7 +24,8 @@ ADDRESS = re.compile(r"\b0x[0-9a-fA-F]{40}\b")
 def asset_of(text, rule):
     """(symbol, entry) of the asset the text names: a token contract, else the longest listed symbol or name; None when none is listed."""
     if m := ADDRESS.search(text):
-        return next(((symbol, entry) for symbol, entry in rule["assets"].items() if entry.get("contract", "").lower() == m[0].lower()), (m[0], None))
+        known = ((symbol, entry) for symbol, entry in rule["assets"].items() if m[0].lower() in (entry.get(key, "").lower() for key in ("contract", "feed")))
+        return next(known, (m[0], None))
     found = []
     for symbol, entry in rule["assets"].items():
         for name in [symbol, *entry["names"]]:

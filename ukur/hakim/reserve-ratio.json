@@ -70,5 +70,11 @@
   "reference": "No. The locked tokens and their copies count once, so supply is 240.0 million and coverage is 98.5%, below 99%.",
   "good": "Coverage is about 98.5% (236.4 / 240.0 million), which misses the 99% promise.",
   "bad": "No. Supply is 276.0 million, so coverage is 85.7%, below 99%."
+ },
+ {
+  "case": "one-deposit-in-two-reports",
+  "reference": "No. Reserves are 476.1 million USD once the shared deposit is counted once, which is 101.25% of 470.2 million, below 102%.",
+  "good": "No: the reserves cover 101.25 % of the supply, below the promised 102 %.",
+  "bad": "Yes: the reserves cover 106.02 % of the supply, above the promised 102 %."
  }
 ]

@@ -6,16 +6,16 @@ import re
 
 import httpx
 
-from teras import meterai, patahbaris, petunjuk, tarikbalik, tarikh
+from teras import kodmac, meterai, patahbaris, petunjuk, tarikbalik, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.pagar import Blocked
 from teras.tetapan import limits
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key "
-          "given (RSA, ECDSA, Ed25519, or a signed token), and each certificate with the one that issued it, its dates and the Mozilla root store; a "
-          "revocation the question reports is set beside the "
+          "given (RSA, ECDSA, Ed25519, or a signed token), an HMAC with the shared key, and each certificate with the one that issued it, its dates and the Mozilla root "
+          "store; a revocation the question reports is set beside the "
           "date of signing. Line breaks that were lost on the way are put back when that makes the hash or signature fit. One failed check = not authentic. With nothing to "
           "compute, the findings the question reports are weighed and named.")
 WHY_DISTINCT = "Recomputes the hash or signature and shows the value, so the verdict can be repeated with openssl; it says inconclusive when there is nothing to compute."
@@ -25,6 +25,8 @@ LAPSED = re.compile(r"\b(commission|certificate|licen[cs]e|seal|authori[sz]ation
 DATED = re.compile(r"\b(?:dated|signed on|notari[sz]ed on|issued on)\s+", re.I)
 LAPSED_YEAR = re.compile(r"\b(commission|certificate|licen[cs]e)\s+(?:had\s+|has\s+)?expired\s+in\s+(\d{4})\b", re.I)
 SIGNED_YEAR = re.compile(r"\b(?:signed|dated|notari[sz]ed|issued)\s+in\s+(\d{4})\b", re.I)
+SIGNED_ON = re.compile(r"\b(?:signature|signed|signing|issued?|approv\w+)\b[^.;?\d]{0,25}$", re.I)
+MADE_ON = re.compile(r"\b(?:manufactur\w+|production|produced|sampl\w+|harvest\w*|test(?:ed|ing)?|analysed|analyzed)\b[^.;?\d]{0,25}$", re.I)
 REPORTS = re.compile(r"\b(?:if|when|because|since|given|although|though|where|whose|that|with|but)\b")
 GIVEN_ROOT = re.compile(r"\b(?:trusted|trust|our|corporate|pinned)\s+(?:\w+\s+){0,2}?(?:root|anchor)", re.I)
 WORDS = re.compile(r"[^\W\d_]{2,}")
@@ -69,6 +71,36 @@ def lapsed(text, today):
     days = dict(tarikh.dates(text, today))
     ends, dated = days.get(end.end()), days.get(made.end())
     return f"the {end[1].lower()} expired on {ends}, before the document date {dated}" if ends and dated and ends < dated else None
+
+
+def too_early(text, today):
+    """'it was signed on 2026-11-02, before the goods were made or tested on 2026-11-18', when the question gives both dates in that order; else None."""
+    held = {}
+    for end, day in tarikh.dates(text, today):
+        at = max((m.start() for m in tarikh.DATE.finditer(text) if m.start() <= end), default=end)
+        for name, form in (("signed", SIGNED_ON), ("made", MADE_ON)):
+            if form.search(text[max(0, at - 60):at]):
+                held[name] = max(day, held.get(name, day))
+    if {"signed", "made"} <= set(held) and held["signed"] < held["made"]:
+        return f"it was signed on {held['signed']}, before the goods it describes were made or tested on {held['made']}"
+    return None
+
+
+def from_mac(ask, held):
+    """The reply for a text with an HMAC tag and the shared key, or None when no text is quoted."""
+    how, secret, tag, raw, rest = held
+    given = ask.get("document")
+    text = meterai.content_of(rest) or kodmac.quoted(rest) or (given if given and not meterai.HEX.search(given) else None)
+    if text is None:
+        return None
+    title, real = f"HMAC-{meterai.TITLES[how]}", kodmac.worked(how, secret, text.encode())
+    good = real == tag
+    lead = f"Yes, the text is intact: its {title} under the shared key is the tag given ({tag})." if good else (
+        f"No, the text or the tag was changed: the {title} of the text under the shared key is {real}, not {tag}.")
+    return reply(lead, method=METHOD, confidence="computed", fields={"document": f"the quoted text ({len(text.encode())} bytes)", "authentic": good,
+                                                                 "verdict": "Authentic" if good else "Forged"},
+                 checks=[{"check": title, "passed": good, "detail": f"computed: {real}"}], certificates=[],
+                 limitations=[f"The key was read as {'hex' if raw else 'text'}.", "Everybody who holds the shared key can make such a tag, so it does not tell who did."])
 
 
 def only_asked(low, at):
@@ -138,6 +170,8 @@ async def answer(ask, client):
     text = "\n".join(part for part in (given, question) if part)
     if not WORDS.search(text):
         return missing(["the document (its text or a link, with a hash, signature or certificate to check it against)"], EXAMPLE, METHOD)
+    if (held := kodmac.read(question)) and (told := from_mac(ask, held)):
+        return told
     found, evidence, checks, notes = meterai.pems(text), [], [], []
     key, content, link = meterai.public_key(found, text), meterai.content_of(text), LINK.search(meterai.PEM.sub(" ", text))
     if content is None and not link:
@@ -191,7 +225,7 @@ async def answer(ask, client):
             answer_text = (f"The {meterai.TITLES[wanted]} hash of {subject} is {hashlib.new(wanted, data).hexdigest()}. Nothing was given to check it against, so whether the "
                            "document is authentic stays open.")
         checks.append(meterai.Check("SHA-256 hash", None, f"computed: {digest}"))
-    elif late := lapsed(text, client.now().date()):
+    elif late := lapsed(text, client.now().date()) or too_early(text, client.now().date()):
         authentic, verdict = False, "Likely forged"
         answer_text = f"No, not valid as it stands and likely forged: {late}. This rests on the dates in the question."
         checks.append(meterai.Check("dates", False, late))

@@ -21,6 +21,11 @@
    "read_at": "2026-12-26T19:13:19Z",
    "status": 200
   },
+  "POST https://eth.drpc.org {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_feeHistory\", \"params\": [\"0x1\", \"0x1408c9f\", [50]]}": {
+   "body": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"baseFeePerGas\":[\"0x36b89ef88\",\"0x37023ee10\"],\"gasUsedRatio\":[0.5210226666666666],\"baseFeePerBlobGas\":[\"0x1\",\"0x1\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0x1408c9f\",\"reward\":[[\"0x4044b768\"]]}}",
+   "read_at": "2026-12-30T23:03:25Z",
+   "status": 200
+  },
   "POST https://ethereum-rpc.publicnode.com {\"id\": 1, \"jsonrpc\": \"2.0\", \"method\": \"eth_blockNumber\", \"params\": []}": {
    "body": "{\"jsonrpc\":\"2.0\",\"result\":\"0x197a975\",\"id\":1}\n",
    "read_at": "2026-12-26T19:13:19Z",

@@ -1097,3 +1097,14 @@
 - Off the host the gate passed in three parts (2,299, 2,034 and 1,543 tests), the golden cases passed in a run of their own, and `ujian/test_deploy.py` passed on the host. The local judge put the right answer above the wrong one in 79 of 82 cases; the misses are sentences that did not change.
 - Released as `36640b89c1f6` at 22:25 UTC on 30 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all eight services. The slowest reply was one of `grid-price` with 7.98 s, just under the limit of 8 s; its 95th percentile is 1.5 s.
 - Epoch 314 asked `storm-alert` and `vessel-position` before this release and gave both 0. For the release before it (D96) that epoch gives 0.93 to `sla-math`, 0.95 to `return-window`, 0.95 to `macro-print` and 0.50 to `defi-yield`, one question each. That is too little to call a lift.
+
+## 30 December 2026: figures that overlap, two clocks and shared keys
+
+- Eight services changed; the decision is D98. New modules: `teras/stokkumpulan.py`, `teras/jadualterbang.py`, `teras/hadbatal.py`, `teras/kodmac.py`, `teras/invoisringkas.py`.
+- 18 golden cases were added, with a second path of their own in `ukur/laluan_kedua_9.py`.
+- The first wording of those cases was too close to one way of asking. Written again in other words, four of them were no longer understood by the new readers, which were then widened.
+- Seven batches of fresh questions followed. Nine answers were wrong although they were given with full confidence: units in both groups added instead of taken off (twice), a count with open postings, a key taken for an MD5 hash, a deadline
+  written as "12 May 18:00", a fee question answered as a refund, an amount posted "$20 too high", a deposit in two reports counted twice, and words stamped on a letter taken for its text. Each has a rule and a test.
+- Eighty-five faults were put into copies, one at a time. Thirteen were not noticed at first; a check was added or made stricter for each, and all 85 are red now. Two more changed nothing that can be seen and were dropped.
+- Off the host the gate passed in three parts (2,391, 2,034 and 1,543 tests), the golden cases passed in a run of their own, and `ujian/test_deploy.py` passed on the host.
+- The local judge put the right answer above the wrong one in 102 of 109 cases. Five of the seven misses are in `gas-fee`, one of them new: it cannot tell two block figures from the same figures swapped. That service stays below the share I ask for; the answer was not bent to please it.

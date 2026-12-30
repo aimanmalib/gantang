@@ -1,0 +1,119 @@
+version: '1'
+kind: miner
+slug: gantang-document-seal
+name: Gantang document-seal
+description: 'Hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains and a reported revocation checked; lost line breaks put back. Recomputes the hash or signature and shows the value, so the verdict can be repeated with openssl; it says inconclusive when there is nothing to compute. Sources: data in the question; the linked file when a link is given. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/document-seal
+  external_path: /m/document-seal
+  method: GET
+  description: Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key given (RSA, ECDSA, Ed25519, or a signed token), an HMAC with the shared key, and each certificate with the one that issued it, its dates and the Mozilla root store; a revocation the question reports is set beside the date of signing. Line breaks that were lost on the way are put back when that makes the hash or signature fit. One failed check = not authentic. With nothing to compute, the findings the question reports are weighed and named.
+  intents:
+  - DOCUMENT_AUTHENTICITY_GENERAL
+  params:
+    query:
+      required:
+      - name: document
+        type: string
+        intents:
+        - '*'
+        description: The document, or a link to it
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - document
+  properties:
+    document:
+      type: string
+      description: The document, or a link to it
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Authenticity verdict
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: Evidence behind the verdict
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    document:
+      type: string
+      description: The document checked
+    authentic:
+      type: boolean
+      description: Whether the document is judged authentic
+intent_mapping:
+  DOCUMENT_AUTHENTICITY_GENERAL:
+    endpoint: /m/document-seal
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      document:
+        from: document
+    output:
+      document:
+        path: document
+      authentic:
+        path: authentic
+      verdict:
+        path: verdict
+      evidence:
+        path: evidence
+semantics:
+  supported_intents:
+  - DOCUMENT_AUTHENTICITY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

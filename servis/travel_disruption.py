@@ -3,15 +3,16 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import lalu, perjalanan
+from teras import jadualterbang, lalu, perjalanan
 from teras.arah import led
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("Airports: the FAA's National Airspace System status, which lists ground stops, ground delay programs, arrival and departure delays of 15 minutes "
           "or more and closures; an airport it does not list has none of these. London lines: TfL's line status; anything other than good service is a "
           "disruption, and the most severe status is given first. disrupted = at least one of the airports or lines asked has one. A closure notice "
-          "that concerns only some aircraft (private or military) is not counted. delay_minutes = the average the FAA gives, else the longest departure delay.")
+          "that concerns only some aircraft (private or military) is not counted. delay_minutes = the average the FAA gives, else the longest departure delay. A turnaround, "
+          "updates or a log of notices given in the question are worked out from its own times.")
 WHY_DISTINCT = "Reads the ground stops, delay programs and line statuses the operators themselves publish, and says so when a flight number cannot be checked."
 EXAMPLE = "Are there delays at JFK airport right now? (or: Is the Victoria line running normally?)"
 ROUTE = re.compile(r"\b([A-Z]{3})\s?[-–/>]+\s?([A-Z]{3})\b")
@@ -24,7 +25,17 @@ def joined(parts):
     return " and ".join([", ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts)
 
 
+def from_case(ask, told):
+    """The reply for a flight whose times stand in the question (teras/jadualterbang.py)."""
+    return reply(told.text, verdict="disrupted" if told.disrupted else "normal", method=METHOD, confidence="computed",
+                 fields={"route_or_flight": ask.get("route_or_flight") or perjalanan.flight_in(ask.question), "disrupted": told.disrupted,
+                         "status": "worked out from the question", "delay_minutes": told.minutes, "reason": told.reason}, **told.more,
+                 limitations=["Worked out from the times in the question; no live status was read."])
+
+
 async def answer(ask, client):
+    if told := jadualterbang.read(ask.question):
+        return from_case(ask, told)
     asked_text = ". ".join(part for part in (ask.get("route_or_flight"), ask.question) if part)
     asked_text = ROUTE.sub(r"\1 to \2", asked_text)   # "JFK-LAX"
     codes, lines, networks = perjalanan.airports_in(asked_text), perjalanan.lines_in(asked_text), perjalanan.networks_in(asked_text)

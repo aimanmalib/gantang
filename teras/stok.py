@@ -98,6 +98,7 @@ class Read:
     margin: object = None  # the share a count may differ by, when the question names it
 
 
+RECAP = re.compile(r"\s*(?:units?\s+)?(?:allocated|reserved|committed)\b[^:]*:\s*\d[\d,]*\s*(?:units?)?\s*", re.I)   # "Units allocated to open orders: 36"
 ADDS = {"received", "returned", "shipped", "incoming", "allocated", "damaged"}
 
 
@@ -228,6 +229,8 @@ def read(text, code=""):
             else:
                 out.unread += waiting
             waiting, last = [], label
+            if label == "allocated" and RECAP.fullmatch(clause) and out.places.get(current, Stock()).figures.get(label) == value:
+                continue   # the same reservation told a second time, as a heading with its figure
             _put(out, current, label, _days(label, value, clause))
         previous = None
     out.unread += waiting

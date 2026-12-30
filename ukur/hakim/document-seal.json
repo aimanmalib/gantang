@@ -70,5 +70,17 @@
   "reference": "No, the text was altered: its SHA-256 hash is not the sealed one.",
   "good": "The release order is not authentic, since its hash differs from the sealed SHA-256.",
   "bad": "Yes, the text is unaltered: its SHA-256 hash equals the sealed one."
+ },
+ {
+  "case": "shared-key-tag-of-another-text",
+  "reference": "No, the recomputed HMAC does not match the tag, so the message or the tag was changed.",
+  "good": "No, the text or the tag was changed: the HMAC-SHA-256 of the text under the shared key is not the tag given.",
+  "bad": "Yes, the text is intact: its HMAC-SHA-256 under the shared key is the tag given."
+ },
+ {
+  "case": "hash-under-the-wrong-name",
+  "reference": "The text is unchanged: the listed value is its SHA3-256 hash, wrongly labelled SHA-256.",
+  "good": "The quoted text is authentic: the text is unchanged and only the label is wrong: the value is its SHA3-256 hash, not SHA-256.",
+  "bad": "No, the text was altered: its SHA-256 hash is not the one listed."
  }
 ]

@@ -58,5 +58,17 @@
   "reference": "The status of flight BA117 is not available from these sources, which report on airports and lines, not single flights.",
   "good": "It cannot be said whether BA117 is delayed; single flights are not covered.",
   "bad": "Yes, flight BA117 is delayed by 3 hours."
+ },
+ {
+  "case": "late-aircraft-turns-round",
+  "reference": "The earliest next departure is 12:40 UTC, 15 minutes late.",
+  "good": "The earliest next departure is 12:40 UTC, 15 minutes after its planned 12:25.",
+  "bad": "The earliest next departure is 12:25 UTC, on time."
+ },
+ {
+  "case": "ground-stop-was-cancelled",
+  "reference": "No. The ground stop was cancelled at 1555Z, so it was no longer in force at 1630Z.",
+  "good": "No, the ground stop of 1410Z was cancelled at 1555Z, so none is in force at 1630Z.",
+  "bad": "Yes, a ground stop is in force at 1630Z."
  }
 ]

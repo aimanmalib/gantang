@@ -1,0 +1,130 @@
+version: '1'
+kind: miner
+slug: gantang-travel-disruption
+name: Gantang travel-disruption
+description: 'Disrupted = the FAA lists a ground stop, delay program, delay or closure for the airport, or TfL gives the line any status other than good service; a flight number is said to be unavailable. Reads the ground stops, delay programs and line statuses the operators themselves publish, and says so when a flight number cannot be checked. Sources: FAA National Airspace System status; Transport for London line status. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/travel-disruption
+  external_path: /m/travel-disruption
+  method: GET
+  description: 'Airports: the FAA''s National Airspace System status, which lists ground stops, ground delay programs, arrival and departure delays of 15 minutes or more and closures; an airport it does not list has none of these. London lines: TfL''s line status; anything other than good service is a disruption, and the most severe status is given first. disrupted = at least one of the airports or lines asked has one. A closure notice that concerns only some aircraft (private or military) is not counted. delay_minutes = the average the FAA gives, else the longest departure delay. A turnaround, updates or a log of notices given in the question are worked out from its own times.'
+  intents:
+  - TRAVEL_DISRUPTION_GENERAL
+  params:
+    query:
+      required:
+      - name: route_or_flight
+        type: string
+        intents:
+        - '*'
+        description: Flight, route or station
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - route_or_flight
+  properties:
+    route_or_flight:
+      type: string
+      description: Flight, route or station
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    route_or_flight:
+      type: string
+      description: The flight, route or station checked
+    disrupted:
+      type: boolean
+      description: Whether there is a delay, cancellation or disruption
+    status:
+      type: string
+      description: Status as stated (on time, delayed, cancelled)
+    delay_minutes:
+      type: number
+      description: Delay in minutes
+    reason:
+      type: string
+      description: Stated cause of the disruption
+intent_mapping:
+  TRAVEL_DISRUPTION_GENERAL:
+    endpoint: /m/travel-disruption
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      route_or_flight:
+        from: route_or_flight
+    output:
+      route_or_flight:
+        path: route_or_flight
+      disrupted:
+        path: disrupted
+      status:
+        path: status
+      delay_minutes:
+        path: delay_minutes
+      reason:
+        path: reason
+semantics:
+  supported_intents:
+  - TRAVEL_DISRUPTION_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

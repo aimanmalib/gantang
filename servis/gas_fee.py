@@ -11,19 +11,24 @@ from teras.ambang import decided
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 METHOD = (
     "Now: eth_feeHistory over the newest blocks of the chain; gas_price_gwei = the base fee the chain set for the next block + the median of the blocks' median "
     "priority tips. At a past block: the base fee of that block + its median tip, from an archive node; a question about the base fee gets the base fee alone. On "
     "a past day, month or year: the mean over blocks spread evenly over it (count in the configuration). transfer_fee_usd = 21,000 gas x the price x the native coin's dollar "
-    "price at that time. Figures given in the question (base fee + tip, gas used, wei) are computed without reading a chain."
+    "price at that time. Two to four blocks named together are read one by one. Figures given in the question (base fee + tip, gas used, wei) are computed without a chain."
 )
 WHY_DISTINCT = "Reads the chain's own fee history at a numbered block, past or present, splits base fee and tip, and prices a transfer with the coin's price of that time."
 EXAMPLE = "What was the base fee on Ethereum at block 21000000?"
 COST = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bexpensive\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
 BASE = re.compile(r"\bbase[ -]?fees?\b|\bbaseFeePerGas\b", re.I)
 TIP = re.compile(r"\b(?:priority[ -]?fees?|tips?|maxPriorityFeePerGas)\b", re.I)
+SENDS = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bdollars?\b|\bUSD\b|\$", re.I)
+EACH_BLOCK = re.compile(rf"\bblocks?\s*(?:number\s*)?#?\s*((?:{lalu.NUMBER})(?:(?:\s*,)?\s*(?:and|&|vs\.?|versus|or|,)\s*(?:at\s+)?(?:block\s*)?#?\s*"
+                        rf"(?:{lalu.NUMBER})(?!\w|\.\d))*)", re.I)
+MOST_BLOCKS = 4
 GWEI = Decimal(10) ** 9
+COMPARED = re.compile(r"\b(?:higher|lower|differen\w+|compar\w+|which|rise|rose|fell|change\w*)\b", re.I)
 HEIGHT = re.compile(r"\bblock (?:height|number)\b|\b(?:latest|newest|current|last) block\b", re.I)
 ROLLUP = "On a rollup a transaction also pays for its data on Ethereum, which is not in this figure."
 
@@ -122,11 +127,13 @@ async def answer(ask, client):
     other = evm.other_chain(ask.question) if chain is None else None
     if other or (chain is None and ask.get("chain")):
         return missing([f"a chain this service reads ({lalu.labels()}; not {other or ask.get('chain')})"], EXAMPLE, METHOD)
-    past, named = lalu.asked(ask.question, client.now()), chain is not None
+    past, named, blocks = lalu.asked(ask.question, client.now()), chain is not None, blocks_in(ask.question)
     if not named and not re.search(rf"\b(?:{'|'.join(rule['gas_words'])})\b", text, re.I):
         return missing([f"the chain ({lalu.labels()})"], EXAMPLE, METHOD)  # without a chain, only a question about gas is given the default one
     chain = chain or evm.settings()["default_chain"]
     notes = [] if named else [f"No chain was named, so {lalu.label(chain)} is used."]
+    if 1 < len(blocks) <= MOST_BLOCKS:
+        return await several(ask, client, chain, blocks, notes)
     return decided(ask.question, await (was(ask, client, chain, past, notes) if past else now(ask, client, chain, notes)))
 
 
@@ -137,6 +144,40 @@ def wanted(question, base, tip):
     if TIP.search(question) and not BASE.search(question) and tip is not None:
         return tip, "median priority fee"
     return base + (tip or 0), "gas price"
+
+
+def priced(question):
+    """Whether the cost of a transfer is asked: "costs" alone does not say so beside a base fee or a tip that is asked by name."""
+    return bool(COST.search(question)) and (bool(SENDS.search(question)) or not (BASE.search(question) or TIP.search(question)))
+
+
+def blocks_in(question):
+    """The different blocks a question names, in its order."""
+    found = [lalu.number(part[0]) for m in EACH_BLOCK.finditer(question) for part in re.finditer(lalu.NUMBER, m[1])]
+    return list(dict.fromkeys(block for block in found if block > 999))
+
+
+async def several(ask, client, chain, blocks, notes):
+    """The same figure at each of the blocks named."""
+    rule, where = ask.options, lalu.label(chain)
+    newest, _ = await lalu.head(client, chain)
+    if late := [block for block in blocks if block > newest]:
+        return missing([f"a block that exists (the newest on {where} is {newest:,}; {late[0]:,} is not there yet)"], EXAMPLE, METHOD)
+    rows = await asyncio.gather(*(at_block(client, chain, block, rule["tip_percentile"]) for block in blocks))
+    figures = [wanted(ask.question, base, tip) for base, tip, _ in rows]
+    said = [f"{digits(price)} gwei at block {block:,}" for (price, _), block in zip(figures, blocks, strict=True)]
+    first, last = figures[0][0], figures[-1][0]
+    if re.search(r"\b(?:average|mean)\b", ask.question, re.I):
+        notes = [*notes, "Read at the blocks named; no average over the blocks between them was taken."]
+    text = f"The {figures[0][1]} on {where} was {', '.join(said[:-1])} and {said[-1]}."
+    if len(blocks) == 2 and COMPARED.search(ask.question):
+        text += f" The {'second' if last > first else 'first'} is higher by {digits(abs(last - first))} gwei." if last != first else " They are equal."
+    return reply(text, method=METHOD, value=float(round(first, 9)), unit="gwei", confidence="partial" if notes else "single",
+                 fields={"chain": chain, "gas_price_gwei": float(round(first, 9)), "transfer_fee_usd": None, "as_of": f"block {blocks[0]}"},
+                 blocks=[{"block": block, "gwei": float(round(price, 9)), "base_fee_gwei": float(round(base, 9))}
+                         for block, (price, _), (base, _, _) in zip(blocks, figures, rows, strict=True)],
+                 evidence=[reading.evidence(block=block) for block, (_, _, reading) in zip(blocks, rows, strict=True)],
+                 limitations=[*notes, *([ROLLUP] if chain in rule["rollups"] else [])])
 
 
 def parts(question, base, tip):
@@ -166,13 +207,13 @@ async def was(ask, client, chain, past, notes):
     if tip is None:
         notes.append("No tips could be read for this block, so the price is the base fee alone.")
     fee, usd, evidence = None, None, [reading.evidence(block=block)]
-    if COST.search(ask.question):
+    if priced(ask.question):
         if moment is None:
             header, _ = await lalu.read(client, chain, "eth_getBlockByNumber", [hex(block), False], past=True)
             moment = dt.datetime.fromtimestamp(int(header["timestamp"], 16), dt.UTC)
-        usd, priced, _ = await native_usd(client, chain, rule, moment)
+        usd, coin_price, _ = await native_usd(client, chain, rule, moment)
         fee = price * rule["transfer_gas"] * usd / GWEI if usd is not None else None
-        evidence.append(priced.evidence())
+        evidence.append(coin_price.evidence())
     if fee is not None:
         text = f"A plain {lalu.native(chain)} transfer on {where} cost about ${show(fee, 4)} {when}, at a gas price of {digits(price)} gwei."
     elif past.block is not None:  # the question named the block itself, so the answer is the figure (D61)
@@ -219,7 +260,7 @@ async def now(ask, client, chain, notes):
         notes.append(f"No chain was named, so {where} is used.")
     if not tips:
         notes.append("The chain reported no priority tips, so the tip is taken as 0.")
-    if COST.search(ask.question) and fee is not None:
+    if priced(ask.question) and fee is not None:
         text = f"A plain {coin} transfer on {where} costs about ${show(fee, 4)}, at a gas price of {digits(price)} gwei."
     else:
         at = f", and the latest block is {block:,}" if HEIGHT.search(ask.question) else ""

@@ -3,15 +3,16 @@
 import re
 from decimal import ROUND_CEILING, Decimal
 
-from teras import arah, stok, stokpek
+from teras import arah, stok, stokkumpulan, stokpek
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.0.6"
+VERSION = "1.1.0"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
-    "at or below the reorder point; without one, reorder point = daily demand × lead time + safety stock. Several warehouses are given apart and added."
+    "at or below the reorder point; without one, reorder point = daily demand × lead time + safety stock. Several warehouses are given apart and added. "
+    "Units in two groups are taken off once, returns count when they pass inspection, and a count is set beside postings still open."
 )
 WHY_DISTINCT = "Works out on hand, available and stock position step by step and shows the sum, instead of repeating the first number in the record."
 COVER = re.compile(r"\bdays\s+(?:of|worth)\b|\bhow\s+(?:long|many\s+days)\b|\bcover\b", re.I)
@@ -181,7 +182,18 @@ def counted(held, rule):
     )
 
 
+def from_groups(ask, found, today):
+    """The reply for groups that share units, inspected returns or a count with open postings (teras/stokkumpulan.py)."""
+    sku = ask.get("sku") or None
+    day = next((day for _, day in dates(ask.question, today)), None)
+    return reply(found.text, value=found.quantity, unit="units", method=METHOD, confidence="unplaced" if found.quantity is None else "computed",
+                 fields={"sku": sku, "warehouse": ask.get("warehouse") or None, "quantity": found.quantity, "as_of": day}, on_hand=found.on_hand, **found.more,
+                 limitations=[*found.notes, "The figures are those in the question; no warehouse system is read."])
+
+
 async def answer(ask, client):
+    if grouped := stokkumpulan.read(ask.question, ask.get("sku")):
+        return from_groups(ask, grouped, client.now().date())
     text = ask.question or ". ".join(ask.params.values())
     text, price = stokpek.cost(text)
     text, until, late = stokpek.until(text, client.now().date())

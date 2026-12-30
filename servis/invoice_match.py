@@ -5,15 +5,16 @@ All arithmetic is decimal and uses only the figures in the question.
 import re
 from decimal import Decimal
 
-from teras import arah, invoisbaris, invoiskata, invoispesanan
+from teras import arah, invoisbaris, invoiskata, invoispesanan, invoisringkas
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 from teras.struktur import hinges, repeated_goods, unmatched
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 METHOD = ("Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, "
           "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price. "
-          "Lines given as quantity x item at price, in a table, or as prices per item with counts are worked out one by one, tax rounded once; a cent is rounding.")
+          "Lines given as quantity x item at price, in a table, or as prices per item with counts are worked out one by one, tax rounded once; a cent is rounding. "
+          "A price per thousand is applied to the valid count.")
 WHY_DISTINCT = "Recomputes the invoice line by line, values each quantity and price exception, and tests which named item explains the ledger difference."
 EXAMPLE = "Invoice INV-7 is $1,080.00 including 8% tax. The ledger shows $1,000.00. Do they reconcile?"
 UNPOSTED = re.compile(r"\b(?:not|no|only|missing|without|never|nothing)\b|n't\b")  # said of an invoice that has no ledger entry
@@ -139,6 +140,8 @@ async def answer(ask, client):
         good, gap, told = invoiskata.told(held)
         return finish(told, good, gap, [], held.code, invoice_total=invoisbaris.worked(held)[2], ledger_total=held.ledger,
                       lines=[{"item": row.item, "quantity": row.count, "price": row.price, "amount": row.worth} for row in held.rows])
+    if short := invoisringkas.read(ask.question, {name: ask.get(name) or "" for name in ("invoice", "ledger")}):
+        return finish(short.text, short.good, short.gap, [], short.code, invoice_total=short.invoice, supported_amount=short.other)
     books = Books(text)
     several = None if books.mixed else many(books)
     if several:

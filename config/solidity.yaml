@@ -12,6 +12,7 @@ names:
   arbitrary_from: arbitrary transferFrom
   unchecked_call: an unchecked low-level call
   unchecked_transfer: an unchecked token transfer
+  approval: an unsafe token approval
   weak_randomness: weak randomness from block values
   ecrecover_zero: a signature check that accepts the zero address
   replay: signature replay

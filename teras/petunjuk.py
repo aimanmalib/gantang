@@ -19,6 +19,9 @@ class Sign(NamedTuple):
     firm: bool   # it settles the matter against the thing, whatever else is right
 
 
+SHORT = 3   # words of a question without a verb
+
+
 @cache
 def pattern(words):
     return re.compile(r"(?<![\w-])(?:" + "|".join(words) + r")(?![\w-])", re.I) if words else re.compile(r"(?!)")
@@ -31,7 +34,9 @@ def clauses(text):
         parts = [part.strip(" \t\n,.:;?()\"'") for part in SPLIT.split(sentence) if part and part.strip()]
         for index, part in enumerate(parts):
             last = index == len(parts) - 1 and sentence.endswith("?")
-            if ASKS.match(part) or last and len(parts) == 1:   # "is it real with a crooked label?" reports the label
+            if last and len(part.split()) <= SHORT and re.search(rf"[.!:]\s+{re.escape(part)}\W*\?$", sentence):   # "... no lot code. Consistent?" asks, it reports nothing
+                part = ""
+            elif ASKS.match(part) or last and len(parts) == 1:   # "is it real with a crooked label?" reports the label
                 part = REASON.split(part, maxsplit=1)[1] if REASON.search(part) else ""
             if part:
                 out.append(part)

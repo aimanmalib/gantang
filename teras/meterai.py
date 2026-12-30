@@ -21,6 +21,7 @@ HEX = re.compile(r"(?<![\w+/=-])(?:0x)?([0-9a-fA-F]{32,128})(?![\w+/=-])")
 SIZES = {32: ["md5"], 40: ["sha1"], 56: ["sha224"], 64: ["sha256", "sha3_256"], 96: ["sha384"], 128: ["sha512"]}
 TITLES = {"md5": "MD5", "sha1": "SHA-1", "sha224": "SHA-224", "sha256": "SHA-256", "sha3_256": "SHA3-256", "sha384": "SHA-384", "sha512": "SHA-512"}
 WEAK = {"md5", "sha1"}
+NAMES_HASH = re.compile(r"\bsha3?[- ]?\d{1,3}\b|\bmd5\b", re.I)
 SIGNATURE = re.compile(r"\bsignature\b(?:\s*\((?:base64|hex)\))?\s*(?:is|=|:)?\s*[\"'`]?((?:0x)?[A-Za-z0-9+/_-]{60,}={0,2})", re.I)
 # "It came with an RSA signature (PKCS#1 v1.5, SHA-256), base64: ...": words between the noun and the value; and the lines or groups that a long value is broken into.
 LOOSE_SIGNATURE = re.compile(r"\bsignature\b[^\"“”]{0,80}?(?<![\w+/=.-])((?:0x)?[A-Za-z0-9+/_-]{80,}={0,2}|[A-Za-z0-9+/]{60,79}(?=\s+[A-Za-z0-9+/]{16}))(?![\w.])", re.I)
@@ -32,7 +33,9 @@ CONTENT = [re.compile(rf"\b(?:text|document|content|contents|message|string|file
            for mark in (r'"([^"]+)"', r"“([^”]+)”", r"`([^`]+)`", r"'([^'\n]+)'(?!\w)")]
 # One quoted passage of several words, after a colon or a word for a piece of writing: read as the text only when a hash or a signature comes with it.
 PASSAGE = re.compile(r"(?::|\b(?:reads?|says?|saying|states?|stating|instruction|letter|notice|statement|order|invoice|note|e-?mail|receipt|contract|memo|clause|sentence|"
-                     r"certificate|deed|offer|words?)\b[^\"“”`\n]{0,40})\s*(?:\"([^\"]+)\"|“([^”]+)”)", re.I)
+                     r"certificate|deed|offer|words?)\b[^\"“”`\n]{0,40}"
+                     r"|(?:\b(?:md5|sha3?-?\d{1,3}(?:-\d{3})?|hash|digest|checksum)|[0-9a-f]{32})\s+(?:for|of|over))\s*"
+                     r"(?<!\bstamped )(?<!\bmarked )(?<!\blabelled )(?<!\btitled )(?<!\bcalled )(?:\"([^\"]+)\"|“([^”]+)”)", re.I)
 JWS_HASH = {"256": hashes.SHA256, "384": hashes.SHA384, "512": hashes.SHA512}
 
 
@@ -73,12 +76,22 @@ def named_kind(text, digest):
     return named or kinds
 
 
+def mislabelled(data, digest, text):
+    """The hash function that gives this digest although the text calls it by another name, or None."""
+    return next((kind for kind in TITLES if hashlib.new(kind, data).hexdigest() == digest and not re.search(TITLES[kind].replace("-", "[- ]?"), text, re.I)), None)
+
+
 def hash_check(data, digest, text):
     kinds = named_kind(text, digest)
-    for kind in kinds:
+    for kind in kinds if any(re.search(TITLES[kind].replace("-", "[- ]?"), text, re.I) for kind in kinds) or not NAMES_HASH.search(text) else []:
         if hashlib.new(kind, data).hexdigest() == digest:
             weak = " This hash function is broken: a forged document can be made to have the same hash." if kind in WEAK else ""
             return Check(f"{TITLES[kind]} hash", True, f"the {TITLES[kind]} hash is {digest}, the one claimed.{weak}")
+    if other := mislabelled(data, digest, text):
+        weak = " MD5 and SHA-1 are broken: a forged document can be made to have the same hash." if other in WEAK else ""
+        said = " or ".join(TITLES[kind] for kind in TITLES if re.search(TITLES[kind].replace("-", "[- ]?") + r"\b", text, re.I) and kind != other)
+        label = f"{TITLES[other]} hash" + (f", not {said}" if said else "")
+        return Check(f"{TITLES[other]} hash", True, f"the text is unchanged and only the label is wrong: {digest} is its {label}.{weak}")
     real = hashlib.new(kinds[0], data).hexdigest()
     return Check(f"{TITLES[kinds[0]]} hash", False, f"the {TITLES[kinds[0]]} hash is {real}, not the claimed {digest}")
 

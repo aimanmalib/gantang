@@ -1299,3 +1299,18 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **A warning is held against the time asked**, and "the next N days" is read as days although the caller put N into the field for hours.
 - **Two words that changed places** change what a text says, although the words are the same: `meaning_changed`. The order of the words is compared, not their sense.
 - **The price:** European prices stay in euros also when dollars are asked. A town in Sweden or Norway does not choose a price area. A question without a clear rule for its log is asked for an address.
+
+## D98. Groups that share units, two clocks, a shared key, two blocks
+
+- **Why.** The same reading as in D88 to D97, for eight services: `bin-stock`, `travel-disruption`, `fare-rules`, `reserve-ratio`, `gas-fee`, `document-seal`, `invoice-match` and `contract-audit`.
+  Most of these questions bring all their figures along. The services either added up what overlaps or fell back on a live source that had nothing to do with the case.
+- **What is in two groups is taken off once** (`teras/stokkumpulan.py`, `teras/rizab.py`): crates with two flags, a deposit that two custodians both report. When a question says that something is counted twice but not how much,
+  no figure is given. Before this rule, "10 of them both on hold and reserved" was added to the damaged units, with full confidence.
+- **A count beside open postings** is explained only when the question says which way the postings go. "20 units are not yet posted" alone does not.
+- **A flight whose times stand in the question is worked out from them** (`teras/jadualterbang.py`): a turnaround, the newest of several updates, a log of notices as of a time. No live status is read for these.
+- **A deadline in hours is counted between two moments, each on its own clock** (`teras/hadbatal.py`). "Local time" without a difference, or two months, stops the count. A flight the airline cancelled needs no deadline.
+- **An HMAC tag is recomputed with the shared key** (`teras/kodmac.py`); before, the key was compared with an MD5 hash and the text called forged. A hash that fits the text under another name than the one given (MD5 or SHA3-256 called SHA-256) means an unchanged text with a wrong label.
+- **Two to four blocks named together** each get their figure. A question with the word "costs" beside a tip or a base fee asks for the tip or the base fee, not for a transfer.
+- **Two invoice sums** (`teras/invoisringkas.py`): a price per thousand on the valid count, and an amount keyed wrongly. "Posted twice" and "$20 too high" are not such an amount.
+- **`require(token.approve(...))`** is a finding of medium severity, an ignored result one of low severity.
+- **The price:** a deadline that runs over the end of a month is not worked out, nor is a share of overlap given in per cent, nor a price written as "CPM". Those questions get the older answer with low confidence.

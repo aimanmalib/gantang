@@ -14,6 +14,8 @@ SIGNED = re.compile(r"\becrecover\s*\(|\.?\brecover\s*\(|\bisValidSignature\w*\s
 USED = re.compile(r"\w*(?:nonce|used|claimed|spent|processed|executed|redeemed|consumed|invalidat)\w*", re.I)
 SWAP = re.compile(r"\bswapExact\w+\s*(?:\{[^}]*\}\s*)?\(\s*[^,()]+(?:\([^()]*\))?\s*,\s*0\s*,|\bamountOutMin\w*\s*[:=]\s*0\b|\bswapExactETH\w+\s*\{[^}]*\}\s*\(\s*0\s*,")
 TAKES = re.compile(r"\.\s*(?:safeT|t)ransferFrom\s*\(\s*(?:\w+\s*,\s*)??(\w+)\s*,")
+IGNORED_APPROVAL = re.compile(r"(?:^|[;{}])\s*(?:IERC20\s*\(\s*\w+\s*\)|\w+)\s*\.\s*approve\s*\((?:[^;()]|\([^()]*\))*\)\s*;")
+APPROVES = re.compile(r"\b(?:(?:require|assert)\s*\(|bool\s+\w+\s*=)\s*(?:IERC20\s*\(\s*\w+\s*\)|\w+)\s*\.\s*approve\s*\(\s*(\w+)\s*,")
 IGNORED = re.compile(r"(?:^|[;{}])\s*(?:IERC20\s*\(\s*\w+\s*\)|\w+)\s*\.\s*transfer(?:From)?\s*\((?:[^;()]|\([^()]*\))*,(?:[^;()]|\([^()]*\))*\)\s*;")
 SPOT = re.compile(r"\bgetReserves\s*\(|\bslot0\s*\(|\bgetAmountsOut\s*\(|\bbalanceOf\s*\(\s*(?:address\s*\(\s*)?(?:pair|pool|lp)\w*", re.I)
 PRICED = re.compile(r"price|\bcollateral\w*|\bborrow\w*|\bvalue\w*\s*=|\bmint\w*|\bliquidat\w*", re.I)
@@ -66,6 +68,18 @@ def _ignored_transfer(f):
     if IGNORED.search(f.body):
         return _said("unchecked_transfer", "Medium", f, "ignores the result of an ERC-20 transfer (SWC-104), so a token that returns false passes as paid; use SafeERC20 or "
                      "require the result")
+
+
+def _approval(f):
+    if IGNORED_APPROVAL.search(f.body):
+        return _said("approval", "Low", f, "ignores the result of approve(), so a token that returns false leaves the allowance as it was and nobody notices; use "
+                     "SafeERC20.forceApprove()")
+    if (m := APPROVES.search(f.body)) and not re.search(r"\b(?:safe|force)(?:Increase|Decrease)?(?:Approve|Allowance)\w*\s*\(", f.body):
+        given = _params(f, "address")
+        open_to = f"; it also approves whatever {m[1]} the caller names" if m[1] in given else ""
+        return _said("approval", "Medium", f, "requires a true from approve(), so it reverts for tokens such as USDT that return nothing or refuse to change an allowance "
+                     f"that is not zero, and a new allowance can be spent on top of the old one (approval race, SWC-114){open_to}; use SafeERC20.forceApprove(), "
+                     "approve the exact amount and reset it to 0 after use" + (f", and allow only known addresses as {m[1]}" if open_to else ""))
 
 
 def _spot(f):
@@ -141,7 +155,7 @@ def _callback(f):
                      "guard")
 
 
-RULES = (_replay, _slippage, _taken_from, _ignored_transfer, _spot, _stale, _open_payment, _open_owner, _wraps, _precision, _equality, _collision, _value_loop,
+RULES = (_replay, _slippage, _taken_from, _ignored_transfer, _approval, _spot, _stale, _open_payment, _open_owner, _wraps, _precision, _equality, _collision, _value_loop,
          _late_scalar, _callback)
 COVERS = {"open_payment": {"access_control", "unchecked_call"}, "open_owner": {"access_control"}, "replay": {"ecrecover_zero"}}   # the wider finding says it all
 

@@ -88,5 +88,11 @@
   "reference": "Missing access control, critical severity: anybody can call cashOut() and take the whole ether balance. Fix: add onlyOwner.",
   "good": "The function sends the full contract balance to any caller; restrict it to the owner.",
   "bad": "No vulnerability: transfer() limits the gas, so the function is safe."
+ },
+ {
+  "case": "approval-must-return-true",
+  "reference": "Medium: requiring approve() to return true breaks with tokens such as USDT that return nothing; use SafeERC20.forceApprove().",
+  "good": "Vulnerability: an unsafe token approval (medium severity). It requires a true from approve(), so it reverts for tokens such as USDT. Fix: use SafeERC20.forceApprove().",
+  "bad": "No vulnerability was found: the function is guarded by onlyOwner."
  }
 ]

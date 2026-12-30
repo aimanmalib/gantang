@@ -14,5 +14,6 @@
  {"id": "polygon-past-block", "params": {"question": "Polygon base fee at block 50000000"}, "chain": "polygon", "past": 50000000, "part": "base", "expected": {"gas_price_gwei": 106.118373984}},
  {"id": "base-plus-tip", "params": {"question": "If the base fee is 12.5 gwei and the priority fee is 1.5 gwei, what is the gas price?"}, "sum": ["12.5", "1.5"], "edge": true, "expected": {"gas_price_gwei": 14.0}},
  {"id": "wei-to-gwei", "params": {"question": "eth_gasPrice returned 0x4a817c800. How many gwei is that?"}, "wei": "0x4a817c800", "edge": true, "expected": {"gas_price_gwei": 20.0}},
- {"id": "chain-not-read", "params": {"chain": "Dogechain"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "chain-not-read", "params": {"chain": "Dogechain"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "base-fee-at-two-blocks", "params": {"chain": "ethereum", "question": "Compare the Ethereum base fee of block 21000000 with that of block 21007519."}, "blocks_asked": [21000000, 21007519], "expected": {"gas_price_gwei": 18.191470273}}
 ]

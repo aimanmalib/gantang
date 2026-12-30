@@ -2,18 +2,19 @@
 
 import re
 
-from teras import arah, tambang, tambangkata
+from teras import arah, hadbatal, tambang, tambangkata
 from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = (
     "The conditions written in the question are read: refundable or not, change and cancellation fees, fare. On top of them two US rules are applied: 14 CFR "
     "259.5(b)(4), a booking "
     "made at least 7 days before departure can be cancelled without penalty (or held unpaid) for 24 hours; and 14 CFR part 260, a refund is due when "
     "the airline cancels or significantly changes the flight and the passenger does not travel. Refund = fare − fee; cost of a change = fee + fare difference. "
-    "A fee schedule by days before departure, an advance purchase and a minimum or maximum stay are applied to the dates in the question. "
+    "A fee schedule by days before departure, an advance purchase and a minimum or maximum stay are applied to the dates in the question, and a deadline "
+    "in hours to its two times, each on its own clock. "
     "A flight that the airline cancelled is also refunded under article 8 of Regulation (EC) 261/2004 when it leaves from the European Union. "
     "When only a fare name is given, the usual meaning of that name is stated as such."
 )
@@ -132,6 +133,11 @@ def from_rule(ask, today, found):
     basis, taken = tambang.BASIS.search(ask.question), "The rules are taken as the question states them; the airline's published conditions are not looked up."
     if found["cancelled"] or found["moved_h"]:
         return None
+    if deadline := hadbatal.read(ask.question, today):
+        return reply(hadbatal.written(deadline), method=METHOD, confidence="computed", verdict="refundable" if deadline.kept else "non_refundable",
+                     fields={"fare": ask.get("fare") or "the fare in the question", "refundable": deadline.kept, "change_fee": None,
+                             "rules": [f"cancel {'more than' if deadline.strict else 'at least'} {deadline.asked} hours before departure"]},
+                     hours_before_departure=float(round(deadline.before, 2)), limitations=[taken])
     if held := tambangkata.by_schedule(ask.question, today):
         change = held["kind"] == "change"
         back = None if change or held["fee"] is None or held["fare"] is None else held["fee"] < held["fare"]
@@ -202,7 +208,10 @@ async def answer(ask, client):
                 else ", plus any fare difference"
             )
         )
-    if asks_change(ask.question) and extra and not regulation:
+    if change is not None and fee and asks_change(ask.question) and TOTAL.search(arah.asked(ask.question)) and not regulation:
+        extra.pop()
+        sentence = f"The change costs {money(change, currency)} in total: the change fee of {money(fee, currency)} plus the fare difference of {money(difference, currency)}."
+    elif asks_change(ask.question) and extra and not regulation:
         sentence = f"{extra.pop()}. {sentence}"
     if lead := figure_first(arah.asked(ask.question), refundable, regulation, left, fare, cancel, currency):
         sentence = f"{lead}. {arah.plain_lead(sentence)}"
@@ -260,6 +269,7 @@ async def answer(ask, client):
     )
 
 
+TOTAL = re.compile(r"\b(?:total|altogether|in\s+all)\b", re.I)
 BACK = re.compile(r"\bhow\s+much\b[^?]*\b(?:back|refund\w*|returned)\b|\bwhat\s+(?:is|will\s+be|would\s+be|amount\s+is)\s+(?:refunded|the\s+refund)\b", re.I)
 FEE = re.compile(r"\b(?:how\s+much|what)\s+(?:is|are|would|will)\s+(?:be\s+)?(?:the|my)\s+(?:cancel\w*|refund)\s+(?:fee|penalty|charge)\b", re.I)
 

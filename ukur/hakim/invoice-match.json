@@ -82,5 +82,17 @@
   "reference": "PO-8102 fails: 72 boxes of masks were billed but only 27 were ordered and received, an overbilling of 45 boxes or $414.00. PO-8101 matches.",
   "good": "The masks line, PO-8102, does not match. It bills 72 boxes instead of 27, which is $414.00 too much.",
   "bad": "PO-8101 fails to match: the gloves were billed at the wrong price. PO-8102 is correct."
+ },
+ {
+  "case": "price-per-thousand-valid-views",
+  "reference": "No. 124,500 valid views at $4 per 1,000 come to $498, so the invoice of $512 is $14 too high.",
+  "good": "No, the discrepancy is USD 14.00: 124,500 valid views at 4.00 per 1,000 make USD 498.00, but USD 512.00 was invoiced.",
+  "bad": "Yes, the invoice reconciles: 130,000 views at 4.00 per 1,000 make USD 512.00."
+ },
+ {
+  "case": "digits-keyed-in-another-order",
+  "reference": "No, they differ by GBP 90.00: 2,450.00 was keyed as 2,540.00, two digits swapped.",
+  "good": "No, the discrepancy is GBP 90.00: the invoice is GBP 2,450.00, but GBP 2,540.00 was entered in the ledger.",
+  "bad": "Yes, both are GBP 2,450.00."
  }
 ]

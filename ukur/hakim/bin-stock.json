@@ -58,5 +58,17 @@
   "reference": "Yes, reorder now: the reorder point is 25 x 14 + 100 = 450 units and there are 380 on hand.",
   "good": "You should reorder, because 380 on hand is below the reorder point of 450.",
   "bad": "No reorder is needed: 380 on hand is above the reorder point of 150."
+ },
+ {
+  "case": "two-flags-share-units",
+  "reference": "29 crates are kept back by quality (14 + 20 - 5) and 56 are free after the 10 for the order.",
+  "good": "29 crates are blocked and 56 are free: 14 + 20 − 5 in both groups = 29 blocked; 95 − 29 − 10 for the order = 56.",
+  "bad": "34 crates are blocked and 51 are free."
+ },
+ {
+  "case": "count-with-open-picks",
+  "reference": "The count is 30 units short of the system; 27 are unposted issues, so 3 units remain unexplained.",
+  "good": "The count is 30 units below the system (380 against 410), and 3 units are missing without an explanation.",
+  "bad": "The count is 30 units below the system and all of it is explained."
  }
 ]

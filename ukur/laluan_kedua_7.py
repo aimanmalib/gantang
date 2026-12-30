@@ -50,7 +50,8 @@ def returned(_, case):
 def covered(_, case):
     """Parts of the reserve less what is owed, over the parts of the supply times what one token stands for."""
     sheet = case["sheet"]
-    ratio = (sum(map(Fraction, sheet["reserve"])) - Fraction(sheet.get("owed", 0))) / (sum(map(Fraction, sheet["supply"])) * Fraction(sheet.get("each", 1)))
+    held = sum(map(Fraction, sheet["reserve"])) - Fraction(sheet.get("owed", 0)) - Fraction(sheet.get("twice", 0))
+    ratio = held / (sum(map(Fraction, sheet["supply"])) * Fraction(sheet.get("each", 1)))
     return {"reserve_ratio": round(float(ratio), 8), "promise_kept": ratio * 100 >= Fraction(sheet.get("promised", 100))}
 
 

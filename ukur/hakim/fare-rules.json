@@ -82,5 +82,11 @@
   "reference": "USD 200 is refunded: 18 August is 12 days before departure, so the 60% penalty (USD 300) applies.",
   "good": "The refund is USD 200, because at 12 days the airline keeps 60% of the 500 fare.",
   "bad": "USD 375 is refunded, because the penalty is 25% of the fare."
+ },
+ {
+  "case": "deadline-on-two-clocks",
+  "reference": "No refund: the ticket was cancelled 46 hours before departure, 2 hours short of the limit.",
+  "good": "No, no refund is due: the cancellation came 46 hours before departure, 2 hours too late for a rule of more than 48 hours.",
+  "bad": "Yes, a refund is due: the cancellation came 51 hours before departure."
  }
 ]
