@@ -511,9 +511,9 @@ DONE = f"onfirmed: transaction 0xa1a1…a1a1 is in {PLACE} at 00:00 UTC, with 10
     (f"Did {GIVER} send 5 COIN to {TAKER} in {TX}?", Chain(transfers=MOVE), "confirmed", True, f"Yes, the transfer is confirmed: {PAID}, in {PLACE}, with 10 confirmations."),
     (f"Did 5 COIN go from {GIVER} in {TX}?", Chain(transfers=MOVE), "confirmed", True, f"Yes, the transfer is confirmed: {PAID}, in {PLACE}, with 10 confirmations."),
     *((claim.format(tx=TX), Chain(transfers=MOVE), "confirmed", False,
-       f"No, the transfer does not match: transaction 0xa1a1…a1a1 is confirmed in {PLACE}, but it moved 5 COIN from {GIVER} to {TAKER}.")
-      for claim in ("Did 6 COIN move in {tx}?", "Did 5 ETH move in {tx}?", f"Did {OTHER} send it in {{tx}}?", f"Was {{tx}} paid to {OTHER}?", f"Is {OTHER} part of {{tx}}?",
-                    f"Was {{tx}} sent to {GIVER}?"))])
+       f"No, the {part} is wrong: transaction 0xa1a1…a1a1 moved 5 COIN from {GIVER} to {TAKER}, in {PLACE}.")
+      for claim, part in (("Did 6 COIN move in {tx}?", "amount"), ("Did 5 ETH move in {tx}?", "amount"), (f"Did {OTHER} send it in {{tx}}?", "sender"),
+                          (f"Was {{tx}} paid to {OTHER}?", "receiver"), (f"Is {OTHER} part of {{tx}}?", "address"), (f"Was {{tx}} sent to {GIVER}?", "receiver")))])
 def test_tx_receipt_sentence(question, client, status, matches, answer):
     body = ask("tx-receipt", question, client)
     assert (body["answer"], body["status"], body["verdict"], body["matches_claim"]) == (answer, status, status, matches)

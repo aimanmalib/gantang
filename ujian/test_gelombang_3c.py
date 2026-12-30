@@ -306,7 +306,7 @@ def test_a_claim_on_a_failed_or_empty_transaction():
     failed = ask("tx-receipt", f"Verify 5 COIN from {GIVER} in {TX}", Chain("0x0", transfers=MOVE))
     assert failed["answer"].startswith("No, it reverted") and failed["matches_claim"] is None
     empty = ask("tx-receipt", f"Did {GIVER} send 5 ETH in {TX}?", Chain())
-    assert empty["answer"].endswith("but it moved no coin or token.") and empty["matches_claim"] is False
+    assert empty["answer"].startswith("No, transaction 0xa1a1…a1a1 moved no coin or token, in Ethereum block 991") and empty["matches_claim"] is False
 
 
 @pytest.mark.parametrize(("cents", "shown"), [(100, "1 COIN"), (99, "0.99 COIN"), (123456789, "1,234,567.89 COIN")])

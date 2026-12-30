@@ -82,7 +82,7 @@ def fits(move, claims):
 
 
 def judged(found, claims, block):
-    """"Of the claim, the amount and the block are right; the receiver is wrong.": each part against the movement that fits it best."""
+    """([parts of the claim that are right], [parts that are wrong]), each against the movement that fits the claim best."""
     parts = [(name, [key]) for key, name in (("sender", "sender"), ("receiver", "receiver"), ("party", "address")) if key in claims]
     parts += [("amount", ["amount", "symbol", "bound"])] if "amount" in claims else []
 
@@ -92,10 +92,27 @@ def judged(found, claims, block):
     bad = [name for name, _ in parts if name not in good]
     if block is not None:
         (good if block == found.block else bad).append("block")
-    if not good or not bad:
-        return ""
-    lists = [f"the {' and the '.join(names)} {'is' if len(names) == 1 else 'are'}" for names in (good, bad)]
-    return f" Of the claim, {lists[0]} right; {lists[1]} wrong."
+    return good, bad
+
+
+def swapped(found, claims):
+    """True when the claim turns a movement round: its sender is the receiver and its receiver the sender."""
+    turned = claims | {"sender": claims.get("receiver"), "receiver": claims.get("sender")}
+    return "sender" in claims and "receiver" in claims and any(fits(move, turned) for move in found.moves)
+
+
+def refused(found, tx_hash, claims, block, place):
+    """The no to a claimed transfer: first what is wrong, then what moved, then what is right."""
+    good, bad = judged(found, claims, block)
+
+    def parts(names):
+        return f"the {', the '.join(names[:-1])}{' and the ' if names[1:] else ''}{names[-1]} {'is' if len(names) == 1 else 'are'}"
+    if not found.moves:
+        return f"No, transaction {short(tx_hash)} moved no coin or token, {place}."
+    held = " and ".join(moved(move, str) for move in found.moves[:2])
+    told = "the transfer went the other way" if swapped(found, claims) else f"{parts(bad)} wrong" if bad else "no single transfer holds all of the claim"
+    text = f"No, {told}: transaction {short(tx_hash)} moved {held}, {place}."
+    return text + (f" {parts(good)[0].upper()}{parts(good)[1:]} right." if good and bad else "")
 
 
 def moved(move, name=short):
@@ -131,8 +148,7 @@ def sentence(found, tx_hash, claims, match, asks, block=None):
     if claims and match:
         return f"Yes, the transfer is confirmed: {moved(match)}, {place}, with {found.confirmations:,} confirmations."
     if claims:
-        held = " and ".join(moved(move, str) for move in found.moves[:2]) or "no coin or token"
-        return f"No, the transfer does not match: transaction {short(tx_hash)} is confirmed {place}, but it moved {held}.{judged(found, claims, block)}"
+        return refused(found, tx_hash, claims, block, place)
     return (f"Yes, {done}" if asks else done[0].upper() + done[1:]) + "."
 
 

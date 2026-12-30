@@ -61,10 +61,12 @@ def test_one_figure_alone_keeps_its_own_sentence():
     (f"send 5 COIN to {TAKER} in block 991", True, "Yes, the transfer is confirmed", ""),
     (f"send 5 COIN to {TAKER} in block 992", False,
      "No, transaction 0xa1a1…a1a1 is in Ethereum block 991 on 26 December 2026, not in block 992. The transfer itself is right", ""),
-    (f"send 5 COIN to {OTHER} in block 991", False, "No, the transfer does not match", "Of the claim, the amount and the block are right; the receiver is wrong."),
-    (f"send 5 COIN to {OTHER} in block 992", False, "No, the transfer does not match", "Of the claim, the amount is right; the receiver and the block are wrong."),
-    (f"send 6 COIN to {TAKER}", False, "No, the transfer does not match", "Of the claim, the receiver is right; the amount is wrong."),
-    (f"send 6 COIN to {OTHER}", False, "No, the transfer does not match", f"to {TAKER}.")])
+    (f"send 5 COIN to {OTHER} in block 991", False, "No, the receiver is wrong: transaction 0xa1a1…a1a1 moved 5 COIN from", "The amount and the block are right."),
+    (f"send 5 COIN to {OTHER} in block 992", False, "No, the receiver and the block are wrong:", "The amount is right."),
+    (f"send 6 COIN to {TAKER}", False, "No, the amount is wrong:", "The receiver is right."),
+    (f"send 6 COIN to {OTHER}", False, "No, the receiver and the amount are wrong:", "on 26 December 2026."),
+    (f"send 5 COIN from {TAKER} to {GIVER}", False, "No, the transfer went the other way: transaction 0xa1a1…a1a1 moved 5 COIN from", "The amount is right."),
+    (f"send 6 COIN from {TAKER} to {GIVER}", False, "No, the sender, the receiver and the amount are wrong:", "on 26 December 2026.")])
 def test_each_part_of_a_claim_is_judged(claim, matches, start, end):
     body = said("tx-receipt", f"Did {TX} {claim} on Ethereum?", Chain(transfers=MOVE))
     assert body["matches_claim"] is matches and body["answer"].startswith(start) and body["answer"].endswith(end), body["answer"]
