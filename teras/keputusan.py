@@ -121,7 +121,7 @@ def answer(offer, conclusion, text, counts, failed, passed):
     word = verdict(offer, conclusion, seen, left)
     word = word[0].upper() + word[1:]
     totals = f"{counts.get('success', 0)} tests passed and {counts.get('failure', 0)} failed" if counts.get("success") or counts.get("failure") else ""
-    parts = [worded(seen), totals, "" if conclusion == "success" else ", ".join(name for name in failed[:5] if not totals or not name.lower().startswith("test")),
+    parts = [worded(seen), totals, "" if conclusion == "success" else ", ".join(name for name in failed[:5] if not totals or not re.match(r"test|\d+ failed", name, re.I)),
              passed if conclusion == "success" and not re.match(r"\d", passed) else "",
              "the defect is covered by a passing test" if conclusion == "success" and not left and COVERED.search(text) else ""]
     why = "; ".join(part for part in parts if part) or f"the question reports the result as {conclusion.replace('_', ' ')}"

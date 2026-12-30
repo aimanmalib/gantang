@@ -6,7 +6,7 @@ from teras import dompetsaring, sebutan, sekatan, tapisan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
@@ -248,18 +248,21 @@ async def answer(ask, client):
     if given:
         also, given = tapisan.birth_of(given, this_year)
         born = born or also
-    wallets = sekatan.wallets_in(f"{given} {question}")
+    wallets, unread = await dompetsaring.addresses(client, f"{given} {question}")
     for address in wallets:
         given, question = (re.sub(re.escape(address), " ", part, flags=re.I) for part in (given, question))
     given = given.strip(" ,;(") if given.count("(") == given.count(")") else given.strip(" ,;()")
     names = [given] if given else names_in(question, set(rule["not_names"]), set(rule["no_one"]))
     names = [name for name in names if usable(name, rule)]
+    names = [name for name in names if not any(token in name for token in unread)] or names   # "IBAN GB29..." beside a name is no second name
+    if not wallets and (odd := dompetsaring.blocking(unread, names, question)):
+        return missing([f"a complete wallet address ({odd[:70]} cannot be compared with the lists)"], EXAMPLE, METHOD)
     if not names and not wallets:
         return missing(["the name of the person or entity, or a wallet address"], EXAMPLE, METHOD)
     if wallets:
         held = await dompetsaring.looked_up(client, wallets[:rule["max_names"]])
         person = [found | {"where": entries(found["sure"])} for name in names[:1] if (found := await screened(client, name, born, rule))["sure"]]
-        return dompetsaring.told(held, person, asked, METHOD, joined(outdated(held[0][1]["lists"], client.now().date(), rule["file_max_age_days"]) or [""]))
+        return dompetsaring.told(held, person, asked, METHOD, unread, joined(outdated(held[0][1]["lists"], client.now().date(), rule["file_max_age_days"]) or [""]))
     results = [await screened(client, names[0], born, rule)]
     if len(names) == 1 and top(results[0]) < 1 and (parts := several(names[0], rule, bool(PLURAL.search(ask.question)))):
         names, results = parts, []

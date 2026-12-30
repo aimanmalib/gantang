@@ -9,6 +9,16 @@
    "sdn.csv": 1,
    "uk.csv": 0
   },
+  "0x2f389cE8bD8ff92De3402FFCe4691d17fC4f6535": {
+   "consolidated-alias.csv": 0,
+   "consolidated-comments.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn-comments.csv": 1,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
   "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045": {
    "consolidated-alias.csv": 0,
    "consolidated.csv": 0,
@@ -1771,6 +1781,72 @@
     }
    ]
   },
+  "sanctions wallet": {
+   "apart": [],
+   "hits": [
+    {
+     "births": [],
+     "id": "sdn:57091",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "WALLEX",
+     "name": "WALLEX",
+     "program": "IRAN] [IRAN-EO13902",
+     "reference": "57091",
+     "score": 0.83,
+     "weak_alias": false
+    }
+   ],
+   "holding": [
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "SMILE WALLET LIMITED",
+     "reference": "26465"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "SMILE WALLET",
+     "reference": "26468"
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T09:28:32Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T09:28:20Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T09:28:23Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T09:28:43Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
   "sanctions yevgeny prigozhin": {
    "hits": [
     {
@@ -2336,6 +2412,43 @@
     }
    ]
   },
+  "sanctions-wallets 0x098b716b8aaf21512996": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T09:28:32Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T09:28:20Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T09:28:23Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T09:28:43Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
   "sanctions-wallets 0x098b716b8aaf21512996dc57eb0615e2383e2f96": {
    "hits": [
     {
@@ -2383,6 +2496,57 @@
      "key": "uk",
      "name": "UK Sanctions List with the UN designations",
      "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions-wallets 0x2f389ce8bd8ff92de3402ffce4691d17fc4f6535": {
+   "hits": [
+    {
+     "births": [],
+     "id": "sdn:33151",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "SUEX OTC, S.R.O.",
+     "name": "SUEX OTC, S.R.O.",
+     "program": "CYBER2",
+     "reference": "33151",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T09:28:32Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T09:28:20Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T09:28:23Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T09:28:43Z",
      "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
     }
    ]

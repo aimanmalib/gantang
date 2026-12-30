@@ -28,6 +28,8 @@ CONDITION = re.compile(r"\b(?:" + "|".join(f"(?P<{kind}>{re.sub(r'\((?!\?)', '(?
 PRICE = re.compile(rf"(?P<code>[$€£]|\b(?-i:[A-Z]{{3}})\s)\s?(?P<sum>{MONEY})|(?P<sum2>{MONEY})\s?(?P<code2>€|(?-i:[A-Z]{{3}})\b)|(?P<share>\d{{1,3}}(?:\.\d+)?)\s?%"
                    r"|(?P<none>\b(?:free(?:\s+of\s+charge)?|no\s+(?:fee|charge|penalty)|without\s+(?:a\s+)?(?:fee|charge))\b)|(?P<all>\bfull(?:y)?\s+refund\w*\b)"
                    r"|(?P<nothing>\b(?:nothing|no\s+refund|non-?refundable)\b)", re.I)
+KEPT = re.compile(r"\b(?:penalt\w*|fees?|charges?|charged|deduct\w*|withh\w+|forfeit\w*)\b", re.I)
+NOTHING_BACK = re.compile(r"\b(?:no|non|without|zero)[\s-]+(?:a\s+)?(?:refund\w*|penalt\w*|fees?|charges?)\b", re.I)   # a price of one row, not what the others mean
 CHANGE, CANCEL = re.compile(r"\b(?:chang\w*|rebook\w*|reissu\w*|modif\w+)\b", re.I), re.compile(r"\b(?:cancel\w*|refund\w*)\b", re.I)
 ROLES = re.compile(r"\b(?:(?P<left>depart\w*|leav\w*|travel\w*|fl(?:y|ies|ight)\w*|outbound|out)|(?P<act>chang\w*|cancel\w*|rebook\w*|call\w*)"
                    r"|(?P<issued>ticket\w*|issu\w*|book\w*|bought|purchas\w*)|(?P<back>return\w*|back|inbound))\b", re.I)
@@ -90,20 +92,35 @@ def schedule(text):
             continue
         opening = part[:marks[0][0]] or part
         kind = "change" if CHANGE.search(opening) or CHANGE.search(part) and not CANCEL.search(part) else "cancel" if CANCEL.search(part) else None
+        if kind is None and KEPT.search(opening) and CANCEL.search(text) and not CHANGE.search(text):   # "Penalty: 20% ...", and the question says "cancelled"
+            kind = "cancel"
         if kind is None:
             continue
-        tiers, comes_back = [], bool(re.search(r"\brefund", part, re.I)) and not re.search(r"\b(?:refund|cancel\w*)\s+(?:fee|penalt|charge)", part, re.I)
+        plain, tiers = NOTHING_BACK.sub(" ", part), []
+        kept, back = bool(KEPT.search(plain)), bool(re.search(r"\brefund", plain, re.I)) and not re.search(r"\b(?:refund|cancel\w*)\s+(?:fee|penalt|charge)", plain, re.I)
         for (_, _, when), (_, _, price) in pairs:
             limits, code = span(when), (price["code"] or price["code2"] or "").strip()
             money = value(price["sum"] or price["sum2"]) if price["sum"] or price["sum2"] else Decimal(0) if price["none"] else None
             share = value(price["share"]) if price["share"] else Decimal(100) if price["all"] else Decimal(0) if price["nothing"] else None
-            tiers.append((limits, " ".join(when[0].split()), money, share, not (comes_back or price["all"] or price["nothing"]), code))
+            tiers.append((limits, " ".join(when[0].split()), money, share, None if not (price["all"] or price["nothing"]) else False, code))
         known = [limits for limits, *_ in tiers if limits]
         rest = (0.0, min(low for low, _ in known)) if known and min(low for low, _ in known) > 0 else (max(high for _, high in known), float("inf")) if known else None
         if rest is None or sum(limits is None for limits, *_ in tiers) > 1:
             continue
-        return kind, [Tier(*(limits or rest), *others) for limits, *others in tiers]
+        read = {fee: [Tier(*(limits or rest), said, money, share, fee if held is None else held, code) for limits, said, money, share, held, code in tiers]
+                for fee in (True, False)}
+        if kept != back:   # the words say what a price is: kept by the airline, or paid back
+            return kind, read[kept]
+        return kind, read[dearer_later(read[True]) or not dearer_later(read[False])]
     return None, []
+
+
+def dearer_later(tiers):
+    """True when cancelling never gets cheaper as the departure comes nearer, which is what every schedule does."""
+    lost = [tier.share if tier.fee else 100 - tier.share if tier.share is not None else -tier.money for tier in sorted(tiers, key=lambda tier: -tier.low)
+            if tier.share is not None or not tier.fee]
+    paid = [tier.money for tier in sorted(tiers, key=lambda tier: -tier.low) if tier.fee and tier.money is not None]
+    return all(row == sorted(row) for row in (lost, paid))
 
 
 def moments(text, today):

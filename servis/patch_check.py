@@ -7,7 +7,7 @@ from teras.klien import SourceDown
 from teras.soalan import sentences
 from teras.tetapan import ci_records
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from the "
           "host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the outcome next "
           "to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals, exit codes or a sentence (the re-run went through); the "
@@ -267,7 +267,7 @@ async def answer(ask, client):
             f"No, the checks {'have not all passed' if conclusion == 'pending' else 'did not pass'}{f' for {commit}' if commit else ''}: "
             f"{conclusion.replace('_', ' ')}." + (" " + "; ".join(bad[:5]) + "." if bad else ""))
     if offer:
-        failed = [f"{name} failed{'' if detail in WRITTEN else f' ({detail})'}" for name, c, detail in theirs
+        failed = [name if detail == "count as written" else f"{name} failed{'' if detail in WRITTEN else f' ({detail})'}" for name, c, detail in theirs
                   if c not in ("success", "skipped", "neutral") and detail != "as told"]
         head = keputusan.answer(offer, conclusion, whole, reading.counts, failed, read if any(item[2] != "as told" for item in theirs) else "")
     if ours:

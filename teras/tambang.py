@@ -28,7 +28,7 @@ FREE_CHANGE = re.compile(
 KINDS = {
     "no_show_fee": r"no[- ]?show\s+(?:fee|penalty|charge)s?",
     "change_fee": r"(?:change|changes|rebooking|reissue|exchange|modification)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to"
-    r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
+    r"|per)\s+(?:a\s+)?chang\w*|changes?\s+(?:cost|for)|to\s+change|changing\s+(?:(?:the|my|your|a|this)\s+)?(?:\w+\s+)?costs?|changes?\s+(?:are\s+)?(?:permitted|allowed)\s+(?:for|at|with)",
     "cancel_fee": r"(?:cancel\w*|refund)\s+(?:fee|fees|penalty|charge|cost)s?|(?:fee|penalty|charge)\s+(?:for|to|per)\s+(?:a\s+)?(?:cancel\w*|refund\w*)"
     r"|cancell?ations?\s+costs?|to\s+cancel|(?:charge|fee|penalty)\s+for\s+cancel|for\s+(?:a\s+)?(?:cancel\w*|refund\w*)|refunds?\s+(?:is\s+|are\s+)?(?:allowed"
     r"|permitted|possible)\s+(?:less|minus|with|for|at)|refundable\s+(?:\w+\s+){0,3}(?:with|for|less|minus)",

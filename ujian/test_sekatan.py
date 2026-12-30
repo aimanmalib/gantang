@@ -34,10 +34,11 @@ UK = ("Report Date: 23-Dec-2026\n" + ",".join(UK_HEAD) + "\nTST0001,XXi.001,Orva
 @pytest.fixture
 def files(tmp_path, monkeypatch):
     """A folder of small list files, with the size limits lowered to one entry."""
-    for name, text in {"sdn.csv": SDN, "sdn-alias.csv": ALIASES, "consolidated.csv": OTHER, "consolidated-alias.csv": "", "eu.csv": EU, "uk.csv": UK}.items():
+    for name, text in ({"sdn.csv": SDN, "sdn-alias.csv": ALIASES, "consolidated.csv": OTHER, "eu.csv": EU, "uk.csv": UK}
+                       | dict.fromkeys(("consolidated-alias.csv", "sdn-comments.csv", "consolidated-comments.csv"), "")).items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     dated(tmp_path, dt.datetime.now(dt.UTC))
-    lists = {key: entry | {"entries_min": 1} for key, entry in sekatan_sqlite.SETTINGS["lists"].items()}
+    lists = {key: entry | {"entries_min": 1, "wallets_min": 0} for key, entry in sekatan_sqlite.SETTINGS["lists"].items()}
     monkeypatch.setitem(sekatan_sqlite.SETTINGS, "lists", lists)
     return tmp_path
 
@@ -81,6 +82,60 @@ def test_a_truncated_file_keeps_the_old_summary(files, monkeypatch):
     with pytest.raises(SystemExit, match="uk: only 1"):
         sekatan_sqlite.build(files, target)
     assert target.read_bytes() == before
+
+
+CUT = 1000   # letters after which OFAC goes on in the comments file
+
+
+def long_remark(files, monkeypatch, first, rest, cut=CUT):
+    """The SDN file with one entry whose remark is `first`, filled up in front to the length where OFAC cuts, and the comments file with `rest`."""
+    monkeypatch.setitem(sekatan_sqlite.SETTINGS, "remark_cut", CUT)
+    remark = "Known for; " * 200
+    with (files / "sdn.csv").open("a", encoding="utf-8") as out:
+        out.write(f'7009,"QUARTZ, Imre","individual","TEST",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"{remark[:cut - len(first)]}{first}"\n')
+    (files / "sdn-comments.csv").write_text(f'7009,"{rest}"\n' if rest else "", encoding="utf-8")
+
+
+def held(path, query):
+    with closing(sqlite3.connect(path)) as db:
+        return [row[0] for row in db.execute(query)]
+
+
+def test_a_remark_that_ofac_continues_in_a_second_file_is_read_whole(files, monkeypatch, screen):
+    whole, later = "0x" + "c4D5" * 10, "0x" + "e6F7" * 10
+    long_remark(files, monkeypatch, f"Digital Currency Address - ETH {whole[:17]}",
+                f"{whole[17:]}; Digital Currency Address - ETH {later}; DOB 05 Jun 1971; a.k.a. 'QUARTZITE'.")
+    assert screen(f"Is {whole} sanctioned?")["matched"] is True and screen(f"Is {later} sanctioned?", rebuild=False)["matched"] is True
+    target = files / "sanctions.sqlite"
+    assert sorted(held(target, "SELECT address FROM wallets")) == [whole.lower(), later.lower()]
+    assert "QUARTZITE" in held(target, "SELECT name FROM names") and held(target, "SELECT births FROM entries WHERE id = 'sdn:7009'") == ["05 Jun 1971"]
+
+
+@pytest.mark.parametrize(("rest", "cut"), [("", CUT), ("the rest", CUT - 1)])
+def test_a_cut_remark_and_its_rest_must_come_together(files, monkeypatch, rest, cut):
+    target = files / "out.sqlite"
+    sekatan_sqlite.build(files, target)
+    before = target.read_bytes()
+    long_remark(files, monkeypatch, "Digital Currency Address - ETH 0x12", rest, cut)
+    with pytest.raises(SystemExit, match="do not belong together"):
+        sekatan_sqlite.build(files, target)
+    assert target.read_bytes() == before
+
+
+def test_too_few_wallet_addresses_keep_the_old_summary(files, monkeypatch):
+    target = files / "out.sqlite"
+    long_remark(files, monkeypatch, "Digital Currency Address - ETH 0x", f"{'ab12' * 10}.")
+    assert sekatan_sqlite.build(files, target)["wallets"] == {"ofac-sdn": 1, "ofac-other": 0, "eu": 0, "uk": 0}
+    before = target.read_bytes()
+    monkeypatch.setitem(sekatan_sqlite.SETTINGS["lists"], "ofac-sdn", sekatan_sqlite.SETTINGS["lists"]["ofac-sdn"] | {"wallets_min": 2})
+    with pytest.raises(SystemExit, match="ofac-sdn: only 1 wallet addresses"):
+        sekatan_sqlite.build(files, target)
+    assert target.read_bytes() == before
+
+
+def test_the_real_settings_ask_for_wallets_and_for_the_continued_remarks():
+    rule = sekatan.settings()
+    assert rule["lists"]["ofac-sdn"]["wallets_min"] > 600 and {"sdn-comments.csv", "consolidated-comments.csv"} <= set(rule["files"]) and rule["remark_cut"] == CUT
 
 
 def test_real_limits_are_near_the_size_of_the_lists():

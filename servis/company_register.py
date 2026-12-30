@@ -6,7 +6,7 @@ from functools import cache
 from teras import syarikat
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared "
           "without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. "
           "active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, "
@@ -138,6 +138,7 @@ def facts(question, found, lei):
 
 
 async def gleif(client, kind, value, country):
+    value = value.strip(" ,;:")   # GLEIF refuses "Airbus SE," with status 400
     params = {"page[size]": syarikat.settings()["max_candidates"]}
     if kind == "lei":
         params["filter[lei]"] = value

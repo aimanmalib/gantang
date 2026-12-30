@@ -18,7 +18,7 @@ import certifi
 RPC = {"ethereum": "https://ethereum-rpc.publicnode.com", "polygon": "https://polygon-bor-rpc.publicnode.com", "base": "https://base-rpc.publicnode.com",
        "arbitrum": "https://arb1.arbitrum.io/rpc"}
 ARCHIVE = {"ethereum": "https://rpc.mevblocker.io", "polygon": "https://polygon.gateway.tenderly.co", "arbitrum": "https://arb-pokt.nodies.app"}   # state of old blocks
-LIST_FILES = ("sdn.csv", "sdn-alias.csv", "consolidated.csv", "consolidated-alias.csv", "eu.csv", "uk.csv")
+LIST_FILES = ("sdn.csv", "sdn-alias.csv", "sdn-comments.csv", "consolidated.csv", "consolidated-alias.csv", "consolidated-comments.csv", "eu.csv", "uk.csv")
 
 
 def output(*command, data=None):

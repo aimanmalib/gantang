@@ -14,8 +14,14 @@ from teras import syarikat
 from teras.klien import SourceDown
 from teras.tetapan import ROOT
 
-WALLET = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9a-fA-F]{40}|bc1[0-9a-z]{25,60}|[a-z]{2,6}1[0-9a-z]{38,100}"
-                    r"|(?=[A-Za-z]*\d)(?=[^\Wa-z]*[a-z])(?=[^\WA-Z]*[A-Z])[1-9A-HJ-NP-Za-km-z]{26,110})(?![0-9A-Za-z])")
+ONE_CASE = r"bc1[0-9a-z]{25,60}|[a-z]{2,6}1[0-9a-z]{38,100}|(?=[a-z]*\d)[qp][02-9ac-hj-np-z]{41}"   # bech32, and Bitcoin Cash without its prefix; also valid in capitals
+CAPITALS = r"BC1[0-9A-Z]{25,60}|[A-Z]{2,6}1[0-9A-Z]{38,100}|(?=[A-Z]*\d)[QP][02-9AC-HJ-NP-Z]{41}"
+WALLET = re.compile(rf"(?<![0-9A-Za-z])(?:0[xX][0-9a-fA-F]{{40}}|{ONE_CASE}|{CAPITALS}"
+                    r"|(?=[A-Za-z]*\d)(?=[^\Wa-z]*[a-z])(?=[^\WA-Z]*[A-Z])[1-9A-HJ-NP-Za-km-z]{26,110}"
+                    r"|(?=(?:[a-z]*[A-Z]){10})(?=[A-Z]*[a-z])[A-HJ-NP-Za-km-z]{26,44})(?![0-9A-Za-z])")   # base58; one without a figure has many capitals, unlike words
+LIKE_WALLET = re.compile(r"(?<![0-9A-Za-z])(?:(?:0x|bc1)[0-9a-z]{3,}|(?=[a-z]*\d)[0-9a-z]{25,})(?![0-9A-Za-z])|(?<![\w.-])[\w-]+\.eth\b", re.I)
+LONG = re.compile(r"[0-9A-Za-z]{26}")
+TX_HASH = re.compile(r"(?:0x)?[0-9a-f]{64}", re.I)
 DB_ENV = "GANTANG_SANCTIONS_DB"   # environment variable with the path of the summary
 
 
@@ -25,13 +31,21 @@ def settings():
 
 
 def wallet_key(address):
-    """One spelling for an address: hexadecimal ones mean the same in any case, the others do not."""
-    return address.lower() if address[:2].lower() == "0x" else address
+    """One spelling for an address: hexadecimal and bech32 ones mean the same in capitals, the others do not."""
+    low = address.lower()
+    return low if low[:2] == "0x" or address in (low, address.upper()) and re.fullmatch(ONE_CASE, low) else address
 
 
 def wallets_in(text):
-    """The wallet addresses in a text, each once: 0x..., bc1... and base58 ones, which mix figures, capitals and small letters."""
+    """The wallet addresses in a text, each once: 0x..., bc1..., Bitcoin Cash and base58 ones, which mix figures, capitals and small letters."""
+    if not LONG.search(text):   # most rows of the published files; the pattern itself is slow
+        return []
     return list({wallet_key(address): address for address in reversed(WALLET.findall(text))}.values())[::-1]
+
+
+def unread_wallets(text):
+    """What looks like a wallet address in a text and is none that can be compared: too short, shortened, a transaction hash, or an ENS name. It is never a person's name."""
+    return list(dict.fromkeys(LIKE_WALLET.findall(WALLET.sub(" ", text))))
 
 
 @cache

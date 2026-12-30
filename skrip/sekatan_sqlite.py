@@ -5,7 +5,7 @@
     uv run python skrip/sekatan_sqlite.py state/sanctions-files state/data/sanctions.sqlite
 
 Every name and alias is kept, with the list, the reference, the programme and the dates of birth. The file is written next to the target and renamed at the end, and
-only when every list has at least the number of entries set in the configuration: a truncated download never replaces a good file.
+only when every list has at least the number of entries and wallet addresses set in the configuration: a truncated download never replaces a good file.
 """
 import csv
 import json
@@ -68,17 +68,28 @@ def entry_of(id_, list_, reference, name="", kind="", program="", listed=""):
     return {"id": id_, "list": list_, "reference": reference, "name": name, "kind": kind, "program": program, "listed": listed, "names": [], "births": [], "wallets": []}
 
 
-def ofac(folder, main, aliases, label, prefix):
-    held = {}
+def continued(folder, name):
+    """{entry number: the rest of its remark}: OFAC cuts a long remark in the middle of a word and puts the rest in a second file."""
+    with (folder / name).open(encoding="utf-8", errors="replace", newline="") as handle:
+        return {row[0].strip(): row[1] for row in csv.reader(handle) if len(row) > 1 and row[0].strip().isdigit()}
+
+
+def ofac(folder, main, aliases, comments, label, prefix):
+    held, rest, cut = {}, continued(folder, comments), set()
     with (folder / main).open(encoding="utf-8", errors="replace", newline="") as handle:
         for row in csv.reader(handle):
             if len(row) < 12 or not row[0].strip().isdigit():
                 continue
+            if len(row[-1]) >= SETTINGS["remark_cut"]:
+                cut.add(row[0].strip())
+            row[-1] += rest.get(row[0].strip(), "")   # joined without a space, before anything is read: an address can lie across the cut
             number, name, kind, program, *_, remarks = (value.replace("-0-", "").strip() for value in row)
             entry = held[number] = entry_of(f"{prefix}:{number}", label, number, name, kind or "entity", program)
             entry["names"] = [(name, 0), *((alias, 0) for alias in re.findall(r"a\.k\.a\. '([^']+)'", remarks))]
             entry["wallets"] = re.findall(r"Digital Currency Address - \w+ ([A-Za-z0-9]{25,120})", remarks)
             entry["births"] = re.findall(r"DOB (?:circa )?((?:\d{1,2} )?(?:[A-Z][a-z]{2} )?\d{4})", remarks)
+    if cut != set(rest):
+        raise SystemExit(f"{main} and {comments} do not belong together ({len(cut)} remarks cut, {len(rest)} continued); the old summary is kept")
     with (folder / aliases).open(encoding="utf-8", errors="replace", newline="") as handle:
         for row in csv.reader(handle):
             if len(row) >= 4 and row[0].strip() in held:
@@ -131,17 +142,22 @@ def british(folder):
 
 def readings(folder):
     """{list key: (entries, date of the list, file name)}"""
-    return {"ofac-sdn": (*ofac(folder, "sdn.csv", "sdn-alias.csv", "OFAC SDN List", "sdn"), "sdn.csv"),
-            "ofac-other": (*ofac(folder, "consolidated.csv", "consolidated-alias.csv", "OFAC Consolidated (non-SDN) List", "cons"), "consolidated.csv"),
+    return {"ofac-sdn": (*ofac(folder, "sdn.csv", "sdn-alias.csv", "sdn-comments.csv", "OFAC SDN List", "sdn"), "sdn.csv"),
+            "ofac-other": (*ofac(folder, "consolidated.csv", "consolidated-alias.csv", "consolidated-comments.csv", "OFAC Consolidated (non-SDN) List", "cons"),
+                           "consolidated.csv"),
             "eu": (*european(folder), "eu.csv"), "uk": (*british(folder), "uk.csv")}
 
 
 def build(folder, target):
     folder, target = Path(folder), Path(target)
     seen, sources = json.loads((folder / "read.json").read_text(encoding="utf-8")), readings(folder)
+    wallets = {}
     for key, (entries, _, _) in sources.items():
         if len(entries) < SETTINGS["lists"][key]["entries_min"]:
             raise SystemExit(f"{key}: only {len(entries)} entries, expected at least {SETTINGS['lists'][key]['entries_min']}; the old summary is kept")
+        wallets[key] = len({wallet_key(address) for entry in entries.values() for address in entry["wallets"]})
+        if wallets[key] < SETTINGS["lists"][key].get("wallets_min", 0):
+            raise SystemExit(f"{key}: only {wallets[key]} wallet addresses, expected at least {SETTINGS['lists'][key]['wallets_min']}; the old summary is kept")
     partial = target.with_name(target.name + ".part")
     partial.unlink(missing_ok=True)
     db = sqlite3.connect(partial)
@@ -171,7 +187,7 @@ def build(folder, target):
     db.commit()
     db.close()
     os.replace(partial, target)
-    return {key: len(entries) for key, (entries, _, _) in sources.items()} | {"names": count}
+    return {key: len(entries) for key, (entries, _, _) in sources.items()} | {"names": count, "wallets": wallets}
 
 
 if __name__ == "__main__":

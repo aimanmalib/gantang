@@ -35,8 +35,10 @@ def said(service, question, **params):
 # --- sanctions-screen: wallet addresses ---
 
 ETH, BTC = "0x" + "Ab12" * 10, "3" + "Qa7Zk" * 6 + "Bc"
+CASH, BECH, LETTERS, ODD = "q" + "z7m4" * 10 + "x", "bc1q" + "x7k2" * 9 + "ab", "T" + "KdRmWbX" * 4 + "GhJkV", "7f" * 32
 TRON = "T" + "Wx9Lm" * 6 + "Bcd"
-SDN = f'''7101,"QUORNE, Isaura","individual","TEST",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"Digital Currency Address - ETH {ETH}; alt. Digital Currency Address - XBT {BTC}."
+MORE = "; ".join(f"Digital Currency Address - {code} {address}" for code, address in {"XBT": BTC, "BCH": CASH, "LTC": BECH, "TRX": LETTERS, "XMR": ODD}.items())
+SDN = f'''7101,"QUORNE, Isaura","individual","TEST",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"Digital Currency Address - ETH {ETH}; alt. {MORE}."
 7102,"VELDMARK EXCHANGE",-0- ,"TEST",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"Digital Currency Address - ETH {ETH};"
 '''
 UK_HEAD = ["Unique ID", "UN Reference Number", "Name 1", "Name 2", "Name 3", "Name 4", "Name 5", "Name 6", "Name type", "Alias strength", "Name non-latin script",
@@ -49,13 +51,14 @@ EU = ("fileGenerationDate;Entity_LogicalId;Entity_EU_ReferenceNumber;Entity_Subj
 @pytest.fixture(scope="module")
 def summary(tmp_path_factory):
     folder = tmp_path_factory.mktemp("lists")
-    files = {"sdn.csv": SDN, "sdn-alias.csv": "", "consolidated.csv": "", "consolidated-alias.csv": "", "eu.csv": EU, "uk.csv": UK}
+    files = {"sdn.csv": SDN, "eu.csv": EU, "uk.csv": UK} | dict.fromkeys(
+        ("sdn-alias.csv", "sdn-comments.csv", "consolidated.csv", "consolidated-alias.csv", "consolidated-comments.csv"), "")
     for name, text in files.items():
         (folder / name).write_text(text, encoding="utf-8")
     now = dt.datetime.now(dt.UTC)
     (folder / "read.json").write_text(json.dumps({name: {"read_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "modified": f"{now:%Y-%m-%d}"} for name in files}))
     with pytest.MonkeyPatch.context() as patch:
-        patch.setitem(sekatan_sqlite.SETTINGS, "lists", {key: row | {"entries_min": 0} for key, row in sekatan_sqlite.SETTINGS["lists"].items()})
+        patch.setitem(sekatan_sqlite.SETTINGS, "lists", {key: row | {"entries_min": 0, "wallets_min": 0} for key, row in sekatan_sqlite.SETTINGS["lists"].items()})
         sekatan_sqlite.build(folder, folder / "lists.sqlite")
     return folder / "lists.sqlite"
 
@@ -77,6 +80,37 @@ def screen(summary, monkeypatch):
 def test_a_wallet_address_is_compared_with_the_addresses_on_the_lists(screen, question, matched, words):
     body = screen(question)
     assert (body["matched"], body["verdict"]) == (matched, "match" if matched else "no_match") and words in body["answer"], body["answer"]
+
+
+@pytest.mark.parametrize("written", [f"0X{ETH[2:].upper()}", CASH, f"bitcoincash:{CASH}", CASH.upper(), BECH, BECH.upper(), LETTERS, ODD])
+def test_a_listed_address_is_found_in_every_way_of_writing_it(screen, written):
+    body = screen(f"Is {written} sanctioned?")
+    assert body["matched"] is True and "The wallet address" in body["answer"], body["answer"]
+
+
+@pytest.mark.parametrize("question", [
+    f"Is {ETH[:-1]} sanctioned?", "Is 0x098b…2f96 on the OFAC list?", "Is 0X12345678 sanctioned?", "Is vell-mark.eth on a sanctions list?", f"Is 0x{'cd' * 32} sanctioned?",
+    "Is Orvane Relief sanctioned? It sent to 0x12345678.",
+    f"Is Orvane Relief sanctioned? Its wallet is {ETH[:-3]}.", "Does OFAC list the wallet of Orvane Relief, 7w3kq9x2m5p8r4t6y1u0a2s3d4f?"])
+def test_what_is_no_complete_address_is_never_cleared(screen, question):
+    body = screen(question)
+    assert body["verdict"] == "insufficient_input" and "complete wallet address" in body["answer"], body["answer"]
+
+
+@pytest.mark.parametrize("written", [f"0X{'9A' * 20}", CASH[:-1] + "w", CASH[:-1].upper() + "W", BECH[:-2] + "cd", BECH[:-2].upper() + "CD", LETTERS[:-1] + "W"])
+def test_a_complete_address_that_no_list_names_is_answered(screen, written):
+    body = screen(f"Is {written} sanctioned?")
+    assert body["verdict"] == "no_match" and f"The wallet address {written} does not match" in body["answer"], body["answer"]
+
+
+def test_a_hash_or_an_account_number_beside_a_name_does_not_stop_the_screening(screen):
+    assert screen(f"Is Isaura Quorne sanctioned? Seen in transaction 0x{'cd' * 32}.")["verdict"] == "match"
+    assert screen("Screen Orvane Relief, IBAN GB29NWBK601613319268190011")["verdict"] == "no_match"
+
+
+def test_an_unreadable_address_beside_a_readable_one_is_named(screen):
+    body = screen(f"Screen 0x{'9' * 40} and 0x12345678.")
+    assert "Not screened: 0x12345678" in body["answer"] and body["confidence"] < screen(f"Screen 0x{'9' * 40}.")["confidence"]
 
 
 def test_an_address_in_two_entries_names_both_in_the_fields(screen):
@@ -385,3 +419,46 @@ def test_the_lei_in_the_question_decides_and_the_answer_leads_with_what_is_asked
 
 def test_a_company_of_another_jurisdiction_is_not_taken():
     assert registered(company="Ostravel N.V.", jurisdiction="Luxembourg")["verdict"] == "not_found"
+
+
+# --- fare-rules, company-register, patch-check: found by a second reading of the release ---
+
+DAYS = "Ticket GBP 260, departure 12 July 2027, cancelled 1 June 2027. What comes back?"
+
+
+@pytest.mark.parametrize(("schedule", "back"), [
+    ("Penalty: 20% of the ticket price more than 30 days before departure, 50% from 30 to 10 days, no refund less than 10 days.", 208),
+    ("Penalty: 20% more than 30 days before departure, 50% from 30 to 10 days, 100% less than 10 days.", 208),
+    ("Cancellation: 20% of the ticket price more than 30 days before departure, 50% from 30 to 10 days, no refund less than 10 days.", 208),
+    ("If you cancel you get 80% more than 30 days before departure, 50% from 30 to 10 days, no refund less than 10 days.", 208),
+    ("Refund: 80% of the ticket price more than 30 days before departure, 50% from 30 to 10 days, nothing less than 10 days.", 208),
+    ("Refund of 70% more than 30 days before departure, 40% from 30 to 10 days, no refund less than 10 days.", 182),
+    ("Refund: 40% more than 30 days before departure, 40% from 30 to 10 days, nothing less than 10 days.", 104),
+    ("Refund: 40% more than 30 days before departure, 40% from 30 to 10 days, 40% less than 10 days.", 104),
+    ("Cancelling is free more than 30 days before departure, costs 50% from 30 to 10 days, no refund less than 10 days.", 260)])
+def test_a_schedule_of_shares_is_a_penalty_or_a_refund_by_its_words_then_by_its_order(schedule, back):
+    body = said("fare-rules", f"{schedule} {DAYS}")
+    assert body["refund_amount"] == back, body["answer"]
+
+
+def test_what_changing_costs_with_an_old_and_a_new_fare():
+    body = said("fare-rules", "Changing the ticket costs EUR 60 plus the fare difference. Old fare EUR 180, new fare EUR 230. What do I pay?")
+    assert body["change_cost"] == 110 and "EUR 110.00" in body["answer"], body["answer"]
+
+
+def test_a_comma_after_a_company_name_does_not_reach_the_register():
+    class Asked(Silent):
+        names = []
+
+        async def fetch(self, source, params=None, **rest):
+            self.names.append(params["filter[entity.names]"])
+            raise SourceDown("not asked")
+
+    asyncio.run(run(LIVE["company-register"], {"question": "Is Pellmarch SE, incorporated in the Netherlands, still active?"}, Asked("company-register")))
+    assert Asked.names == ["Pellmarch SE"]
+
+
+def test_a_count_of_failures_is_said_once():
+    body = said("patch-check", "Verdict FIXED / INCOMPLETE / FAILED: the patch was run, 12 passed, 3 failed.")
+    assert "failed failed" not in body["answer"] and body["answer"].count("3 failed") == 1, body["answer"]
+    assert "2 timed out failed" not in said("patch-check", "Verdict FIXED or FAILED: 12 passed, 2 timed out.")["answer"]

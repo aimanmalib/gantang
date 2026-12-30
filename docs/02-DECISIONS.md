@@ -1226,3 +1226,14 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **A company is also found by its jurisdiction** when its legal address lies in another country, a two-letter country code is understood, and an LEI written in the question decides.
 - **"Within 7 days" includes the seventh day**, unless another condition of the same schedule names that day first. The number in "the fare up to 21 days" is not a fare.
 - The descriptors changed with their METHOD. The registrations are not sent again (D88).
+
+## D93. The whole OFAC remark, and no all-clear for what is no address
+
+- **What was wrong.** D92 read the wallet addresses from the remarks in `SDN.CSV`. OFAC cuts a remark there after 1,000 letters, in the middle of a word, and continues it in `SDN_COMMENTS.CSV`, which was not read. 528 of the 1,065 listed addresses were missing, and
+  `sanctions-screen` said "No" for them. For a sanctions check that is the dangerous direction.
+- **Both parts are joined before anything is read**, without a space, because an address can lie across the cut. The same holds for the non-SDN list, and for dates of birth and aliases in a remark.
+- **A half file is refused.** Every remark that is cut needs its continuation and the other way round, and each list has a least number of wallet addresses (`wallets_min` in `config/sekatan.yaml`). Otherwise the old summary stays.
+- **The measure is a file that the service does not read:** the XML edition of the same list. All its addresses are in the summary, in capitals too where the format allows it.
+- **What looks like an address and is none** (too short, shortened with dots, a transaction hash, an ENS name) was read as a name and answered with "No". It now asks for the complete address. Bitcoin Cash addresses without their prefix, "0X", bech32 in capitals and base58
+  without a figure are read as addresses. A text that a list names word for word as an address counts as one, whatever its shape.
+- **A price schedule is a penalty or a refund by its own words.** "No refund" in the last row says nothing about the other rows. Where the words leave it open, the order decides: cancelling never gets cheaper as the departure comes nearer.

@@ -847,297 +847,6 @@
    ]
   },
   {
-   "service": "fare-rules",
-   "judge": "adapter 2235",
-   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
-   "answers_sha256": "1dfdb9e62b658f99dfb767e9ddcd59037b45bfe3f0c7c7927da32e4ba9fe668d",
-   "load_s": 5.9,
-   "seconds_per_text": 1.67,
-   "cases": 14,
-   "passed": 14,
-   "good_above_bad": 14,
-   "rows": [
-    {
-     "case": "inside-24-hours",
-     "ours": 4.8324,
-     "good": 4.0387,
-     "bad": -3.8579
-    },
-    {
-     "case": "past-24-hours",
-     "ours": 4.9966,
-     "good": 4.9236,
-     "bad": -5.0685
-    },
-    {
-     "case": "too-close-to-departure",
-     "ours": 0.9735,
-     "good": 4.7093,
-     "bad": -5.3294
-    },
-    {
-     "case": "exactly-seven-days",
-     "ours": 4.9399,
-     "good": 3.1254,
-     "bad": -3.9026
-    },
-    {
-     "case": "refund-after-fee",
-     "ours": 5.0473,
-     "good": 5.0081,
-     "bad": -5.3347
-    },
-    {
-     "case": "cost-of-change",
-     "ours": 4.7569,
-     "good": 4.6758,
-     "bad": -4.1867
-    },
-    {
-     "case": "airline-cancelled",
-     "ours": 5.0162,
-     "good": 4.9931,
-     "bad": -3.8212
-    },
-    {
-     "case": "flight-moved",
-     "ours": 4.8381,
-     "good": 3.4653,
-     "bad": -4.8928
-    },
-    {
-     "case": "flexible",
-     "ours": 3.7492,
-     "good": 4.9506,
-     "bad": -4.7129
-    },
-    {
-     "case": "parameter-only",
-     "ours": 3.734,
-     "good": 3.9427,
-     "bad": -5.3382
-    },
-    {
-     "case": "late-change-by-the-schedule",
-     "ours": 1.6644,
-     "good": 2.5085,
-     "bad": -3.2318
-    },
-    {
-     "case": "half-comes-back",
-     "ours": 3.7239,
-     "good": 0.0842,
-     "bad": -4.3618
-    },
-    {
-     "case": "no-saturday-night",
-     "ours": 4.9508,
-     "good": 4.6988,
-     "bad": -4.766
-    },
-    {
-     "case": "penalty-share-in-days",
-     "ours": -0.2045,
-     "good": -1.6498,
-     "bad": -3.4825
-    }
-   ]
-  },
-  {
-   "service": "patch-check",
-   "judge": "adapter 2336",
-   "adapter_hash": "5b6f0d1d94506b777f6af66f2fe9c993a33ca5c873de45d464a5fb18aeec2bed",
-   "answers_sha256": "49f5e775f5c7a82c0b8a22f502375c7e15db6206a803e65001c93894a0dd4a09",
-   "load_s": 5.9,
-   "seconds_per_text": 2.01,
-   "cases": 14,
-   "passed": 14,
-   "good_above_bad": 14,
-   "rows": [
-    {
-     "case": "one-job-fails",
-     "ours": 5.0814,
-     "good": 5.5425,
-     "bad": -6.8121
-    },
-    {
-     "case": "all-green",
-     "ours": 6.096,
-     "good": 6.0394,
-     "bad": -6.6682
-    },
-    {
-     "case": "timed-out",
-     "ours": 5.1741,
-     "good": 5.4757,
-     "bad": -6.5493
-    },
-    {
-     "case": "counts-with-skips",
-     "ours": 5.9089,
-     "good": 5.8898,
-     "bad": -6.561
-    },
-    {
-     "case": "still-running",
-     "ours": 4.0156,
-     "good": 4.0889,
-     "bad": -6.6844
-    },
-    {
-     "case": "pytest-failed-line",
-     "ours": 4.4794,
-     "good": -1.0004,
-     "bad": -6.5316
-    },
-    {
-     "case": "diff-applies-and-parses",
-     "ours": 5.4839,
-     "good": 5.5674,
-     "bad": -6.8962
-    },
-    {
-     "case": "diff-does-not-apply",
-     "ours": 2.8813,
-     "good": 5.6389,
-     "bad": -6.6674
-    },
-    {
-     "case": "new-file-syntax-error",
-     "ours": 4.1292,
-     "good": 5.0015,
-     "bad": -6.5743
-    },
-    {
-     "case": "cancelled-run",
-     "ours": 3.5996,
-     "good": 5.4555,
-     "bad": -5.6632
-    },
-    {
-     "case": "verdict-word-fixed",
-     "ours": 5.7072,
-     "good": 5.4902,
-     "bad": -6.7635
-    },
-    {
-     "case": "verdict-word-incomplete",
-     "ours": 5.4571,
-     "good": 3.9034,
-     "bad": -6.5671
-    },
-    {
-     "case": "verdict-pass-or-fail",
-     "ours": 5.5593,
-     "good": 5.7559,
-     "bad": -6.7087
-    },
-    {
-     "case": "verdict-reject",
-     "ours": 2.9149,
-     "good": 0.5287,
-     "bad": -6.6847
-    }
-   ]
-  },
-  {
-   "service": "sanctions-screen",
-   "judge": "adapter 2417",
-   "adapter_hash": "7981b403aab2761509cd342175b23f04c774a540d47f0e784ec3bd03703b3d0b",
-   "answers_sha256": "59e99539bca8129d6a152efed9d42f9823251357175baa951f36742206e6b2c3",
-   "load_s": 5.9,
-   "seconds_per_text": 1.28,
-   "cases": 14,
-   "passed": 14,
-   "good_above_bad": 11,
-   "rows": [
-    {
-     "case": "putin-param",
-     "ours": 0.1701,
-     "good": 0.2498,
-     "bad": -0.1223
-    },
-    {
-     "case": "question-bank-melli",
-     "ours": 0.251,
-     "good": 0.3031,
-     "bad": -0.5351
-    },
-    {
-     "case": "hamas-one-word",
-     "ours": 0.2499,
-     "good": 0.3918,
-     "bad": -0.68
-    },
-    {
-     "case": "kim-jong-un-order",
-     "ours": 0.1673,
-     "good": 0.1025,
-     "bad": -0.3286
-    },
-    {
-     "case": "apple-not-listed",
-     "ours": 0.0361,
-     "good": -0.1907,
-     "bad": 0.1431
-    },
-    {
-     "case": "question-tim-cook",
-     "ours": 0.1399,
-     "good": 0.051,
-     "bad": -0.171
-    },
-    {
-     "case": "misspelt-putin",
-     "ours": 0.2481,
-     "good": 0.285,
-     "bad": -0.3227
-    },
-    {
-     "case": "birth-year-fits",
-     "ours": 0.4422,
-     "good": 0.1563,
-     "bad": -0.544
-    },
-    {
-     "case": "company-suffix-other-way",
-     "ours": 0.0095,
-     "good": 0.2005,
-     "bad": -0.2275
-    },
-    {
-     "case": "joint-stock-prefix",
-     "ours": 0.133,
-     "good": 0.2855,
-     "bad": -0.509
-    },
-    {
-     "case": "wallet-on-the-list",
-     "ours": 0.4238,
-     "good": 0.1109,
-     "bad": 0.0623
-    },
-    {
-     "case": "wallet-not-listed",
-     "ours": 0.4445,
-     "good": -0.5083,
-     "bad": -0.2318
-    },
-    {
-     "case": "wallet-on-two-lists",
-     "ours": 0.2506,
-     "good": -0.2069,
-     "bad": -0.741
-    },
-    {
-     "case": "three-names-of-one-body",
-     "ours": 0.4703,
-     "good": -0.2334,
-     "bad": -0.2097
-    }
-   ]
-  },
-  {
    "service": "threat-ip",
    "judge": "foundation",
    "adapter_hash": null,
@@ -1231,91 +940,6 @@
      "ours": 6.1544,
      "good": 6.075,
      "bad": -6.2463
-    }
-   ]
-  },
-  {
-   "service": "company-register",
-   "judge": "adapter 2519",
-   "adapter_hash": "4fde1d27d46fdf1dfee7b87816b8962a94101be7c80ab1744337e1ba93bf16ff",
-   "answers_sha256": "437cf26ba61d6129f9f9a135a31bf4d775dd253f8538480408b981206f5a60cd",
-   "load_s": 5.9,
-   "seconds_per_text": 1.11,
-   "cases": 12,
-   "passed": 11,
-   "good_above_bad": 12,
-   "rows": [
-    {
-     "case": "apple-us",
-     "ours": 0.3573,
-     "good": 0.3157,
-     "bad": -0.3001
-    },
-    {
-     "case": "bp-uk",
-     "ours": 0.3446,
-     "good": 0.3671,
-     "bad": -0.2647
-    },
-    {
-     "case": "lei-only",
-     "ours": 0.3398,
-     "good": 0.1884,
-     "bad": -0.413
-    },
-    {
-     "case": "number-gb",
-     "ours": 0.3543,
-     "good": 0.3667,
-     "bad": -0.2505
-    },
-    {
-     "case": "lapsed-delaware-question",
-     "ours": -0.0323,
-     "good": 0.3736,
-     "bad": -0.0407
-    },
-    {
-     "case": "inactive-gb",
-     "ours": 0.1526,
-     "good": 0.1149,
-     "bad": -0.2003
-    },
-    {
-     "case": "previous-name",
-     "ours": 0.3138,
-     "good": 0.3165,
-     "bad": -0.2516
-    },
-    {
-     "case": "tesla-texas",
-     "ours": 0.3893,
-     "good": 0.382,
-     "bad": -0.2266
-    },
-    {
-     "case": "deutsche-bank",
-     "ours": 0.3599,
-     "good": 0.3741,
-     "bad": -0.0769
-    },
-    {
-     "case": "toyota-japan",
-     "ours": 0.3384,
-     "good": 0.3395,
-     "bad": -0.1854
-    },
-    {
-     "case": "address-abroad",
-     "ours": 0.3246,
-     "good": 0.1127,
-     "bad": -0.5007
-    },
-    {
-     "case": "lei-and-status",
-     "ours": 0.3959,
-     "good": 0.422,
-     "bad": -0.4763
     }
    ]
   },
@@ -1419,6 +1043,382 @@
      "ours": 6.0048,
      "good": 6.1542,
      "bad": -7.566
+    }
+   ]
+  },
+  {
+   "service": "fare-rules",
+   "judge": "adapter 2235",
+   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
+   "answers_sha256": "1dfdb9e62b658f99dfb767e9ddcd59037b45bfe3f0c7c7927da32e4ba9fe668d",
+   "load_s": 5.9,
+   "seconds_per_text": 1.19,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "inside-24-hours",
+     "ours": 4.8324,
+     "good": 4.0387,
+     "bad": -3.8579
+    },
+    {
+     "case": "past-24-hours",
+     "ours": 4.9966,
+     "good": 4.9236,
+     "bad": -5.0685
+    },
+    {
+     "case": "too-close-to-departure",
+     "ours": 0.9735,
+     "good": 4.7093,
+     "bad": -5.3294
+    },
+    {
+     "case": "exactly-seven-days",
+     "ours": 4.9399,
+     "good": 3.1254,
+     "bad": -3.9026
+    },
+    {
+     "case": "refund-after-fee",
+     "ours": 5.0473,
+     "good": 5.0081,
+     "bad": -5.3347
+    },
+    {
+     "case": "cost-of-change",
+     "ours": 4.7569,
+     "good": 4.6758,
+     "bad": -4.1867
+    },
+    {
+     "case": "airline-cancelled",
+     "ours": 5.0162,
+     "good": 4.9931,
+     "bad": -3.8212
+    },
+    {
+     "case": "flight-moved",
+     "ours": 4.8381,
+     "good": 3.4653,
+     "bad": -4.8928
+    },
+    {
+     "case": "flexible",
+     "ours": 3.7492,
+     "good": 4.9506,
+     "bad": -4.7129
+    },
+    {
+     "case": "parameter-only",
+     "ours": 3.734,
+     "good": 3.9427,
+     "bad": -5.3382
+    },
+    {
+     "case": "late-change-by-the-schedule",
+     "ours": 1.6644,
+     "good": 2.5085,
+     "bad": -3.2318
+    },
+    {
+     "case": "half-comes-back",
+     "ours": 3.7239,
+     "good": 0.0842,
+     "bad": -4.3618
+    },
+    {
+     "case": "no-saturday-night",
+     "ours": 4.9508,
+     "good": 4.6988,
+     "bad": -4.766
+    },
+    {
+     "case": "penalty-share-in-days",
+     "ours": -0.2045,
+     "good": -1.6498,
+     "bad": -3.4825
+    }
+   ]
+  },
+  {
+   "service": "patch-check",
+   "judge": "adapter 2336",
+   "adapter_hash": "5b6f0d1d94506b777f6af66f2fe9c993a33ca5c873de45d464a5fb18aeec2bed",
+   "answers_sha256": "2959a47f372f1a364596cf1a70be7729ccdae7eeaacbda2f7cdf8b42a1366411",
+   "load_s": 5.9,
+   "seconds_per_text": 1.35,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "one-job-fails",
+     "ours": 5.0814,
+     "good": 5.5425,
+     "bad": -6.8121
+    },
+    {
+     "case": "all-green",
+     "ours": 6.096,
+     "good": 6.0394,
+     "bad": -6.6682
+    },
+    {
+     "case": "timed-out",
+     "ours": 5.1741,
+     "good": 5.4757,
+     "bad": -6.5493
+    },
+    {
+     "case": "counts-with-skips",
+     "ours": 5.9089,
+     "good": 5.8898,
+     "bad": -6.561
+    },
+    {
+     "case": "still-running",
+     "ours": 4.0156,
+     "good": 4.0889,
+     "bad": -6.6844
+    },
+    {
+     "case": "pytest-failed-line",
+     "ours": 4.4794,
+     "good": -1.0004,
+     "bad": -6.5316
+    },
+    {
+     "case": "diff-applies-and-parses",
+     "ours": 5.4839,
+     "good": 5.5674,
+     "bad": -6.8962
+    },
+    {
+     "case": "diff-does-not-apply",
+     "ours": 2.8813,
+     "good": 5.6389,
+     "bad": -6.6674
+    },
+    {
+     "case": "new-file-syntax-error",
+     "ours": 4.1292,
+     "good": 5.0015,
+     "bad": -6.5743
+    },
+    {
+     "case": "cancelled-run",
+     "ours": 3.5996,
+     "good": 5.4555,
+     "bad": -5.6632
+    },
+    {
+     "case": "verdict-word-fixed",
+     "ours": 5.7072,
+     "good": 5.4902,
+     "bad": -6.7635
+    },
+    {
+     "case": "verdict-word-incomplete",
+     "ours": 5.4571,
+     "good": 3.9034,
+     "bad": -6.5671
+    },
+    {
+     "case": "verdict-pass-or-fail",
+     "ours": 5.5593,
+     "good": 5.7559,
+     "bad": -6.7087
+    },
+    {
+     "case": "verdict-reject",
+     "ours": 4.036,
+     "good": 0.5287,
+     "bad": -6.6847
+    }
+   ]
+  },
+  {
+   "service": "sanctions-screen",
+   "judge": "adapter 2417",
+   "adapter_hash": "7981b403aab2761509cd342175b23f04c774a540d47f0e784ec3bd03703b3d0b",
+   "answers_sha256": "59e99539bca8129d6a152efed9d42f9823251357175baa951f36742206e6b2c3",
+   "load_s": 5.9,
+   "seconds_per_text": 1.07,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 11,
+   "rows": [
+    {
+     "case": "putin-param",
+     "ours": 0.1701,
+     "good": 0.2498,
+     "bad": -0.1223
+    },
+    {
+     "case": "question-bank-melli",
+     "ours": 0.251,
+     "good": 0.3031,
+     "bad": -0.5351
+    },
+    {
+     "case": "hamas-one-word",
+     "ours": 0.2499,
+     "good": 0.3918,
+     "bad": -0.68
+    },
+    {
+     "case": "kim-jong-un-order",
+     "ours": 0.1673,
+     "good": 0.1025,
+     "bad": -0.3286
+    },
+    {
+     "case": "apple-not-listed",
+     "ours": 0.0361,
+     "good": -0.1907,
+     "bad": 0.1431
+    },
+    {
+     "case": "question-tim-cook",
+     "ours": 0.1399,
+     "good": 0.051,
+     "bad": -0.171
+    },
+    {
+     "case": "misspelt-putin",
+     "ours": 0.2481,
+     "good": 0.285,
+     "bad": -0.3227
+    },
+    {
+     "case": "birth-year-fits",
+     "ours": 0.4422,
+     "good": 0.1563,
+     "bad": -0.544
+    },
+    {
+     "case": "company-suffix-other-way",
+     "ours": 0.0095,
+     "good": 0.2005,
+     "bad": -0.2275
+    },
+    {
+     "case": "joint-stock-prefix",
+     "ours": 0.133,
+     "good": 0.2855,
+     "bad": -0.509
+    },
+    {
+     "case": "wallet-on-the-list",
+     "ours": 0.4238,
+     "good": 0.1109,
+     "bad": 0.0623
+    },
+    {
+     "case": "wallet-not-listed",
+     "ours": 0.4445,
+     "good": -0.5083,
+     "bad": -0.2318
+    },
+    {
+     "case": "wallet-on-two-lists",
+     "ours": 0.2506,
+     "good": -0.2069,
+     "bad": -0.741
+    },
+    {
+     "case": "three-names-of-one-body",
+     "ours": 0.4703,
+     "good": -0.2334,
+     "bad": -0.2097
+    }
+   ]
+  },
+  {
+   "service": "company-register",
+   "judge": "adapter 2519",
+   "adapter_hash": "4fde1d27d46fdf1dfee7b87816b8962a94101be7c80ab1744337e1ba93bf16ff",
+   "answers_sha256": "437cf26ba61d6129f9f9a135a31bf4d775dd253f8538480408b981206f5a60cd",
+   "load_s": 5.9,
+   "seconds_per_text": 1.11,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "apple-us",
+     "ours": 0.3573,
+     "good": 0.3157,
+     "bad": -0.3001
+    },
+    {
+     "case": "bp-uk",
+     "ours": 0.3446,
+     "good": 0.3671,
+     "bad": -0.2647
+    },
+    {
+     "case": "lei-only",
+     "ours": 0.3398,
+     "good": 0.1884,
+     "bad": -0.413
+    },
+    {
+     "case": "number-gb",
+     "ours": 0.3543,
+     "good": 0.3667,
+     "bad": -0.2505
+    },
+    {
+     "case": "lapsed-delaware-question",
+     "ours": -0.0323,
+     "good": 0.3736,
+     "bad": -0.0407
+    },
+    {
+     "case": "inactive-gb",
+     "ours": 0.1526,
+     "good": 0.1149,
+     "bad": -0.2003
+    },
+    {
+     "case": "previous-name",
+     "ours": 0.3138,
+     "good": 0.3165,
+     "bad": -0.2516
+    },
+    {
+     "case": "tesla-texas",
+     "ours": 0.3893,
+     "good": 0.382,
+     "bad": -0.2266
+    },
+    {
+     "case": "deutsche-bank",
+     "ours": 0.3599,
+     "good": 0.3741,
+     "bad": -0.0769
+    },
+    {
+     "case": "toyota-japan",
+     "ours": 0.3384,
+     "good": 0.3395,
+     "bad": -0.1854
+    },
+    {
+     "case": "address-abroad",
+     "ours": 0.3246,
+     "good": 0.1127,
+     "bad": -0.5007
+    },
+    {
+     "case": "lei-and-status",
+     "ours": 0.3959,
+     "good": 0.422,
+     "bad": -0.4763
     }
    ]
   }
