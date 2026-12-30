@@ -17,7 +17,8 @@ from ukur.gerbang import Failed
 
 CONF = gerbang.settings()
 OURS = [f"answer {n}" for n in range(10)]
-BELOW_THE_MARK = {"hashprice"}  # D89: registered, and the judge of the node changed afterwards; a second name needs a reason too
+BELOW_THE_MARK = {"hashprice", "token-supply"}  # D89: registered, and the judge of the node changed afterwards; a second name needs a reason too
+# token-supply, D94: the judge of this intent marks right and wrong reference answers nearly alike; the shorter sentence is the better one of those tried
 
 
 def judge_run(passed=10, **more):
