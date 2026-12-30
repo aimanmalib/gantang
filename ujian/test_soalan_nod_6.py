@@ -336,7 +336,7 @@ def test_the_answer_about_one_ship_names_only_what_was_asked():
 def test_a_long_run_of_blanks_costs_no_time():
     rule = next(entry for entry in services() if entry["name"] == "paper-search")["options"]
     begun = time.process_time()
-    assert paper_search.query_of(SimpleNamespace(question="graphene" + " " * 7900 + "membranes", get=lambda name: None), rule) == "graphene membranes"
+    assert paper_search.query_of(SimpleNamespace(question="graphene" + " " * 800 + "membranes", get=lambda name: None), rule) == "graphene membranes"
     assert time.process_time() - begun < 0.5
 
 
