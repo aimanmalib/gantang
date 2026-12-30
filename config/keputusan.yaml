@@ -1,0 +1,12 @@
+# patch-check: the verdict words a question offers ("FIXED / INCOMPLETE / FAILED", "pass or fail"), by what they mean. teras/keputusan.py answers with the question's own word.
+good: [fixed, pass, passed, approve, approved, accept, accepted, merge, valid, correct, verified, resolved, success, successful, complete, safe to merge, ship, confirmed, green, ok, 'yes']
+part: [incomplete, partial, partially fixed, partly fixed, needs work, needs changes, request changes, changes requested, inconclusive, unverified, unknown, insufficient, unclear, pending, needs review, cannot verify, not verified, warn]
+bad: [failed, fail, failure, not fixed, unfixed, reject, rejected, block, blocked, invalid, incorrect, broken, do not merge, don't merge, hold, decline, deny, not resolved, unresolved, still broken, red, regressed, 'no']
+# Words that say the change does not reach the whole defect, although its tests pass.
+gaps:
+  - '\bonly\s+(?:one|some|part|the\s+first)\b(?:\s+of)?'
+  - '\b(?:one|1|two|2|some|part|half)\s+of\s+(?:the\s+)?(?:two|three|four|both|\d+)\s+(?:quer(?:y|ies)|call\s?sites?|paths?|branches|places|cases|files|functions|endpoints|occurrences)\b'
+  - '\b(?:still|remains?|left)\s+(?:present|vulnerable|reachable|exploitable|open|unpatched|unfixed|untouched|unhandled|crash\w*|the\s+same|in\s+place)\b'
+  - '\b(?:is|are|was|were|left)\s+(?:not|un)\s?(?:covered|tested|patched|fixed|handled|changed|addressed)\b'
+  - '\bno\s+(?:new\s+|regression\s+)?tests?\s+(?:covers?|was\s+added|were\s+added|for)\b'
+  - '\bdoes\s+not\s+(?:cover|handle|address|fix)\b'

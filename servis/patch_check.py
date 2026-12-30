@@ -1,20 +1,21 @@
 """Patch check: the CI result recorded for a run, commit or pull request, or the results written in the question; a diff is checked without running any code."""
 import re
 
-from teras import ci, ci_ayat, ci_nama, larian, ringkasan_ci, tampalan
+from teras import ci, ci_ayat, ci_nama, keputusan, larian, ringkasan_ci, tampalan
 from teras.balasan import missing, reply, unavailable
 from teras.klien import SourceDown
 from teras.soalan import sentences
 from teras.tetapan import ci_records
 
-VERSION = "1.3.1"
+VERSION = "1.4.0"
 METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from the "
           "host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the outcome next "
           "to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals, exit codes or a sentence (the re-run went through); the "
           "last attempt counts, and a check marked as not required or a result from before the patch does not. A diff in the question is parsed: every hunk must "
           "hold the number of lines its header says, it must apply to an original file when one is given, and new or patched Python and JSON files must parse. "
           "Results are combined with failure first: success only when nothing failed, timed out, was cancelled or is pending. A project named without its owner "
-          "is taken as the most starred repository of that name, and the answer says so. No code is run.")
+          "is taken as the most starred repository of that name, and the answer says so. When the question offers verdict words (FIXED, INCOMPLETE, FAILED), the answer "
+          "uses them: a change that leaves a part of the defect, or passes only some of its tests, is the middle one. No code is run.")
 WHY_DISTINCT = "Reads the recorded result of every check of a commit, and checks a diff itself (hunk counts, applies to the original, syntax); never runs the code."
 EXAMPLE = "Did the checks pass for https://github.com/psf/requests/actions/runs/51690874457?"
 SHA = re.compile(r"(?<![\w/])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w/])", re.I)
@@ -116,15 +117,6 @@ def claimed(reading):
 
 
 CODE = re.compile(r"`[^`]+`|[=!<>]=|&&|\|\||\w\(\w*\)|^\s*[-+]\s*\w+.*[;){(=]\s*$", re.M)
-ASKING = re.compile(r"\W*(?:please\s+|can you\s+|could you\s+|i need (?:you )?to\s+)*(?:verify|confirm|check|validate|determine|find out|tell me|(?:is it|it is) true)\b",
-                    re.I)
-QUERY = re.compile(r"\W*(?:did|does|do|is|are|was|were|has|have|had|can|could|should|will|would)\b[^\n]*\?\s*$", re.I)
-
-
-def without_asked(text):
-    """The text without the sentences that ask or that hand over a claim to verify: what they say is not evidence."""
-    parts = [text[a:b] for a, b in sentences(text)]
-    return " ".join(part for part in parts if not ASKING.match(part) and not QUERY.match(part))
 
 
 def asked_check(text, checks):
@@ -204,18 +196,22 @@ def nothing_recorded(rest, text):
 
 async def answer(ask, client):
     # `patch` repeats what the question says, so it is read only when the question alone holds nothing.
-    text = ask.question or ask.get("patch")
+    text = whole = ask.question or ask.get("patch")
+    offer = keputusan.offered(text)
+    if offer:   # "FIXED / INCOMPLETE / FAILED" is the choice, not a result
+        text = keputusan.without(text, offer)
+    text = keputusan.without_defect(text)   # "Bug: skips the last element" is no skipped check
     ref, rest = ci.find(tampalan.without_code(text))
     ours, files = diff_checks(text, ask.options["apply_fuzz_lines"])
     theirs, reading, seen, note = ci_checks(rest, text)
-    if ask.question and ask.get("patch"):
+    if ask.question and ask.get("patch") and (not offer or not keputusan.offered(ask.get("patch"))):
         if not ref:
             ref = ci.find(tampalan.without_code(ask.get("patch")))[0]
         if not ours and not theirs and not reading.loose:
             text = f"{ask.get('patch')}\n{text}"
             ours, files = diff_checks(text, ask.options["apply_fuzz_lines"])
             theirs, reading, seen, note = ci_checks(ci.find(tampalan.without_code(text))[1], text)
-    if len(theirs) == 1 and theirs[0][2] == "as written" and claimed(reading) and larian.read(without_asked(rest), checks=True).empty():
+    if len(theirs) == 1 and theirs[0][2] == "as written" and claimed(reading) and larian.read(ci_ayat.without_asked(rest), checks=True).empty():
         theirs = []  # "Verify that PR 12 passed all tests" is the claim, not a result
     unread = how = None
     if not ref and not ours and not theirs and claimed(reading) and (loose := ci_nama.find(rest) or ci_nama.find(tampalan.without_code(ask.get("patch")))):
@@ -244,6 +240,8 @@ async def answer(ask, client):
         ours = [("diff format", "neutral", ours[0][2] + "; the tests that were run count, not the header of the pasted diff")]
     held = larian.combined(c for _, c, _ in theirs)
     told = [item for item in reading.told if not theirs or item[1] not in ("success", "skipped") and larian.combined((held, item[1])) != held]
+    if seen_tests := keputusan.tests(whole) if offer else []:   # "Test: f(2)==4 -> PASS" says it in full; loose words beside it are no results
+        told = [(what, "success" if ok else "failure") for what, ok in seen_tests]
     if told:  # results told without the name of a check; they never raise the confidence
         theirs = theirs + [("result as told", larian.combined(c for _, c in told), "as told")]
     every = theirs + ours
@@ -268,6 +266,10 @@ async def answer(ask, client):
     head = (f"Yes, the checks passed{f' for {commit}' if commit else ''}: {read}, so the conclusion is success." if passed else
             f"No, the checks {'have not all passed' if conclusion == 'pending' else 'did not pass'}{f' for {commit}' if commit else ''}: "
             f"{conclusion.replace('_', ' ')}." + (" " + "; ".join(bad[:5]) + "." if bad else ""))
+    if offer:
+        failed = [f"{name} failed{'' if detail in WRITTEN else f' ({detail})'}" for name, c, detail in theirs
+                  if c not in ("success", "skipped", "neutral") and detail != "as told"]
+        head = keputusan.answer(offer, conclusion, whole, reading.counts, failed, read if any(item[2] != "as told" for item in theirs) else "")
     if ours:
         head += " Diff: " + "; ".join(f"{name}: {detail}" for name, _, detail in ours) + "."
     if note:

@@ -58,5 +58,29 @@
   "reference": "No: in workflow run 99812 the build was cancelled; lint passed. Conclusion: cancelled.",
   "good": "The checks did not pass because the build was cancelled (lint passed).",
   "bad": "Yes, the build and lint both passed for 0a1b2c3d."
+ },
+ {
+  "case": "verdict-word-fixed",
+  "reference": "FIXED. The corrected range now includes the last element and the test passes.",
+  "good": "Fixed: the loop covers every row now, and count([7,8])==2 passes.",
+  "bad": "FAILED. The patch does not fix the bug; the last row is still skipped."
+ },
+ {
+  "case": "verdict-word-incomplete",
+  "reference": "INCOMPLETE: only one of the two queries is parameterised, and the injection test on the second query still fails.",
+  "good": "Incomplete, because the second query can still be injected.",
+  "bad": "FIXED. Both queries are safe and all tests pass."
+ },
+ {
+  "case": "verdict-pass-or-fail",
+  "reference": "Pass. The build succeeds, all 58 tests pass and the defect is covered by a new passing test, so the patch can be merged.",
+  "good": "Verdict: pass, merge it; the suite is green and the port defect has a test.",
+  "bad": "Fail. The patch must not be merged because tests fail."
+ },
+ {
+  "case": "verdict-reject",
+  "reference": "REJECT: 3 of 61 tests fail, although the build succeeds.",
+  "good": "Reject the patch until the three failing tests pass.",
+  "bad": "APPROVE: the build and all tests pass."
  }
 ]

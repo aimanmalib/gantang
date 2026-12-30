@@ -4,7 +4,7 @@
   "patch": "testsuite name=\"orders\" tests=\"48\" failures=\"0\" errors=\"1\" skipped=\"2\"; gate: failures and errors must both be 0",
   "verdict": "failure",
   "confidence": 0.99,
-  "starts": "No, the checks did not pass: failure. test suite (failure: 0 failures, 1 errors, 2 skipped, 45 of 48 passed)."
+  "starts": "Fail. The patch does not pass its checks: test suite failed (0 failures, 1 errors, 2 skipped, 45 of 48 passed)."
  },
  {
   "question": "Our step is green in the UI but I am suspicious. The step runs in a shell without pipefail:\n\nnpm test | tee test.log\n\ntest.log ends with:\nTests:       2 failed, 118 passed, 120 total\n\nDid the tests pass for this patch, and why is the step green?",

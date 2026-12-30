@@ -335,3 +335,14 @@ def plain(text):
     text = of_day(words(text))
     text, note = numbered(text) or last_tries(text)
     return _told(text, _shares), note
+
+
+ASKING = re.compile(r"\W*(?:please\s+|can you\s+|could you\s+|i need (?:you )?to\s+)*(?:verify|confirm|check|validate|determine|find out|tell me|(?:is it|it is) true)\b",
+                    re.I)
+QUERY = re.compile(r"\W*(?:did|does|do|is|are|was|were|has|have|had|can|could|should|will|would)\b[^\n]*\?\s*$", re.I)
+
+
+def without_asked(text):
+    """The text without the sentences that ask or that hand over a claim to verify: what they say is not evidence."""
+    parts = [text[a:b] for a, b in sentences(text)]
+    return " ".join(part for part in parts if not ASKING.match(part) and not QUERY.match(part))
