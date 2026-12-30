@@ -17,6 +17,7 @@ from ukur.gerbang import Failed
 
 CONF = gerbang.settings()
 OURS = [f"answer {n}" for n in range(10)]
+BELOW_THE_MARK = {"hashprice"}  # D89: registered, and the judge of the node changed afterwards; a second name needs a reason too
 
 
 def judge_run(passed=10, **more):
@@ -219,7 +220,8 @@ def test_committed_records_point_at_committed_descriptors():
     for path in (ROOT / CONF["output"]).glob("*.json"):
         record = json.loads(path.read_text(encoding="utf-8"))
         descriptor = ROOT / "rekod" / "yaml" / record["yaml"]["url"].rsplit("/", 1)[1]
-        assert record["service"] == path.stem and record["passed"] is True
+        short = any(run.get("short") for run in record["judge"]["runs"])
+        assert record["service"] == path.stem and record["passed"] is not short and short == (path.stem in BELOW_THE_MARK)
         assert gerbang.yaml_jana.sha256(descriptor.read_bytes()) == record["yaml"]["sha256"]
         assert yaml.safe_load(descriptor.read_text(encoding="utf-8"))["semantics"]["supported_intents"][0] == record["register"]
 
