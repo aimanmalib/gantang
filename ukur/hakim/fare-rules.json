@@ -76,5 +76,11 @@
   "reference": "No. The trip runs from Monday to Friday, so it has no Saturday night and breaks the minimum stay rule.",
   "good": "It does not comply: returning on Friday 9 October means no Saturday night away.",
   "bad": "Yes, it complies, because the stay is shorter than 30 days."
+ },
+ {
+  "case": "penalty-share-in-days",
+  "reference": "USD 200 is refunded: 18 August is 12 days before departure, so the 60% penalty (USD 300) applies.",
+  "good": "The refund is USD 200, because at 12 days the airline keeps 60% of the 500 fare.",
+  "bad": "USD 375 is refunded, because the penalty is 25% of the fare."
  }
 ]

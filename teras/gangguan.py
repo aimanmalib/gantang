@@ -88,7 +88,7 @@ def downtime(text, rule):
         counts.append(WORDS.get(m[1].lower()) or int(m[1]))
         return f" {m[2]}"
     rest = re.sub(rf"(?<![\w.,-])(\d{{1,3}}|{'|'.join(WORDS)})(?:\s+(?!(?:and|or|{UNIT}))[a-z-]+){{0,2}}\s+({nouns})\b", counted, rest, flags=re.I)
-    series = re.compile(rf"(?<![\w,.-])({FIGURE}(?:{JOIN}{FIGURE})*)(?:\s*|-(?={UNIT}\s+(?:[a-z]+\s+)?{nouns}))({UNIT})(?!\s*(?:period|window|month|day)\b)", re.I)
+    series = re.compile(rf"(?<![\w,.-])({FIGURE}(?:{JOIN}{FIGURE}){{0,99}})(?:\s*|-(?={UNIT}\s+(?:[a-z]+\s+)?{nouns}))({UNIT})(?!\s*(?:period|window|month|day)\b)", re.I)
     total, seen = Decimal(0), []
     for m in series.finditer(rest):
         figures = re.findall(FIGURE, m[1])

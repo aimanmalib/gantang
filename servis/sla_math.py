@@ -17,7 +17,7 @@ EXAMPLE = "Our SLA is 99.9% for a 30-day month and we had 50 minutes of downtime
 window = sla.window
 PERCENT = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*%")
 UNITS = rf"(?:{'|'.join(sorted(SCALE, key=len, reverse=True))})\b"
-COUNT = rf"(?<![\d,.])(\d[\d,]*(?:\.\d+)?(?:\s*{UNITS})?)(?![\d,.]*\d|\s*{UNITS})"   # "5 million" is not 5
+COUNT = rf"(?<![\d,.])(\d[\d,]{{0,24}}(?:\.\d+)?(?:\s*{UNITS})?)(?![\d,.]*\d|\s*{UNITS})"   # "5 million" is not 5
 CALLS = r"(?:(?:API|HTTP|web)\s+)?(?:requests?|calls?|checks?|probes?|orders?|transactions?|messages?|queries|logins?|payments?)"
 FAILS = r"(?:failed|failing|errored|unsuccessful|returned\s+(?:an\s+)?errors?|errors?|5xx|were\s+errors)"
 REQUESTS = re.compile(rf"{COUNT}\s+{CALLS}\b", re.I)

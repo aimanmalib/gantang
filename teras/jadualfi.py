@@ -19,7 +19,8 @@ CONDITIONS = [   # (pattern, how its numbers bound the time before departure)
     (rf"(?:at\s+least|no\s+less\s+than|not\s+less\s+than|minimum(?:\s+of)?|up\s+to|until)\s+{N}{UNIT}{TAIL}|{N}{UNIT}?\s+or\s+(?:more"
      rf"|earlier){UNIT}?{TAIL}|{N}\+{UNIT}{TAIL}", "from"),
     (rf"(?:more|earlier|longer)\s+than\s+{N}{UNIT}{TAIL}|over\s+{N}{UNIT}{TAIL}", "above"),
-    (rf"(?:less|fewer|later)\s+than\s+{N}{UNIT}{TAIL}|(?:under|within|inside)\s+{N}{UNIT}{TAIL}", "below"),
+    (rf"(?:less|fewer|later)\s+than\s+{N}{UNIT}{TAIL}|under\s+{N}{UNIT}{TAIL}", "below"),
+    (rf"(?:within|inside)\s+{N}{UNIT}{TAIL}", "inside"),
     (rf"{N}{UNIT}?\s+or\s+(?:less|fewer|later){UNIT}?{TAIL}", "to"),
     (r"otherwise|after\s+that|thereafter|any\s+later|later\s+changes?|closer\s+to\s+departure|in\s+all\s+other\s+cases", "else"),
 ]
@@ -38,7 +39,9 @@ NEW = re.compile(rf"\b(?:to|for|onto)\s+(?:an?|the|another)\s+(?:new\s+|later\s+
                  rf"|\bnew\s+(?:fare|flight|ticket)\b[^.;?\d]{{0,20}}?(?:[$€£]|\b[A-Z]{{3}}\s)?\s?({MONEY})", re.I)
 MORE = re.compile(rf"\b(?:costs?|is|by)\s+(?:[$€£]|[A-Z]{{3}}\s)?\s?({MONEY})\s+(?:more|extra|higher)\b|\bfare\s+difference\s+(?:is|of)\s+(?:[$€£]"
                   rf"|[A-Z]{{3}}\s)?\s?({MONEY})", re.I)
-FARE = re.compile(rf"\b(?:fare|ticket|paid|price)\b(?!\s+(?:difference|rule))[^.;?\d%]{{0,20}}?(?:[$€£]|\b[A-Z]{{3}}\s)?\s?({MONEY})(?!\s?%|[\s-]*(?:day|hour|week))", re.I)
+FARE = re.compile(rf"\b(?:fare|ticket|paid|price)\b(?!\s+(?:difference|rule))[^.;?\d%]{{0,20}}?(?:[$€£]|\b[A-Z]{{3}}\s)?\s?({MONEY})(?![\d,.]*\d|\s?%|[\s-]*(?:day"
+                  rf"|hour|week))",
+                  re.I)   # "the fare up to 21 days" is no fare of 2
 ADVANCE = re.compile(rf"\badvance[\s-]+purchase\b[^.;?\d]{{0,30}}{N}{UNIT}|\b{N}{UNIT}[\s-]+advance[\s-]+purchase\b|\b(?:ticketed|purchased|booked|bought"
                      rf"|issued)\s+at\s+least\s+{N}{UNIT}\s+(?:before|prior)", re.I)
 LONGEST = re.compile(rf"\bmax(?:imum)?\s+stay\b[^.;?\d]{{0,15}}{N}{UNIT}", re.I)
@@ -71,7 +74,8 @@ def span(match):
     unit = units[-1]
     low, high = min(figures) * unit, max(figures) * unit
     step = unit   # "29 to 7 days" covers the whole of day 29
-    return {"between": (low, high + step), "from": (low, float("inf")), "above": (low + .01, float("inf")), "below": (0, low), "to": (0, low + .01)}[kind]
+    return {"between": (low, high + step), "from": (low, float("inf")), "above": (low + .01, float("inf")), "below": (0, low), "to": (0, low + .01),
+            "inside": (0, low + .01)}[kind]
 
 
 def schedule(text):
@@ -132,6 +136,8 @@ def ahead(text, today):
 
 def applies(tiers, hours):
     fits = [tier for tier in tiers if tier.low <= hours < tier.high]
+    if len(fits) == 2:   # "7 days or more" and "within 7 days": the edge belongs to the first
+        fits = [tier for tier in fits if not tier.said.lower().startswith(("within", "inside")) or hours < tier.high - .02]
     return fits[0] if len(fits) == 1 else None
 
 
