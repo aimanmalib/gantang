@@ -1014,3 +1014,21 @@
 - Released as `572478c5e9f1` at 08:39 UTC on 30 December. At the public address the six services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for these six and for `sla-math` at the first try.
 - Epoch 309 came before this release: `contract-audit` 0.07, `patch-check` 0.97, `company-register` 0.50, `threat-ip` 0 and `fare-rules` 0; the last score of `sanctions-screen` is 0.51 in epoch 308. Epoch 310 is the first that can score the release, so no lift is claimed.
 - The inventory was read again at 08:44 UTC on 30 December.
+
+## 30 December 2026: half of the listed wallet addresses were missing
+
+- **An independent check of the release `572478c5e9f1` found that `sanctions-screen` said "No" for half of the wallet addresses that OFAC lists.** OFAC cuts long remarks after 1,000 letters and continues them in a second file, which was not read: the summary held 537 of 1,065 addresses.
+  Eight missing addresses were asked and all eight got "No" (D93).
+- Now all 1,065 addresses in the XML edition of the list, which the service does not read, are in the summary. Written in 1,346 ways (in capitals too, where the format allows it), each one is found.
+  OFAC gives 1,065 addresses, the UK list 57 and the EU file 8.
+- The builder now refuses a file whose cut remarks and continuations do not match, and a list with too few addresses.
+- What looks like an address and is not complete was read as a name and answered with "No". It now asks for the complete address.
+- **Found on the way:** `fare-rules` read a penalty as a refund when the last row said "no refund" (GBP 52 instead of 208), and "10% of fare 30+ days" as a fare of 30; it now also gives the cost of a change with an old and a new fare. `company-register` sent "Airbus SE," with its comma to
+  GLEIF, which refuses it. `patch-check` said "3 failed failed".
+- Four golden cases were added: 2 for `sanctions-screen`, 1 for `fare-rules` and 1 for `company-register`.
+- Local judge: `fare-rules`, `patch-check` and `sanctions-screen` 14 of 14, `company-register` 11 of 12 (the same case as before).
+- Thirty-one faults were put into copies, one at a time. Six passed unseen in the first round; cases were added, and all 31 are red now.
+- Off the host 2,003 tests passed; two more parts (1,910 and 1,421 tests) and the golden cases passed on the host, because the pool could not scan the files in time; so did the 10 of `ujian/test_deploy.py`.
+- Released as `5868fba293b9` at 10:54 UTC on 30 December. At the public address 29 listed addresses, spread over the whole list and with two of the eight that had been missing, all match. The repaired questions answer in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
+  My own check passed for the four services at the first try. No lift is claimed.
+- The inventory was read again at 11:00 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.

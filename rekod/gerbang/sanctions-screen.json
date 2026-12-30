@@ -1,18 +1,18 @@
 {
  "service": "sanctions-screen",
  "passed": true,
- "checked_at": "2026-12-30T08:40:59Z",
- "release": "572478c5e9f1",
- "version": "1.2.0",
+ "checked_at": "2026-12-30T10:58:20Z",
+ "release": "5868fba293b9",
+ "version": "1.2.1",
  "register": "SANCTIONS_SCREENING_MATCH_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/sanctions-screen-v3.yaml",
   "sha256": "0x457d5e2ee7607b08fab051820188ada9d32aca9d9feb493616ad7423412e334c"
  },
  "golden": {
-  "cases": 19,
-  "edge": 10,
-  "correct": 19
+  "cases": 21,
+  "edge": 11,
+  "correct": 21
  },
  "judge": {
   "record": "2026-12-30.json",
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.5,
-  "max_s": 0.7,
+  "p95_s": 1.77,
+  "max_s": 2.73,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

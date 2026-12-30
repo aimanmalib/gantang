@@ -1,18 +1,18 @@
 {
  "service": "company-register",
  "passed": true,
- "checked_at": "2026-12-30T08:43:06Z",
- "release": "572478c5e9f1",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T10:59:48Z",
+ "release": "5868fba293b9",
+ "version": "1.1.1",
  "register": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/company-register-v2.yaml",
   "sha256": "0x9ede78b9a1874d7ad2362fbcd8ba90cc246908c4b0c1bfc77ec0eb48856bf23c"
  },
  "golden": {
-  "cases": 17,
-  "edge": 10,
-  "correct": 17
+  "cases": 18,
+  "edge": 11,
+  "correct": 18
  },
  "judge": {
   "record": "2026-12-30.json",
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.04,
-  "max_s": 2.09,
+  "p95_s": 1.07,
+  "max_s": 1.6,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
