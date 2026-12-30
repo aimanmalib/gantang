@@ -12,11 +12,11 @@ files:
     page: https://data.europa.eu/api/hub/search/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions
     link: https://webgate[^"\s]+csvFullSanctionsList_1_1[^"\s]+
 remark_cut: 1000   # letters: OFAC cuts longer remarks here, in the middle of a word, and continues them in the comments file
-lists:  # entries_min, wallets_min: fewer entries or wallet addresses than this means a truncated file, and the old summary is kept
-  ofac-sdn: {name: OFAC SDN List, url: "https://sanctionslist.ofac.treas.gov/Home/SdnList", entries_min: 17500, wallets_min: 900}
+lists:  # entries_min, wallets_min, ships_min: fewer entries, wallet addresses or IMO numbers than this means a truncated file, and the old summary is kept
+  ofac-sdn: {name: OFAC SDN List, url: "https://sanctionslist.ofac.treas.gov/Home/SdnList", entries_min: 17500, wallets_min: 900, ships_min: 1500}
   ofac-other: {name: OFAC Consolidated (non-SDN) List, url: "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList", entries_min: 430}
   eu: {name: EU consolidated financial sanctions list, url: "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions", entries_min: 7200}
-  uk: {name: UK Sanctions List with the UN designations, url: "https://www.gov.uk/government/publications/the-uk-sanctions-list", entries_min: 5800, wallets_min: 40}
+  uk: {name: UK Sanctions List with the UN designations, url: "https://www.gov.uk/government/publications/the-uk-sanctions-list", entries_min: 5800, wallets_min: 40, ships_min: 500}
 # Dropped from both ends of a company name, together with the suffixes in config/syarikat.yaml ("Gazprombank Joint Stock Company" = "Gazprombank").
 legal_forms: [joint stock company, public joint stock company, open joint stock company, closed joint stock company, limited liability company, joint stock commercial bank,
               pjsc, ojsc, cjsc, jsc, pao, oao, zao, ooo, ao, fze, fzco, fzc, dmcc, wll]

@@ -25,6 +25,9 @@ class Paper:
     kind: str | None = None   # "journal article", "preprint" and so on, as the index has it
     abstract: str = ""
     cited: dict = field(default_factory=dict)  # index -> how many citations it counts
+    notices: list = field(default_factory=list)   # [{"kind": "retraction", "on": date, "doi": of the notice}]
+    pmid: str | None = None
+    open_access: bool | None = None
     others: list = field(default_factory=list)  # records of the same title that have a DOI of their own
 
     def families(self):
@@ -75,6 +78,12 @@ def arxiv_number(doi):
     return doi.removeprefix(ARXIV_DOI) if doi and doi.startswith(ARXIV_DOI) else None
 
 
+def notice(row):
+    """A correction or retraction that Crossref ties to a paper."""
+    day = (row.get("updated", {}).get("date-parts") or [[]])[0]
+    return {"kind": (row.get("type") or "").replace("_", " "), "on": "-".join(f"{part:02d}" for part in day) or None, "doi": doi_of(row.get("DOI"))}
+
+
 def crossref(body, skip_types=()):
     """(papers, total) from a Crossref works reply, or from the reply for one DOI. Supplementary files and reviews (`skip_types`) are not papers."""
     message = body.get("message", {})
@@ -99,6 +108,7 @@ def crossref(body, skip_types=()):
                 kind={"journal-article": "journal article", "posted-content": "preprint"}.get(row.get("type"), (row.get("type") or "").replace("-", " ") or None),
                 abstract=clean(row.get("abstract")),
                 cited={"Crossref": row["is-referenced-by-count"]} if "is-referenced-by-count" in row else {},
+                notices=[notice(one) for one in row.get("updated-by") or []],
             )
         )
     return papers, int(message.get("total-results", len(papers)))
@@ -126,6 +136,9 @@ def europe_pmc(body):
                 kind="preprint" if row.get("source") == "PPR" else "journal article" if row.get("journalInfo") else None,
                 abstract=clean(row.get("abstractText")),
                 cited={"Europe PMC": row["citedByCount"]} if "citedByCount" in row else {},
+                notices=[{"kind": "retraction", "on": None, "doi": None}] if "Retracted Publication" in row.get("pubTypeList", {}).get("pubType", []) else [],
+                pmid=row.get("pmid"),
+                open_access={"Y": True, "N": False}.get(row.get("isOpenAccess")),
             )
         )
     return papers, int(body.get("hitCount", 0))
@@ -166,6 +179,8 @@ def one_record(rows):
         held.year, held.venue, held.kind, held.abstract = held.year or row.year, held.venue or row.venue, held.kind or row.kind, held.abstract or row.abstract
         held.doi, held.first_author, held.authors = held.doi or row.doi, held.first_author or row.first_author, held.authors or row.authors
         held.cited |= row.cited
+        held.notices, held.pmid = held.notices + row.notices, held.pmid or row.pmid
+        held.open_access = row.open_access if held.open_access is None else held.open_access
         held.links += [link for link in row.links if link not in held.links]
     return held
 

@@ -55,8 +55,14 @@ def tokens(chain):
     return evm.listed(chain) | {symbol.upper(): address for symbol, address in settings()["tokens"].get(chain, {}).items()}
 
 
+def readable(text):
+    """The text without the names of networks that no node here reads: "Base Sepolia" is not Base."""
+    return evm.without_elsewhere(text, {alias for entry in settings()["chains"].values() for alias in entry["aliases"]})
+
+
 def chain_in(text, given=""):
     """The chain of the parameter (a name, a coin's symbol or a chain id), else the one with the longest alias in the text, or None."""
+    text, given = readable(text), readable(given)
     word = re.sub(r"\s*\(.*\)|\s+(?:mainnet|network|chain)$", "", given.strip().lower()).strip()
     for name, entry in settings()["chains"].items():
         if word and word in (name, *(str(one) for one in entry["ids"])):
@@ -73,6 +79,7 @@ def chain_in(text, given=""):
 def chains_in(text, given=""):
     """Every chain meant, the one of the parameter first. A name inside a longer one counts for the longer one alone: "OP Mainnet" is not Ethereum, "Ethereum Sepolia"
     is the test network."""
+    text = readable(text)
     hits = [(match.start(), match.end(), name, alias in settings()["loose"]) for name, entry in settings()["chains"].items() for alias in entry["aliases"]
             for match in re.finditer(rf"(?<![\w-]){re.escape(alias)}(?![\w-]|\s+(?:fees?|apy|rate)\b)", text, re.I)]
     outer = [hit for hit in hits if not any(a <= hit[0] and hit[1] <= b and b - a > hit[1] - hit[0] for a, b, _, _ in hits)]

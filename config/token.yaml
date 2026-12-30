@@ -3,6 +3,16 @@
 default_chain: ethereum
 calendar: [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, mon, tue, wed, thu, fri, sat, sun]  # "on Friday" names no chain
 not_chains: [uniswap, etherscan, coingecko, coinmarketcap, chain, contract, account]  # nor do these after "on"
+# Networks that no service of this list reads. "Ethereum Sepolia" is not Ethereum, and "OP Mainnet" is not the mainnet of Ethereum.
+elsewhere: [ethereum sepolia, base sepolia, arbitrum sepolia, op sepolia, optimism sepolia, linea sepolia, scroll sepolia, zksync sepolia, sepolia testnet, sepolia, holesky, hoodi, goerli,
+            polygon amoy, amoy, polygon mumbai, bnb testnet, bsc testnet, avalanche fuji, op mainnet, optimism mainnet, zksync mainnet, linea mainnet, scroll mainnet, mantle mainnet,
+            celo mainnet, sonic mainnet, gnosis mainnet, blast mainnet, bnb mainnet, bsc mainnet, avalanche mainnet, solana mainnet, tron mainnet, bitcoin mainnet]
+rebasing:  # tokens whose balances change without a transfer -> why. Source: the documentation of each token
+  STETH: "stETH is a rebasing token: a balance is a share of all ether staked through Lido, balance = shares x total pooled ether / total shares, so it grows as staking rewards are reported (about once a day), without a transfer"
+  AMPL: "AMPL is a rebasing token: the supply is adjusted each day towards a target price, and every balance changes in the same proportion without a transfer"
+  OUSD: "OUSD is a rebasing token: the yield of its reserves is paid by raising every balance in proportion, without a transfer"
+  OETH: "OETH is a rebasing token: staking rewards are paid by raising every balance in proportion, without a transfer"
+  EETH: "eETH is a rebasing token: a balance is a share of the ether pooled by ether.fi, so it grows as staking rewards are reported, without a transfer"
 chains:
   ethereum: {source: ethereum, aliases: [ethereum, ethereum mainnet, eth mainnet, mainnet, erc20, erc-20, l1], native: ETH, wash_blocks: 300}
   polygon: {source: polygon, aliases: [polygon, polygon pos, matic network, pos chain], native: POL, wash_blocks: 1000}  # one part of its public node refuses more than 1,000 blocks at a time (28 Dec 2026)

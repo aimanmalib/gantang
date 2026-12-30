@@ -4,21 +4,20 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import batas, lalu, tempoh
+from teras import batas, lalu, tempoh, validatorlampau
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
+from teras.validatorlampau import EPOCH, FAR, GENESIS, SECONDS, SLOTS, ether
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = ("Status, balance, effective balance and slashing are read from the newest beacon state. Attestation efficiency = head + target + source rewards received / the "
           "ideal rewards for the same effective balance, both computed by the beacon node, for the newest finalized "
-          "epoch. Public nodes keep only that epoch's state, so it is one "
-          "epoch (6.4 minutes), not a history.")
+          "epoch (6.4 minutes), not a history. For an epoch, slot or day of the past that the question names, "
+          "the beacon state of its first slot is read from an archive node; efficiency is not given for the past.")
 WHY_DISTINCT = "Compares the rewards a validator received with the ideal ones for its balance, for an epoch it names, instead of repeating a score from a website."
 EXAMPLE = "What is the effective balance of Ethereum validator 1?"
 KEY = re.compile(r"\b0x[0-9a-fA-F]{96}\b")
 INDEX = [re.compile(r"\b(?:validators?|index|indices)\b\W{0,3}(?:(?:index|indices|number|no|id|is|of|with)\b\W{0,3}){0,3}#?(\d[\d,]*)\b", re.I), re.compile(r"#(\d+)\b")]
-FAR = 2**64 - 1
-SLOTS, SECONDS, GENESIS = 32, 12, 1606824023   # mainnet constants of the consensus specification
 GWEI = Decimal(10**9)
 STATES = {"active_ongoing": "active", "active_exiting": "active and leaving", "active_slashed": "slashed and leaving", "exited_unslashed": "exited", "exited_slashed":
           "exited after slashing", "withdrawal_possible": "exited, its balance can be withdrawn", "withdrawal_done": "exited and withdrawn", "pending_initialized":
@@ -31,8 +30,8 @@ ACTIVE = re.compile(r"\b(?:active|inactive|running|validating|exit(?:ed|ing)?|wi
 AWAY = re.compile(r"\b(?:offline|inactive|exit(?:ed|ing)?|withdrawn)\b", re.I)   # yes and no change places
 BALANCE = re.compile(r"(?<!effective )\bbalance\b", re.I)
 YES_NO = re.compile(r"(?:^|[.!?:,]\s+)(?:is|are|was|were|has|have|had|does|did|do)\b", re.I)
-EPOCH = re.compile(r"\bepochs?\s+#?(\d{1,3}(?:,\d{3})+|\d+)\b", re.I)
 UNREAD = re.compile(r"\bpropos(?:ed?|es|als?|ing)\b|\bsync committees?\b|\b(?:earn(?:s|ed|ings?)?|income|AP[RY]|yield|MEV)\b", re.I)
+STATE_THEN = re.compile(r"\bbalance\b|\bslashed\b|\bstatus\b|\bslot\b", re.I)
 SPAN = re.compile(r"\b(?:average|mean|history|historical|long[- ]term|over time|all[- ]time|so far)\b", re.I)
 
 
@@ -52,10 +51,6 @@ def wanted(ask):
 
 def epoch_date(epoch):
     return dt.datetime.fromtimestamp(GENESIS + epoch * SLOTS * SECONDS, dt.UTC)
-
-
-def ether(gwei):
-    return f"{Decimal(gwei) / GWEI:,.6f}".rstrip("0").rstrip(".")
 
 
 def date_of(epoch):
@@ -164,6 +159,27 @@ async def rewards(client, index, effective):
                                                                "missed": [part for part, value in got.items() if value <= 0]}, reading
 
 
+async def then(ask, client, held, reading, epoch):
+    """The reply about an epoch of the past."""
+    index, wait = int(held["index"]), ask.options.get("past_wait_s", 20)
+    old, source = await validatorlampau.state(client, index, epoch, wait)
+    if old:
+        text = validatorlampau.from_state(ask.question, index, epoch, old, STATES)
+        effective, status, sure = int(old["validator"]["effective_balance"]), old["status"], "single"
+    else:
+        text, effective = validatorlampau.without_state(ask.question, index, epoch, held["validator"])
+        status, sure = held["status"], "partial"
+        if text.startswith("No: "):
+            sure = "single"
+        elif effective is None:
+            text += f" Now its effective balance is {int(held['validator']['effective_balance']):,} gwei ({ether(held['validator']['effective_balance'])} ETH)."
+    seen = old or held
+    return reply(text, value=effective, unit="gwei", verdict=status, method=METHOD, confidence=sure, fields={"effective_balance": effective}, validator_index=index,
+                 public_key=held["validator"]["pubkey"], status=status, slashed=seen["validator"]["slashed"], balance_gwei=int(old["balance"]) if old else None, epoch=epoch,
+                 evidence=[source.evidence(epoch=epoch)] if old else [reading.evidence()],
+                 limitations=["The balance at the start of the epoch named; it changes a little in every epoch.", "Read from one public beacon node."])
+
+
 async def answer(ask, client):
     who = wanted(ask)
     if who is None:
@@ -177,6 +193,12 @@ async def answer(ask, client):
                      fields={"effective_balance": None}, evidence=[reading.evidence()],
                      limitations=["Read from the newest beacon state; a deposit made in the last hours may not be there yet."])
     held, state = rows[0], rows[0]["validator"]
+    epoch = validatorlampau.named(KEY.sub(" ", ask.question), client.now())
+    if epoch is not None and epoch > validatorlampau.epoch_at(client.now()):
+        return missing([f"an epoch that has begun ({epoch:,} has not)"], EXAMPLE, METHOD)
+    if epoch is not None and epoch < validatorlampau.epoch_at(client.now()) - 3 and (EPOCH.search(ask.question) or STATE_THEN.search(ask.question)) and not (
+            RATE.search(ask.question) or DUTY.search(ask.question) or UNREAD.search(ask.question)):
+        return await then(ask, client, held, reading, epoch)
     index, effective, status = int(held["index"]), int(state["effective_balance"]), held["status"]
     active = status.startswith("active")
     share, duty, more, notes = None, None, None, []

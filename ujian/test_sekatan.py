@@ -38,7 +38,7 @@ def files(tmp_path, monkeypatch):
                        | dict.fromkeys(("consolidated-alias.csv", "sdn-comments.csv", "consolidated-comments.csv"), "")).items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     dated(tmp_path, dt.datetime.now(dt.UTC))
-    lists = {key: entry | {"entries_min": 1, "wallets_min": 0} for key, entry in sekatan_sqlite.SETTINGS["lists"].items()}
+    lists = {key: entry | {"entries_min": 1, "wallets_min": 0, "ships_min": 0} for key, entry in sekatan_sqlite.SETTINGS["lists"].items()}
     monkeypatch.setitem(sekatan_sqlite.SETTINGS, "lists", lists)
     return tmp_path
 

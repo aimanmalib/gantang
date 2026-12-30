@@ -6,11 +6,12 @@ from teras import dompetsaring, sebutan, sekatan, tapisan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
-          "birth that fits. A wallet address is compared with the addresses that the entries of the lists name. UN designations are read from the UK list, which "
+          "birth that fits. A wallet address is compared with the addresses that the entries of the lists name, "
+          "an IMO number with those of the OFAC and UK entries. UN designations are read from the UK list, which "
           "carries them.")
 WHY_DISTINCT = "Screens four published lists at once and shows the listed name, reference and score behind the result, with the date of each list."
 EXAMPLE = "Is Vladimir Putin on the OFAC, EU or UK sanctions lists?"
@@ -249,14 +250,13 @@ async def answer(ask, client):
         also, given = tapisan.birth_of(given, this_year)
         born = born or also
     wallets, unread = await dompetsaring.addresses(client, f"{given} {question}")
-    for address in wallets:
-        given, question = (re.sub(re.escape(address), " ", part, flags=re.I) for part in (given, question))
+    given, question = (dompetsaring.without(part, wallets) for part in (given, question))
     given = given.strip(" ,;(") if given.count("(") == given.count(")") else given.strip(" ,;()")
     names = [given] if given else names_in(question, set(rule["not_names"]), set(rule["no_one"]))
     names = [name for name in names if usable(name, rule)]
     names = [name for name in names if not any(token in name for token in unread)] or names   # "IBAN GB29..." beside a name is no second name
     if not wallets and (odd := dompetsaring.blocking(unread, names, question)):
-        return missing([f"a complete wallet address ({odd[:70]} cannot be compared with the lists)"], EXAMPLE, METHOD)
+        return missing([f"a complete {'IMO number' if odd.startswith('IMO ') else 'wallet address'} ({odd[:70]} cannot be compared with the lists)"], EXAMPLE, METHOD)
     if not names and not wallets:
         return missing(["the name of the person or entity, or a wallet address"], EXAMPLE, METHOD)
     if wallets:

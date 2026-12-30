@@ -1,0 +1,127 @@
+version: '1'
+kind: miner
+slug: gantang-paper-search
+name: Gantang paper-search
+description: 'Papers from three indexes merged by DOI and title, ranked by reciprocal rank fusion of their places; a brief of at most 80 characters. Searches three open indexes at once, removes duplicates by DOI and title, and shows which index found each paper and at what place. Sources: Crossref, Europe PMC (EMBL-EBI), arXiv. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/paper-search
+  external_path: /m/paper-search
+  method: GET
+  description: 'The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; a journal DOI is kept over an arXiv one. Papers are ranked by reciprocal rank fusion: each index that lists a paper adds 1 / (60 + its place). total_matches is the largest of the three indexes'' own counts, since their sets overlap. Retractions are read from the notices that Crossref ties to a paper and from the publication type in Europe PMC.'
+  intents:
+  - ACADEMIC_SEARCH_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: Topic or question to search scholarly papers for
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - query
+  properties:
+    query:
+      type: string
+      description: Topic or question to search scholarly papers for
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The written answer naming the papers found
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    paper_titles:
+      type: array
+      description: Titles of the papers found, in relevance order
+    dois:
+      type: array
+      description: DOIs of the papers found, in the same order
+    total_matches:
+      type: integer
+      description: How many matching papers were found in total
+    brief:
+      type: string
+      description: The answer to the request in one plain sentence of at most 80 characters
+intent_mapping:
+  ACADEMIC_SEARCH_GENERAL:
+    endpoint: /m/paper-search
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      query:
+        from: query
+    output:
+      answer:
+        path: answer
+      paper_titles:
+        path: paper_titles
+      dois:
+        path: dois
+      total_matches:
+        path: total_matches
+      brief:
+        path: brief
+semantics:
+  supported_intents:
+  - ACADEMIC_SEARCH_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

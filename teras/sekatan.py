@@ -164,14 +164,23 @@ def summary():
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
+def ship(number):
+    """{"hits": [...], "lists": [...]}: the entries that carry this IMO number, of a ship or of a shipping company."""
+    return naming("ships", "number", number, "IMO numbers")
+
+
 def wallet(address):
     """{"hits": [...], "lists": [...]}: the entries that name this wallet address."""
+    return naming("wallets", "address", wallet_key(address), "wallet addresses")
+
+
+def naming(table, column, key, what):
     with closing(summary()) as db:
         db.row_factory = sqlite3.Row
         try:
-            rows = db.execute("SELECT entries.* FROM wallets JOIN entries ON entries.id = wallets.entry WHERE wallets.address = ? ORDER BY entries.id", (wallet_key(address),))
+            rows = db.execute(f"SELECT entries.* FROM {table} JOIN entries ON entries.id = {table}.entry WHERE {table}.{column} = ? ORDER BY entries.id", (key,))
         except sqlite3.OperationalError:
-            raise SourceDown("the summary of the sanctions lists holds no wallet addresses yet") from None
+            raise SourceDown(f"the summary of the sanctions lists holds no {what} yet") from None
         hits = [dict(row) | {"score": 1.0, "matched_name": row["name"], "weak_alias": False, "births": []} for row in rows]
         return {"hits": hits, "lists": listed(db)}
 

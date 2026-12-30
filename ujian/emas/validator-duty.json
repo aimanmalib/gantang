@@ -9,5 +9,7 @@
  {"id": "public-key", "edge": true, "params": {"validator_index": "0xa1d1ad0714035353258038e964ae9675dc0252ee22cea896825c01458e1807bfad2f9969338798548d9858a571f7425c"}, "index": 1, "expected": {"effective_balance": 32000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
  {"id": "large-balance", "params": {"question": "Attestation performance of validator index 1900000"}, "index": 1900000, "expected": {"effective_balance": 32000000000, "slashed": false, "status": "active_ongoing", "attestation_efficiency_pct": 100.0}},
  {"id": "does-not-exist", "edge": true, "params": {"validator_index": "99999999"}, "verdict": "not_found"},
- {"id": "not-a-number", "edge": true, "params": {"validator_index": "abc"}, "verdict": "insufficient_input"}
+ {"id": "not-a-number", "edge": true, "params": {"validator_index": "abc"}, "verdict": "insufficient_input"},
+ {"id": "past-epoch", "params": {"validator_index": "14379", "question": "What was the effective balance of validator 14379 at epoch 493472, and was it slashed?"}, "index": 14379, "epoch": 493472, "expected": {"effective_balance": 33000000000, "slashed": false, "status": "active_ongoing", "balance_gwei": 33580595157}},
+ {"id": "withdrawn-before-the-epoch", "edge": true, "params": {"question": "Slashed or not, and the effective balance of validator 323498 as of epoch 497,664?"}, "index": 323498, "epoch": 497664, "expected": {"effective_balance": 0, "slashed": false, "status": "withdrawal_done", "balance_gwei": 0}}
 ]

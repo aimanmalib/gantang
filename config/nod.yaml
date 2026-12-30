@@ -12,15 +12,15 @@ chains:
   optimism: {label: Optimism, native: ETH, now: [optimism], past: [archive-optimism, archive-optimism-2], block_api: optimism, ids: [op, 'eip155:10', '10'],
              aliases: [optimism, op mainnet, optimism mainnet]}
   bsc: {label: BNB Chain, native: BNB, now: [bsc], past: [archive-bsc], block_api: bsc, ids: [bnb, binance, 'eip155:56', '56'],
-        aliases: [bnb chain, bnb smart chain, binance smart chain, bsc, bep20, bep-20]}
+        aliases: [bnb mainnet, bsc mainnet, bnb chain, bnb smart chain, binance smart chain, bsc, bep20, bep-20]}
   avalanche: {label: Avalanche, native: AVAX, now: [avalanche], past: [archive-avalanche], block_api: avax, ids: [avax, 'eip155:43114', '43114'],
-              aliases: [avalanche, avalanche c-chain, c-chain]}
-  gnosis: {label: Gnosis, native: xDAI, now: [gnosis], past: [archive-gnosis], block_api: xdai, ids: [xdai, 'eip155:100', '100'], aliases: [gnosis, gnosis chain]}
-  linea: {label: Linea, native: ETH, now: [linea], past: [archive-linea, archive-linea-2], block_api: linea, ids: ['eip155:59144', '59144'], aliases: [linea]}
+              aliases: [avalanche mainnet, avalanche, avalanche c-chain, c-chain]}
+  gnosis: {label: Gnosis, native: xDAI, now: [gnosis], past: [archive-gnosis], block_api: xdai, ids: [xdai, 'eip155:100', '100'], aliases: [gnosis mainnet, gnosis, gnosis chain]}
+  linea: {label: Linea, native: ETH, now: [linea], past: [archive-linea, archive-linea-2], block_api: linea, ids: ['eip155:59144', '59144'], aliases: [linea mainnet, linea]}
   scroll: {label: Scroll, native: ETH, now: [scroll], past: [scroll, archive-scroll], block_api: scroll, ids: ['eip155:534352', '534352'], aliases: [scroll mainnet, scroll chain, scroll network]}
-  zksync: {label: zkSync Era, native: ETH, now: [zksync], past: [zksync], block_api: zksync%20era, ids: [zksync, era, 'eip155:324', '324'], aliases: [zksync, zksync era]}
+  zksync: {label: zkSync Era, native: ETH, now: [zksync], past: [zksync], block_api: zksync%20era, ids: [zksync, era, 'eip155:324', '324'], aliases: [zksync mainnet, zksync, zksync era]}
   celo: {label: Celo, native: CELO, now: [celo], past: [archive-celo], block_api: celo, ids: ['eip155:42220', '42220'], aliases: [celo mainnet, celo chain, celo network]}
-  mantle: {label: Mantle, native: MNT, now: [mantle], past: [archive-mantle, archive-mantle-2], block_api: mantle, ids: [mnt, 'eip155:5000', '5000'], aliases: [mantle]}
+  mantle: {label: Mantle, native: MNT, now: [mantle], past: [archive-mantle, archive-mantle-2], block_api: mantle, ids: [mnt, 'eip155:5000', '5000'], aliases: [mantle mainnet, mantle]}
   sonic: {label: Sonic, native: S, now: [sonic], past: [archive-sonic, archive-sonic-2], block_api: sonic, ids: ['eip155:146', '146'], aliases: [sonic mainnet, sonic chain, sonic network]}
   sepolia: {label: Sepolia (a test network), native: ETH, now: [sepolia], past: [archive-sepolia, archive-sepolia-2], block_api: null, ids: ['eip155:11155111', '11155111'],
             aliases: [sepolia, ethereum sepolia, sepolia testnet]}

@@ -185,7 +185,7 @@ def test_the_country_of_registration_is_never_called_the_place():
     """Team Cymru says its country codes are registry data and not locations."""
     body = ask("ip-location", {"ip": "175.139.142.25"}, Replay("ip-location", drop=("local:",)))
     assert body["verdict"] == "registered_only" and body["country"] is None and body["registered_country"] == "MY" and body["confidence_rule"] == "partial"
-    assert "place of 175.139.142.25 is not known" in body["answer"] and "located in" not in body["answer"]
+    assert "The place of the address itself is not known" in body["answer"] and "located in" not in body["answer"]
 
 
 def test_the_place_alone_when_routing_cannot_be_read():

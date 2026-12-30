@@ -64,7 +64,8 @@ def summary(tmp_path_factory):
     seen = {name: {"read_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "modified": f"{now:%Y-%m-%d}"} for name in sekatan_sqlite.SETTINGS["files"]}
     (folder / "read.json").write_text(json.dumps(seen), encoding="utf-8")
     with pytest.MonkeyPatch.context() as patch:
-        patch.setitem(sekatan_sqlite.SETTINGS, "lists", {key: row | {"entries_min": 1, "wallets_min": 0} for key, row in sekatan_sqlite.SETTINGS["lists"].items()})
+        patch.setitem(sekatan_sqlite.SETTINGS, "lists", {key: row | {"entries_min": 1, "wallets_min": 0, "ships_min": 0}
+             for key, row in sekatan_sqlite.SETTINGS["lists"].items()})
         sekatan_sqlite.build(folder, folder / "lists.sqlite")
     return folder / "lists.sqlite"
 

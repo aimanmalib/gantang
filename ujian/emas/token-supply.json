@@ -13,5 +13,7 @@
  {"id": "pool-is-not-a-token", "edge": true, "params": {"token": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"}, "verdict": "not_a_token"},
  {"id": "unlisted-symbol", "edge": true, "params": {"question": "What is the total supply of ZZQX on Base?"}, "verdict": "insufficient_input"},
  {"id": "usdc-at-block", "params": {"token": "USDC", "question": "What was the total supply on Ethereum at block 20000000?"}, "chain": "ethereum", "contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "past": 20000000, "decimals": 6, "expected": {"total_supply": 24251286965.837135}},
- {"id": "arb-at-block", "edge": true, "params": {"question": "What was the total supply of ARB on Arbitrum at block 200000000?"}, "chain": "arbitrum", "contract": "0x912CE59144191C1204E64559FE8253a0e49E6548", "past": 200000000, "decimals": 18, "expected": {"total_supply": 9999999999.0}}
+ {"id": "arb-at-block", "edge": true, "params": {"question": "What was the total supply of ARB on Arbitrum at block 200000000?"}, "chain": "arbitrum", "contract": "0x912CE59144191C1204E64559FE8253a0e49E6548", "past": 200000000, "decimals": 18, "expected": {"total_supply": 9999999999.0}},
+ {"id": "op-mainnet-is-not-ethereum", "edge": true, "params": {"question": "What is the total supply of USDC on OP Mainnet?"}, "verdict": "insufficient_input"},
+ {"id": "test-network-is-not-ethereum", "edge": true, "params": {"token": "USDC", "question": "What is the total supply of USDC on Ethereum Sepolia?"}, "verdict": "insufficient_input"}
 ]

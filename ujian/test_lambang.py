@@ -298,6 +298,6 @@ def test_the_hashprice_of_stated_figures(question, sats, usd):
 
 
 def test_the_supply_of_a_day_and_of_a_token_by_its_full_name():
-    assert said("token-supply", token="Pax Gold", question="On Ethereum at block 900?")["answer"].startswith("The total supply of TOK on Ethereum was 4 tokens at block 900 ")
-    assert " is 4 tokens at block 1,000 " in said("token-supply", token="USDC")["answer"]
+    assert said("token-supply", token="Pax Gold", question="On Ethereum at block 900?")["answer"].startswith("The total supply of TOK on Ethereum was 4 tokens at block 900, ")
+    assert " is 4 tokens at block 1,000, " in said("token-supply", token="USDC")["answer"]
     assert said("token-supply", token="USDC", question="Supply at block 2000?")["verdict"] == "insufficient_input"

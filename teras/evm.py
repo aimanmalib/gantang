@@ -40,9 +40,22 @@ class Target:
     other_chain: str | None = None   # a place named after "on" that is not a chain in the list
 
 
+def elsewhere(text, held=()):
+    """Names of networks that are not read, longest first in the pattern; `held` are those that the caller does read."""
+    names = "|".join(map(re.escape, sorted(settings()["elsewhere"], key=len, reverse=True)))
+    return [match for match in re.finditer(rf"(?<![\w-])(?:{names})(?![\w-])", text, re.I) if match.group().lower() not in held]
+
+
+def without_elsewhere(text, held=()):
+    """The text without them, so that the chain inside such a name ("Ethereum" in "Ethereum Sepolia") does not count."""
+    for match in reversed(elsewhere(text, held)):
+        text = f"{text[:match.start()]} {text[match.end():]}"
+    return text
+
+
 def chains_in(text):
     """Every chain named in the text, the one with the longest alias first."""
-    found = []
+    found, text = [], without_elsewhere(text)
     for chain, entry in settings()["chains"].items():
         for alias in entry["aliases"]:
             match = re.search(rf"(?<![\w-]){re.escape(alias)}(?![\w-])", text, re.I)
@@ -62,6 +75,8 @@ def chains():
 
 def other_chain(text):
     """The name in "USDC on Solana" when no listed chain is named: the figure of another chain would answer another question. Days and months are no chains."""
+    if away := elsewhere(text):
+        return away[0].group()
     for match in re.finditer(r"\bon\s+(?:the\s+)?([A-Z][A-Za-z]+(?:\s+(?:Chain|Smart Chain|Network))?)", text):
         word = match.group(1).split()[0].lower()
         if word[:3] not in settings()["calendar"] and word not in settings()["not_chains"]:

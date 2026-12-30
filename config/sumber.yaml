@@ -95,6 +95,12 @@ sources:
     label: Ethereum beacon chain, public API (read only)
     url: https://ethereum-beacon-api.publicnode.com/eth/v1/beacon
     cache_s: 120
+  beacon-past:
+    label: Ethereum beacon chain, past states (public test endpoint of the Nimbus team, read only)
+    url: http://unstable.mainnet.beacon-api.nimbus.team/eth/v1/beacon
+    timeout_s: 20       # rebuilding an old state took 3-14 s on 30 Dec 2026; five at once were too many for it
+    gap_s: 1
+    cache_s: 86400
   cpsc:
     label: US Consumer Product Safety Commission recalls
     url: https://www.saferproducts.gov/RestWebServices/Recall
@@ -153,6 +159,7 @@ sources:
     url: https://api.crossref.org/works
     cache_s: 86400
     timeout_s: 11      # the public pool (no e-mail sent) took 2.6-10.7 s on 25 Dec 2026
+    gap_s: 1           # its reply states one request a second and one at a time (x-rate-limit-limit, x-concurrency-limit); a second one beside it is refused
   europepmc:
     label: Europe PMC (EMBL-EBI)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search

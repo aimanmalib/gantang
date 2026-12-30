@@ -124,7 +124,8 @@ def test_a_source_that_names_its_moment_is_asked_again_within_its_time(source, s
         return httpx.Response(429, headers={"Retry-After": told} if (told := said[len(seen) - 1]) else {})
 
     async def pause(seconds):
-        slept.append(seconds)
+        if seconds > 0:   # a source with a gap asks for a pause before its first request too, and that one is none
+            slept.append(seconds)
 
     async def go():
         client._pool, client._pause = httpx.AsyncClient(transport=httpx.MockTransport(reply)), pause

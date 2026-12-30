@@ -11,7 +11,7 @@ from teras.ambang import decided
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 METHOD = (
     "Now: eth_feeHistory over the newest blocks of the chain; gas_price_gwei = the base fee the chain set for the next block + the median of the blocks' median "
     "priority tips. At a past block: the base fee of that block + its median tip, from an archive node; a question about the base fee gets the base fee alone. On "
@@ -24,6 +24,7 @@ COST = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bexpensive\b|\bcosts?\b|\bdol
 BASE = re.compile(r"\bbase[ -]?fees?\b|\bbaseFeePerGas\b", re.I)
 TIP = re.compile(r"\b(?:priority[ -]?fees?|tips?|maxPriorityFeePerGas)\b", re.I)
 GWEI = Decimal(10) ** 9
+HEIGHT = re.compile(r"\bblock (?:height|number)\b|\b(?:latest|newest|current|last) block\b", re.I)
 ROLLUP = "On a rollup a transaction also pays for its data on Ethereum, which is not in this figure."
 
 
@@ -138,6 +139,13 @@ def wanted(question, base, tip):
     return base + (tip or 0), "gas price"
 
 
+def parts(question, base, tip):
+    """": a base fee of ... plus a tip of ..." when the question names both, so that the sum can be followed."""
+    if tip is None or not (BASE.search(question) and TIP.search(question)):
+        return ""
+    return f": a base fee of {digits(base)} gwei plus a median priority fee of {digits(tip)} gwei"
+
+
 async def was(ask, client, chain, past, notes):
     """The price at a past block, at a past time, or over a past day."""
     rule, where, moment = ask.options, lalu.label(chain), past.moment
@@ -168,7 +176,7 @@ async def was(ask, client, chain, past, notes):
     if fee is not None:
         text = f"A plain {lalu.native(chain)} transfer on {where} cost about ${show(fee, 4)} {when}, at a gas price of {digits(price)} gwei."
     elif past.block is not None:  # the question named the block itself, so the answer is the figure (D61)
-        text = f"The {name} was {digits(price)} gwei."
+        text = f"The {name} was {digits(price)} gwei{parts(ask.question, base, tip)}."
     else:
         text = f"The {average}{name} on {where} {when} was {digits(price)} gwei."
     return reply(
@@ -214,7 +222,8 @@ async def now(ask, client, chain, notes):
     if COST.search(ask.question) and fee is not None:
         text = f"A plain {coin} transfer on {where} costs about ${show(fee, 4)}, at a gas price of {digits(price)} gwei."
     else:
-        text = f"The current {name} on {where} is {digits(price)} gwei."
+        at = f", and the latest block is {block:,}" if HEIGHT.search(ask.question) else ""
+        text = f"The current {name} on {where} is {digits(price)} gwei{parts(ask.question, base, tip)}{at}."
     return reply(
         text,
         method=METHOD,

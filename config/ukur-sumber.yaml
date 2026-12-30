@@ -130,6 +130,10 @@ probes:
     source: beacon
     path: /states/head/validators/500000
     expect: effective_balance
+  beacon-past:
+    source: beacon-past
+    path: /states/finalized/validators/500000
+    expect: effective_balance
   team-cymru:
     source: doh-cloudflare
     query: name=8.8.8.8.origin.asn.cymru.com&type=TXT

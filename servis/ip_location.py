@@ -8,16 +8,48 @@ from functools import cache
 
 import maxminddb
 
+from teras import syarikat
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 METHOD = ("The place comes from the DB-IP City Lite file of the month named in the evidence. The prefix, network number (ASN), registry and country of registration come from "
-          "Team Cymru's IP to ASN mapping, which reads the global routing table. When the two countries differ, both are given.")
+          "Team Cymru's IP to ASN mapping, which reads the global routing table. When the two countries differ, both are given. "
+          "A question about the registry or the allocation record gets the registered country and holder first.")
 WHY_DISTINCT = "Gives the place and the routing facts from two unrelated sources and says so when the country of use and the country of registration differ."
 EXAMPLE = "Where is the IP address 8.8.8.8 located?"
 DB_ENV = "GANTANG_GEO_DB"     # environment variable with the path of the DB-IP file; unset or missing = no place, only the routing facts
 CANDIDATE = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?:\d{1,3}(?:\.\d{1,3}){3})?)(?![\w:]|\.\d)", re.I)
+
+
+RECORD = re.compile(r"\bregist(?:ry|ries|ered|ration)\b|\ballocat(?:ion|ed)\b|\bassigned\b|\bwhois\b|\bRIRs?\b|\b(?:ARIN|RIPE|APNIC|LACNIC|AFRINIC)\b", re.I)
+SPOT = re.compile(r"\b(?:lat(?:itude)?s?|lon(?:g(?:itude)?s?)?|coordinates?|co-ordinates?|geo-?point)\b", re.I)
+NETWORK = re.compile(r"\b(?:ISP|ASN?|AS number|network|provider|operator|owner|owns|organi[sz]ation|company|prefix|who|whose|belongs?|announce\w*|host(?:ed|ing|er)?)\b", re.I)
+COUNTRY = re.compile(r"\b(?:which|what) country\b", re.I)
+
+
+def registry(net):
+    return net["registry"].upper().replace("RIPENCC", "RIPE NCC")
+
+
+def land(code, spot):
+    """A country code in words: "NL (The Netherlands)"."""
+    name = spot.get("country") if spot.get("country_code") == code else next(iter(syarikat.settings()["countries"].get(code, [])), "").title()
+    return f"{code} ({name})" if name else code
+
+
+def opened_with(question, address, spot, net, where):
+    """The first sentence: the record when the question is about the record, the country when it asks for that, else the place, or what is known without one."""
+    country = re.sub(r"^(?=United |The |Philippines|Bahamas|Maldives)(?!The )", "the ", spot.get("country") or "")
+    if net and (RECORD.search(question) or not where):
+        text = (f"The registry ({registry(net)}) lists the block {net['prefix']} of {address} under {land(net['country'], spot)}"
+                f"{', announced by ' + net['operator'] if net['operator'] else ''} (AS{net['asn']}){', allocated on ' + net['allocated'] if net['allocated'] else ''}.")
+        return text + (f" That says who holds the block, not where the machine is: the place file puts {address} in {where}" if where else
+                       " The place of the address itself is not known")
+    if COUNTRY.search(question) and country:
+        rest = ", ".join(dict.fromkeys(part for part in (spot.get("city"), spot.get("region")) if part))
+        return f"{address} is located in {country}" + (f", in {rest}" if rest else "")
+    return f"{address} is located in {where}"
 
 
 def others(text, address):
@@ -125,18 +157,19 @@ async def answer(ask, client):
         return reply(f"No location is known for {address}: no network announces it and the place file has no entry.", verdict="not_found", method=METHOD, confidence="partial",
                      fields=blank, evidence=evidence, limitations=notes)
     where = ", ".join(dict.fromkeys(part for part in (spot.get("city"), spot.get("region"), country) if part))
-    text = f"{address} is located in {where}" if where else f"The place of {address} is not known; its block is registered in {net['country']} ({net['registry'].upper()})"
-    text += f" (approximately latitude {spot['latitude']}, longitude {spot['longitude']})." if spot.get("latitude") is not None else "."
-    if net:
+    text = opened_with(ask.question, address, spot, net, where)
+    text += f" (approximately latitude {spot['latitude']}, longitude {spot['longitude']})." if spot.get("latitude") is not None and SPOT.search(ask.question) else "."
+    brief = where and COUNTRY.search(ask.question) and not NETWORK.search(ask.question)   # who announces it was not asked; the fields say it
+    if net and not brief and f"(AS{net['asn']})" not in text:
         text += f" It belongs to {net['operator'] or 'an unnamed network'} (AS{net['asn']}), announced as {net['prefix']}."
-    elif reading:
+    elif reading and not net:
         text += " The routing data read (Team Cymru) has no entry for it."
     confidence = "single"
     if spot.get("country_code") and net.get("country"):
         agree = spot["country_code"] == net["country"]
         confidence = "agreed" if agree else "differs"
-        if not agree:
-            text += f" The block is registered in {net['country']} ({net['registry'].upper()}), so the place of use and the place of registration differ."
+        if not agree and "The registry (" not in text:
+            text += f" The block is registered in {land(net['country'], spot)} ({registry(net)}), so the place of use and the place of registration differ."
     elif not country:
         confidence = "partial"
     if spot.get("built") and (client.now().date() - dt.date.fromisoformat(spot["built"])).days > ask.options["file_max_age_days"]:

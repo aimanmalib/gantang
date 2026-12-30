@@ -5,16 +5,17 @@ import re
 from types import SimpleNamespace
 from urllib.parse import quote
 
-from teras import carian, makalah
+from teras import carian, makalah, makalahrekod
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     "The query is sent to Crossref (bibliographic search), Europe PMC and arXiv (every word required); a DOI is looked up directly in Crossref and "
     "Europe PMC, and in arXiv when arXiv gave it. Records with the same DOI, or the same title once case and punctuation are set aside, are one paper; "
     "a journal DOI is kept over an arXiv one. Papers are ranked by reciprocal rank fusion: each index that lists a paper adds 1 / (60 + its place). "
-    "total_matches is the largest of the three indexes' own counts, since their sets overlap."
+    "total_matches is the largest of the three indexes' own counts, since their sets overlap. Retractions are read from the notices that Crossref ties to a "
+    "paper and from the publication type in Europe PMC."
 )
 WHY_DISTINCT = "Searches three open indexes at once, removes duplicates by DOI and title, and shows which index found each paper and at what place."
 EXAMPLE = "Find papers on CRISPR gene editing in sickle cell disease"
@@ -23,8 +24,7 @@ SHORT = re.compile(r"[\"“]([^\"”]{3,300})[\"”]")  # words in quotation mar
 SINGLE = re.compile(r"(?<!\w)['‘]((?:[^'‘’]|['’](?=\w)){15,300})['’](?!\w)")
 CLAIMED = re.compile(r"\b(?:titled|entitled|called|named|title|paper|article|study|preprint)\s*:?\s*[\"“'‘]|\bexists?\b", re.I)   # quoted words said to be a title
 ASKED_IF = re.compile(r"\W*(?:is|are|was|does|do|did|has|have)\b", re.I)
-ASIDE = re.compile(r"(?:,?\s*\b(?:and|or)|[,;?])\s+(?:in\s+|on\s+|by\s+)?(?:what|which|when|where|who|how many)\b[^,;?]*\??$"
-                   , re.I)  # "..., and in what year?" is no part of a title
+ASIDE = re.compile(r"(?:,?\s*\b(?:and|or)|[,;?])\s+(?:in\s+|on\s+|by\s+)?(?:what|which|when|where|who|how many)\b[^,;?]*\??$", re.I)  # "..., and in what year?" is no title
 AUTHORS = re.compile(r"^\s*who (?:wrote|authored|(?:is|are|was|were) the authors? of)\s+"
                      r"(?!(?:the|that|this|a) (?:\S+ ){0,2}(?:paper|study|article)\b)(?=(?:\S+\s+){2})", re.I)  # what follows is a title, with or without quotation marks
 INDEXES = {"crossref": "Crossref", "europepmc": "Europe PMC", "arxiv": "arXiv"}
@@ -53,13 +53,14 @@ def about(paper):
     return f" ({named})" if named else ""
 
 
-def listed(papers, start=1, lacks=None):
+def listed(papers, start=1, lacks=None, question=""):
     """Numbered titles; behind a paper that is no match stand the words of the topic it does not hold."""
     told = []
     for place, paper in enumerate(papers, start):
         gone = (lacks or {}).get(paper.title)
         where = "title and abstract do not hold" if paper.abstract else "no abstract to check, and the title does not hold"
-        told.append(f"{place}. {paper.title}{about(paper)}{'; doi:' + paper.doi if paper.doi else ''}{f' [{where}: ' + ', '.join(gone) + ']' if gone else ''}.")
+        told.append(f"{place}. {paper.title}{about(paper)}{'; doi:' + paper.doi if paper.doi else ''}{makalahrekod.beside(paper, question)}"
+                    f"{f' [{where}: ' + ', '.join(gone) + ']' if gone else ''}.")
     return " ".join(told)
 
 
@@ -67,8 +68,9 @@ def query_of(ask, rule, text=None):
     text = text or ask.get("query") or ask.question
     if title := title_in(text):
         return title[1].strip(" ?.!")
-    text = carian.SINCE.sub("", text)
+    text = carian.SINCE.sub("", " ".join(text.split()))  # one blank between words: the patterns below stay quick
     text = ASIDE.sub("", text) if not ask.get("query") else text
+    text = re.sub(rule["output_words"], "", text, flags=re.I)
     for lead in rule["lead_words"]:
         text = re.sub(rf"^\s*{lead}\b[\s:,-]*", "", text, flags=re.I)
     return text.strip(" ?.!\"'")
@@ -91,7 +93,7 @@ async def read(client, index, text, rule, limits):
         else:
             chosen = {"container-title": limits.journal, "from-pub-date": limits.first, "until-pub-date": limits.last}
             asked = {"query.bibliographic": text, "query.author": limits.author, "filter": ",".join(f"{name}:{value}" for name, value in chosen.items() if value)}
-            fields = "DOI,title,issued,container-title,author,type,abstract,is-referenced-by-count"
+            fields = "DOI,title,issued,container-title,author,type,abstract,is-referenced-by-count,updated-by"
             if rule.get("title"):   # reviews and supplements repeat the words of a title and fill the first places
                 size, asked = rule["title_rows"], asked | {
                     "filter": ",".join(filter(None, [asked["filter"], *(f"type:{kind}" for kind in rule["paper_types"])])), "query.container-title": rule["journal"]}
@@ -182,10 +184,11 @@ async def answer(ask, client):
     facts = carian.facts_of(ask.question)
     fact = bool(facts)
     quoted = title_in(ask.question) or (SHORT.search(ask.question) if fact or CLAIMED.search(ask.question) else None)
+    quoted = None if quoted and makalahrekod.SPOKEN_TOPIC.search(ask.question[:quoted.start() + 1]) else quoted   # "literature on "X"": a topic, not a title
     name = quoted[1].strip(" ?.!,") if quoted else carian.named_title(ask.question)
     if not name and AUTHORS.search(ask.question):
         name = query_of(SimpleNamespace(question=ask.question, get=lambda _: ""), rule)
-    doi = makalah.doi_of(ask.get("query") or ask.question)
+    doi = makalah.doi_of(ask.get("query") or ask.question) or makalah.doi_of(ask.question)
     claimed = bool(name) and not doi and bool(not quoted or fact or CLAIMED.search(ask.question) or len(name.split()) > 5)
     around = ask.question.replace(name, " ") if claimed else ""
     if doi or claimed:   # what stands around a title chooses between its records; only for a short title does it limit the search
@@ -234,9 +237,9 @@ async def answer(ask, client):
     count = f"{len(on)} paper{'s' if len(on) > 1 else ''}"
     yes, no = ("Yes. ", "" if down else "No. ") if ASKED_IF.match(ask.question) and claimed and not carian.untold(ask.question, rule) else ("", "")
     if claimed:
-        written = f'{yes}{count} titled "{text}" in {read_from}. {listed(on)}' if on else f'{no}No paper titled "{text}" was found in {read_from}.'
+        written = f'{yes}{count} titled "{text}" in {read_from}. {listed(on, question=ask.question)}' if on else f'{no}No paper titled "{text}" was found in {read_from}.'
     elif on:
-        written = f"{count} {topic} from {read_from} (up to {total:,} matches in the largest index). {listed(on, lacks=lacks)}"
+        written = f"{count} {topic} from {read_from} (up to {total:,} matches in the largest index). {listed(on, lacks=lacks, question=ask.question)}"
     else:
         written = f"No paper {topic} was found in {read_from}."
     if down and not on:   # an index that was not read may hold it
@@ -254,6 +257,10 @@ async def answer(ask, client):
         written += f" {'Other works, with other titles' if claimed else 'Further off'}: {listed(off, len(on) + 1, lacks)}"
     counted = done["europepmc"][1][1] if limits.how_many and "europepmc" in done and not claimed else None
     lead, sure = carian.opening(ask.question, [one] if one else on, claimed or bool(doi or one), facts, rule, around, counted, topic)
+    named = on[0] if on and (claimed or doi) else None
+    held = [INDEXES[index] for index in done if index != "arxiv"]
+    if named and (told := makalahrekod.told(named, ask.question, held, client.now())):
+        lead, sure = told, sure or not carian.untold(ask.question, rule)
     if down and on and lead.startswith("No, ") and rule["journal"]:   # the paper of that journal may stand in the index that was not read
         lead, sure = f"It cannot be told whether {rule['journal']} has a paper of this title. The record found: {listed(on[:1])}", False
     written = " ".join(filter(None, [lead, written, limits.note]))
@@ -276,6 +283,7 @@ async def answer(ask, client):
                 "venue": paper.venue,
                 "first_author": paper.first_author,
                 "kind": paper.kind,
+                **makalahrekod.row(paper),
                 "match": paper in on,
                 "found_in": {INDEXES[index]: place for index, place in paper.found_in.items()},
                 "links": paper.links,

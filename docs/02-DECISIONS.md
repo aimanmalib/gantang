@@ -1237,3 +1237,23 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **What looks like an address and is none** (too short, shortened with dots, a transaction hash, an ENS name) was read as a name and answered with "No". It now asks for the complete address. Bitcoin Cash addresses without their prefix, "0X", bech32 in capitals and base58
   without a figure are read as addresses. A text that a list names word for word as an address counts as one, whatever its shape.
 - **A price schedule is a penalty or a refund by its own words.** "No refund" in the last row says nothing about the other rows. Where the words leave it open, the order decides: cancelling never gets cheaper as the departure comes nearer.
+
+## D94. Networks, past validator states, ships and retracted papers
+
+- **Why.** The same reading as in D88 to D93, for `ip-location`, `paper-search`, `validator-duty`, `dns-records` and `gas-fee`, then for faults that were left over in `token-supply` and `sanctions-screen`.
+- **A longer network name decides.** "OP Mainnet" and "Ethereum Sepolia" were read as Ethereum, because their names hold "mainnet" and "Ethereum", and `token-supply` gave the figure of Ethereum. The names of networks that are not read stand in `elsewhere` (`config/token.yaml`)
+  and are taken out before a chain is looked for. The reply then says which network it does not read.
+- **A validator at a past epoch is read from the state of that epoch** (`teras/validatorlampau.py`), at a public endpoint of the Nimbus team. Before, the balance of now stood in the answer. The endpoint is slow and not always there. Without it the reply gives only what the newest
+  state proves for that epoch (active or not, never slashed, stake withdrawn), and no balance. The efficiency of a past epoch is still not given.
+- **An IMO number is screened** (`ships` in the summary of the lists), of a ship or of a shipping company, from the OFAC and UK files. The EU file has no field for it, so a question about the EU list alone gets "cannot tell". Seven figures are asked for; fewer are never cleared.
+  Counted against the XML edition of the OFAC list, which the service does not read.
+- **A retracted paper is led by its retraction** (`teras/makalahrekod.py`), from the notices that Crossref ties to a paper and from the publication type in Europe PMC. "No retraction is recorded" names the indexes that were read. A question that lists fields for one paper gets these fields.
+- **Words after "on" in quotation marks are a topic**, not a title, when the question asks for papers in the plural. What the reply should hold ("and list the first results") is no part of the topic. Crossref takes one request at a time, so ours wait for each other.
+- **A question about the registry record of an address gets the record first**: country, holder and date, and that this says nothing about where the machine is.
+- **The sentence about a place names the place.** Coordinates stand in the fields, and in the sentence only when the question asks for them; a question about the country alone gets no network operator in the sentence. The coordinates of a place file are those of a city
+  or a region, and in the sentence they looked more exact than they are.
+- **The sentence about a supply holds the supply, the block and the contract.** What sits at the burn addresses, the number of decimals and the chain that was assumed stand in the fields and limits. The judge of this intent was adapter 1070 on 26 December and is
+  adapter 2067 now; the new one scored the longer sentence near 1 and this one near 4.
+- **DNS records of now for a past day.** For a day within the last weeks the sentence with the records carries the day of the reading, and the limits say that the day asked may have had others. For an older day the answer itself still says that it cannot be read, now with a
+  lower confidence, although the local judge likes the short form better.
+- The descriptors changed with their METHOD. The registrations are not sent again (D88).

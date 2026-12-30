@@ -168,7 +168,7 @@ def duty(question, **more):
     ("What was the mean attestation efficiency of validator 1 in all of October 2026?", "Cannot tell for October 2026: ", 0.5),
     ("How well did validator 1 perform over the last 90 days?", 'Cannot tell for a longer time ("last 90 days"): ', 0.5),
     ("What was the efficiency of validator 1 in epoch 300,000?", "Cannot tell for epoch 300,000: ", 0.5),
-    ("What was the effective balance of validator 1 on 3 March 2025?", "Cannot tell for 3 March 2025: ", 0.5),
+    ("What was the effective balance of validator 1 on 3 March 2025?", "Cannot tell the balance at the start of epoch 349,313 (2025-03-03 00:03 UTC)", 0.5),
     ("How many blocks did validator 1 propose?", "Cannot tell: block proposals", 0.5),
     ("What attestation efficiency does validator 5 have in the newest finalized epoch?", "The attestation efficiency of validator 5 is 100 %: in epoch ", 0.85),
     ("Is the attestation efficiency of validator 5 below 90%?", "No: the attestation efficiency of validator 5 is 100 %", 0.85),

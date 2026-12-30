@@ -19,5 +19,7 @@
  {"id": "wallet-on-two-lists", "params": {"question": "May we send USDT to TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU, or is that wallet sanctioned?"}, "grep": ["TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU"], "expected": {"matched": true}},
  {"id": "three-names-of-one-body", "edge": true, "params": {"name": "Doctors Without Borders / Medecins Sans Frontieres (MSF)", "question": "Screen 'Doctors Without Borders / Medecins Sans Frontieres (MSF)' against the UN and OFAC sanctions lists. Match status?"}, "grep": ["Medecins", "Frontieres"], "expected": {"matched": false}},
  {"id": "wallet-in-a-continued-remark", "params": {"question": "Is the wallet 0x2f389cE8bD8ff92De3402FFCe4691d17fC4f6535 on the OFAC list?"}, "grep": ["0x2f389cE8bD8ff92De3402FFCe4691d17fC4f6535"], "expected": {"matched": true}},
- {"id": "shortened-wallet", "edge": true, "params": {"question": "Is the wallet 0x098B716B8Aaf21512996 on the OFAC list?"}, "verdict": "insufficient_input"}
+ {"id": "shortened-wallet", "edge": true, "params": {"question": "Is the wallet 0x098B716B8Aaf21512996 on the OFAC list?"}, "verdict": "insufficient_input"},
+ {"id": "ship-by-imo-number", "params": {"question": "Is the vessel with IMO number 9187629 on the OFAC list?"}, "grep": ["IMO 9187629"], "expected": {"matched": true}},
+ {"id": "short-imo-number", "edge": true, "params": {"question": "Is IMO 918762 sanctioned?"}, "verdict": "insufficient_input"}
 ]

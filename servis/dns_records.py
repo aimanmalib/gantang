@@ -8,7 +8,7 @@ from teras.balasan import missing, refused, reply, unavailable
 from teras.klien import SourceDown
 from teras.pagar import Blocked, is_public
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = ("The name is asked at the zone's own name servers and at two public resolvers. has_record is true when at least one record of the asked type comes back; "
           "the authoritative answer decides when they differ. A question for an SPF, DMARC or DKIM record counts only a text record of that kind. "
           "Only the records of now can be read, not those of a past day.")
@@ -204,15 +204,20 @@ async def answer(ask, client):
         head = ""
     if first["has_record"] and not expected and rekodnama.SHOWS.match(arah.asked(ask.question) or ask.question):
         head = ""   # "what are", "list": there is nothing to say yes to
+    limitations = ["A reading at one moment from one location; names that answer by region can differ elsewhere."]
     past = lalu.asked(rest_of(ask.question), client.now())
     if past and past.moment:
         day = f"{past.moment:%-d %B %Y}"
         old = (client.now() - past.moment).days > settings["recent_days"]
         head = "" if old else head
-        notes.insert(0, f"These are the records of now, read on {client.now():%-d %B %Y}; those of {day} cannot be read.")
+        if old:
+            notes.insert(0, f"These are the records of now, read on {client.now():%-d %B %Y}; those of {day} cannot be read.")
+            rules.append("partial")
+        else:
+            sentences[-1] += f", as read on {client.now():%-d %B %Y}"
+            limitations.append(f"Only the records of now can be read; those of {day}, which the question names, may have been others.")
     text = head + ". ".join(sentences) + ". " + " ".join(dict.fromkeys(notes))
     rule = min(rules, key=["partial", "single", "differs", "agreed"].index)
-    limitations = ["A reading at one moment from one location; names that answer by region can differ elsewhere."]
     extra = {} if matches is None else {"matches": matches, "expected": expected}
     return reply(text, method=METHOD, confidence=rule, verdict=verdict, fields={"has_record": first["has_record"]}, name=first["name"], record_type=first["type"],
                  records=first["records"], lookups=rows, evidence=evidence, limitations=limitations, **extra)

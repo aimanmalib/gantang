@@ -34,6 +34,7 @@ CREATE TABLE entries (id TEXT PRIMARY KEY, list TEXT, reference TEXT, name TEXT,
 CREATE TABLE names (id INTEGER PRIMARY KEY, entry TEXT, name TEXT, words TEXT, weak INTEGER);
 CREATE TABLE words (id INTEGER PRIMARY KEY, word TEXT UNIQUE, tail TEXT);
 CREATE TABLE wallets (address TEXT, entry TEXT, PRIMARY KEY (address, entry)) WITHOUT ROWID;
+CREATE TABLE ships (number TEXT, entry TEXT, PRIMARY KEY (number, entry)) WITHOUT ROWID;
 CREATE TABLE name_words (word INTEGER, name INTEGER, PRIMARY KEY (word, name)) WITHOUT ROWID;
 """
 
@@ -65,7 +66,8 @@ def iso(day):
 
 
 def entry_of(id_, list_, reference, name="", kind="", program="", listed=""):
-    return {"id": id_, "list": list_, "reference": reference, "name": name, "kind": kind, "program": program, "listed": listed, "names": [], "births": [], "wallets": []}
+    return {"id": id_, "list": list_, "reference": reference, "name": name, "kind": kind, "program": program, "listed": listed,
+            "names": [], "births": [], "wallets": [], "ships": []}
 
 
 def continued(folder, name):
@@ -87,6 +89,7 @@ def ofac(folder, main, aliases, comments, label, prefix):
             entry = held[number] = entry_of(f"{prefix}:{number}", label, number, name, kind or "entity", program)
             entry["names"] = [(name, 0), *((alias, 0) for alias in re.findall(r"a\.k\.a\. '([^']+)'", remarks))]
             entry["wallets"] = re.findall(r"Digital Currency Address - \w+ ([A-Za-z0-9]{25,120})", remarks)
+            entry["ships"] = re.findall(r"\bIMO\s+(\d{7})\b", remarks)
             entry["births"] = re.findall(r"DOB (?:circa )?((?:\d{1,2} )?(?:[A-Z][a-z]{2} )?\d{4})", remarks)
     if cut != set(rest):
         raise SystemExit(f"{main} and {comments} do not belong together ({len(cut)} remarks cut, {len(rest)} continued); the old summary is kept")
@@ -136,6 +139,7 @@ def british(folder):
                 entry["name"] = name
             entry["names"] += [(n, int("low" in row["Alias strength"].lower())) for n in (name, (row["Name non-latin script"] or "").strip()) if n]
             entry["wallets"] += wallets_in(" ".join(str(value) for value in row.values() if value))
+            entry["ships"] += re.findall(r"\d{7}", row.get("IMO number") or "")
             entry["births"] += [part.strip() for part in (row["D.O.B"] or "").split("|") if part.strip()]
     return held, made
 
@@ -158,6 +162,9 @@ def build(folder, target):
         wallets[key] = len({wallet_key(address) for entry in entries.values() for address in entry["wallets"]})
         if wallets[key] < SETTINGS["lists"][key].get("wallets_min", 0):
             raise SystemExit(f"{key}: only {wallets[key]} wallet addresses, expected at least {SETTINGS['lists'][key]['wallets_min']}; the old summary is kept")
+        ships = len({number for entry in entries.values() for number in entry["ships"]})
+        if ships < SETTINGS["lists"][key].get("ships_min", 0):
+            raise SystemExit(f"{key}: only {ships} IMO numbers, expected at least {SETTINGS['lists'][key]['ships_min']}; the old summary is kept")
     partial = target.with_name(target.name + ".part")
     partial.unlink(missing_ok=True)
     db = sqlite3.connect(partial)
@@ -170,6 +177,7 @@ def build(folder, target):
             db.execute("INSERT INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (*(item[k] for k in ("id", "list", "reference", "name", "kind", "program", "listed")),
                                                                                "|".join(dict.fromkeys(item["births"]))))
             db.executemany("INSERT INTO wallets VALUES (?, ?)", sorted({(wallet_key(address), item["id"]) for address in item["wallets"]}))
+            db.executemany("INSERT INTO ships VALUES (?, ?)", sorted({(number, item["id"]) for number in item["ships"]}))
             forms = {}
             for name, weak in item["names"]:
                 form = " ".join(words(name, company=item["kind"] not in ("individual", "person")))

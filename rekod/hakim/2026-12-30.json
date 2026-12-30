@@ -1241,12 +1241,547 @@
    ]
   },
   {
+   "service": "company-register",
+   "judge": "adapter 2519",
+   "adapter_hash": "4fde1d27d46fdf1dfee7b87816b8962a94101be7c80ab1744337e1ba93bf16ff",
+   "answers_sha256": "437cf26ba61d6129f9f9a135a31bf4d775dd253f8538480408b981206f5a60cd",
+   "load_s": 5.9,
+   "seconds_per_text": 1.11,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "apple-us",
+     "ours": 0.3573,
+     "good": 0.3157,
+     "bad": -0.3001
+    },
+    {
+     "case": "bp-uk",
+     "ours": 0.3446,
+     "good": 0.3671,
+     "bad": -0.2647
+    },
+    {
+     "case": "lei-only",
+     "ours": 0.3398,
+     "good": 0.1884,
+     "bad": -0.413
+    },
+    {
+     "case": "number-gb",
+     "ours": 0.3543,
+     "good": 0.3667,
+     "bad": -0.2505
+    },
+    {
+     "case": "lapsed-delaware-question",
+     "ours": -0.0323,
+     "good": 0.3736,
+     "bad": -0.0407
+    },
+    {
+     "case": "inactive-gb",
+     "ours": 0.1526,
+     "good": 0.1149,
+     "bad": -0.2003
+    },
+    {
+     "case": "previous-name",
+     "ours": 0.3138,
+     "good": 0.3165,
+     "bad": -0.2516
+    },
+    {
+     "case": "tesla-texas",
+     "ours": 0.3893,
+     "good": 0.382,
+     "bad": -0.2266
+    },
+    {
+     "case": "deutsche-bank",
+     "ours": 0.3599,
+     "good": 0.3741,
+     "bad": -0.0769
+    },
+    {
+     "case": "toyota-japan",
+     "ours": 0.3384,
+     "good": 0.3395,
+     "bad": -0.1854
+    },
+    {
+     "case": "address-abroad",
+     "ours": 0.3246,
+     "good": 0.1127,
+     "bad": -0.5007
+    },
+    {
+     "case": "lei-and-status",
+     "ours": 0.3959,
+     "good": 0.422,
+     "bad": -0.4763
+    }
+   ]
+  },
+  {
+   "service": "gas-fee",
+   "judge": "adapter 1611",
+   "adapter_hash": "760485a97a6145be05caf6d9c97f2f9e7e1405fabf6f503455f2599a538fd7e0",
+   "answers_sha256": "1847bb833262345a29bdaa5e4bac18398ffc66f8854ac4b4445a792c99d08686",
+   "load_s": 4.0,
+   "seconds_per_text": 0.83,
+   "cases": 10,
+   "passed": 8,
+   "good_above_bad": 6,
+   "rows": [
+    {
+     "case": "ethereum-now",
+     "ours": -1.314,
+     "good": -0.9163,
+     "bad": -7.6227
+    },
+    {
+     "case": "polygon-param",
+     "ours": -2.5688,
+     "good": -2.4009,
+     "bad": -5.8132
+    },
+    {
+     "case": "base-param",
+     "ours": 2.0511,
+     "good": 5.9695,
+     "bad": -10.9466
+    },
+    {
+     "case": "arbitrum-no-tips",
+     "ours": -2.827,
+     "good": 2.963,
+     "bad": -10.7183
+    },
+    {
+     "case": "transfer-on-base",
+     "ours": 1.3691,
+     "good": -5.0877,
+     "bad": -3.2737
+    },
+    {
+     "case": "solana-refused",
+     "ours": -3.8398,
+     "good": -0.6152,
+     "bad": 1.9974
+    },
+    {
+     "case": "base-fee-at-block",
+     "ours": 0.1641,
+     "good": -2.4317,
+     "bad": 0.7922
+    },
+    {
+     "case": "price-at-block-chain-id",
+     "ours": -11.4518,
+     "good": -11.4796,
+     "bad": -12.3868
+    },
+    {
+     "case": "polygon-past-block",
+     "ours": -5.817,
+     "good": -7.0007,
+     "bad": -3.7985
+    },
+    {
+     "case": "wei-to-gwei",
+     "ours": 6.1653,
+     "good": 3.9719,
+     "bad": 3.4838
+    }
+   ]
+  },
+  {
+   "service": "ip-location",
+   "judge": "adapter 2150",
+   "adapter_hash": "e70c18549b9b86fcf719dc1b242e378318fe568d8cfa719fa76a2379b8099be8",
+   "answers_sha256": "00572bd0525c70b833a345080862b7139a66443d780a2251d5552ca8f2b64701",
+   "load_s": 4.8,
+   "seconds_per_text": 1.37,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "google-dns",
+     "ours": 5.5799,
+     "good": 6.5427,
+     "bad": -7.6254
+    },
+    {
+     "case": "question-cloudflare",
+     "ours": 6.1378,
+     "good": 6.5021,
+     "bad": -7.5971
+    },
+    {
+     "case": "malaysia",
+     "ours": 0.5775,
+     "good": 4.8799,
+     "bad": -7.3096
+    },
+    {
+     "case": "question-germany",
+     "ours": 6.1433,
+     "good": 6.545,
+     "bad": -7.7773
+    },
+    {
+     "case": "quad9",
+     "ours": 4.441,
+     "good": 6.5193,
+     "bad": -7.1213
+    },
+    {
+     "case": "ripe-ncc",
+     "ours": 2.2162,
+     "good": 5.4664,
+     "bad": -7.8694
+    },
+    {
+     "case": "ipv6-two-countries",
+     "ours": 6.5153,
+     "good": 6.2426,
+     "bad": -7.5771
+    },
+    {
+     "case": "sentence-end",
+     "ours": -1.2608,
+     "good": -0.6363,
+     "bad": -7.6158
+    },
+    {
+     "case": "private-range",
+     "ours": 6.2052,
+     "good": 6.4875,
+     "bad": -7.3304
+    },
+    {
+     "case": "documentation-range",
+     "ours": 6.076,
+     "good": 6.2054,
+     "bad": -7.047
+    }
+   ]
+  },
+  {
+   "service": "validator-duty",
+   "judge": "adapter 2501",
+   "adapter_hash": "4f29c2eae66cc1f3e5a6cd7c89c03a1617192f837c580b5fbe865e46d846ddc2",
+   "answers_sha256": "716e9b0eb018cdc88675284a022e971b1ac0bfdb63c4d48fa0bde87e6dfbb025",
+   "load_s": 4.8,
+   "seconds_per_text": 1.54,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "first-validator",
+     "ours": 0.3706,
+     "good": 0.3551,
+     "bad": -0.391
+    },
+    {
+     "case": "question-scored-form",
+     "ours": 0.4405,
+     "good": 0.4097,
+     "bad": -0.433
+    },
+    {
+     "case": "slashed-early",
+     "ours": 0.4066,
+     "good": 0.3826,
+     "bad": -0.4203
+    },
+    {
+     "case": "index-5",
+     "ours": 0.2363,
+     "good": 0.3195,
+     "bad": -0.2385
+    },
+    {
+     "case": "genesis-zero",
+     "ours": 0.3791,
+     "good": 0.358,
+     "bad": -0.4353
+    },
+    {
+     "case": "thousands-separator",
+     "ours": 0.4092,
+     "good": 0.3202,
+     "bad": -0.3351
+    },
+    {
+     "case": "recent-two-million",
+     "ours": 0.3829,
+     "good": 0.391,
+     "bad": -0.4563
+    },
+    {
+     "case": "public-key",
+     "ours": 0.3446,
+     "good": 0.3566,
+     "bad": -0.4731
+    },
+    {
+     "case": "large-balance",
+     "ours": 0.3166,
+     "good": 0.3792,
+     "bad": -0.4997
+    },
+    {
+     "case": "does-not-exist",
+     "ours": 0.3428,
+     "good": 0.3668,
+     "bad": -0.2911
+    }
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "adapter 1023",
+   "adapter_hash": "5d7ef95964de80562378e7a2ff442c44e1885a4d002495397b7836e5bf7e41b7",
+   "answers_sha256": "cfe86e9584ecea42ae3c22a0e8084674f59b3ee76e66ad9f692d521b4315aaf4",
+   "load_s": 4.8,
+   "seconds_per_text": 1.69,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "null-mx",
+     "ours": 9.7647,
+     "good": -1.7227,
+     "bad": -13.0161
+    },
+    {
+     "case": "nameservers",
+     "ours": 10.3239,
+     "good": 8.9412,
+     "bad": 9.4743
+    },
+    {
+     "case": "dmarc",
+     "ours": 10.2597,
+     "good": 6.2609,
+     "bad": -13.0756
+    },
+    {
+     "case": "alias",
+     "ours": 10.4477,
+     "good": 10.266,
+     "bad": -12.906
+    },
+    {
+     "case": "alias-followed",
+     "ours": -2.8218,
+     "good": 9.5583,
+     "bad": -13.0117
+    },
+    {
+     "case": "reverse",
+     "ours": 10.2627,
+     "good": 9.1966,
+     "bad": -8.4453
+    },
+    {
+     "case": "expected-value",
+     "ours": 10.1276,
+     "good": 10.0058,
+     "bad": -13.2228
+    },
+    {
+     "case": "expected-value-wrong",
+     "ours": 10.2214,
+     "good": 9.6581,
+     "bad": -13.1378
+    },
+    {
+     "case": "no-such-name",
+     "ours": 10.096,
+     "good": -13.3298,
+     "bad": -12.9887
+    },
+    {
+     "case": "name-without-type",
+     "ours": 2.4998,
+     "good": -13.6146,
+     "bad": -13.1426
+    },
+    {
+     "case": "dmarc-below-the-name-sent",
+     "ours": 10.279,
+     "good": 9.7407,
+     "bad": -13.0152
+    },
+    {
+     "case": "spf-among-the-text-records",
+     "ours": 7.7948,
+     "good": 10.4973,
+     "bad": -13.0495
+    }
+   ]
+  },
+  {
+   "service": "paper-search",
+   "judge": "adapter 1197",
+   "adapter_hash": "18d007b2d7d34270e17d9794a4aba926a310edd0f17cfa6f02dcb78abf657596",
+   "answers_sha256": "d00e5b5550f359dbcff7415f643d38a68607d70153c90f13c63ca37d5c0023cb",
+   "load_s": 5.9,
+   "seconds_per_text": 2.44,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "crispr-sickle-cell",
+     "ours": -2.867,
+     "good": 4.3301,
+     "bad": -4.7835
+    },
+    {
+     "case": "attention",
+     "ours": -0.2211,
+     "good": 1.0584,
+     "bad": -5.9746
+    },
+    {
+     "case": "graph-molecules",
+     "ours": 1.6879,
+     "good": 2.7987,
+     "bad": -9.0814
+    },
+    {
+     "case": "malaria-vaccine",
+     "ours": -0.1064,
+     "good": 1.8729,
+     "bad": -11.1054
+    },
+    {
+     "case": "sea-level",
+     "ours": 0.9932,
+     "good": 0.3556,
+     "bad": -12.3937
+    },
+    {
+     "case": "microplastics",
+     "ours": 1.8945,
+     "good": 2.4346,
+     "bad": -8.9291
+    },
+    {
+     "case": "zero-knowledge",
+     "ours": 2.5419,
+     "good": 0.7316,
+     "bad": -8.6662
+    },
+    {
+     "case": "long-question",
+     "ours": 2.8124,
+     "good": 6.6529,
+     "bad": -10.0927
+    },
+    {
+     "case": "one-word",
+     "ours": 1.3839,
+     "good": 0.5875,
+     "bad": -8.4217
+    },
+    {
+     "case": "no-topic",
+     "ours": -0.3652,
+     "good": -0.8705,
+     "bad": -8.3016
+    }
+   ]
+  },
+  {
+   "service": "token-supply",
+   "judge": "adapter 2067",
+   "adapter_hash": "5f366f8e00ac49988972b5e57e36d538c3bf32425ca6d096607145c6e2a97b4e",
+   "answers_sha256": "9b8aff8e127ec3839e774c1fdd039c5c08f1f81ac2651a4e7bb0959fc2a4ae20",
+   "load_s": 5.9,
+   "seconds_per_text": 1.41,
+   "cases": 10,
+   "passed": 2,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "usdc-ethereum",
+     "ours": 3.6357,
+     "good": 3.67,
+     "bad": 3.8319
+    },
+    {
+     "case": "question-shib-no-chain",
+     "ours": 3.9722,
+     "good": 4.4718,
+     "bad": 3.5906
+    },
+    {
+     "case": "usdt-polygon",
+     "ours": 4.0105,
+     "good": 4.4745,
+     "bad": 3.9932
+    },
+    {
+     "case": "weth-base",
+     "ours": 3.2536,
+     "good": 3.8631,
+     "bad": 3.8818
+    },
+    {
+     "case": "arb-arbitrum",
+     "ours": 4.3095,
+     "good": 4.4844,
+     "bad": 4.0813
+    },
+    {
+     "case": "address-only",
+     "ours": 3.8123,
+     "good": 4.0437,
+     "bad": 2.7048
+    },
+    {
+     "case": "bytes32-symbol",
+     "ours": 2.8274,
+     "good": 3.9555,
+     "bad": 3.528
+    },
+    {
+     "case": "lower-case-steth",
+     "ours": 3.9446,
+     "good": 4.1673,
+     "bad": 3.7882
+    },
+    {
+     "case": "dai-mainnet",
+     "ours": 4.2659,
+     "good": 4.4452,
+     "bad": 4.3351
+    },
+    {
+     "case": "usdc-arbitrum-address-and-chain",
+     "ours": 3.0645,
+     "good": 3.7282,
+     "bad": 2.5322
+    }
+   ]
+  },
+  {
    "service": "sanctions-screen",
    "judge": "adapter 2417",
    "adapter_hash": "7981b403aab2761509cd342175b23f04c774a540d47f0e784ec3bd03703b3d0b",
    "answers_sha256": "59e99539bca8129d6a152efed9d42f9823251357175baa951f36742206e6b2c3",
    "load_s": 5.9,
-   "seconds_per_text": 1.07,
+   "seconds_per_text": 1.04,
    "cases": 14,
    "passed": 14,
    "good_above_bad": 11,
@@ -1334,91 +1869,6 @@
      "ours": 0.4703,
      "good": -0.2334,
      "bad": -0.2097
-    }
-   ]
-  },
-  {
-   "service": "company-register",
-   "judge": "adapter 2519",
-   "adapter_hash": "4fde1d27d46fdf1dfee7b87816b8962a94101be7c80ab1744337e1ba93bf16ff",
-   "answers_sha256": "437cf26ba61d6129f9f9a135a31bf4d775dd253f8538480408b981206f5a60cd",
-   "load_s": 5.9,
-   "seconds_per_text": 1.11,
-   "cases": 12,
-   "passed": 11,
-   "good_above_bad": 12,
-   "rows": [
-    {
-     "case": "apple-us",
-     "ours": 0.3573,
-     "good": 0.3157,
-     "bad": -0.3001
-    },
-    {
-     "case": "bp-uk",
-     "ours": 0.3446,
-     "good": 0.3671,
-     "bad": -0.2647
-    },
-    {
-     "case": "lei-only",
-     "ours": 0.3398,
-     "good": 0.1884,
-     "bad": -0.413
-    },
-    {
-     "case": "number-gb",
-     "ours": 0.3543,
-     "good": 0.3667,
-     "bad": -0.2505
-    },
-    {
-     "case": "lapsed-delaware-question",
-     "ours": -0.0323,
-     "good": 0.3736,
-     "bad": -0.0407
-    },
-    {
-     "case": "inactive-gb",
-     "ours": 0.1526,
-     "good": 0.1149,
-     "bad": -0.2003
-    },
-    {
-     "case": "previous-name",
-     "ours": 0.3138,
-     "good": 0.3165,
-     "bad": -0.2516
-    },
-    {
-     "case": "tesla-texas",
-     "ours": 0.3893,
-     "good": 0.382,
-     "bad": -0.2266
-    },
-    {
-     "case": "deutsche-bank",
-     "ours": 0.3599,
-     "good": 0.3741,
-     "bad": -0.0769
-    },
-    {
-     "case": "toyota-japan",
-     "ours": 0.3384,
-     "good": 0.3395,
-     "bad": -0.1854
-    },
-    {
-     "case": "address-abroad",
-     "ours": 0.3246,
-     "good": 0.1127,
-     "bad": -0.5007
-    },
-    {
-     "case": "lei-and-status",
-     "ours": 0.3959,
-     "good": 0.422,
-     "bad": -0.4763
     }
    ]
   }

@@ -344,6 +344,11 @@ def located(recording, case):
 
 def validator(recording, case):
     """Balance and slashing from the state reply; efficiency from the sums in the rewards reply."""
+    if "epoch" in case:   # the state of the first slot of that epoch
+        body = next(held["body"] for key, held in recording["http"].items() if key.endswith(f"/states/{case['epoch'] * 32}/validators/{case['index']}"))
+        old = json.loads(body)["data"]
+        return {"effective_balance": int(old["validator"]["effective_balance"]), "slashed": old["validator"]["slashed"], "status": old["status"],
+                "balance_gwei": int(old["balance"])}
     rows = [row for key, held in recording["http"].items() if "/states/head/validators" in key for row in json.loads(held["body"])["data"]]
     mine = next(row for row in rows if row["index"] == str(case["index"]))
     found = {"effective_balance": int(mine["validator"]["effective_balance"]), "slashed": mine["validator"]["slashed"], "status": mine["status"]}

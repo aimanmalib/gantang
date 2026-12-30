@@ -67,6 +67,16 @@
    "sdn.csv": 0,
    "uk.csv": 0
   },
+  "IMO 9187629": {
+   "consolidated-alias.csv": 0,
+   "consolidated-comments.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn-comments.csv": 0,
+   "sdn.csv": 1,
+   "uk.csv": 0
+  },
   "Kim Jong Un": {
    "consolidated-alias.csv": 0,
    "consolidated.csv": 0,
@@ -1847,6 +1857,148 @@
     }
    ]
   },
+  "sanctions with": {
+   "apart": [],
+   "hits": [],
+   "holding": [
+    {
+     "kind": "entity",
+     "list": "OFAC Consolidated (non-SDN) List",
+     "matched_name": "NOVOSIBIRSK FACTORY OF SEMICONDUCTOR DEVICES WITH THE SPECIAL DESIGN CENTRE PUBLIK JOINT STOCK COMPANY",
+     "reference": "18815"
+    },
+    {
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "matched_name": "Public Association – Association of People with Epaulettes “Scutul Poporului”",
+     "reference": "EU.11405.53"
+    },
+    {
+     "kind": "enterprise",
+     "list": "EU financial sanctions",
+     "matched_name": "Open Joint Stock  Company \"All Russian Scientific  Research, Design  and Technological  Institute of Relay  Construction with  pilot production\"",
+     "reference": "EU.14762.55"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "THE ASSOCIATION TO DEAL WITH PALESTINIAN AND LEBANESE PRISONERS",
+     "reference": "15492"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "MOVEMENT OF THOSE WHO ENDURE WITH PATIENCE",
+     "reference": "23632"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "THE SOCIETY WITH LIMITED AUTHORITY ALFA DIRECT SERVICE",
+     "reference": "34704"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "LIMITED LIABILITY COMPANY WITH FOREIGN INVESTMENTS ZALOG",
+     "reference": "37768"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "JOINT STOCK COMPANY SCIENTIFIC RESEARCH INSTITUTE PLATAN WITH PLANT",
+     "reference": "37774"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "THE FEDERAL STATE UNITARY ENTERPRISE V.A. KARGIN SCIENTIFIC RESEARCH INSTITUTE OF CHEMISTRY AND TECHNOLOGY OF POLYMERS WITH A PILOT PRODUCTION PLANT",
+     "reference": "42723"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "JOINT STOCK COMPANY ALL-RUSSIAN SCIENTIFIC RESEARCH DESIGN AND TECHNOLOGICAL INSTITUTE OF RELAY ENGINEERING WITH EXPERIMENTAL PRODUCTION",
+     "reference": "45255"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "SOCIETY WITH LIMITED LIABILITY NEVA TOOL FACTORY",
+     "reference": "49175"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "CHARITY ASSOCIATION OF SOLIDARITY WITH THE PALESTINIAN PEOPLE",
+     "reference": "50723"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "PRIMORSKY TERRITORIAL COMMERCIAL BANK SOCIETY WITH LIMITED LIABILITY",
+     "reference": "51828"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "CUBAN INSTITUTE OF FRIENDSHIP WITH THE PEOPLES",
+     "reference": "57905"
+    },
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "BENEVOLENCE COMMITTEE FOR SOLIDARITY WITH PALESTINE",
+     "reference": "7916"
+    },
+    {
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "matched_name": "STATE BUDGETARY INSTITUTION OF THE REPUBLIC OF CRIMEA CLINICAL SANATORIUM FOR CHILDREN AND CHILDREN WITH PARENTS ZDRAVNITSA",
+     "reference": "RUS3578"
+    },
+    {
+     "kind": "entity",
+     "list": "UK Sanctions List",
+     "matched_name": "STATE BUDGETARY INSTITUTION OF HEALTH OF THE REPUBLIC OF CRIMEA 'REPUBLICAN SPECIALIZED CHILDREN'S HOME WITH CENTRAL NERVOUS SYSTEM DAMAGE AND MENTAL DISORDER 'YOLOCHKA'",
+     "reference": "RUS3601"
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T09:28:32Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T09:28:20Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T09:28:23Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T09:28:43Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
   "sanctions yevgeny prigozhin": {
    "hits": [
     {
@@ -2408,6 +2560,94 @@
      "key": "uk",
      "name": "UK Sanctions List with the UN designations",
      "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions-ships 918762": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T09:28:32Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T09:28:20Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T09:28:23Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T09:28:43Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions-ships 9187629": {
+   "hits": [
+    {
+     "births": [],
+     "id": "sdn:15036",
+     "kind": "vessel",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "ARTAVIL",
+     "name": "ARTAVIL",
+     "program": "IRAN",
+     "reference": "15036",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T09:28:32Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T09:28:20Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T09:28:23Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T09:28:43Z",
      "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
     }
    ]

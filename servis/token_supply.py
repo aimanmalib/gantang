@@ -7,7 +7,7 @@ from decimal import Decimal
 from teras import arkib, batas, evm, lalu, lambang
 from teras.balasan import missing, reply
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = ("total_supply = totalSupply() / 10^decimals(), both read from the token contract at one numbered block through a public RPC. Balances held at "
           "the burn addresses are read at the same block and reported beside it; they are not taken off. A past block or day that the question names is read at "
           "that block (the last one before 00:00 UTC of the day, or before the time given) from an archive node.")
@@ -20,6 +20,10 @@ NAMED = [re.compile(form, re.I) for form in (   # the places in a question about
     rf"\bhow\s+(?:many|much)\s+{SYMBOL}\s+(?:tokens?\s+|coins?\s+)?(?:exist|are|is|were|was|have|has|did)\b")]
 YES_NO = re.compile(r"(?:^|[.!?:,]\s+)(?:is|are|was|were|does|do|did|has|have)\b", re.I)
 CLAIM = re.compile(r"(?<![\w.,])(\d+(?:,\d{3})*(?:\.\d+)?)\s?(million|billion|trillion|mn|bn)\b|(?<!block )(?<!number )(?<![\w.,])(\d{1,3}(?:,\d{3}){2,})\b", re.I)
+BURNED = re.compile(r"\bburn(?:ed|t)?\b|\bdead\b|\b0x(?:0+|\.+|…)dEaD\b|\b(?:zero|null) address\b", re.I)
+WHY_MOVES = re.compile(r"\b(?:why|how)\b[^?]{0,120}\b(?:balances?|holdings?)\b"
+                       r"[^?]{0,80}\b(?:grows?|growing|rises?|rising|increas\w+|chang\w+|goes up|shrinks?|falls?)\b", re.I)
+HOW_MANY = re.compile(r"\bhow (?:many|much)\b", re.I)
 CIRCULATING = re.compile(r"\bcirculating\b|\bin circulation\b", re.I)
 
 
@@ -40,6 +44,18 @@ def agreed(question, supply):
         return ""
     said, scale = Decimal((claim[1] or claim[3]).replace(",", "")), batas.SCALE.get((claim[2] or "").lower(), 1)
     return "Yes" if round(supply / scale, max(-said.as_tuple().exponent, 0)) == said else "No"
+
+
+def lead_of(question, symbol, moment, burned, burns, past):
+    """The first sentence for a question about something else than the supply: what sits at the burn addresses, or why balances move without a transfer; "" otherwise."""
+    if BURNED.search(question) and HOW_MANY.search(question):
+        dead = "dead" in question.lower() and not re.search(r"\b(?:zero|null) address\b", question, re.I)
+        amount, where = (burns[-1], "the burn address 0x000000000000000000000000000000000000dEaD") if dead else (burned, "the burn addresses (zero and 0x...dEaD)")
+        return (f"{show(amount)} {symbol} {'sat' if past else 'sit'} at {where} {moment}. totalSupply() {'included' if past else 'includes'} them: "
+                "tokens sent there still count until the contract itself burns them.")
+    if WHY_MOVES.search(question) and (why := evm.settings()["rebasing"].get(symbol.upper())):
+        return f"{why}."
+    return ""
 
 
 def show(value):
@@ -78,19 +94,20 @@ async def answer(ask, client):
     burns = await asyncio.gather(*(evm.balance(client, goal.chain, goal.address, holder, block) for holder in evm.settings()["burn"]))
     burned = Decimal(sum(burns)).scaleb(-found.decimals)
     symbol = found.symbol or goal.symbol or "the token"
-    head = (f"The total supply of {symbol} on {goal.chain.capitalize()} {'was' if past else 'is'} {show(found.supply)} tokens {lalu.written(past, block)} "
-            f"(contract {found.address}, {found.decimals} decimals).")
+    head = (f"The total supply of {symbol} on {goal.chain.capitalize()} {'was' if past else 'is'} {show(found.supply)} tokens {lalu.written(past, block)}, "
+            f"read from contract {found.address}.")
     if lead := agreed(ask.question, found.supply):
         head = f"{lead}, t{head[1:]}"
     if CIRCULATING.search(ask.question):   # what is in circulation depends on whose holdings are left out
         head = f"The circulating supply is not read here, only the total: {head.removeprefix(f'{lead}, ')[0].lower()}{head.removeprefix(f'{lead}, ')[1:]}"
-    if burned:
-        head += f" Of these, {show(burned)} {'sat' if past else 'sit'} at burn addresses and cannot move; they are still counted in totalSupply()."
-    if not goal.chain_named:
-        head += f" No chain was named, so {goal.chain.capitalize()} was read."
+    scaled = [Decimal(amount).scaleb(-found.decimals) for amount in burns]
+    if first := lead_of(ask.question, symbol, lalu.written(past, block), burned, scaled, past):
+        head = f"{first} {head}"
     if goal.symbol and found.symbol and found.symbol.upper().removesuffix("0") != goal.symbol.upper().removesuffix("0").removesuffix(".E"):
         head += f" The contract calls itself {found.symbol}."
     limitations = [*(past.note() if past else []),
+                   *([] if goal.chain_named else [f"No chain was named, so {goal.chain.capitalize()} was read."]),
+                   *([f"Of the supply, {show(burned)} {'sat' if past else 'sit'} at burn addresses and cannot move; totalSupply() still counts them."] if burned else []),
                    "totalSupply() is what the contract reports; for bridged tokens it counts only the copies on this chain.",
                    "Minting and burning change the figure from block to block."]
     return reply(head, method=METHOD, confidence="partial" if (past and past.vague) or CIRCULATING.search(ask.question) else "single", value=found.supply,
