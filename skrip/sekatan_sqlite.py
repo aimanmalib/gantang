@@ -22,7 +22,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from teras.sekatan import settings, words  # noqa: E402
+from teras.sekatan import settings, wallet_key, wallets_in, words  # noqa: E402
 from teras.tetapan import limits  # noqa: E402
 
 SETTINGS = settings()
@@ -33,6 +33,7 @@ CREATE TABLE lists (key TEXT PRIMARY KEY, name TEXT, url TEXT, dated TEXT, read_
 CREATE TABLE entries (id TEXT PRIMARY KEY, list TEXT, reference TEXT, name TEXT, kind TEXT, program TEXT, listed TEXT, births TEXT) WITHOUT ROWID;
 CREATE TABLE names (id INTEGER PRIMARY KEY, entry TEXT, name TEXT, words TEXT, weak INTEGER);
 CREATE TABLE words (id INTEGER PRIMARY KEY, word TEXT UNIQUE, tail TEXT);
+CREATE TABLE wallets (address TEXT, entry TEXT, PRIMARY KEY (address, entry)) WITHOUT ROWID;
 CREATE TABLE name_words (word INTEGER, name INTEGER, PRIMARY KEY (word, name)) WITHOUT ROWID;
 """
 
@@ -64,7 +65,7 @@ def iso(day):
 
 
 def entry_of(id_, list_, reference, name="", kind="", program="", listed=""):
-    return {"id": id_, "list": list_, "reference": reference, "name": name, "kind": kind, "program": program, "listed": listed, "names": [], "births": []}
+    return {"id": id_, "list": list_, "reference": reference, "name": name, "kind": kind, "program": program, "listed": listed, "names": [], "births": [], "wallets": []}
 
 
 def ofac(folder, main, aliases, label, prefix):
@@ -76,6 +77,7 @@ def ofac(folder, main, aliases, label, prefix):
             number, name, kind, program, *_, remarks = (value.replace("-0-", "").strip() for value in row)
             entry = held[number] = entry_of(f"{prefix}:{number}", label, number, name, kind or "entity", program)
             entry["names"] = [(name, 0), *((alias, 0) for alias in re.findall(r"a\.k\.a\. '([^']+)'", remarks))]
+            entry["wallets"] = re.findall(r"Digital Currency Address - \w+ ([A-Za-z0-9]{25,120})", remarks)
             entry["births"] = re.findall(r"DOB (?:circa )?((?:\d{1,2} )?(?:[A-Z][a-z]{2} )?\d{4})", remarks)
     with (folder / aliases).open(encoding="utf-8", errors="replace", newline="") as handle:
         for row in csv.reader(handle):
@@ -101,6 +103,7 @@ def european(folder):
                 held[key]["names"].append((name, int("low quality" in (row.get("NameAlias_Remark") or "").lower())))
             if born := (row.get("BirthDate_BirthDate") or row.get("BirthDate_Year") or "").strip():
                 held[key]["births"].append(born)
+            held[key]["wallets"] += wallets_in(" ".join(str(value) for value in row.values() if value))
     return held, made
 
 
@@ -121,6 +124,7 @@ def british(folder):
             if row["Name type"].lower() == "primary name" or not entry["name"]:
                 entry["name"] = name
             entry["names"] += [(n, int("low" in row["Alias strength"].lower())) for n in (name, (row["Name non-latin script"] or "").strip()) if n]
+            entry["wallets"] += wallets_in(" ".join(str(value) for value in row.values() if value))
             entry["births"] += [part.strip() for part in (row["D.O.B"] or "").split("|") if part.strip()]
     return held, made
 
@@ -149,6 +153,7 @@ def build(folder, target):
         for item in entries.values():
             db.execute("INSERT INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (*(item[k] for k in ("id", "list", "reference", "name", "kind", "program", "listed")),
                                                                                "|".join(dict.fromkeys(item["births"]))))
+            db.executemany("INSERT INTO wallets VALUES (?, ?)", sorted({(wallet_key(address), item["id"]) for address in item["wallets"]}))
             forms = {}
             for name, weak in item["names"]:
                 form = " ".join(words(name, company=item["kind"] not in ("individual", "person")))

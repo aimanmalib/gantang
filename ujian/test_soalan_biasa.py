@@ -225,9 +225,9 @@ def test_the_name_to_screen(question, name):
     assert sanctions_screen.names_in(question, set(rule["not_names"]), set(rule["no_one"]))[0] == name
 
 
-def test_a_wallet_address_is_no_name():
+def test_a_wallet_address_is_never_cleared_without_the_lists():
     body = ask("sanctions-screen", "Screen wallet 0x8589427373D6D84E98730D7795D8f6f8731FDA16 for sanctions")
-    assert body["verdict"] == "insufficient_input"
+    assert body["verdict"] == "source_unavailable"
 
 
 def test_known_names_of_vulnerabilities():

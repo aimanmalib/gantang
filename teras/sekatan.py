@@ -14,12 +14,24 @@ from teras import syarikat
 from teras.klien import SourceDown
 from teras.tetapan import ROOT
 
+WALLET = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9a-fA-F]{40}|bc1[0-9a-z]{25,60}|[a-z]{2,6}1[0-9a-z]{38,100}"
+                    r"|(?=[A-Za-z]*\d)(?=[^\Wa-z]*[a-z])(?=[^\WA-Z]*[A-Z])[1-9A-HJ-NP-Za-km-z]{26,110})(?![0-9A-Za-z])")
 DB_ENV = "GANTANG_SANCTIONS_DB"   # environment variable with the path of the summary
 
 
 @cache
 def settings():
     return yaml.safe_load((ROOT / "config" / "sekatan.yaml").read_text(encoding="utf-8"))
+
+
+def wallet_key(address):
+    """One spelling for an address: hexadecimal ones mean the same in any case, the others do not."""
+    return address.lower() if address[:2].lower() == "0x" else address
+
+
+def wallets_in(text):
+    """The wallet addresses in a text, each once: 0x..., bc1... and base58 ones, which mix figures, capitals and small letters."""
+    return list({wallet_key(address): address for address in reversed(WALLET.findall(text))}.values())[::-1]
 
 
 @cache
@@ -131,16 +143,36 @@ def one_letter_apart(db, asked, particles):
     return found
 
 
-def search(name, options):
-    """{"hits": [...], "holding": [...], "apart": [...], "lists": [...]}: the best name of every entry that scores at or above `possible_at`, best first. `holding` is filled
-    for a name of one word that is no entry's whole name: the entries whose name has that word among others ("Rostec" in "State Corporation Rostec")."""
+def summary():
     path = os.environ.get(DB_ENV, "")
     if not path or not Path(path).is_file():
         raise SourceDown("the sanctions list file is not mounted")
-    forms, particles, best, holding = [words(name), words(name, company=True)], set(options["particles"]), {}, {}
-    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+
+
+def wallet(address):
+    """{"hits": [...], "lists": [...]}: the entries that name this wallet address."""
+    with closing(summary()) as db:
         db.row_factory = sqlite3.Row
-        lists = [dict(row) for row in db.execute("SELECT key, name, url, dated, read_at, entries FROM lists ORDER BY key")]
+        try:
+            rows = db.execute("SELECT entries.* FROM wallets JOIN entries ON entries.id = wallets.entry WHERE wallets.address = ? ORDER BY entries.id", (wallet_key(address),))
+        except sqlite3.OperationalError:
+            raise SourceDown("the summary of the sanctions lists holds no wallet addresses yet") from None
+        hits = [dict(row) | {"score": 1.0, "matched_name": row["name"], "weak_alias": False, "births": []} for row in rows]
+        return {"hits": hits, "lists": listed(db)}
+
+
+def listed(db):
+    return [dict(row) for row in db.execute("SELECT key, name, url, dated, read_at, entries FROM lists ORDER BY key")]
+
+
+def search(name, options):
+    """{"hits": [...], "holding": [...], "apart": [...], "lists": [...]}: the best name of every entry that scores at or above `possible_at`, best first. `holding` is filled
+    for a name of one word that is no entry's whole name: the entries whose name has that word among others ("Rostec" in "State Corporation Rostec")."""
+    forms, particles, best, holding = [words(name), words(name, company=True)], set(options["particles"]), {}, {}
+    with closing(summary()) as db:
+        db.row_factory = sqlite3.Row
+        lists = listed(db)
         for row in candidates(db, telling(forms[1], particles)):
             value = round(max(score(form, row["words"].split(), options["unmatched_cost"], particles) for form in forms), 2)
             if value >= options["possible_at"] and value > best.get(row["entry"], (0,))[0]:

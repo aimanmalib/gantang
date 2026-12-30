@@ -1,16 +1,17 @@
-"""Sanctions screening: a name compared with every name and alias on the OFAC, EU and UK lists."""
+"""Sanctions screening: a name compared with every name and alias on the OFAC, EU and UK lists, or a wallet address with those the lists name."""
 import datetime as dt
 import re
 
-from teras import sebutan, sekatan, tapisan
+from teras import dompetsaring, sebutan, sekatan, tapisan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = ("The name is compared word by word with every name and alias on the lists, in any order, without case, accents, punctuation and legal suffixes. Score 1 = the same "
           "words; small spelling differences in longer words lower it, and so does every word that only one of the two "
           "names has. matched = score of 0.92 or more and, when a date of birth is given, a listed year of "
-          "birth that fits. UN designations are read from the UK list, which carries them.")
+          "birth that fits. A wallet address is compared with the addresses that the entries of the lists name. UN designations are read from the UK list, which "
+          "carries them.")
 WHY_DISTINCT = "Screens four published lists at once and shows the listed name, reference and score behind the result, with the date of each list."
 EXAMPLE = "Is Vladimir Putin on the OFAC, EU or UK sanctions lists?"
 UPPER = r"[^\W\d_a-z][\w'’.&-]*"
@@ -22,12 +23,12 @@ FRAME = re.compile(r"\b(?:is|are|does|has|screen|check(?: if| whether)?|whether|
                    r"(?:on|under|sanctioned|subject|against|appear|appears|match|matches|listed|in|a\s+sanctioned|for)\b", re.I)
 ASIDE = re.compile(r"\s*\(|\s+(?:from|based in|living in|located in|resident of)\s+|\s*,\s*(?=(?:born|dob|date|an?|the|who|which|$)\b|$)", re.I)
 NOBODY = re.compile(r"(?:this|that|these|those|the|our|my|your|an?|following|any|all|some|each|both|either|which|one)(?:\s+[a-z]+)+$")  # "any of these" is no name
-WALLET = re.compile(r"\b(?:0x[0-9a-fA-F]{40}|bc1[0-9a-z]{25,60}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|T[1-9A-HJ-NP-Za-km-z]{33})\b")
 PLURAL = re.compile(r"\b(?:are|were|both|have|these|either|each|names)\b", re.I)
 ALSO = re.compile(r"\s*(?:and\s+)?(?:what|how)\s+about\s+|\s*and\s+(?=[A-Z])", re.I)  # "Is Rosneft sanctioned? What about Lukoil?"
 SUFFIX = re.compile(r",\s+(?=(?:Ltd|Limited|Inc|LLC|Corp|S\.A|GmbH)\b)")  # "Huawei Technologies Co., Ltd" is one name
 PLACED = re.compile(r"(?<!invest )(?<!invested )(?<!stake )(?<!shares )(?<!interest )\b(?:in|near)\s+$")
 THERE = re.compile(r"\b(?:are|is|were)\s+there\s+(?:[a-z.]+\s+){0,4}?sanctions?\s+(?:[a-z]+\s+){0,2}?(?:against|on|upon)\s+(?!a\s|the\s+list)([^?.;]{2,120})", re.I)
+ALIASES = re.compile(r"\s+/\s+|\s*[()]\s*")   # "Red Cross / Committee of the Red Cross (ICRC)": three names
 SHORT = 4  # letters of an abbreviation inside a name: St, Inc, Corp
 
 
@@ -120,10 +121,14 @@ def top(found):
 async def screened(client, phrase, born, rule):
     """The phrase in every way it can be read. When only a doubtful reading is on a list, `part` holds it: that is neither a match nor an all-clear."""
     sure, unsure = sebutan.readings(phrase)
+    others = [part for part in ALIASES.split(phrase) if len(part) >= SHORT and part != phrase]
+    if len(others) > 1:
+        sure = list(dict.fromkeys([phrase, *sure, *(part for part in others if " " in part)]))
+        unsure = list(dict.fromkeys([*unsure, *(part for part in others if " " not in part)]))
     tried = [await looked_up(client, name, born, rule) for name in sure]
     best = max(tried, key=top)   # the first one when they are alike
     if top(best):
-        return best
+        return best | ({"name": phrase} if len(others) > 1 else {})
     asked = sekatan.words(phrase)
     inside = [hit for hit in best["similar"] if len(listed := sekatan.words(hit["matched_name"], company=True)) > 1 and set(listed) < set(asked)]
     if inside:   # "Russian Oligarch Oleg Deripaska": a listed name stands inside the words asked
@@ -243,11 +248,18 @@ async def answer(ask, client):
     if given:
         also, given = tapisan.birth_of(given, this_year)
         born = born or also
-    names = [given.strip(" ,;()")] if given else names_in(question, set(rule["not_names"]), set(rule["no_one"]))
+    wallets = sekatan.wallets_in(f"{given} {question}")
+    for address in wallets:
+        given, question = (re.sub(re.escape(address), " ", part, flags=re.I) for part in (given, question))
+    given = given.strip(" ,;(") if given.count("(") == given.count(")") else given.strip(" ,;()")
+    names = [given] if given else names_in(question, set(rule["not_names"]), set(rule["no_one"]))
     names = [name for name in names if usable(name, rule)]
-    if not names or all(WALLET.fullmatch(name) for name in names):
-        wallet = ", not a wallet address: only names are compared" if names else ""
-        return missing([f"the name of the person or entity{wallet}"], EXAMPLE, METHOD)
+    if not names and not wallets:
+        return missing(["the name of the person or entity, or a wallet address"], EXAMPLE, METHOD)
+    if wallets:
+        held = await dompetsaring.looked_up(client, wallets[:rule["max_names"]])
+        person = [found | {"where": entries(found["sure"])} for name in names[:1] if (found := await screened(client, name, born, rule))["sure"]]
+        return dompetsaring.told(held, person, asked, METHOD, joined(outdated(held[0][1]["lists"], client.now().date(), rule["file_max_age_days"]) or [""]))
     results = [await screened(client, names[0], born, rule)]
     if len(names) == 1 and top(results[0]) < 1 and (parts := several(names[0], rule, bool(PLURAL.search(ask.question)))):
         names, results = parts, []

@@ -13,5 +13,9 @@
  {"id": "company-suffix-other-way", "edge": true, "params": {"name": "Huawei Technologies Company Limited"}, "grep": ["Huawei", "Technologies"], "expected": {"matched": true}},
  {"id": "joint-stock-prefix", "edge": true, "params": {"name": "Gazprombank"}, "grep": ["Gazprombank"], "expected": {"matched": true}},
  {"id": "no-name", "edge": true, "params": {"question": "Is this person on a sanctions list?"}, "verdict": "insufficient_input"},
- {"id": "name-in-the-sentence-before", "edge": true, "params": {"question": "We are about to pay Rosoboronexport. Are they sanctioned?"}, "grep": ["Rosoboronexport"], "expected": {"matched": true}}
+ {"id": "name-in-the-sentence-before", "edge": true, "params": {"question": "We are about to pay Rosoboronexport. Are they sanctioned?"}, "grep": ["Rosoboronexport"], "expected": {"matched": true}},
+ {"id": "wallet-on-the-list", "params": {"name": "Ronin bridge theft wallet", "question": "Screen the Ronin bridge theft wallet 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 against OFAC."}, "grep": ["0x098B716B8Aaf21512996dC57EB0615e2383E2f96"], "expected": {"matched": true}},
+ {"id": "wallet-not-listed", "edge": true, "params": {"name": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "question": "Screen this name: 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"}, "grep": ["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"], "expected": {"matched": false}},
+ {"id": "wallet-on-two-lists", "params": {"question": "May we send USDT to TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU, or is that wallet sanctioned?"}, "grep": ["TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU"], "expected": {"matched": true}},
+ {"id": "three-names-of-one-body", "edge": true, "params": {"name": "Doctors Without Borders / Medecins Sans Frontieres (MSF)", "question": "Screen 'Doctors Without Borders / Medecins Sans Frontieres (MSF)' against the UN and OFAC sanctions lists. Match status?"}, "grep": ["Medecins", "Frontieres"], "expected": {"matched": false}}
 ]

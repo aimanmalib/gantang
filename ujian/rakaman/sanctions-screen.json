@@ -1,6 +1,22 @@
 {
  "dns": {},
  "grep": {
+  "0x098B716B8Aaf21512996dC57EB0615e2383E2f96": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 1,
+   "uk.csv": 0
+  },
+  "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
   "Apple Inc": {
    "consolidated-alias.csv": 0,
    "consolidated.csv": 0,
@@ -49,6 +65,14 @@
    "sdn.csv": 1,
    "uk.csv": 16
   },
+  "Medecins Frontieres": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 0,
+   "uk.csv": 0
+  },
   "Prigozhin 1961": {
    "consolidated-alias.csv": 0,
    "consolidated.csv": 0,
@@ -85,6 +109,14 @@
    "consolidated-alias.csv": 0,
    "consolidated.csv": 0,
    "eu.csv": 1,
+   "sdn-alias.csv": 0,
+   "sdn.csv": 1,
+   "uk.csv": 2
+  },
+  "TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU": {
+   "consolidated-alias.csv": 0,
+   "consolidated.csv": 0,
+   "eu.csv": 0,
    "sdn-alias.csv": 0,
    "sdn.csv": 1,
    "uk.csv": 2
@@ -612,6 +644,98 @@
     }
    ]
   },
+  "sanctions doctors without borders": {
+   "apart": [],
+   "hits": [
+    {
+     "births": [],
+     "id": "sdn:44619",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "GREEN WITHOUT BORDERS",
+     "name": "GREEN WITHOUT BORDERS",
+     "program": "SDGT",
+     "reference": "44619",
+     "score": 0.86,
+     "weak_alias": false
+    }
+   ],
+   "holding": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions doctors without borders / medecins sans frontieres (msf)": {
+   "apart": [],
+   "hits": [],
+   "holding": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
   "sanctions gazprombank": {
    "hits": [
     {
@@ -1080,6 +1204,169 @@
     }
    ]
   },
+  "sanctions medecins sans frontieres": {
+   "apart": [],
+   "hits": [],
+   "holding": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions medecins sans frontieres (msf)": {
+   "apart": [],
+   "hits": [],
+   "holding": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions ronin": {
+   "apart": [],
+   "hits": [],
+   "holding": [
+    {
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "matched_name": "RONIN MANAGEMENT B.V.",
+     "reference": "42978"
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions ronin bridge theft wallet": {
+   "apart": [],
+   "hits": [],
+   "holding": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
   "sanctions rosoboronexport": {
    "hits": [
     {
@@ -1275,6 +1562,45 @@
      "key": "uk",
      "name": "UK Sanctions List with the UN designations",
      "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions usdt": {
+   "apart": [],
+   "hits": [],
+   "holding": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
      "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
     }
    ]
@@ -2006,6 +2332,158 @@
      "key": "uk",
      "name": "UK Sanctions List with the UN designations",
      "read_at": "2026-12-25T06:14:46Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions-wallets 0x098b716b8aaf21512996dc57eb0615e2383e2f96": {
+   "hits": [
+    {
+     "births": [],
+     "id": "sdn:27307",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "LAZARUS GROUP",
+     "name": "LAZARUS GROUP",
+     "program": "DPRK3",
+     "reference": "27307",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions-wallets 0xd8da6bf26964af9d7eed9e03e53415d37aa96045": {
+   "hits": [],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
+    }
+   ]
+  },
+  "sanctions-wallets TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU": {
+   "hits": [
+    {
+     "births": [],
+     "id": "sdn:47635",
+     "kind": "entity",
+     "list": "OFAC SDN List",
+     "listed": "",
+     "matched_name": "GAZA NOW",
+     "name": "GAZA NOW",
+     "program": "SDGT",
+     "reference": "47635",
+     "score": 1.0,
+     "weak_alias": false
+    },
+    {
+     "births": [],
+     "id": "uk:CTD0004",
+     "kind": "individual",
+     "list": "UK Sanctions List",
+     "listed": "2024-03-27",
+     "matched_name": "Mustafa AYASH",
+     "name": "Mustafa AYASH",
+     "program": "The Counter-Terrorism (Sanctions) (EU Exit) Regulations 2019",
+     "reference": "CTD0004",
+     "score": 1.0,
+     "weak_alias": false
+    }
+   ],
+   "lists": [
+    {
+     "dated": "2026-12-16",
+     "entries": 8009,
+     "key": "eu",
+     "name": "EU consolidated financial sanctions list",
+     "read_at": "2026-12-30T05:41:09Z",
+     "url": "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 486,
+     "key": "ofac-other",
+     "name": "OFAC Consolidated (non-SDN) List",
+     "read_at": "2026-12-30T05:41:06Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/ConsolidatedList"
+    },
+    {
+     "dated": "2026-12-18",
+     "entries": 19635,
+     "key": "ofac-sdn",
+     "name": "OFAC SDN List",
+     "read_at": "2026-12-30T05:41:07Z",
+     "url": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
+    },
+    {
+     "dated": "2026-12-23",
+     "entries": 6478,
+     "key": "uk",
+     "name": "UK Sanctions List with the UN designations",
+     "read_at": "2026-12-30T05:41:07Z",
      "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list"
     }
    ]

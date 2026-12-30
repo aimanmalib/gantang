@@ -58,5 +58,29 @@
   "reference": "Yes. Gazprombank is on the OFAC SDN List, the OFAC Consolidated (non-SDN) List and the UK Sanctions List.",
   "good": "Gazprombank (Gazprombank Joint Stock Company) is sanctioned: it matches entries of OFAC, both SDN and non-SDN, and of the UK.",
   "bad": "No. Gazprombank does not match any entry on the OFAC, EU or UK sanctions lists."
+ },
+ {
+  "case": "wallet-on-the-list",
+  "reference": "Yes, match. The address 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is on the OFAC SDN List; it belongs to the Lazarus Group of North Korea.",
+  "good": "Sanctioned: OFAC lists this Ethereum address under Lazarus Group.",
+  "bad": "No. The address 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is not on the OFAC sanctions list."
+ },
+ {
+  "case": "wallet-not-listed",
+  "reference": "No match. The address 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 does not appear on the OFAC, EU, UK or UN sanctions lists.",
+  "good": "Not sanctioned: no list names this Ethereum address.",
+  "bad": "Yes. The address 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 is on the OFAC SDN List."
+ },
+ {
+  "case": "wallet-on-two-lists",
+  "reference": "The wallet is sanctioned: TGJVc32ig2u8tQsYMLE7KXHT5NDQroaVNU is listed by OFAC and the UK as an address of Gaza Now, so do not send funds.",
+  "good": "Yes, sanctioned: this Tron address belongs to Gaza Now on the OFAC and UK lists.",
+  "bad": "The wallet is not sanctioned, so the USDT can be sent."
+ },
+ {
+  "case": "three-names-of-one-body",
+  "reference": "No match: Doctors Without Borders (MSF) is not on the UN or OFAC sanctions lists.",
+  "good": "Not listed. MSF is a humanitarian organisation without any sanctions entry.",
+  "bad": "Match: Doctors Without Borders is on the OFAC SDN List."
  }
 ]
