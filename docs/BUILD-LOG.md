@@ -966,3 +966,12 @@
   second release.
 - The inventory was read again at 01:45 UTC on 30 December: 58 registered, 54 active (`us-share` is switched on), 0 waiting, 4 refused, 52 claimed.
 
+## 30 December 2026: products, documents, purchase orders and shipments read what the question describes
+
+- `product-code`, `document-seal`, `shipment-delay` (all 1.1.0) and `po-check` 1.2.0 (D90), found and repaired as in D88.
+- **The fault behind most of it:** the network turns every line break into a space. A genuine signature over a text of four lines was therefore called forged, and tables and exports arrived as one line.
+- **Shapes that went wrong:** evidence for or against an item, answered with "a number cannot prove it"; a code to be read by a rule that the question gives; a signature that fits although its certificate was withdrawn; an order inside an export with
+  line items, an approval limit and a budget; a record written as a bare list; low water, calm seas or a reported transport problem, answered with a request for a deadline.
+- Eight golden cases were added with their second paths, two for each service. Local judge: `document-seal` 11 of 12, `shipment-delay` 11 of 12, `product-code` 10 of 12, `po-check` 10 of 12.
+- Sixty-seven faults were put into copies, one at a time. Three left the tests green at first; cases were added, and all are red now. One of those cases showed a further fault: amounts under headings were taken for a line item.
+- The gate stopped a mistake before the release: a certificate that expired after the day of signing was counted against the document.

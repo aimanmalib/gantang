@@ -1175,3 +1175,19 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   of 26 December told them apart. So 7 of 10 is recorded as it came, and the golden cases are what I rely on.
   `ukur.gerbang --keep-short` writes such a record for a service that is registered already and marks it below the mark; without the option the record is removed, and a new service still cannot be registered below 8 of 10.
 - The three descriptors changed with their METHOD. The registrations are not sent again (D88).
+
+## D90. Lost line breaks, reported signs, and an order written as an export
+
+- **Why.** The same reading as in D88 and D89, for `document-seal`, `product-code`, `po-check` and `shipment-delay`. The recorded texts stay private; tests and golden cases use documents, products, orders and shipments of our own.
+- **The network removes line breaks.** Not one of the 181 requests recorded by 30 December held a line break, and signed documents and tables came with a space in each place. `document-seal` therefore called a genuine signature over four lines forged. It now
+  puts breaks back where a line can start (`teras/patahbaris.py`) and lets the arithmetic decide: a version counts only when its hash or signature fits, so a changed text still fails. The number of versions is limited (`breaks_most`), and the answer says how
+  many breaks were put back.
+- **A withdrawn certificate outweighs a good signature.** A revocation that the question reports is set beside the day of signing. Without a trusted timestamp the claimed day proves nothing, because whoever holds the key can write any day. The serial
+  number of a certificate is no longer read as a SHA-1 hash, and the dates of a certificate are held against the day of signing when one is given.
+- **Reported findings are read clause by clause** (`teras/petunjuk.py`) and quoted in the answer. More signs against than for means likely counterfeit or forged; as many of each stays inconclusive; one firm sign, such as a number the maker never issued,
+  settles it. This replaces "a number cannot prove it" as the answer to a question that describes its evidence. The answer still says that it rests on that report.
+- **A rule for a maker's codes that the question states is applied** (`teras/aturankod.py`): letters that stand for a plant or a year, the prefixes in use, the length. Recall notices that only share a brand's name are left out when there are signs to weigh.
+- **`po-check` checks an export part by part** (`teras/eksport.py`): header, each line, subtotal, total, approval limit and budget headroom, from cells, key=value or JSON. The failed part comes first in the answer. A stock number was read as the order number before.
+- **`shipment-delay` grades what is described.** Low water, a closed border or a reported transport problem raise the odds; a calm sea or papers filed in advance lower them. The factors are stated assumptions, like those of D25. A parcel with no port and no
+  mode is no longer treated as an ocean container. When a question refers to figures that did not come with it, the answer names them and assumes nothing.
+- The four descriptors changed with their METHOD. The registrations are not sent again (D88).
