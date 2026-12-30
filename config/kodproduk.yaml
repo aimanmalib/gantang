@@ -131,6 +131,20 @@ signals:
         manufacturer says it is fake, glue stains, spelling error, spelling errors, crooked label, label is crooked, blurry label, label is blurry, blurry printing, street market, negative reviews, failed authentication, invalid serial number, serial number is invalid, duplicate serial number]
   ok: [authorized dealer, authorised dealer, authorized retailer, authorised retailer, authorized reseller, bought from the manufacturer, purchased from the manufacturer,
        manufacturer confirmed, confirmed by the manufacturer, verified by the manufacturer, serial number matches, serial numbers match, passed authentication, original receipt]
+# What a question describes, clause by clause (patterns, read by teras/petunjuk.py). `firm` settles it against the item, `clean` = a fault that is said to be absent, `skip` = says nothing.
+evidence:
+  firm: ['(?:manufacturer|maker|brand|registry|database|website|company|boutique)\b.{0,60}(?:no record|not (?:\w+ )?(?:issued?|made|found|recogni[sz]ed|registered|listed|exist)|never (?:made|issued|sold|used|produced)|unknown|denie[sd]|says it is (?:a )?fake)',
+         '(?:did|does|do)(?:n''t| not) exist', 'never (?:made|issued|produced|released|sold)', 'failed authentication', 'already (?:registered|activated|claimed)', 'counterfeit']
+  bad: ['(?:do|does|did|is|are|was|were|has|have|could|can|would)(?:n''t| not|not) (?:\w+ ){0,3}?(?:match\w*|align\w*|agree|scan|register\w*|detect|recogni[sz]e\w*|pair|connect|work|open|load|verify|verified|exist|appear|correspond|show|include\w*|the same|found|listed|valid|centered|centred|even|issued|respond|glow|authenticate\w*|come with)',
+        'won''t (?:\w+ )?\w+', 'not (?:the same|found|registered|listed|valid|recogni[sz]ed|even|aligned|as described)', 'fail(?:s|ed)?', 'unable to', 'cannot be (?:found|verified|matched)', 'mismatch\w*', 'differs?', 'different (?:\w+ )?(?:from|than|font|width|shade|weight|colou?r|size|spelling|country|number|serial)',
+        'inconsisten\w+', 'uneven\w*', 'misaligned', 'crooked', 'off[- ]cent(?:er|re)d?', 'blurr\w*', 'smudg\w+', 'fad(?:ed|ing)', 'peel(?:s|ed|ing)', 'flak(?:es|y|ing)', 'flimsy', 'sloppy', 'pixelated', 'misspel\w+', 'typos?',
+        '(?:spelling|printing) (?:mistakes?|errors?)', 'wrong', 'incorrect', 'missing', 'lacks?', 'absent', 'without (?:a |any |the |its )?(?:\w+ )?(?:serial|hologram|receipt|papers?|box|label|tag|certificate|seal|warranty|proof)\w*',
+        'no (?:\w+ ){0,2}?(?:serial\w*|hologram|receipt|papers?|paperwork|label|tag|certificate|seal|warranty|proof|logo|markings?|record)', '(?:lighter|heavier|thinner|thicker|smaller|larger) than', 'strong (?:\w+ )?(?:smell|odou?r)',
+        'smells of \w+', 'duplicate\w*', 'unauthori[sz]ed', 'refus\w+', 'scratch(?:es|ed) off', 'broken', 'tampered', 'resealed', 'glue', 'street (?:market|vendor|stall)', 'counterfeit', 'denie[sd]']
+  ok: ['match(?:es|ing|ed)?', 'identical', 'corresponds?', 'confirm\w*', 'verif(?:ied|ies)', '(?:un)?interrupted chain', 'authori[sz]ed', 'official', 'original (?:\w+[- ]){0,3}?(?:receipt|box|invoice|packaging|papers|certificate)', 'proof of purchase',
+       'crisp', 'aligned', 'correct', 'consistent', 'registered', 'recogni[sz]e[sd]', 'pass(?:es|ed)', 'intact', 'certificate of authenticity', 'provenance', '(?:the )?same (?:serial|number)', 'even stitching', 'scans? to']
+  clean: ['(?:no|not|without|never|zero|free of)(?: any)?(?: \w+){0,2} (?:misspel\w+|typos?|mismatch\w*|faults?|flaws?|defects?|discrepanc\w+|inconsisten\w+|tamper\w*|differen\w+|blurr\w+|smudg\w+|errors?|mistakes?|signs)(?: of \w+)?']
+  skip: ['valid (?:upc|ean|gtin|barcode|bar code)', '(?:upc|ean|gtin|barcode|bar code)\b.{0,40}\b(?:valid|correct)', 'if', 'whether', 'check[- ]?digit']
 cheap_below: 0.5         # an asking price under this share of the retail price the question gives counts as a bad sign
 name_words_max: 5
 recalls_shown: 3

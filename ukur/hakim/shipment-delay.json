@@ -58,5 +58,17 @@
   "reference": "Moderate risk, about 36 %: ocean on-time 55 %, transshipment × 1.4, 2 days of buffer.",
   "good": "A moderate risk of about 36 % of missing the 4 January deadline, due to the transshipment and only 2 days of buffer.",
   "bad": "No risk: the shipment will arrive on time."
+ },
+ {
+  "case": "calm-feeder",
+  "reference": "Low delay risk: the sea is calm, customs papers are filed in advance, and the 4-day window leaves room.",
+  "good": "The risk of a delay is low, given normal sea conditions, pre-filed papers and a four-day arrival window.",
+  "bad": "High delay risk: a feeder vessel in this weather will very likely miss its window."
+ },
+ {
+  "case": "barge-low-water",
+  "reference": "High to severe delay risk: low water on the Danube limits the load and slows or stops barges.",
+  "good": "The risk is severe, because the low-water restriction halves what the barge can carry.",
+  "bad": "Low risk: water levels do not affect barge traffic."
  }
 ]

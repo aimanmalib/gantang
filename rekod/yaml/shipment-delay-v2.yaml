@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: gantang-shipment-delay
+name: Gantang shipment-delay
+description: 'P(miss) = P(late) × exp(−buffer / mean delay); odds of a late arrival multiplied by the named factors, down for what is reported in order, a PortWatch disruption near the port, or a gust forecast. States the model behind the probability and every factor in it, and checks the destination port against live disruption and gust data. Sources: IMF PortWatch port database and disruption events, Open-Meteo forecast, figures in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/shipment-delay
+  external_path: /m/shipment-delay
+  method: GET
+  description: 'P(late) starts at 1 − the on-time rate (the carrier''s when the question gives one, else the configured default for the mode). Each risk factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, peak season, low water, a reported transport problem, ...; under 1 for what is said to be in order, such as a calm sea or cleared papers), a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit (Open-Meteo). Lateness is taken as exponential with the configured mean delay for the mode, so P(miss) = P(late) × exp(−buffer / mean delay), where buffer = deadline − ETA. Points or per cent that a scenario in the question adds to the late share are added to it. An ETA after the deadline gives 1. Grades come from fixed thresholds.'
+  intents:
+  - SHIPMENT_DELAY_RISK_GENERAL
+  params:
+    query:
+      required:
+      - name: shipment
+        type: string
+        intents:
+        - '*'
+        description: Shipment, route or tracking number
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - shipment
+  properties:
+    shipment:
+      type: string
+      description: Shipment, route or tracking number
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    risk_level:
+      type: string
+      description: Delay risk grade
+    delay_probability:
+      type: number
+      description: Probability of delay, 0 to 1
+    factors:
+      type: array
+      description: Factors behind the assessment
+    summary:
+      type: string
+      description: One- or two-sentence summary of the assessment
+intent_mapping:
+  SHIPMENT_DELAY_RISK_GENERAL:
+    endpoint: /m/shipment-delay
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      shipment:
+        from: shipment
+    output:
+      risk_level:
+        path: risk_level
+      delay_probability:
+        path: delay_probability
+      factors:
+        path: factors
+      summary:
+        path: summary
+semantics:
+  supported_intents:
+  - SHIPMENT_DELAY_RISK_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

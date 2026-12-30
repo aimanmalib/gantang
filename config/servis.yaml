@@ -54,7 +54,7 @@ servis:
       vendor_suffixes: [inc, incorporated, corp, corporation, co, company, ltd, limited, llc, llp, plc, gmbh, ag, sa, sas, srl, bv, nv, pty, pte, sdn, bhd,
                         kk, oy, ab, as, spa, lp]
       amount_tolerance: 0.01  # currency units
-    compute: "order as presented compared with the record or its row in a register: PO number, vendor (legal suffixes ignored), total, status, budget, approval limit; line items added up; ordered, received and billed quantities compared"
+    compute: "order as presented compared with the record or its row in a register: PO number, vendor (legal suffixes ignored), total, status, budget, approval limit; line items added up; ordered, received and billed quantities compared; an export checked by header, lines, totals, limit and headroom"
     sources: "figures and names written in the question"
   - name: patch-check
     module: patch_check
@@ -120,15 +120,17 @@ servis:
     later: []
     # Model inputs below are stated assumptions, not measurements: replace them with measured figures when there are any (decision D25).
     options:
-      default_mode: ocean
-      on_time: {ocean: 0.55, air: 0.85, road: 0.9, rail: 0.75}           # share that arrives on time when the question gives no rate
-      mean_delay_days: {ocean: 5, air: 1, road: 1, rail: 2}              # mean lateness of a late arrival
+      default_mode: ocean      # for a question that names a port, a container or a deadline and no mode
+      parcel_mode: general     # for one that names neither a mode nor a port
+      on_time: {ocean: 0.55, air: 0.85, road: 0.9, rail: 0.75, barge: 0.8, general: 0.75}   # share that arrives on time when the question gives no rate
+      mean_delay_days: {ocean: 5, air: 1, road: 1, rail: 2, barge: 3, general: 2}              # mean lateness of a late arrival
       levels: [[low, 0.2], [moderate, 0.45], [high, 0.7]]                # probability below the number = that grade; 0.7 and above = severe
       modes:
         ocean: [ocean, sea, vessel, ship, fcl, lcl, voyage, liner, bill of lading]
         air: [air, flight, air freight, airfreight, awb, air waybill, cargo plane]
         road: [truck, trucks, truckload, truckloads, road, lorry, lorries, trucking, ftl, ltl, haulage, haulier]
         rail: [rail, train, railway]
+        barge: [barge, barges, inland waterway, river vessel, river cargo]
       mode_hints:  # words that suggest a mode only when no mode above is named (containers also travel by rail and truck)
         ocean: [container, containers, teu, feu]
       factors:  # odds of a late arrival are multiplied by `odds` when one of the words is in the question (not after "no" / "without")
@@ -142,6 +144,18 @@ servis:
         severe_weather: {odds: 2.5, words: [typhoon, hurricane, cyclone, storm, blizzard, flooding, fog]}
         route_diversion: {odds: 2.0, words: [around the cape, cape of good hope, diversion, diverted, rerouted, re-routed]}  # naming a usual route is no factor
         hazardous: {odds: 1.3, words: [hazardous, dangerous goods, imo class, dg cargo]}
+        low_water: {odds: 12.0, words: [low water, low-water, water levels drop, water level drops, water levels fall, water level falls, drought, draft restriction, draught restriction, draft restrictions, draught restrictions]}
+        closure: {odds: 30.0, words: [port closure, port closed, port is closed, canal closed, canal blocked, blockage, blockade, border closed, border closure, airspace closure, airspace closed, road closed, line closed, embargo]}
+        conflict: {odds: 4.0, words: [war, armed conflict, attacks on, attacks in, piracy, missile, missiles, security alert]}
+        shortage: {odds: 2.0, words: [driver shortage, equipment shortage, container shortage, labour shortage, labor shortage, staff shortage, no space, overbooked, blank sailing, blank sailings, rolled]}
+        breakdown: {odds: 3.0, words: [breakdown, broke down, engine failure, mechanical failure, power outage, system outage, cyberattack]}
+        transport_trouble: {odds: 4.0, words: [transport issues, transport issue, transport problems, shipping issues, shipping problems, logistics issues, logistics problems, transit issues, delivery issues, some issues, a problem, problems with, no tracking update,
+                           no tracking updates, stuck, delays reported, running late, been delayed, is delayed, delay notice]}
+      eases:  # odds are multiplied by `odds`, under 1, when the question reports that something is in order
+        calm_weather: {odds: 0.4, words: [calm sea, calm seas, calm weather, normal sea, normal sea state, clear weather, clear skies, good weather, fair weather, favourable weather, favorable weather]}
+        cleared_papers: {odds: 0.6, words: [pre-filed, prefiled, pre-cleared, precleared, customs cleared, cleared customs, pre-lodged, documents complete, complete documents, documents in order, paperwork complete, paperwork in order]}
+        normal_running: {odds: 0.5, words: [no disruption, no disruptions, normal operations, operating normally, no reported delays, no delays reported, no known disruptions, on schedule, direct service, direct flight]}
+      data_words: [snapshot, table, figures below, data below, attached, dataset, extract, exhibit]   # the question speaks of figures sent with it
       not_ports: [ETA, ETD, PO, THE, OUR, MY, CUSTOMS, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY, JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE,
                   JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]
       max_ports: 2
@@ -150,7 +164,7 @@ servis:
       disruption_odds: 2.0
       gust_kmh: 75             # container cranes usually stop at sustained wind around 20 m/s; gusts at 75 km/h are counted as a factor
       gust_odds: 1.5
-    compute: "P(miss) = P(late) × exp(−buffer / mean delay); odds of a late arrival multiplied by named factors, a PortWatch disruption near the port, or a gust forecast"
+    compute: "P(miss) = P(late) × exp(−buffer / mean delay); odds of a late arrival multiplied by the named factors, down for what is reported in order, a PortWatch disruption near the port, or a gust forecast"
     sources: "IMF PortWatch port database and disruption events, Open-Meteo forecast, figures in the question"
   - name: wash-trading
     module: wash_trading
@@ -278,6 +292,16 @@ servis:
     asks_opposite: ['forged?', forgery, 'fake\w*', 'tamper\w*', 'alter\w*', expired, invalid, suspicious, 'fraud\w*', 'not', '\w+n''t']
     options:
       keep_spacing: true       # one changed space changes a hash
+      breaks_most: {hash: 16384, signature: 512}   # versions of a text tried, with its lost line breaks put back
+      evidence:  # findings a question describes, clause by clause (patterns); read only when nothing can be computed
+        firm: ['invalid', 'not valid', 'chang\w+ after', 'modified after', 'altered', 'tampered\w*', 'no record', 'differs?', 'mismatch\w*', '(?:do|does|did)(?:n''t| not) match', 'failed?', 'fails', 'revoked']
+        bad: ['invalid', 'not valid', 'another (?:font|typeface|resolution|hand|ink|paper)', '(?:chang|modif|alter|edit)\w* (?:\w+ ){0,3}?after', 'altered', 'tampered\w*', 'edited', 'photoshop\w*', 'no record', 'differs?', '(?:is |are |a |has a )?different', 'mismatch\w*',
+              '(?:do|does|did|is|are|was|were|has|have|could|can)(?:n''t| not|not) (?:\w+ ){0,2}?(?:match|verify|validate|correspond|agree|exist|appear|valid|registered|listed|found|issued|recogni[sz]ed|the same)\w*',
+              'fail(?:s|ed)?', 'revoked', 'missing', 'lacks?', 'no (?:\w+ )?(?:signature|seal|watermark|stamp|hologram|letterhead)', 'inconsistent', 'misaligned', 'misspel\w+', 'typos?', 'broken',
+              'blurr\w+', 'pasted', 'overwritten', 'does not add up', '(?:after|later than) (?:the )?sign\w+(?: time| date)?', 'self-signed', 'pixelated', 'erased', 'forged', 'unknown to', 'denies\w*']
+        ok: ['match(?:es|ed|ing)?', 'identical', 'verif(?:ied|ies)', 'valid', 'confirm\w*', 'intact', 'unchanged', 'correct', 'consistent', 'passes', 'passed', 'on file', 'registered', 'trusted', 'the same', 'agrees?']
+        clean: ['(?:no|not|without|never|zero|free of)(?: any)?(?: \w+){0,2} (?:tamper\w*|alter\w*|chang\w+|edit\w*|modif\w+|mismatch\w*|discrepanc\w+|inconsisten\w+|errors?|typos?|revoked|expired|missing|differen\w+|failed|signs)(?: of \w+)?']
+        skip: ['if', 'whether']
       stated:  # findings the question itself reports; read only when nothing can be computed
         bad: [hash does not match, hashes do not match, hash mismatch, checksum does not match, checksum mismatch, invalid signature, signature is invalid, signature is not valid,
               signature does not verify, signature verification failed, signature failed, seal is broken, was altered after signing, was modified after signing, edited in photoshop, font change,
@@ -285,7 +309,7 @@ servis:
               reported as invalid, shown as invalid, mismatched fonts, inconsistent fonts, different fonts, no watermark, missing watermark,
               does not appear in the, do not appear in the, is self-signed]
         ok: [hash matches, hashes match, checksum matches, signature is valid, valid signature, signature verifies, signature verified]
-    compute: "hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains checked link by link"
+    compute: "hash of the text or linked file compared with the claimed one; signatures checked with the key given (RSA, ECDSA, Ed25519, JWS); certificate chains and a reported revocation checked; lost line breaks put back"
     sources: "data in the question; the linked file when a link is given"
   - name: chain-proof
     module: chain_proof

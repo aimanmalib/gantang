@@ -9,6 +9,8 @@
   "ecdsa-valid": "Verified OK",
   "ed25519-amount-changed": "Signature Verification Failure",
   "ed25519-valid": "Signature Verified Successfully",
+  "lines-run-together": "239110d77f4c0e6057c3311f2bab48b4993a6203b3a486aed8c59b7ccc426b57",
+  "lines-run-together-changed": "3343b6afc57adfc31e7fbd70d2188333abad1a73e468fcf48e9138a58c0ffcb0",
   "param-and-hash": "ad498cbadf52462eecd0138cdf86a244218d6aaac58364ae625e92c44e85ec7f",
   "rsa-valid": "Verified OK",
   "sha256-match": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",

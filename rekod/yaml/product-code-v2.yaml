@@ -1,0 +1,119 @@
+version: '1'
+kind: miner
+slug: gantang-product-code
+name: Gantang product-code
+description: 'Check digit of a GTIN, ISBN, IMEI or VIN, the GS1 office behind the prefix, recall notices by number and by name, and the signs the question reports. Recomputes the check digit, names the office that issued the number and searches two recall registers, and says plainly that a valid number does not  Sources: US CPSC recalls, openFDA enforcement reports, GS1 prefix table. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/product-code
+  external_path: /m/product-code
+  method: GET
+  description: 'The check digit of every GTIN / UPC / EAN, ISBN, IMEI or VIN in the question is computed again. A number that fails cannot be one its issuer gave out. The first three digits of a GTIN name the GS1 office that licensed it. Recall notices are searched by that number and by the product name (CPSC; FDA food, drug and device reports). Signs the question itself reports, and an asking price under half of the retail price it gives, are weighed clause by clause and named; a rule for the maker''s codes that the question states is applied to the code on the item. A correct number alone is never called authentic: it can be copied.'
+  intents:
+  - PRODUCT_AUTHENTICITY_GENERAL
+  params:
+    query:
+      required:
+      - name: product
+        type: string
+        intents:
+        - '*'
+        description: Product, serial number or listing
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - product
+  properties:
+    product:
+      type: string
+      description: Product, serial number or listing
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Authenticity verdict
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: Evidence behind the verdict
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    product:
+      type: string
+      description: The product checked
+    authentic:
+      type: boolean
+      description: Whether the product is judged authentic
+intent_mapping:
+  PRODUCT_AUTHENTICITY_GENERAL:
+    endpoint: /m/product-code
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      product:
+        from: product
+    output:
+      product:
+        path: product
+      verdict:
+        path: verdict
+      authentic:
+        path: authentic
+      evidence:
+        path: evidence
+semantics:
+  supported_intents:
+  - PRODUCT_AUTHENTICITY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

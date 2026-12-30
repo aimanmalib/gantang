@@ -3,18 +3,20 @@ import datetime as dt
 import math
 import re
 
-from teras import arah, pelabuhan
+from teras import arah, pelabuhan, pembawa
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import WORDS
 from teras.tarikh import DATE, dates
 
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
           "factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, "
-          "peak season, ...), a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit "
+          "peak season, low water, a reported transport problem, ...; under 1 for what is said to be in order, such as a calm sea or cleared papers), "
+          "a PortWatch disruption event near a named port, and a forecast gust at the destination port above the configured limit "
           "(Open-Meteo). Lateness is taken as exponential with the configured mean delay for the mode, so P(miss) = P(late) × exp(−buffer / mean delay), "
-          "where buffer = deadline − ETA. An ETA after the deadline gives 1. Grades come from fixed thresholds.")
+          "where buffer = deadline − ETA. Points or per cent that a scenario in the question adds to the late share are added to it. "
+          "An ETA after the deadline gives 1. Grades come from fixed thresholds.")
 WHY_DISTINCT = "States the model behind the probability and every factor in it, and checks the destination port against live disruption and gust data."
 EXAMPLE = "Container shipment to Rotterdam, ETA 2027-01-05, must arrive by 2027-01-08. Carrier on-time rate 60 %. What is the delay risk?"
 COUNT = "|".join(sorted(WORDS | {"a": 1, "an": 1}, key=len, reverse=True))
@@ -30,6 +32,10 @@ APART = [   # (pattern, sign): days between the arrival and the deadline, writte
     (re.compile(rf"\b{LIMIT}\s+(?:that\s+)?(?:is|falls|comes|lies)\s+(?:only\s+|just\s+)?{SPAN}\s+(?:after|later\s+than|beyond|past)\b", re.I), 1),
     (re.compile(rf"\b{SPAN}\s+(?:to\s+spare|in\s+hand|of\s+(?:room|spare\s+time|reserve))\b", re.I), 1),
     (re.compile(rf"\b{SPAN}\s+(?:after|past|beyond)\s+{OWNER}{LIMIT}\b", re.I), -1)]
+WINDOW = re.compile(rf"\b{DAYS}\s+(?:arrival|delivery)\s+window\b", re.I)
+SOON = re.compile(r"\b(?:due|needed|required|expected|arriv\w+|deliver\w*)\b[^.?!]{0,40}?\b(today|tonight|tomorrow)\b", re.I)
+WORRY = re.compile(r"\b(?:should\s+(?:i|we)\s+(?:be\s+)?(?:worr\w+|concern\w+)|worried|concerned|at\s+risk"
+                    r"|is\s+(?:it|this|the\s+\w+)\s+likely\s+to\s+be\s+(?:late|delayed))\b", re.I)
 ANY_SPAN = re.compile(rf"\b{SPAN}\b", re.I)
 LATE = re.compile(rf"\b(?:delayed|running|behind|late)\s+(?:by\s+)?{DAYS}|\b{DAYS}\s+(?:late|behind|delayed|of\s+delay)", re.I)
 ON_TIME = re.compile(r"\b(?:on[- ]time(?:\s+(?:rate|performance|record|delivery))?|schedule\s+reliability|reliability)\b[^.%\d]{0,25}?(\d{1,3}(?:\.\d+)?)\s?%"
@@ -98,22 +104,35 @@ def understand(text, today, opts):
         found["buffer"] = between
     elif NO_SPARE.search(text):
         found["buffer"] = 0.0
+    elif m := WINDOW.search(text):
+        found["buffer"] = days_in(m[1])
     if m := LATE.search(text):
         found["already_late"] = days_in(m[1] or m[2])
     found["left_over"] = left_over(text, [span for span in (where, m and m.span()) if span])
-    if m := ON_TIME.search(text):
+    if (rate := pembawa.of_carrier(text)) is not None:
+        found["on_time"] = rate
+    elif m := ON_TIME.search(text):
         found["on_time"] = min(float(m[1] or m[2]), 100) / 100
     elif m := SHARE_ON_TIME.search(text):
         found["on_time"] = min(float(m[1]), 100) / 100
     elif m := SHARE_LATE.search(text):
         found["on_time"] = 1 - min(float(m[1] or m[2]), 100) / 100
+    if (more := pembawa.added(text)) is not None:
+        found["added"] = more
+    if m := SOON.search(text):
+        found["soon"] = m[1].lower()
     lowered = text.lower()
+    plain = re.sub(r"\b\d+(?:\.\d+)?\s?(?:m|ft|metres?|meters?|knots?)\s", "", lowered)   # "normal 0.8 m sea state"
+    found["eases"] = [(name, ease["odds"], word) for name, ease in opts["eases"].items()
+                      if (word := next((w for w in ease["words"] if re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", plain)), None))]
     for name, factor in opts["factors"].items():
         for word in factor["words"]:
             hit = re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", lowered)
             if hit and not re.search(r"\b(?:no|not|without|never|none|zero)\s+(?:\w+\s+)?$", lowered[max(0, hit.start() - 20):hit.start()]):
                 found["factors"].append((name, factor["odds"], word))
                 break
+    if "added" in found:   # the scenario says itself what its event does
+        found["factors"] = []
     named = sorted((m.start(), mode) for mode, words in opts["modes"].items() for w in words
                    if (m := re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", lowered)))
     modes = list(dict.fromkeys(mode for _, mode in named))
@@ -168,6 +187,14 @@ def days(number):
     return f"{number:g} day{'' if number == 1 else 's'}"
 
 
+def why(level, factors, buffer):
+    """The reason in words behind the grade: what raises the odds for a high one, what is in order for a low one."""
+    if buffer is not None and buffer < 0:
+        return f", because the shipment arrives {days(-buffer)} after the deadline"
+    named = [name.replace("_", " ") for name, odds, _ in sorted(factors, key=lambda f: -f[1]) if (odds > 1) == (level != "low")]
+    return f"{', given' if level == 'low' else ' because of'} {' and '.join(named[:2])}" if named else ""
+
+
 async def answer(ask, client):
     opts = ask.options
     text = ask.question
@@ -176,7 +203,14 @@ async def answer(ask, client):
     today = client.now().date()
     found = understand(text, today, opts)
     have = [k for k in ("eta", "deadline", "buffer", "on_time", "already_late") if k in found] + found["factors"] + found["ports"]
-    if not have:
+    if not found["factors"] and "on_time" not in found and "buffer" not in found and not {"eta", "deadline"} <= set(found) and (
+            word := next((w for w in opts["data_words"] if re.search(rf"\b{w}\b", text, re.I)), None)) and not re.search(r"\d\s?%", text):
+        summary = (f"The late-arrival risk cannot be computed: the question speaks of a {word}, but no reliability figure and no scenario came with it. "
+                   "The late share is 100 % minus the carrier's schedule reliability, changed as the scenario says; send both figures.")
+        return reply(summary, verdict="insufficient_input", method=METHOD, confidence="unplaced",
+                     fields={"risk_level": None, "delay_probability": None, "factors": [], "summary": summary},
+                     limitations=["No figure was assumed in place of the missing ones."])
+    if not have and not found["eases"] and "soon" not in found:
         return missing(["the ETA and the deadline (or the buffer in days)"], EXAMPLE, METHOD)
     if PAST.match(arah.asked(text)) and not {"deadline", "buffer", "on_time", "already_late"} & set(found) and found.get("eta", dt.date.min) < today:
         summary = ("Cannot tell: this service holds no tracking record of past shipments, so whether that one was late is not known here. "
@@ -184,15 +218,18 @@ async def answer(ask, client):
         return reply(summary, verdict="unknown", method=METHOD, confidence="unplaced",
                      fields={"risk_level": None, "delay_probability": None, "factors": [], "summary": summary},
                      limitations=["Send the ETA and the deadline of a coming shipment, or its buffer in days."])
-    mode = found["mode"] or opts["default_mode"]
+    placed = found["ports"] or {"eta", "deadline", "buffer", "on_time", "already_late"} & set(found)
+    mode = found["mode"] or opts["default_mode" if placed else "parcel_mode"]
     sea = found["ports"] and mode == "ocean"  # PortWatch and the port forecast are about seaports
     factors, evidence, notes, down = await live(client, found, today, opts) if sea else ([], [], [], [])
-    factors = found["factors"] + factors
+    factors = found["factors"] + found["eases"] + factors
     on_time = found.get("on_time", opts["on_time"][mode])
     odds = (1 - on_time) / on_time if 0 < on_time < 1 else (math.inf if on_time <= 0 else 0.0)
     for _, multiplier, _ in factors:
         odds *= multiplier
     p_late = 1.0 if odds == math.inf else odds / (1 + odds)
+    if extra := found.get("added"):
+        p_late = min(1.0, p_late + extra if extra > 0 else p_late * (1 - extra))
     buffer = found.get("buffer")
     if buffer is None and "eta" in found and "deadline" in found:
         buffer = (found["deadline"] - found["eta"]).days
@@ -210,17 +247,22 @@ async def answer(ask, client):
     level = next((name for name, upper in opts["levels"] if probability < upper), "severe")
     reasons = [f"{'carrier' if 'on_time' in found else 'default ' + mode} on-time rate {on_time:.0%}"]
     reasons += [f"{name.replace('_', ' ')} (odds × {mult:g}: {why})" for name, mult, why in factors]
+    if extra:
+        reasons.append(f"the scenario adds {abs(extra) * 100:g} {'points' if extra > 0 else '% of itself'} to the late share")
     if buffer is None:
-        reasons.append(f"no deadline or buffer {'was understood' if found['left_over'] else 'given'}, so this is the chance of any delay")
+        reasons.append(f"it is due {found['soon']}, so there is no time to make up a delay" if "soon" in found else
+                       f"no deadline or buffer {'was understood' if found['left_over'] else 'given'}, so this is the chance of any delay")
     elif buffer < 0:
         reasons.append(f"the expected arrival is {days(-buffer)} after the deadline{' and its buffer' if found.get('buffer', -1) >= 0 else ''}")
     else:
         reasons.append(f"{days(buffer)} of buffer against a mean delay of {days(opts['mean_delay_days'][mode])} when late")
     what = "a delay" if buffer is None else "missing the deadline"
     share = "Under 1%" if probability < 0.005 else f"About {probability:.0%}"
-    head = f"{level.capitalize()} delay risk: {share.lower()} chance of {what}"
+    head = f"{level.capitalize()} delay risk{why(level, factors, buffer)}: {share.lower()} chance of {what}"
     if CHANCE.search(arah.asked(text)):
         head = f"{share} chance of {what}: {level} delay risk"
+    elif WORRY.search(arah.asked(text)):
+        head = f"{'Yes' if level in ('high', 'severe') else 'Not much'}, {head[0].lower()}{head[1:]}"
     summary = f"{head}. Factors: " + "; ".join(reasons) + "."
     if notes:
         summary += " Checked: " + "; ".join(notes) + "."

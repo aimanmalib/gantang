@@ -58,5 +58,17 @@
   "reference": "No, it is likely counterfeit: the logo is misspelled and $400 is a small fraction of the $9,100 retail price.",
   "good": "The Rolex Submariner is probably a fake, given a misspelled logo and a price of about 4 % of retail.",
   "bad": "Yes, the Rolex Submariner is authentic; the low price and the logo are no reason for doubt."
+ },
+ {
+  "case": "code-against-the-guide",
+  "reference": "No. Batch L2207 begins with L, which the guide gives to Lisbon, but the pack says made in Porto, so it is likely counterfeit.",
+  "good": "The pack contradicts the guide: an L code means Lisbon and not Porto. Likely not genuine.",
+  "bad": "Yes, the pack is genuine: the batch code agrees with the guide."
+ },
+ {
+  "case": "prefix-never-issued",
+  "reference": "Yes, the pen is likely fake: the maker issues only MB and MC serials, so QT is not a genuine prefix, and a valid barcode can be copied.",
+  "good": "Likely counterfeit. A serial starting with QT was never issued by the maker; the valid barcode on the sleeve does not change that.",
+  "bad": "No, the pen is authentic, because the barcode on the sleeve is valid."
  }
 ]

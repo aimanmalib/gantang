@@ -58,5 +58,17 @@
   "reference": "Not verified: PO-777 was presented from Cyberdyne Systems but the ERP record names Tyrell Corp as vendor.",
   "good": "Not verified: the vendor differs (Cyberdyne Systems vs Tyrell Corp) although PO-777 and $900 match.",
   "bad": "Verified: PO-777 for $900 matches the ERP record."
+ },
+ {
+  "case": "export-over-the-limit",
+  "reference": "Not verified: the header, line extensions and budget headroom pass, but the €9,418.50 total exceeds the approver's €5,000.00 cap, so the approval matrix fails.",
+  "good": "No. LC-PO-2207 fails the approval rule: 9,418.50 is above the 5,000.00 cap of the Head of Purchasing; its arithmetic and headroom are fine.",
+  "bad": "Verified: LC-PO-2207 passes the header, extension, approval and headroom rules."
+ },
+ {
+  "case": "export-in-order",
+  "reference": "Verified: LC-PO-2207 passes all rules: header, both line extensions, the 15,000.00 approval cap and the 20,000.00 headroom.",
+  "good": "Yes, the order clears every test: lines add up to 9,268.50, the total is 9,418.50, under the cap and the free budget.",
+  "bad": "Not verified: LC-PO-2207 fails because its line extensions do not add up."
  }
 ]

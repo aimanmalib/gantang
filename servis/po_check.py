@@ -2,16 +2,17 @@
 import re
 from decimal import Decimal
 
-from teras import arah, pesanan, sisi
+from teras import arah, eksport, patahbaris, pesanan, sisi
 from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("The question is split into the order as presented and the record (ERP, system, file), at words such as 'record', 'system' or 'on file'. From each "
           "side the PO number, vendor, total and status are read, and from the record a budget or approval limit. Verified = the record exists, the PO number "
           "and vendor are the same (legal suffixes such as Inc or Ltd ignored), the totals agree, the record's status is an open one, and the total is "
           "inside the budget and the approval limit. A field given on one side only is named as not compared. In a register the row of the order asked for "
-          "is the record. An order on its own is checked by adding up its lines; ordered, received and billed quantities are compared when all are given.")
+          "is the record. An order on its own is checked by adding up its lines; ordered, received and billed quantities are compared when all are given. An export "
+          "of a system (cells, key=value, JSON) is checked part by part: header, each line, subtotal, total, approval limit and budget headroom.")
 WHY_DISTINCT = "Compares the order with the record field by field and names each mismatch, the budget or limit it breaks, and every field it could not compare."
 EXAMPLE = "Verify PO-4471 from Acme Corp for $12,000. Our ERP record shows PO-4471, vendor Acme Corporation, $12,000, approved."
 PO = re.compile(r"(?<![\w-])(?:(PO[-#]?\s?(?=[\w/-]*\d)[A-Z0-9](?:[\w/-]*[A-Z0-9])?)|(?i:purchase\s+order|P\.O\.|PO)\s*(?i:no\.?|number|num|#|ref)?\s*[:#=]?\s*"
@@ -116,8 +117,40 @@ def worked(ask, text):
                  limitations=["Works on the figures written in the question; it does not look the order up in any system."])
 
 
+def exported(ask, text):
+    """The reply for an order inside an export of a system, each part checked and the failed ones named first; None for any other question."""
+    po, vendor = ask.get("po_number") or next((m[1] or m[2] for m in PO.finditer(text)), None), ask.get("vendor") or None
+    suffixes = set(ask.options["vendor_suffixes"])
+    found = eksport.checked(text, po, vendor, lambda name, data: f" {norm_vendor(name, suffixes)} " in f" {norm_vendor(data, ())} ",
+                            Decimal(str(ask.options["amount_tolerance"])))
+    if not found:
+        return None
+    checks, total = found
+    failed, passed = [check for check in checks if not check[1]], [check for check in checks if check[1]]
+    name = f"purchase order {po}" if po else "the purchase order"
+    if failed:
+        head = f"Not verified: {name} fails on {' and '.join(what for what, _, _ in failed)}: {'; '.join(told for _, _, told in failed)}."
+        head += f" Passed: {'; '.join(f'{what} ({told})' for what, _, told in passed)}." if passed else ""
+    else:
+        head = f"Verified: {name} passes every check: {'; '.join(f'{what} ({told})' for what, _, told in passed)}."
+    return reply(head, verdict="not_verified" if failed else "verified", method=METHOD, confidence="partial",
+                 fields={"po_number": po, "verified": not failed, "status": "mismatch" if failed else "matched", "amount": total, "vendor": vendor},
+                 mismatches=[told for _, _, told in failed], compared=[what for what, _, _ in checks],
+                 checks=[{"check": what, "passed": ok, "detail": told} for what, ok, told in checks],
+                 limitations=["Works on the export written in the question; it does not look the order up in any system.",
+                              "A rule that the export does not state, such as a second signature, is not checked."])
+
+
+def listed(text, po):
+    """{"po", "vendor"} of a record written as a bare list, "On file: A-17, Acme Ltd, USD 900.00"."""
+    m = re.search(rf":\s*((?=[\w/-]*\d)[\w/-]{{4,}}),\s+([^\d$€£;]{{2,80}}?),?\s+{pesanan.CUR}\s?\d", text)
+    return {"po": m[1], "vendor": m[2]} if m and po else {}
+
+
 async def answer(ask, client):
-    opts, text = ask.options, pesanan.rows(ask.question)
+    opts, text = ask.options, pesanan.rows(patahbaris.tables(ask.question))
+    if body := exported(ask, ask.question):
+        return body
     row = pesanan.register(text, ask.get("po_number") or next((m.group() for m in PO.finditer(arah.asked(text))), ""), PO)
     if row == "":
         return reply(f"Not verified: purchase order {ask.get('po_number') or 'asked for'} is not in the list given.", verdict="not_verified",
@@ -135,6 +168,7 @@ async def answer(ask, client):
     plain = without_asked_status(text, opts)
     parts = sisi.split(plain, opts["sides"])
     claim, record = read_side(parts["claim"], opts), read_side(parts["record"], opts)
+    record = listed(parts["record"], ask.get("po_number")) | record
     if plain != text and set(record) <= {"po", "vendor"}:   # "Does our ERP show PO-7 as approved?" names the order, not what the record says
         claim, record = record | claim, {}
     if ask.get("po_number"):

@@ -26,6 +26,8 @@ SIGNATURE = re.compile(r"\bsignature\b(?:\s*\((?:base64|hex)\))?\s*(?:is|=|:)?\s
 LOOSE_SIGNATURE = re.compile(r"\bsignature\b[^\"“”]{0,80}?(?<![\w+/=.-])((?:0x)?[A-Za-z0-9+/_-]{80,}={0,2}|[A-Za-z0-9+/]{60,79}(?=\s+[A-Za-z0-9+/]{16}))(?![\w.])", re.I)
 MORE_LINES = re.compile(r"\s+([A-Za-z0-9+/]{16,}={0,2}|[A-Za-z0-9+/]{1,15}={1,2})(?![\w+/=.:-])")
 RAW_KEY = re.compile(r"\bpublic\s+key\b(?:\s*\((?:hex|ed25519)\))?\s*(?:is|=|:)?\s*[\"'`]?(?:0x)?([0-9a-fA-F]{64})(?![0-9a-fA-F])", re.I)
+MARKED = re.compile(r"<{3,}\s?(.+?)\s?>{3,}|-{3,}\s?BEGIN (?:DOCUMENT|TEXT|MESSAGE)\s?-{3,}\s?(.+?)\s?-{3,}\s?END (?:DOCUMENT|TEXT|MESSAGE)\s?-{3,}", re.S)
+SERIAL = re.compile(r"\bserial(?:\s+(?:number|no\.?))?\W{0,3}(?:0x)?[0-9a-fA-F]{16,40}\b", re.I)   # the number of a certificate is no hash
 CONTENT = [re.compile(rf"\b(?:text|document|content|contents|message|string|file)\b[^\"“'`\n]{{0,40}}{mark}", re.I | re.S)
            for mark in (r'"([^"]+)"', r"“([^”]+)”", r"`([^`]+)`", r"'([^'\n]+)'(?!\w)")]
 # One quoted passage of several words, after a colon or a word for a piece of writing: read as the text only when a hash or a signature comes with it.
@@ -43,6 +45,8 @@ class Check:
 
 def content_of(text):
     """The document text written in quotes after a word such as "document" or "text", exactly as given; None when there is none."""
+    if held := MARKED.search(text):
+        return held[1] or held[2]
     found = [(m.start(), m.group(1)) for pattern in CONTENT if (m := pattern.search(text)) and not HEX.fullmatch(m.group(1).strip())]
     return min(found)[1] if found else None
 
@@ -57,7 +61,7 @@ def passage_of(text):
 
 def claimed_hashes(text):
     """Hashes written in the text, outside keys, certificates, signatures and quoted content."""
-    for pattern in (PEM, JWS, SIGNATURE, RAW_KEY):
+    for pattern in (PEM, JWS, SIGNATURE, RAW_KEY, SERIAL):
         text = pattern.sub(" ", text)
     return list(dict.fromkeys(m.group(1).lower() for m in HEX.finditer(text) if len(m.group(1)) in SIZES))
 
@@ -244,8 +248,9 @@ def link(cert, issuer):
     return None
 
 
-def chain_checks(ders, now):
-    """Each certificate signed by the next one, inside its dates, and whether the chain ends at a root in the Mozilla store."""
+def chain_checks(ders, now, signed=None, given_root=False):
+    """Each certificate signed by the next one, inside its dates, and whether the chain ends at a root in the Mozilla store. With the day of signing the dates
+    are held against that day. `given_root`: the question itself names the last certificate as the trusted root."""
     try:
         chain = [x509.load_der_x509_certificate(der) for der in ders]
     except ValueError:
@@ -253,9 +258,9 @@ def chain_checks(ders, now):
     found = []
     for cert in chain:
         start, end = cert.not_valid_before_utc, cert.not_valid_after_utc
-        inside = start <= now <= end
+        inside = start.date() <= signed <= end.date() if signed else start <= now <= end
         found.append(Check("certificate dates", inside, f"{short(cert.subject)} is valid from {start:%Y-%m-%d} to {end:%Y-%m-%d}"
-                           + ("" if inside else f", which does not include today ({now:%Y-%m-%d})")))
+                           + ("" if inside else f", which does not include {f'the day of signing ({signed})' if signed else f'today ({now:%Y-%m-%d})'}")))
     for cert, issuer in zip(chain, chain[1:], strict=False):
         why = link(cert, issuer)
         found.append(Check("certificate chain", why is None, why or f"{short(cert.subject)} was issued by {short(issuer.subject)}"))
@@ -263,6 +268,8 @@ def chain_checks(ders, now):
     anchor = next((root for root in public_roots() if root == last or (root.subject == last.issuer and link(last, root) is None)), None)
     if anchor:
         found.append(Check("trusted root", True, f"the chain ends at {short(anchor.subject)}, a root in the Mozilla store"))
+    elif given_root and last.subject == last.issuer:
+        found.append(Check("given root", None, f"the chain ends at {short(last.subject)}, the root that the question gives as trusted"))
     else:
         own = last.subject == last.issuer
         found.append(Check("trusted root", None, f"the chain ends at {short(last.subject)}, which is {'self-signed and ' if own else ''}"

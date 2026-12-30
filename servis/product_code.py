@@ -4,17 +4,18 @@ import asyncio
 import re
 from decimal import Decimal
 
-from teras import arah, kodproduk
+from teras import arah, aturankod, kodproduk, petunjuk
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import tokens
 from teras.tetapan import product_codes
 
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 METHOD = (
     "The check digit of every GTIN / UPC / EAN, ISBN, IMEI or VIN in the question is computed again. A number that fails cannot be one its issuer gave out. The first three "
     "digits of a GTIN name the GS1 office that licensed it. Recall notices are searched by that number and by the product name (CPSC; FDA food, drug and device "
-    "reports). Signs the question itself reports, and an asking price under half of the retail price it gives, are weighed and named. A correct number alone "
+    "reports). Signs the question itself reports, and an asking price under half of the retail price it gives, are weighed clause by clause and named; a rule for the maker's "
+    "codes that the question states is applied to the code on the item. A correct number alone "
     "is never called authentic: it can be copied."
 )
 WHY_DISTINCT = "Recomputes the check digit, names the office that issued the number and searches two recall registers, and says plainly that a valid number does not "
@@ -28,6 +29,7 @@ ISSUER = re.compile(r"\bGS1\b|\bprefix\b|\b(?:issued|issuer|issuing|assigned|reg
 MADE = re.compile(r"\b(?:made|manufactured|produced)\s+in\b|\bcountry\s+of\s+(?:origin|manufacture)\b", re.I)
 DIGIT_ASKED = re.compile(r"\b(?:what|which)\b[^?]*\bcheck[- ]?digit\b", re.I)
 QUOTED = re.compile(r"[\"“]([^\"”]{2,80})[\"”]")
+BARCODE_FINE = re.compile(r"\b(?:upc|ean|gtin|bar ?code)\b[^.;?!]{0,40}\b(?:valid|correct|scans|matches)\b|\bvalid (?:upc|ean|gtin|bar ?code)\b", re.I)
 RETAIL = re.compile(r"\b(?:retails?|rrp|msrp|normally|usually|normal price|list price|worth|original(?:ly)?|full price)\b[^.;$€£]{0,30}$", re.I)
 ASKING = re.compile(r"\b(?:for|at|asks?|asking|paid|listed|priced|sells?|selling|sold|offered|costs?|only|price)\b[^.;$€£]{0,30}$", re.I)
 
@@ -203,16 +205,27 @@ def number_answer(codes, question):
     return f"{lead}: {'; '.join(code_text(code) for code, _ in placed)}. The prefix names the office that licensed the number, not the country of make."
 
 
-def verdict_of(codes, bad, ok):
+def verdict_of(codes, bad, ok, firm):
     """(verdict of the specification, authentic, rule for the confidence)."""
     unassigned = any((place := kodproduk.prefix(code)) and not place[1] and not place[2] for code in codes)
     if any(code.ok is False for code in codes):
         return "Likely counterfeit", False, "single"
-    if bad and not ok:
+    if firm or len(bad) > len(ok):
         return "Likely counterfeit", False, "partial"
     if ok and not bad and not unassigned:
         return "Likely authentic", True, "partial"
     return "Inconclusive", None, "partial"
+
+
+def described(question, bad, ok, rule):
+    """The clauses of the question that speak for or against the item and hold none of the phrases found already, and the codes set beside a rule the question states."""
+    signs = [s for s in petunjuk.read(question, rule["evidence"]) if not any(phrase in s.text.lower().replace("’", "'") for phrase in bad + ok)]
+    kept, codes = [], aturankod.judged(question)
+    for sign in signs:
+        if not (codes and aturankod.ONLY.search(sign.text)):
+            kept.append(sign)
+    kept += [petunjuk.Sign(fits, said, not fits) for fits, said in codes]
+    return [s.text for s in kept if not s.good], [s.text for s in kept if s.good], any(s.firm for s in kept if not s.good)
 
 
 async def answer(ask, client):
@@ -221,6 +234,8 @@ async def answer(ask, client):
     codes, _ = kodproduk.codes(text)
     name = product_name(ask, kodproduk.codes(ask.question)[1], rule)
     bad, ok = found_signs(text, rule)
+    more_bad, more_ok, firm = described(ask.question, bad, ok, rule)
+    bad, ok = bad + more_bad, ok + more_ok
     if low := cheap(text, rule):
         bad.append(low)
     if not codes and not name and not bad and not ok:
@@ -228,19 +243,20 @@ async def answer(ask, client):
     about = "" if bad or ok else number_answer(codes, ask.question)
     if about:   # nothing but the number is asked, so no product name is looked up
         name = name if ask.get("product") else ""
-    notices, evidence, down = ([], [], []) if about else await recalls(client, name, codes)
-    verdict, authentic, confidence = verdict_of(codes, bad, ok)
+    skip = about or (bad or ok) and not codes and "recall" not in ask.question.lower()   # with signs to weigh, notices that only share a brand's name say nothing
+    notices, evidence, down = ([], [], []) if skip else await recalls(client, name, codes)
+    verdict, authentic, confidence = verdict_of(codes, bad, ok, firm)
     subject = name or "this product"
     facts = [code_text(code) for code in codes]
     if bad:
-        facts.append(f"warning signs reported: {', '.join(bad)}")
+        facts.append(f"warning signs reported: {'; '.join(bad)}")
     if ok:
-        facts.append(f"good signs reported: {', '.join(ok)}")
+        facts.append(f"good signs reported: {'; '.join(ok)}")
     if not facts:
         facts.append("no number with a check digit and no sign for or against was given; the maker or an authorised dealer has to check the item or its serial number")
-    if authentic is None and any(code.ok for code in codes):
+    if authentic is None and any(code.ok for code in codes) or authentic is False and not codes and BARCODE_FINE.search(ask.question):
         facts.append("a valid number can be copied onto a fake")
-    recall, told = recall_text(notices, down, name, codes, rule["recalls_shown"]), "; ".join(facts) + "."
+    recall, told = "" if skip else recall_text(notices, down, name, codes, rule["recalls_shown"]), "; ".join(facts) + "."
     asked = NUMBER_ASKED.search(ask.question) or VALID.search(ask.question) and not GENUINE.search(ask.question)
     if about:
         sentence, confidence = about, "single"

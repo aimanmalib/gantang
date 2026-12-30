@@ -58,5 +58,17 @@
   "reference": "It cannot be determined from a description whether the diploma is genuine; the document with a hash or signature from its issuer is needed.",
   "good": "Inconclusive: a name and a serial number do not prove that the diploma is genuine. Check it with the issuer, or supply a hash or a signature.",
   "bad": "Yes, the diploma from Example University with serial 1234 is genuine."
+ },
+ {
+  "case": "lines-run-together",
+  "reference": "Yes, the release order is authentic and unaltered: its SHA-256 hash equals the sealed one.",
+  "good": "The text is unaltered, because its SHA-256 hash is the sealed value.",
+  "bad": "No, the release order was altered: its SHA-256 hash differs from the sealed one."
+ },
+ {
+  "case": "lines-run-together-changed",
+  "reference": "No, the text was altered: its SHA-256 hash is not the sealed one.",
+  "good": "The release order is not authentic, since its hash differs from the sealed SHA-256.",
+  "bad": "Yes, the text is unaltered: its SHA-256 hash equals the sealed one."
  }
 ]

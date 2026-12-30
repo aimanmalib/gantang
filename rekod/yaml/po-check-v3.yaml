@@ -1,0 +1,141 @@
+version: '1'
+kind: miner
+slug: gantang-po-check
+name: Gantang po-check
+description: 'Order as presented compared with the record or its row in a register: PO number, vendor (legal suffixes ignored), total, status, budget, approval limit; line items added up; ordered, received and billed quantities compared; an export checked by header, lines, totals, limit and headroom. Compares the order with the record field by field and names each mismatch, the budget or limit it breaks, and every field it could not compare. Sources: figures and names written in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/po-check
+  external_path: /m/po-check
+  method: GET
+  description: 'The question is split into the order as presented and the record (ERP, system, file), at words such as ''record'', ''system'' or ''on file''. From each side the PO number, vendor, total and status are read, and from the record a budget or approval limit. Verified = the record exists, the PO number and vendor are the same (legal suffixes such as Inc or Ltd ignored), the totals agree, the record''s status is an open one, and the total is inside the budget and the approval limit. A field given on one side only is named as not compared. In a register the row of the order asked for is the record. An order on its own is checked by adding up its lines; ordered, received and billed quantities are compared when all are given. An export of a system (cells, key=value, JSON) is checked part by part: header, each line, subtotal, total, approval limit and budget headroom.'
+  intents:
+  - PURCHASE_ORDER_VERIFY_GENERAL
+  params:
+    query:
+      required:
+      - name: po_number
+        type: string
+        intents:
+        - '*'
+        description: Purchase order number
+      - name: vendor
+        type: string
+        intents:
+        - '*'
+        description: Vendor
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - po_number
+  - vendor
+  properties:
+    po_number:
+      type: string
+      description: Purchase order number
+    vendor:
+      type: string
+      description: Vendor
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    po_number:
+      type: string
+      description: The purchase order number
+    verified:
+      type: boolean
+      description: Whether the purchase order exists and matches
+    status:
+      type: string
+      description: Purchase order status
+    amount:
+      type: number
+      description: Purchase order total
+    vendor:
+      type: string
+      description: Vendor on the purchase order
+intent_mapping:
+  PURCHASE_ORDER_VERIFY_GENERAL:
+    endpoint: /m/po-check
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      po_number:
+        from: po_number
+      vendor:
+        from: vendor
+    output:
+      po_number:
+        path: po_number
+      verified:
+        path: verified
+      status:
+        path: status
+      amount:
+        path: amount
+      vendor:
+        path: vendor
+semantics:
+  supported_intents:
+  - PURCHASE_ORDER_VERIFY_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

@@ -1,20 +1,23 @@
 """Document authenticity from what can be computed: hashes, signatures and certificate chains."""
+import asyncio
 import base64
 import hashlib
 import re
 
 import httpx
 
-from teras import meterai, tarikh
+from teras import meterai, patahbaris, petunjuk, tarikbalik, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.pagar import Blocked
 from teras.tetapan import limits
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 METHOD = ("Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key "
-          "given (RSA, ECDSA, Ed25519, or a signed token), and each certificate with the one that issued it, its dates and the Mozilla root store. One failed check = not "
-          "authentic. Nothing is judged from wording or looks.")
+          "given (RSA, ECDSA, Ed25519, or a signed token), and each certificate with the one that issued it, its dates and the Mozilla root store; a "
+          "revocation the question reports is set beside the "
+          "date of signing. Line breaks that were lost on the way are put back when that makes the hash or signature fit. One failed check = not authentic. With nothing to "
+          "compute, the findings the question reports are weighed and named.")
 WHY_DISTINCT = "Recomputes the hash or signature and shows the value, so the verdict can be repeated with openssl; it says inconclusive when there is nothing to compute."
 EXAMPLE = 'Is the document "hello" authentic? Its SHA-256 is 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
 LINK = re.compile(r"https?://[^\s\"'<>`]+", re.I)
@@ -23,6 +26,7 @@ DATED = re.compile(r"\b(?:dated|signed on|notari[sz]ed on|issued on)\s+", re.I)
 LAPSED_YEAR = re.compile(r"\b(commission|certificate|licen[cs]e)\s+(?:had\s+|has\s+)?expired\s+in\s+(\d{4})\b", re.I)
 SIGNED_YEAR = re.compile(r"\b(?:signed|dated|notari[sz]ed|issued)\s+in\s+(\d{4})\b", re.I)
 REPORTS = re.compile(r"\b(?:if|when|because|since|given|although|though|where|whose|that|with|but)\b")
+GIVEN_ROOT = re.compile(r"\b(?:trusted|trust|our|corporate|pinned)\s+(?:\w+\s+){0,2}?(?:root|anchor)", re.I)
 WORDS = re.compile(r"[^\W\d_]{2,}")
 
 
@@ -85,6 +89,11 @@ def stated(text, rule):
     return None
 
 
+def withdrawn(checks):
+    """The signature fits and yet the document cannot be relied on, because the certificate was withdrawn."""
+    return any(c.what == "signature" and c.ok for c in checks) and [c.what for c in checks if c.ok is False] == ["revocation"]
+
+
 def summed_up(checks):
     """(verdict of the specification, authentic, rule for the confidence)."""
     if any(check.ok is False for check in checks):
@@ -96,6 +105,32 @@ def summed_up(checks):
     if strong or any(check.what in ("certificate chain", "trusted root") for check in good):
         return "Likely authentic", True, "single"
     return "Inconclusive", None, "partial"
+
+
+def with_breaks(data, claimed, signature, key, subject, most):
+    """(bytes, subject) of a quoted text whose lost line breaks are put back, when only then the claimed hash or the signature fits."""
+    def fits(raw):
+        return any(hashlib.new(kind, raw).hexdigest() == digest for digest in claimed for kind in meterai.SIZES[len(digest)]) or bool(
+            signature and key and meterai.signed_by(key, signature, raw))
+    if not claimed and not (signature and key):
+        return data, subject
+    held = patahbaris.restored(data.decode(), fits, most["hash"] if claimed else most["signature"])
+    if held is None or held.encode() == data:
+        return data, subject
+    return held.encode(), f"{subject.split(' (')[0]} ({len(held.encode())} bytes, with its {held.count(chr(10))} lost line break{'s' * (held.count(chr(10)) > 1)} put back)"
+
+
+def reported(text, rule):
+    """(verdict, authentic, sentence, checks) from the findings the question describes, or None."""
+    signs = petunjuk.read(text, rule)
+    authentic = petunjuk.weighed(signs)
+    if authentic is None:
+        return None
+    bad, good = "; ".join(s.text for s in signs if not s.good), "; ".join(s.text for s in signs if s.good)
+    lead = "Yes, likely authentic" if authentic else "No, likely forged or altered: it is not genuine and unaltered as it stands"
+    told = f"{lead}. The question reports: {good if authentic else bad}." + (f" In its favour: {good}." if good and not authentic else "")
+    return ("Likely authentic" if authentic else "Likely forged", authentic, f"{told} This rests on that report; nothing was given to recompute it.",
+            [meterai.Check("reported finding", s.good, s.text) for s in signs])
 
 
 async def answer(ask, client):
@@ -121,6 +156,8 @@ async def answer(ask, client):
         data, subject = given.encode(), f"the text in the document parameter ({len(given.encode())} bytes)"
     else:
         data, subject = None, "the document"
+    if data is not None and not evidence:
+        data, subject = await asyncio.to_thread(with_breaks, data, claimed, signature, key, subject, ask.options["breaks_most"])
     if data is not None:
         checks += [meterai.hash_check(data, digest, text) for digest in claimed]
     elif len(claimed) > 1 and len(claimed[0]) == len(claimed[1]):
@@ -130,8 +167,9 @@ async def answer(ask, client):
         notes.append("The hashes were compared as given; the file itself was not hashed.")
     chain = []
     if "CERTIFICATE" in found:
-        more, chain = meterai.chain_checks(found["CERTIFICATE"], client.now())
-        checks += more
+        signing = tarikbalik.read(meterai.PEM.sub(" ", text), client.now().date())
+        more, chain = meterai.chain_checks(found["CERTIFICATE"], client.now(), signing.signed, bool(GIVEN_ROOT.search(meterai.PEM.sub(" ", text))))
+        checks += more + signing.checks
     if "BROKEN" in found:
         checks.append(meterai.Check("key or certificate", False, "a PEM block is damaged and cannot be decoded"))
     checks += [check for check in (meterai.signature_check(text, data, key), meterai.jws_check(text, key)) if check]
@@ -140,6 +178,10 @@ async def answer(ask, client):
         done = "; ".join(check.detail.rstrip(".") for check in sorted(checks, key=lambda c: (c.ok is not False, c.ok is None)))
         lead = {True: f"Yes, {subject} is {verdict.lower()}", False: f"No, {subject} is not authentic ({verdict.lower()})", None: f"Inconclusive for {subject}"}[authentic]
         answer_text = f"{lead}: {done}."
+        if withdrawn(checks):
+            rest = "; ".join(c.detail.rstrip(".") for c in checks if c.what not in ("revocation", "signature"))
+            answer_text = (f"No, do not rely on {subject}: {next(c.detail for c in checks if c.what == 'revocation')}. The signature itself does verify with the key given, "
+                           f"but whoever took the key could have made it. Also checked: {rest}.")
     elif data is not None:
         digest = hashlib.sha256(data).hexdigest()
         wanted = next((kind for kind, title in meterai.TITLES.items() if re.search(rf"\bwhat\b[^?]{{0,60}}\b{title.replace('-', '[- ]?')}\b", question, re.I)), None)
@@ -153,6 +195,9 @@ async def answer(ask, client):
         authentic, verdict = False, "Likely forged"
         answer_text = f"No, not valid as it stands and likely forged: {late}. This rests on the dates in the question."
         checks.append(meterai.Check("dates", False, late))
+    elif weighed := reported(text, ask.options["evidence"]):
+        verdict, authentic, answer_text, more = weighed
+        checks += more
     elif report := stated(text, ask.options["stated"]):
         phrase, authentic = report
         verdict = "Likely authentic" if authentic else "Likely forged"
