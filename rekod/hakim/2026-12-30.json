@@ -220,6 +220,346 @@
      "bad": -4.6277
     }
    ]
+  },
+  {
+   "service": "product-code",
+   "judge": "adapter 1049",
+   "adapter_hash": "0e4504d72ead88f90b794f2fd5a1a4bbb49c9e89b8e2ffe5641f00cee903917f",
+   "answers_sha256": "337bb4e8bec8db98c3fea101f242cf915ecb19851f894c39af45c0590454b055",
+   "load_s": 6.8,
+   "seconds_per_text": 1.2,
+   "cases": 12,
+   "passed": 10,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "recalled-candy",
+     "ours": -2.7874,
+     "good": 7.5181,
+     "bad": -12.9534
+    },
+    {
+     "case": "wrong-ean",
+     "ours": 10.573,
+     "good": 10.3428,
+     "bad": -13.4718
+    },
+    {
+     "case": "right-ean-stabilo",
+     "ours": 7.1021,
+     "good": -9.3586,
+     "bad": -13.4447
+    },
+    {
+     "case": "isbn-10",
+     "ours": -10.7403,
+     "good": -9.332,
+     "bad": -13.3216
+    },
+    {
+     "case": "isbn-10-x",
+     "ours": -13.0142,
+     "good": 9.8867,
+     "bad": -13.1063
+    },
+    {
+     "case": "isbn-13-wrong",
+     "ours": 7.9484,
+     "good": 9.0735,
+     "bad": -13.3062
+    },
+    {
+     "case": "imei-wrong",
+     "ours": 10.492,
+     "good": 10.1853,
+     "bad": -13.122
+    },
+    {
+     "case": "vin-good",
+     "ours": 0.4553,
+     "good": 6.6649,
+     "bad": -13.1394
+    },
+    {
+     "case": "vin-wrong",
+     "ours": 10.1573,
+     "good": 9.2317,
+     "bad": -13.4102
+    },
+    {
+     "case": "cheap-and-misspelled",
+     "ours": 9.7526,
+     "good": 0.596,
+     "bad": -12.9749
+    },
+    {
+     "case": "code-against-the-guide",
+     "ours": 10.4404,
+     "good": 9.807,
+     "bad": -13.099
+    },
+    {
+     "case": "prefix-never-issued",
+     "ours": 10.3975,
+     "good": 5.3425,
+     "bad": -13.1165
+    }
+   ]
+  },
+  {
+   "service": "shipment-delay",
+   "judge": "adapter 1641",
+   "adapter_hash": "8ab87d6490b0ca483c1851d779094f3fcf1482b1245b9a6dbef113a95996ddb8",
+   "answers_sha256": "f91efc6d575c8d55700a1b5378daeb59ff75d046f07899f691a402af923e9ed5",
+   "load_s": 6.8,
+   "seconds_per_text": 1.16,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "rotterdam-carrier-rate",
+     "ours": 0.9126,
+     "good": -2.8269,
+     "bad": -5.0513
+    },
+    {
+     "case": "air-eta-after-deadline",
+     "ours": 5.5872,
+     "good": 4.9492,
+     "bad": -6.5054
+    },
+    {
+     "case": "truck-customs",
+     "ours": 4.8867,
+     "good": 4.6815,
+     "bad": -5.818
+    },
+    {
+     "case": "los-angeles-peak-season",
+     "ours": 1.5717,
+     "good": 1.8066,
+     "bad": -5.7177
+    },
+    {
+     "case": "no-deadline",
+     "ours": 5.4257,
+     "good": 4.9313,
+     "bad": -6.5135
+    },
+    {
+     "case": "param-only",
+     "ours": 2.8149,
+     "good": 5.5534,
+     "bad": -6.4075
+    },
+    {
+     "case": "already-late",
+     "ours": -2.6001,
+     "good": 0.242,
+     "bad": -6.4425
+    },
+    {
+     "case": "rail-holiday",
+     "ours": 5.4684,
+     "good": 3.7306,
+     "bad": -5.7533
+    },
+    {
+     "case": "negated-factors",
+     "ours": 1.9475,
+     "good": 4.4851,
+     "bad": -6.2508
+    },
+    {
+     "case": "singapore-transshipment",
+     "ours": 4.2668,
+     "good": -2.4484,
+     "bad": -3.9633
+    },
+    {
+     "case": "calm-feeder",
+     "ours": 0.2359,
+     "good": 6.1138,
+     "bad": -6.0239
+    },
+    {
+     "case": "barge-low-water",
+     "ours": -1.3978,
+     "good": 5.5691,
+     "bad": -6.4946
+    }
+   ]
+  },
+  {
+   "service": "po-check",
+   "judge": "adapter 1480",
+   "adapter_hash": "91600426f64f8be97db802259160379029a4c2617af2549af716bb9935ec114c",
+   "answers_sha256": "af6fe69fa0d0b7c24175584641d8b6f180f2e49f42ffc6ed78f3e957a33128a1",
+   "load_s": 6.8,
+   "seconds_per_text": 1.91,
+   "cases": 12,
+   "passed": 10,
+   "good_above_bad": 11,
+   "rows": [
+    {
+     "case": "erp-match",
+     "ours": 9.2965,
+     "good": 7.5243,
+     "bad": -5.3639
+    },
+    {
+     "case": "total-differs",
+     "ours": 3.6124,
+     "good": 1.0632,
+     "bad": -2.206
+    },
+    {
+     "case": "no-record",
+     "ours": -0.6811,
+     "good": 0.7688,
+     "bad": -2.1182
+    },
+    {
+     "case": "over-budget",
+     "ours": 3.4333,
+     "good": 2.6275,
+     "bad": -11.6227
+    },
+    {
+     "case": "cancelled",
+     "ours": -6.8399,
+     "good": -12.7235,
+     "bad": -12.5942
+    },
+    {
+     "case": "digits-swapped",
+     "ours": -1.6449,
+     "good": 3.7518,
+     "bad": 3.3137
+    },
+    {
+     "case": "not-approved",
+     "ours": 1.9772,
+     "good": -1.9645,
+     "bad": -10.3509
+    },
+    {
+     "case": "over-limit",
+     "ours": 9.6061,
+     "good": 6.2687,
+     "bad": 1.4329
+    },
+    {
+     "case": "suffix-and-case",
+     "ours": 6.4519,
+     "good": 2.7173,
+     "bad": -1.7294
+    },
+    {
+     "case": "vendor-differs",
+     "ours": 4.8617,
+     "good": 2.6353,
+     "bad": -1.4541
+    },
+    {
+     "case": "export-over-the-limit",
+     "ours": 4.5839,
+     "good": 5.7367,
+     "bad": -6.4398
+    },
+    {
+     "case": "export-in-order",
+     "ours": 1.7326,
+     "good": -6.2247,
+     "bad": -12.8904
+    }
+   ]
+  },
+  {
+   "service": "document-seal",
+   "judge": "adapter 1528",
+   "adapter_hash": "7c8600c496c892913c89f4cb46bb2a0d9c4cf907453ece4a3a2eab50a645d1d9",
+   "answers_sha256": "092a30aba67dc4f405e4e19f18af011eb88d5011cc3d82a3006b6102a2978c13",
+   "load_s": 7.3,
+   "seconds_per_text": 2.38,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "sha256-match",
+     "ours": 0.5451,
+     "good": 2.1457,
+     "bad": -13.6074
+    },
+    {
+     "case": "sha256-one-space",
+     "ours": -2.6641,
+     "good": -8.187,
+     "bad": -13.1163
+    },
+    {
+     "case": "param-and-hash",
+     "ours": -7.7499,
+     "good": -7.4272,
+     "bad": -13.6456
+    },
+    {
+     "case": "sha512",
+     "ours": 1.2331,
+     "good": 5.6322,
+     "bad": -12.8209
+    },
+    {
+     "case": "ed25519-valid",
+     "ours": -8.978,
+     "good": -3.1616,
+     "bad": -13.4719
+    },
+    {
+     "case": "ed25519-amount-changed",
+     "ours": -4.6189,
+     "good": -4.353,
+     "bad": -9.6441
+    },
+    {
+     "case": "rsa-valid",
+     "ours": -6.8737,
+     "good": -3.7937,
+     "bad": -13.4125
+    },
+    {
+     "case": "ecdsa-valid",
+     "ours": -6.4448,
+     "good": -3.1456,
+     "bad": -13.1443
+    },
+    {
+     "case": "two-hashes-differ",
+     "ours": 2.5596,
+     "good": -7.9536,
+     "bad": -9.1934
+    },
+    {
+     "case": "description-only",
+     "ours": 10.2761,
+     "good": 10.3548,
+     "bad": -10.9759
+    },
+    {
+     "case": "lines-run-together",
+     "ours": -1.7398,
+     "good": -6.5995,
+     "bad": -12.2949
+    },
+    {
+     "case": "lines-run-together-changed",
+     "ours": -6.4839,
+     "good": -8.1484,
+     "bad": -11.9959
+    }
+   ]
   }
  ]
 }
