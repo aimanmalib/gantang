@@ -12,5 +12,7 @@
  {"id": "no-such-pool", "edge": true, "params": {"project": "lido", "symbol": "USDC", "chain": "Ethereum"}, "verdict": "not_found"},
  {"id": "nothing-named", "edge": true, "params": {"question": "What is a good yield?"}, "verdict": "insufficient_input"},
  {"id": "past-day", "params": {"question": "What was the supply APY for USDC on Aave V3 Ethereum on 1 December 2026?"}, "chart": "aa70268e-4b52-42bf-a116-608b370f9501", "day": "2026-12-01", "expected": {"supply_apy": 378.3}},
- {"id": "day-before-the-history", "params": {"question": "What was the supply APY for USDC on Aave V3 Ethereum on 1 December 2020?"}, "edge": true, "verdict": "not_found"}
+ {"id": "day-before-the-history", "params": {"question": "What was the supply APY for USDC on Aave V3 Ethereum on 1 December 2020?"}, "edge": true, "verdict": "not_found"},
+ {"id": "apr-compounded", "edge": true, "params": {"question": "What APY is an APR of 7.3% compounded monthly?"}, "apr": ["7.3", 12], "expected": {"supply_apy": 754.93}},
+ {"id": "two-days", "params": {"question": "Compare the supply APY for USDC on Aave V3 Ethereum on 30 November 2026 and 2 December 2026."}, "chart": "aa70268e-4b52-42bf-a116-608b370f9501", "days": ["2026-11-30", "2026-12-02"], "expected": {"supply_apy": 364.21, "difference_bps": 64.91}}
 ]

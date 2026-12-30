@@ -341,7 +341,7 @@ servis:
       not_symbols: [APY, APR, TVL, DEFI, DeFi, USD, DEX, API, LP]
       wrapped: {USDT: USDT0, ETH: WETH, BTC: WBTC, BNB: WBNB, POL: WPOL, AVAX: WAVAX, MATIC: WMATIC}
       chains: {optimism: OP Mainnet, bnb chain: BSC, binance smart chain: BSC, bnb: BSC, arbitrum one: Arbitrum, mainnet: Ethereum, polygon pos: Polygon}
-    compute: "base yield and reward yield of the pool apart, in basis points, with its size, its 30-day mean and the other pools that fit"
+    compute: "base yield and reward yield of the pool apart and together, in basis points, with its size, its 30-day mean and the other pools that fit; pools side by side; a stated APR compounded"
     sources: "DefiLlama open API"
   - name: text-overlap
     module: text_overlap
@@ -920,10 +920,11 @@ servis:
       halving_interval: 210000
       subsidy_now_btc: "3.125"   # since block 840,000; the next halving is at 1,050,000
       first_subsidy_sats: 5000000000
+      price_within_s: 7200       # a BTC price further from the block than this is not the price of its hour: the second source is asked
       block_words: '\b(?:block|height|block height)\s*(?:#|no\.?|number)?\s*(\d[\d,]{0,9})\b'
       topic_words: '\bhash ?price\b|\b(?:mining|miner)s? (?:revenue|income|earnings|reward)'   # without a height, only such a question is given the newest block
-    compute: "hashprice = coinbase outputs of the block (subsidy + fees, sats) x 86,400 x 10^15 / (difficulty x 2^32): sats one PH/s earns in a day at that block's reward and difficulty; implied hashrate = difficulty x 2^32 / 600; USD at the BTC price of the block's hour"
-    sources: "mempool.space Esplora API (Blockstream Esplora as fallback); mempool.space historical BTC price"
+    compute: "hashprice = coinbase outputs of the block (subsidy + fees, sats) x 86,400 x 10^15 / (difficulty x 2^32): sats one PH/s earns in a day at that block's reward and difficulty; implied hashrate = difficulty x 2^32 / 600; between two blocks, the effect of difficulty alone; USD at the BTC price of the block's hour"
+    sources: "mempool.space Esplora API (Blockstream Esplora as fallback); mempool.space historical BTC price, else DefiLlama's"
   - name: wallet-balance
     module: wallet_balance
     slug: gantang-wallet-balance
@@ -1113,7 +1114,7 @@ servis:
     options:
       tokens_max: 6        # token contracts read per transaction
       not_tokens: [UTC, GMT, EST, EDT, CET, PST, GWEI, USD, JAN, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC, NFT, NFTS]   # capitals after a number that name no token
-    compute: "status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount and token compared with them"
+    compute: "status bit, block, confirmations = head - block + 1, fee = gasUsed x effectiveGasPrice (+ l1Fee), ERC-20 Transfer events / 10^decimals; claimed sender, receiver, amount, token and block compared with them"
     sources: "public RPC of Ethereum, Polygon, Base, Arbitrum and eleven further chains"
   - name: endpoint-health
     module: endpoint_health

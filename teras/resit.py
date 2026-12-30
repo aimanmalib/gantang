@@ -31,6 +31,10 @@ class Found:
     when: dt.datetime | None = None
     fee: Decimal | None = None
     gas: int | None = None
+    gas_limit: int | None = None
+    gas_price: int | None = None      # wei
+    l1_fee: Decimal | None = None     # part of `fee`: what a rollup pays for its data on Ethereum
+    nonce: int | None = None
     moves: list = field(default_factory=list)
     created: str | None = None
     more_tokens: int = 0
@@ -87,10 +91,13 @@ async def look(client, chain, tx_hash, most):
     if not receipt:
         raise SourceDown(f"the {lalu.label(chain)} RPC gave the transaction without its receipt")
     number, good = int(sent["blockNumber"], 16), receipt.get("status") != "0x0"
-    fee = int(receipt["gasUsed"], 16) * int(receipt.get("effectiveGasPrice") or sent["gasPrice"], 16) + int(receipt.get("l1Fee") or "0x0", 16)
+    price, data = int(receipt.get("effectiveGasPrice") or sent["gasPrice"], 16), int(receipt.get("l1Fee") or "0x0", 16)
+    fee = int(receipt["gasUsed"], 16) * price + data
     moves, left = await token_moves(client, chain, receipt.get("logs"), most) if receipt.get("logs") else ([], 0)
     if value and good:
         moves.insert(0, Move(native, value, parties["sender"], parties["receiver"]))
     return Found(chain, "confirmed" if good else "reverted", evidence=reading.evidence(block=number), block=number, confirmations=max(head - number + 1, 1),
                  when=dt.datetime.fromtimestamp(int(block["timestamp"], 16), dt.UTC) if block else None, fee=Decimal(fee).scaleb(-18), moves=moves,
-                 gas=int(receipt["gasUsed"], 16), created=(receipt.get("contractAddress") or None), more_tokens=left, status_known="status" in receipt, **parties)
+                 gas=int(receipt["gasUsed"], 16), gas_price=price, l1_fee=Decimal(data).scaleb(-18) if data else None,
+                 gas_limit=int(sent["gas"], 16) if sent.get("gas") else None, nonce=int(sent["nonce"], 16) if sent.get("nonce") else None,
+                 created=(receipt.get("contractAddress") or None), more_tokens=left, status_known="status" in receipt, **parties)

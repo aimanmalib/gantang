@@ -643,7 +643,7 @@ def test_a_line_that_is_shut_is_not_said_to_be_working():
 def test_every_chain_named_is_searched():
     question = f"Was {TX} on Base or Arbitrum?"
     assert ask("tx-receipt", question, Chain(chains=("base",)))["chain"] == "base" and ask("tx-receipt", question, Chain(chains=("arbitrum",)))["chain"] == "arbitrum"
-    assert ask("tx-receipt", question, Chain())["answer"] == "No, transaction 0xa1a1…a1a1 does not exist on Arbitrum, Base."
+    assert ask("tx-receipt", question, Chain())["answer"] == "No, transaction 0xa1a1…a1a1 does not exist on Base, Arbitrum."
 
 
 def test_the_parts_of_a_total_stand_beside_the_answer():

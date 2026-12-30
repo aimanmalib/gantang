@@ -122,7 +122,7 @@ def receipt_text(recording, case):
     if "tx_hash_read" in case:
         for key, row in recording["http"].items():
             if key.startswith("POST ") and "eth_getTransactionReceipt" in key and case["tx_hash_read"] in key and (held := json.loads(row["body"]).get("result")):
-                fee = int(held["gasUsed"], 16) * int(held["effectiveGasPrice"], 16)
+                fee = int(held["gasUsed"], 16) * int(held["effectiveGasPrice"], 16) + int(held.get("l1Fee") or "0x0", 16)
                 return {"block_number": int(held["blockNumber"], 16), "fee_native": float(Fraction(fee, 10**18))}
     block, gas, price = (int(part, 16) for part in case["quoted"])
     return {"block_number": block, "fee_native": float(Fraction(gas * price, 10**18))}
@@ -161,6 +161,17 @@ def old_rate(recording, case):
     return {"supply_apy": float(round(Fraction(str(last["apyBase"])) * 100, 2))}
 
 
+def yield_figures(recording, case):
+    """A stated APR compounded in whole numbers, or the last readings of two days, percent x 100, and their difference."""
+    if "apr" in case:
+        rate, times = Fraction(case["apr"][0]) / 100, case["apr"][1]
+        return {"supply_apy": float(round(((1 + rate / times) ** times - 1) * 10000, 2))}
+    if "days" not in case:
+        return old_rate(recording, case)
+    first, last = (old_rate(recording, case | {"day": day})["supply_apy"] for day in case["days"])
+    return {"supply_apy": last, "difference_bps": round(last - first, 2)}
+
+
 def old_sky(recording, case):
     """Highest and lowest hour, and the sum of the precipitation, of the recorded table for the days of the case."""
     table = next(json.loads(held["body"])["hourly"] for key, held in recording["http"].items()
@@ -183,7 +194,8 @@ def by_facts(_, case):
 
 
 NEW = {"wash-trading": (("facts",), by_facts),
-       "paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool), "defi-yield": (("chart",), old_rate), "weather": (("first",), old_sky),
+       "paper-search": (("title",), found_by_title), "depth-slippage": (("past",), old_pool),
+       "defi-yield": (("chart", "apr"), yield_figures), "weather": (("first",), old_sky),
        "token-supply": (("past",), past_supply), "reserve-ratio": (("past", "stated", "raw"), reserve), "return-window": (("terms",), days_used),
        "tx-receipt": (("quoted", "tx_hash_read"), receipt_text), "delivery-window": (("terms",), weekdays_taken),
        "gas-fee": (("past", "sum", "wei"), fee), "wallet-balance": (("past", "raw", "bitcoin", "tron", "solana_token"), balance), "tvl": (("history",), past_value),

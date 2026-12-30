@@ -437,6 +437,10 @@ sources:
     url: https://mempool.space/api/blocks/tip/height
     fallback: [https://blockstream.info/api/blocks/tip/height]
     cache_s: 60
+  block-by-time:   # hashprice: the last block up to a moment, for a day without a height
+    label: mempool.space Bitcoin block explorer API (block by time)
+    url: https://mempool.space/api/v1/mining/blocks/timestamp
+    cache_s: 3600
   btc-price:
     label: mempool.space historical BTC price
     url: https://mempool.space/api/v1/historical-price

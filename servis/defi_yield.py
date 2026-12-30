@@ -1,23 +1,35 @@
 """Supply yield of a DeFi pool: base yield and reward yield apart, in basis points, with the size of the pool."""
 
+import datetime as dt
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from teras import kolam, lalu
+from teras import hasil, kolam, lalu
 from teras.arah import STARTS, compared
 from teras.balasan import missing, reply
 
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 METHOD = (
     "The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY "
     "(paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only "
-    "rewards is given by its rewards, and that is said. For a past day, the last reading of that day in the pool's daily history at DefiLlama is given."
+    "rewards is given by its rewards, and that is said; when the question asks for the APY as a whole, the whole is given first and its parts after it. Pools set side by "
+    "side are each read and their difference given. An APR stated in the question is compounded as it says: "
+    "(1 + r / n)^n - 1. For a past day, the last reading of that day in the pool's daily "
+    "history at DefiLlama is given."
 )
 WHY_DISTINCT = "Separates the base yield from the reward tokens, gives the pool's size and 30-day mean next to the rate, and names every other pool that fits the question."
 EXAMPLE = "What is the current supply APY of the aave-v3 USDC pool on Ethereum?"
 POOL_ID = re.compile(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b")
 BEST = re.compile(r"\b(?:best|highest|top|most|maximum|max)\b", re.I)
 BORROW = re.compile(r"\bborrow(?:ing)?\s+(?:rate|apy|apr|cost|interest)\b", re.I)
+
+
+PARTS = re.compile(r"\b(?:base\s+(?:supply|apy|apr|yield|rate)|supply\w*|lend\w*|deposit\w*|organic|reward\w*|borrow\w*)\b", re.I)   # a part is meant, not the whole
+MEAN = re.compile(r"\b(?:average|mean|avg)\b", re.I)
+MONTH = re.compile(r"\b(?:30[- ]?days?|thirty days|month\w*)\b", re.I)
+PERCENT = re.compile(r"%|\bpercent\w*\b", re.I)
+POINTS = re.compile(r"\b(?:basis points?|bps)\b", re.I)
+SIZE = re.compile(r"\b(?:TVL|size|total value locked|how (?:big|large))\b", re.I)
 
 
 def points(percent):
@@ -45,6 +57,14 @@ def wanted(ask, pools, rule):
     project = kolam.projects(ask.get("project") or text, pools, rule["projects"], bool(ask.get("project")))
     asset = [symbol] if symbol else kolam.symbols(without(text, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"]))
     return {"project": set(project), "symbol": set(asset), "chain": kolam.chains(chain or text, pools, rule["chains"])}
+
+
+def reads(rule):
+    """A reader of one part of a question: the ids it names, by kind."""
+    def read(part, pools):
+        return {"project": set(kolam.projects(part, pools, rule["projects"], False)), "chain": kolam.chains(part, pools, rule["chains"]),
+                "symbol": set(kolam.symbols(without(part, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"])))}
+    return read
 
 
 def without(text, names):
@@ -75,14 +95,57 @@ def fitting(pools, want, rule):
     ]
 
 
-def rate_text(pool):
-    if pool.base is None and pool.reward:
-        return f"{points(pool.reward):,f} basis points ({percent(pool.reward)} APY), all of it paid in reward tokens"
-    text = f"{points(pool.base or 0):,f} basis points ({percent(pool.base or 0)} APY)"
-    return text + (f", plus {percent(pool.reward)} in reward tokens ({percent(pool.total)} together)" if pool.reward else "")
+def is_whole(pool, question):
+    """True when the figure to give first is base and rewards together: the APY is asked without naming a part, or nothing but rewards is paid."""
+    return bool(pool.reward) and (not pool.base or (bool(question) and not PARTS.search(question)))
 
 
-async def was(client, pool, past, notes):
+def figure_of(pool, question):
+    return pool.total if is_whole(pool, question) else pool.base or 0
+
+
+def rate_text(pool, question=""):
+    rate = figure_of(pool, question)
+    text = f"{points(rate):,f} basis points ({percent(rate)} APY)"
+    if PERCENT.search(question) and not POINTS.search(question):
+        text = f"{percent(rate)} ({points(rate):,f} basis points)"
+    if not is_whole(pool, question):
+        return text + (f", plus {percent(pool.reward)} in reward tokens ({percent(pool.total)} together)" if pool.reward else "")
+    return text + (f": {percent(pool.base)} base plus {percent(pool.reward)} in reward tokens" if pool.base else ", all of it paid in reward tokens")
+
+
+def side_by_side(pools, question, read, evidence):
+    """Two or more pools the question compares, the one that pays most first."""
+    ranked = sorted(pools, key=lambda pool: -figure_of(pool, question))
+    first, last = ranked[0], ranked[-1]
+    rows = "; ".join(f"the {called(pool)} pays {rate_text(pool, question)}" for pool in ranked)
+    gap = points(figure_of(first, question)) - points(figure_of(last, question))
+    word = "whole" if is_whole(first, question) else "supply"
+    text = f"The {called(first)} pays the highest {word} APY, {gap:,f} basis points more than the {called(last)}: {rows}, {read}."
+    return reply(text, value=points(figure_of(first, question)), unit="basis points", method=METHOD, confidence="single",
+                 fields={"supply_apy": points(first.base or first.total)},
+                 difference_bps=gap, compared=[{"project": pool.project, "symbol": pool.symbol, "chain": pool.chain, "base_apy_pct": pool.base, "reward_apy_pct": pool.reward,
+                                                "total_apy_pct": pool.total, "tvl_usd": round(pool.tvl), "pool": pool.id} for pool in ranked],
+                 evidence=evidence, limitations=["For each side the largest pool that fits is read.", "The rates change with every block."])
+
+
+async def moved(client, pool, days):
+    """The change of one pool's rate between two past days, or None when a day is missing."""
+    rows, reading = await kolam.history(client, pool.id)
+    held = [kolam.on_day(rows, lalu.Past(moment=day, has_time=False, until=day + dt.timedelta(days=1))) for day in days]
+    if None in held:
+        return None
+    rates = [points(row.total if row.base is None else row.base) for row in held]
+    told = [f"{rate / 100:.2f} % ({rate:,f} basis points) on {day.day} {day:%B %Y}" for rate, day in zip(rates, days, strict=True)]
+    step = rates[1] - rates[0]
+    text = (f"The supply APY of the {called(pool)} was {told[0]} and {told[1]}: "
+            + ("no change." if not step else f"{'up' if step > 0 else 'down'} {abs(step):,f} basis points."))
+    return reply(text, value=rates[1], unit="basis points", method=METHOD, confidence="single", fields={"supply_apy": rates[1]}, difference_bps=step, project=pool.project,
+                 symbol=pool.symbol, chain=pool.chain, pool=pool.id, evidence=[reading.evidence(pool_url=f"https://defillama.com/yields/pool/{pool.id}")],
+                 limitations=["DefiLlama keeps one reading a day; the rate moved within the day."])
+
+
+async def was(client, pool, past, notes, question):
     """The rate of one pool on a past day, from its daily history."""
     rows, reading = await kolam.history(client, pool.id)
     found, since = kolam.on_day(rows, past), f"; its history starts on {rows[0].at.day} {rows[0].at:%B %Y}" if rows else ""
@@ -92,13 +155,15 @@ async def was(client, pool, past, notes):
     if found is None:
         return reply(f"DefiLlama has no rate of the {called(pool)} for {day}{since}.", verdict="not_found", method=METHOD, confidence="single", fields={"supply_apy": None},
                      evidence=evidence, limitations=[*notes, "No rate of a neighbouring day is given in its place."], **known)
-    whole = found.base is None
+    whole = found.base is None or is_whole(found, question)
     figure = found.total if whole else found.base
-    text = f"The supply APY of the {called(pool)} was {percent(figure)} ({points(figure):,f} basis points) on {day}."
-    if whole:
+    text = f"The {'whole' if whole and found.base is not None else 'supply'} APY of the {called(pool)} was {percent(figure)} ({points(figure):,f} basis points) on {day}."
+    if found.base is None:
         notes = [*notes, "The history gives only the whole rate for that day, rewards included."]
     if found.reward:
         text += f" Reward tokens paid {percent(found.reward)}{' of it' if whole else ' more'}."
+    if SIZE.search(question) and found.tvl:
+        text += f" The pool held {size(found.tvl)}."
     return reply(text, value=points(figure), unit="basis points", method=METHOD, confidence="partial" if notes else "single", fields={"supply_apy": points(figure)},
                  base_apy_pct=found.base, reward_apy_pct=found.reward, total_apy_pct=found.total, tvl_usd=round(found.tvl), as_of=found.at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  evidence=evidence, limitations=[*notes, *past.note(), "DefiLlama keeps one reading a day; the rate moved within the day."], **known)
@@ -109,6 +174,10 @@ async def answer(ask, client):
     text = " ".join([ask.question, *ask.params.values()])
     if not re.search(r"[A-Za-z]{2}", text):
         return missing(["the project, the symbol (asset) and the chain"], EXAMPLE, METHOD)
+    if worked := hasil.stated(ask.question):
+        rate, told = worked
+        return reply(told, value=points(rate), unit="basis points", method=METHOD, confidence="computed", fields={"supply_apy": points(rate)},
+                     limitations=["Computed from the rates in the question; no pool was read."])
     pools, reading = await kolam.listed(client)
     named = POOL_ID.search(text.lower())
     want = wanted(ask, pools, rule)
@@ -140,10 +209,18 @@ async def answer(ask, client):
     if past and past.block is None:
         doubts = [f"{len(found)} pools fit; this is the {'one with the highest rate' if best else 'largest'} today."] if others else []
         doubts += ["The question asks for a borrowing rate; the history holds what suppliers earned."] if BORROW.search(ask.question) else []
-        return await was(client, pool, past, doubts)
+        if len(days := lalu.two(ask.question, client.now())) == 2 and (told := await moved(client, pool, days)):
+            return told
+        return await was(client, pool, past, doubts, ask.question)
     read = f"in the DefiLlama list read on {reading.retrieved_at[:10]} at {reading.retrieved_at[11:16]} UTC"   # the list lags the contract by up to an hour or more
+    if not named and not best and not past:
+        pairs = hasil.sides(ask.question, pools, want, reads(rule), lambda held, need: fitting(held, need, rule)
+                            or fitting(held, need | {"symbol": native(need["symbol"], rule)}, rule))
+        if len(pairs) > 1:
+            return side_by_side(pairs, ask.question, read, [reading.evidence()])
     lead = (
-        f"The {'highest base' if best else 'current'} supply APY of the {called(pool)} is {rate_text(pool)}, {read}."
+        f"The current {'whole' if pool.base and is_whole(pool, ask.question) else 'supply'} APY of the {called(pool)} is {rate_text(pool, ask.question)}, "
+        f"{read}."
         if not best
         else f"The highest base yield that fits is {rate_text(pool)}, in the {called(pool)}, {read}."
     )
@@ -153,7 +230,7 @@ async def answer(ask, client):
     if others:
         label = "Next" if best else f"It is the largest of {len(found)} pools that fit; next"
         more += (
-            f" {label}: " + "; ".join(f"{called(other)} {percent(other.base if other.base is not None else other.total)}" for other in others[: rule["others_shown"]]) + "."
+            f" {label}: " + "; ".join(f"{called(other)} {percent(figure_of(other, '' if best else ask.question))}" for other in others[: rule["others_shown"]]) + "."
         )
     notes = []
     if not named and not want["project"] and not best:
@@ -174,14 +251,17 @@ async def answer(ask, client):
     apart = bool(full and not named and pool.meta and rates and max(rates) - min(rates) > rule["spread_pp"])
     if apart:
         more += " These pools pay different rates; name the market for a certain answer."
-    figure = pool.base if pool.base is not None or not pool.reward else pool.reward
+    figure = figure_of(pool, "" if best else ask.question)
+    if MEAN.search(ask.question) and MONTH.search(ask.question) and pool.mean30 is not None and not best:
+        lead, figure = f"The 30-day mean APY of the {called(pool)} is {percent(pool.mean30)} ({points(pool.mean30):,f} basis points). {lead}", pool.mean30
+    lead = ("" if best else hasil.earned(ask.question, figure, pool.symbol)) + lead
     return reply(
         lead + more,
         value=points(figure or 0),
         unit="basis points",
         method=METHOD,
         confidence="differs" if apart and not notes else "single" if full and not notes else "partial",
-        fields={"supply_apy": points(figure or 0)},
+        fields={"supply_apy": points(pool.base or pool.reward or 0)},
         base_apy_pct=pool.base,
         reward_apy_pct=pool.reward,
         total_apy_pct=pool.total,

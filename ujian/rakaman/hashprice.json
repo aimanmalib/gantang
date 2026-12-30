@@ -1,6 +1,11 @@
 {
  "dns": {},
  "http": {
+  "GET https://coins.llama.fi/prices/historical/1660845772/coingecko:bitcoin": {
+   "body": "{\"coins\":{\"coingecko:bitcoin\":{\"symbol\":\"BTC\",\"price\":23274.914747215953,\"timestamp\":1660845869,\"confidence\":0.99}}}",
+   "read_at": "2026-12-30T00:50:15Z",
+   "status": 200
+  },
   "GET https://mempool.space/api/block-height/600000": {
    "body": "00000000000000000007316856900e76b4f7a9139cfbfba89842c8d196cd5f91",
    "read_at": "2026-12-26T01:03:28Z",

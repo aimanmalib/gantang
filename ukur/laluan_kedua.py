@@ -717,6 +717,12 @@ def uptime(recording, case):
 
 def block_hashprice(recording, case):
     """Coinbase outputs of the recorded block x 86,400 x 10^15 / (difficulty x 2^32), and difficulty x 2^32 / 600 / 10^18."""
+    if "second" in case:   # the same reward over the two difficulties
+        first, last = (block_hashprice(recording, {"height": height}) for height in (case["height"], case["second"]))
+        levels = [Fraction(str(next(body for held in recording["http"].values() if held["body"].startswith("{") and (body := json.loads(held["body"])).get("height") == height
+                                    and "difficulty" in body)["difficulty"])) for height in (case["height"], case["second"])]
+        return first | {"second_hashprice_sats_per_ph_day": last["hashprice_sats_per_ph_day"],
+                        "difficulty_only_change_pct": round(float((levels[0] / levels[1] - 1) * 100), 6)}
     bodies = [json.loads(held["body"]) for key, held in recording["http"].items() if held["body"].startswith("{")]
     block = next(body for body in bodies if body.get("height") == case["height"] and "difficulty" in body)
     coinbase = next(body for body in bodies if body.get("status", {}).get("block_height") == case["height"] and body["vin"][0].get("is_coinbase"))

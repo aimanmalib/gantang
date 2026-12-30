@@ -70,6 +70,17 @@ def chain_in(text, given=""):
     return min(found)[2] if found else None
 
 
+def chains_in(text, given=""):
+    """Every chain meant, the one of the parameter first. A name inside a longer one counts for the longer one alone: "OP Mainnet" is not Ethereum, "Ethereum Sepolia"
+    is the test network."""
+    hits = [(match.start(), match.end(), name, alias in settings()["loose"]) for name, entry in settings()["chains"].items() for alias in entry["aliases"]
+            for match in re.finditer(rf"(?<![\w-]){re.escape(alias)}(?![\w-]|\s+(?:fees?|apy|rate)\b)", text, re.I)]
+    outer = [hit for hit in hits if not any(a <= hit[0] and hit[1] <= b and b - a > hit[1] - hit[0] for a, b, _, _ in hits)]
+    firm = [name for _, _, name, loose in sorted(outer) if not loose]
+    first = [chain_in("", given)] if given and chain_in("", given) else []
+    return list(dict.fromkeys(first + (firm or ([] if first else [name for _, _, name, _ in sorted(outer)]))))
+
+
 @dataclass(frozen=True)
 class Past:
     block: int | None = None

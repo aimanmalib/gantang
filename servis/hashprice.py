@@ -1,28 +1,24 @@
 """Bitcoin hashprice at a block: what one PH/s of hashing earns in a day at that block's reward (subsidy + fees) and difficulty."""
+import datetime as dt
 import re
 from decimal import Decimal
 
+from teras import lalu
 from teras.balasan import missing, reply
-from teras.klien import SourceDown
+from teras.blokbtc import TWO_32, block, btc, compared, dollars, height_at, heights, show
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = ("The block at the height asked is read from the mempool.space Esplora API (Blockstream's as fallback): its difficulty, time and coinbase "
           "transaction. reward = the coinbase outputs (subsidy + the block's fees, in sats). hashprice = reward x 86,400 s x 10^15 / (difficulty x 2^32), "
-          "the sats one PH/s earns in a day when every block pays that reward at that difficulty. Implied hashrate = difficulty x 2^32 / 600 s. USD = "
-          "hashprice x the BTC/USD price mempool.space reports for the block's hour. With a network hashrate or difficulty stated in the question, no block is "
+          "the sats one PH/s earns in a day when every block pays that reward at that difficulty. Implied hashrate = difficulty x 2^32 / 600 s. With two "
+          "heights, both blocks are read: the effect of difficulty alone keeps the first block's reward and changes only the difficulty. A day without a height stands "
+          "for its last block. USD = "
+          "hashprice x the BTC/USD price mempool.space reports for the block's hour, "
+          "or DefiLlama's when that price is hours away from the block. With a network hashrate or difficulty stated in the question, no block is "
           "read: hashprice = reward x blocks per day (144, or 86,400 x hashrate / (difficulty x 2^32)) / hashrate.")
 WHY_DISTINCT = ("Computes hashprice from the block itself (coinbase outputs and difficulty), shows the subsidy and fee parts, the implied hashrate and "
                 "the USD value at that hour.")
 EXAMPLE = "What was the Bitcoin hashprice at block 880000?"
-TWO_32 = Decimal(2) ** 32
-PH_DAY = Decimal(86400) * Decimal(10) ** 15
-
-
-def show(value, places=2):
-    text = f"{value:,.{places}f}"
-    return text.rstrip("0").rstrip(".") if "." in text else text
-
-
 NUMBER = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
 HASHRATE = re.compile(rf"{NUMBER}\s*(EH|ZH)(?:/s|ash)?", re.I)
 DIFFICULTY = re.compile(rf"\bdifficulty\b\D{{0,20}}{NUMBER}\s*(T|trillion)?\b", re.I)
@@ -37,6 +33,49 @@ WITH_FEES = re.compile(r"(?<!not )(?<!without )\b(?:includ(?:es?|ing)|incl\.?|in
                        r"|(?<!no )(?<!without )\bfees?\s+(?:are\s+)?(?:already\s+)?includ", re.I)
 AMOUNT = re.compile(rf"{NUMBER}\s*BTC\b", re.I)
 BLOCKS = re.compile(rf"{NUMBER}\s+blocks\s+(?:a|per|each|every)\s+day\b", re.I)
+
+
+PER = re.compile(r"\b(BTC|sats?|satoshis?|USD|dollars?)\s*(?:/|per)\s*(TH|PH|EH)(?:/s)?\b|([$])\s*(?:/|per)\s*(TH|PH|EH)(?:/s)?\b", re.I)
+IN_UNIT = re.compile(r"\bin (BTC|USD|dollars)\b[^.?!;]{0,30}?\b(?:/|per)\s*(TH|PH|EH)\b", re.I)
+FLEET = re.compile(rf"{NUMBER}\s*(TH|PH|EH)(?:/s|ash/s)?\b(?!\s*(?:per|/)\s*day)", re.I)
+OWNED = re.compile(r"\b(?:miners?|fleet|farm|rigs?|machines?|asics?|earns?|earned|makes?|my|our)\b", re.I)
+SAID = re.compile(rf"{NUMBER}\s*(BTC|sats?|satoshis?|USD)\s*(?:/|per)\s*(TH|PH|EH)|([$])\s?{NUMBER}\s*(?:/|per)\s*(TH|PH|EH)", re.I)
+OVER = re.compile(r"\b(?:(above|over|exceed\w*|more than|higher than|greater than|at least)|below|under|less than|lower than|at most)\s*$", re.I)
+SUBSIDY_ONLY = re.compile(r"\bsubsidy (?:alone|only)\b|\b(?:without|excluding|ignoring|before)\s+(?:the\s+|any\s+)?(?:transaction\s+)?fees\b", re.I)
+FEE_SHARE = re.compile(r"\bfees?\b[^.?!;]{0,40}\b(?:share|percent\w*|part|portion)\b|\b(?:share|percent\w*|part|portion|how much)\b[^.?!;]{0,40}\bfees?\b", re.I)
+SCALE = {"TH": Decimal("0.001"), "PH": Decimal(1), "EH": Decimal(1000)}   # PH/s in one of them
+
+
+def in_coin(sats, coin, size, price):
+    """Sats per PH/s in the coin and size asked for: (figure, text), or None for dollars without a price."""
+    coin = "USD" if coin in "$" or coin[0] in "uUdD" else "BTC" if coin.upper() == "BTC" else "sats"
+    figure = sats * SCALE[size.upper()]
+    if coin == "USD" and not price:
+        return None
+    figure = figure if coin == "sats" else figure / 10**8 * (price if coin == "USD" else 1)
+    text = f"${show(figure, 4)}" if coin == "USD" else f"{figure:.10f} BTC" if coin == "BTC" else f"{show(figure, 2 if size.upper() != 'TH' else 4)} sats"
+    return figure, f"{text} per {size.upper()}/s per day"
+
+
+def beside(question, sats, price):
+    """Further sentences the question asks for: another unit, a claimed figure, what a fleet of a given size earns."""
+    told, lead = [], ""
+    if said := SAID.search(question):
+        coin, size = (said[2], said[3]) if said[1] else (said[4], said[6])
+        bound = OVER.search(question[:said.start()])
+        if (real := in_coin(sats, coin, size, price)) and re.search(r"\?|\bverify\b|\bcheck\b", question):
+            claimed = Decimal((said[1] or said[5]).replace(",", ""))
+            holds = abs(claimed - real[0]) * 100 <= real[0] if not bound else real[0] > claimed if bound[1] else real[0] < claimed
+            lead = f"{'Yes' if holds else 'No'}, it was {real[1]}, against the {said[0].strip()} in the question. "
+    else:
+        units = {(found[1] or found[3], (found[2] or found[4]).upper()) for found in PER.finditer(question)}
+        units |= {(found[1], found[2].upper()) for found in IN_UNIT.finditer(question)}
+        told = [real[1] for coin, size in sorted(units) if (size != "PH" or coin.upper() == "BTC") and (real := in_coin(sats, coin, size, price))]
+        told = [f"That is {' or '.join(dict.fromkeys(told))}."] if told else []
+    if OWNED.search(question) and (fleet := FLEET.search(SAID.sub(" ", question))):
+        earned = sats * number(fleet) * SCALE[fleet[2].upper()]
+        lead += f"{fleet[1]} {fleet[2].upper()}/s earned {btc(earned)} BTC a day" + (f" (${show(earned / 10**8 * price)})" if price else "") + ", before power and pool fees. "
+    return lead, told
 
 
 def whole_reward(question):
@@ -66,9 +105,11 @@ def from_figures(question, rule):
     blocks = number(daily) if daily else Decimal(144)
     reward = (number(paid) if paid else Decimal(rule["subsidy_now_btc"])) + (number(fees) if fees else 0)
     sats = reward * 10**8 * blocks / petahash
-    usd = sats * number(dollars) * (1000 if dollars[2] else 1) / 10**8 if dollars else None
+    price = number(dollars) * (1000 if dollars[2] else 1) if dollars else None
+    usd = sats * price / 10**8 if dollars else None
     text = f"The hashprice is {show(sats)} sats per PH/s per day" + (f" (${show(usd)})" if usd is not None else "") + (
         f": {show(reward, 8)} BTC per block{' (fees included)' if whole else ''} x {show(blocks)} blocks a day over {show(petahash / 1000)} EH/s.")
+    text = " ".join([text, *beside(question, sats, price)[1]])
     notes = ([] if paid else [f"No block reward was given, so the subsidy of {rule['subsidy_now_btc']} BTC is used."])
     notes += ([] if fees or whole else ["No fees were given; none are counted."])
     return reply(text, value=float(round(sats, 6)), unit="sats per PH/s per day", method=METHOD, confidence="partial" if not paid else "computed",
@@ -96,44 +137,56 @@ async def answer(ask, client):
         return missing([f"a block height written in digits ({ask.get('block_height')} is not one)"], EXAMPLE, METHOD)
     if height == "":
         return missing(["the Bitcoin block height"], EXAMPLE, METHOD)
-    notes = []
+    notes, day = [], ""
+    past = lalu.asked(ask.question, client.now()) if height == "tip" else None
+    if past and past.moment:
+        height = await height_at(client, (past.until - dt.timedelta(seconds=1)) if past.until else past.moment)
+        day = f", the last one {'of' if past.until else 'before'} {past.moment.day} {past.moment:%B %Y}{'' if past.until else f' at {past.moment:%H:%M} UTC'},"
+        notes += past.note()
     if height == "tip":
         tip = await client.fetch("esplora-tip", fresh=True)
         height = int(tip.body.decode().strip())
         notes.append(f"No block height was given, so the newest block, {height}, is used.")
-    found = await client.fetch("esplora", path=f"/block-height/{height}", empty=(400, 404))
-    block_hash = found.body.decode().strip()
-    if not re.fullmatch(r"[0-9a-f]{64}", block_hash):
+    held, reading = await block(client, height, rule)
+    if held is None:
         return reply(f"No hashprice: Bitcoin has no block at height {height} yet.", verdict="not_found", method=METHOD, confidence="single",
                      fields={"block_height": height, "hashprice_sats_per_ph_day": None, "hashrate_eh_s": None, "hashprice_usd_per_ph_day": None},
-                     evidence=[found.evidence()], limitations=["A height above the chain tip has no block."])
-    block = (await client.fetch("esplora", path=f"/block/{block_hash}")).json()
-    coinbase_id = (await client.fetch("esplora", path=f"/block/{block_hash}/txid/0")).body.decode().strip()
-    coinbase = await client.fetch("esplora", path=f"/tx/{coinbase_id}")
-    reward = sum(int(out["value"]) for out in coinbase.json()["vout"])
-    subsidy = rule["first_subsidy_sats"] >> (height // rule["halving_interval"]) if height // rule["halving_interval"] < 64 else 0
-    difficulty = Decimal(str(block["difficulty"]))
-    hashes = difficulty * TWO_32
-    hashprice = Decimal(reward) * PH_DAY / hashes
-    hashrate = hashes / 600 / Decimal(10) ** 18
-    usd = price = None
-    evidence = [coinbase.evidence(block_hash=block_hash)]
-    try:
-        quote = await client.fetch("btc-price", params={"currency": "USD", "timestamp": block["timestamp"]})
-        prices = quote.json().get("prices") or []
-        if prices and prices[0].get("USD"):
-            price = Decimal(str(prices[0]["USD"]))
-            usd = hashprice * price / Decimal(10) ** 8
-            evidence.append(quote.evidence())
-    except SourceDown:  # the price is extra; the hashprice in sats stands without it
+                     evidence=[reading.evidence()], limitations=["A height above the chain tip has no block."])
+    pair = heights(ask.question, height)
+    other = (await block(client, pair[1], rule))[0] if len(pair) == 2 else None
+    if len(pair) == 2 and other is None:
+        notes.append(f"Block {pair[1]:,} does not exist yet, so only block {height:,} is given.")
+    hashprice, reward, subsidy = held.price(), held.reward, held.subsidy
+    evidence = [held.evidence]
+    price, seen, far = await dollars(client, held.time, rule["price_within_s"])   # an extra; the hashprice in sats stands without it
+    usd = hashprice * price / Decimal(10) ** 8 if price else None
+    if price:
+        evidence.append(seen)
+    else:
         notes.append("No BTC/USD price could be read, so no dollar figure is given.")
-    text = (f"The Bitcoin hashprice at block {height} was {show(hashprice)} sats per PH/s per day"
-            + (f" (${show(usd)} at ${show(price, 0)} per BTC)." if usd is not None else "."))
-    text += f" The block paid {show(Decimal(reward) / 10**8, 8)} BTC ({show(Decimal(subsidy) / 10**8, 8)} subsidy + fees) at difficulty {show(difficulty, 0)}."
-    return reply(text, value=float(round(hashprice, 6)), unit="sats per PH/s per day", method=METHOD, confidence="partial" if notes else "single",
-                 fields={"hashprice_sats_per_ph_day": float(round(hashprice, 6)), "block_height": height, "hashrate_eh_s": float(round(hashrate, 6)),
+    stale = [f"The nearest BTC/USD price that could be read is of{far[3:]}, not of the block's hour."] if far else []
+    if other:
+        text, figure = compared(held, other, ask.question)
+        evidence.append(other.evidence)
+    else:
+        lead, told = beside(ask.question, hashprice, price)
+        text, figure = f"{lead}The Bitcoin hashprice at block {height}{day} was {show(hashprice)} sats per PH/s per day", hashprice
+        text += f" (${show(usd)} at ${show(price, 0)} per BTC{far})." if usd is not None else "."
+        text += (f" The block paid {show(Decimal(reward) / 10**8, 8)} BTC ({show(Decimal(subsidy) / 10**8, 8)} subsidy + fees) at difficulty {show(held.difficulty, 0)}, "
+                 f"an implied network hashrate of {show(held.exahash)} EH/s.")
+        if FEE_SHARE.search(ask.question):
+            told.append(f"Fees were {show(Decimal(reward - subsidy) / 10**8, 8)} BTC, {Decimal(reward - subsidy) / reward * 100:.2f} % of the reward.")
+        if SUBSIDY_ONLY.search(ask.question):
+            told.append(f"On the subsidy alone the hashprice would be {show(held.price(subsidy))} sats per PH/s per day.")
+        text = " ".join([text, *told])
+    return reply(text, value=float(round(figure, 6)), unit="sats per PH/s per day", method=METHOD, confidence="partial" if notes else "single",
+                 fields={"hashprice_sats_per_ph_day": float(round(hashprice, 6)), "block_height": height, "hashrate_eh_s": float(round(held.exahash, 6)),
                          "hashprice_usd_per_ph_day": None if usd is None else float(round(usd, 6))},
-                 reward_sats=reward, subsidy_sats=subsidy, fees_sats=reward - subsidy, difficulty=float(difficulty), block_time=block["timestamp"],
-                 block_hash=block_hash, btc_usd=None if price is None else float(price), evidence=evidence,
-                 limitations=[*notes, "One block's fees: hashprice indexes that average a day of blocks differ by the fee swings between blocks.",
+                 second_block_height=other.height if other else None,
+                 second_hashprice_sats_per_ph_day=float(round(other.price(), 6)) if other else None,
+                 difficulty_only_change_pct=float(round((held.difficulty / other.difficulty - 1) * 100, 6)) if other else None,
+                 reward_sats=reward, subsidy_sats=subsidy, fees_sats=reward - subsidy, difficulty=float(held.difficulty),
+                 block_time=held.time,
+                 block_hash=held.hash, btc_usd=None if price is None else float(price), evidence=evidence,
+                 limitations=[*notes, *stale, "One block's fees: hashprice indexes that average a day of blocks differ by the fee swings between blocks.",
                               "Implied hashrate assumes the 600-second block target; the real rate around that block may differ."])

@@ -1157,3 +1157,18 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   length, because YAML reads a bare `NO` as false.
 - **No bank names.** The German bank code file can be downloaded, but I found no terms on its page that say it may be used in a service. The answer says that the bank cannot be told.
 - The four descriptors changed with their METHOD. The registrations are not sent again: an approved service that is sent again goes back into the queue.
+
+## D89. The chain a question names, the parts it asks for, and the whole yield
+
+- **Why.** The same reading as in D88, for three services. The recorded texts stay private; every test and golden case uses questions, blocks and transactions of our own.
+- **`tx-receipt` looks on the chain that is meant.** "OP Mainnet" was read as Ethereum because it holds the word "mainnet", and "Ethereum Sepolia" because it holds "Ethereum"; the answer was then "does not exist on Ethereum". A name inside a longer
+  one now counts for the longer one alone, and words such as "mainnet" or "ERC-20" stand for Ethereum only when no other chain is named.
+- **Figures asked one by one are given one by one**: sender and recipient in full, gas used, gas limit, gas price, nonce, and the fee with the part a rollup pays for its data on Ethereum. A question for one figure keeps its short sentence.
+- **Each part of a claim is judged.** A claimed block is compared too, and a wrong claim says which parts are right. An amount written with four decimals or more is taken as rounded.
+- **A quoted receipt stands in only when no node gives the transaction**, and the answer says so. Its confidence stays "partial".
+- **`hashprice` reads two blocks** and separates the effect of difficulty alone, which keeps the first block's reward, from that of the reward. It gives the implied hashrate in its sentence, converts to the unit asked, and reads a day as its last block.
+- **The dollar price must be of the block's hour.** The servers behind mempool.space do not all hold every hour: on 30 December 2026 the same request was answered with a price 34 minutes or 64 hours from the moment asked. The time of the price is now
+  read; beyond two hours the second source (DefiLlama) is asked, and if none is closer the answer names the day of the price.
+- **`defi-yield` gives the whole APY when no part is named.** A pool that pays only reward tokens was answered with 0 %. "Supply", "base" or "lending" still gets the base yield first; `supply_apy`, `reward_apy_pct` and `total_apy_pct` stay apart.
+  Pools set side by side are compared, and an APR in the question is compounded without reading a pool.
+- The three descriptors changed with their METHOD. The registrations are not sent again (D88).

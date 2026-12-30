@@ -305,8 +305,8 @@ def test_iban_remainder_and_length_must_be_exact():
 
 def test_hashprice_sentence_and_figures():
     body = ask("hashprice", {"block_height": "600000"})
-    paid = "The block paid 12.53764047 BTC (12.5 subsidy + fees) at difficulty 13,008,091,666,972."
-    assert body["answer"] == f"The Bitcoin hashprice at block 600000 was 1,938,903.1 sats per PH/s per day ($155.11 at $8,000 per BTC). {paid}"
+    paid = "The block paid 12.53764047 BTC (12.5 subsidy + fees) at difficulty 13,008,091,666,972, an implied network hashrate of 93.12 EH/s."
+    assert body["answer"] == f"The Bitcoin hashprice at block 600000 was 1,938,903.1 sats per PH/s per day ($155.11 at $8,000 per BTC on 17 October 2019). {paid}"
     assert (body["confidence"], body["btc_usd"], body["hashprice_usd_per_ph_day"]) == (0.85, 8000.1, 155.114187)
     without = ask("hashprice", {"block_height": "600000"}, Replay("hashprice", drop=("historical-price",)))
     assert without["answer"] == f"The Bitcoin hashprice at block 600000 was 1,938,903.1 sats per PH/s per day. {paid}"

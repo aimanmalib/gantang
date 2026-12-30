@@ -10,5 +10,7 @@
  {"id": "block-925000", "params": {"block_height": "925000"}, "height": 925000, "expected": {"hashprice_sats_per_ph_day": 41381.978282, "hashrate_eh_s": 1090.001178}},
  {"id": "block-960000", "params": {"question": "Bitcoin mining revenue per PH/s per day at block 960000?"}, "height": 960000, "expected": {"hashprice_sats_per_ph_day": 49900.361352, "hashrate_eh_s": 903.600325}},
  {"id": "height-not-a-number", "params": {"block_height": "latest-ish"}, "verdict": "insufficient_input", "edge": true},
- {"id": "height-above-tip", "params": {"block_height": "99999999"}, "verdict": "not_found", "edge": true}
+ {"id": "height-above-tip", "params": {"block_height": "99999999"}, "verdict": "not_found", "edge": true},
+ {"id": "difficulty-alone", "params": {"block_height": "880000", "question": "With the reward held constant, what did difficulty alone do to hashprice between block 880,000 and block 925,000?"}, "height": 880000, "second": 925000, "expected": {"hashprice_sats_per_ph_day": 57248.878075, "hashrate_eh_s": 790.64555, "second_hashprice_sats_per_ph_day": 41381.978282, "difficulty_only_change_pct": -27.463789}},
+ {"id": "two-blocks", "params": {"question": "Compare the Bitcoin hashprice at block 750000 with block 800000."}, "height": 750000, "second": 800000, "expected": {"hashprice_sats_per_ph_day": 455407.856349, "hashrate_eh_s": 202.948706, "second_hashprice_sats_per_ph_day": 238321.727803, "difficulty_only_change_pct": -47.410518}}
 ]

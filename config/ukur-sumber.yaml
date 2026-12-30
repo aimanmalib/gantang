@@ -350,6 +350,10 @@ probes:
     expect: "000000000000000000010b17"
   esplora-tip:
     source: esplora-tip
+  block-by-time:
+    source: block-by-time
+    path: /1737337343
+    expect: height
   btc-price:
     source: btc-price
     query: currency=USD&timestamp=1737337343
