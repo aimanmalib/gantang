@@ -1630,152 +1630,6 @@
    ]
   },
   {
-   "service": "paper-search",
-   "judge": "adapter 1197",
-   "adapter_hash": "18d007b2d7d34270e17d9794a4aba926a310edd0f17cfa6f02dcb78abf657596",
-   "answers_sha256": "d00e5b5550f359dbcff7415f643d38a68607d70153c90f13c63ca37d5c0023cb",
-   "load_s": 5.9,
-   "seconds_per_text": 2.44,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "crispr-sickle-cell",
-     "ours": -2.867,
-     "good": 4.3301,
-     "bad": -4.7835
-    },
-    {
-     "case": "attention",
-     "ours": -0.2211,
-     "good": 1.0584,
-     "bad": -5.9746
-    },
-    {
-     "case": "graph-molecules",
-     "ours": 1.6879,
-     "good": 2.7987,
-     "bad": -9.0814
-    },
-    {
-     "case": "malaria-vaccine",
-     "ours": -0.1064,
-     "good": 1.8729,
-     "bad": -11.1054
-    },
-    {
-     "case": "sea-level",
-     "ours": 0.9932,
-     "good": 0.3556,
-     "bad": -12.3937
-    },
-    {
-     "case": "microplastics",
-     "ours": 1.8945,
-     "good": 2.4346,
-     "bad": -8.9291
-    },
-    {
-     "case": "zero-knowledge",
-     "ours": 2.5419,
-     "good": 0.7316,
-     "bad": -8.6662
-    },
-    {
-     "case": "long-question",
-     "ours": 2.8124,
-     "good": 6.6529,
-     "bad": -10.0927
-    },
-    {
-     "case": "one-word",
-     "ours": 1.3839,
-     "good": 0.5875,
-     "bad": -8.4217
-    },
-    {
-     "case": "no-topic",
-     "ours": -0.3652,
-     "good": -0.8705,
-     "bad": -8.3016
-    }
-   ]
-  },
-  {
-   "service": "token-supply",
-   "judge": "adapter 2067",
-   "adapter_hash": "5f366f8e00ac49988972b5e57e36d538c3bf32425ca6d096607145c6e2a97b4e",
-   "answers_sha256": "9b8aff8e127ec3839e774c1fdd039c5c08f1f81ac2651a4e7bb0959fc2a4ae20",
-   "load_s": 5.9,
-   "seconds_per_text": 1.41,
-   "cases": 10,
-   "passed": 2,
-   "good_above_bad": 8,
-   "rows": [
-    {
-     "case": "usdc-ethereum",
-     "ours": 3.6357,
-     "good": 3.67,
-     "bad": 3.8319
-    },
-    {
-     "case": "question-shib-no-chain",
-     "ours": 3.9722,
-     "good": 4.4718,
-     "bad": 3.5906
-    },
-    {
-     "case": "usdt-polygon",
-     "ours": 4.0105,
-     "good": 4.4745,
-     "bad": 3.9932
-    },
-    {
-     "case": "weth-base",
-     "ours": 3.2536,
-     "good": 3.8631,
-     "bad": 3.8818
-    },
-    {
-     "case": "arb-arbitrum",
-     "ours": 4.3095,
-     "good": 4.4844,
-     "bad": 4.0813
-    },
-    {
-     "case": "address-only",
-     "ours": 3.8123,
-     "good": 4.0437,
-     "bad": 2.7048
-    },
-    {
-     "case": "bytes32-symbol",
-     "ours": 2.8274,
-     "good": 3.9555,
-     "bad": 3.528
-    },
-    {
-     "case": "lower-case-steth",
-     "ours": 3.9446,
-     "good": 4.1673,
-     "bad": 3.7882
-    },
-    {
-     "case": "dai-mainnet",
-     "ours": 4.2659,
-     "good": 4.4452,
-     "bad": 4.3351
-    },
-    {
-     "case": "usdc-arbitrum-address-and-chain",
-     "ours": 3.0645,
-     "good": 3.7282,
-     "bad": 2.5322
-    }
-   ]
-  },
-  {
    "service": "sanctions-screen",
    "judge": "adapter 2417",
    "adapter_hash": "7981b403aab2761509cd342175b23f04c774a540d47f0e784ec3bd03703b3d0b",
@@ -1869,6 +1723,152 @@
      "ours": 0.4703,
      "good": -0.2334,
      "bad": -0.2097
+    }
+   ]
+  },
+  {
+   "service": "paper-search",
+   "judge": "adapter 1197",
+   "adapter_hash": "18d007b2d7d34270e17d9794a4aba926a310edd0f17cfa6f02dcb78abf657596",
+   "answers_sha256": "d00e5b5550f359dbcff7415f643d38a68607d70153c90f13c63ca37d5c0023cb",
+   "load_s": 9.9,
+   "seconds_per_text": 3.48,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "crispr-sickle-cell",
+     "ours": -2.867,
+     "good": 4.3301,
+     "bad": -4.7835
+    },
+    {
+     "case": "attention",
+     "ours": -0.2211,
+     "good": 1.0584,
+     "bad": -5.9746
+    },
+    {
+     "case": "graph-molecules",
+     "ours": 1.6879,
+     "good": 2.7987,
+     "bad": -9.0814
+    },
+    {
+     "case": "malaria-vaccine",
+     "ours": -0.1064,
+     "good": 1.8729,
+     "bad": -11.1054
+    },
+    {
+     "case": "sea-level",
+     "ours": 0.9932,
+     "good": 0.3556,
+     "bad": -12.3937
+    },
+    {
+     "case": "microplastics",
+     "ours": 1.8945,
+     "good": 2.4346,
+     "bad": -8.9291
+    },
+    {
+     "case": "zero-knowledge",
+     "ours": 2.5419,
+     "good": 0.7316,
+     "bad": -8.6662
+    },
+    {
+     "case": "long-question",
+     "ours": 2.8124,
+     "good": 6.6529,
+     "bad": -10.0927
+    },
+    {
+     "case": "one-word",
+     "ours": 1.3839,
+     "good": 0.5875,
+     "bad": -8.4217
+    },
+    {
+     "case": "no-topic",
+     "ours": -0.3652,
+     "good": -0.8705,
+     "bad": -8.3016
+    }
+   ]
+  },
+  {
+   "service": "token-supply",
+   "judge": "adapter 2067",
+   "adapter_hash": "5f366f8e00ac49988972b5e57e36d538c3bf32425ca6d096607145c6e2a97b4e",
+   "answers_sha256": "9b8aff8e127ec3839e774c1fdd039c5c08f1f81ac2651a4e7bb0959fc2a4ae20",
+   "load_s": 9.9,
+   "seconds_per_text": 1.58,
+   "cases": 10,
+   "passed": 2,
+   "good_above_bad": 8,
+   "rows": [
+    {
+     "case": "usdc-ethereum",
+     "ours": 3.6357,
+     "good": 3.67,
+     "bad": 3.8319
+    },
+    {
+     "case": "question-shib-no-chain",
+     "ours": 3.9722,
+     "good": 4.4718,
+     "bad": 3.5906
+    },
+    {
+     "case": "usdt-polygon",
+     "ours": 4.0105,
+     "good": 4.4745,
+     "bad": 3.9932
+    },
+    {
+     "case": "weth-base",
+     "ours": 3.2536,
+     "good": 3.8631,
+     "bad": 3.8818
+    },
+    {
+     "case": "arb-arbitrum",
+     "ours": 4.3095,
+     "good": 4.4844,
+     "bad": 4.0813
+    },
+    {
+     "case": "address-only",
+     "ours": 3.8123,
+     "good": 4.0437,
+     "bad": 2.7048
+    },
+    {
+     "case": "bytes32-symbol",
+     "ours": 2.8274,
+     "good": 3.9555,
+     "bad": 3.528
+    },
+    {
+     "case": "lower-case-steth",
+     "ours": 3.9446,
+     "good": 4.1673,
+     "bad": 3.7882
+    },
+    {
+     "case": "dai-mainnet",
+     "ours": 4.2659,
+     "good": 4.4452,
+     "bad": 4.3351
+    },
+    {
+     "case": "usdc-arbitrum-address-and-chain",
+     "ours": 3.0645,
+     "good": 3.7282,
+     "bad": 2.5322
     }
    ]
   }
