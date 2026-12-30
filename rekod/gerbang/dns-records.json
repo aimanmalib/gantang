@@ -1,9 +1,9 @@
 {
  "service": "dns-records",
  "passed": true,
- "checked_at": "2026-12-29T23:46:33Z",
- "release": "0f578ec21086",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T14:17:47Z",
+ "release": "1922f211f07c",
+ "version": "1.1.1",
  "register": "DNS_RECORD_LOOKUP_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/dns-records-v3.yaml",
@@ -15,7 +15,7 @@
   "correct": 16
  },
  "judge": {
-  "record": "2026-12-29.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1023",
@@ -35,8 +35,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.99,
-  "max_s": 1.28,
+  "p95_s": 0.76,
+  "max_s": 0.83,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

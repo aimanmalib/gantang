@@ -1,13 +1,13 @@
 {
  "service": "ip-location",
  "passed": true,
- "checked_at": "2026-12-25T21:48:01Z",
- "release": "dbdabcf13f32",
- "version": "1.0.1",
+ "checked_at": "2026-12-30T14:17:03Z",
+ "release": "1922f211f07c",
+ "version": "1.1.0",
  "register": "IP_GEOLOCATION_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/ip-location-v1.yaml",
-  "sha256": "0x5d938a3ab785f7742d1d68689ffe62805255da3199baceece389546f76c5f40a"
+  "url": "https://gantang.aimanmalib.com/yaml/ip-location-v2.yaml",
+  "sha256": "0x35c30ee26455db414dc421ea73eac679b137ff8122641b1a8fa6bffe70f619bf"
  },
  "golden": {
   "cases": 11,
@@ -15,10 +15,10 @@
   "correct": 11
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "adapter 1883",
+    "judge": "adapter 2150",
     "cases": 10,
     "passed": 10
    }
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.1,
-  "max_s": 1.6,
+  "p95_s": 0.5,
+  "max_s": 0.59,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

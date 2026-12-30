@@ -572,7 +572,7 @@ servis:
       per_index: 20          # records read from each index
       shown: 5               # papers in the answer, unless the question says how many
       shown_most: 10
-      index_wait_s: 7        # an index that takes longer counts as not read. Crossref takes one request at a time (4-10 s on 30 Dec 2026), so of three questions at once two go without it
+      index_wait_s: 7        # an index that takes longer counts as not read. Crossref takes one request at a time (4-10 s on 30 Dec 2026), so of three questions at once some go without it
       on_topic: 0.5          # a match holds every word of the topic in title or abstract, and this share of them in the title
       fusion_smoothing: 60   # reciprocal rank fusion: 1 / (60 + place)
       arxiv_words: 6         # arXiv requires every word, so long questions are cut to the first words

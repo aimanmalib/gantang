@@ -1,9 +1,9 @@
 {
  "service": "gas-fee",
  "passed": true,
- "checked_at": "2026-12-26T23:04:59Z",
- "release": "06155a5bc49f",
- "version": "2.0.0",
+ "checked_at": "2026-12-30T14:19:18Z",
+ "release": "1922f211f07c",
+ "version": "2.1.0",
  "register": "GAS_PRICE_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/gas-fee-v3.yaml",
@@ -15,7 +15,7 @@
   "correct": 16
  },
  "judge": {
-  "record": "2026-12-26.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1611",
@@ -36,8 +36,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.17,
-  "max_s": 1.62,
+  "p95_s": 0.71,
+  "max_s": 0.8,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
