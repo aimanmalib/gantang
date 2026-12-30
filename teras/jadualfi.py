@@ -44,6 +44,8 @@ MORE = re.compile(rf"\b(?:costs?|is|by)\s+(?:[$€£]|[A-Z]{{3}}\s)?\s?({MONEY})
 FARE = re.compile(rf"\b(?:fare|ticket|paid|price)\b(?!\s+(?:difference|rule))[^.;?\d%]{{0,20}}?(?:[$€£]|\b[A-Z]{{3}}\s)?\s?({MONEY})(?![\d,.]*\d|\s?%|[\s-]*(?:day"
                   rf"|hour|week))",
                   re.I)   # "the fare up to 21 days" is no fare of 2
+SPELL = re.compile(r"\s*(?:\+|or\s+(?:more|less|fewer)|(?:to|and|-|–)\s*\d+)[\s-]*(?:day|hour|week)", re.I)   # "30+ days", "30 to 15 days", "30 or more days"
+CODED = re.compile(rf"(?:[$€£]|\b[A-Z]{{3}}\s)\s?(?:{MONEY})$")
 ADVANCE = re.compile(rf"\badvance[\s-]+purchase\b[^.;?\d]{{0,30}}{N}{UNIT}|\b{N}{UNIT}[\s-]+advance[\s-]+purchase\b|\b(?:ticketed|purchased|booked|bought"
                      rf"|issued)\s+at\s+least\s+{N}{UNIT}\s+(?:before|prior)", re.I)
 LONGEST = re.compile(rf"\bmax(?:imum)?\s+stay\b[^.;?\d]{{0,15}}{N}{UNIT}", re.I)
@@ -159,7 +161,10 @@ def applies(tiers, hours):
 
 
 def figure(pattern, text):
-    m = pattern.search(text)
+    """The amount a pattern finds. One written with a currency comes first: "10% of the fare 30+ days before departure ... fare USD 400" is about 400."""
+    held = [m for m in pattern.finditer(text) if not SPELL.match(text, m.end())]
+    marked = [m for m in held if CODED.search(m[0]) or re.match(r"\s?(?:€|[A-Z]{3}\b)", text[m.end():])]
+    m = next(iter(marked or held), None)
     return value(next(g for g in m.groups() if g)) if m else None
 
 

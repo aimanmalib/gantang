@@ -446,6 +446,14 @@ def test_a_schedule_of_shares_is_a_penalty_or_a_refund_by_its_words_then_by_its_
     assert body["refund_amount"] == back, body["answer"]
 
 
+@pytest.mark.parametrize("row", ["10% of fare 30+ days before departure", "10% of the fare 30 or more days before departure"])
+@pytest.mark.parametrize("fare", ["Fare USD 400", "The ticket was 400 USD", "Fare 400"])
+def test_days_after_the_word_fare_are_no_fare(row, fare):
+    body = said("fare-rules", f"Cancellation fee schedule: {row}, 30% from 29 to 15 days, 75% less than 15 days. {fare}, departure 30 March 2027, cancelled 10 March 2027. "
+                              "How much do I get back?")
+    assert (body["fare_amount"], body["refund_amount"]) == (400, 280), body["answer"]
+
+
 def test_what_changing_costs_with_an_old_and_a_new_fare():
     body = said("fare-rules", "Changing the ticket costs EUR 60 plus the fare difference. Old fare EUR 180, new fare EUR 230. What do I pay?")
     assert body["change_cost"] == 110 and "EUR 110.00" in body["answer"], body["answer"]
