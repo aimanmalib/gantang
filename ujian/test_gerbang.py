@@ -44,6 +44,17 @@ def test_the_newest_judge_record_counts_and_every_judge_in_it(tmp_path):
         gerbang.judged("a", records(tmp_path, d1=[judge_run()], d2=[judge_run(), judge_run(7)]), OURS)
 
 
+def test_a_run_below_the_mark_is_kept_only_when_asked_and_says_so(tmp_path):
+    folder = records(tmp_path, d1=[judge_run(7), judge_run()])
+    short, good = gerbang.judged("a", folder, OURS, keep_short=True)["runs"]
+    assert short == {"judge": "foundation", "cases": 10, "passed": 7, "short": True} and "short" not in good
+    with pytest.raises(Failed, match="other answers"):
+        gerbang.judged("a", folder, [*OURS[:-1], "changed"], keep_short=True)
+    lines, output = [], tmp_path / "out"
+    assert gerbang.gate(["a"], CONF, "c", output, lambda *_: {"service": "a", "passed": False}, lines.append) == []
+    assert (output / "a.json").is_file() and lines == ["a: below the mark of the judge; the record says so"]
+
+
 def test_a_judge_record_without_a_fingerprint_does_not_count(tmp_path):
     with pytest.raises(Failed, match="other answers"):
         gerbang.judged("a", records(tmp_path, d1=[judge_run(answers_sha256=None)]), OURS)

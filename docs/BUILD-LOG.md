@@ -956,6 +956,13 @@
 - **Shapes that went wrong:** a transaction on OP Mainnet or Sepolia, looked up on Ethereum; seven figures of one transaction asked at once, answered with one sentence; a claim with one wrong part, answered with a bare "does not match"; the effect of
   difficulty alone between two blocks, answered with the first block; the hashrate asked beside the hashprice and left out; the APY of a pool that pays only rewards, given as 0 %.
 - **Two faults found on the way.** mempool.space answered the same request with a price 34 minutes or 64 hours from the moment asked, so the time of the price is checked now. "Current best USDC yield" was read as a project called "current".
-- Five golden cases were added with their second paths. Local judge: `tx-receipt` 9 of 10, `defi-yield` 10 of 10, `hashprice` 7 of 10. The adapter behind the last one does not tell right from wrong at present (D89).
+- Five golden cases were added with their second paths. Local judge: `tx-receipt` 10 of 10 with the final wording, `defi-yield` 10 of 10, `hashprice` 7 of 10. The adapter behind the last one does not tell right from wrong at present (D89).
 - The sentence for a wrong claim was chosen among wordings scored side by side: naming the wrong part first moved a transfer claimed the wrong way round from -9.1 to 2.5, and a wrong amount from -8.3 to -2.9.
+- Released as `3addc188edd7` on 30 December. Off the host 4,969 tests passed, and the golden cases in a run of their own; the 10 of `ujian/test_deploy.py` passed on the host.
+- Fifty-three faults were put into copies. Eight left the tests green at first. Cases were added for seven, and those are red now; the eighth removes a check that another line makes again, so no answer changes.
+- At the public address the three services answer the new shapes in three rounds, a transaction on Sepolia and one on OP Mainnet among them, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. The release came during epoch 307, so epoch 308 is
+  the first that can score it, and no lift is claimed.
+- `ukur.gerbang` can now record a judge run below the mark for a service that is registered already, and the README says so beside `hashprice`. Four faults in that change turned the tests red. It is not part of what the services answer, so there was no
+  second release.
+- The inventory was read again at 01:45 UTC on 30 December: 58 registered, 54 active (`us-share` is switched on), 0 waiting, 4 refused, 52 claimed.
 

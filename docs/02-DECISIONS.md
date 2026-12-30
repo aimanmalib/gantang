@@ -1173,4 +1173,5 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   Pools set side by side are compared, and an APR in the question is compounded without reading a pool.
 - **The local judge says little about `hashprice` now.** The adapter that the node uses for this question type (2411 on 30 December 2026) scores right and wrong answers alike, between -0.2 and 0.4, and prefers the wrong text in 5 of 10 cases. The adapter
   of 26 December told them apart. So 7 of 10 is recorded as it came, and the golden cases are what I rely on.
+  `ukur.gerbang --keep-short` writes such a record for a service that is registered already and marks it below the mark; without the option the record is removed, and a new service still cannot be registered below 8 of 10.
 - The three descriptors changed with their METHOD. The registrations are not sent again (D88).

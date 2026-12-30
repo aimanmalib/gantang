@@ -64,6 +64,7 @@
     "en": {"approved": "approved, {passed} of {graded}", "inconclusive": "inconclusive, {asked} asked", "queued": "queued", "running": "being tested", "rejected": "refused, {passed} of {graded}", "waiting": "waiting"},
     "ms": {"approved": "lulus, {passed} daripada {graded}", "inconclusive": "inconclusive, {asked} ditanya", "queued": "dalam giliran", "running": "sedang diuji", "rejected": "ditolak, {passed} daripada {graded}", "waiting": "menunggu"}
   },
+  "short": {"en": " (below my mark of 8)", "ms": " (di bawah tanda 8 saya)"},
   "check": {"en": "{correct} of {cases} cases; {judges}", "ms": "{correct} daripada {cases} kes; {judges}"},
   "foundation": {"en": "foundation", "ms": "model asas"}
 }

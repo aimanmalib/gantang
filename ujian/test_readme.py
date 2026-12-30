@@ -82,6 +82,12 @@ def test_a_case_that_went_wrong_shows_in_the_sum():
     assert f" {total - 1} came out right" in readme.checks(other, "en")
 
 
+def test_a_judge_run_below_the_mark_is_named():
+    judges = [{"judge": "adapter 7", "passed": 7, "total": 10}, {"judge": "adapter 8", "passed": 8, "total": 10}]
+    record = {"golden_correct": 12, "golden_cases": 12, "judges": judges}
+    assert readme.checked(record, "en") == "12 of 12 cases; adapter 7 7/10 (below my mark of 8), adapter 8 8/10"
+
+
 @pytest.mark.parametrize("name", readme.FILES)
 def test_the_check_is_called_the_latest_one(name):
     """The records hold the newest run, which is often later than the registration: the column must not claim the opposite."""

@@ -1,26 +1,26 @@
 {
  "service": "defi-yield",
  "passed": true,
- "checked_at": "2026-12-26T23:00:31Z",
- "release": "06155a5bc49f",
- "version": "1.1.1",
+ "checked_at": "2026-12-30T01:36:06Z",
+ "release": "3addc188edd7",
+ "version": "1.2.0",
  "register": "CRYPTO_YIELD_RATE_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/defi-yield-v2.yaml",
-  "sha256": "0x432f3ed56079aa8f5ce32922b44c847c92f8e4d65026b9efdbcaa1668a79e57d"
+  "url": "https://gantang.aimanmalib.com/yaml/defi-yield-v3.yaml",
+  "sha256": "0x2e83be46f7f7f4af63b2df255ee01af2959270a9208b6ecd1eb630d3f685d93e"
  },
  "golden": {
-  "cases": 14,
-  "edge": 6,
-  "correct": 14
+  "cases": 16,
+  "edge": 7,
+  "correct": 16
  },
  "judge": {
-  "record": "2026-12-26.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1041",
     "cases": 10,
-    "passed": 9
+    "passed": 10
    }
   ]
  },
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.03,
-  "max_s": 3.48,
+  "p95_s": 0.3,
+  "max_s": 0.3,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

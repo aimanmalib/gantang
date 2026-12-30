@@ -22,6 +22,7 @@ from teras.tetapan import intents_of, services  # noqa: E402
 
 WORDS = json.loads((ROOT / "config" / "readme.json").read_text(encoding="utf-8"))
 CFG = inventori.settings()
+JUDGE = json.loads((ROOT / "config" / "hakim.json").read_text(encoding="utf-8"))
 ACTIVE = CFG["claimed"]
 FILES = {"README.md": "en", "README.ms.md": "ms"}
 BLOCK = re.compile(r"(<!-- figures:(\w+) -->\n).*?(<!-- /figures -->)", re.S)
@@ -48,7 +49,8 @@ def tested(row, language):
 
 
 def checked(record, language):
-    judges = ", ".join(f"{WORDS['foundation'][language] if run['judge'] == 'foundation' else run['judge']} {run['passed']}/{run['total']}" for run in record["judges"])
+    judges = ", ".join(f"{WORDS['foundation'][language] if run['judge'] == 'foundation' else run['judge']} {run['passed']}/{run['total']}"
+                       f"{WORDS['short'][language] if run['passed'] < JUDGE['pass_share'] * run['total'] else ''}" for run in record["judges"])
     return WORDS["check"][language].format(correct=record["golden_correct"], cases=record["golden_cases"], judges=judges)
 
 

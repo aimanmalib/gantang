@@ -3,79 +3,6 @@
  "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
  "runs": [
   {
-   "service": "tx-receipt",
-   "judge": "adapter 2014",
-   "adapter_hash": "5364d907d80a0bb6c6d06ae09a42f6caad7dc1f18f7b25d247e59bcf0d3335bf",
-   "answers_sha256": "a415ad38a83623c831052b3293980db124f905c2e031cd5c351635bd8d01c819",
-   "load_s": 9.1,
-   "seconds_per_text": 3.38,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 9,
-   "rows": [
-    {
-     "case": "first-transaction",
-     "ours": 2.2078,
-     "good": -0.5634,
-     "bad": -11.9321
-    },
-    {
-     "case": "params-only",
-     "ours": -2.6297,
-     "good": -1.6355,
-     "bad": -10.9018
-    },
-    {
-     "case": "claim-true",
-     "ours": 5.9822,
-     "good": -3.9676,
-     "bad": -9.8775
-    },
-    {
-     "case": "claim-wrong-amount",
-     "ours": -8.2863,
-     "good": -8.6597,
-     "bad": -13.6538
-    },
-    {
-     "case": "claim-wrong-way-round",
-     "ours": -9.084,
-     "good": 4.8078,
-     "bad": -5.9247
-    },
-    {
-     "case": "reverted",
-     "ours": 1.6673,
-     "good": 1.993,
-     "bad": -11.7419
-    },
-    {
-     "case": "contract-created",
-     "ours": -5.6444,
-     "good": -4.0665,
-     "bad": -13.5422
-    },
-    {
-     "case": "base-usdc",
-     "ours": -3.5875,
-     "good": -5.2689,
-     "bad": -9.6208
-    },
-    {
-     "case": "arbitrum-reverted",
-     "ours": 4.5044,
-     "good": -11.7701,
-     "bad": -13.6178
-    },
-    {
-     "case": "unknown-hash",
-     "ours": -2.7019,
-     "good": -6.9057,
-     "bad": -4.6277
-    }
-   ]
-  },
-  {
    "service": "hashprice",
    "judge": "adapter 2411",
    "adapter_hash": "d949fa342da0c93fba5c341e86c18a8c1d1e264fae67be089cb9fab538b6e1c0",
@@ -218,6 +145,79 @@
      "ours": 10.3893,
      "good": 10.1093,
      "bad": -7.1449
+    }
+   ]
+  },
+  {
+   "service": "tx-receipt",
+   "judge": "adapter 2014",
+   "adapter_hash": "5364d907d80a0bb6c6d06ae09a42f6caad7dc1f18f7b25d247e59bcf0d3335bf",
+   "answers_sha256": "12cbf2c62a01ca95e90aa4bc206cd3e7ee02a9ecbca8912002553ab67aa3382a",
+   "load_s": 6.6,
+   "seconds_per_text": 2.93,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "first-transaction",
+     "ours": 2.2078,
+     "good": -0.5634,
+     "bad": -11.9321
+    },
+    {
+     "case": "params-only",
+     "ours": -2.6297,
+     "good": -1.6355,
+     "bad": -10.9018
+    },
+    {
+     "case": "claim-true",
+     "ours": 5.9822,
+     "good": -3.9676,
+     "bad": -9.8775
+    },
+    {
+     "case": "claim-wrong-amount",
+     "ours": -4.4043,
+     "good": -8.6597,
+     "bad": -13.6538
+    },
+    {
+     "case": "claim-wrong-way-round",
+     "ours": 0.2658,
+     "good": 4.8078,
+     "bad": -5.9247
+    },
+    {
+     "case": "reverted",
+     "ours": 1.6673,
+     "good": 1.993,
+     "bad": -11.7419
+    },
+    {
+     "case": "contract-created",
+     "ours": -5.6444,
+     "good": -4.0665,
+     "bad": -13.5422
+    },
+    {
+     "case": "base-usdc",
+     "ours": -3.5875,
+     "good": -5.2689,
+     "bad": -9.6208
+    },
+    {
+     "case": "arbitrum-reverted",
+     "ours": 4.5044,
+     "good": -11.7701,
+     "bad": -13.6178
+    },
+    {
+     "case": "unknown-hash",
+     "ours": -2.7019,
+     "good": -6.9057,
+     "bad": -4.6277
     }
    ]
   }

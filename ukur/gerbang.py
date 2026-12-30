@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from urllib.parse import urlsplit
 
 import httpx
@@ -93,8 +94,9 @@ def golden(name, conf):
     return {"cases": len(held), "edge": edge, "correct": len(held)}, sorted(used)
 
 
-def judged(name, records, ours):
-    """The runs of the newest judge record that names the service. They count only for the answers it gives now."""
+def judged(name, records, ours, keep_short=False):
+    """The runs of the newest judge record that names the service. They count only for the answers it gives now. `keep_short` returns a run below the mark too,
+    with `short`: a service that is registered already keeps an honest record instead of none."""
     for path in sorted(records.glob("*.json"), reverse=True):
         runs = [one for one in json.loads(path.read_text(encoding="utf-8"))["runs"] if one["service"] == name]
         if not runs:
@@ -104,9 +106,9 @@ def judged(name, records, ours):
             if one.get("answers_sha256") != helaian.answers_sha256(ours):
                 raise Failed(f"{path.name} judged other answers than the service gives now; run the judge again")
             result = helaian.verdict(one, helaian.config())
-            if not result["ok"]:
+            if not result["ok"] and not keep_short:
                 raise Failed(f"{one['judge']} passes {result['passed']} of {result['cases']} cases")
-            found.append({"judge": result["judge"], "cases": result["cases"], "passed": result["passed"]})
+            found.append({"judge": result["judge"], "cases": result["cases"], "passed": result["passed"]} | ({} if result["ok"] else {"short": True}))
         return {"record": path.name, "runs": found}
     raise Failed("the local judge has not scored it")
 
@@ -215,8 +217,9 @@ def timing(name, waits, conf):
     return {"requests": len(seconds), "p95_s": round(p95(seconds), 2), "max_s": round(max(seconds), 2), "limit_s": limit}
 
 
-def check(name, conf, commit):
-    """The record of a service that passes. Raises Failed, or one of the failures of teras/daftar.py, at the first check that does not."""
+def check(name, conf, commit, keep_short=False):
+    """The record of a service that passes, or with `keep_short` of one that only the judge puts below the mark.
+    Raises Failed, or one of the failures of teras/daftar.py, at the first check that does not."""
     if name not in katalog.live():
         raise Failed("not a live service of the catalogue")
     entry, ask = yaml_jana.entry(name), asker(name)
@@ -224,10 +227,11 @@ def check(name, conf, commit):
     if problems:
         raise Failed("; ".join(problems))
     correct, used = golden(name, conf)
-    judge = judged(name, ROOT / conf["judge_records"], [row["ours"] for row in helaian.rows(name)])
+    judge = judged(name, ROOT / conf["judge_records"], [row["ours"] for row in helaian.rows(name)], keep_short)
     documented(used, (ROOT / conf["sources_doc"]).read_text(encoding="utf-8"))
     url, sha = published(name, intents_of(entry), download)
-    return {"service": name, "passed": True, "checked_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "release": commit,
+    return {"service": name, "passed": not any(run.get("short") for run in judge["runs"]),
+            "checked_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "release": commit,
             "version": katalog.live()[name].module.VERSION, "register": entry["register"], "yaml": {"url": url, "sha256": sha}, "golden": correct,
             "judge": judge, "scored_fields": scored_fields(intents_of(entry, every=True), ask, conf), "sources": used,
             "ssrf": guarded(name, ask, conf), "timing": timing(name, sourced(name, used, conf), conf), "intent_sets": "apart, checked against the node"}
@@ -272,7 +276,11 @@ def gate(names, conf, commit, output, look=check, out=print):
                 out(f"{name}: failed: {problem}")
                 continue
             write(path, record)
-            passed.append(name)
+            if record.get("passed", True):
+                passed.append(name)
+            else:
+                out(f"{name}: below the mark of the judge; the record says so")
+                continue
             out(f"{name}: passed: {json.dumps({key: record.get(key) for key in ('golden', 'judge', 'timing')})}")
     return passed
 
@@ -282,6 +290,7 @@ def main(argv=None):
     parser.add_argument("names", nargs="+")
     parser.add_argument("--address", required=True, help="wallet address, to check what it already registered")
     parser.add_argument("--queue", action="store_true", help="add the services that pass to the registration queue")
+    parser.add_argument("--keep-short", action="store_true", help="for services that are registered: record a judge run below the mark instead of removing the record")
     args = parser.parse_args(argv)
     conf = settings()
     try:
@@ -291,7 +300,7 @@ def main(argv=None):
         return 1
     if semak_pisah.main(["--address", args.address]) != 0:
         return 1
-    passed = gate(args.names, conf, commit, ROOT / conf["output"])
+    passed = gate(args.names, conf, commit, ROOT / conf["output"], partial(check, keep_short=args.keep_short))
     if args.queue and passed:
         enqueue(ROOT / registration()["queue"], passed)
     return 0 if len(passed) == len(args.names) else 1
