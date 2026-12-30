@@ -992,3 +992,7 @@
   alert for a version that already has the fix from -8.7 to -5.7.
 - **Five older tests failed at first**, for three mistakes in the new readers: a balance left after a part payment was read as the amount posted, "paid 3 months" as a payment of 3, and accounts with one owner on one side of the trades as circular volume.
 - Seventy-seven faults were put into copies, one at a time. The first rounds showed fourteen gaps, the last one seven; cases were added, one line that changed nothing was removed, and all 77 are red now.
+- The gate found that the new address at OSV had no daily probe; it has one now. Off the host 5,169 tests passed on the released tree, and the golden cases in a run of their own; the 10 of `ujian/test_deploy.py` passed on the host.
+- Released as `a839520f9417` at 06:07 UTC on 30 December. At the public address the four services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all four at the first try.
+- Epoch 308 came before this release and scored 0 for `dependency-cve`, `wash-trading` and `invoice-match`. Epoch 309 is the first that can score it, so no lift is claimed.
+- The inventory was read again at 06:10 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
