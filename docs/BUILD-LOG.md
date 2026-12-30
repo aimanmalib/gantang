@@ -1080,3 +1080,7 @@
 - **The sentence of `sla-math` changed for uptimes too.** Asked "did we breach?", the old sentence got -1.3 from the local judge and one that says yes or no first gets 5.0. The minutes allowed and the minutes over stand in their fields.
 - 16 new golden cases with a second path of their own (`ukur/laluan_kedua_7.py`). The local judge preferred the right answer in 13 of 13 cases of `sla-math`, 13 of 13 of `return-window` and 12 of 12 of `reserve-ratio`.
 - Eighty-seven faults were put into copies, one at a time: 71 were red at once, and a check was added for each of the 16 that were not. All 87 are red now.
+- Off the host the gate passed in its three parts (2,218, 2,034 and 1,543 tests), the golden cases passed in a run of their own, and so did `ujian/test_deploy.py` on the host.
+- Released as `05329b8a0517` at 19:28 UTC on 30 December. The repaired shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for six of the seven services; `token-supply` stays below the mark of the local judge with 19 of 19 cases right.
+- Epoch 313 asked `macro-print` and `reserve-ratio` at 19:14 UTC, before the release, and gave both 0. The first epoch that can score this release begins at about 22:10 UTC. No lift is claimed.
+- The inventory was read again at 19:38 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.

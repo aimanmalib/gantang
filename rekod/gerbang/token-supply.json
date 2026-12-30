@@ -1,18 +1,18 @@
 {
  "service": "token-supply",
  "passed": false,
- "checked_at": "2026-12-30T16:51:25Z",
- "release": "5087bf903273",
- "version": "1.2.0",
+ "checked_at": "2026-12-30T19:31:38Z",
+ "release": "05329b8a0517",
+ "version": "1.3.0",
  "register": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/token-supply-v2.yaml",
-  "sha256": "0x11501aa5779061ae9e3ab3a0c1e2ef7a32b3e0df9d38520cbda0460053c9f4c8"
+  "url": "https://gantang.aimanmalib.com/yaml/token-supply-v3.yaml",
+  "sha256": "0x3d9c91a37ba4846e3c024f210f46d592cd5b82600dd4cec91782fa6642446ca5"
  },
  "golden": {
-  "cases": 18,
-  "edge": 10,
-  "correct": 18
+  "cases": 19,
+  "edge": 11,
+  "correct": 19
  },
  "judge": {
   "record": "2026-12-30.json",
@@ -37,8 +37,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.0,
-  "max_s": 1.06,
+  "p95_s": 1.5,
+  "max_s": 2.2,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

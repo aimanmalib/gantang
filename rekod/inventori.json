@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-30T16:53:11+00:00",
+ "read_at": "2026-12-30T19:38:23+00:00",
  "node": "https://devnode.telegraphprotocol.com",
  "wallet": "0x63796f0Ff4EDdCa1A0C477782EfbaDC94Bd5F79a",
  "active_on_node_list": 54,
@@ -75,11 +75,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.0,
+      "purata": 0.0005,
       "bilangan": 10,
-      "epoch_pertama": 301,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:48:55.047329Z"
+      "epoch_pertama": 302,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:28:19.787457Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/bin-stock.json",
@@ -117,9 +117,9 @@
      "skor_epoch": {
       "purata": 0.0,
       "bilangan": 10,
-      "epoch_pertama": 299,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:20:26.261968Z"
+      "epoch_pertama": 301,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:34:05.125717Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/chain-proof.json",
@@ -235,11 +235,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.1614,
+      "purata": 0.2042,
       "bilangan": 10,
-      "epoch_pertama": 299,
-      "epoch_terakhir": 310,
-      "masa_terakhir": "2026-12-30T10:46:10.537548Z"
+      "epoch_pertama": 300,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T17:00:08.024441Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/company-register.json",
@@ -277,9 +277,9 @@
      "skor_epoch": {
       "purata": 0.1401,
       "bilangan": 10,
-      "epoch_pertama": 303,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:49:30.414817Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:11:33.601989Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/contract-audit.json",
@@ -317,9 +317,9 @@
      "skor_epoch": {
       "purata": 1.0,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 310,
-      "masa_terakhir": "2026-12-30T10:10:27.420437Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:11:28.296612Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/cve-score.json",
@@ -379,7 +379,7 @@
    "intent": [
     "CRYPTO_YIELD_RATE_GENERAL"
    ],
-   "why_distinct": "Splits a pool's yield into base and rewards, with its size. How it is worked out: base yield and reward yield of the pool apart and together, in basis points, with its size, its 30-day mean and the other pools that fit; pools side by side; a stated APR compounded. Read from: DefiLlama open API.",
+   "why_distinct": "Splits a pool's yield into base and rewards, with its size. How it is worked out: base yield and reward yield of the pool apart and together, in basis points, with its size, its 30-day mean and the other pools that fit; pools side by side; a stated APR compounded, or a stated rate moved by a stated step. Read from: DefiLlama open API.",
    "access_url": "https://gantang.aimanmalib.com/m/defi-yield",
    "pasangan": [
     {
@@ -397,9 +397,9 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/defi-yield.json",
-      "checked_at": "2026-12-30T01:36:06Z",
-      "golden_cases": 16,
-      "golden_correct": 16,
+      "checked_at": "2026-12-30T19:35:21Z",
+      "golden_cases": 17,
+      "golden_correct": 17,
       "judges": [
        {
         "judge": "adapter 1041",
@@ -469,11 +469,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.1937,
+      "purata": 0.1977,
       "bilangan": 10,
-      "epoch_pertama": 303,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:39:58.82468Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:31:08.173815Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dependency-cve.json",
@@ -551,9 +551,9 @@
      "skor_epoch": {
       "purata": 0.6438,
       "bilangan": 10,
-      "epoch_pertama": 300,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:42:45.081403Z"
+      "epoch_pertama": 301,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T17:00:43.762659Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/dns-records.json",
@@ -589,11 +589,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.3,
+      "purata": 0.4,
       "bilangan": 10,
-      "epoch_pertama": 301,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:52:47.939086Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:37:42.475959Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/document-seal.json",
@@ -629,11 +629,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.0969,
+      "purata": 0.146,
       "bilangan": 10,
-      "epoch_pertama": 303,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:42:19.013396Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:37:25.01006Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/endpoint-health.json",
@@ -709,11 +709,11 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.1489,
+      "purata": 0.1989,
       "bilangan": 10,
-      "epoch_pertama": 303,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:30:01.766757Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:31:40.940589Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/filing-watch.json",
@@ -867,11 +867,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.1216,
+      "purata": 0.1208,
       "bilangan": 10,
-      "epoch_pertama": 302,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:33:54.958Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T17:00:13.714698Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/gas-fee.json",
@@ -907,11 +907,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.1851,
+      "purata": 0.187,
       "bilangan": 10,
-      "epoch_pertama": 301,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:55:52.121426Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:24:35.735837Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/grid-price.json",
@@ -989,9 +989,9 @@
      "skor_epoch": {
       "purata": 0.0008,
       "bilangan": 10,
-      "epoch_pertama": 301,
-      "epoch_terakhir": 310,
-      "masa_terakhir": "2026-12-30T11:06:59.424011Z"
+      "epoch_pertama": 302,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:35:19.024587Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/invoice-match.json",
@@ -1067,17 +1067,17 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.6571,
+      "purata": 0.5646,
       "bilangan": 10,
-      "epoch_pertama": 300,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:32:06.601596Z"
+      "epoch_pertama": 302,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:28:28.383817Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/macro-print.json",
-      "checked_at": "2026-12-29T23:46:32Z",
-      "golden_cases": 15,
-      "golden_correct": 15,
+      "checked_at": "2026-12-30T19:37:53Z",
+      "golden_cases": 16,
+      "golden_correct": 16,
       "judges": [
        {
         "judge": "adapter 1841",
@@ -1107,11 +1107,11 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.4013,
+      "purata": 0.4513,
       "bilangan": 10,
-      "epoch_pertama": 298,
-      "epoch_terakhir": 310,
-      "masa_terakhir": "2026-12-30T10:42:52.153004Z"
+      "epoch_pertama": 300,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T16:53:39.312757Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/mail-auth.json",
@@ -1259,9 +1259,9 @@
      "skor_epoch": {
       "purata": 0.3316,
       "bilangan": 10,
-      "epoch_pertama": 302,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:38:20.527908Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:37:06.938544Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/patch-check.json",
@@ -1297,11 +1297,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.649,
+      "purata": 0.7481,
       "bilangan": 10,
-      "epoch_pertama": 292,
-      "epoch_terakhir": 310,
-      "masa_terakhir": "2026-12-30T10:55:08.926982Z"
+      "epoch_pertama": 293,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T16:56:29.427415Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/payment-id.json",
@@ -1337,11 +1337,11 @@
      "dinilai": 4,
      "ditanya": 4,
      "skor_epoch": {
-      "purata": 0.2999,
+      "purata": 0.3499,
       "bilangan": 10,
-      "epoch_pertama": 301,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:24:47.804525Z"
+      "epoch_pertama": 302,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:24:56.113073Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/po-check.json",
@@ -1407,7 +1407,7 @@
    "intent": [
     "ASSET_RESERVE_ATTESTATION_GENERAL"
    ],
-   "why_distinct": "Reads the reserve attested for an asset and compares it with the supply. How it is worked out: attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number. Read from: Chainlink Proof of Reserve feeds and token supplies on Ethereum, read through the public RPC; the reserve pages of Circle, Tether and Paxos, quoted.",
+   "why_distinct": "Reads the reserve attested for an asset and compares it with the supply. How it is worked out: attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number; a sample attestation in the question: (reserve - debts) / supply against the coverage promised. Read from: Chainlink Proof of Reserve feeds and token supplies on Ethereum, read through the public RPC; the reserve pages of Circle, Tether and Paxos, quoted.",
    "access_url": "https://gantang.aimanmalib.com/m/reserve-ratio",
    "pasangan": [
     {
@@ -1419,20 +1419,20 @@
      "skor_epoch": {
       "purata": 0.2576,
       "bilangan": 10,
-      "epoch_pertama": 302,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:13:34.219295Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:20:17.014377Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/reserve-ratio.json",
-      "checked_at": "2026-12-26T23:00:30Z",
-      "golden_cases": 15,
-      "golden_correct": 15,
+      "checked_at": "2026-12-30T19:35:40Z",
+      "golden_cases": 18,
+      "golden_correct": 18,
       "judges": [
        {
         "judge": "adapter 1446",
-        "passed": 10,
-        "total": 10
+        "passed": 12,
+        "total": 12
        }
       ]
      }
@@ -1447,7 +1447,7 @@
    "intent": [
     "RETURN_POLICY_VERIFY_GENERAL"
    ],
-   "why_distinct": "Quotes the shop's own policy and works out the last day to return. How it is worked out: the window the retailer's own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window. Read from: return-policy pages of 40 retailers, quoted with address and date; dates in the question.",
+   "why_distinct": "Quotes the shop's own policy and works out the last day to return. How it is worked out: the window the retailer's own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window; terms given in the question are applied to its case (window of the goods, days used, condition, fee). Read from: return-policy pages of 40 retailers, quoted with address and date; dates in the question.",
    "access_url": "https://gantang.aimanmalib.com/m/return-window",
    "pasangan": [
     {
@@ -1465,14 +1465,14 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/return-window.json",
-      "checked_at": "2026-12-26T23:00:30Z",
-      "golden_cases": 15,
-      "golden_correct": 15,
+      "checked_at": "2026-12-30T19:33:45Z",
+      "golden_cases": 18,
+      "golden_correct": 18,
       "judges": [
        {
-        "judge": "foundation",
-        "passed": 10,
-        "total": 10
+        "judge": "adapter 2376",
+        "passed": 13,
+        "total": 13
        }
       ]
      }
@@ -1531,11 +1531,11 @@
      "dinilai": 0,
      "ditanya": 0,
      "skor_epoch": {
-      "purata": 0.3752,
+      "purata": 0.4233,
       "bilangan": 10,
-      "epoch_pertama": 300,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:39:32.8912Z"
+      "epoch_pertama": 302,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T17:01:11.175773Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sanctions-screen.json",
@@ -1601,7 +1601,7 @@
    "intent": [
     "SLA_COMPLIANCE_GENERAL"
    ],
-   "why_distinct": "Works out uptime, the downtime allowed and the minutes over it. How it is worked out: uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period. Read from: figures in the question; public status pages (Atlassian Statuspage incident history) of 16 services.",
+   "why_distinct": "Works out uptime, the downtime allowed and the minutes over it. How it is worked out: uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period. Other promises from their own figures: share of counted things in time, percentile of listed samples, a measured quantity against its limit, time between two stamps. Read from: figures in the question; public status pages (Atlassian Statuspage incident history) of 16 services.",
    "access_url": "https://gantang.aimanmalib.com/m/sla-math",
    "pasangan": [
     {
@@ -1619,14 +1619,14 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/sla-math.json",
-      "checked_at": "2026-12-30T08:44:09Z",
-      "golden_cases": 13,
-      "golden_correct": 13,
+      "checked_at": "2026-12-30T19:31:38Z",
+      "golden_cases": 19,
+      "golden_correct": 19,
       "judges": [
        {
         "judge": "adapter 1795",
-        "passed": 9,
-        "total": 10
+        "passed": 13,
+        "total": 13
        }
       ]
      }
@@ -1651,11 +1651,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.078,
+      "purata": 0.076,
       "bilangan": 10,
-      "epoch_pertama": 302,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:50:47.480653Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:33:43.382922Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/storm-alert.json",
@@ -1733,9 +1733,9 @@
      "skor_epoch": {
       "purata": 0.166,
       "bilangan": 10,
-      "epoch_pertama": 303,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:23:09.362996Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:21:01.358371Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/text-overlap.json",
@@ -1813,9 +1813,9 @@
      "skor_epoch": {
       "purata": 1.0,
       "bilangan": 10,
-      "epoch_pertama": 296,
-      "epoch_terakhir": 310,
-      "masa_terakhir": "2026-12-30T10:11:38.091067Z"
+      "epoch_pertama": 297,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:11:10.926186Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tls-cert.json",
@@ -1841,7 +1841,7 @@
    "intent": [
     "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
    ],
-   "why_distinct": "Reads the total supply at a numbered block and the burned part beside it. How it is worked out: total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it. Read from: token contracts through public RPCs (Ethereum, Polygon, Base, Arbitrum).",
+   "why_distinct": "Reads the total supply at a numbered block and the burned part beside it. How it is worked out: total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it; a raw supply given in the question is converted. Read from: token contracts through public RPCs (Ethereum, Polygon, Base, Arbitrum).",
    "access_url": "https://gantang.aimanmalib.com/m/token-supply",
    "pasangan": [
     {
@@ -1859,9 +1859,9 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/token-supply.json",
-      "checked_at": "2026-12-30T16:51:25Z",
-      "golden_cases": 18,
-      "golden_correct": 18,
+      "checked_at": "2026-12-30T19:31:38Z",
+      "golden_cases": 19,
+      "golden_correct": 19,
       "judges": [
        {
         "judge": "adapter 2067",
@@ -1931,11 +1931,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.1215,
+      "purata": 0.1687,
       "bilangan": 10,
-      "epoch_pertama": 303,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:30:51.286745Z"
+      "epoch_pertama": 304,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:25:18.785171Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tvl.json",
@@ -1999,11 +1999,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.5453,
+      "purata": 0.6443,
       "bilangan": 10,
-      "epoch_pertama": 299,
-      "epoch_terakhir": 312,
-      "masa_terakhir": "2026-12-30T16:43:41.899527Z"
+      "epoch_pertama": 300,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:17:37.579501Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/tx-receipt.json",
@@ -2113,11 +2113,11 @@
      "dinilai": 1,
      "ditanya": 1,
      "skor_epoch": {
-      "purata": 0.9133,
-      "bilangan": 3,
+      "purata": 0.8987,
+      "bilangan": 4,
       "epoch_pertama": 308,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:10:23.105845Z"
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:10:09.350932Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/us-share.json",
@@ -2153,11 +2153,11 @@
      "dinilai": 3,
      "ditanya": 3,
      "skor_epoch": {
-      "purata": 0.4541,
+      "purata": 0.4522,
       "bilangan": 10,
-      "epoch_pertama": 299,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:33:58.688023Z"
+      "epoch_pertama": 301,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T17:00:11.86022Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/validator-duty.json",
@@ -2235,9 +2235,9 @@
      "skor_epoch": {
       "purata": 0.05,
       "bilangan": 10,
-      "epoch_pertama": 302,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:33:51.735822Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 312,
+      "masa_terakhir": "2026-12-30T16:57:31.690542Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/vessel-position.json",
@@ -2303,7 +2303,7 @@
    "intent": [
     "WALLET_BALANCE_CHECK_GENERAL"
    ],
-   "why_distinct": "Resolves the name and reads the balance at a numbered block. How it is worked out: ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent. Read from: public and archive RPC of fourteen EVM chains and Sepolia; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana and Tron RPC.",
+   "why_distinct": "Resolves the name and reads the balance at a numbered block. How it is worked out: ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent, also from sums given in the question. Read from: public and archive RPC of fourteen EVM chains and Sepolia; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana and Tron RPC.",
    "access_url": "https://gantang.aimanmalib.com/m/wallet-balance",
    "pasangan": [
     {
@@ -2321,9 +2321,9 @@
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/wallet-balance.json",
-      "checked_at": "2026-12-26T23:04:59Z",
-      "golden_cases": 20,
-      "golden_correct": 20,
+      "checked_at": "2026-12-30T19:33:33Z",
+      "golden_cases": 21,
+      "golden_correct": 21,
       "judges": [
        {
         "judge": "adapter 965",
@@ -2393,11 +2393,11 @@
      "dinilai": 5,
      "ditanya": 5,
      "skor_epoch": {
-      "purata": 0.0549,
+      "purata": 0.1031,
       "bilangan": 10,
-      "epoch_pertama": 301,
-      "epoch_terakhir": 311,
-      "masa_terakhir": "2026-12-30T13:31:03.325663Z"
+      "epoch_pertama": 303,
+      "epoch_terakhir": 313,
+      "masa_terakhir": "2026-12-30T19:29:24.540405Z"
      },
      "rekod_gerbang": {
       "fail": "rekod/gerbang/weather.json",
