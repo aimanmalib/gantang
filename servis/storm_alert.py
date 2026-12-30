@@ -122,9 +122,7 @@ async def answer(ask, client):
     rule, text, hours = ask.options, ask.question, ask.get("window_hours")
     if hours and not (re.fullmatch(r"\d+(?:\.0+)?", hours) and 0 < int(float(hours)) <= cuaca.settings()["max_hours"]):
         return missing([f"window_hours as a whole number from 1 to {cuaca.settings()['max_hours']}"], EXAMPLE, METHOD)
-    hours, given, name = int(float(hours)) if hours else None, ribut.stated(text), ask.get("location")
-    if (days := ribut.days_ahead(text)) and hours == days and days * 24 <= cuaca.settings()["max_hours"]:   # "in the coming 4 days" with 4 in the parameter for hours
-        hours = days * 24
+    hours, given, name = ribut.asked_hours(text, int(float(hours)) if hours else None, cuaca.settings()["max_hours"]), ribut.stated(text), ask.get("location")
     if timed := ribut.in_effect(text):
         kept, sentence, warning = timed
         return reply(sentence, verdict="in_effect" if kept else "not_in_effect", method=METHOD, confidence="computed",

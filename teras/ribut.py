@@ -38,6 +38,12 @@ def days_ahead(text):
     return int(found[1]) if found else None
 
 
+def asked_hours(text, hours, most):
+    """The hours of the parameter; four days' worth for "in the coming 4 days" with a 4 in the parameter for hours."""
+    days = days_ahead(text)
+    return days * 24 if days and hours == days and days * 24 <= most else hours
+
+
 CLOCK = r"(\d{1,2})(?::([0-5]\d))?\s*(am|pm|a\.m\.|p\.m\.)?"
 EVENT = re.compile(r"\b((?:[A-Z][a-z]+\s+){1,4}(?:Warning|Watch|Advisory|Alert))\b")
 FROM_TO = re.compile(rf"\b(?:from|between)\s+{CLOCK}\s*(?:to|until|till|and|-|–)\s*{CLOCK}", re.I)

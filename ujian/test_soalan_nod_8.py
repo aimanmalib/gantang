@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from app import run
-from servis import filing_watch
+from servis import company_register, filing_watch
 from teras import failan, identiti, katalog, laporanais, pasarzon, pemantau, ribut, syarikat, tempoh
 from teras.klien import SourceDown
 from ujian.test_soalan_nod_7 import said
@@ -355,3 +355,56 @@ def test_a_search_that_failed_is_not_a_company_that_does_not_exist(dead):
 
 def test_a_legal_form_written_out():
     assert syarikat.form("Fenmark Società per azioni") == syarikat.form("Fenmark S.p.A.") != ""
+
+
+@pytest.mark.parametrize("namesakes, known", [(0, True), (2, False)])
+def test_between_namesakes_no_legal_entity_is_chosen(monkeypatch, namesakes, known):
+    async def answer(ask, client):
+        return {"active": True, "namesakes": namesakes, "legal_name": "Fenmark S.p.A."}
+
+    monkeypatch.setattr(LIVE["company-register"].module, "answer", answer)
+    ask = katalog.Ask("Give the legal entity of Fenmark.", {"company": "Fenmark"}, {})
+    assert (asyncio.run(identiti.record(ask, None, "Fenmark")) is not None) is known
+
+
+def record(name, code):
+    return {"id": code, "attributes": {"entity": {"legalName": {"name": name}, "otherNames": [], "jurisdiction": "IT", "status": "ACTIVE", "legalAddress": {"country": "IT"}},
+                                       "registration": {"status": "ISSUED"}}}
+
+
+def test_the_legal_form_that_is_asked_decides_between_equal_names():
+    rows = [record("FENMARK S.R.L.", "1"), record("FENMARK SPA", "2")]
+    chosen, ties, _ = company_register.pick(rows, "name", "Fenmark S.p.A.", "IT", "IT")
+    assert chosen["id"] == "2" and not ties
+    assert len(company_register.pick(rows, "name", "Fenmark", "IT", "IT")[1]) == 1
+
+
+def test_a_reserved_ending_is_down_without_a_request():
+    assert "RFC 6761" in said("endpoint-health", "Is https://no-such-host-9.invalid up?")["answer"]
+
+
+def test_the_search_is_asked_a_second_time():
+    class Cold(Replay):
+        asked = set()
+
+        async def _http(self, method, url, headers, body):
+            if "keysTyped" in url and url not in self.asked:
+                self.asked.add(url)
+                raise SourceDown("500")
+            return await super()._http(method, url, headers, body)
+
+    question = "As of 2026-09-15, when was the latest 10-K of Microsoft filed?"
+    client = Cold("filing-watch")
+    body = asyncio.run(run(LIVE["filing-watch"], {"question": question, "entity": "Microsoft Corporation"}, client))
+    assert "2026-07-29" in body["answer"] and client.asked
+
+
+def test_two_other_words_are_no_words_that_changed_places():
+    body = said("text-overlap", "A: The red car hit the tall wall near town. B: The blue car hit the short wall near town. Is the meaning the same?")
+    assert body["verdict"] != "meaning_changed"
+
+
+@pytest.mark.parametrize("text, hours, asked", [("in the coming 4 days", 4, 96), ("in the coming 4 days", 48, 48), ("in the coming 4 hours", 4, 4),
+                                               ("in the coming 9 days", 9, 9)])
+def test_days_in_the_parameter_for_hours_are_days(text, hours, asked):
+    assert ribut.asked_hours(text, hours, 168) == asked
