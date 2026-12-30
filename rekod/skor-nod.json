@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-30T19:38:23+00:00",
+ "read_at": "2026-12-30T22:29:10+00:00",
  "source": "https://devnode.telegraphprotocol.com/scores?miner={slug}&limit=100",
  "newest": 10,
  "slugs": {
@@ -122,16 +122,17 @@
   },
   "coin-price": {
    "CRYPTO_PRICE_USD": {
-    "purata": 0.9888,
-    "bilangan": 4,
+    "purata": 0.989,
+    "bilangan": 5,
     "epoch_pertama": 306,
-    "epoch_terakhir": 311,
-    "masa_terakhir": "2026-12-30T13:11:04.013425Z",
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:11:19.455528Z",
     "skor": {
      "306": 0.99,
      "307": 0.985,
      "308": 0.995,
-     "311": 0.985
+     "311": 0.985,
+     "314": 0.99
     }
    }
   },
@@ -158,13 +159,12 @@
   },
   "company-register": {
    "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
-    "purata": 0.2042,
+    "purata": 0.2604,
     "bilangan": 10,
-    "epoch_pertama": 300,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T17:00:08.024441Z",
+    "epoch_pertama": 301,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:57:54.301054Z",
     "skor": {
-     "300": 0.0019,
      "301": 0.9928,
      "302": 0.0433,
      "303": 0.0016,
@@ -173,7 +173,8 @@
      "307": 0,
      "309": 0.5,
      "310": 0,
-     "312": 0.5
+     "312": 0.5,
+     "313": 0.5635
     }
    }
   },
@@ -181,11 +182,10 @@
    "SMART_CONTRACT_AUDIT_GENERAL": {
     "purata": 0.1401,
     "bilangan": 10,
-    "epoch_pertama": 304,
-    "epoch_terakhir": 313,
-    "masa_terakhir": "2026-12-30T19:11:33.601989Z",
+    "epoch_pertama": 305,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:26:02.433485Z",
     "skor": {
-     "304": 0,
      "305": 0.5,
      "306": 0,
      "307": 0.8303,
@@ -194,7 +194,8 @@
      "310": 0,
      "311": 0,
      "312": 0,
-     "313": 0
+     "313": 0,
+     "314": 0
     }
    }
   },
@@ -202,11 +203,10 @@
    "CVE_LOOKUP_CVSS": {
     "purata": 1.0,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 313,
-    "masa_terakhir": "2026-12-30T19:11:28.296612Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:10:22.902908Z",
     "skor": {
-     "297": 1,
      "298": 1,
      "299": 1,
      "300": 1,
@@ -215,7 +215,8 @@
      "303": 1,
      "309": 1,
      "310": 1,
-     "313": 1
+     "313": 1,
+     "314": 1
     }
    }
   },
@@ -224,14 +225,12 @@
   },
   "defi-yield": {
    "CRYPTO_YIELD_RATE_GENERAL": {
-    "purata": 0.6998,
+    "purata": 0.6499,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:50:25.738327Z",
+    "epoch_pertama": 305,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:21:33.51468Z",
     "skor": {
-     "303": 0.9998,
-     "304": 0.9992,
      "305": 0.5,
      "306": 0.9989,
      "307": 0.9998,
@@ -239,7 +238,9 @@
      "309": 0.5,
      "310": 0.5,
      "311": 1,
-     "312": 0.5
+     "312": 0.5,
+     "313": 1,
+     "314": 0.5
     }
    }
   },
@@ -301,13 +302,12 @@
   },
   "dns-records": {
    "DNS_RECORD_LOOKUP_GENERAL": {
-    "purata": 0.6438,
+    "purata": 0.6408,
     "bilangan": 10,
-    "epoch_pertama": 301,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T17:00:43.762659Z",
+    "epoch_pertama": 302,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:49:09.712705Z",
     "skor": {
-     "301": 0.9999,
      "302": 0.2488,
      "303": 0.9987,
      "306": 0.9999,
@@ -316,7 +316,8 @@
      "309": 0.9999,
      "310": 0,
      "311": 0.9999,
-     "312": 1
+     "312": 1,
+     "313": 0.9694
     }
    }
   },
@@ -364,13 +365,12 @@
   },
   "fare-rules": {
    "FARE_RULE_VERIFY_GENERAL": {
-    "purata": 0.0353,
+    "purata": 0.0402,
     "bilangan": 10,
-    "epoch_pertama": 301,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:18:14.639066Z",
+    "epoch_pertama": 303,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:24:50.398382Z",
     "skor": {
-     "301": 0,
      "303": 0.1764,
      "304": 0.0236,
      "305": 0,
@@ -379,7 +379,8 @@
      "309": 0,
      "310": 0.0562,
      "311": 0,
-     "312": 0
+     "312": 0,
+     "314": 0.0489
     }
    }
   },
@@ -426,13 +427,12 @@
    },
    "FX_NOW_CAD": null,
    "FX_NOW_SEK": {
-    "purata": 0.942,
+    "purata": 0.959,
     "bilangan": 10,
-    "epoch_pertama": 293,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:10:15.762004Z",
+    "epoch_pertama": 294,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:09:47.390091Z",
     "skor": {
-     "293": 0.81,
      "294": 0.86,
      "296": 0.99,
      "299": 1,
@@ -441,7 +441,8 @@
      "306": 0.96,
      "308": 0.99,
      "311": 0.98,
-     "312": 1
+     "312": 1,
+     "314": 0.98
     }
    },
    "CURRENCY_EXCHANGE_CONVERT": {
@@ -468,11 +469,10 @@
    "GAS_PRICE_GENERAL": {
     "purata": 0.1208,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T17:00:13.714698Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:58:05.147462Z",
     "skor": {
-     "303": 0,
      "304": 0.2549,
      "305": 0.0681,
      "306": 0.0206,
@@ -481,7 +481,8 @@
      "309": 0.0046,
      "310": 0.5,
      "311": 0.0937,
-     "312": 0.0195
+     "312": 0.0195,
+     "313": 0
     }
    }
   },
@@ -510,11 +511,10 @@
    "MINING_HASHPRICE_VERIFY_GENERAL": {
     "purata": 0.2871,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 311,
-    "masa_terakhir": "2026-12-30T13:47:35.631719Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:38:35.841475Z",
     "skor": {
-     "298": 0,
      "299": 0.604,
      "302": 0,
      "303": 0.2883,
@@ -523,7 +523,8 @@
      "306": 0,
      "307": 0.4862,
      "308": 0.5421,
-     "311": 0.4949
+     "311": 0.4949,
+     "313": 0
     }
    }
   },
@@ -531,11 +532,10 @@
    "INVOICE_LEDGER_RECONCILE_GENERAL": {
     "purata": 0.0008,
     "bilangan": 10,
-    "epoch_pertama": 302,
-    "epoch_terakhir": 313,
-    "masa_terakhir": "2026-12-30T19:35:19.024587Z",
+    "epoch_pertama": 303,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:23:43.244591Z",
     "skor": {
-     "302": 0,
      "303": 0,
      "304": 0,
      "305": 0.0012,
@@ -544,20 +544,19 @@
      "308": 0,
      "309": 0,
      "310": 0.0025,
-     "313": 0
+     "313": 0,
+     "314": 0
     }
    }
   },
   "ip-location": {
    "IP_GEOLOCATION_GENERAL": {
-    "purata": 0.3375,
+    "purata": 0.2918,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:37:10.68514Z",
+    "epoch_pertama": 305,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:27:31.612321Z",
     "skor": {
-     "303": 0.5,
-     "304": 0.0285,
      "305": 0.0402,
      "306": 0.7572,
      "307": 0.8978,
@@ -565,19 +564,20 @@
      "309": 0.0582,
      "310": 0.9626,
      "311": 0.0662,
-     "312": 0
+     "312": 0,
+     "313": 0.0448,
+     "314": 0.027
     }
    }
   },
   "macro-print": {
    "MACRO_ECONOMIC_INDICATOR_GENERAL": {
-    "purata": 0.5646,
+    "purata": 0.5653,
     "bilangan": 10,
-    "epoch_pertama": 302,
-    "epoch_terakhir": 313,
-    "masa_terakhir": "2026-12-30T19:28:28.383817Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:26:49.105708Z",
     "skor": {
-     "302": 0.9379,
      "304": 0.9113,
      "305": 0,
      "306": 0.937,
@@ -586,19 +586,19 @@
      "309": 0.94,
      "310": 0,
      "311": 0.9544,
-     "313": 0
+     "313": 0,
+     "314": 0.9456
     }
    }
   },
   "mail-auth": {
    "EMAIL_SECURITY_GENERAL": {
-    "purata": 0.4513,
+    "purata": 0.4593,
     "bilangan": 10,
-    "epoch_pertama": 300,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:53:39.312757Z",
+    "epoch_pertama": 301,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:46:52.57248Z",
     "skor": {
-     "300": 0.8597,
      "301": 0,
      "302": 0.5,
      "303": 0,
@@ -607,7 +607,8 @@
      "307": 0.5,
      "309": 0.4623,
      "310": 0.7598,
-     "312": 0.5
+     "312": 0.5,
+     "313": 0.9403
     }
    }
   },
@@ -619,13 +620,12 @@
   },
   "paper-search": {
    "ACADEMIC_SEARCH_GENERAL": {
-    "purata": 0.4798,
+    "purata": 0.3881,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:47:34.576584Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:53:07.567705Z",
     "skor": {
-     "303": 0.9167,
      "304": 0.5,
      "305": 0,
      "306": 0,
@@ -634,19 +634,19 @@
      "309": 0.5,
      "310": 0.9925,
      "311": 0,
-     "312": 0.5
+     "312": 0.5,
+     "313": 0
     }
    }
   },
   "patch-check": {
    "CODE_PATCH_VERIFY_GENERAL": {
-    "purata": 0.3316,
+    "purata": 0.289,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 313,
-    "masa_terakhir": "2026-12-30T19:37:06.938544Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:23:05.779042Z",
     "skor": {
-     "303": 0.4255,
      "304": 0.5,
      "306": 0.2311,
      "307": 0,
@@ -655,19 +655,19 @@
      "310": 0.0018,
      "311": 0,
      "312": 0.9562,
-     "313": 0
+     "313": 0,
+     "314": 0
     }
    }
   },
   "payment-id": {
    "PAYMENT_METHOD_VERIFY_GENERAL": {
-    "purata": 0.7481,
+    "purata": 0.6482,
     "bilangan": 10,
-    "epoch_pertama": 293,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:56:29.427415Z",
+    "epoch_pertama": 296,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:57:09.050119Z",
     "skor": {
-     "293": 0.999,
      "296": 0.9993,
      "298": 0.9985,
      "300": 0,
@@ -676,7 +676,8 @@
      "304": 0.5,
      "308": 0.9975,
      "310": 0.9966,
-     "312": 0.9907
+     "312": 0.9907,
+     "313": 0
     }
    }
   },
@@ -703,13 +704,12 @@
   },
   "product-code": {
    "PRODUCT_AUTHENTICITY_GENERAL": {
-    "purata": 0.2098,
+    "purata": 0.2598,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:50:05.410674Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:49:09.188617Z",
     "skor": {
-     "303": 0,
      "304": 0,
      "305": 0,
      "306": 0,
@@ -718,7 +718,8 @@
      "309": 0,
      "310": 0.9999,
      "311": 1,
-     "312": 0.0983
+     "312": 0.0983,
+     "313": 0.5
     }
    }
   },
@@ -745,13 +746,12 @@
   },
   "return-window": {
    "RETURN_POLICY_VERIFY_GENERAL": {
-    "purata": 0.0517,
+    "purata": 0.1467,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:48:53.319755Z",
+    "epoch_pertama": 303,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:15:29.126721Z",
     "skor": {
-     "299": 0,
      "303": 0.0152,
      "305": 0,
      "306": 0.002,
@@ -760,7 +760,8 @@
      "309": 0,
      "310": 0,
      "311": 0.5,
-     "312": 0
+     "312": 0,
+     "314": 0.9501
     }
    }
   },
@@ -769,13 +770,12 @@
   },
   "sanctions-screen": {
    "SANCTIONS_SCREENING_MATCH_GENERAL": {
-    "purata": 0.4233,
+    "purata": 0.4725,
     "bilangan": 10,
-    "epoch_pertama": 302,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T17:01:11.175773Z",
+    "epoch_pertama": 303,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:46:56.189795Z",
     "skor": {
-     "302": 0.0173,
      "303": 0.8788,
      "304": 0.8384,
      "305": 0,
@@ -784,19 +784,19 @@
      "308": 0.5138,
      "310": 0.4758,
      "311": 0.5142,
-     "312": 0.4882
+     "312": 0.4882,
+     "313": 0.5096
     }
    }
   },
   "shipment-delay": {
    "SHIPMENT_DELAY_RISK_GENERAL": {
-    "purata": 0.0538,
+    "purata": 0.0536,
     "bilangan": 10,
-    "epoch_pertama": 302,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:44:03.028726Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:23:15.080227Z",
     "skor": {
-     "302": 0.0051,
      "304": 0.0051,
      "305": 0,
      "306": 0.0022,
@@ -805,20 +805,19 @@
      "309": 0.4655,
      "310": 0,
      "311": 0.0026,
-     "312": 0.0578
+     "312": 0.0578,
+     "314": 0.0026
     }
    }
   },
   "sla-math": {
    "SLA_COMPLIANCE_GENERAL": {
-    "purata": 0.0002,
+    "purata": 0.1888,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:49:42.745795Z",
+    "epoch_pertama": 305,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:20:29.707701Z",
     "skor": {
-     "303": 0,
-     "304": 0,
      "305": 0,
      "306": 0,
      "307": 0,
@@ -826,7 +825,9 @@
      "309": 0,
      "310": 0.002,
      "311": 0,
-     "312": 0
+     "312": 0,
+     "313": 0.9602,
+     "314": 0.9259
     }
    }
   },
@@ -834,11 +835,10 @@
    "STORM_ALERT_GENERAL": {
     "purata": 0.076,
     "bilangan": 10,
-    "epoch_pertama": 304,
-    "epoch_terakhir": 313,
-    "masa_terakhir": "2026-12-30T19:33:43.382922Z",
+    "epoch_pertama": 305,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:23:07.123791Z",
     "skor": {
-     "304": 0,
      "305": 0,
      "306": 0.238,
      "307": 0,
@@ -847,7 +847,8 @@
      "310": 0,
      "311": 0.5,
      "312": 0,
-     "313": 0.0124
+     "313": 0.0124,
+     "314": 0
     }
    }
   },
@@ -895,13 +896,12 @@
   },
   "threat-ip": {
    "THREAT_IP_REPUTATION_GENERAL": {
-    "purata": 0.3346,
+    "purata": 0.2849,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:23:46.613963Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:50:56.957827Z",
     "skor": {
-     "303": 0.5,
      "304": 0,
      "305": 0,
      "306": 0.3651,
@@ -910,7 +910,8 @@
      "309": 0,
      "310": 0.9892,
      "311": 0.0021,
-     "312": 0.9892
+     "312": 0.9892,
+     "313": 0.0035
     }
    }
   },
@@ -937,13 +938,12 @@
   },
   "token-supply": {
    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": {
-    "purata": 0.5573,
+    "purata": 0.5092,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:43:24.392817Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:56:59.999177Z",
     "skor": {
-     "303": 0.9806,
      "304": 0.9808,
      "305": 0.9646,
      "306": 0.5,
@@ -952,20 +952,19 @@
      "309": 0,
      "310": 0.99,
      "311": 0.8824,
-     "312": 0
+     "312": 0,
+     "313": 0.5
     }
    }
   },
   "travel-disruption": {
    "TRAVEL_DISRUPTION_GENERAL": {
-    "purata": 0.08,
+    "purata": 0.05,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:44:23.63876Z",
+    "epoch_pertama": 305,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:11:37.894559Z",
     "skor": {
-     "303": 0,
-     "304": 0.3001,
      "305": 0,
      "306": 0,
      "307": 0,
@@ -973,7 +972,9 @@
      "309": 0,
      "310": 0,
      "311": 0,
-     "312": 0.5
+     "312": 0.5,
+     "313": 0,
+     "314": 0
     }
    }
   },
@@ -1000,13 +1001,12 @@
   },
   "tx-receipt": {
    "ONCHAIN_TX_LOOKUP_GENERAL": {
-    "purata": 0.5508,
+    "purata": 0.6114,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:46:50.130332Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:58:01.611056Z",
     "skor": {
-     "303": 0.3807,
      "304": 0.9997,
      "305": 0.9761,
      "306": 0,
@@ -1015,7 +1015,8 @@
      "309": 0.2003,
      "310": 0.9996,
      "311": 0.5,
-     "312": 0.9514
+     "312": 0.9514,
+     "313": 0.9865
     }
    },
    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
@@ -1074,13 +1075,12 @@
   },
   "validator-duty": {
    "VALIDATOR_PERFORMANCE_VERIFY_GENERAL": {
-    "purata": 0.4522,
+    "purata": 0.4719,
     "bilangan": 10,
-    "epoch_pertama": 301,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T17:00:11.86022Z",
+    "epoch_pertama": 302,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:54:27.215665Z",
     "skor": {
-     "301": 0.3029,
      "302": 0.9923,
      "303": 0.5,
      "305": 0.0021,
@@ -1089,7 +1089,8 @@
      "309": 0.5,
      "310": 0.5,
      "311": 0,
-     "312": 0
+     "312": 0,
+     "313": 0.5
     }
    }
   },
@@ -1118,11 +1119,10 @@
    "VESSEL_TELEMETRY_VERIFY_GENERAL": {
     "purata": 0.05,
     "bilangan": 10,
-    "epoch_pertama": 303,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:57:31.690542Z",
+    "epoch_pertama": 304,
+    "epoch_terakhir": 314,
+    "masa_terakhir": "2026-12-30T22:11:17.738513Z",
     "skor": {
-     "303": 0,
      "304": 0,
      "305": 0,
      "306": 0,
@@ -1131,7 +1131,8 @@
      "309": 0,
      "310": 0,
      "311": 0,
-     "312": 0
+     "312": 0,
+     "314": 0
     }
    }
   },
@@ -1160,11 +1161,10 @@
    "WALLET_BALANCE_CHECK_GENERAL": {
     "purata": 0.2527,
     "bilangan": 10,
-    "epoch_pertama": 302,
-    "epoch_terakhir": 312,
-    "masa_terakhir": "2026-12-30T16:49:43.620682Z",
+    "epoch_pertama": 303,
+    "epoch_terakhir": 313,
+    "masa_terakhir": "2026-12-30T19:50:58.595565Z",
     "skor": {
-     "302": 0,
      "303": 0.5,
      "305": 0,
      "306": 0,
@@ -1173,7 +1173,8 @@
      "309": 0.406,
      "310": 0.3994,
      "311": 0.427,
-     "312": 0.4255
+     "312": 0.4255,
+     "313": 0
     }
    }
   },

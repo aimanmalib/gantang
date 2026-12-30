@@ -1,21 +1,21 @@
 {
  "service": "vessel-position",
  "passed": true,
- "checked_at": "2026-12-28T08:09:08Z",
- "release": "ad55eb025a3f",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T22:28:45Z",
+ "release": "36640b89c1f6",
+ "version": "1.2.0",
  "register": "VESSEL_TELEMETRY_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/vessel-position-v1.yaml",
-  "sha256": "0x5d5b102ef3703acca0b10949ebe7734e7784d90eae675439bf6010cdf774c3ce"
+  "url": "https://gantang.aimanmalib.com/yaml/vessel-position-v2.yaml",
+  "sha256": "0xa8fdf77fbb1dd43097e8ec27a007bc243f48a3a243cdeb5efac19e9114e7f66a"
  },
  "golden": {
-  "cases": 15,
-  "edge": 5,
-  "correct": 15
+  "cases": 17,
+  "edge": 6,
+  "correct": 17
  },
  "judge": {
-  "record": "2026-12-28.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1103",
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.8,
-  "max_s": 2.39,
+  "p95_s": 1.51,
+  "max_s": 3.08,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

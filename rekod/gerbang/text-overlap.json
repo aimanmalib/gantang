@@ -1,24 +1,24 @@
 {
  "service": "text-overlap",
  "passed": true,
- "checked_at": "2026-12-25T21:47:58Z",
- "release": "dbdabcf13f32",
- "version": "1.0.1",
+ "checked_at": "2026-12-30T22:29:39Z",
+ "release": "36640b89c1f6",
+ "version": "1.1.0",
  "register": "PLAGIARISM_DETECTION_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/text-overlap-v1.yaml",
-  "sha256": "0x8254c34868626a032c1c088be752722233dadd82f3f1c0d77205f85965bb8633"
+  "url": "https://gantang.aimanmalib.com/yaml/text-overlap-v2.yaml",
+  "sha256": "0x34114f3b9a3b655d489c281118f2dcad763642faa13e6234d5cc4d383a476591"
  },
  "golden": {
-  "cases": 11,
-  "edge": 5,
-  "correct": 11
+  "cases": 13,
+  "edge": 6,
+  "correct": 13
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "adapter 1476",
+    "judge": "adapter 2524",
     "cases": 10,
     "passed": 10
    }
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.31,
-  "max_s": 1.31,
+  "p95_s": 0.61,
+  "max_s": 1.0,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"
