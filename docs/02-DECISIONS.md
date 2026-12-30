@@ -1249,7 +1249,7 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   Counted against the XML edition of the OFAC list, which the service does not read.
 - **A retracted paper is led by its retraction** (`teras/makalahrekod.py`), from the notices that Crossref ties to a paper and from the publication type in Europe PMC. "No retraction is recorded" names the indexes that were read. A question that lists fields for one paper gets these fields.
 - **Words after "on" in quotation marks are a topic**, not a title, when the question asks for papers in the plural. What the reply should hold ("and list the first results") is no part of the topic. Crossref takes one request at a time, so ours wait for each other,
-  and no index is waited for longer than 7 seconds: the reply names the indexes it was read from.
+  and no index is waited for longer than 6 seconds: the reply names the indexes it was read from.
 - **A question about the registry record of an address gets the record first**: country, holder and date, and that this says nothing about where the machine is.
 - **The sentence about a place names the place.** Coordinates stand in the fields, and in the sentence only when the question asks for them; a question about the country alone gets no network operator in the sentence. The coordinates of a place file are those of a city
   or a region, and in the sentence they looked more exact than they are.
