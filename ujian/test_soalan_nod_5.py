@@ -90,7 +90,7 @@ def test_a_listed_address_is_found_in_every_way_of_writing_it(screen, written):
 
 @pytest.mark.parametrize("question", [
     f"Is {ETH[:-1]} sanctioned?", "Is 0x098b…2f96 on the OFAC list?", "Is 0X12345678 sanctioned?", "Is vell-mark.eth on a sanctions list?", f"Is 0x{'cd' * 32} sanctioned?",
-    "Is Orvane Relief sanctioned? It sent to 0x12345678.",
+    f"please screen 0x{'cd' * 32} for us", "Is Orvane Relief sanctioned? It sent to 0x12345678.",
     f"Is Orvane Relief sanctioned? Its wallet is {ETH[:-3]}.", "Does OFAC list the wallet of Orvane Relief, 7w3kq9x2m5p8r4t6y1u0a2s3d4f?"])
 def test_what_is_no_complete_address_is_never_cleared(screen, question):
     body = screen(question)
@@ -101,6 +101,11 @@ def test_what_is_no_complete_address_is_never_cleared(screen, question):
 def test_a_complete_address_that_no_list_names_is_answered(screen, written):
     body = screen(f"Is {written} sanctioned?")
     assert body["verdict"] == "no_match" and f"The wallet address {written} does not match" in body["answer"], body["answer"]
+
+
+def test_a_hash_without_any_name_is_what_the_question_is_about():
+    tx = f"0x{'cd' * 32}"
+    assert dompetsaring.blocking([tx], [], "listed?") == tx and dompetsaring.blocking([tx], ["Orvane Relief"], "listed?") == ""
 
 
 def test_a_hash_or_an_account_number_beside_a_name_does_not_stop_the_screening(screen):
@@ -461,4 +466,5 @@ def test_a_comma_after_a_company_name_does_not_reach_the_register():
 def test_a_count_of_failures_is_said_once():
     body = said("patch-check", "Verdict FIXED / INCOMPLETE / FAILED: the patch was run, 12 passed, 3 failed.")
     assert "failed failed" not in body["answer"] and body["answer"].count("3 failed") == 1, body["answer"]
-    assert "2 timed out failed" not in said("patch-check", "Verdict FIXED or FAILED: 12 passed, 2 timed out.")["answer"]
+    late = said("patch-check", "Verdict FIXED / FAILED: build success, 12 passed, 2 timed out.")["answer"]
+    assert "2 timed out" in late and "2 timed out failed" not in late, late
