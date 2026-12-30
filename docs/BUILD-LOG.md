@@ -996,3 +996,17 @@
 - Released as `a839520f9417` at 06:07 UTC on 30 December. At the public address the four services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all four at the first try.
 - Epoch 308 came before this release and scored 0 for `dependency-cve`, `wash-trading` and `invoice-match`. Epoch 309 is the first that can score it, so no lift is claimed.
 - The inventory was read again at 06:10 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
+
+## 30 December 2026: wallets, contracts, patch verdicts, companies and addresses read what the question asks
+
+- `sanctions-screen` 1.2.0, `contract-audit` 1.2.0, `patch-check` 1.4.0, `company-register` 1.1.0, `threat-ip` 1.1.0 and one repair in `fare-rules` (D92), found and repaired as in D88.
+- **Shapes that went wrong:** a wallet address instead of a name; three names of one body joined by a stroke; a payment loop that pays through a helper function; a function with a weakness that no rule covered; verdict words offered by the question; the description of a defect read as a
+  result; a two-letter country code; a company whose address lies in another country; an LEI asked together with the status; telemetry with verdict words; the return code of a DNS blocklist; a conclusion drawn from a published indicator; a number of days read as a fare.
+- Twenty-one golden cases were added: 4 for `sanctions-screen`, 5 for `contract-audit`, 4 for `patch-check`, 3 for `company-register`, 4 for `threat-ip` and 1 for `fare-rules`.
+- The summary of the sanctions lists now holds 580 wallet addresses: 515 from the OFAC files, 57 from the UK list and 8 from the EU file. It was rebuilt before the release, because the new service refuses a summary without them.
+- Local judge: `sanctions-screen` 14 of 14, `contract-audit` 15 of 15, `patch-check` 14 of 14, `threat-ip` 14 of 14, `fare-rules` 14 of 14, `company-register` 11 of 12 (the case that fails has failed since 28 December). An answer of `contract-audit` now starts with the name of the weakness:
+  weak randomness moved from -0.8 to 3.1 and `tx.origin` from 0.8 to 2.2. A longer sentence for `gas-fee` was tried and dropped: one case gained and two lost.
+- **The gate stopped three slow readings before the release.** A question of 8,000 quotation marks kept the new reader of verdict words busy for 13 seconds; it now takes 0.04 s. Functions that never close made the audit read the same text again and again; a body now ends where the next function starts.
+  An older pattern of `sla-math` needed 5 seconds for a question made of "1, " only; it needs 0.5 s now, and that text is part of the test for every service.
+- Three older questions about test results failed at first: a row of a results table, the head of a CSV file and "went green, no code changes" had been taken for a choice of verdict words.
+- Seventy faults were put into copies, one at a time. Fifteen passed unseen in the first round, one of them because it broke the file instead of the rule; cases were added, and all 70 are red now.

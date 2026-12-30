@@ -734,7 +734,7 @@ A service that the network refuses three times is withdrawn, and a reserve takes
   | `malware-hash` | two registries; a file known from a software release is not malware, whatever the detection rate | an unknown hash is unknown, not clean |
   | `tx-risk` | 1 - product of (1 - weight) over named signals in the receipt, or red flags in a description | the weights are our own rules, not a probability |
   | `route-eta` | driving time of the fastest car route | no live traffic |
-  | `contract-audit` | eleven rules on Solidity source; for an address: source, compiler, proxy, owner, powers | rules find known patterns and do not replace an audit |
+  | `contract-audit` | rules on Solidity source (more in D92); for an address: source, compiler, proxy, owner, powers | rules find known patterns and do not replace an audit |
   | `vessel-position` | the newest AIS report, and whether a claimed speed agrees | the northern Baltic Sea only; a ship elsewhere is "not heard" |
 
 - **The empty file.** The Malware Hash Registry gives the empty file a detection rate of 91 %. This is why a file known from releases outranks the registry.
@@ -959,7 +959,7 @@ What each one computes that no other service here does:
 |---|---|---|
 | `onchain-metric` | the transaction count at a past block, the change of a balance between two blocks, and yes or no to a claimed balance or limit | `wallet-balance` gives the balance of a coin or token now or in the past. The balance of the native coin at one block is common to both; the count, the change and the comparison are not |
 | `tx-risk` | one score from named signals: sanctioned address, open approvals, poisoned transfers, unpublished code, or red flags in a description | `tx-receipt` says whether a transaction succeeded and judges nothing |
-| `contract-audit` | eleven rules on Solidity source, the powers over a deployed contract, and a table of known weaknesses | `vuln-triage` and `cve-score` read published CVE records, not code |
+| `contract-audit` | rules on Solidity source, the powers over a deployed contract, and a table of known weaknesses | `vuln-triage` and `cve-score` read published CVE records, not code |
 | `vessel-position` | speed and position from a ship's own report, and speed from a distance and a time or from two positions | `route-eta` and `shipment-delay` know no ship's position |
 
 - **A table for weaknesses told in words.** `config/kelemahan.yaml` holds 17 entries with SWC number, severity and repair. The answer says that no code was read.
@@ -1209,3 +1209,20 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Four weaknesses in pasted code were added** (CWE-942, CWE-22, CWE-918, CWE-347), each with its reason and severity in the answer.
 - **OSV is asked a second time** when the first request hangs: one took the whole eight seconds, the next one 0.4 s. Each try now has six.
 - The four descriptors changed with their METHOD. The registrations are not sent again (D88).
+
+## D92. Wallet addresses, more Solidity rules, and verdicts in the question's own words
+
+- **Why.** The same reading as in D88 to D91, for `sanctions-screen`, `contract-audit` and `patch-check`, then for `company-register`, `threat-ip` and one fault in `fare-rules`. The recorded texts stay private; tests and golden cases use addresses, functions and
+  companies of our own choice.
+- **A wallet address is screened** (`teras/dompetsaring.py`). The OFAC, EU and UK files name some addresses in their remarks; `skrip/sekatan_sqlite.py` puts them in a table of their own. A summary without that table answers `source_unavailable` and never "not listed".
+  Hexadecimal addresses are compared without case, all others exactly. What a question says about the owner of an address is no evidence. Payments are not followed.
+- **Names joined by a stroke or in parentheses are screened one by one.** A short single word among them can make the answer uncertain, never a match on its own.
+- **Fifteen more rules for Solidity** (`teras/soliditilanjut.py`), among them signature replay, swaps without a minimum, prices of one pool, stale feeds and payments open to anybody. Every finding now carries a repair. The answer leads with severity, weakness and repair; a
+  function without a finding is answered with what protects it.
+- **Verdict words come from the question** (`teras/keputusan.py`, `config/keputusan.yaml`). "FIXED / INCOMPLETE / FAILED" or "pass or fail" is a choice, not a result, so it is taken out before results are read. The middle word stands for a change that leaves a part of the defect or passes
+  only some of its tests. Without such words the answer is as before.
+- **Evidence in the question about an address is weighed first** (`teras/telemetriip.py`, `config/dnsbl.yaml`): an abuse confidence (50 % and up counts as bad, our own limit), the return code of a DNS blocklist as Spamhaus publishes it, or a conclusion drawn from a published indicator. The
+  reply says that the figures were not checked and stays at partial confidence.
+- **A company is also found by its jurisdiction** when its legal address lies in another country, a two-letter country code is understood, and an LEI written in the question decides.
+- **"Within 7 days" includes the seventh day**, unless another condition of the same schedule names that day first. The number in "the fare up to 21 days" is not a fare.
+- The descriptors changed with their METHOD. The registrations are not sent again (D88).

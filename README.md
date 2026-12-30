@@ -83,7 +83,7 @@ After the test the node keeps asking. In each epoch, a few hours long, it asks a
 | **`return-window`**<br>Quotes the shop's own policy and works out the last day to return. | `RETURN_POLICY_VERIFY_GENERAL` | [7264](https://devnode.telegraphprotocol.com/api/miners/7264/validation) | inconclusive, 0 asked | 0.20 (10) | 15 of 15 cases; foundation 10/10 |
 | **`threat-ip`**<br>Names the blocklists that hold an address and the attacks reported. | `THREAT_IP_REPUTATION_GENERAL` | [7270](https://devnode.telegraphprotocol.com/api/miners/7270/validation) | inconclusive, 0 asked | 0.19 (10) | 13 of 13 cases; foundation 10/10 |
 | **`grid-price`**<br>Reads the wholesale price of power for a zone and hour. | `GRID_POWER_PRICE_GENERAL` | [7258](https://devnode.telegraphprotocol.com/api/miners/7258/validation) | approved, 3 of 3 | 0.19 (10) | 16 of 16 cases; adapter 901 8/10 |
-| **`contract-audit`**<br>Tests contract source against eleven rules and names the lines. | `SMART_CONTRACT_AUDIT_GENERAL` | [7426](https://devnode.telegraphprotocol.com/api/miners/7426/validation) | approved, 4 of 5 | 0.18 (10) | 17 of 17 cases; adapter 939 10/10 |
+| **`contract-audit`**<br>Tests contract source against known weaknesses, names the lines and the repair. | `SMART_CONTRACT_AUDIT_GENERAL` | [7426](https://devnode.telegraphprotocol.com/api/miners/7426/validation) | approved, 4 of 5 | 0.18 (10) | 17 of 17 cases; adapter 939 10/10 |
 | **`document-seal`**<br>Recomputes the hash of a text or file and checks its signature. | `DOCUMENT_AUTHENTICITY_GENERAL` | [7173](https://devnode.telegraphprotocol.com/api/miners/7173/validation) | inconclusive, 0 asked | 0.15 (10) | 16 of 16 cases; adapter 1528 11/12 |
 | **`vessel-position`**<br>Reads the newest position report of a ship in the northern Baltic. | `VESSEL_TELEMETRY_VERIFY_GENERAL` | [7427](https://devnode.telegraphprotocol.com/api/miners/7427/validation) | approved, 3 of 3 | 0.15 (10) | 15 of 15 cases; adapter 1103 8/10 |
 | **`wash-trading`**<br>Finds the share of volume that only goes round in circles. | `WASH_TRADING_DETECTION_GENERAL` | [7148](https://devnode.telegraphprotocol.com/api/miners/7148/validation) | approved, 3 of 5 | 0.15 (10) | 23 of 23 cases; adapter 981 12/13 |
@@ -167,7 +167,7 @@ The record is [`rekod/juri-buta.json`](rekod/juri-buta.json): every question, an
 - **A question can be worded in a way that a service does not know.** It should then say what it missed, with a low confidence. Some wordings will still be read wrongly.
 - **Some answers depend on a public source being up.** Free sources also limit how often they may be asked.
 - **Narrow where the records are narrow.** `travel-disruption` knows airports in the United States and lines in London, not past days. `depth-slippage` reads Uniswap pools on four chains and
-  gives their depth, not the slippage of a trade. `delivery-window` has no windows for UPS, DHL and Royal Mail. `sanctions-screen` does not check wallet addresses.
+  gives their depth, not the slippage of a trade. `delivery-window` has no windows for UPS, DHL and Royal Mail. `sanctions-screen` compares a wallet address only with those that the lists name and follows no payments.
 - **Not advice.** A sanctions, severity or fraud result names the list or rule behind it. Someone still has to decide.
 - **Test network.** The registrations are on Ethereum Sepolia and the prices are test USDC without value.
 
