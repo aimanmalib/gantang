@@ -226,7 +226,7 @@ servis:
     hidup: true
     register: TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
     later: []
-    compute: "total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it"
+    compute: "total supply = totalSupply() / 10^decimals() at a numbered block, with balances at the burn addresses reported beside it; a raw supply given in the question is converted"
     sources: "token contracts through public RPCs (Ethereum, Polygon, Base, Arbitrum)"
   - name: sanctions-screen
     module: sanctions_screen
@@ -368,7 +368,7 @@ servis:
       not_symbols: [APY, APR, TVL, DEFI, DeFi, USD, DEX, API, LP]
       wrapped: {USDT: USDT0, ETH: WETH, BTC: WBTC, BNB: WBNB, POL: WPOL, AVAX: WAVAX, MATIC: WMATIC}
       chains: {optimism: OP Mainnet, bnb chain: BSC, binance smart chain: BSC, bnb: BSC, arbitrum one: Arbitrum, mainnet: Ethereum, polygon pos: Polygon}
-    compute: "base yield and reward yield of the pool apart and together, in basis points, with its size, its 30-day mean and the other pools that fit; pools side by side; a stated APR compounded"
+    compute: "base yield and reward yield of the pool apart and together, in basis points, with its size, its 30-day mean and the other pools that fit; pools side by side; a stated APR compounded, or a stated rate moved by a stated step"
     sources: "DefiLlama open API"
   - name: text-overlap
     module: text_overlap
@@ -761,7 +761,7 @@ servis:
                 read: "2026-12-26", quote: "We publish monthly reserve reports on Paxos-issued digital assets"}
         USDP: {issuer: Paxos, names: [Pax Dollar], contract: "0x8E870D67F660D95d5be530380D0eC0bd388289E1", claims_full: true, says: "examined by KPMG since February 2025", url: "https://www.paxos.com/usdp-transparency",
                read: "2026-12-26", quote: "Pax Dollar is Paxos’ fully-backed, always available stablecoin"}
-    compute: "attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number"
+    compute: "attested reserve = latestRoundData() / 10^decimals of the asset's Chainlink Proof of Reserve feed, x 10^6 (micro-units), with the block number; a sample attestation in the question: (reserve - debts) / supply against the coverage promised"
     sources: "Chainlink Proof of Reserve feeds and token supplies on Ethereum, read through the public RPC; the reserve pages of Circle, Tether and Paxos, quoted"
   - name: delivery-window
     module: delivery_window
@@ -979,7 +979,7 @@ servis:
     hidup: true
     register: WALLET_BALANCE_CHECK_GENERAL
     later: []
-    compute: "ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent"
+    compute: "ENS name resolved on Ethereum (namehash, registry resolver, addr record); native balance = eth_getBalance, token balance = balanceOf / 10^decimals, all at one numbered block, newest or past; Bitcoin = confirmed received - spent, also from sums given in the question"
     sources: "public and archive RPC of fourteen EVM chains and Sepolia; ENS registry on Ethereum; DefiLlama block numbers by time; mempool.space (Bitcoin); Solana and Tron RPC"
   - name: payment-id
     module: payment_id
@@ -1036,7 +1036,7 @@ servis:
         npm: [npm, npmjs]
         dropbox: [Dropbox]
         reddit: [Reddit]
-    compute: "uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period"
+    compute: "uptime = 1 - downtime / period (or failed / total requests); error budget = (1 - target) x period; met when uptime >= target. A named service without figures: union of its major and critical incident windows inside the period. Other promises from their own figures: share of counted things in time, percentile of listed samples, a measured quantity against its limit, time between two stamps"
     sources: "figures in the question; public status pages (Atlassian Statuspage incident history) of 16 services"
   - name: return-window
     module: return_window
@@ -1046,7 +1046,7 @@ servis:
     register: RETURN_POLICY_VERIFY_GENERAL
     later: []
     asks_opposite: [too late, 'expired?', 'not', '\w+n''t']
-    compute: "the window the retailer's own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window"
+    compute: "the window the retailer's own policy page states (quoted word for word, address and date in config/peruncit.yaml), the category window when the question names one, and the last day = purchase date + window; terms given in the question are applied to its case (window of the goods, days used, condition, fee)"
     sources: "return-policy pages of 40 retailers, quoted with address and date; dates in the question"
   - name: tvl
     module: tvl

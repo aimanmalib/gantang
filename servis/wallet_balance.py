@@ -4,19 +4,20 @@ import re
 from dataclasses import replace
 from decimal import Decimal
 
-from teras import bukanevm, ens, evm, lalu, lambang
+from teras import bukanevm, ens, evm, lalu, lambang, mentah
 from teras.ambang import decided
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 METHOD = (
     "Every call is made at one numbered block: the newest, the block asked, or the last block before the time asked (00:00 UTC for a day). Old blocks are read from "
     "archive nodes. An ENS name is resolved on Ethereum (EIP-137 namehash, the registry's resolver, then its addr() record). The coin balance is eth_getBalance; a "
     "token balance is balanceOf() on the token's contract divided by 10^decimals() of that contract. Token symbols are understood only when listed for the chain "
     "(config/token.yaml, config/nod.yaml). Bitcoin = confirmed outputs received - spent; Solana = getBalance or the associated token account; Tron = eth_getBalance and "
-    "balanceOf(). A raw figure in the question (wei, a hex result) is converted."
+    "balanceOf(). A raw figure in the question (wei, a hex result, the funded and spent sums of a Bitcoin address) is converted. "
+    "An address is encoded as a call argument on request."
 )
 WHY_DISTINCT = "Reads the balance on chain at a stated block, today or years ago, resolves ENS names itself, and divides by the token contract's own decimals."
 EXAMPLE = "What was the USDC balance of vitalik.eth on Ethereum at block 21000000?"
@@ -94,12 +95,33 @@ def raw_figure(ask):
     )
 
 
+def worked(ask):
+    """The reply for the sums of a Bitcoin address record, or for an address as a call argument, that the question gives; None otherwise."""
+    address, limits = ask.get("address"), ["Worked out from the question; no chain was read."]
+    if held := mentah.coins(ask.question):
+        amount = mentah.fraction(held[0], 8)
+        return reply(f"The confirmed balance is {show(amount)} BTC: {held[1]:,} satoshis received minus {held[2]:,} spent.", value=float(amount), unit="BTC", method=METHOD,
+                     confidence="computed", fields={"address": address or None, "chain": "bitcoin", "balance": float(amount), "token_symbol": "BTC", "as_of": "figure given"},
+                     raw_balance=str(held[0]), decimals=8, limitations=limits)
+    found = evm.ADDRESS.search(ask.question) or evm.ADDRESS.search(address)
+    if found and (coded := mentah.encoded(ask.question, found.group())):
+        word, call = coded
+        text = f"The address is left-padded with 24 zeros to 32 bytes: 0x{word}."
+        text += f" The whole call data is {call}, with the selector 0x{mentah.SELECTOR} in front." if call else ""
+        return reply(text, verdict="encoded", method=METHOD, confidence="computed", encoded=f"0x{word}", call_data=call,
+                     fields={"address": found.group(), "chain": None, "balance": None, "token_symbol": None, "as_of": None}, limitations=limits)
+    return None
+
+
 async def elsewhere(ask, client, chain, address):
     """Bitcoin, Solana and Tron."""
     name = chain.capitalize()
     if not address:
         return missing([f"a {name} address"], EXAMPLE, METHOD)
     listed, token = bukanevm.tokens(chain), lambang.tidy(ask.get("token"))
+    both = [symbol for symbol in (bukanevm.COINS[chain], *listed) if re.search(rf"\b{symbol}\b", ask.question)]
+    if not token and len(both) > 1:   # two coins asked in one go
+        return await each(ask, client, both)
     token = next((symbol for symbol, (contract, _) in listed.items() if contract == ask.get("token")), token)
     if not token:
         token = next((symbol for symbol in listed if re.search(rf"\b{symbol}\b", ask.question)), "")
@@ -170,6 +192,8 @@ async def each(ask, client, names):
 async def answer(ask, client):
     if names := lambang.several(ask.get("token")):
         return await each(ask, client, names)
+    if told := worked(ask):
+        return told
     if converted := raw_figure(ask):
         return converted
     if other := bukanevm.place(f"{ask.get('address')} {ask.question}", ask.get("chain")):

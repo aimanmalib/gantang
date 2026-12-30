@@ -58,5 +58,23 @@
   "reference": "No. The purchase was on 1 March 2025 and the return on 5 April 2025 is 35 days later, past the 30-day window, which ended on 31 March 2025.",
   "good": "Too late: 35 days have passed and only 30 are allowed.",
   "bad": "Yes. 5 April 2025 is within the 30-day return window."
+ },
+ {
+  "case": "outlet-or-other-goods",
+  "reference": "No. Outlet goods have a 10-day window, which ended on 13 May 2027, so on 17 May 2027 it is too late.",
+  "good": "It cannot go back: 14 days have passed and outlet items get only 10.",
+  "bad": "Yes. The lamp can be returned free of charge until 2 June 2027, because the window is 30 days."
+ },
+ {
+  "case": "worn-inside-the-window",
+  "reference": "No. Day 12 is within the 30 days, but the policy accepts only unworn clothing and the parka was worn on a hike.",
+  "good": "They will refuse it: the parka has been worn, and only unworn clothing is taken back.",
+  "bad": "Yes. Day 12 is within the 30-day window, so RidgeWear will accept the return."
+ },
+ {
+  "case": "ordered-delivered-returned",
+  "reference": "Yes. The window runs from delivery on 9 May 2026 for 30 days, and 5 June 2026 is day 27, so the return was in time.",
+  "good": "In time: it went back 27 days after delivery, and 30 are allowed.",
+  "bad": "No. The return came 35 days after the order, past the 30-day window."
  }
 ]

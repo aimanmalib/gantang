@@ -4,13 +4,14 @@ import re
 from dataclasses import replace
 from decimal import Decimal
 
-from teras import arkib, batas, evm, lalu, lambang
+from teras import arkib, batas, evm, lalu, lambang, mentah
 from teras.balasan import missing, reply
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("total_supply = totalSupply() / 10^decimals(), both read from the token contract at one numbered block through a public RPC. Balances held at "
           "the burn addresses are read at the same block and reported beside it; they are not taken off. A past block or day that the question names is read at "
-          "that block (the last one before 00:00 UTC of the day, or before the time given) from an archive node.")
+          "that block (the last one before 00:00 UTC of the day, or before the time given) from an archive node. A raw totalSupply() that the question gives with "
+          "its decimals is converted, and no chain is read.")
 WHY_DISTINCT = "Reads totalSupply() and decimals() from the contract itself at a block number it names, so anyone can repeat the call and get the same figure."
 EXAMPLE = "What is the total supply of USDC on Ethereum?"
 SYMBOL = r"\$?([A-Za-z][A-Za-z0-9]{1,9})"
@@ -63,8 +64,19 @@ def show(value):
     return text or "0"
 
 
+def converted(ask, raw, places):
+    """The reply for a raw supply that the question gives with its decimals."""
+    supply, symbol = mentah.fraction(raw, places), lambang.tidy(ask.get("token"))[:20]
+    of = f" of {symbol}" if re.fullmatch(r"[A-Za-z][A-Za-z0-9.]{1,11}", symbol) else ""
+    return reply(f"The supply{of} is {show(supply)} tokens: the raw figure {raw:,} divided by 10^{places}.", method=METHOD, confidence="computed", value=supply,
+                 unit=f"{symbol if of else 'tokens'} (whole tokens)", fields={"total_supply": supply}, decimals=places, raw_total_supply=str(raw),
+                 limitations=["Converted from the raw figure in the question; no contract was read, so the supply now can be another one."])
+
+
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("token"), ask.question) if part)
+    if given := mentah.supply(ask.question):
+        return converted(ask, *given)
     if not text.strip():
         return missing(["the token (symbol or contract address, and its chain)"], EXAMPLE, METHOD)
     goal = evm.target(text)

@@ -4,14 +4,16 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import gangguan, sla
+from teras import gangguan, janji, sla
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 METHOD = ("With figures in the question: uptime = 1 - downtime / length of the period (or 1 - failed / total requests); the error budget = (1 - target) x "
           "the period; the SLA is met when uptime is at or above the target. Without figures, for a service with a public status page: downtime = the "
-          "union of the windows of its major and critical incidents inside the period, from the page's incident history (Atlassian Statuspage API).")
+          "union of the windows of its major and critical incidents inside the period, from the page's incident history (Atlassian Statuspage API). A promise that is no "
+          "uptime is worked out from its own figures: the share of counted things that kept it, a percentile of the listed samples (nearest rank), a measured quantity "
+          "against its limit, or the time between two stamps.")
 WHY_DISTINCT = "Does the SLA arithmetic exactly (uptime, error budget, minutes over), and for a named service counts real incident windows from its own status page."
 EXAMPLE = "Our SLA is 99.9% for a 30-day month and we had 50 minutes of downtime. What was our uptime, and did we meet the SLA?"
 window = sla.window
@@ -179,8 +181,18 @@ def not_read(ask, doubts, seen, target, minutes, label, assumed):
                               "Write every outage with its own figure and unit, for example 12 minutes, 9 minutes and 1 hour 20 minutes."])
 
 
+def from_promise(ask, told, label):
+    """The reply for a promise that is no uptime (teras/janji.py)."""
+    return reply(told.text, value=float(round(told.value, 6)), unit=told.unit, method=METHOD, confidence="computed",
+                 fields={"service": ask.get("service") or None, "uptime_pct": None, "sla_target_pct": float(told.target) if told.unit == "percent" else None,
+                         "compliant": told.kept, "period": ask.get("period") or label}, promise=told.parts,
+                 limitations=[*told.notes, "Worked out from the figures in the question; nothing was measured here."])
+
+
 async def answer(ask, client):
-    rule, today, asked = ask.options, client.now().date(), sla.spelled(ask.question)
+    if told := janji.read(ask.question):
+        return from_promise(ask, told, None)
+    rule, today, asked = ask.options, client.now().date(), sla.spelled(janji.tidied(ask.question))
     timed = " ".join(part for part in (ask.get("period"), asked) if part)
     text = f"{ask.get('service')} {timed}".strip()
     _, after, days, label, assumed = window(timed, today, rule)
@@ -199,6 +211,8 @@ async def answer(ask, client):
         doubts = []
     elif share is not None:   # the two counts are read; any other figure is not
         doubts = [doubt for doubt in gangguan.downtime(sla.without_period(told).replace(share[2], " "), rule["reading"]).doubts if doubt.endswith("was not read")]
+    if measured is None and share is None and (down is None or doubts) and (told := janji.share(ask.question)):
+        return from_promise(ask, told, label)
     if m := FAILURE_RATE.search(asked):
         doubts = [*doubts, f'"{m.group()}" was not read as a failure rate']
     unread = [f"Not sure of the reading: {'; '.join(doubts)}."] if doubts else []
@@ -232,6 +246,8 @@ async def answer(ask, client):
     else:
         uptime, how = (1 - down / minutes) * 100, f"{show(down, 2)} minutes down out of {show(minutes, 0)}" + (
             f", {show(out, 2)} minutes of maintenance left out" if out else "")
+    if measured is not None and janji.MIXED.search(asked):   # an uptime and "95% of tickets" are two promises
+        doubts = [*doubts, "an uptime and a share of cases are two promises"]
     if several := sla.single_months(timed, today):
         doubts = [*doubts, several] if down is not None and (target is not None or several.startswith("downtime")) else doubts
     if doubts:   # the figures would rest on something that was not understood
@@ -245,13 +261,9 @@ async def answer(ask, client):
     if target is not None:
         compliant = uptime >= target
         budget = (100 - target) / 100 * minutes
-        sentence += f"; the {show(target)}% SLA was {'met' if compliant else 'not met'}"
+        sentence += f", {'at or above' if compliant else 'below'} the {show(target)}% target, so the SLA was {'met' if compliant else 'not met'}"
         if share is None and measured is None:
             over = down - budget
-            sentence += (f": it allows {show(budget, 2)} minutes, {show(budget - down, 2)} of them left" if compliant
-                         else f": it allows {show(budget, 2)} minutes, exceeded by {show(over, 2)} minutes")
-        elif measured is not None:
-            sentence += f" (it allows {show(budget, 2)} minutes of downtime over {label})"
     sentence += "."
     if measured is not None and down is not None:
         over = None if target is None else down - budget
@@ -271,6 +283,8 @@ async def answer(ask, client):
             f"{'The allowance' if OVER.search(asked) else 'No error budget is left: the allowance'} was exceeded by {show(over, 2)} minutes")
         sentence = f"{lead}: {sentence[0].lower()}{sentence[1:]}" if lead.startswith("The") or compliant else f"{lead}. {sentence}"
     sentence = sentence.replace(" over from ", " from ")
+    if target is not None and sentence.startswith("Uptime") and janji.BROKEN.search(ask.question):   # "did we breach?" gets its yes or no first
+        sentence = f"{janji.verdict(compliant, ask.question)}. {sentence.rsplit(', so the SLA', 1)[0]}."
     if after > today + dt.timedelta(days=1) and share is None:
         notes.append(f"The period is not over yet; the downtime so far is set against all of {label}.")
     return reply(sentence, value=float(round(uptime, 6)), unit="percent", method=METHOD, confidence="unplaced" if unread else "partial" if notes else "computed",

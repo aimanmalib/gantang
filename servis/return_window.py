@@ -6,15 +6,16 @@ from functools import cache
 
 import yaml
 
-from teras import arah, lalu, pulangan, tarikh, tempoh
+from teras import arah, lalu, polisi, pulangan, tarikh, tempoh
 from teras.balasan import missing, reply
 from teras.tetapan import ROOT
 
-VERSION = "1.1.3"
+VERSION = "1.2.0"
 METHOD = ("The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's "
           "address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for "
           "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = "
-          "that date + the window. A window the question itself states (\"returns within 30 days\") is used as stated.")
+          "that date + the window. Terms the question itself states are used as stated: the window for the kind of goods, the days used, the condition asked for, "
+          "a time to report damage, and who pays.")
 WHY_DISTINCT = "Quotes the retailer's own policy page word for word with its address and date, applies category exceptions, and counts the last return day."
 EXAMPLE = "How many days does Walmart allow for returns?"
 LAST_DAY = re.compile(r"\bdeadline\b|\b(?:last|final|latest)\s+(?:possible\s+)?(?:day|date)\b|\b(?:until|by|before)\s+when\b|\b(?:what|which)\s+(?:date|day)\b"
@@ -163,12 +164,41 @@ def from_policy(days, ask, today, who):
                  limitations=["The policy is taken as the question states it; it was not checked with the retailer."])
 
 
+def from_terms(case, ask, who):
+    """The reply for a question that states several windows, conditions or a fee, and the case they are for (teras/polisi.py)."""
+    days, last = case.chosen.days if case.chosen else None, polisi.last_day(case)
+    text = case.text + polisi.refund(ask.question, case)
+    if last and LAST_DAY.search(arah.asked(ask.question)):
+        text = f"The last day is {last.isoformat()}, {days} days after {case.dates['from'].isoformat()}. {text}"
+    verdict = "unknown" if not case.chosen else {None: None, True: "allowed", False: "not_allowed"}[case.allowed]
+    return reply(text, verdict=verdict, value=days, unit="days", method=METHOD,
+                 confidence="unplaced" if not case.chosen else "partial" if case.notes else "computed",
+                 fields={"retailer": who, "return_window_days": days, "conditions": [], "verified": False, "sources": ["policy stated in the question"]},
+                 window=(case.dates | {"last_day": last}) if last else None, days_used=case.used, fee=case.cost or None,
+                 limitations=[*case.notes, "The terms are taken as the question states them; they were not checked with the retailer."])
+
+
+def by_terms(ask, own, today):
+    """The case under the terms of the question, when it holds more than one plain window that `from_policy` answers."""
+    case = polisi.read(ask.question, today, ask.get("retailer"))
+    if not case or own is None:
+        return case
+    dated = [day for _, day in tarikh.dates(ask.question, today)]
+    simple = (case.dates.get("from") == dated[0] and case.dates.get("returned", today) in (today, *dated[1:2]) if dated
+              else pulangan.days_asked(POLICY.sub(" ", ask.question)) == case.used)
+    refused = case.allowed is False and case.used <= case.chosen.days
+    return case if len(case.windows) > 1 or refused or case.notes or not simple or polisi.refund(ask.question, case) else None
+
+
 async def answer(ask, client):
     ask = replace(ask, question=lalu.plain_dates(ask.question))   # 12/01/2026
     if both := compared(ask):
         return both
     key, shop = which(ask)
-    if own := stated(ask.question):
+    own = stated(ask.question)
+    if case := by_terms(ask, own, client.now().date()):
+        return from_terms(case, ask, table()[key]["label"] if key else ask.get("retailer") or None)
+    if own:
         return from_policy(own, ask, client.now().date(), table()[key]["label"] if key else ask.get("retailer") or None)
     if key is None:
         if not shop:

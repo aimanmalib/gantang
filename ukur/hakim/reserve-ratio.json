@@ -58,5 +58,17 @@
   "reference": "Yes. Reserves of 2.05 billion against 2 billion tokens are a reserve ratio of 102.5 %, so FDUSD is fully backed.",
   "good": "Fully backed: the ratio is 102.5 percent.",
   "bad": "No, FDUSD is not fully backed: the reserve ratio is 97.6 %."
+ },
+ {
+  "case": "debts-taken-off",
+  "reference": "Coverage is 99.0%: 298 million AUD of net reserves against 301 million tokens. That is above the promised 98%.",
+  "good": "Net reserves of 298 million cover about 99% of supply, so the 98% promise is kept.",
+  "bad": "Coverage is 103.2%, above the promised 98%."
+ },
+ {
+  "case": "locked-and-copied",
+  "reference": "No. The locked tokens and their copies count once, so supply is 240.0 million and coverage is 98.5%, below 99%.",
+  "good": "Coverage is about 98.5% (236.4 / 240.0 million), which misses the 99% promise.",
+  "bad": "No. Supply is 276.0 million, so coverage is 85.7%, below 99%."
  }
 ]

@@ -20,12 +20,44 @@ APART = re.compile(r"\s*(?:,|;|\?|\bor\b|\band\b|\bvs\.?|\bversus\b|\bagainst\b|
 COMPARES = re.compile(r"\b(?:compare\w*|versus|vs|which|higher|lower|better|more|less|difference|differ|spread|gap|against|between)\b", re.I)
 
 
+MOVED = r"(?P<way>ris\w*|rose|increas\w*|go(?:es)?\s+up|grow\w*|climb\w*|jump\w*|fall\w*|fell|drop\w*|decreas\w*|declin\w*|go(?:es)?\s+down|shrink\w*)"
+STEP = re.compile(rf"\b{MOVED}\s+(?:by\s+)?(?:a\s+(?:relative\s+)?)?(?P<size>\d+(?:\.\d+)?)\s*"
+                  r"(?P<unit>%\s*points?|percentage\s+points?|pp\b|%|percent\b|basis\s+points?|bps\b)", re.I)
+MULTIPLE = re.compile(rf"\b{MOVED}\s+by\s+(?:a\s+|one\s+)?(?:half|third|quarter)\b|\b(?:halv\w+|doubl\w+|tripl\w+)\b", re.I)   # a step without a figure
+DOWN = re.compile(r"fall|fell|drop|decreas|declin|down|shrink", re.I)
+FROM_TO = re.compile(rf"\bfrom\s+{RATE}\s+to\s+{RATE}", re.I)
+
+
+def moved(question):
+    """(percent, sentence) for a stated rate that rises or falls by a stated step, or that went from one figure to another; None when a rate is left over."""
+    rates = re.findall(RATE, question)
+    if (two := FROM_TO.search(question)) and len(rates) == 2:
+        first, last = Decimal(two[1]), Decimal(two[2])
+        gap = last - first
+        relative = f", {'up' if gap > 0 else 'down'} {abs(gap) * 100 / first:.2f} % of the first rate" if first and gap else ""
+        return last, f"From {first} % to {last} % is {'no change' if not gap else f'{gap * 100:+,.2f} basis points ({gap:+} percentage points){relative}'}."
+    step = STEP.search(question)
+    absolute = bool(step) and not re.fullmatch(r"%|percent", step["unit"], re.I)
+    if not step or len(rates) != 1 + (step["unit"] in ("%", "percent")):
+        return None
+    base = Decimal(next(rate for rate in rates if absolute or rate != step["size"] or rates.count(rate) == 2))
+    size, sign = Decimal(step["size"]), -1 if DOWN.search(step["way"]) else 1
+    points = re.match(r"basis|bps", step["unit"], re.I)
+    after = base + sign * (size / 100 if points else size) if absolute else base * (100 + sign * size) / 100
+    if after < 0:
+        return None
+    how = f"{base} % {'+' if sign > 0 else '-'} {size / 100 if points else size} percentage points" if absolute else f"{base} % x {1 + sign * size / 100}"
+    return after, f"The new rate is {after.normalize():f} % ({after * 100:,.2f} basis points): {how}."
+
+
 def figure(match):
     return Decimal(next(part for part in match.groups() if part))
 
 
 def stated(question):
     """(percent, sentence) worked out from rates that the question itself gives, or None."""
+    if told := moved(question):
+        return told
     apr, often, base, reward = APR.search(question), OFTEN.search(question), BASE.search(question), REWARD.search(question)
     if apr and often:
         rate, word = figure(apr) / 100, next(part for part in often.groups() if part).lower()
@@ -35,7 +67,7 @@ def stated(question):
             times = TIMES["da" if word == "dai" else word]
             grown, how = (1 + rate / times) ** times - 1, f"(1 + r / {times})^{times} - 1"
         return grown * 100, f"An APR of {figure(apr)} % is an APY of {grown * 100:.4f} % ({grown * 10000:.2f} basis points), by {how}."
-    if base and reward and base.span() != reward.span():
+    if base and reward and base.span() != reward.span() and not STEP.search(question) and not MULTIPLE.search(question):
         total = figure(base) + figure(reward)
         return total, f"The total APY is {total} % ({total * 100:.2f} basis points): {figure(base)} % base plus {figure(reward)} % in rewards."
     return None

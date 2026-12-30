@@ -1,0 +1,50 @@
+# Words of return terms that a question states itself (teras/polisi.py).
+groups:   # kinds of goods a window can be for; the first word names the group in the reply
+  outlet: ["outlet", "clearance"]
+  sale: ["sale", "discounted", "reduced", "marked-down"]
+  full-price: ["full-price", "full price", "regular-price"]
+  electronic: ["electronic", "electronics", "laptop", "monitor", "phone", "tablet", "camera", "television", "tv", "headphones", "earbuds"]
+  opened: ["opened", "open-box", "unsealed", "opened it", "opened them", "opened the bag", "opened the box"]
+  unopened: ["unopened", "sealed", "still sealed", "not opened"]
+  personalised: ["personalised", "personalized", "custom", "engraved", "made-to-order"]
+  member: ["member", "members"]
+  clothing: ["clothing", "clothes", "apparel", "jacket", "shirt", "coat", "dress", "sweater", "boots", "shoes", "trousers", "scarf"]
+  furniture: ["furniture", "sofa", "table", "chair", "desk", "bed", "mattress"]
+own_noun: [clothing, furniture]   # "clothing", not "clothing goods"
+opposite: {opened: unopened, unopened: opened, outlet: full-price, sale: full-price, full-price: sale}
+rest: ["non-member", "non-members", "nonmembers", "other", "others", "all other", "everything else", "anything else", "everybody else", "everyone else", "all else", "other goods", "other items", "ordinary", "standard", "regular"]
+fault: ["leaks", "fault", "faults", "faulty", "functional fault", "functional faults", "defect", "defects", "defective", "damage", "damaged", "transit damage", "cracked", "broken", "broke", "shattered",
+        "stops working", "stopped working", "stops displaying", "does not work", "doesn't work", "dead", "leaking", "torn"]
+credit: ["store credit", "credit note", "voucher", "gift card"]
+barred: ["final sale", "non-returnable", "not returnable", "cannot be returned", "can't be returned", "no returns", "not accepted", "excluded from returns"]
+free: ["free", "free returns", "both free", "free pickup", "no charge", "at no cost", "shop pays"]
+buyer_pays: ["buyer pays", "customer pays", "you pay", "at the buyer's cost", "at your own cost", "at your expense", "buyer covers"]
+plain_words: ["final", "sale", "returnable", "returned", "returns", "accepted", "cannot", "excluded", "from", "goods", "items", "item", "that", "this", "with", "they", "them", "were", "days", "weeks", "months", "nights", "delivery",
+              "receipt", "purchase", "within", "money", "back", "home", "calendar", "after", "receiving", "have", "gives", "give", "takes", "take", "whose", "shop", "store", "most", "full", "customers",
+              "buyers", "order", "says", "offers", "date", "arrival", "your", "their", "made", "sent"]
+conditions:   # what the terms ask for -> words that ask it, words of a case against it, words of a case that meet it
+  unworn:
+    asked: ["unworn", "not worn", "never worn"]
+    against: ["worn", "wore", "worn outside", "ran in", "hiked in"]
+    fine: ["unworn", "never worn", "not worn"]
+  unused:
+    asked: ["unused", "not used", "new and unused", "unridden"]
+    against: ["used", "rode", "ridden", "washed", "assembled", "installed"]
+    fine: ["unused", "never used", "not used"]
+  unopened:
+    asked: ["unopened", "sealed", "still sealed"]
+    against: ["opened", "unsealed"]
+    fine: ["unopened", "sealed", "never opened"]
+  in the original packaging:
+    asked: ["original packaging", "original box"]
+    against: ["without the box", "threw away the box", "threw the box away", "threw the packaging away", "threw away the packaging", "no longer have the box", "no box", "without packaging", "lost the box"]
+    fine: ["original packaging", "original box", "in the box"]
+  returned with the receipt:
+    asked: ["with receipt", "with a receipt", "with the receipt", "with your receipt", "with original receipt", "with the original receipt", "with proof of purchase", "receipt required", "receipt is required"]
+    against: ["no receipt", "lost the receipt", "lost my receipt", "without receipt", "without a receipt", "without the receipt", "don't have the receipt", "don't have a receipt", "do not have the receipt",
+              "do not have a receipt"]
+    fine: ["have the receipt", "have a receipt", "with the receipt", "with receipt", "with my receipt", "kept the receipt", "receipt in hand"]
+  with the tags on:
+    asked: ["with tags", "tags attached", "tags on"]
+    against: ["without tags", "cut the tags", "removed the tags", "tags removed", "no tags", "tags cut off"]
+    fine: ["tags on", "with tags", "tags attached", "+tags", "unworn+tags", "tags still on"]

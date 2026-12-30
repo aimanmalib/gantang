@@ -1269,3 +1269,18 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **A reading without a DOI** goes to the record of its year and first author, or a retraction could land on the wrong one of two.
 - "Yes, a paper of this title exists" is left out of a reply that opens with the retraction: after "No: no retraction" it read as a contradiction.
 - **The price:** a paper that was retracted and then published again under exactly the same title is told as retracted, with the new record named behind it.
+
+## D96. Terms and figures that stand in the question
+
+- **Why.** The same reading as in D88 to D95, for the services whose questions bring their own case: `sla-math`, `return-window`, `reserve-ratio`, `token-supply`, `wallet-balance` and `defi-yield`. Each looked for its usual figure and passed over the terms that were given,
+  so a promise about parcels was answered with minutes of downtime, and a shop with three windows with one of them.
+- **A promise need not be an uptime** (`teras/janji.py`). `sla-math` also reads a share of counted things, a percentile of listed samples (nearest rank), a measured quantity against its limit, and the time between two stamps. An automatic message is no response.
+  Business hours, reruns and things that "do not count" stop the reading.
+- **Return terms are applied to the case** (`teras/polisi.py`): the window of the goods, the days used, the condition asked for, a time to report damage, exceptions, a receipt, and a fee that is only for some goods. The window runs from the purchase when the terms say so, else from the arrival.
+  What the terms ask and the question leaves open is named, and lowers the confidence. When the kind of goods is not told, all windows are given and none is chosen.
+- **A sample attestation is a sheet** (`teras/rizab.py`): debts come off the reserve, tokens locked in a bridge and their copies count once when the question says so, and the ratio is held against the coverage that was promised. Reserves of two dates, or a part that "does not count", are no plain sum: no figure.
+- **Raw figures are converted where they stand** (`teras/mentah.py`): a raw supply with its decimals, the two sums of a Bitcoin address, an address as a call argument. No chain is read for these, and the reply says so.
+- **A rate moved by a step** (`teras/hasil.py`): "rises by 10%" is relative, "by 50 basis points" is not. "Falls by half" has no figure and is not added up.
+- **All or nothing, as before:** a figure without a part in the sum stops these readers. The words are in `config/janji.yaml` and `config/polisi.yaml`.
+- **The short sentence won** when wordings were set side by side with the local judge. How many more were needed, or how many samples were too slow, stands in the fields of the reply.
+- **The price:** goods and conditions outside the word lists are not told apart. The reply then names the windows, or says what it did not check.

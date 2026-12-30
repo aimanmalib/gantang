@@ -1070,3 +1070,13 @@
 - Off the host 5,429 tests passed in three parts, and the golden cases in a run of their own; those of `ujian/test_deploy.py` passed on the host. Local judge: `paper-search` 9 of 10 and `token-supply` 2 of 10, both as before.
 - Released as `5087bf903273` at 16:49 UTC on 30 December. My own check passed for `paper-search` (12 of 12 cases, slowest 7.4 s); `token-supply` stays below the mark of the local judge with 18 of 18 cases right. `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - The inventory was read again at 16:53 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
+
+## 30 December 2026: terms and figures that stand in the question
+
+- `sla-math`, `return-window`, `reserve-ratio`, `token-supply`, `wallet-balance` and `defi-yield` passed over the terms a question gave and answered with their usual figure. Rules are in D96; the new readers are `teras/janji.py`, `teras/polisi.py`, `teras/rizab.py` and `teras/mentah.py`.
+- `macro-print` did not find "Sub-Saharan Africa": the World Bank writes that name with a space at its end. "6 decimals" was read as a day of December and "June 2,450 calls" as the second of June; both are repaired in the shared code.
+- **Forty-seven more questions of my own, after the readers were written and their tests were green, still found wrong answers given with high confidence:** a window that runs from the purchase counted from the delivery, a refund without the receipt, "except swimwear", a fee for opened goods kept on a sealed one,
+  reserves of two dates added up, "98 of 100 succeeded; the two failed ones were rerun" read as 2 of 100, and "uptime 99.95% promised" taken for a measured uptime. Each is a rule with a test now.
+- **The sentence of `sla-math` changed for uptimes too.** Asked "did we breach?", the old sentence got -1.3 from the local judge and one that says yes or no first gets 5.0. The minutes allowed and the minutes over stand in their fields.
+- 16 new golden cases with a second path of their own (`ukur/laluan_kedua_7.py`). The local judge preferred the right answer in 13 of 13 cases of `sla-math`, 13 of 13 of `return-window` and 12 of 12 of `reserve-ratio`.
+- Eighty-seven faults were put into copies, one at a time: 71 were red at once, and a check was added for each of the 16 that were not. All 87 are red now.

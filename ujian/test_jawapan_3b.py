@@ -140,17 +140,16 @@ NO_PERIOD, NO_TARGET = "No period length was given, so 30 days is used.", "No SL
 
 
 @pytest.mark.parametrize(("question", "confidence", "answer", "limit"), [
-    ("We were down for 50 minutes over a 30-day month. SLA 99.9%.", 0.99, "Uptime was 99.8843% over 30 days (50 minutes down out of 43,200); the 99.9% SLA "
-     "was not met: it allows 43.2 minutes, exceeded by 6.8 minutes.", None),
-    ("50 minutes of downtime, SLA 99.9%", 0.5, "Uptime was 99.8843% over 30 days (50 minutes down out of 43,200); the 99.9% SLA was not met: it allows 43.2 "
-     "minutes, exceeded by 6.8 minutes.", NO_PERIOD),
+    ("We were down for 50 minutes over a 30-day month. SLA 99.9%.", 0.99,
+     "Uptime was 99.8843% over 30 days (50 minutes down out of 43,200), below the 99.9% target, so the SLA was not met.", None),
+    ("50 minutes of downtime, SLA 99.9%", 0.5, "Uptime was 99.8843% over 30 days (50 minutes down out of 43,200), below the 99.9% target, so the SLA was not met.", NO_PERIOD),
     ("20 minutes of downtime in November.", 0.99, "Uptime was 99.9537% over November 2026 (30 days) (20 minutes down out of 43,200).", NO_TARGET),
-    ("100 failed requests out of 100. SLA 99.9%?", 0.99, "Uptime was 0% (100 failed of 100 requests); the 99.9% SLA was not met.", None),
-    ("1 failed request out of 1,000. SLA 99.9%?", 0.99, "Uptime was 99.9% (1 failed of 1,000 requests); the 99.9% SLA was met.", None),
+    ("100 failed requests out of 100. SLA 99.9%?", 0.99, "Uptime was 0% (100 failed of 100 requests), below the 99.9% target, so the SLA was not met.", None),
+    ("1 failed request out of 1,000. SLA 99.9%?", 0.99, "Uptime was 99.9% (1 failed of 1,000 requests), at or above the 99.9% target, so the SLA was met.", None),
     ("0 failed requests out of 0. SLA 99.9%?", 0.4, ALLOWS, 'Not sure of the reading: "0" was not read.'),
-    ("Downtime of 24 hours over a 1-day period, SLA 99%", 0.99, "Uptime was 0% over 1 days (1,440 minutes down out of 1,440); the 99% SLA was not met: it "
-     "allows 14.4 minutes, exceeded by 1,425.6 minutes.", None),
-    ("Uptime was 99.95% against an SLA of 99.9%.", 0.99, "Uptime was 99.95%; the 99.9% SLA was met (it allows 43.2 minutes of downtime over 30 days).", None),
+    ("Downtime of 24 hours over a 1-day period, SLA 99%", 0.99,
+     "Uptime was 0% over 1 days (1,440 minutes down out of 1,440), below the 99% target, so the SLA was not met.", None),
+    ("Uptime was 99.95% against an SLA of 99.9%.", 0.99, "Uptime was 99.95%, at or above the 99.9% target, so the SLA was met.", None),
     ("Uptime was 99.95%.", 0.99, "Uptime was 99.95%.", NO_TARGET),
     ("How much downtime does a 99.9% SLA allow?", 0.5, ALLOWS, NO_PERIOD), ("How much downtime does a 99.9% SLA allow per month?", 0.99, ALLOWS, None)])
 def test_sla_sentence(question, confidence, answer, limit):

@@ -1,0 +1,23 @@
+# Words of a service promise that is no uptime (teras/janji.py): shares of counted things, limits of a measured quantity, times between two stamps.
+bad: ["late", "later", "too late", "lost", "short", "wrong", "missed", "unanswered", "damaged", "incomplete", "overdue", "breached", "failed", "failures", "rejected", "slower", "longer", "not",
+      "never", "no", "without", "outside", "over", "above", "exceeded", "refused", "abandoned", "dropped", "delayed", "undelivered", "incorrect", "defective", "errors"]
+good: ["on time", "on-time", "in time", "within", "under", "below", "met", "in full", "in-full", "succeeded", "successful", "successfully", "correct", "correctly", "complete",
+       "fixed", "resolved", "answered", "delivered", "completed", "compliant", "passed", "by noon", "before the deadline", "by the deadline", "on schedule"]
+whole: ["total", "handled", "received", "opened", "ordered", "came in", "raised", "logged", "submitted", "scheduled", "overall", "in all", "altogether", "there were", "shipped",
+        "sampled", "measured", "closed", "processed", "had", "due", "took"]
+open: ["still open", "not yet due", "in progress", "still running", "pending"]
+# "a rerun counts as success", "tickets of the weekend are excluded": the counts cannot be used as they stand
+unsettled: ["rerun", "re-run", "reran", "retried", "counts as", "count as", "counted as", "counts for", "is excluded", "are excluded", "excluding", "except", "waived", "do not count", "does not count", "not counted"]
+quantities:   # name in the reply -> words in a question
+  packet loss: ["packet loss", "loss"]
+  round-trip latency: ["round-trip latency", "round trip latency", "round-trip time", "round trip time", "rtt"]
+  latency: ["latency", "ping"]
+  jitter: ["jitter"]
+  response time: ["response time", "response times"]
+  error rate: ["error rate", "failure rate"]
+  hold time: ["hold time", "wait time", "waiting time"]
+events:   # what a time stamp stands beside, the first that fits
+  automatic: ["automated", "automatic", "auto-reply", "autoreply", "auto-response", "bot", "acknowledgement", "acknowledgment"]
+  end: ["resolved", "restored", "fixed", "closed", "resolution", "recovered", "back up", "back online"]
+  reply: ["reply", "replied", "response", "responded", "answered", "triage", "engineer", "agent", "human"]
+  start: ["opened", "began", "started", "reported", "raised", "logged", "created", "submitted", "received", "outage", "went down"]

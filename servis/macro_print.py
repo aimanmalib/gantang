@@ -139,7 +139,7 @@ async def answer(ask, client):
         return missing([f"an indicator this service knows (one of: {listed}, or a World Bank code)"], EXAMPLE, METHOD)
     code, label = chosen[0]
     list_held = await client.fetch("worldbank-countries", params={"format": "json", "per_page": 400})
-    countries = list_held.json()[1]
+    countries = [row | {"name": row["name"].strip()} for row in list_held.json()[1]]   # "Sub-Saharan Africa " carries a space at the World Bank
     given, asked = ask.get("country"), PUBLISHER.sub(" ", ask.question)
     outside = unlisted(given or asked, countries, rule) if (given or asked).lower() not in rule["country_aliases"] else None
     country = (country_of(given.upper() if len(given) <= 3 else given, countries, rule["country_aliases"]) if given else None) or country_of(

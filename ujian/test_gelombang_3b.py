@@ -112,15 +112,15 @@ def test_a_wording_that_is_not_understood_lowers_the_confidence(text):
     assert body["confidence"] < 0.9 and body["limits"][0].startswith("Not sure of the reading: ")
 
 
-@pytest.mark.parametrize(("question", "over", "met", "words"), [
-    ("SLA 99.9% for a 30-day month, 50 minutes of downtime.", 6.8, False, "was not met: it allows 43.2 minutes, exceeded by 6.8 minutes."),
-    ("41 minutes of downtime in November, SLA 99.9%.", 0, True, "was met: it allows 43.2 minutes, 2.2 of them left."),
-    ("SLA 99% for a 10-day period, 144 minutes of downtime.", 0, True, "was met: it allows 144 minutes, 0 of them left."),
-    ("SLA 99% for a 10-day period, 145 minutes of downtime.", 1, False, "was not met: it allows 144 minutes, exceeded by 1 minutes.")])
-def test_the_minutes_over_or_left_are_the_distance_to_the_allowance(question, over, met, words):
+@pytest.mark.parametrize(("question", "over", "met", "allowed"), [
+    ("SLA 99.9% for a 30-day month, 50 minutes of downtime.", 6.8, False, 43.2),
+    ("41 minutes of downtime in November, SLA 99.9%.", 0, True, 43.2),
+    ("SLA 99% for a 10-day period, 144 minutes of downtime.", 0, True, 144),
+    ("SLA 99% for a 10-day period, 145 minutes of downtime.", 1, False, 144)])
+def test_the_minutes_over_or_left_are_the_distance_to_the_allowance(question, over, met, allowed):
     body = ask("sla-math", {"question": question})
-    assert (body["minutes_over"], body["compliant"], body["confidence"]) == (over, met, 0.99)
-    assert body["answer"].endswith(words), body["answer"]
+    assert (body["minutes_over"], body["compliant"], body["error_budget_minutes"], body["confidence"]) == (over, met, allowed, 0.99)
+    assert body["answer"].endswith(f"target, so the SLA was {'met' if met else 'not met'}."), body["answer"]
 
 
 @pytest.mark.parametrize("question", [

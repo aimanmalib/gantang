@@ -3,17 +3,18 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import evm, lalu
+from teras import evm, lalu, rizab
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.nisbah import from_feed, stated
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("The asset is found by its symbol, a listed name or its token contract. Its Proof of Reserve feed (listed in the configuration, each checked by "
           "description()) is read with latestRoundData() and decimals() through a public Ethereum RPC; the block number is read in the same moment. attested_reserve = "
           "the feed's answer / 10^decimals x 10^6, in micro-units of the underlying asset (BTC, ETH, USD, grams of gold, ounces of silver). A block or day the "
           "question names is read at that block from an archive node. Supply = totalSupply() of the token on Ethereum at the same block. With a reserve and a supply "
-          "stated in the question, reserve ratio = reserve / supply. An asset without a feed gets its issuer's own statement, quoted, and no figure.")
+          "stated in the question, reserve ratio = (reserve - debts to take off) / supply; bridged tokens and their copies elsewhere are one claim when "
+          "the question says so, and the ratio is held against the coverage promised. An asset without a feed gets its issuer's own statement, quoted, and no figure.")
 WHY_DISTINCT = "Reads the attestation from the Proof of Reserve contract itself, names the block, the round's update time and the auditor kind, with nothing scraped."
 EXAMPLE = "What reserves back WBTC according to its Proof of Reserve?"
 YES_NO = re.compile(r"(?:^|[.?!,]\s+)(?:is|are|does|do|was|were)\b[^.?!]*\b(?:backed|reserved|collaterali[sz]ed|backing|covered)\b[^.?!]*\?", re.I)
@@ -58,6 +59,16 @@ def from_figures(found, symbol):
     return reply(text[0].upper() + text[1:], value=float(round(ratio, 6)), unit="%", method=METHOD, confidence="computed",
                  fields={"attested_reserve": float(found.reserve * 10**6), "asset": symbol, "block": None, "source": "figures given in the question"},
                  reserve_ratio=float(round(ratio / 100, 8)), fully_backed=full, limitations=["Computed from the figures in the question; no attestation was read."])
+
+
+def from_sheet(sheet, symbol):
+    """The reply for a sample attestation with its deductions, several chains or a promised coverage (teras/rizab.py)."""
+    text, kept = rizab.written(sheet)
+    return reply(text, value=float(round(sheet.ratio, 6)), unit="%", method=METHOD, confidence="computed",
+                 fields={"attested_reserve": float(sheet.reserve * 10**6), "asset": symbol, "block": None, "source": "figures given in the question"},
+                 reserve_ratio=float(round(sheet.ratio / 100, 8)), fully_backed=sheet.ratio >= 100,
+                 promised_pct=float(sheet.promised) if sheet.promised else None, promise_kept=kept,
+                 limitations=[*sheet.notes, "Computed from the figures in the question; no attestation was read."])
 
 
 def show(value):
@@ -110,6 +121,8 @@ async def answer(ask, client):
     rule = ask.options
     text = " ".join(part for part in (ask.get("asset"), ask.question) if part)
     found = asset_of(text, rule)
+    if (sheet := rizab.read(ask.question)) and not sheet.simple:
+        return from_sheet(sheet, found[0] if found else ask.get("asset") or None)
     if figures := stated(ask.question):
         return from_figures(figures, found[0] if found else ask.get("asset") or None)
     if (raw := from_feed(ask.question)) is not None:

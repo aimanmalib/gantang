@@ -8,13 +8,13 @@ from teras import hasil, kolam, lalu
 from teras.arah import STARTS, compared
 from teras.balasan import missing, reply
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = (
     "The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY "
     "(paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only "
     "rewards is given by its rewards, and that is said; when the question asks for the APY as a whole, the whole is given first and its parts after it. Pools set side by "
     "side are each read and their difference given. An APR stated in the question is compounded as it says: "
-    "(1 + r / n)^n - 1. For a past day, the last reading of that day in the pool's daily "
+    "(1 + r / n)^n - 1, and a stated rate that rises or falls by a stated step is worked out. For a past day, the last reading of that day in the pool's daily "
     "history at DefiLlama is given."
 )
 WHY_DISTINCT = "Separates the base yield from the reward tokens, gives the pool's size and 30-day mean next to the rate, and names every other pool that fits the question."

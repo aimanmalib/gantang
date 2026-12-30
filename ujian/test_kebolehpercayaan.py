@@ -59,7 +59,7 @@ def shell(tmp_path, answer):
 
 
 def test_the_shell_lines_ask_all_at_once_and_are_read_back(tmp_path):
-    expected = "Uptime was 99.8843% over 30 days (50 minutes down out of 43,200); the 99.9% SLA was not met: it allows 43.2 minutes, exceeded by 6.8 minutes."
+    expected = "Uptime was 99.8843% over 30 days (50 minutes down out of 43,200), below the 99.9% target, so the SLA was not met."
     found = tool.capacity(shell(tmp_path, expected), CONF, "https://example.org")
     assert found["servis"] == [{"nama": "sla-math", "permintaan": 4, "betul": 4, "ralat": 0, "p95_s": 0.25, "maks_s": 0.25}]
     assert (found["serentak"], found["permintaan"], found["ralat"], found["kadar_ralat_peratus"]) == (4, 4, 0, 0)

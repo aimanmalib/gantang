@@ -58,5 +58,23 @@
   "reference": "Yes, Twilio met 99.95%: its status page shows no major incident in the last 30 days, which is 100% uptime.",
   "good": "Twilio had 100% uptime over the last 30 days, above 99.95%.",
   "bad": "No, Twilio missed 99.95%: its uptime over the last 30 days was 98.2%."
+ },
+ {
+  "case": "late-and-unanswered",
+  "reference": "The on-time rate was 95.83% (460 of 480 tickets), which is below the 96% target, so the SLA was not met.",
+  "good": "460 of 480 tickets were answered in time, 95.8%; the 96% SLA was missed.",
+  "bad": "The on-time rate was 98.1% (471 of 480 tickets), so the 96% SLA was met."
+ },
+ {
+  "case": "percentile-of-samples",
+  "reference": "No. With nearest rank the 90th percentile is the 9th of 10 values, 260 ms, which is above 250 ms, so the target is not met.",
+  "good": "The p90 is 260 ms, over the 250 ms limit; the target was missed.",
+  "bad": "Yes. The 90th percentile is 240 ms, under 250 ms, so the target is met."
+ },
+ {
+  "case": "reply-after-midnight",
+  "reference": "The SLA was breached: the first human response came after 35 minutes, 5 minutes over the 30-minute limit; the automated receipt does not count.",
+  "good": "Missed. A person answered after 35 minutes, and the automatic receipt is no response.",
+  "bad": "The SLA was met, because the automatic receipt was sent at 23:50, within 30 minutes."
  }
 ]

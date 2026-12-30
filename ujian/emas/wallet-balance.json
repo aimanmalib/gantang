@@ -18,5 +18,6 @@
  {"id": "solana-usdc", "params": {"address": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", "chain": "solana", "token": "USD Coin"}, "solana_token": 6, "expected": {"balance": 1194.600785}},
  {"id": "sonic-at-block", "params": {"address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "chain": "sonic", "question": "What was the balance at block 34080740?"}, "chain": "sonic", "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "past": 34080740, "expected": {"balance": 0.001}},
  {"id": "full-name", "params": {"address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "chain": "ethereum", "token": "Tether (USDT)", "question": "What was the balance at block 21500000?"}, "chain": "ethereum", "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "contract": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "decimals": 6, "past": 21500000, "expected": {"balance": 110.331336}},
- {"id": "tron-wrong-checksum", "params": {"address": "TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32H", "chain": "tron"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "tron-wrong-checksum", "params": {"address": "TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32H", "chain": "tron"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "sums-of-an-address-record", "edge": true, "params": {"chain": "Bitcoin", "question": "An address record on Bitcoin says funded_txo_sum: 7300000000 and spent_txo_sum: 2300000000, both in satoshis. How much BTC is confirmed there?"}, "scaled": [[7300000000, -2300000000], 8, "balance"], "expected": {"balance": 50.0}}
 ]
