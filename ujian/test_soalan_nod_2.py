@@ -133,6 +133,7 @@ def test_difficulty_alone_keeps_the_reward_of_the_first_block():
     ("Was hashprice at block 880000 60,000 sats/PH/day?", "No, it was 57,248.88 sats per PH/s per day"),
     ("Was hashprice at block 880000 57,200 sats/PH/day?", "Yes, it was 57,248.88 sats per PH/s per day"),
     ("Was hashprice at block 880000 above 50,000 sats/PH/day?", "Yes, it was 57,248.88 sats"), ("Was hashprice at block 880000 below 50,000 sats/PH/day?", "No, it was"),
+    ("Verify: at block 880000 hashprice was 57,200 sats/PH/day.", "Yes, it was 57,248.88 sats"),
     ("What does a 2 PH/s miner earn a day at block 880000?", "2 PH/s earned 0.00114498 BTC a day"),
     ("How lucrative was mining at block 880000, in sats/PH/day and EH/s?", "an implied network hashrate of 790.65 EH/s."),
     ("What share of the reward at block 880000 was fees?", "Fees were 0.01830352 BTC, 0.58 % of the reward."),
@@ -188,7 +189,7 @@ POOLS = [row("morpho-blue", "USDE", "Base", 2e8, 0, 4.75),
          row("aave-v3", "USDC", "Ethereum", 4e8, 3.5, apyMean30d=3.2),
          row("compound-v3", "USDC", "Ethereum", 6e7, 2.8),
          row("aave-v3", "USDC", "Base", 5e7, 3.9),
-         row("mix", "USDC", "Base", 2e7, 4.0, 2.0)]
+         row("current", "USDC", "Sui", 3e7, 9.0), row("mix", "USDC", "Base", 2e7, 4.0, 2.0)]
 
 
 def pays(question, **params):
@@ -211,6 +212,8 @@ def pays(question, **params):
      "25,000 USDC would earn 700.00 USDC in 365 days if the rate stayed the same. The current supply APY", 280),
     ("What would $10,000 earn in 73 days in the aave-v3 USDC pool on Ethereum?", {},
      "$10,000 would earn $69.04 in 73 days", 350),
+    ("Current best USDC lending yield on Base?", {}, "The highest base yield that fits is 400.00 basis points (4.00 % APY), plus 2.00 %", 400),
+    ("What does it pay on USDC?", {"project": "current"}, "The current supply APY of the current USDC pool on Sui is 900.00", 900),
     ("What would 10,000 USDC earn in one month in the aave-v3 USDC pool on Ethereum?", {},
      "10,000 USDC would earn 28.71 USDC in 30 days if the rate stayed the same. The current supply APY", 350),
     ("What was the average APY of the aave-v3 USDC pool on Ethereum over the last 30 days?", {},

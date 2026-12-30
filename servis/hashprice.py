@@ -63,7 +63,7 @@ def beside(question, sats, price):
     if said := SAID.search(question):
         coin, size = (said[2], said[3]) if said[1] else (said[4], said[6])
         bound = OVER.search(question[:said.start()])
-        if (real := in_coin(sats, coin, size, price)) and re.search(r"\?|\bverify\b|\bcheck\b", question):
+        if (real := in_coin(sats, coin, size, price)) and re.search(r"\?|\bverify\b|\bcheck\b", question, re.I):
             claimed = Decimal((said[1] or said[5]).replace(",", ""))
             holds = abs(claimed - real[0]) * 100 <= real[0] if not bound else real[0] > claimed if bound[1] else real[0] < claimed
             lead = f"{'Yes' if holds else 'No'}, it was {real[1]}, against the {said[0].strip()} in the question. "

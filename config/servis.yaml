@@ -338,6 +338,7 @@ servis:
       others_shown: 3
       assets: [USDC, USDT, DAI, USDS, SUSDS, SUSDE, USDE, GHO, ETH, WETH, STETH, WSTETH, WBTC, BTC, CBBTC, SOL, LINK]  # read in any case; other symbols need capitals
       projects: {spark: [sparklend, spark-savings], sky: [sky-lending], maker: [sky-lending], morpho: [morpho-blue], curve: [curve-dex, curve-llamalend], compound: [compound-v3, compound-v2], uniswap: [uniswap-v2, uniswap-v3, uniswap-v4], ethena: [ethena-usde], aerodrome: [aerodrome-slipstream, aerodrome-v1, aero-slipstream]}  # everyday name: the ids in the list
+      not_projects: [current, across, everything, credit, save, scale, cap]   # listed projects whose name is an ordinary word: known by the parameter only
       not_symbols: [APY, APR, TVL, DEFI, DeFi, USD, DEX, API, LP]
       wrapped: {USDT: USDT0, ETH: WETH, BTC: WBTC, BNB: WBNB, POL: WPOL, AVAX: WAVAX, MATIC: WMATIC}
       chains: {optimism: OP Mainnet, bnb chain: BSC, binance smart chain: BSC, bnb: BSC, arbitrum one: Arbitrum, mainnet: Ethereum, polygon pos: Polygon}

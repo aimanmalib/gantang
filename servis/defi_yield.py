@@ -54,15 +54,20 @@ def wanted(ask, pools, rule):
     text = ask.question
     symbol = re.sub(r"\s*[/–]\s*", "-", ask.get("symbol").strip().upper())
     chain = ask.get("chain")
-    project = kolam.projects(ask.get("project") or text, pools, rule["projects"], bool(ask.get("project")))
+    project = kolam.projects(ask.get("project"), pools, rule["projects"], True) if ask.get("project") else in_text(text, pools, rule)
     asset = [symbol] if symbol else kolam.symbols(without(text, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"]))
     return {"project": set(project), "symbol": set(asset), "chain": kolam.chains(chain or text, pools, rule["chains"])}
+
+
+def in_text(text, pools, rule):
+    """Projects named in a question. A project called "current" is not meant by the first word of "Current best USDC yield"."""
+    return [name for name in kolam.projects(text, pools, rule["projects"], False) if name not in rule["not_projects"]]
 
 
 def reads(rule):
     """A reader of one part of a question: the ids it names, by kind."""
     def read(part, pools):
-        return {"project": set(kolam.projects(part, pools, rule["projects"], False)), "chain": kolam.chains(part, pools, rule["chains"]),
+        return {"project": set(in_text(part, pools, rule)), "chain": kolam.chains(part, pools, rule["chains"]),
                 "symbol": set(kolam.symbols(without(part, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"])))}
     return read
 
