@@ -209,6 +209,8 @@ def pays(question, **params):
      "25,000 USDC would earn 700.00 USDC in 365 days if the rate stayed the same. The current supply APY", 280),
     ("What would $10,000 earn in 73 days in the aave-v3 USDC pool on Ethereum?", {},
      "$10,000 would earn $69.04 in 73 days", 350),
+    ("What would 10,000 USDC earn in one month in the aave-v3 USDC pool on Ethereum?", {},
+     "10,000 USDC would earn 28.71 USDC in 30 days if the rate stayed the same. The current supply APY", 350),
     ("What was the average APY of the aave-v3 USDC pool on Ethereum over the last 30 days?", {},
      "The 30-day mean APY of the aave-v3 USDC pool on Ethereum is 3.20 % (320.00", 320)])
 def test_what_a_yield_question_asks(question, params, start, value):
