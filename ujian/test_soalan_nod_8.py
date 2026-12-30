@@ -401,10 +401,20 @@ def test_the_search_is_asked_a_second_time():
 
 def test_two_other_words_are_no_words_that_changed_places():
     body = said("text-overlap", "A: The red car hit the tall wall near town. B: The blue car hit the short wall near town. Is the meaning the same?")
-    assert body["verdict"] != "meaning_changed"
+    assert body["verdict"] not in ("meaning_changed", "error") and "changed places" not in body["answer"] and body["overlap_pct"] is not None
 
 
 @pytest.mark.parametrize("text, hours, asked", [("in the coming 4 days", 4, 96), ("in the coming 4 days", 48, 48), ("in the coming 4 hours", 4, 4),
                                                ("in the coming 9 days", 9, 9)])
 def test_days_in_the_parameter_for_hours_are_days(text, hours, asked):
     assert ribut.asked_hours(text, hours, 168) == asked
+
+
+def test_the_reply_holds_the_price_against_its_day():
+    question = "Day-ahead electricity in Poland at 18:00 on 9 December 2026: how much, and was it higher than the day's average?"
+    assert ", above the day's average of €" in asked("grid-price", question, node_or_zone="Poland")["answer"]
+
+
+def test_the_ship_in_the_field_is_not_changed_for_one_in_the_question():
+    log = "At 2026-07-01 10:00 UTC KESTREL (MMSI 235000001) was at 50.1, -1.2, speed 11 knots, course 200."
+    assert laporanais.read(f"{log} Is SOLVIK, last seen beside KESTREL, moving?", "SOLVIK") is None
