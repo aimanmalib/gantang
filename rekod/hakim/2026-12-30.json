@@ -1,0 +1,225 @@
+{
+ "date": "2026-12-30",
+ "rule": "a case passes when ours >= (good + bad) / 2; a service needs 8 of 10",
+ "runs": [
+  {
+   "service": "tx-receipt",
+   "judge": "adapter 2014",
+   "adapter_hash": "5364d907d80a0bb6c6d06ae09a42f6caad7dc1f18f7b25d247e59bcf0d3335bf",
+   "answers_sha256": "a415ad38a83623c831052b3293980db124f905c2e031cd5c351635bd8d01c819",
+   "load_s": 9.1,
+   "seconds_per_text": 3.38,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 9,
+   "rows": [
+    {
+     "case": "first-transaction",
+     "ours": 2.2078,
+     "good": -0.5634,
+     "bad": -11.9321
+    },
+    {
+     "case": "params-only",
+     "ours": -2.6297,
+     "good": -1.6355,
+     "bad": -10.9018
+    },
+    {
+     "case": "claim-true",
+     "ours": 5.9822,
+     "good": -3.9676,
+     "bad": -9.8775
+    },
+    {
+     "case": "claim-wrong-amount",
+     "ours": -8.2863,
+     "good": -8.6597,
+     "bad": -13.6538
+    },
+    {
+     "case": "claim-wrong-way-round",
+     "ours": -9.084,
+     "good": 4.8078,
+     "bad": -5.9247
+    },
+    {
+     "case": "reverted",
+     "ours": 1.6673,
+     "good": 1.993,
+     "bad": -11.7419
+    },
+    {
+     "case": "contract-created",
+     "ours": -5.6444,
+     "good": -4.0665,
+     "bad": -13.5422
+    },
+    {
+     "case": "base-usdc",
+     "ours": -3.5875,
+     "good": -5.2689,
+     "bad": -9.6208
+    },
+    {
+     "case": "arbitrum-reverted",
+     "ours": 4.5044,
+     "good": -11.7701,
+     "bad": -13.6178
+    },
+    {
+     "case": "unknown-hash",
+     "ours": -2.7019,
+     "good": -6.9057,
+     "bad": -4.6277
+    }
+   ]
+  },
+  {
+   "service": "hashprice",
+   "judge": "adapter 2411",
+   "adapter_hash": "d949fa342da0c93fba5c341e86c18a8c1d1e264fae67be089cb9fab538b6e1c0",
+   "answers_sha256": "1e3c9ef993c7aadc99b6edff7533857864be2ad1fcfa5b602334e8b2551417a4",
+   "load_s": 9.1,
+   "seconds_per_text": 2.61,
+   "cases": 10,
+   "passed": 7,
+   "good_above_bad": 5,
+   "rows": [
+    {
+     "case": "block-880000",
+     "ours": 0.1493,
+     "good": 0.2806,
+     "bad": 0.3795
+    },
+    {
+     "case": "block-900000-question",
+     "ours": 0.2843,
+     "good": 0.3627,
+     "bad": 0.0229
+    },
+    {
+     "case": "halving-block-840000",
+     "ours": 0.2387,
+     "good": -0.0493,
+     "bad": 0.1852
+    },
+    {
+     "case": "last-block-before-halving",
+     "ours": 0.2807,
+     "good": 0.1514,
+     "bad": 0.0269
+    },
+    {
+     "case": "block-800000",
+     "ours": 0.2947,
+     "good": 0.1306,
+     "bad": 0.2315
+    },
+    {
+     "case": "block-750000",
+     "ours": 0.1158,
+     "good": 0.1149,
+     "bad": 0.3202
+    },
+    {
+     "case": "block-700000",
+     "ours": 0.3057,
+     "good": 0.0812,
+     "bad": 0.2401
+    },
+    {
+     "case": "block-600000",
+     "ours": 0.1608,
+     "good": 0.1805,
+     "bad": 0.1596
+    },
+    {
+     "case": "block-925000",
+     "ours": 0.2076,
+     "good": 0.2671,
+     "bad": 0.0186
+    },
+    {
+     "case": "block-960000",
+     "ours": 0.2951,
+     "good": 0.315,
+     "bad": -0.2173
+    }
+   ]
+  },
+  {
+   "service": "defi-yield",
+   "judge": "adapter 1041",
+   "adapter_hash": "df73399950e84fbb8d8d0cd6eaf42d8a11c2009cfae62a91f9e301525c3f4023",
+   "answers_sha256": "6267d1954a3e3c716db32686da23a0ccae1023e6d19b1ffbfbb416b1514c222c",
+   "load_s": 9.1,
+   "seconds_per_text": 2.55,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "aave-usdc-ethereum",
+     "ours": 10.3556,
+     "good": 9.9199,
+     "bad": 9.4116
+    },
+    {
+     "case": "compound-usdc-base-params",
+     "ours": 7.7376,
+     "good": 10.513,
+     "bad": -9.6784
+    },
+    {
+     "case": "aave-usdt-polygon",
+     "ours": 10.4027,
+     "good": 7.1665,
+     "bad": -3.8081
+    },
+    {
+     "case": "lido-steth",
+     "ours": 9.8979,
+     "good": 10.3545,
+     "bad": 6.3785
+    },
+    {
+     "case": "aave-eth-arbitrum",
+     "ours": 10.0014,
+     "good": 10.0343,
+     "bad": 9.2148
+    },
+    {
+     "case": "spark-usds",
+     "ours": 7.1288,
+     "good": 10.3795,
+     "bad": 0.7933
+    },
+    {
+     "case": "sky-susds",
+     "ours": 10.4681,
+     "good": 10.0875,
+     "bad": 9.9515
+    },
+    {
+     "case": "aave-dai-ethereum",
+     "ours": 10.323,
+     "good": 10.1375,
+     "bad": 9.6235
+    },
+    {
+     "case": "past-day",
+     "ours": 10.4756,
+     "good": -0.2162,
+     "bad": -7.8183
+    },
+    {
+     "case": "aave-weth-base",
+     "ours": 10.3893,
+     "good": 10.1093,
+     "bad": -7.1449
+    }
+   ]
+  }
+ ]
+}

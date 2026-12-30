@@ -949,3 +949,13 @@
 - Thirty-four faults were put into copies. Of the first 32, five left the tests green; cases were added, and those five are red now, as are two more for the last lines written.
 - At the public address the four services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. Epoch 307 is the first that can score this release, so no lift is claimed.
 - The inventory was read again at 23:47 UTC on 29 December: 58 registered, 53 active (`coin-price` is switched on), 1 waiting (`us-share`), 4 refused, 51 claimed.
+
+## 30 December 2026: three more services read more of the question
+
+- `tx-receipt` 1.2.0, `hashprice` 1.2.0 and `defi-yield` 1.2.0 (D89), found and repaired as in D88.
+- **Shapes that went wrong:** a transaction on OP Mainnet or Sepolia, looked up on Ethereum; seven figures of one transaction asked at once, answered with one sentence; a claim with one wrong part, answered with a bare "does not match"; the effect of
+  difficulty alone between two blocks, answered with the first block; the hashrate asked beside the hashprice and left out; the APY of a pool that pays only rewards, given as 0 %.
+- **Two faults found on the way.** mempool.space answered the same request with a price 34 minutes or 64 hours from the moment asked, so the time of the price is checked now. "Current best USDC yield" was read as a project called "current".
+- Five golden cases were added with their second paths. Local judge: `tx-receipt` 9 of 10, `defi-yield` 10 of 10, `hashprice` 7 of 10. The adapter behind the last one does not tell right from wrong at present (D89).
+- The sentence for a wrong claim was chosen among wordings scored side by side: naming the wrong part first moved a transfer claimed the wrong way round from -9.1 to 2.5, and a wrong amount from -8.3 to -2.9.
+
