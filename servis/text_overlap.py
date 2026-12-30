@@ -5,11 +5,12 @@ import re
 from teras import tindih
 from teras.balasan import missing, reply
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 METHOD = (
     "Both texts are cut into words without case and punctuation. Overlap = share of the checked text's words that lie in runs of at least four words standing in the same "
     "order in the other text. Winnowing fingerprints (hashes of 12-letter pieces) are compared as a second measure. From 50 % overlap plagiarism is "
-    "likely, from 20 % the overlap is partial. When few words are copied but most content words are shared, close rewording is named as possible."
+    "likely, from 20 % the overlap is partial. When few words are copied but most content words are shared, close rewording is named as possible. "
+    "Asked whether a rewording keeps the meaning, two content words that have changed places are named: the words are the same and the statement is not."
 )
 WHY_DISTINCT = "Shows the copied passages themselves and computes the share from them, with a second measure beside it, instead of giving a bare similarity score."
 EXAMPLE = 'Is text B copied from text A? Text A: "The quick brown fox jumps over the lazy dog near the river." Text B: "A quick brown fox jumps over the lazy dog."'
@@ -55,6 +56,41 @@ def checked_place(text):
         if ours != theirs:
             return ours
     return None
+
+
+BARE = re.compile(r"(?:^|(?<=[\s.;?!,(]))\(?([AB])\)?\s*[:=]\s+(?=[\"“'A-Z0-9])")
+HANDED_IN = re.compile(r"\b(?:submission|submitted|candidate|student|suspect|answer|response)", re.I)
+ASKS_VERDICT = re.compile(r"\s*(?:\b(?:give|state)\s+(?:a|the)\s+)?\b(?:verdict|result|plagiari[sz]ed(?:\s+or\s+original)?|original\s+or\s+plagiari[sz]ed)\s*[?.]?\s*$", re.I)
+
+
+ASKED_LAST = re.compile(r"(?<=[.!\"”'])\s+[A-Z][^.?!]*\b(?:A|B|texts?|meaning|copied|copy|reword\w*|paraphras\w*|plagiari\w*|original|same)\b[^.?!]*\?\s*$")
+
+
+def loosely(text):
+    """(source text, checked text) with bare marks ("A: ... B: ..."), or with one mark for the text handed in and the source before it; None for anything else."""
+    text = ASKED_LAST.sub("", text) if len(BARE.findall(text)) == 2 else text   # "A: ... B: ... Does B keep the meaning?"
+    marks = list(BARE.finditer(text))
+    if [mark[1] for mark in marks] == ["A", "B"]:
+        return unquoted(text[marks[0].end():marks[1].start()]), unquoted(ASKS_VERDICT.sub("", text[marks[1].end():]))
+    marks = list(LABEL.finditer(text))
+    if len(marks) == 1 and HANDED_IN.match(marks[0]["name"]) and "?" not in text[:marks[0].start()]:
+        before = text[:marks[0].start()].strip()
+        return (unquoted(before), unquoted(ASKS_VERDICT.sub("", text[marks[0].end():]))) if before else None
+    return None
+
+
+KEEPS = re.compile(r"\b(?:reword\w*|rephras\w*|paraphras\w*|(?:same|keep\w*|kept|preserv\w*|chang\w*)\s+(?:its\s+|the\s+)?meaning|mean\w*\s+the\s+same)\b", re.I)
+
+
+def swapped(first, second, stop):
+    """The two content words that have changed places between texts of the same length and the same content words, or None."""
+    if len(first) != len(second):
+        return None
+    apart = [(one, other) for one, other in zip(first, second, strict=True) if one != other and not (one in stop and other in stop)]
+    at = [place for place, (one, other) in enumerate(zip(first, second, strict=True)) if one != other]
+    if set(first[at[0] + 1:at[-1]] if at else ()) <= {"and", "or"}:   # "bread and butter" says the same as "butter and bread"
+        return None
+    return apart[0] if len(apart) == 2 and apart[0] == apart[1][::-1] and not set(apart[0]) & stop else None
 
 
 def pair(text):
@@ -119,7 +155,7 @@ def grade(share, rule):
 
 
 async def answer(ask, client):
-    rule, texts = ask.options, pair(ask.question)
+    rule, texts = ask.options, pair(ask.question) or loosely(ask.question)
     if not texts:
         return reported(ask.question, rule) or missing(["two texts to compare (label them Text A: and Text B:, or put both in quotes)"], EXAMPLE, METHOD)
     source, checked = (tindih.words(text) for text in texts)
@@ -143,6 +179,13 @@ async def answer(ask, client):
         "no_significant_overlap": "No, no significant word-for-word copying was found",
     }[verdict]
     amount = HOW_MUCH.search(ask.question)
+    moved = swapped(theirs, ours, stop) if KEEPS.search(ask.question) else None
+    if moved:
+        first, second = (next(texts[0][at:to] for word, at, to in source if word == one) for one in moved)
+        return reply(f'No, the meaning is not kept: "{first}" and "{second}" have changed places, so the second text says something else with the same words.',
+                     verdict="meaning_changed", value=share, unit="% of words copied", method=METHOD, confidence="computed", overlap_pct=share,
+                     fingerprint_overlap_pct=common, content_words_shared_pct=vocabulary, copied_words=copied, checked_words=len(ours), shared_passages=passages[:20],
+                     limitations=["The order of the words is compared, not their sense.", "Only the two texts in the question are compared."])
     cited = CITED.search(ask.question)
     if cited and verdict == "plagiarism_likely":
         verdict = "cited_overlap"

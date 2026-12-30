@@ -1,0 +1,136 @@
+version: '1'
+kind: miner
+slug: gantang-filing-watch
+name: Gantang filing-watch
+description: 'Filings of the company in the EDGAR submissions record whose filing date falls inside the period, optionally of one form and its amendments. Counts EDGAR filings by filing date over the exact period, names each form with its date, and links every document. Sources: SEC EDGAR company search and submissions record. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/filing-watch
+  external_path: /m/filing-watch
+  method: GET
+  description: The company is found with EDGAR's own company search (name or ticker), or by its CIK number. Its filings are read from the EDGAR submissions record and counted when the filing date falls inside the period (both ends included). A form named in the question (8-K, 10-K, Form 4 ...) or a listed word for one (annual report, insider) narrows the count to that form and its amendments (/A). Asked for the latest filing, for its date, accession number or period, or whether the report for a period was filed, the reply opens with that filing.
+  intents:
+  - REGULATORY_FILING_MONITOR_GENERAL
+  params:
+    query:
+      required:
+      - name: entity
+        type: string
+        intents:
+        - '*'
+        description: Company, product or concern
+      - name: period
+        type: string
+        intents:
+        - '*'
+        description: Period to search, e.g. last 12 months
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - entity
+  - period
+  properties:
+    entity:
+      type: string
+      description: Company, product or concern
+    period:
+      type: string
+      description: Period to search, e.g. last 12 months
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    entity:
+      type: string
+      description: The company, product or concern searched
+    filing_count:
+      type: number
+      description: Number of matching filings found
+    filings:
+      type: array
+      description: Titles of the matching filings, newest first
+    urls:
+      type: array
+      description: URLs of the matching filings, in the same order
+intent_mapping:
+  REGULATORY_FILING_MONITOR_GENERAL:
+    endpoint: /m/filing-watch
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      entity:
+        from: entity
+      period:
+        from: period
+    output:
+      entity:
+        path: entity
+      filing_count:
+        path: filing_count
+      filings:
+        path: filings
+      urls:
+        path: urls
+semantics:
+  supported_intents:
+  - REGULATORY_FILING_MONITOR_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

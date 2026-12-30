@@ -3,19 +3,21 @@
 import re
 from urllib.parse import urlparse
 
-from teras import profil, syarikat
+from teras import identiti, profil, syarikat
 from teras.balasan import missing, reply
+from teras.katalog import live
 from teras.klien import SourceDown
 from teras.wikidata import FACTS as ORGANISATION
 from teras.wikidata import asked_of, body_of
 
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 METHOD = (
     "The company is looked up in Wikidata by name (for a web domain, by the name in the domain, and the item must list that domain as its official "
     "website, P856). Only items that read as organisations (employees P1128, industry P452, headquarters P159 or website P856) are taken, and those that hold "
     "employees, industry or headquarters come before those with a website only (a product lists one too); an item whose label is the name asked comes first, "
     "then Wikidata's own order. employee_count is the statement of preferred rank, else the one with the latest "
-    "'point in time' (P585), and that date is given. Nothing is estimated: a field Wikidata does not hold is left empty."
+    "'point in time' (P585), and that date is given. Nothing is estimated: a field Wikidata does not hold is left empty. "
+    "The legal name, registry number, jurisdiction, status, address and LEI come from the GLEIF LEI record, when they are asked or when Wikidata does not know the company."
 )
 WHY_DISTINCT = "Gives the date of every employee count, proves a domain against the item's official website, and leaves unknown fields empty instead of guessing."
 EXAMPLE = "How many employees does Stripe have?"
@@ -157,6 +159,31 @@ def facts(item, domain, labels, near, rule):
             "headquarters": seat([value(claim)["id"] for claim in best(claims.get("P159", []))[:2]], near, labels), "counts": counts}
 
 
+LEGAL = ("legal_name", "registration_id", "jurisdiction", "active", "registered_address", "headquarters_address", "lei")
+
+
+async def lawful(ask, client, item, lead, near, labels, asked):
+    """The LEI record of the company Wikidata describes: by the LEI Wikidata lists for it, else by its name in the country of its head office. None when neither is sure."""
+    if codes := best(item.get("claims", {}).get("P1278", [])):
+        return await identiti.record(ask, client, value(codes[0]))
+    country = next((labels[home] for _, home in near.values() if labels.get(home)), "")
+    if not country or not syarikat.place(country)[0]:
+        return await identiti.record(ask, client, asked) if asked and syarikat.place(ask.question)[0] else None
+    return await identiti.record(ask, client, asked or lead["company"], country)
+
+
+def by_register(entity, domain, other, evidence=()):
+    """The reply from the LEI record alone: who the company is by law. A register holds no employees and no industry, and that is said."""
+    names = live()["company-register"].module.country_name
+    absent = ["employees", "industry", *other]
+    return reply(f"{entity['legal_name']}: {identiti.told(entity, names).split(', ', 1)[1]}, by the GLEIF LEI register. Not held by it: {', '.join(absent)}.",
+                 verdict="legal_entity", method=METHOD, confidence="partial",
+                 fields={"company": entity["legal_name"], "domain": domain, "employee_count": None, "industry": None,
+                         "headquarters": entity.get("headquarters_address") or entity.get("registered_address")},
+                 legal_entity={key: entity.get(key) for key in LEGAL}, evidence=[*evidence, *entity["evidence"]],
+                 limitations=["GLEIF holds only companies that have an LEI.", *entity["limits"][:1], f"Not given: {', '.join(absent)}."])
+
+
 async def answer(ask, client):
     rule, question = ask.options, ask.question
     names, domain = profil.subjects(ask, rule)
@@ -167,6 +194,11 @@ async def answer(ask, client):
     if nothing_else:
         beyond = f"Cannot be told here: this service gives employees, industry, headquarters and website only{', not ' + ' or '.join(other) if other else ''}."
     limits = ["Wikidata is edited by volunteers; a count is as recent as its date.", "Employee counts are company-wide, not for one office or country."]
+    legal = bool(identiti.ASKED.search(question))
+    beyond = "" if legal else beyond
+    if lei := identiti.lei_of(ask):   # the identifier names one legal entity, so nothing is searched by name
+        if entity := await identiti.record(ask, client, lei):
+            return by_register(entity, domain, other)
     empty = {"company": None, "domain": domain, "employee_count": None, "industry": None, "headquarters": None}
     names, unread = names[: rule["max_companies"]], names[rule["max_companies"]:]
     try:
@@ -175,10 +207,14 @@ async def answer(ask, client):
             names = parts
             rows, more = await looked_up(client, names, None, rule)
             held += more
+        if not rows[0][1] and len(names) == 1 and not domain and (short := identiti.without_form(names[0])):   # Wikidata lists "Atlas Air", not "Atlas Air Inc."
+            again, more = await looked_up(client, [short], None, rule)
+            if again[0][2] in ("name", "alias"):
+                rows, held = again, held + more
         items = [item for _, item, _ in rows if item]
         places = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P159", []))[:2]]
         trades = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P452", []))[: rule["max_industries"]]]
-        near = await around(client, places, rule) if profil.SEAT.search(question) else {}   # one request more, so only when it is asked
+        near = await around(client, places, rule) if legal or profil.SEAT.search(question) else {}   # one request more, so only when it is asked
         labels = {}
         if (places or trades) and (len(names) == 1 or profil.SEAT.search(question) or profil.TRADE.search(question)):
             wanted = dict.fromkeys([*places, *trades, *(part for pair in near.values() for part in pair if part)])
@@ -193,6 +229,8 @@ async def answer(ask, client):
     absent = [name for name, item, _ in rows if not item]
     if absent:
         why = f"no organisation in Wikidata lists {domain} as its official website" if domain else f"no organisation named {' or '.join(absent)} was found in Wikidata"
+    if not items and not domain and (entity := await identiti.record(ask, client, names[0])):
+        return by_register(entity, domain, other, evidence)
     if not items:
         return reply(f"{beyond} Not found: {why}. Every field is left empty.".lstrip(), verdict="not_covered" if beyond else "not_found", method=METHOD,
                      confidence="partial" if beyond else "single", fields=empty, evidence=evidence, limitations=limits)
@@ -215,6 +253,13 @@ async def answer(ask, client):
     if unread:
         text = f"Not looked up: {', '.join(unread)} (at most {rule['max_companies']} companies a question). {text}"
     text = f"{beyond} {text}, by Wikidata ({', '.join(item['id'] for item in items)}).".lstrip()
+    entity = await lawful(ask, client, items[0], lead, near, labels, None if domain else names[0]) if legal and len(found) == 1 else None
+    if legal and len(found) == 1 and not entity:
+        text += " The LEI register gives no single entity for it: name the country or the LEI."
+        lacks = True
+    if entity:
+        text = f"{text[:-1]}. In the LEI register: {identiti.told(entity, live()['company-register'].module.country_name)}."
+        evidence += entity["evidence"]
     loose = [name for name, item, how in rows if how == "closest"]
     if domain:
         text += f" Matched because Wikidata lists {domain} as its official website."
@@ -239,6 +284,7 @@ async def answer(ask, client):
         employee_count_date=count[1] if count else None,
         wikidata_id=items[found.index(lead)]["id"],
         asked=domain or ", ".join(names),
+        **({"legal_entity": {key: entity.get(key) for key in LEGAL}} if entity else {}),
         evidence=evidence,
         limitations=limits,
         **details,

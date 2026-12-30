@@ -2,14 +2,16 @@
 
 import re
 
-from teras import kapal, lalu
+from teras import kapal, lalu, laporanais
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     "The ship is found by MMSI, by IMO number (its check digit is tested first) or by its whole name in the list of ships heard by Fintraffic's coastal AIS receivers. "
     "Speed over ground, course, position and time come from its newest report. A speed stated in the question is compared with the reported one. When the question gives a "
-    "distance and a time, or two positions with their times, the speed is worked out from them. Ships outside the northern Baltic Sea are not heard, and past reports are not "
+    "distance and a time, or two positions with their times, the speed is worked out from them. Reports that stand in the question are read as they are: "
+    "the one of the ship and time named, else the newest. "
+    "Ships outside the northern Baltic Sea are not heard, and past reports are not "
     "kept by the source; both are said instead of a guess."
 )
 WHY_DISTINCT = (
@@ -65,7 +67,30 @@ def from_figures(text):
     )
 
 
+def from_reports(ask):
+    """The answer from AIS reports that the question brings, or None; nothing is read."""
+    if not (held := laporanais.read(ask.question, ask.get("vessel"), ask.options["fresh_min"])):
+        return None
+    sentence, row, figures = held
+    speed = row.get("speed_knots")
+    return reply(
+        sentence,
+        verdict="reported" if speed is None else "moving" if speed >= STILL_KN else "stationary",
+        method=METHOD,
+        confidence="computed",
+        fields={"vessel": row.get("name") or row.get("mmsi"), "speed_knots": speed, "latitude": row.get("latitude"), "longitude": row.get("longitude"),
+                "course_deg": row.get("course_deg"), "observed_at": f"{row['time']:%Y-%m-%dT%H:%M:%SZ}" if row.get("time") else None},
+        **{name: row[name] for name in ("mmsi", "imo", "call_sign", "heading_deg", "draft_m", "destination") if name in row},
+        **({"navigation_status": row["status"]} if "status" in row else {}),
+        **figures,
+        evidence=[],
+        limitations=["Read from the reports in the question; no receiver was asked, so whether they are genuine is not checked here."],
+    )
+
+
 async def answer(ask, client):
+    if reported := from_reports(ask):
+        return reported
     if stated := from_figures(ask.question):
         return stated
     text = ask.get("vessel") or ask.question

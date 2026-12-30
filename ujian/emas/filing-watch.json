@@ -9,5 +9,8 @@
  {"id": "ticker-annual", "params": {"entity": "AMZN", "period": "since 2024-01-01", "question": "annual reports"}, "cik": 1018724, "from": "2024-01-01", "to": "today", "forms": ["10-K"], "expected": {"filing_count": 3}},
  {"id": "coca-cola-8k", "params": {"question": "Coca-Cola 8-K filings in 2025"}, "cik": 21344, "from": "2025-01-01", "to": "2025-12-31", "forms": ["8-K"], "expected": {"filing_count": 9}},
  {"id": "no-period", "params": {"entity": "Netflix"}, "cik": 1065280, "from": "365 days ago", "to": "today", "edge": true, "expected": {"filing_count": 265}},
- {"id": "unknown-company", "params": {"question": "What did Zzqxv Corp file in 2025?"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "unknown-company", "params": {"question": "What did Zzqxv Corp file in 2025?"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "microsoft-as-of-september", "params": {"question": "As of 2026-09-15, what fiscal year is covered by the newest annual report (10-K) from Microsoft, and when did it come in?", "entity": "Microsoft Corporation"}, "cik": 789019, "newest": ["10-K", "2026-09-15"], "expected": {"latest": {"form": "10-K", "filingDate": "2026-07-29", "accessionNumber": "0001193125-26-323660"}}},
+ {"id": "nvidia-for-a-quarter", "params": {"question": "Has Nvidia filed its quarterly report for the quarter ended July 26, 2026 on Form 10-Q, and on what date?", "entity": "NVIDIA", "period": "2026-07-26"}, "cik": 1045810, "newest": ["10-Q", "2026-12-30", "2026-07-26"], "expected": {"latest": {"form": "10-Q", "filingDate": "2026-08-26", "accessionNumber": "0001045810-26-000075"}}},
+ {"id": "tesla-since-a-month-twice", "params": {"question": "List the 8-K filings of Tesla since Oct 2025 with their accession numbers", "entity": "Tesla", "period": "since Oct 2025"}, "cik": 1318605, "newest": ["8-K", "2026-12-30"], "expected": {"latest": {"form": "8-K", "filingDate": "2026-12-07", "accessionNumber": "0001628280-26-077532"}}}
 ]

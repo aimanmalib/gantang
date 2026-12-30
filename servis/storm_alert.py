@@ -7,12 +7,13 @@ from teras import amaran, cuaca, kawasan, ribut
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = (
     "The place is a town in GeoNames, or a forecast zone, county or sea area of the US National Weather Service. For the window, past or ahead, Open-Meteo gives the "
     "strongest gust, the total precipitation and thunder in the weather code. Each is turned into a score from 0 to 1 by a fixed table (gusts by the Beaufort and "
     "Saffir-Simpson limits, rain per 24 hours), and risk_score is the highest of them. In the United States a storm, wind, flood or tornado warning that is or was in force "
-    "sets a floor. Gusts, rain and warnings that the question states are used as stated. LOW, MODERATE, HIGH and SEVERE are fixed bands of the score."
+    "sets a floor. Gusts, rain and warnings that the question states are used as stated; the hours of a warning are held against the time asked. "
+    "LOW, MODERATE, HIGH and SEVERE are fixed bands of the score."
 )
 WHY_DISTINCT = (
     "Gives the storm risk as a score from a published table of gust and rain limits, names the figure that decided it, and lets an official warning raise it."
@@ -122,6 +123,14 @@ async def answer(ask, client):
     if hours and not (re.fullmatch(r"\d+(?:\.0+)?", hours) and 0 < int(float(hours)) <= cuaca.settings()["max_hours"]):
         return missing([f"window_hours as a whole number from 1 to {cuaca.settings()['max_hours']}"], EXAMPLE, METHOD)
     hours, given, name = int(float(hours)) if hours else None, ribut.stated(text), ask.get("location")
+    if (days := ribut.days_ahead(text)) and hours == days and days * 24 <= cuaca.settings()["max_hours"]:   # "in the coming 4 days" with 4 in the parameter for hours
+        hours = days * 24
+    if timed := ribut.in_effect(text):
+        kept, sentence, warning = timed
+        return reply(sentence, verdict="in_effect" if kept else "not_in_effect", method=METHOD, confidence="computed",
+                     fields=dict.fromkeys(("risk_score", "risk_level", "peak_gust_kmh", "precipitation_mm")) | {"location": name[:80] or None, "window": None},
+                     alerts=[{"event": warning, "severity": None}], evidence=[],
+                     limitations=["Worked out from the times in the question; no warning was read, and one may have been extended or replaced."])
     if given.gust_kmh is not None or given.rain_mm is not None:
         return from_question(text, given, hours or ribut.hours_in(text), name[:80] or cuaca.place_name(re.sub(rule["storm_words"], " ", text)), rule)
     spot, found = await located(client, name, text, rule)

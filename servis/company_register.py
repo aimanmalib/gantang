@@ -6,7 +6,7 @@ from functools import cache
 from teras import syarikat
 from teras.balasan import missing, reply
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = ("The company is looked up in the GLEIF LEI records by LEI, by registry number with the country, or by name with the country. Names are compared "
           "without case, punctuation or legal suffixes, against the legal name, previous legal names and the legal name in other languages and scripts. "
           "active = GLEIF entity status ACTIVE with no expiry reason. For UK companies the Companies House register summary is read too when it is mounted, "
@@ -56,8 +56,8 @@ def company_of(ask):
     return (kind, value) if kind else (None, None)
 
 
-def address(entity):
-    where = entity.get("legalAddress") or {}
+def address(entity, which="legalAddress"):
+    where = entity.get(which) or {}
     parts = [*where.get("addressLines", []), where.get("city"), where.get("region"), where.get("postalCode"), where.get("country")]
     return ", ".join(p for p in parts if p)
 
@@ -159,9 +159,13 @@ def pick(rows, kind, value, jurisdiction, country):
         rows = [r for r in rows if wanted in {syarikat.key(n) for n in names_of(r["attributes"]["entity"])}]
     if not rows:
         return None, [], None
-    ordered = sorted(rows, key=lambda r: rank(r, jurisdiction, country))
-    best = rank(ordered[0], jurisdiction, country)
-    ties = [r for r in ordered[1:] if rank(r, jurisdiction, country) == best]
+    asked = syarikat.form(value) if kind == "name" else ""
+
+    def order(row):   # "Leonardo S.p.A." is no S.r.l.: of equal records the one with the legal form asked comes first
+        return *rank(row, jurisdiction, country), bool(asked) and asked not in {syarikat.form(name) for name in names_of(row["attributes"]["entity"])}
+
+    ordered = sorted(rows, key=order)
+    ties = [row for row in ordered[1:] if order(row) == order(ordered[0])]
     return ordered[0], ties, value
 
 
@@ -264,6 +268,8 @@ async def answer(ask, client):
         evidence.append({"source": "Companies House register (bulk data summary)", "url": f"https://find-and-update.company-information.service.gov.uk/company/"
                          f"{found['registration_id']}", "retrieved_at": house[0]["snapshot"]})
     return reply(" ".join([text, *notes]), method=METHOD, confidence=confidence, verdict="active" if found["active"] else "inactive",
-                 fields={k: found.get(k) for k in ("legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated")}, lei=lei,
+                 fields={k: found.get(k) for k in ("legal_name", "registration_id", "active", "jurisdiction", "registered_address", "incorporated")},
+                 lei=lei, namesakes=len(ties) if record else 0,
+                 headquarters_address=address(record["attributes"]["entity"], "headquartersAddress") if record else None,
                  evidence=evidence, limitations=["GLEIF holds only companies that have an LEI; its status is as fresh as the record's last update.",
                                                  "The Companies House summary holds companies on the register at its snapshot date."])

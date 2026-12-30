@@ -1,0 +1,142 @@
+version: '1'
+kind: miner
+slug: gantang-grid-price
+name: Gantang grid-price
+description: 'NYISO zonal LBMP, CAISO LMP of a hub or node, or the day-ahead price of 19 European areas: for the hour (or quarter hour) containing the time asked, the mean of the hours named, or the cheapest hours in a row; real-time for the dispatch interval; LMP = energy + congestion + loss when the question gives the parts. Reads the operator''s own published price for the exact interval, years back, says whether it is day-ahead or real-time, and converts the time to market time. Sources: NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices); SMARD of the German Bundesnetzagentur (day-ahead prices of 14 European areas). No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/grid-price
+  external_path: /m/grid-price
+  method: GET
+  description: 'The market is named in the question, or follows from the zone or node. NYISO: zonal LBMP from its daily CSV files, and from the monthly archive for older days. CAISO: LMP of the hub or node from OASIS (PRC_LMP day-ahead, PRC_INTVL_LMP real-time). Estonia, Latvia, Lithuania, Finland: the Nord Pool day-ahead price Elering publishes, in euros. Germany/Luxembourg, Austria, Belgium, Czechia, Denmark, France, Hungary, the Netherlands, southern Norway, Poland, Slovenia, southern Sweden and Switzerland: the day-ahead price that the German Bundesnetzagentur publishes on SMARD, by the hour (the mean of its quarters) or the quarter hour when that is asked. For the European areas also the mean over the hours named, the cheapest or dearest hours in a row, and the day''s average. Day-ahead: the hour, or in the Nord Pool areas since October 2025 the quarter hour, that contains the time asked. Real-time: the dispatch interval that contains it. A time without a zone is read as market time.
+    Energy + congestion + loss given in the question are added without reading a market.'
+  intents:
+  - GRID_POWER_PRICE_GENERAL
+  params:
+    query:
+      required:
+      - name: node_or_zone
+        type: string
+        intents:
+        - '*'
+        description: Pricing node or bidding zone
+      - name: interval_start
+        type: string
+        intents:
+        - '*'
+        description: Start of the settlement interval
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  required:
+  - node_or_zone
+  - interval_start
+  properties:
+    node_or_zone:
+      type: string
+      description: Pricing node or bidding zone
+    interval_start:
+      type: string
+      description: Start of the settlement interval
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+      description: The direct answer in the first sentence
+    verdict:
+      type: string
+      description: Short label of the result
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+    lmp_usd_per_mwh:
+      type: number
+      description: CAISO day-ahead locational marginal price for settlement interval {key}, in US dollars per MWh
+    node_or_zone:
+      type: string
+      description: Pricing node or bidding zone
+    market:
+      type: string
+      description: Market (day-ahead, real-time)
+    interval_start:
+      type: string
+      description: Start of the settlement interval
+    currency:
+      type: string
+      description: Currency of the price
+intent_mapping:
+  GRID_POWER_PRICE_GENERAL:
+    endpoint: /m/grid-price
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+      node_or_zone:
+        from: node_or_zone
+      interval_start:
+        from: interval_start
+    output:
+      lmp_usd_per_mwh:
+        path: lmp_usd_per_mwh
+      node_or_zone:
+        path: node_or_zone
+      market:
+        path: market
+      interval_start:
+        path: interval_start
+      currency:
+        path: currency
+semantics:
+  supported_intents:
+  - GRID_POWER_PRICE_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

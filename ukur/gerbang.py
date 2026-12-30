@@ -45,6 +45,18 @@ def cases(name):
     return json.loads((ROOT / "ujian" / "emas" / f"{name}.json").read_text(encoding="utf-8"))
 
 
+def alike(got, wanted):
+    """Whether a field holds the expected figure. Of a record every key named must hold; of a list of records the first one is meant."""
+    if isinstance(wanted, dict):
+        got = got[0] if isinstance(got, list) and got else got
+        return isinstance(got, dict) and all(alike(got.get(key), value) for key, value in wanted.items())
+    if isinstance(wanted, bool) or wanted is None:
+        return got is wanted
+    if isinstance(wanted, str | list):   # an enum or a list of names: exactly the same
+        return got == wanted
+    return isinstance(got, int | float) and not isinstance(got, bool) and math.isclose(got, wanted, rel_tol=1e-6, abs_tol=1e-6)
+
+
 def wrong(case, body):
     """What a reply to a golden case gets wrong; empty = right."""
     found = balasan.problems(body)
@@ -52,13 +64,7 @@ def wrong(case, body):
         return found or ([] if body.get("verdict") == case["verdict"] else [f"verdict {body.get('verdict')} is not {case['verdict']}"])
     for field, wanted in case["expected"].items():
         got = len(body["records"]) if field == "count" else body.get(field)
-        if isinstance(wanted, bool):
-            same = got is wanted
-        elif isinstance(wanted, str | list):  # an enum or a list of names: exactly the same
-            same = got == wanted
-        else:
-            same = isinstance(got, int | float) and not isinstance(got, bool) and math.isclose(got, wanted, rel_tol=1e-6, abs_tol=1e-6)
-        if not same:
+        if not alike(got, wanted):
             found.append(f"{field}: {got} is not {wanted}")
     if "matches" in case and body.get("matches") is not case["matches"]:
         found.append("matches")

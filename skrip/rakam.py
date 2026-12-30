@@ -99,7 +99,7 @@ def slim_registers(http, cases):
         held["body"] = json.dumps(body, separators=(",", ":"))
 
 
-CLAIMS = ("P1128", "P452", "P159", "P856", "P31")
+CLAIMS = ("P1128", "P452", "P159", "P856", "P31", "P1278", "P17", "P131")
 
 
 def slim_items(http, cases):
@@ -160,12 +160,12 @@ def slim_runs(http, cases):
 
 
 def slim_filings(http, cases):
-    """An EDGAR record carries 20 columns for up to 1,000 filings and the company's addresses: kept are the name, the older files and the four columns read."""
+    """An EDGAR record carries 20 columns for up to 1,000 filings and the company's addresses: kept are the name, the older files and the columns read."""
     for key, held in http.items():
         if "data.sec.gov/submissions" in key and held["status"] == 200:
             body = json.loads(held["body"])
             recent = body["filings"]["recent"]
-            columns = {name: recent[name] for name in ("form", "filingDate", "accessionNumber", "primaryDocument")}
+            columns = {name: recent[name] for name in ("form", "filingDate", "accessionNumber", "primaryDocument", "reportDate") if name in recent}
             held["body"] = json.dumps({"name": body.get("name"), "filings": {"recent": columns, "files": body["filings"].get("files", [])}}, separators=(",", ":"))
 
 

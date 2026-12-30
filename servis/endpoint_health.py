@@ -4,17 +4,18 @@ import statistics
 from dataclasses import replace
 from urllib.parse import urlsplit
 
-from teras import cubaan, halaman, katalog, lalu, namadomain
+from teras import cubaan, halaman, katalog, lalu, namadomain, pemantau
 from teras.arah import led, only_first, plain_lead
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.2.3"
+VERSION = "1.3.0"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
           "redirects included. Measured from one location. Uptime over a period comes from the figures in the question (1 - downtime / period, or 1 - failed / "
-          "all checks) or from the incident history of a public status page.")
+          "all checks) or from the incident history of a public status page. "
+          "A monitor log in the question (servers that share a service, a rule about how many regions must fail, probes per place) is worked out by its own rule.")
 WHY_DISTINCT = "Makes the requests at the moment of the question and reports each try, the status, the median time and the shape of the JSON body."
 EXAMPLE = "Is https://api.github.com up right now?"
 URL = re.compile(r"\bhttps?://[^\s<>\"'`]+", re.I)
@@ -103,7 +104,22 @@ async def uptime(ask, client):
     return body | {"up": None, "healthy": None, "status_code": None, "latency_ms": None, "json_valid": None}
 
 
+def logged(question):
+    """The reply for a monitor log that stands in the question, with the rule it gives; None for any other question. Nothing is requested for it."""
+    if not (held := pemantau.read(question)):
+        return None
+    sentence, up, target, met = held
+    return reply(led(question, sentence), value=float(round(up, 6)), unit="percent", method=METHOD, confidence="computed",
+                 fields=dict.fromkeys(("up", "healthy", "status_code", "latency_ms", "json_valid")), uptime_pct=float(round(up, 6)),
+                 sla_target_pct=None if target is None else float(target), compliant=met,
+                 limitations=["Worked out from the log in the question; no address was asked."])
+
+
 async def answer(ask, client):
+    if told := logged(ask.question):
+        return told
+    if pemantau.half_read(ask.question):
+        return missing(["for every place the number of checks and the number that failed"], EXAMPLE, METHOD)
     if counted := checked(ask.question):
         return counted
     pages = held.entry["options"]["status_pages"] if (held := katalog.live().get("sla-math")) else {}
@@ -118,6 +134,8 @@ async def answer(ask, client):
     host = (urlsplit(url).hostname or "") if "[" not in url or "]" in url else ""
     if not host:
         return missing(["a valid address (URL or domain) to check"], EXAMPLE, METHOD)
+    if host.rsplit(".", 1)[-1].lower() in ask.options["never_suffixes"]:
+        return failed(url, url, f"the ending .{host.rsplit('.', 1)[-1].lower()} is reserved by RFC 6761 and never resolves in DNS", 1, ["No connection was tried."])
     if host == "localhost" or host.rsplit(".", 1)[-1].lower() in ask.options["inside_suffixes"]:
         return refused(f"{host} is not a public internet name", METHOD)
     notes = ["This is one measurement now, not a record of past uptime."] if HISTORY.search(ask.question) or day else []

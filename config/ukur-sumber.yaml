@@ -642,6 +642,10 @@ probes:
     source: elering
     query: start={date}T12:00:00Z&end={date}T12:59:59Z
     expect: price
+  smard:   # the week of 7 December 2026, Germany/Luxembourg
+    source: smard
+    path: /4169/DE/4169_DE_quarterhour_1796598000000.json
+    expect: series
   esplora-address:
     source: esplora-address
     path: /1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa

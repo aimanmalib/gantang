@@ -49,6 +49,7 @@ def in_months(text, today):
     named = list(MONTH.finditer(text))
     last = next(int(m[2]) for m in reversed(named) if m[2])
     found = [(m.start(), int(m[2] or last), MONTHS.index(m[1].lower()[:3]) + 1) for m in named]
+    found = list({held[1:]: held for held in reversed(found)}.values())[::-1]   # a filled-in period repeats its month
     (at, year, month), (_, last_year, last_month) = found[0], found[-1]
     first, end = dt.date(year, month, 1), month_end(last_year, last_month)
     if len(found) == 1 and (word := SINCE.search(text[:at])):

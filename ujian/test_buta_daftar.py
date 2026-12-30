@@ -326,7 +326,7 @@ def test_the_nearest_name_is_not_the_company():
 
 def test_when_a_form_was_filed():
     client = edgar(Hollerith=found(("7", "HOLLERITH CO (HLC)", "HLC")))
-    assert ask("filing-watch", "When did Hollerith file its latest 10-K?", client)["answer"].startswith("HOLLERITH 40 CO filed its latest 10-K on 2025-10-27.")
+    assert ask("filing-watch", "When did Hollerith file its latest 10-K?", client)["answer"].startswith("HOLLERITH 40 CO filed its latest 10-K on 2025-10-27 (accession ")
 
 
 # --- paper-search ---------------------------------------------------------------------------------------------------------------------------

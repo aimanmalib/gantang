@@ -2,20 +2,22 @@
 import datetime as dt
 import re
 
-from teras import sebutan, tempoh
+from teras import failan, sebutan, tempoh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 METHOD = ("The company is found with EDGAR's own company search (name or ticker), or by its CIK number. Its filings are read from the EDGAR submissions "
           "record and counted when the filing date falls inside the period (both ends included). A form named in the question (8-K, 10-K, Form 4 ...) "
-          "or a listed word for one (annual report, insider) narrows the count to that form and its amendments (/A).")
+          "or a listed word for one (annual report, insider) narrows the count to that form and its amendments (/A). "
+          "Asked for the latest filing, for its date, accession number or period, or whether the report for a period was filed, the reply opens with that filing.")
 WHY_DISTINCT = "Counts EDGAR filings by filing date over the exact period, names each form with its date, and links every document."
 EXAMPLE = "How many SEC filings did Tesla make in the last 12 months?"
 SHORT = {"company": "Co", "corporation": "Corp", "incorporated": "Inc", "limited": "Ltd"}   # EDGAR writes the short form and finds nothing for the long one
 FORMS = {"co", "corp", "inc", "ltd", "plc", "llc", "lp", "sa", "ag", "nv", "the", *SHORT}
 DID = re.compile(r"^\W*(?:did|has|have)\b(?!.*\b(?:late|on time|more|fewer|less|than|before|after|first|only|new|why|when|how)\b)", re.I | re.S)
-LATEST = re.compile(r"^\W*(?:when|(?:on |in )?what (?:date|day|month))\b", re.I)
+LATEST = re.compile(r"(?:^\W*|[.?!:]\s+)(?:when|(?:on |in )?what (?:date|day|month))\b", re.I)
+TICKER = re.compile(r"^\s*(?:ticker|symbol|stock)\s*:?\s+(?=[A-Z]{1,5}\b)", re.I)
 WITHIN = re.compile(r"\b(?!(?:Number|List|Count|Filings?|Reports?|Forms?|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))([A-Z][a-z]+) (of|and) (?=[A-Z][a-z])")
 HOLD = "ǁ"   # a letter that no name has: "Bank of America" stays one name while "of" is taken out of the question
 CIK = re.compile(r"\bCIK\s*:?\s*0*(\d{1,10})\b", re.I)
@@ -37,7 +39,7 @@ def forms_in(text, rule):
 def entity_text(ask, rule):
     """The words that name the company: the parameter, else the question without the words of the period, the forms and the frame."""
     if ask.get("entity"):
-        return ask.get("entity")
+        return TICKER.sub("", ask.get("entity"))
     text = WITHIN.sub(rf"\1{HOLD}\2{HOLD}", sebutan.without_adjectives(ask.question))
     for pattern in rule["frame_words"]:
         text = re.sub(pattern, " ", text, flags=re.I)
@@ -70,6 +72,7 @@ def spellings(text):
     out = [text, " ".join(words)]
     if len(words) > 1 and (short := SHORT.get(words[-1].lower().strip(".,"))):
         out += [" ".join([*words[:-1], short]), " ".join(words[:-1]).rstrip(",")]
+    out += [re.sub(r"(?<=\w)\.(?=\w)", " ", name).rstrip(".,") for name in out if re.search(r"\w\w\.\w\w", name)][-1:]   # "Amazon.com" is "AMAZON COM INC" there
     return list(dict.fromkeys(filter(None, out)))
 
 
@@ -89,15 +92,27 @@ def matching(hits, text):
     return min(same, key=lambda row: (bool(kind) and form_of(row["_source"]["entity"]) != kind, not row["_source"].get("tickers")), default=None)
 
 
+async def searched(client, name):
+    """EDGAR's search fails now and then the first time a name is asked, and answers the second time."""
+    try:
+        return await client.fetch("edgar-search", params={"keysTyped": name})
+    except SourceDown:
+        return await client.fetch("edgar-search", params={"keysTyped": name})
+
+
 async def company(client, text, rule):
     """(cik, EDGAR name, reading, other candidates). The cik is None when EDGAR's search holds no company of that name; None alone when no name was read."""
     if m := CIK.search(text):
         return int(m[1]), None, None, []
     if not text or len(text) > rule["name_max_chars"]:
         return None
-    seen, held = [], None
+    seen, held, down = [], None, None
     for name in spellings(text):
-        held = await client.fetch("edgar-search", params={"keysTyped": name})
+        try:
+            held = await searched(client, name)
+        except SourceDown as problem:
+            down = problem
+            continue
         hits = rows_of(held)
         seen += hits
         best = matching(hits, text)
@@ -110,13 +125,15 @@ async def company(client, text, rule):
             best, held = (listed, more) if listed else (best, held)
         if best:
             return int(best["_id"]), best["_source"]["entity"], held, [row["_source"]["entity"] for row in hits[1:4] if row is not best]
+    if down:   # one spelling was never answered, so the company is not known to be missing
+        raise down
     return None, text, held, list(dict.fromkeys(row["_source"]["entity"] for row in seen))[:3]
 
 
 def rows(record):
     recent = record.get("filings", {}).get("recent", {})
-    keys = ("form", "filingDate", "accessionNumber", "primaryDocument")
-    return [dict(zip(keys, values, strict=True)) for values in zip(*(recent.get(key, []) for key in keys), strict=True)]
+    keys = [key for key in ("form", "filingDate", "accessionNumber", "primaryDocument", "reportDate") if key in recent]
+    return [dict(zip(keys, values, strict=True)) for values in zip(*(recent[key] for key in keys), strict=True)]
 
 
 def link(cik, row):
@@ -126,7 +143,8 @@ def link(cik, row):
 async def answer(ask, client):
     rule = ask.options
     text = f"{ask.get('entity') or ''} {ask.get('period') or ''} {ask.question}"
-    found = await company(client, entity_text(ask, rule), rule)
+    numbers = {m[1] for m in CIK.finditer(ask.question)}   # a CIK in the question decides, whatever the name beside it
+    found = await company(client, f"CIK {numbers.pop()}" if len(numbers) == 1 else entity_text(ask, rule), rule)
     if found is None:
         return missing(["the company (its name as filed with the SEC, its ticker, or its CIK number)"], EXAMPLE, METHOD)
     cik, name, search_reading, others = found
@@ -138,7 +156,9 @@ async def answer(ask, client):
                      limitations=["A company that is not registered with the US SEC files nothing there. A former or a trading name may be missing from the search.",
                                   "Only filings with the US SEC are read; other regulators are not."])
     today, notes = client.now().date(), []
-    span = tempoh.period(f"{ask.get('period') or ''} {ask.question}", today, one_day=True)
+    dated = f"{ask.get('period') or ''} {ask.question}"
+    until = failan.as_of(dated, today)
+    span = failan.up_to(dated, today) or tempoh.period(dated, today, one_day=True)
     if span is None:
         start = today - dt.timedelta(days=rule["default_days"])
         span = tempoh.Period(start, today, f"the last {rule['default_days']} days")
@@ -149,8 +169,16 @@ async def answer(ask, client):
     except SourceDown:  # EDGAR answers an unknown CIK with a 404 page, not JSON
         return missing([f"a company known to EDGAR (CIK {cik} has no filings record)"], EXAMPLE, METHOD)
     name = record.get("name") or name
-    wanted = forms_in(text, rule)
-    every = rows(record)
+    wanted, every = forms_in(text, rule) or (["10-K", "10-Q"] if failan.PERIODIC.search(ask.question) else []), rows(record)
+    leads, period = [], failan.reported(dated, today, {row.get("reportDate") for row in every if row["form"] in failan.COVERS})
+    if period and span and span.start == span.end:   # the day is the end of a reporting period, not a day of filing
+        span = tempoh.Period(period, today, f"since {period.isoformat()}")
+    elif until and span and (span.start == span.end or failan.AS_OF_MONTH.search(dated)):   # "as of 5 May 2026": the year up to that day
+        span = tempoh.Period(until - dt.timedelta(days=rule["default_days"]), until, tempoh.span(until - dt.timedelta(days=rule["default_days"]), until))
+    if failan.wants(ask.question):
+        for form in (wanted or [None])[:rule["latest_forms"]]:
+            row = failan.newest(every, [form] if form else [], until or (span.end if span and not period else today), period if form in failan.COVERS or not form else None)
+            leads += [row] if row else []
     oldest = min((dt.date.fromisoformat(row["filingDate"]) for row in every), default=today)
     if record.get("filings", {}).get("files") and span.start < oldest:
         notes.append(f"Filings before {oldest.isoformat()} are in older EDGAR files that were not read, so the count may be low.")
@@ -163,11 +191,24 @@ async def answer(ask, client):
     words = f"in {span.label} ({tempoh.span(span.start, span.end)})" if span.label.startswith("the last") else (
         span.label if span.label.startswith(("since", "from", "on ")) else f"in {span.label}")
     text = f"{len(picked)} {kind}{noun} by {name} {words} {'was' if len(picked) == 1 else 'were'} found on SEC EDGAR."
-    if DID.search(ask.question) and wanted:
+    if leads:
+        late = bool(span and not period and leads[0]["filingDate"] < span.start.isoformat())   # its newest one is older than the period asked
+        first = "filed its" if period else "had filed its latest" if until and until < today else "filed its latest"
+        yes = "Yes. " if period and (DID.search(ask.question) or failan.FILED.search(ask.question)) else ""
+        said = "; ".join([failan.told(name, leads[0], first), *(failan.told("its latest", row, "").replace("  ", " ") for row in leads[1:])])
+        named = not (notes and notes[0].startswith("No period"))
+        if DID.search(ask.question) and wanted and not period:
+            text = f"{'Yes' if picked else 'No'}. {text} {said}."
+        else:
+            text = f"{yes}{said}." + (f" {text}" if named and not period and (late or len(picked) > len(leads)) else "")
+    elif period and failan.wants(ask.question):
+        last = failan.newest(every, wanted, until or today)
+        text = f"No. {name} has filed no {kind or 'report '}for the period ended {period.isoformat()}." + (f" {failan.told(name, last)}." if last else "")
+    elif DID.search(ask.question) and wanted:
         text = f"{'Yes' if picked else 'No'}. {text}"
-    if every and not picked and (last := max(row["filingDate"] for row in every)) < span.start.isoformat():
+    if every and not picked and not period and (last := max(row["filingDate"] for row in every)) < span.start.isoformat():
         text += f" Its last filing there is of {last}; it may file under another name since."
-    if LATEST.search(ask.question):   # the newest one of that form, in the period when one is named
+    if LATEST.search(ask.question) and not leads:   # the newest one of that form, in the period when one is named
         newest = max((row for row in (every if notes and notes[0].startswith("No period") else picked) if not wanted or row["form"] in wanted),
                      key=lambda row: row["filingDate"], default=None)
         text = f"{name} filed its latest {newest['form']} on {newest['filingDate']}. {text}" if newest else text
@@ -175,7 +216,9 @@ async def answer(ask, client):
     evidence = [held.evidence()] + ([search_reading.evidence()] if search_reading else [])
     return reply(text, method=METHOD, value=len(picked), unit="filings", confidence="partial" if notes else "single",
                  fields={"entity": name, "filing_count": len(picked), "filings": [f"{row['form']} {row['filingDate']}" for row in shown],
-                         "urls": [link(cik, row) for row in shown]},
+                         "urls": [link(cik, row) for row in [*leads, *(row for row in shown if row not in leads)]][:rule["max_listed"]]},
+                 latest=[{key: row[key] for key in ("form", "filingDate", "reportDate", "accessionNumber") if row.get(key)}
+                         | {"url": link(cik, row)} for row in leads] or None,
                  cik=cik, period={"start": span.start, "end": span.end}, forms=wanted or None, evidence=evidence,
                  limitations=[*notes, *([f"Only the newest {rule['max_listed']} filings are listed; all are counted."] if len(picked) > rule["max_listed"] else []),
                               "Filings are counted by the date EDGAR received them, in US Eastern time.",

@@ -1084,3 +1084,11 @@
 - Released as `05329b8a0517` at 19:28 UTC on 30 December. The repaired shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for six of the seven services; `token-supply` stays below the mark of the local judge with 19 of 19 cases right.
 - Epoch 313 asked `macro-print` and `reserve-ratio` at 19:14 UTC, before the release, and gave both 0. The first epoch that can score this release begins at about 22:10 UTC. No lift is claimed.
 - The inventory was read again at 19:38 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
+
+## 30 December 2026: logs, reports and filings that a question names
+
+- Eight services changed; the decision is D97. New modules: `teras/pasarzon.py`, `teras/failan.py`, `teras/pemantau.py`, `teras/laporanais.py`, `teras/identiti.py`.
+- The market areas were first taken from a published list. A comparison with other publishers for 8 December 2026 showed one area named wrongly in it, so all fourteen areas in use were measured. The first text of this change said that they had been checked with a publisher that had refused our requests; it was corrected before the release.
+- 18 golden cases were added, with a second path of their own in `ukur/laluan_kedua_8.py`. That path first took over cases of `macro-print` that use the same key; the tests showed it, and each path now belongs to one service.
+- Three batches of fresh questions found what the tests had not: "from 8 am to noon" gave the price of one hour, "accession number of the newest 8-K" was read as a count, "UTC" became part of a ship's name, and "Amazon.com" was not found because EDGAR writes "AMAZON COM INC".
+- Several test runs had reported success with the exit code of the last command in the line instead of the one of pytest. They were counted as no result and run again.

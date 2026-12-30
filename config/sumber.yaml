@@ -436,6 +436,10 @@ sources:
     label: Elering day-ahead prices (Nord Pool areas of Estonia, Latvia, Lithuania and Finland)
     url: https://dashboard.elering.ee/api/nps/price
     cache_s: 3600
+  smard:
+    label: Bundesnetzagentur | SMARD.de day-ahead prices (CC BY 4.0)
+    url: https://www.smard.de/app/chart_data
+    cache_s: 3600
   esplora:   # hashprice: blocks and transactions of Bitcoin; Blockstream runs the same Esplora API
     label: mempool.space Bitcoin block explorer API
     url: https://mempool.space/api

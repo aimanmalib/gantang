@@ -1284,3 +1284,18 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **All or nothing, as before:** a figure without a part in the sum stops these readers. The words are in `config/janji.yaml` and `config/polisi.yaml`.
 - **The short sentence won** when wordings were set side by side with the local judge. How many more were needed, or how many samples were too slow, stands in the fields of the reply.
 - **The price:** goods and conditions outside the word lists are not told apart. The reply then names the windows, or says what it did not check.
+
+## D97. Logs, reports and single filings; more than one hour of a price
+
+- **Why.** The same reading as in D88 to D96, for eight services: `grid-price`, `filing-watch`, `vessel-position`, `endpoint-health`, `storm-alert`, `text-overlap`, `company-enrich` and `company-register`.
+  A question with its own monitor log was answered by a request to the address it named, and a question about the newest filing by a count.
+- **Fourteen European price areas** come from SMARD of the German network regulator, CC BY 4.0. Which series is which area was measured against a second publisher (`docs/SOURCES.md`), because one published list of the series
+  names Poland where the prices are those of southern Sweden. Northern Italy is left out: nothing open confirmed its series.
+- **More than one hour** (`teras/pasarzon.py`): the mean of a stretch of hours, the cheapest or dearest N hours in a row, the mean of a day, and a price beside that mean. An hour counts only with all its quarter hours. A span of hours that is not understood gets no mean of the day instead.
+- **One filing** (`teras/failan.py`): the newest of a form, the one for a reporting period, how things stood on a day, with accession number and period. A CIK in the question decides over the name. EDGAR's search fails now and then the first time a name is asked, so it is asked twice.
+- **A monitor log is worked out by the rule it gives** (`teras/pemantau.py`): two servers with a shared outage, a number of regions that must fail, probes per place. Without the rule, or with a figure left over, nothing is worked out.
+- **AIS reports in the question are read, not looked up** (`teras/laporanais.py`): the ship and time asked, else the newest report. A field the report leaves out is said to be missing.
+- **A legal identity needs one entity** (`teras/identiti.py`): the LEI that Wikidata lists, else the name in the country of the head office, with the legal form as a tie-break. Before that rule, a search by name gave a company of the same name in another country. Between namesakes none is chosen.
+- **A warning is held against the time asked**, and "the next N days" is read as days although the caller put N into the field for hours.
+- **Two words that changed places** change what a text says, although the words are the same: `meaning_changed`. The order of the words is compared, not their sense.
+- **The price:** European prices stay in euros also when dollars are asked. A town in Sweden or Norway does not choose a price area. A question without a clear rule for its log is asked for an address.

@@ -11,5 +11,8 @@
  {"id": "wikipedia", "params": {"question": "Is Wikipedia down?"}, "curl": "https://www.wikipedia.org/", "expected": {"up": true, "status_code": 200}},
  {"id": "no-such-name", "params": {"question": "Is https://nope-not-here-xyz-123.com up?"}, "curl": "https://nope-not-here-xyz-123.com", "edge": true, "expected": {"up": false}},
  {"id": "inside-address", "params": {"question": "Is http://127.0.0.1/ up?"}, "verdict": "refused", "edge": true},
- {"id": "other-port", "params": {"question": "Is http://example.com:8080/ up?"}, "verdict": "refused", "edge": true}
+ {"id": "other-port", "params": {"question": "Is http://example.com:8080/ up?"}, "verdict": "refused", "edge": true},
+ {"id": "two-servers-overlap", "params": {"question": "shop.marlow.example runs on a pair of nodes. During one 24-hour day node A was unreachable 64 minutes, node B 38 minutes; both together 6 minutes. It is down if both are unreachable. We promised 99.9%. Kept?"}, "lost": [6, 1440], "goal": "99.9", "expected": {"uptime_pct": 99.583333, "compliant": false}},
+ {"id": "needs-both-servers", "params": {"question": "pay.marlow.example needs both of its servers. During one 24-hour day server A was unreachable 20 minutes, server B 31 minutes, both together 5 minutes. Target 99%. Uptime?"}, "lost": [46, 1440], "goal": "99", "edge": true, "expected": {"uptime_pct": 96.805556, "compliant": false}},
+ {"id": "probes-by-place", "params": {"question": "How available was api.marlow.example over the last 24 hours? Tokyo 200 probes, 2 failed, handshake 140 ms; New York 300 probes, 1 failed, handshake 35 ms; Paris 100 probes, 0 failed, handshake 22 ms. Which region is slowest?"}, "lost": [3, 600], "expected": {"uptime_pct": 99.5, "compliant": null}}
 ]

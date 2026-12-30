@@ -7,6 +7,8 @@ max_candidates: 20                             # rows read per name search, GLEI
 suffixes: [inc, incorporated, corp, corporation, co, company, ltd, limited, llc, llp, lp, plc, gmbh, ag, sa, sas, srl, spa, bv, nv, pty, pte, sdn, bhd, berhad, kk, oy, oyj, ab,
            as, asa, aps, se, nl, sarl, kg, the, holdings, aktiengesellschaft, kabushiki kaisha, naamloze vennootschap, besloten vennootschap,
            public limited company, societe anonyme, sociedad anonima, societa per azioni]
+same_forms: {limited: ltd, incorporated: inc, corporation: corp, company: co, public limited company: plc, aktiengesellschaft: ag, naamloze vennootschap: nv, besloten vennootschap: bv,
+             societe anonyme: sa, sociedad anonima: sa, societa per azioni: spa, societa a responsabilita limitata: srl, berhad: bhd}   # one form under two spellings
 long_forms: {ag: Aktiengesellschaft, ltd: Limited, limited: Ltd, inc: Incorporated, corp: Corporation, corporation: Corp, plc: Public Limited Company,
              bhd: Berhad}  # the other way a suffix is written; the name is searched once more with it when the first search has no match
 not_name_end: [the]                            # suffixes above that never end a company name in a sentence

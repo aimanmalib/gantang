@@ -51,6 +51,15 @@ def written(name):
     return " ".join({"limited": "ltd", "company": "co"}.get(word, word) for word in words)
 
 
+def form(name):
+    """The legal form a name ends in, in one spelling ("spa" for "S.p.A." and "Società per azioni"), or ""."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).lower().replace(".", "").replace("'", "")
+    words = re.sub(r"[^\w\s]", " ", plain).split()
+    text = f" {' '.join(words)}"
+    whole = next((short for long, short in settings()["same_forms"].items() if text.endswith(f" {long}")), None)
+    return whole or (words[-1] if words and words[-1] in settings()["suffixes"] else "")
+
+
 def other_form(name):
     """The name with its legal suffix written the other way ("Siemens AG" = "Siemens Aktiengesellschaft"), or None."""
     words = name.split()

@@ -8,5 +8,7 @@
  {"id": "airbnb-url", "params": {"company": "https://www.airbnb.com/"}, "qid": "Q63327", "expected": {"company": "Airbnb", "employee_count": 5597}},
  {"id": "closest-name", "edge": true, "params": {"question": "Tell me about Grab Holdings"}, "qid": "Q20873932", "expected": {"company": "Grab"}},
  {"id": "unknown-domain", "edge": true, "params": {"company": "zzqqxx-not-a-firm.com"}, "verdict": "not_found"},
- {"id": "no-company", "edge": true, "params": {"question": "How many employees does it have?"}, "verdict": "insufficient_input"}
+ {"id": "no-company", "edge": true, "params": {"question": "How many employees does it have?"}, "verdict": "insufficient_input"},
+ {"id": "by-lei-alone", "params": {"question": "Who is behind the LEI 529900T8BM49AURSDO55: legal name, country and legal address.", "company": "529900T8BM49AURSDO55"}, "lei": "529900T8BM49AURSDO55", "expected": {"legal_entity": {"legal_name": "Ubisecure Oy", "registration_id": "1748721-4", "active": true}}},
+ {"id": "leonardo-by-law", "params": {"question": "Give the legal entity, registration identifier and jurisdiction of Leonardo S.p.A., Italy.", "company": "Leonardo S.p.A."}, "lei": "529900X4EEX1U9LN3U39", "expected": {"legal_entity": {"legal_name": "LEONARDO - SOCIETA' PER AZIONI", "registration_id": "00881841001", "active": true}}}
 ]

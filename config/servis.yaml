@@ -870,6 +870,7 @@ servis:
         nyiso: {time: America/New_York, words: '\b(?:nyiso|new york iso)\b'}
         caiso: {time: America/Los_Angeles, words: '\b(?:caiso|california)\b|[NSZ]P[- ]?(?:15|26)\b|\b(?:TH|DLAP|SLAP|PGAE|SCE|SDGE)_'}
         elering: {time: Europe/Tallinn, words: '\b(?:elering|nord ?pool|estonia\w*|finland|finnish|latvia\w*|lithuania\w*)\b'}
+        smard: {time: Europe/Berlin, words: '\b(?:smard|german\w*|deutschland|luxembourg|austria\w*|belgi\w+|czech\w*|denmark|danish|france|french|hungar\w+|ital(?:y|ian)|netherlands|dutch|holland|norw\w+|poland|polish|sloveni\w+|swed\w+|swiss|switzerland)\b|\b(?-i:DE|AT|BE|CZ|FR|HU|NL|PL|SI|CH|DK-?[12]|NO-?2|SE-?4|IT-?N(?:orth|ORTH)?)\b'}
       caiso_nodes:   # pricing node -> other names people use
         TH_NP15_GEN-APND: [NP15, NP-15, NP 15, Northern California, TH_NP15]
         TH_SP15_GEN-APND: [SP15, SP-15, SP 15, Southern California, TH_SP15]
@@ -878,6 +879,21 @@ servis:
         DLAP_SCE-APND: [DLAP_SCE, SCE, Southern California Edison]
         DLAP_SDGE-APND: [DLAP_SDGE, SDGE, 'SDG&E', San Diego]
         DLAP_VEA-APND: [DLAP_VEA]
+      smard_areas:   # number of the series at SMARD -> the area's name and what else people call it. Each was compared with another publisher for 8 December 2026 (docs/SOURCES.md)
+        '4169': [Germany/Luxembourg, Germany, German, Deutschland, Luxembourg, DE-LU, DE_LU, DE/LU, DE]
+        '4170': [Austria, Austrian, AT]
+        '4996': [Belgium, Belgian, BE]
+        '261': [Czechia, Czech Republic, Czech, CZ]
+        '252': [western Denmark (DK1), DK1, DK-1, western Denmark, West Denmark, Jutland]
+        '253': [eastern Denmark (DK2), DK2, DK-2, eastern Denmark, East Denmark, Copenhagen, Zealand]
+        '254': [France, French, FR]
+        '262': [Hungary, Hungarian, HU]
+        '256': [the Netherlands, Netherlands, Dutch, Holland, NL]
+        '4997': [southern Norway (NO2), NO2, NO-2, Kristiansand]
+        '257': [Poland, Polish, PL]
+        '260': [Slovenia, Slovenian, SI]
+        '258': [southern Sweden (SE4), SE4, SE-4, southern Sweden, South Sweden, Malmö, Malmo]
+        '259': [Switzerland, Swiss, CH]
       areas: {ee: [Estonia, Estonian, EE], fi: [Finland, Finnish, FI], lv: [Latvia, Latvian, LV], lt: [Lithuania, Lithuanian, LT]}
       zones:   # NYISO zone as published -> other names people use (zone letter, region)
         WEST: [West, Western New York, Zone A, Buffalo]
@@ -891,8 +907,8 @@ servis:
         DUNWOD: [Dunwoodie, Zone I]
         N.Y.C.: [NYC, New York City, Zone J, Manhattan]
         LONGIL: [Long Island, Zone K]
-    compute: "NYISO zonal LBMP, CAISO LMP of a hub or node, or the Nord Pool price of Estonia, Latvia, Lithuania or Finland: day-ahead for the hour (or quarter hour) containing the time asked, real-time for the dispatch interval; LMP = energy + congestion + loss when the question gives the parts"
-    sources: "NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices)"
+    compute: "NYISO zonal LBMP, CAISO LMP of a hub or node, or the day-ahead price of 19 European areas: for the hour (or quarter hour) containing the time asked, the mean of the hours named, or the cheapest hours in a row; real-time for the dispatch interval; LMP = energy + congestion + loss when the question gives the parts"
+    sources: "NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices); SMARD of the German Bundesnetzagentur (day-ahead prices of 14 European areas)"
   - name: filing-watch
     module: filing_watch
     slug: gantang-filing-watch
@@ -904,8 +920,9 @@ servis:
       default_days: 365          # the period counted when none is read
       max_listed: 20             # filings listed (all are counted)
       name_max_chars: 120
+      latest_forms: 3            # forms whose newest filing opens the answer when it is asked for
       forms: [10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, S-3, S-4, S-8, F-1, 424B2, 424B3, 424B4, 424B5, DEF 14A, DEFA14A, PRE 14A, SC 13D, SC 13G, SC TO-T, 13F-HR, "3", "4", "5", "144", 11-K, N-CSR, N-PORT, D, CORRESP, UPLOAD, 25-NSE, 15-12G]
-      form_words: {annual report: 10-K, annual reports: 10-K, quarterly report: 10-Q, quarterly reports: 10-Q, current report: 8-K, current reports: 8-K,
+      form_words: {13F: 13F-HR, annual report: 10-K, annual reports: 10-K, quarterly report: 10-Q, quarterly reports: 10-Q, current report: 8-K, current reports: 8-K,
                    proxy statement: DEF 14A, insider: "4", insider trades: "4", registration statement: S-1, prospectus: 424B4}
       frame_words:   # removed from a question, in this order, to leave the company's name; checked against every golden question
         - '\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?\s+(?:\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+(?:19|20)\d\d)?|(?:of\s+)?(?:19|20)\d\d)\b'
@@ -1176,7 +1193,8 @@ servis:
       stop_after_s: 7      # no new try starts after this
       fresh_s: 20          # a measurement is reused for this long
       address_shown_max: 100   # a longer address is named by its host only
-      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]
+      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa]
+      never_suffixes: [invalid]   # RFC 6761: no such name exists, so the answer is down and nothing is asked
       services:            # a service named without an address -> the address asked
         GitHub API: https://api.github.com/   # the first name found counts, so the longer one stands first
         Slack API: https://slack.com/api/api.test
