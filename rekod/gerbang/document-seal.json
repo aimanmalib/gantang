@@ -1,39 +1,39 @@
 {
  "service": "document-seal",
  "passed": true,
- "checked_at": "2026-12-25T21:48:10Z",
- "release": "dbdabcf13f32",
- "version": "1.0.1",
+ "checked_at": "2026-12-30T03:52:31Z",
+ "release": "f3ade2dd0147",
+ "version": "1.1.0",
  "register": "DOCUMENT_AUTHENTICITY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/document-seal-v1.yaml",
-  "sha256": "0x3ada6dce4a042fad921cb3183d9d179752e79abb5e38b46101e9e22bc97e4600"
+  "url": "https://gantang.aimanmalib.com/yaml/document-seal-v2.yaml",
+  "sha256": "0x6dcd7bb074ea259b315270f8174f9fb7b3bd11003c23fe10918d9e784432613b"
  },
  "golden": {
-  "cases": 14,
-  "edge": 5,
-  "correct": 14
+  "cases": 16,
+  "edge": 7,
+  "correct": 16
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1528",
-    "cases": 10,
-    "passed": 9
+    "cases": 12,
+    "passed": 11
    }
   ]
  },
  "scored_fields": [],
  "sources": [],
  "ssrf": {
-  "tests_passed": 62,
+  "tests_passed": 107,
   "inside_address": "refused"
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.21,
-  "max_s": 1.51,
+  "p95_s": 1.31,
+  "max_s": 2.98,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

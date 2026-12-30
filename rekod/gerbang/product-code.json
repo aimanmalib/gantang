@@ -1,26 +1,26 @@
 {
  "service": "product-code",
  "passed": true,
- "checked_at": "2026-12-25T21:48:13Z",
- "release": "dbdabcf13f32",
- "version": "1.0.2",
+ "checked_at": "2026-12-30T03:51:49Z",
+ "release": "f3ade2dd0147",
+ "version": "1.1.0",
  "register": "PRODUCT_AUTHENTICITY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/product-code-v1.yaml",
-  "sha256": "0x90e086844d9ac9c19524559b51ed2f42de035ea3ca08dd2b8cab67411b12adb4"
+  "url": "https://gantang.aimanmalib.com/yaml/product-code-v2.yaml",
+  "sha256": "0x3a702c2cb59001ba17cc0cdbb51c9920f26a6154e41cc956a42367eea2dc78d0"
  },
  "golden": {
-  "cases": 15,
-  "edge": 4,
-  "correct": 15
+  "cases": 17,
+  "edge": 5,
+  "correct": 17
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1049",
-    "cases": 10,
-    "passed": 8
+    "cases": 12,
+    "passed": 10
    }
   ]
  },
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.78,
-  "max_s": 2.99,
+  "p95_s": 3.7,
+  "max_s": 5.59,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

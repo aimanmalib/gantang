@@ -972,6 +972,11 @@
 - **The fault behind most of it:** the network turns every line break into a space. A genuine signature over a text of four lines was therefore called forged, and tables and exports arrived as one line.
 - **Shapes that went wrong:** evidence for or against an item, answered with "a number cannot prove it"; a code to be read by a rule that the question gives; a signature that fits although its certificate was withdrawn; an order inside an export with
   line items, an approval limit and a budget; a record written as a bare list; low water, calm seas or a reported transport problem, answered with a request for a deadline.
-- Eight golden cases were added with their second paths, two for each service. Local judge: `document-seal` 11 of 12, `shipment-delay` 11 of 12, `product-code` 10 of 12, `po-check` 10 of 12.
+- Eight golden cases were added, two for each service, with their second paths. Local judge: `document-seal` 11 of 12, `shipment-delay` 11 of 12, `product-code` 10 of 12, `po-check` 10 of 12.
 - Sixty-seven faults were put into copies, one at a time. Three left the tests green at first; cases were added, and all are red now. One of those cases showed a further fault: amounts under headings were taken for a line item.
 - The gate stopped a mistake before the release: a certificate that expired after the day of signing was counted against the document.
+- Released as `f3ade2dd0147` at 03:45 UTC on 30 December. Before it 5,050 tests passed, the golden cases passed in a run of their own, and so did the 10 of `ujian/test_deploy.py`.
+- At the public address the four services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check of `po-check` failed at first: with four checks running side by side its p95 was 3.6 s
+  against a limit of 3 s, while the service itself took 2 ms (median, 10 ms at most). Alone it passed with 1.3 s, and that run is the one recorded.
+- Epoch 308 is the first that can score this release, so no lift is claimed.
+- The inventory was read again at 03:58 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
