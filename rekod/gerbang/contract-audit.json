@@ -1,26 +1,26 @@
 {
  "service": "contract-audit",
  "passed": true,
- "checked_at": "2026-12-28T08:09:12Z",
- "release": "ad55eb025a3f",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T08:41:00Z",
+ "release": "572478c5e9f1",
+ "version": "1.2.0",
  "register": "SMART_CONTRACT_AUDIT_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/contract-audit-v1.yaml",
-  "sha256": "0x709e20bee3ea5e4c01b3aa2ab2b0ab6f750b877a15f58608bd9970e1053703f3"
+  "url": "https://gantang.aimanmalib.com/yaml/contract-audit-v2.yaml",
+  "sha256": "0x29bd109db4abebc191b454a1f0ace3a38ebdb6ceb32fa0a24cd1fa2d7da32701"
  },
  "golden": {
-  "cases": 17,
-  "edge": 4,
-  "correct": 17
+  "cases": 22,
+  "edge": 5,
+  "correct": 22
  },
  "judge": {
-  "record": "2026-12-28.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "adapter 939",
-    "cases": 10,
-    "passed": 10
+    "judge": "adapter 2482",
+    "cases": 15,
+    "passed": 15
    }
   ]
  },
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.32,
-  "max_s": 2.2,
+  "p95_s": 1.15,
+  "max_s": 1.28,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

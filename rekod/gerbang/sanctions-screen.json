@@ -1,26 +1,26 @@
 {
  "service": "sanctions-screen",
  "passed": true,
- "checked_at": "2026-12-26T06:31:00Z",
- "release": "6c42fc80b32c",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T08:40:59Z",
+ "release": "572478c5e9f1",
+ "version": "1.2.0",
  "register": "SANCTIONS_SCREENING_MATCH_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/sanctions-screen-v2.yaml",
-  "sha256": "0x0325ab3819d25b3f9e355681b852777be1a449630a3fe2e4b161b28a0d339463"
+  "url": "https://gantang.aimanmalib.com/yaml/sanctions-screen-v3.yaml",
+  "sha256": "0x457d5e2ee7607b08fab051820188ada9d32aca9d9feb493616ad7423412e334c"
  },
  "golden": {
-  "cases": 15,
-  "edge": 8,
-  "correct": 15
+  "cases": 19,
+  "edge": 10,
+  "correct": 19
  },
  "judge": {
-  "record": "2026-12-26.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "adapter 1982",
-    "cases": 10,
-    "passed": 9
+    "judge": "adapter 2417",
+    "cases": 14,
+    "passed": 14
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.61,
-  "max_s": 0.76,
+  "p95_s": 0.5,
+  "max_s": 0.7,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

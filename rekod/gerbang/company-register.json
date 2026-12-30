@@ -1,26 +1,26 @@
 {
  "service": "company-register",
  "passed": true,
- "checked_at": "2026-12-25T21:50:22Z",
- "release": "dbdabcf13f32",
- "version": "1.0.1",
+ "checked_at": "2026-12-30T08:43:06Z",
+ "release": "572478c5e9f1",
+ "version": "1.1.0",
  "register": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/company-register-v1.yaml",
-  "sha256": "0x6e37285b70792298c0da922ec374077fb9e4963359e417741002e82ab35ae177"
+  "url": "https://gantang.aimanmalib.com/yaml/company-register-v2.yaml",
+  "sha256": "0x9ede78b9a1874d7ad2362fbcd8ba90cc246908c4b0c1bfc77ec0eb48856bf23c"
  },
  "golden": {
-  "cases": 14,
-  "edge": 7,
-  "correct": 14
+  "cases": 17,
+  "edge": 10,
+  "correct": 17
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "adapter 1434",
-    "cases": 10,
-    "passed": 10
+    "judge": "adapter 2519",
+    "cases": 12,
+    "passed": 11
    }
   ]
  },
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.2,
-  "max_s": 2.89,
+  "p95_s": 1.04,
+  "max_s": 2.09,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

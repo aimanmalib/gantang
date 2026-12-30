@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-30T06:10:01+00:00",
+ "read_at": "2026-12-30T08:44:19+00:00",
  "source": "https://devnode.telegraphprotocol.com/scores?miner={slug}&limit=100",
  "newest": 10,
  "slugs": {
@@ -65,13 +65,14 @@
  "services": {
   "air-temp": {
    "WEATHER_CHECK_TEMPERATURE": {
-    "purata": 1.0,
-    "bilangan": 1,
+    "purata": 0.8625,
+    "bilangan": 2,
     "epoch_pertama": 308,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:10:31.69179Z",
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:12:13.970948Z",
     "skor": {
-     "308": 1
+     "308": 1,
+     "309": 0.725
     }
    }
   },
@@ -79,11 +80,10 @@
    "WAREHOUSE_INVENTORY_GENERAL": {
     "purata": 0.0,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:23:49.268164Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:47:34.173905Z",
     "skor": {
-     "298": 0.0001,
      "300": 0,
      "301": 0,
      "302": 0,
@@ -92,7 +92,8 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -100,11 +101,10 @@
    "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
     "purata": 0.0,
     "bilangan": 10,
-    "epoch_pertama": 293,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:35:28.349159Z",
+    "epoch_pertama": 296,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:51:32.231257Z",
     "skor": {
-     "293": 0,
      "296": 0,
      "297": 0,
      "299": 0,
@@ -113,7 +113,8 @@
      "302": 0,
      "303": 0,
      "305": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -133,13 +134,12 @@
   },
   "company-enrich": {
    "B2B_IDENTITY_ENRICHMENT_GENERAL": {
-    "purata": 0.2609,
+    "purata": 0.2512,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:58:10.055851Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:27:44.123068Z",
     "skor": {
-     "298": 0.097,
      "300": 0.9863,
      "301": 0.0041,
      "302": 0,
@@ -148,19 +148,19 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0.5
+     "308": 0.5,
+     "309": 0
     }
    }
   },
   "company-register": {
    "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
-    "purata": 0.1114,
+    "purata": 0.1614,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 307,
-    "masa_terakhir": "2026-12-30T01:47:15.057521Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:57:26.847952Z",
     "skor": {
-     "297": 0,
      "298": 0,
      "299": 0.0716,
      "300": 0.0019,
@@ -169,19 +169,19 @@
      "303": 0.0016,
      "305": 0.0024,
      "306": 0,
-     "307": 0
+     "307": 0,
+     "309": 0.5
     }
    }
   },
   "contract-audit": {
    "SMART_CONTRACT_AUDIT_GENERAL": {
-    "purata": 0.1803,
+    "purata": 0.1772,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:15:58.328975Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:38:24.071766Z",
     "skor": {
-     "299": 0.1012,
      "300": 0,
      "301": 0,
      "302": 0.3705,
@@ -190,7 +190,8 @@
      "305": 0.5,
      "306": 0,
      "307": 0.8303,
-     "308": 0.0007
+     "308": 0.0007,
+     "309": 0.0703
     }
    }
   },
@@ -198,11 +199,10 @@
    "CVE_LOOKUP_CVSS": {
     "purata": 1.0,
     "bilangan": 10,
-    "epoch_pertama": 294,
-    "epoch_terakhir": 303,
-    "masa_terakhir": "2026-12-29T13:11:47.698271Z",
+    "epoch_pertama": 295,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:10:24.214749Z",
     "skor": {
-     "294": 1,
      "295": 1,
      "296": 1,
      "297": 1,
@@ -211,7 +211,8 @@
      "300": 1,
      "301": 1,
      "302": 1,
-     "303": 1
+     "303": 1,
+     "309": 1
     }
    }
   },
@@ -220,13 +221,12 @@
   },
   "defi-yield": {
    "CRYPTO_YIELD_RATE_GENERAL": {
-    "purata": 0.7416,
+    "purata": 0.6916,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:29:08.985571Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:32:10.122424Z",
     "skor": {
-     "298": 1,
      "299": 0,
      "300": 0.9829,
      "302": 0.9354,
@@ -235,20 +235,22 @@
      "305": 0.5,
      "306": 0.9989,
      "307": 0.9998,
-     "308": 0
+     "308": 0,
+     "309": 0.5
     }
    }
   },
   "delivery-window": {
    "DELIVERY_WINDOW_VERIFY_GENERAL": {
-    "purata": 0.4974,
-    "bilangan": 2,
+    "purata": 0.3316,
+    "bilangan": 3,
     "epoch_pertama": 293,
-    "epoch_terakhir": 299,
-    "masa_terakhir": "2026-12-29T01:31:53.279551Z",
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:13:56.337084Z",
     "skor": {
      "293": 0,
-     "299": 0.9948
+     "299": 0.9948,
+     "309": 0
     }
    }
   },
@@ -256,11 +258,10 @@
    "SECURITY_REVIEW_GENERAL": {
     "purata": 0.1986,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:55:04.555709Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:37:15.944192Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0.0539,
      "302": 0,
@@ -269,7 +270,8 @@
      "305": 0.0188,
      "306": 0.0297,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -277,11 +279,10 @@
    "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
     "purata": 0.2661,
     "bilangan": 10,
-    "epoch_pertama": 295,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T05:02:03.507121Z",
+    "epoch_pertama": 296,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:53:16.692343Z",
     "skor": {
-     "295": 0,
      "296": 0,
      "297": 0.5,
      "298": 0.01,
@@ -290,19 +291,19 @@
      "304": 0.8532,
      "306": 0,
      "307": 0.3053,
-     "308": 0.4922
+     "308": 0.4922,
+     "309": 0
     }
    }
   },
   "dns-records": {
    "DNS_RECORD_LOOKUP_GENERAL": {
-    "purata": 0.6345,
+    "purata": 0.6845,
     "bilangan": 10,
-    "epoch_pertama": 296,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:46:49.610754Z",
+    "epoch_pertama": 297,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:47:15.416939Z",
     "skor": {
-     "296": 0.5,
      "297": 0.9999,
      "299": 0.4062,
      "300": 1,
@@ -311,7 +312,8 @@
      "303": 0.9987,
      "306": 0.9999,
      "307": 0.0011,
-     "308": 0.1901
+     "308": 0.1901,
+     "309": 0.9999
     }
    }
   },
@@ -319,11 +321,10 @@
    "DOCUMENT_AUTHENTICITY_GENERAL": {
     "purata": 0.15,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:59:27.355566Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:56:38.029567Z",
     "skor": {
-     "297": 0,
      "299": 0,
      "300": 0,
      "301": 0,
@@ -332,7 +333,8 @@
      "305": 0,
      "306": 0.5,
      "307": 0.9999,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -340,11 +342,10 @@
    "SERVER_UPTIME_MONITOR_GENERAL": {
     "purata": 0.2479,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:56:51.260782Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:36:45.158592Z",
     "skor": {
-     "299": 0,
      "300": 0.9994,
      "301": 0.9929,
      "302": 0,
@@ -353,7 +354,8 @@
      "305": 0.0073,
      "306": 0.0016,
      "307": 0,
-     "308": 0.4781
+     "308": 0.4781,
+     "309": 0
     }
    }
   },
@@ -361,11 +363,10 @@
    "FARE_RULE_VERIFY_GENERAL": {
     "purata": 0.0296,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 307,
-    "masa_terakhir": "2026-12-30T01:14:20.607301Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:15:58.899449Z",
     "skor": {
-     "297": 0,
      "298": 0,
      "299": 0,
      "300": 0,
@@ -374,19 +375,19 @@
      "304": 0.0236,
      "305": 0,
      "306": 0,
-     "307": 0.0964
+     "307": 0.0964,
+     "309": 0
     }
    }
   },
   "filing-watch": {
    "REGULATORY_FILING_MONITOR_GENERAL": {
-    "purata": 0.2499,
+    "purata": 0.3487,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:53:59.115869Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:40:49.868521Z",
     "skor": {
-     "298": 0,
      "299": 0.5,
      "300": 0.9994,
      "302": 0.5,
@@ -395,7 +396,8 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0.5
+     "308": 0.5,
+     "309": 0.9871
     }
    }
   },
@@ -440,13 +442,12 @@
     }
    },
    "CURRENCY_EXCHANGE_CONVERT": {
-    "purata": 0.7535,
+    "purata": 0.7585,
     "bilangan": 10,
-    "epoch_pertama": 295,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:11:39.825666Z",
+    "epoch_pertama": 296,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:10:09.759861Z",
     "skor": {
-     "295": 0.83,
      "296": 0,
      "298": 0.95,
      "299": 0.5,
@@ -455,19 +456,19 @@
      "302": 0.965,
      "306": 0.99,
      "307": 0.88,
-     "308": 0.98
+     "308": 0.98,
+     "309": 0.88
     }
    }
   },
   "gas-fee": {
    "GAS_PRICE_GENERAL": {
-    "purata": 0.1071,
+    "purata": 0.1076,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:34:59.233323Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:53:57.119014Z",
     "skor": {
-     "299": 0.0003,
      "300": 0.453,
      "301": 0,
      "302": 0.0279,
@@ -476,7 +477,8 @@
      "305": 0.0681,
      "306": 0.0206,
      "307": 0,
-     "308": 0.2465
+     "308": 0.2465,
+     "309": 0.0046
     }
    }
   },
@@ -484,11 +486,10 @@
    "GRID_POWER_PRICE_GENERAL": {
     "purata": 0.1851,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:29:46.516611Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:48:27.315074Z",
     "skor": {
-     "298": 0,
      "299": 0,
      "300": 0,
      "301": 0,
@@ -497,7 +498,8 @@
      "304": 0,
      "306": 0.9324,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -526,11 +528,10 @@
    "INVOICE_LEDGER_RECONCILE_GENERAL": {
     "purata": 0.0005,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:54:02.282126Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:27:55.045559Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0,
      "302": 0,
@@ -539,19 +540,19 @@
      "305": 0.0012,
      "306": 0.0021,
      "307": 0.002,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
   "ip-location": {
    "IP_GEOLOCATION_GENERAL": {
-    "purata": 0.3513,
+    "purata": 0.2582,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:59:39.365438Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:55:58.125118Z",
     "skor": {
-     "298": 0.9899,
      "299": 0,
      "301": 0,
      "302": 0.2355,
@@ -560,19 +561,19 @@
      "305": 0.0402,
      "306": 0.7572,
      "307": 0.8978,
-     "308": 0.0642
+     "308": 0.0642,
+     "309": 0.0582
     }
    }
   },
   "macro-print": {
    "MACRO_ECONOMIC_INDICATOR_GENERAL": {
-    "purata": 0.5614,
+    "purata": 0.5616,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:46:05.686986Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:51:49.505383Z",
     "skor": {
-     "297": 0.9379,
      "298": 0,
      "299": 0,
      "300": 0.9252,
@@ -581,19 +582,19 @@
      "305": 0,
      "306": 0.937,
      "307": 0.9651,
-     "308": 0
+     "308": 0,
+     "309": 0.94
     }
    }
   },
   "mail-auth": {
    "EMAIL_SECURITY_GENERAL": {
-    "purata": 0.3665,
+    "purata": 0.3753,
     "bilangan": 10,
-    "epoch_pertama": 296,
-    "epoch_terakhir": 307,
-    "masa_terakhir": "2026-12-30T01:36:47.825317Z",
+    "epoch_pertama": 297,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:51:28.315052Z",
     "skor": {
-     "296": 0.3741,
      "297": 0.5,
      "298": 0,
      "300": 0.8597,
@@ -602,7 +603,8 @@
      "303": 0,
      "304": 0,
      "306": 0.9309,
-     "307": 0.5
+     "307": 0.5,
+     "309": 0.4623
     }
    }
   },
@@ -614,13 +616,12 @@
   },
   "paper-search": {
    "ACADEMIC_SEARCH_GENERAL": {
-    "purata": 0.428,
+    "purata": 0.478,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:56:13.865664Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:39:02.186768Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0.5,
      "302": 0.9743,
@@ -629,19 +630,19 @@
      "305": 0,
      "306": 0,
      "307": 0.5,
-     "308": 0.8887
+     "308": 0.8887,
+     "309": 0.5
     }
    }
   },
   "patch-check": {
    "CODE_PATCH_VERIFY_GENERAL": {
-    "purata": 0.2251,
+    "purata": 0.2858,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:46:00.281994Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:56:12.130231Z",
     "skor": {
-     "298": 0.3628,
      "299": 0.5,
      "300": 0,
      "301": 0,
@@ -650,7 +651,8 @@
      "304": 0.5,
      "306": 0.2311,
      "307": 0,
-     "308": 0.2311
+     "308": 0.2311,
+     "309": 0.97
     }
    }
   },
@@ -678,11 +680,10 @@
    "PURCHASE_ORDER_VERIFY_GENERAL": {
     "purata": 0.3999,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:35:56.226844Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:53:12.324042Z",
     "skor": {
-     "297": 0,
      "298": 0.5,
      "299": 0.5,
      "301": 0,
@@ -691,7 +692,8 @@
      "304": 0.9998,
      "305": 0.9995,
      "307": 0,
-     "308": 0.9997
+     "308": 0.9997,
+     "309": 0
     }
    }
   },
@@ -699,11 +701,10 @@
    "PRODUCT_AUTHENTICITY_GENERAL": {
     "purata": 0.0,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:57:48.031638Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:37:04.577516Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0,
      "302": 0,
@@ -712,7 +713,8 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -741,11 +743,10 @@
    "RETURN_POLICY_VERIFY_GENERAL": {
     "purata": 0.1977,
     "bilangan": 10,
-    "epoch_pertama": 295,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:34:42.033423Z",
+    "epoch_pertama": 296,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:55:40.67249Z",
     "skor": {
-     "295": 0,
      "296": 0.9837,
      "297": 0,
      "298": 0.9763,
@@ -754,7 +755,8 @@
      "305": 0,
      "306": 0.002,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -784,13 +786,12 @@
   },
   "shipment-delay": {
    "SHIPMENT_DELAY_RISK_GENERAL": {
-    "purata": 0.0065,
+    "purata": 0.0489,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:23:42.106971Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:41:23.808346Z",
     "skor": {
-     "298": 0.0413,
      "299": 0,
      "300": 0.0078,
      "301": 0.0036,
@@ -799,7 +800,8 @@
      "305": 0,
      "306": 0.0022,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0.4655
     }
    }
   },
@@ -807,11 +809,10 @@
    "SLA_COMPLIANCE_GENERAL": {
     "purata": 0.0,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:43:04.110144Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:54:36.884717Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0,
      "302": 0,
@@ -820,7 +821,8 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -828,11 +830,10 @@
    "STORM_ALERT_GENERAL": {
     "purata": 0.0282,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:32:43.350232Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:50:25.144724Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0.0028,
      "302": 0,
@@ -841,7 +842,8 @@
      "305": 0,
      "306": 0.238,
      "307": 0,
-     "308": 0.0098
+     "308": 0.0098,
+     "309": 0
     }
    }
   },
@@ -870,11 +872,10 @@
    "PLAGIARISM_DETECTION_GENERAL": {
     "purata": 0.325,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:28:11.119813Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:56:26.320812Z",
     "skor": {
-     "299": 0,
      "300": 0.7448,
      "301": 0.2303,
      "302": 0.6152,
@@ -883,19 +884,19 @@
      "305": 0,
      "306": 0,
      "307": 0.7448,
-     "308": 0.5185
+     "308": 0.5185,
+     "309": 0
     }
    }
   },
   "threat-ip": {
    "THREAT_IP_REPUTATION_GENERAL": {
-    "purata": 0.1879,
+    "purata": 0.1867,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:13:42.056136Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:32:12.869703Z",
     "skor": {
-     "299": 0.0114,
      "300": 0.5,
      "301": 0,
      "302": 0.0021,
@@ -904,7 +905,8 @@
      "305": 0,
      "306": 0.3651,
      "307": 0,
-     "308": 0.5
+     "308": 0.5,
+     "309": 0
     }
    }
   },
@@ -912,11 +914,10 @@
    "SSL_VERIFICATION_CERT": {
     "purata": 1.0,
     "bilangan": 10,
-    "epoch_pertama": 293,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:11:13.834461Z",
+    "epoch_pertama": 294,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:10:49.497226Z",
     "skor": {
-     "293": 1,
      "294": 1,
      "296": 1,
      "297": 1,
@@ -925,19 +926,19 @@
      "300": 1,
      "301": 1,
      "303": 1,
-     "308": 1
+     "308": 1,
+     "309": 1
     }
    }
   },
   "token-supply": {
    "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": {
-    "purata": 0.5513,
+    "purata": 0.5142,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T05:02:01.261834Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:56:58.919493Z",
     "skor": {
-     "298": 0.3714,
      "299": 0,
      "301": 0.5,
      "302": 0.9414,
@@ -946,7 +947,8 @@
      "305": 0.9646,
      "306": 0.5,
      "307": 0.209,
-     "308": 0.0654
+     "308": 0.0654,
+     "309": 0
     }
    }
   },
@@ -954,11 +956,10 @@
    "TRAVEL_DISRUPTION_GENERAL": {
     "purata": 0.08,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:29:14.350484Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:52:32.982854Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0.5,
      "302": 0,
@@ -967,7 +968,8 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -975,11 +977,10 @@
    "TVL_LOOKUP_GENERAL": {
     "purata": 0.1121,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:31:57.41921Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:49:31.984719Z",
     "skor": {
-     "299": 0,
      "300": 0,
      "301": 0.5,
      "302": 0.0141,
@@ -988,19 +989,19 @@
      "305": 0.0098,
      "306": 0.0027,
      "307": 0.5664,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
   "tx-receipt": {
    "ONCHAIN_TX_LOOKUP_GENERAL": {
-    "purata": 0.582,
+    "purata": 0.504,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:42:28.858959Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:48:07.512421Z",
     "skor": {
-     "297": 0.9801,
      "298": 0.5,
      "300": 0.5,
      "301": 0.9831,
@@ -1009,17 +1010,17 @@
      "305": 0.9761,
      "306": 0,
      "307": 0.5,
-     "308": 0
+     "308": 0,
+     "309": 0.2003
     }
    },
    "CRYPTO_TRANSFER_VERIFY_GENERAL": {
-    "purata": 0.4427,
+    "purata": 0.4422,
     "bilangan": 10,
-    "epoch_pertama": 295,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:16:20.602788Z",
+    "epoch_pertama": 296,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:53:02.535728Z",
     "skor": {
-     "295": 0.9959,
      "296": 0,
      "297": 0,
      "298": 0.9933,
@@ -1028,21 +1029,23 @@
      "301": 0,
      "303": 0.9877,
      "305": 0.5,
-     "308": 0
+     "308": 0,
+     "309": 0.991
     }
    }
   },
   "tx-risk": {
    "TRANSACTION_RISK_GENERAL": {
-    "purata": 0.3333,
-    "bilangan": 3,
+    "purata": 0.25,
+    "bilangan": 4,
     "epoch_pertama": 295,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:49:14.424914Z",
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:50:12.088846Z",
     "skor": {
      "295": 0.5,
      "300": 0.5,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
@@ -1063,13 +1066,12 @@
   },
   "validator-duty": {
    "VALIDATOR_PERFORMANCE_VERIFY_GENERAL": {
-    "purata": 0.504,
+    "purata": 0.554,
     "bilangan": 10,
-    "epoch_pertama": 296,
-    "epoch_terakhir": 307,
-    "masa_terakhir": "2026-12-30T01:56:10.850625Z",
+    "epoch_pertama": 297,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:54:59.411391Z",
     "skor": {
-     "296": 0,
      "297": 0.5,
      "298": 0.9999,
      "299": 0.0186,
@@ -1078,17 +1080,18 @@
      "303": 0.5,
      "305": 0.0021,
      "306": 0.7317,
-     "307": 0.993
+     "307": 0.993,
+     "309": 0.5
     }
    }
   },
   "vendor-check": {
    "VENDOR_VERIFY_GENERAL": {
     "purata": 0.0,
-    "bilangan": 9,
+    "bilangan": 10,
     "epoch_pertama": 285,
-    "epoch_terakhir": 303,
-    "masa_terakhir": "2026-12-29T13:29:48.671472Z",
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:43:49.291576Z",
     "skor": {
      "285": 0,
      "286": 0,
@@ -1098,19 +1101,19 @@
      "298": 0,
      "301": 0,
      "302": 0,
-     "303": 0
+     "303": 0,
+     "309": 0
     }
    }
   },
   "vessel-position": {
    "VESSEL_TELEMETRY_VERIFY_GENERAL": {
-    "purata": 0.15,
+    "purata": 0.1,
     "bilangan": 10,
-    "epoch_pertama": 299,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:46:45.149143Z",
+    "epoch_pertama": 300,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:36:28.92229Z",
     "skor": {
-     "299": 0.5,
      "300": 0.5,
      "301": 0,
      "302": 0,
@@ -1119,19 +1122,19 @@
      "305": 0,
      "306": 0,
      "307": 0.5,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   },
   "vuln-triage": {
    "VULNERABILITY_TRIAGE_GENERAL": {
-    "purata": 0.4237,
+    "purata": 0.4586,
     "bilangan": 10,
-    "epoch_pertama": 293,
-    "epoch_terakhir": 307,
-    "masa_terakhir": "2026-12-30T01:22:45.292605Z",
+    "epoch_pertama": 295,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:36:49.359356Z",
     "skor": {
-     "293": 0.5,
      "295": 0,
      "296": 0.5,
      "297": 0.9542,
@@ -1140,19 +1143,19 @@
      "303": 0,
      "304": 0.5,
      "305": 0,
-     "307": 0.3059
+     "307": 0.3059,
+     "309": 0.8492
     }
    }
   },
   "wallet-balance": {
    "WALLET_BALANCE_CHECK_GENERAL": {
-    "purata": 0.1369,
+    "purata": 0.1776,
     "bilangan": 10,
-    "epoch_pertama": 297,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:34:55.490734Z",
+    "epoch_pertama": 298,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:47:01.248014Z",
     "skor": {
-     "297": 0,
      "298": 0,
      "300": 0,
      "301": 0.5,
@@ -1161,19 +1164,19 @@
      "305": 0,
      "306": 0,
      "307": 0,
-     "308": 0.3695
+     "308": 0.3695,
+     "309": 0.406
     }
    }
   },
   "wash-trading": {
    "WASH_TRADING_DETECTION_GENERAL": {
-    "purata": 0.1496,
+    "purata": 0.2372,
     "bilangan": 10,
-    "epoch_pertama": 296,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:55:57.295497Z",
+    "epoch_pertama": 297,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:29:07.714253Z",
     "skor": {
-     "296": 0,
      "297": 0,
      "298": 0.5,
      "299": 0,
@@ -1182,7 +1185,8 @@
      "302": 0,
      "303": 0,
      "307": 0,
-     "308": 0
+     "308": 0,
+     "309": 0.8762
     }
    }
   },
@@ -1190,11 +1194,10 @@
    "WEATHER_FORECAST_GENERAL": {
     "purata": 0.001,
     "bilangan": 10,
-    "epoch_pertama": 298,
-    "epoch_terakhir": 308,
-    "masa_terakhir": "2026-12-30T04:45:59.416358Z",
+    "epoch_pertama": 299,
+    "epoch_terakhir": 309,
+    "masa_terakhir": "2026-12-30T07:31:34.631232Z",
     "skor": {
-     "298": 0,
      "299": 0,
      "300": 0,
      "301": 0,
@@ -1203,7 +1206,8 @@
      "304": 0,
      "305": 0.0099,
      "306": 0,
-     "308": 0
+     "308": 0,
+     "309": 0
     }
    }
   }

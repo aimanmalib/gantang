@@ -1,8 +1,8 @@
 {
  "service": "sla-math",
  "passed": true,
- "checked_at": "2026-12-28T18:11:43Z",
- "release": "1e483cd8eea8",
+ "checked_at": "2026-12-30T08:44:09Z",
+ "release": "572478c5e9f1",
  "version": "1.0.3",
  "register": "SLA_COMPLIANCE_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.61,
-  "max_s": 0.69,
+  "p95_s": 0.3,
+  "max_s": 0.49,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

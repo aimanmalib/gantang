@@ -1010,3 +1010,7 @@
   An older pattern of `sla-math` needed 5 seconds for a question made of "1, " only; it needs 0.5 s now, and that text is part of the test for every service.
 - Three older questions about test results failed at first: a row of a results table, the head of a CSV file and "went green, no code changes" had been taken for a choice of verdict words.
 - Seventy faults were put into copies, one at a time. Fifteen passed unseen in the first round, one of them because it broke the file instead of the rule; cases were added, and all 70 are red now.
+- Off the host 5,285 tests passed on the released tree, and the golden cases in a run of their own; the 10 of `ujian/test_deploy.py` passed on the host.
+- Released as `572478c5e9f1` at 08:39 UTC on 30 December. At the public address the six services answer the new shapes in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for these six and for `sla-math` at the first try.
+- Epoch 309 came before this release: `contract-audit` 0.07, `patch-check` 0.97, `company-register` 0.50, `threat-ip` 0 and `fare-rules` 0; the last score of `sanctions-screen` is 0.51 in epoch 308. Epoch 310 is the first that can score the release, so no lift is claimed.
+- The inventory was read again at 08:44 UTC on 30 December.
