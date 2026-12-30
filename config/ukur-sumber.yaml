@@ -190,6 +190,10 @@ probes:
       package:
         name: org.apache.logging.log4j:log4j-core
         ecosystem: Maven
+  osv-advisory:
+    source: osv-advisory
+    path: GHSA-jfh8-c2jp-5v3q
+    expect: affected
   github-api:
     source: github-api
     path: /repos/psf/requests/commits/76dfda3/check-runs

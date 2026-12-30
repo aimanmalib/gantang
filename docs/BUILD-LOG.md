@@ -988,7 +988,7 @@
   airline cancellation with no country named; rules asked for a bare fare code; the circular part of a volume told in figures; a flattened ledger of trades with affiliated wallets; an alert to be judged against the affected versions; a verdict rule of the
   question's own; a finding told in words, with the question whether it was demonstrated.
 - Fourteen golden cases were added with their second paths.
-- Local judge: `dependency-cve` 14 of 14, `fare-rules` 13 of 13, `invoice-match` 14 of 14, `wash-trading` 12 of 13. Three sentences were chosen among wordings scored side by side: a reconciled agreement moved from -4.2 to 4.7, a change fee from -0.8 to 3.2, an
+- Local judge: `dependency-cve` 14 of 14, `fare-rules` 13 of 13, `invoice-match` 14 of 14, `wash-trading` 12 of 13. Three sentences were chosen among wordings scored side by side: a reconciled agreement moved from -4.2 to 3.5, a change fee from -0.8 to 3.2 (the two dates now stand in `rules`, not in the sentence), an
   alert for a version that already has the fix from -8.7 to -5.7.
-- **The older tests caught five faults of mine** before the release: a balance left after a part payment was read as the amount posted, "paid 3 months" as a payment of 3, and accounts with one owner on one side of the trades as circular volume.
-- Seventy-seven faults were put into copies, one at a time. After a first round had shown seven gaps, a second one left seven of the 77 green; cases were added, and all are red now.
+- **Five older tests failed at first**, for three mistakes in the new readers: a balance left after a part payment was read as the amount posted, "paid 3 months" as a payment of 3, and accounts with one owner on one side of the trades as circular volume.
+- Seventy-seven faults were put into copies, one at a time. The first rounds showed fourteen gaps, the last one seven; cases were added, one line that changed nothing was removed, and all 77 are red now.

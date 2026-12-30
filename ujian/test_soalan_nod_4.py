@@ -156,6 +156,7 @@ RULE = "Change rule: EUR 45 if made 10 or more days before departure, otherwise 
 def test_the_day_decides_the_change_fee(day, fare, cost, fee):
     body = said("fare-rules", f"{RULE}Porto to Prague leaves 14 June 2026, fare EUR 90. I change on {day} June 2026 to a flight costing EUR {fare}. What do I pay?")
     assert (body["change_cost"], body["change_fee"]) == (cost, fee) and body["answer"].startswith(f"You pay EUR {cost:.2f}"), body["answer"]
+    assert f"({day} June to 14 June 2026)" in body["rules"][0] and "14 June" not in body["answer"]
 
 
 def test_the_dearer_flight_may_be_told_as_so_much_more():

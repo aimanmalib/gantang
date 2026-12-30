@@ -26,7 +26,7 @@ def bare_code(question, code):
 
 
 def by_schedule(text, today):
-    """{"answer", "fee", "back", "cost", "currency", "kind"} from a fee schedule and the day of the change or cancellation, or None."""
+    """{"answer", "fee", "back", "cost", "currency", "kind", "when"} from a fee schedule and the day of the change or cancellation, or None."""
     kind, tiers = jadualfi.schedule(text)
     if not tiers:
         return None
@@ -41,13 +41,14 @@ def by_schedule(text, today):
     price = shown(tier.money, code) if tier.money is not None else f"{tier.share.normalize():f}% of the fare"
     other = next((t for t in tiers if t is not tier), None)
     act = "change" if kind == "change" else "cancellation"
+    when, said = said, said.split(" (")[0]   # the two dates go into the rules of the reply
     if tier.said.lower().startswith(("otherwise", "after", "there", "any", "later", "closer", "in all")):
         needs = shown(other.money, code) if other.money is not None else f"{other.share.normalize():f}% of the fare"
         why = f"the {act} is {said}, so {price} applies, not the {needs} for {other.said}"
     else:
         sets = f"a fee of {price}" if tier.fee else f"a refund of {price}"
         why = f"the {act} is {said}, and the rule for {tier.said.removesuffix(' before departure').removeprefix('from ')} sets {sets}"
-    out = {"kind": kind, "currency": code, "fee": part if tier.fee else None, "back": None, "cost": None, "fare": fare}
+    out = {"kind": kind, "when": when, "currency": code, "fee": part if tier.fee else None, "back": None, "cost": None, "fare": fare}
     if kind == "change":
         if part is None or not tier.fee:
             return None

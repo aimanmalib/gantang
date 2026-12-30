@@ -137,7 +137,7 @@ def from_rule(ask, today, found):
         back = None if change or held["fee"] is None or held["fare"] is None else held["fee"] < held["fare"]
         return reply(f"{held['answer']}.", method=METHOD, confidence="computed", verdict={True: "refundable", False: "non_refundable", None: "unknown"}[back],
                      fields={"fare": ask.get("fare") or "the fare in the question", "refundable": back, "change_fee": held["fee"] if change else None,
-                             "rules": [f"{held['kind']} fee by days before departure"]},
+                             "rules": [f"{held['kind']} fee by days before departure: {held['when']}"]},
                      currency=held["currency"] or None, fare_amount=held["fare"], refund_amount=held["back"], change_cost=held["cost"],
                      cancellation_fee=None if change else held["fee"], limitations=[taken])
     if kept := tambangkata.by_conditions(ask.question, today):
