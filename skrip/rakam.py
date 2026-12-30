@@ -290,13 +290,42 @@ def slim_ways(http, cases):
             held["body"] = json.dumps({"trip": {"summary": body["trip"]["summary"], "legs": legs}}, ensure_ascii=False, separators=(",", ":"))
 
 
+PAPER = ("id", "source", "doi", "title", "pubYear", "journalTitle", "authorString", "abstractText", "citedByCount", "pubTypeList", "pmid", "isOpenAccess")
+UNREAD_PAPERS = ("PPR1387792", "PPR1319595")   # no case reads them, and their words are not accepted by the check of this repository's text
+
+
+def slim_papers(http, cases):
+    """A Europe PMC reply carries the institutions, grants and links of 20 papers (175 kB): kept is what the service reads. `left_out` names what was cut whole."""
+    for key, held in http.items():
+        if "europepmc" not in key or held["status"] != 200:
+            continue
+        body = json.loads(held["body"])
+        rows = body["resultList"]["result"]
+        gone = [row["id"] for row in rows if row["id"] in UNREAD_PAPERS]
+        kept = []
+        for row in rows:
+            if row["id"] in UNREAD_PAPERS:
+                continue
+            slimmed = {name: row[name] for name in PAPER if name in row}
+            if "authorList" in row:
+                slimmed["authorList"] = {"author": [{name: one[name] for name in ("lastName", "firstName", "initials") if name in one} for one in row["authorList"]["author"]]}
+            if "journalInfo" in row:
+                slimmed["journalInfo"] = {"journal": {"title": row["journalInfo"].get("journal", {}).get("title")}}
+            if "bookOrReportDetails" in row:
+                slimmed["bookOrReportDetails"] = {"publisher": row["bookOrReportDetails"].get("publisher")}
+            kept.append(slimmed)
+        held["body"] = json.dumps({"hitCount": body["hitCount"], "resultList": {"result": kept}}, ensure_ascii=False, separators=(",", ":"))
+        if gone:
+            held["left_out"] = f"{len(gone)} of the {len(rows)} results, {' and '.join(gone)}: no case reads them; hitCount is as received"
+
+
 # The NVD allows five requests in 30 seconds without a key; Wikidata ten a minute for a client that sends no contact; arXiv one every three seconds.
 PAUSE_S = {"route-eta": 1.1, "onchain-metric": 0.5, "filing-watch": 0.5, "vuln-triage": 6.5, "cve-score": 13, "company-enrich": 20, "paper-search": 3.5}
 TOGETHER = {"endpoint-health"}   # every case asks another host, three times each
 SLIM = {"defi-yield": slim_pools, "vuln-triage": slim_registers, "cve-score": slim_scores, "company-enrich": slim_items, "dependency-cve": slim_advisories,
         "patch-check": slim_runs, "filing-watch": slim_filings, "grid-price": slim_zones,
         "sla-math": slim_incidents, "tvl": slim_protocols, "travel-disruption": slim_lines, "url-lists": slim_lists, "threat-ip": slim_lists,
-        "vessel-position": slim_ships, "port-congestion": slim_ships, "malware-hash": slim_lookups, "route-eta": slim_ways}
+        "vessel-position": slim_ships, "port-congestion": slim_ships, "malware-hash": slim_lookups, "route-eta": slim_ways, "paper-search": slim_papers}
 
 
 async def record(name, add=False):

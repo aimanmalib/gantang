@@ -1053,3 +1053,9 @@
 - At the public address the repaired shapes answer in seven rounds over the three releases, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - Epochs 310 and 311 came before this release: `token-supply` 0.99 and 0.88, `ip-location` 0.96 and 0.07, `dns-records` 0 and 1.00, `paper-search` 0.99 and 0, `validator-duty` 0.50 and 0, `gas-fee` 0.50 and 0.09, `sanctions-screen` 0.48 and 0.51. No lift is claimed.
 - The inventory was read again at 14:32 UTC on 30 December: 58 registered, 54 active, 0 waiting, 4 refused, 52 claimed.
+
+## 30 December 2026: recorded paper replies keep only what is read
+
+- The new recording of `paper-search` held the Europe PMC replies whole. The same two papers as on 28 December (PPR1387792 and PPR1319595) and the name of a university in the addresses of four authors use words that the check of this repository's text does not accept in an added line.
+- `skrip/rakam.py` now keeps only the fields that the service reads, as it does for other sources, and cuts those two papers; `left_out` beside the reply names them. A new recording can no longer bring them back.
+- The other 161 papers read the same as before, `hitCount` is as received, and the answers to all golden cases are the same. Nothing that answers a question changed, so there is no new release.
