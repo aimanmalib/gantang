@@ -268,6 +268,52 @@ def goods_named_as_boxes(text):
     return re.sub(rf"\b{re.escape(singular(found[2]))}(?:e?s)?\b", "units", text, flags=re.I), f"{found[1]} {plural(found[2])}".lower()
 
 
+KEPT_BACK = (r"(?:reserved|allocated|committed|earmarked|promised|damaged|broken|spoil(?:ed|t)|faulty|cracked|unusable|defective|quarantined|expired|blocked|set\s+aside"
+             r"|bent|torn|rusty|scratched|chipped|dented|leaking|rejected"
+             r"|spoken\s+for|held\s+(?:back|for)|on\s+hold)")
+GONE = r"(?:sold|shipped|dispatched|sent\s+out|picked|used|lost|stolen|missing|returned|thrown\s+(?:away|out)|discarded|scrapped)"
+BEEN = r"(?:(?:are|were|is|was|went|(?:has|have|had)(?:\s+already)?\s+been)\s+(?:(?:already|now|also|currently)\s+)*)"
+APART = rf"(?:{BEEN}(?:{KEPT_BACK}|{GONE})|{KEPT_BACK})\b(?!\s+(?:\d|(?:{WORD}|one|an?)\b))"   # not "two clients reserved 40"
+BESIDE = r"(?!(?:of|are|were|is|was|has|have|had|went)\b)[a-z-]+\s+"
+ONE_BACK = re.compile(   # "One closed box is reserved", "one valve is damaged"
+    rf"\b(?:(?:one|an?|another|a\s+single)\s+(?=(?:[a-z-]+\s+){{0,2}}?{BOX}\s+{APART})|(?:one|a\s+single)\s+(?=(?:{BESIDE}){{1,3}}?{BEEN}(?:{KEPT_BACK}|{GONE})\b))", re.I)
+SPELLED_BACK = re.compile(   # "two valves are reserved", "reserved: one box"
+    rf"\b({WORD}|one)(?=\s+(?:{BESIDE}){{1,3}}?{APART})|(?<=:\s)({WORD}|one)\b(?=\s+[a-z])", re.I)
+PLAIN_ONE = r"(?!(?:few|lot|couple|number|third|half|quarter|dozen|hundred|thousand)\b)"
+OF_GOODS = re.compile(   # "a lamp is broken", "one bracket was bent", "six tiles chipped"; what is not understood of it is a doubt later
+    rf"(?<!per )(?<!in )\b(?:(an?|another)\s+{PLAIN_ONE}((?:{BESIDE}){{0,2}}?([a-z-]+)\s+)(?={BEEN}(?!not\b)[a-z])|(one|{WORD})\s+((?:{BESIDE}){{0,2}}?([a-z-]+))\b"
+    rf"(?!\s+(?:is|are|was|were|has|have)\s+(?:not|never)\b)(?=[^.?!]*(?:[.!]|$)))", re.I)
+MOVED_END = re.compile(   # "received 30 and sold two"
+    rf"\b({VERB}|delivered|scrapped|lost|added|removed|broke)\s+({WORD}|one)\b(?=\s*(?:[.,;!?]|$)|\s+(?:and|but|more|yesterday|today|on|to|from|this|last|so)\b)", re.I)
+HALF_BOX = re.compile(rf"\bhalf\s+(?:an?\s+)?(?:(?:full|empty|open)\s+)?{BOX}\b|\b{BOX}\s+(?:is\s+|was\s+)?half[\s-]+(?:used|full|empty)\b", re.I)
+BARE = re.compile(rf"\b({WORD}|one)(?=\s+(?:{KEPT_BACK}|on\s+order|in\s+transit|incoming)\b)", re.I)   # "four allocated"
+BEFORE_NOUN = re.compile(rf"\b({N}|{WORD}|one)\s+({KEPT_BACK})\s+((?!(?:and|or|by|for|in|on|at|to|from)\b)[a-z]+)\b", re.I)   # "2 damaged boxes"
+VAGUE = re.compile(rf"\b(?:{WORD}|one|some|several|few|couple|many|most|part|half|both|rest|remainder|others?|last"
+                   rf"|(?:an?|another)\s+(?:[a-z-]+\s+){{0,2}}?(?:{BOX}|unit|piece))\b"
+                   rf"[^\d]{{0,60}}?\b(?:{KEPT_BACK}|{BEEN}{GONE})\b", re.I)
+SETTLED = re.compile(r"\b(?:not|never|no\s+longer|none|how\s+(?:many|much)|what|which)\b|n['’]t\b", re.I)
+
+
+def kept_back(text):
+    """Goods that are kept back, counted in figures and with the noun first: "two damaged boxes" becomes "2 boxes damaged"."""
+    def figure(word):
+        return str(WORDS.get(word.lower(), "1" if word.lower() in ("a", "an", "another") else word))
+    goods = {singular(m[1]) for m in re.finditer(rf"{N}\s+(?:[a-z-]+\s+){{0,2}}?([a-z-]+)\b", text, re.I)}   # what the text counts in figures
+    text = OF_GOODS.sub(lambda m: f"{figure(m[1] or m[4])} {m[2] or m[5]}" if singular(m[3] or m[6]) in goods else m[0], text)
+    text = MOVED_END.sub(lambda m: f"{m[1]} {figure(m[2])}", text)
+    text = BEFORE_NOUN.sub(lambda m: f"{figure(m[1])} {m[3]} {m[2]}", ONE_BACK.sub("1 ", text))
+    text = SPELLED_BACK.sub(lambda m: figure(m[1] or m[2]), text)
+    return text if re.search(rf"\b{BOX}\b", text, re.I) else BARE.sub(lambda m: figure(m[1]), text)   # with boxes about, "one damaged" can be either
+
+
+def uncounted(text):
+    """The statement that some goods are kept back without a figure ("some are reserved"), or None: the free stock then depends on it."""
+    for clause in re.split(r"[;!?]|[,.](?!\d)|\b(?:and|but)\b", text):
+        if (m := VAGUE.search(clause)) and not re.search(r"\d", clause) and not SETTLED.search(clause):
+            return " ".join(m[0].split())
+    return None
+
+
 PER_ONE = r"(?:unit|item|piece|one|pc)"
 COST = re.compile(rf"(?:\b(?:(?:unit|average|standard|purchase)\s+)?(?:cost|price|value|worth|valued)\b(?:\s+(?:per|of|a|each)\s+{PER_ONE})?"
                   rf"\s*(?:is|was|of|at|:|=)?\s*)?(?:(?:at|of|for|worth)\s+)?(?:[$€£]|\b(?:USD|EUR|GBP|MYR|RM)\s?)({NUM})"
@@ -281,7 +327,7 @@ def cost(text):
 
 
 def prepare(text):
-    text = OF_THE.sub(r"\1 ", text)
+    text = kept_back(OF_THE.sub(r"\1 ", text))
     text, goods = goods_named_as_boxes(text)
     question = " ".join(text[a:b] for a, b in sentences(text) if text[a:b].rstrip().endswith("?"))
     wanted = WANTED.search(question)
@@ -297,5 +343,9 @@ def prepare(text):
         named = re.search(rf"\b{re.escape(asked)}(?:\s+(?!{VERBS}\b)[a-z-]+)?", question[wanted.start():], re.I)
         ready.unit = (named[0] if named else asked).lower()   # "how many cordless drills": the answer counts cordless drills
     ready.unit = goods or ready.unit
+    if part := HALF_BOX.search(ready.text):
+        ready.doubts.append(f"how much {part[0]} holds")
+    if vague := uncounted(ready.text):
+        ready.doubts.append(f"how many are meant by \"{vague}\"")
     shares(ready.text, ready)
     return ready

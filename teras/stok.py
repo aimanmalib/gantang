@@ -22,11 +22,13 @@ LABELS = [
         ("target", r"max(?:imum)?(?: stock| level)?|order[- ]up[- ]to(?: level)?|target(?: stock| level)?|par level|capacity"),
         ("reorder_point", r"re-?order(?: point| level| threshold| at| when)?|minimum(?: stock| level)?|min(?: stock| level)?|threshold|rop|replenish\w*(?: point| level)?"),
         ("incoming", r"on order|incoming|inbound|in[- ]transit|on the way|arriving|expected|due in|ordered from|open purchase orders?|on po|to be received"),
-        ("counted", r"physical(?:ly)? count\w*|cycle count\w*|counted|count shows|stock[- ]?take|physical inventory|scan(?:ned)? count"),
+        ("counted", r"physical(?:ly)? count\w*|cycle count\w*|counted|count shows|stock[- ]?take|physical inventory|scan(?:ned)? count"
+                    r"|(?:shelf|actual|manual|floor|hand|bin) count|count (?:is|was|gave|gives|came to|found)"),
         ("system", r"system(?: shows| says| count| record)?|computer|software|ledger|spreadsheet|wms(?: shows| says)?|erp(?: shows| says)?|book(?:ed)? stock"
                    r"|records? shows?|recorded"),
         ("shipped", r"thrown (?:away|out)|discarded|disposed of|orders? (?:of|for) [^.;,]{0,30}?(?:is|was|are|were|has been) (?:shipped|sent|dispatched|filled)"),
-        ("damaged", r"on (?:\w+ )?hold|damaged|broken|spoil(?:ed|t)|faulty|cracked|unusable|defective|quarantined?|expired|unsellable|written off|scrapped|blocked"),
+        ("damaged", r"on (?:\w+ )?hold|damaged|broken|spoil(?:ed|t)|faulty|cracked|unusable|defective|quarantined?|expired|unsellable|written off|scrapped|blocked"
+                    r"|bent|torn|rusty|scratched|chipped|dented|leaking|rejected"),
         ("allocated", r"allocated|reserved|committed|earmarked|set aside|assigned to orders|open orders|back-?orders?|held for|picked for|promised|spoken for"),
         ("needed", r"order (?:for|of)|customer orders|wants?|asks? for|need(?:s|ed)?|require[sd]?|requested|fulfil+|ship an order|to ship"),
         ("shipped", r"(?:delivered|returned|sent back|went back) [^.;,]{0,40}?to (?:the |our |a )?(?:customers?|clients?|suppliers?|vendors?|manufacturers?)"),

@@ -1423,3 +1423,14 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **A private address is "malicious: false"** when the question asks for a threat, because it cannot be a host on the internet. Without that question the field stays empty.
 - **Compensation is decided only by stated facts.** No cause, or one cause of each kind, and the reader gives up. An extraordinary circumstance still has to be proved by the airline, and the reply says so.
 - **Not done:** the system price of Great Britain, notices of NAFDAC, ships outside the northern Baltic, monthly HICP, two DeFi pools side by side, and code with loops.
+
+## D108. A word that is not understood becomes a doubt, not a silence
+
+- **Why.** A second look at the release of D107 found three wrong answers given with full confidence: "Warsaw" was read as a war, a float that equals an integer was called a regression, and "one closed box is reserved" was left out of the sum.
+- **Causes are whole words.** `teras/hakterbang.py` matches a cause as a whole word that the question states. A cause that is denied, weather that is called good, and a place such as "from Storm Lake" do not count. When the airline gives no reason, the answer is yes
+  unless it proves an extraordinary circumstance, because article 5(3) puts the proof on the airline. When no deciding fact is found, the service asks for it.
+- **The delay at the destination counts**, in hours and minutes. With several figures the one beside the arrival is used, and without one the claim is not decided.
+- **Results are compared with `==`**, as Python does it: 3.0 equals 3, and a list does not equal a tuple. A generator has no length here either.
+- **Counts written in words become figures** when they stand beside goods that the question counts. A figure that no label explains was already refused, so a word such as "purple" now gives "cannot tell" instead of the full stock. "Some boxes are reserved" and
+  half a box are named as unclear.
+- **Limit.** The rules were tested with our own questions. Other wordings can still be misread.

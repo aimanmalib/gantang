@@ -1235,3 +1235,14 @@
   the first time, and the reply said so. All 20 services pass the check at the public address.
 - Epoch 321 (questions from 19:10 to 20:14 UTC) is the first whole one for the release of 17:25 UTC, and it shows no lift: of the 16 services of that release that were asked, `document-seal` had 1.00, `product-code` and `text-overlap` 0.50,
   `sanctions-screen` 0.48, and the other 12 scored 0.03 or less. One question for each service is a small sample either way. No epoch has scored the release of 21:19 yet.
+
+## 1 January 2027: three wrong answers repaired, and the kind of fault behind them
+
+- A review asked the release of 21:19 UTC 40 new questions and found three wrong answers at confidence 0.99, all in new readers: `travel-disruption` read "Warsaw" as a war, `test-regression` told a regression where 3.0 stood for 3, and `bin-stock` left out
+  "one closed box is reserved". One test had fixed the second fault as right; it is corrected (decision D108).
+- 129 own questions were asked in five batches, off the host. They showed more of the same kind, also in older parts: "two damaged boxes", "one crate has been sold", "sold two", "one bracket is bent", "the shelf count is 872", minutes of delay, and "Storm Lake".
+  Each is read now or named as unclear.
+- Also repaired: `mail-auth` reads "passed SPF and DKIM for" in that order, `tx-risk` counts a bank account that changed as a warning, `fare-rules` answers what a change costs when that is asked, and a scan banner no longer ends in "and".
+- New tests: `ujian/test_soalan_nod_16.py`. Six golden cases were added, with expected values from `ukur/laluan_kedua_14.py`.
+- 53 faults were put into copies, one at a time. Five were not noticed at first; tests were added, and all 53 are red now.
+- Off the host the gate passed in one run, 9,002 tests with the golden cases; `ujian/test_deploy.py` passed on the host.

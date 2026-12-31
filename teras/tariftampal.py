@@ -2,6 +2,7 @@
 import re
 from typing import NamedTuple
 
+from teras import arah
 from teras.balasan import reply
 
 HEADS = {"baggage": r"(?:checked\s+)?baggage(?:\s+allowance)?|luggage", "changes": r"changes?|rebooking|reissue|date\s+change",
@@ -12,6 +13,11 @@ SIGN = {"$": "USD", "€": "EUR", "£": "GBP"}
 NEVER = re.compile(r"\bnon[- ]?refundable\b|\bnot\s+(?:be\s+)?(?:refundable|refunded|permitted|allowed)\b|\bno\s+refunds?\b", re.I)
 BACK = re.compile(r"(?<!non)(?<!non[- ])(?<!not )(?<!be )\brefundable\b|\brefunds?\s+(?:are\s+|is\s+)?(?:permitted|allowed)\b|\bpermitted\b", re.I)
 LATER = re.compile(r"\bafter\s+(?:departure|travel|the\s+first)\b|\bno[- ]show\b", re.I)
+CHANGE = re.compile(r"\b(?:chang\w+|rebook\w*|reissue\w*|switch\w*|mov(?:e|ing))\b", re.I)
+ASKED = re.compile(r"[^.!?:]+\?")   # the last clause of a question, without the excerpt before it
+RETURN = re.compile(r"\b(?:cancel\w*|refund\w*|money\s+back)\b", re.I)
+PAID = re.compile(rf"\b(?:paid|(?:old|current|original)\s+(?:fare|ticket|price)\s+(?:is|was|of|cost))\s+{MONEY.pattern}")
+NEW = re.compile(rf"\bnew\s+(?:fare|ticket|price|flight)\s+(?:is|of|at|costs?|would\s+be)\s+{re.sub(r'[?]P<[a-z]+>', '', MONEY.pattern)}")
 FREE = re.compile(r"\b(?:free|no\s+(?:fee|charge)|without\s+(?:a\s+)?(?:fee|charge))\b", re.I)
 
 
@@ -27,6 +33,22 @@ class Tariff(NamedTuple):
 def amount(text):
     m = MONEY.search(text)
     return (float(m["sum"].replace(",", "")), m["code"] or SIGN[m["sign"]]) if m else (0.0 if FREE.search(text) else None, None)
+
+
+def for_change(question, rule, fee, code):
+    """The sentence that answers "what does a change cost", or "" when the question asks for something else."""
+    asked = " ".join(ASKED.findall(question))
+    if not CHANGE.search(asked) or RETURN.search(asked):
+        return ""
+    if fee is None:
+        return "No, the fare cannot be changed. " if NEVER.search(rule) else ""
+    paid, new = PAID.search(question), NEW.search(question)
+    coins = {paid["code"] or SIGN[paid["sign"]], new[1] or SIGN[new[2]]} if paid and new else set()
+    if "difference" in rule.lower() and len(coins) == 1 and code in (*coins, None):
+        more = max(float(new[3].replace(",", "")) - float(paid["sum"].replace(",", "")), 0.0)
+        coin = coins.pop()
+        return f"The change costs {coin} {fee + more:,.2f}: the fee of {coin} {fee:,.2f} plus the fare difference of {coin} {more:,.2f}. "
+    return (f"A change costs {code} {fee:,.2f}" if fee else "A change is free of charge") + (", plus the fare difference. " if "difference" in rule.lower() else ". ")
 
 
 def read(question):
@@ -51,7 +73,9 @@ def read(question):
     lead = "Yes, it is refundable before departure" + (f", less a cancellation penalty of {code} {fee:,.2f}" if fee else ", without a penalty" if fee == 0 else "") + (
         ", and not after it" if lost else "") if gives else "No, the fare is non-refundable"
     rest = [f"{title}: {said[name]}." for name, title in (("baggage", "Baggage"), ("changes", "Changes"), ("refund", "Cancellations and refunds")) if name in said]
-    return Tariff(f"{lead}. {' '.join(rest)}", gives, change, fee, code or other, rest)
+    first = for_change(question, said.get("changes", ""), change, other)
+    lead = arah.plain_lead(lead) if first else lead
+    return Tariff(f"{first}{lead}. {' '.join(rest)}", gives, change, fee, code or other, rest)
 
 
 def replied(tariff, method, fare):

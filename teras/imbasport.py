@@ -24,7 +24,7 @@ def read(question):
     """[(port, what runs there, weakness or None)] of the rows of a scan, worst first; [] without rows."""
     out = []
     for port, kind, service, banner in ROW.findall(question):
-        banner = re.split(r"[,;?]|\.(?:\s|$)", " ".join(banner.split()))[0].strip(" .")
+        banner = re.split(r"[,;?]|\.(?:\s|$)", " ".join(banner.split()))[0].strip(" .").removesuffix(" and")
         known = None
         for row in table():
             m = re.search(rf"(?:{row['name']})\D{{0,20}}?(\d+(?:\.\d+)+(?:p\d+|[a-z])?)", banner, re.I)

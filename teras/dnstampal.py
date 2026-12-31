@@ -10,7 +10,9 @@ STATUS = re.compile(r"\"Status\"\s*:\s*(\d{1,2})\b")
 ANSWERS = re.compile(r"\"Answer\"\s*:\s*\[")
 CODES = {0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 5: "REFUSED"}
 SENDER = re.compile(rf"(?:[\"'“‘](?P<shown>[^\"'”’]{{2,40}})[\"'”’]\s*)?<\s*[^\s<>@]+@{NAME}\s*>", re.I)
-PASSED = re.compile(rf"\bSPF\b(?:\s*(?:,|/|and|&)\s*DKIM\b)?(?:\s*(?:,|and|&)\s*DMARC\b)?\s+(?:both\s+|all\s+|checks?\s+)*pass\w*(?:\s+for\s+{NAME})?", re.I)
+CHECKS = r"(?:SPF|DKIM|DMARC)\b(?:\s*(?:,\s*and|,|/|and|&)\s*(?:SPF|DKIM|DMARC)\b){0,2}"
+PASSED = re.compile(rf"\b{CHECKS}\s+(?:both\s+|all\s+|checks?\s+)*pass\w*(?:\s+for\s+{NAME})?"
+                    rf"|(?<!not )(?<!n't )(?<!n’t )(?<!to )\bpass(?:ed|es|ing)?\s+(?:both\s+|all\s+|its\s+|the\s+)*{CHECKS}(?:\s+checks?)?(?:\s+for\s+{NAME})?", re.I)
 LINK = re.compile(rf"\b(?:link|url|button|site|page)\b[^.?!<>]{{0,60}}?\b(?:to|at|is|domain)\b[^.?!<>]{{0,30}}?['\"“]?{NAME}", re.I)
 FORGED = re.compile(r"\b(?:forged|fake|faked|spoofed|inconsistent|suspicious|broken)\s+(?:\w+\s+)?(?:Received|header|path|hop)\w*", re.I)
 

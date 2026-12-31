@@ -68,7 +68,7 @@ def test_two_versions_are_worked_out_for_each_test():
     ("def mean(x): return sum(x) if not x else sum(x) / len(x)", "def mean(x): return sum(x) / len(x)", "mean([]) == 0",
      "Yes, 1 regression: the test passed with the old code and fails with the new one. The test now raises ZeroDivisionError instead of 0.", ["the test"]),
     ("def off(p): return p * 0.8", "def off(p): return p - p // 5", "T1: off(50) == 40 T2: off(50) == 40.0",
-     "Yes, 1 regression: T2 passed with the old code and fails with the new one. T2 now gives 40 instead of 40.0. Fixed: T1.", ["T2"]),
+     "No regression: every test passes with the old code and still passes with the new one.", []),
     ("def big(n): return n > 5", "def big(n): return n >= 5", "T1: big(5) == False T2: big(4) == False T3: big(5) == False",
      "Yes, 2 regressions: T1 and T3 passed with the old code and fail with the new one.", ["T1", "T3"]),
     ("def low(s): return s.upper()", "def low(s): return s.title()", "T1: low('ab') == 'ab'", "No regression: no test passed with the old code. Failing before and after: "

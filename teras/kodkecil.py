@@ -16,10 +16,11 @@ COMPARED = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt, as
             ast.Is: operator.is_, ast.IsNot: operator.is_not, ast.In: lambda a, b: a in b, ast.NotIn: lambda a, b: a not in b}
 UNARY = {ast.USub: operator.neg, ast.UAdd: operator.pos, ast.Not: operator.not_}
 CALLS = {"len": len, "sum": sum, "min": min, "max": max, "sorted": sorted, "abs": abs, "int": int, "str": str, "float": float, "bool": bool, "list": list,
-         "tuple": tuple, "set": set, "round": round, "reversed": lambda x: list(reversed(x)), "any": any, "all": all}
+         "tuple": tuple, "set": set, "round": round, "reversed": reversed, "any": any, "all": all}
 METHODS = {(str, name) for name in ("upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "startswith", "endswith", "title", "isdigit", "count", "find")} | {
     (list, "count"), (list, "index"), (dict, "get"), (tuple, "count")}
 MOST_CODE, MOST_STEPS, MOST_SIZE, MOST_TESTS = 600, 3000, 2000, 12
+PLAIN = (bool, int, float, str, list, tuple, set, dict, type(None))
 RAISED = (TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, AttributeError)
 
 
@@ -161,7 +162,8 @@ class Reader:
             case ast.GeneratorExp() | ast.ListComp() if len(node.generators) == 1 and isinstance(node.generators[0].target, ast.Name):
                 loop = node.generators[0]
                 rows = (names | {loop.target.id: one} for one in self.value(loop.iter, names))
-                return [self.value(node.elt, row) for row in rows if all(self.value(test, row) for test in loop.ifs)]
+                made = (self.value(node.elt, row) for row in rows if all(self.value(test, row) for test in loop.ifs))
+                return made if isinstance(node, ast.GeneratorExp) else list(made)   # a generator has no length and equals no list
             case ast.Call() if not node.keywords:
                 given = [self.value(one, names) for one in node.args]
                 if isinstance(node.func, ast.Name) and node.func.id in CALLS and node.func.id not in names:
@@ -183,6 +185,8 @@ def outcome(function, call):
         value = reader.call(given)
     except RAISED as error:
         return f"raises {type(error).__name__}", None, False
+    if not isinstance(value, PLAIN):
+        raise NotRead   # a generator, or a function that is not called
     return repr(value), value, True
 
 
@@ -221,7 +225,7 @@ def read(question):
         cases = text[start.start() if start[0].upper().startswith("T1") else start.end():]
         for name, call, wanted in tested(cases):
             old, new = (outcome(trees[side][0], call) for side in ("old", "new"))
-            good = [ran and value == wanted and type(value) is type(wanted) for _, value, ran in (old, new)]
+            good = [ran and bool(value == wanted) for _, value, ran in (old, new)]
             rows.append(Row(name, *good, new[0], repr(wanted)))
         return rows or None
     except (NotRead, SyntaxError, RecursionError, MemoryError, OverflowError, *RAISED):
