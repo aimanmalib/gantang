@@ -111,7 +111,11 @@ def test_no_words_for_wind_are_left_among_the_missing_ones():
 @pytest.mark.parametrize("question, size", [
     ("How much slippage for selling 250,000 USDC?", (Decimal(250000), 0, False)), ("Slippage on 1.5 million USDC?", (Decimal(1500000), 0, False)),
     ("What does buying 10 ETH cost?", (Decimal(10), 1, True)), ("Swap 20 WETH to USDC", (Decimal(20), 1, False)),
-    ("How deep is it at block 24000000?", None), ("Swap 20 WETH, then 30 WETH", None), ("The pool holds 20 WETH", None), ("Swap 0 WETH", None), ("Swap 5 WBTC", None)])
+    ("How deep is it at block 24000000?", None), ("Swap 20 WETH, then 30 WETH", None), ("The pool holds 20 WETH", None), ("Swap 0 WETH", None),
+    ("What would 25 WETH fetch in the V3 pool?", (Decimal(25), 1, False)), ("How many USDC for 12 ETH?", (Decimal(12), 1, False)),
+    ("What do I pay for 3 WETH?", (Decimal(3), 1, True)), ("What would 40 ETH give in USDC?", (Decimal(40), 1, False)),
+    ("Exchange 2 WETH for USDC", (Decimal(2), 1, False)), ("Convert 5,000 USDC to WETH", (Decimal(5000), 0, False)), ("Quote 7 WETH", (Decimal(7), 1, False)),
+    ("Can I get its depth? Is it above 10 million USDC?", None), ("Does it hold 20 WETH, and can I swap there?", None), ("Swap 5 WBTC", None)])
 def test_the_trade_a_question_names(question, size):
     assert tukaran.size_in(question, ["USDC", "WETH"]) == size
 
