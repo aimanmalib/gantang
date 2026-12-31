@@ -1123,3 +1123,5 @@
   12 of 12 pass. In `po-check` a closing sentence about a total nobody asked for cost 8 points; 13 of 14 pass. `tvl` passes 12 of 12, `vuln-triage` 11 of 12, `patch-check` 15 of 15, `depth-slippage` 11 of 12.
 - Off the host the gate passed in three parts (2,532, 2,034 and 1,543 tests), the golden cases passed in a run of their own, and `ujian/test_deploy.py` passed on the host.
 - Released as `4e093e7c981c` at 02:46 UTC on 31 December. One of my questions at the public address, "What would 25 WETH fetch", was still answered with the depth of the pool only: the reader knew too few words for a trade. It was widened and released again.
+- Released again as `f8c3a136698b` at 02:58 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all six services.
+- No epoch has scored this release yet, so nothing is said about its effect.

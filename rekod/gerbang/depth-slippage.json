@@ -1,26 +1,26 @@
 {
  "service": "depth-slippage",
  "passed": true,
- "checked_at": "2026-12-26T23:52:29Z",
- "release": "a61798776af4",
+ "checked_at": "2026-12-31T03:01:38Z",
+ "release": "f8c3a136698b",
  "version": "1.3.0",
  "register": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/depth-slippage-v2.yaml",
-  "sha256": "0x3c34acc727a87946f8588e4812b84a4aef5225d3f947eb672c802048f9cae247"
+  "url": "https://gantang.aimanmalib.com/yaml/depth-slippage-v3.yaml",
+  "sha256": "0x7ae8752a47e6e4e96ac8623a789c62e1dbf586c95b15a1dad85987a91eecae7d"
  },
  "golden": {
-  "cases": 14,
-  "edge": 5,
-  "correct": 14
+  "cases": 16,
+  "edge": 6,
+  "correct": 16
  },
  "judge": {
-  "record": "2026-12-26.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
-    "judge": "adapter 948",
-    "cases": 10,
-    "passed": 9
+    "judge": "adapter 2515",
+    "cases": 12,
+    "passed": 11
    }
   ]
  },
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.53,
-  "max_s": 2.2,
+  "p95_s": 1.4,
+  "max_s": 2.5,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
