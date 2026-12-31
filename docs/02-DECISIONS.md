@@ -1369,3 +1369,9 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Days apart.** `weather` gives each past day named and leaves out the days between. `storm-alert` judges the first day and says so. A stretch that crosses today is a forecast from now on, not a record.
 - **The real-time CAISO price is not fetched beside the day-ahead one.** The operator accepts one request in about five seconds, and two would pass the time limit of the service. The reply gives the day-ahead price and says that the other one is missing.
 - **A fault that was there before:** `hashprice` read "fees of 0.037 BTC per block" as the whole block reward. Amounts of fees and of the reward are now told apart.
+
+## D103. A row of more numbers than a month has days names no days, and tests do not read the machine they run on
+
+- **Rows of days.** The reader of "9, 10 and 11 October" walked a long row to its end from each of its numbers: 8,000 characters of "1, 1, 1," cost `weather` and `storm-alert` 1.5 to 1.9 seconds of processor time, over the limit of 1.5 on a busy host. A row is now read up to 31 numbers.
+- **What changes in the answers.** More than 31 numbers in front of a month are refused whole. Before, impossible days in such a row ("30, 31, 32, 33 October") were skipped and the rest was answered. Shorter rows are read as before.
+- **The stop switch.** The registration tests looked at the owner's real stop file, so they were red on a machine where outgoing actions had been stopped. Every test now has a stop file of its own, and no test can write to the owner's list of refusals. The switch itself is unchanged: a test holds that the configured file stops a registration and a bond.

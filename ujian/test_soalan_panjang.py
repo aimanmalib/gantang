@@ -3,11 +3,12 @@
 Kept apart from the reply contract (test_kontrak.py) because it is by far the slowest check; the full gate runs both.
 """
 import asyncio
+import datetime as dt
 
 import pytest
 
 from app import outline, run
-from teras import anakpanah, balasan, katalog, pembawa, telemetri
+from teras import anakpanah, balasan, julathari, katalog, pembawa, telemetri
 from teras.tetapan import limits
 from ujian import pantas
 from ukur.rakaman import Replay
@@ -54,10 +55,24 @@ def test_a_carrier_whose_name_starts_with_a_small_letter_or_a_figure_is_read():
 
 
 @pytest.mark.parametrize("read, part, most", [(anakpanah.read, "a.", 0.4), (lambda text: list(telemetri.LISTED.finditer(text)), "A" * 200 + " ", 1.2),
-                                              (pembawa.of_carrier, "A" * 1000 + " ", 0.3)])
+                                              (pembawa.of_carrier, "A" * 1000 + " ", 0.3),
+                                              (lambda text: julathari.read(text, dt.date(2026, 12, 31)), "1, ", 0.5)])
 def test_names_are_not_searched_again_for_every_letter(read, part, most):
     """Straight at the reader and with a lower limit: through the service a fast machine hid what a slow one refused."""
     pantas.within(most, read, pantas.filled(part))
+
+
+@pytest.mark.parametrize("last, count", [(30, 30), (31, 31), (32, None), (60, None)])
+def test_a_row_of_days_is_read_up_to_a_whole_month_and_refused_beyond(last, count):
+    """A row with too many days is refused whole; its last days alone are not an answer."""
+    row = ", ".join(str(day) for day in [1] * (last - 31) + list(range(1, min(last, 31) + 1)))
+    days = julathari.read(f"Rain in Oslo on {row} January 2026?", dt.date(2026, 12, 31))
+    assert (len(days) if days else None) == count
+    if count is None:
+        for row in ("1, " * 5 + ", ".join(str(day) for day in range(4, 36)), ", ".join(str(day) for day in range(1, 32)) + ", 31",
+                    "1, " * 9 + "1-1, " + ", ".join(str(day) for day in range(4, 32))):   # numbers that are no days hide nothing
+            assert julathari.read(f"Rain in Oslo on {row} January and 3 February 2026?", dt.date(2026, 12, 31)) is None
+            assert julathari.read(f"Rain in Oslo on {row} January 2026?", dt.date(2026, 12, 31)) is None
 
 
 def test_the_outline_for_the_log_is_quick_too():

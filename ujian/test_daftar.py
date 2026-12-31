@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from teras import daftar, kitar, yaml_jana
+from teras import daftar, kitar, pintu, yaml_jana
 from teras.rantai import SEPOLIA, Cast, Refused
 from teras.tetapan import registration
 
@@ -117,6 +117,33 @@ def test_a_second_run_does_not_register_again(world):
     assert go() == ("unchanged", 500)
     assert len(chain.registers()) == 1
     assert records.registered() == {"fx-midrate": 500}
+
+
+def stop_in_home(home, monkeypatch):
+    """The stop file at its configured place, under a home folder of the test's own."""
+    monkeypatch.setenv("HOME", str(home))
+    path = Path(CFG["stop_file"]).expanduser()
+    assert home in path.parents
+    path.parent.mkdir(parents=True)
+    path.touch()
+
+
+def test_the_suite_does_not_read_the_stop_file_of_the_machine(world, tmp_path, monkeypatch):
+    chain, _records, go = world
+    stop_in_home(tmp_path / "home", monkeypatch)
+    assert go() == ("registered", 500) and len(chain.registers()) == 1
+
+
+def test_the_configured_stop_file_stops_a_registration_and_a_bond(world, tmp_path, monkeypatch):
+    chain, records, go = world
+    stop_in_home(tmp_path / "home", monkeypatch)
+    monkeypatch.delenv("PERANAN_HENTI", raising=False)
+    with pytest.raises(pintu.Stopped):
+        go()
+    chain.balance = chain.allowance = 0
+    with pytest.raises(pintu.Stopped):
+        go()
+    assert chain.sends == [] and records.lines() == []
 
 
 def test_the_intent_line_is_written_before_the_transaction(world, tmp_path):

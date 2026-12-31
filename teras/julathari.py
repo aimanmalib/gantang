@@ -7,26 +7,36 @@ from teras.tarikh import DATE, MON, dates
 DAY = r"\d{1,2}(?:st|nd|rd|th)?"
 TO = r"\s*(?:,\s*and\b|-|–|—|\bto\b|\buntil\b|\bthrough\b|\btill\b|\band\b|&|,)\s*"
 ROW = rf"(?P<row>{DAY}(?:{TO}{DAY})+)"
-BEFORE = re.compile(rf"(?<![\w.,:-]){ROW}\s+(?:of\s+)?{MON}(?!\w)(?P<year>,?\s+\d{{4}}\b)?")   # "9 to 12 October 2025", "20, 21 and 22 December 2026"
+MOST = 31
+# "9 to 12 October 2025", "20, 21 and 22 December 2026". At most MOST days, so that a long list is not walked to its
+# end from each of its days; `spread` refuses such a list.
+BEFORE = re.compile(rf"(?<![\w.,:-])(?P<row>{DAY}(?:{TO}{DAY}){{1,{MOST - 1}}})\s+(?:of\s+)?{MON}(?!\w)(?P<year>,?\s+\d{{4}}\b)?")
+RUN = re.compile(rf"(?<!\w){DAY}(?:{TO}{DAY})*+")
+MONTH_NEXT = re.compile(rf"\s+(?:of\s+)?{MON}(?!\w)")
 AFTER = re.compile(rf"\b{MON}\s+{ROW}\b(?!\s*(?:{MON}|:|\d))(?:(?P<year>,?\s+\d{{4}}\b)|(?=\s*(?:[.,;?!)]|$|(?:in|for|at|and|or|UTC)\b)))")   # "October 9-12, 2025"
 YEAR = re.compile(r"\s*,?\s*((?:19|20)\d\d)\b")
 LINKED = re.compile(r"\W*(?:to|until|through|till|and|up\s+to)?\W*(?:on\s+)?(?:the\s+)?", re.I)
 STRETCH = re.compile(r"(?:-|–|—|\bto\b|\buntil\b|\bthrough\b|\btill\b)", re.I)
 BETWEEN = re.compile(r"\bbetween\s*$", re.I)
-MOST = 31
 
 
 def spread(text):
-    """The text with the month and the year behind every day of a short form: "9 to 12 October 2025" becomes "9 October 2025 to 12 October 2025"."""
+    """The text with the month and the year behind every day of a short form: "9 to 12 October 2025" becomes "9 October 2025 to 12 October 2025".
+    None when a row in front of a month has more numbers than a month has days."""
     def full(m):
         month = next(part for part in m.groups() if part and part.isalpha() and part != m["row"])
         return re.sub(DAY, lambda day: f" {re.match(r'[0-9]+', day[0])[0]} {month}{(m['year'] or '').replace(',', '')} ", m["row"]).strip()
-    return BEFORE.sub(full, AFTER.sub(full, text))
+    text = AFTER.sub(full, text)
+    if any(MONTH_NEXT.match(text, m.end()) and len(re.findall(DAY, m[0])) > MOST for m in RUN.finditer(text)):
+        return None
+    return BEFORE.sub(full, text)
 
 
 def read(text, today):
     """[days] in order when the text names two or more days beside each other, as a list or a stretch; else None. A day without a year takes the year of the next one."""
     text = spread(text)
+    if text is None:
+        return None
     found = dates(text, today)
     if not 2 <= len(found) <= MOST:
         return None

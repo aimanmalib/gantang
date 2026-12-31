@@ -1169,3 +1169,11 @@
   The adapter of `invoice-match` changed during the day; both judges scored the new answers, 18 and 20 of 20.
 - Released as `5d9142ac2a48` at 10:54 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - No epoch has scored this release yet, so nothing is said about its effect.
+
+## 31 December 2026: long rows of days, and tests that keep to themselves
+
+- The gate was red on the host after `9698f5b`: a registration test found the owner's stop switch on and refused to send, as the code should. With the switch on, 16 tests of `ujian/test_daftar.py` were red. `ujian/conftest.py` now gives every test its own stop file; the decision is D103.
+- The next check would have been red as well: "1, 1, 1," held `storm-alert` for 1.60 seconds at best on the host, limit 1.5. The pattern came with the thirteen services of today. Over all services the slowest long text now takes 0.44 seconds off the host.
+- The old and the new reader were asked the same 40,000 generated texts. They differ in 540, all of them rows of more than 31 numbers that are refused now. A first repair answered some of those from the end of the row; the comparison found that, and a test holds it.
+- Eight faults were put into copies, one at a time, four for the stop switch and four for the rows, and all eight turned the tests red.
+- Off the host the gate passed with a stop in force; `ujian/test_deploy.py` passed on the host.
