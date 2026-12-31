@@ -118,7 +118,8 @@ def test_threat_ip_asks_only_lists_that_hold_the_kind_of_address():
 def test_threat_ip_without_a_public_address(text, verdict):
     client = Typed(CLEAN)
     body = ask("threat-ip", text, client)
-    assert body["verdict"] == verdict and client.asked == [] and body.get("malicious") is None
+    assert body["verdict"] == verdict and client.asked == []
+    assert body.get("malicious") is (False if verdict == "not_public" else None)   # asked about a threat, a private address is told as no internet host
 
 
 @pytest.mark.parametrize(("body", "line", "held"), [(b"a.example\nb.example\n", b"b.example", True), (b"xa.example\n", b"a.example", False),

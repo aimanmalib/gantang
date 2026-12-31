@@ -11,7 +11,7 @@ from teras.tarikh import DATE
 NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 N = rf"(?<![\w.,-])(?:{NUM})(?![\w%]|[.,]\d)"
 BOX = (r"(?:(?:case|pallet|carton|pack|crate|tote|bag|sack|tray|bundle|roll|reel|drum|barrel|skid|packet|sleeve|bale|keg)s?|box(?:es)?)")
-EXTRA = r"(?:(?:full|whole|more|further|mixed|sealed|unopened|complete)\s+)"
+EXTRA = r"(?:(?:full|whole|more|further|mixed|sealed|closed|unopened|complete)\s+)"
 LOOSE = r"(?:loose|single|individual|odd|separate|unpacked)"
 WORD = "|".join(word for word, value in WORDS.items() if value > 1)
 EVENT = r"(?:deliver(?:y|ies)|shipments?|batch(?:es)?|loads?|consignments?|transfers?)"

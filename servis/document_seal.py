@@ -6,7 +6,7 @@ import re
 
 import httpx
 
-from teras import kodmac, meterai, patahbaris, petunjuk, sirisijil, tarikbalik, tarikh
+from teras import kodmac, meterai, patahbaris, petikdoi, petunjuk, sirisijil, tarikbalik, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.pagar import Blocked
@@ -165,6 +165,17 @@ def reported(text, rule):
             [meterai.Check("reported finding", s.good, s.text) for s in signs])
 
 
+async def of_citation(client, doi, title, before):
+    """The reply for a citation with a DOI: the registration agency's record decides."""
+    paper, held = await petikdoi.record(client, doi)
+    genuine, told = petikdoi.told(doi, title, before, paper)
+    return reply(told, method=METHOD, confidence="partial" if genuine is None else "single", evidence=[held.evidence()],
+                 fields={"document": doi, "authentic": genuine, "verdict": {True: "Likely authentic", False: "Likely "
+                     r"forged", None: "Inconclusive"}[genuine]}, checks=[], certificates=[],
+                 limitations=["Crossref registers most journals; other agencies (DataCite, mEDRA) hold DOIs that it does not.", "A genuine citation says nothing about "
+                     r"whether the work is right."])
+
+
 async def answer(ask, client):
     given, question = ask.get("document"), ask.question
     text = "\n".join(part for part in (given, question) if part)
@@ -172,6 +183,8 @@ async def answer(ask, client):
         return missing(["the document (its text or a link, with a hash, signature or certificate to check it against)"], EXAMPLE, METHOD)
     if (held := kodmac.read(question)) and (told := from_mac(ask, held)):
         return told
+    if (cited := petikdoi.read(text)) and not meterai.HEX.search(meterai.PEM.sub(" ", text).replace(cited[0], " ")) and not meterai.JWS.search(text):
+        return await of_citation(client, *cited)
     found, evidence, checks, notes = meterai.pems(text), [], [], []
     key, content, link = meterai.public_key(found, text), meterai.content_of(text), LINK.search(meterai.PEM.sub(" ", text))
     if content is None and not link:

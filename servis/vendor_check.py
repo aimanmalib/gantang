@@ -4,7 +4,7 @@ import itertools
 import re
 import time
 
-from teras import pakejvendor, sekatan, syarikat, tapisan
+from teras import cukaias, pakejvendor, sekatan, syarikat, tapisan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import services
@@ -101,9 +101,23 @@ def from_packet(told):
                               "A number that is written correctly can still be unregistered."])
 
 
+async def by_employer_number(ask, client, ein, cik):
+    """The reply for a US tax ID: the SEC's record of the company holds its employer number."""
+    held = await client.fetch("edgar", path=f"/CIK{cik}.json", empty=404)
+    if not held.body.startswith(b"{"):
+        return missing([f"a CIK number that the SEC knows ({int(cik)} is not one)"], EXAMPLE, METHOD)
+    record = held.json()
+    good, text = cukaias.told(ein, record, vendor_of(ask), cik)
+    return reply(text, verdict={True: "valid", False: "invalid", None: "not_checked"}[good], method=METHOD, confidence="single" if good is not None else "partial",
+                 fields={"vendor": vendor_of(ask) or record.get("name"), "vat_number": ein, "valid": good, "registered_name": record.get("name"), "registered_address": None},
+                 evidence=[held.evidence()], limitations=["A US employer number is no VAT number: VIES was not asked.", "The SEC holds only companies that report to it."])
+
+
 async def answer(ask, client):
     if told := pakejvendor.read(ask.question, client.now().date()):
         return from_packet(told)
+    if asked := cukaias.read(ask.question):
+        return await by_employer_number(ask, client, *asked)
     rule = ask.options
     found = vat_of(f"{ask.get('vat_number').upper()} {ask.question}", rule)
     vendor = vendor_of(ask)

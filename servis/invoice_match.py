@@ -5,7 +5,7 @@ All arithmetic is decimal and uses only the figures in the question.
 import re
 from decimal import Decimal
 
-from teras import arah, duamatawang, invoisbaris, invoisberat, invoisbutir, invoiskata, invoispesanan, invoisringkas, terimabertahap
+from teras import arah, duamatawang, invoisbaris, invoisberat, invoisbutir, invoiskata, invoispesanan, invoisringkas, terimabertahap, tukarmata
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 from teras.struktur import hinges, repeated_goods, unmatched
@@ -131,6 +131,8 @@ async def answer(ask, client):
     text = ask.text()
     if ask.question and not any(char.isdigit() for char in ask.question):
         text = ". ".join([ask.question, *ask.params.values()])
+    if fx := tukarmata.read(ask.question):
+        return finish(fx.text, True, fx.loss, [], fx.code, booked_amount=fx.booked, paid_amount=fx.paid, fx_loss=fx.loss)
     lines, total, code = invoispesanan.read(ask.question)
     if lines:
         good, over, told = invoispesanan.told(lines, total, code)

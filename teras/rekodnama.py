@@ -12,8 +12,18 @@ SHOWS = re.compile(r"\W*(?:what|which|how|who|where|list|look\s*up|show|give|tel
 FIRST = re.compile(r"\b(?:priorit\w+|prefer\w+|primary|tried first|first)\b", re.I)
 
 
+ADDRESS = re.compile(r"\bA\b(?!\s+[a-z]*(?:check|list|quick)\b)|\bIP\b|\bipv4\b|\baddress(?:es)?\b|\bresolves?\b", re.I)
+OTHERWISE = {"NS": re.compile(r"\b(?:what|which|list|show|give|name|and|or|,)\s+(?:(?:are|the|its|authoritative|current|public)\s+)*name\s?servers\b|\bNS\b", re.I),
+             "MX": re.compile(r"\bmail\s+(?:exchangers?|servers?|hosts?|records?)\b|\bMX\b", re.I), "CAA": re.compile(r"\bCAA\b", re.I),
+             "TXT": re.compile(r"\bTXT\b|\bSPF\b"), "AAAA": re.compile(r"\bAAAA\b"), "CNAME": re.compile(r"\bCNAME\b"), "SOA": re.compile(r"\bSOA\b")}
+
+
 def types(asked, text):
-    """The type sent, then the others the question calls records ("the A and AAAA records")."""
+    """The type sent, then the others the question calls records ("the A and AAAA records"). A question that names other kinds and no address is not about the A
+    record that was sent with it as the usual type."""
+    plain = re.sub(r"\b[Aa]\b(?=\s+(?!(?:records?|and|or)\b)\w)", " ", text)
+    if asked == "A" and not ADDRESS.search(plain) and (told := sorted((m.start(), kind) for kind, form in OTHERWISE.items() if (m := form.search(text)))):
+        return [kind for _, kind in told]
     return list(dict.fromkeys([asked, *NAMED.findall(text)]))
 
 

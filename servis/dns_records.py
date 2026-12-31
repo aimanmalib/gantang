@@ -15,7 +15,7 @@ METHOD = ("The name is asked at the zone's own name servers and at two public re
 WHY_DISTINCT = "Asks the authoritative servers directly and compares them with two resolvers, so a stale cache or a failed DNSSEC check is visible."
 EXAMPLE = "Does example.com have an MX record?"
 TYPES = ("AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA", "SRV", "PTR", "DS", "A")
-WORDS = {"MX": r"mail (?:server|exchanger?|host)s?", "NS": r"name ?servers?", "TXT": r"spf|dmarc|dkim|text records?", "AAAA": r"ipv6",
+WORDS = {"MX": r"mail (?:server|exchanger?|host|record)s?", "NS": r"name ?servers?", "TXT": r"spf|dmarc|dkim|text records?", "AAAA": r"ipv6",
          "CAA": r"certificat\w+ authorit\w+", "SOA": r"start of authority", "CNAME": r"canonical name|alias", "PTR": r"reverse (?:dns|lookup)",
          "DS": r"dnssec|delegation signer", "A": r"ipv4|ip address(?:es)?"}
 IP = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|(?=[0-9a-f:]*:[0-9a-f]*:)[0-9a-f:]{3,39})(?![\w:]|\.\d)", re.I)

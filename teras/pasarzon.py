@@ -14,6 +14,8 @@ LOW = r"cheapest|lowest(?:[- ]priced)?|least\s+expensive"
 HIGH = r"dearest|priciest|(?:most|highest)[- ](?:expensive|priced)|highest"
 STRETCH = re.compile(rf"\b(?:(?P<low>{LOW})|(?P<high>{HIGH}))\b[^.?!\d]{{0,40}}?(?:\b(?P<count>\d{{1,2}}|{'|'.join(COUNT)})[- ]?(?:consecutive\s+|straight\s+)?(?:hours?|h)\b"
                      r"|\b(?P<single>hour(?:ly)?)\b)", re.I)
+EXTREME = re.compile(rf"\b(?:(?P<low>{LOW}|minimum)|(?P<high>{HIGH}|maximum))\b\s+(?:(?:day[- ]ahead|spot|power|electricity|wholesale|quarter[- "
+    r"]hour(?:ly)?)\s+)*(?P<single>prices?)\b", re.I)
 CLOCK = r"(\d{1,2})(?::(\d\d))?\s*(am|pm|a\.m\.|p\.m\.)?"
 SWAPPED = re.compile(rf"\b(?P<count>\d{{1,2}}|{'|'.join(COUNT)})\s+(?:(?:consecutive|straight|successive)\s+hours|hours\s+(?:in\s+a\s+row|running))\b"
                      rf"[^.?!\d]{{0,30}}?\b(?:(?P<low>{LOW})|(?P<high>{HIGH}))\b", re.I)
@@ -112,8 +114,9 @@ async def several(client, read, area, label, place, question, given, zone):
     if day is None or DAYS.search(question):
         return None
     window = between(question, day) if MEAN.search(question) else None
+    priced = None if run or window else EXTREME.search(question)   # "the lowest price of the day": no hour is named
     timed = bool(re.search(r"\b\d{1,2}:\d\d\b|\b\d{1,2}\s*[ap]\.?m\b|\bhour[- ]ending\b|\b\d{1,2}\s*(?:to|-|–)\s*\d{1,2}\s*h\b", question, re.I))
-    if not (run or window or (WHOLE_DAY.search(question) and not timed)):
+    if not (run or window or priced and not timed or (WHOLE_DAY.search(question) and not timed)):
         return None
     table, reading = await read(client, area, day)
     hours = by_hour(table, day)
@@ -130,6 +133,8 @@ async def several(client, read, area, label, place, question, given, zone):
         value = sum(prices) / len(prices)
         text = f"average day-ahead price for {label} from {clock(first, zone)} to {clock(last, zone)} {place} time on {day:%Y-%m-%d} was {euros(value)} per MWh"
         return Told(text, value, first, reading, notes, {"interval_end": last.isoformat(), "lowest": min(prices), "highest": max(prices)})
+    if priced and not timed:
+        return extreme(priced, table, hours, day, (label, place), zone, reading, notes, mean)
     if run:
         size = 1 if run.groupdict().get("single") else COUNT.get(run["count"].lower()) or int(run["count"])
         starts = [at for at in hours if all(at + HOUR * step in hours for step in range(size))]
@@ -144,6 +149,21 @@ async def several(client, read, area, label, place, question, given, zone):
         return Told(text + (" on average" if size > 1 else ""), means[at], at, reading, notes, {"interval_end": end.isoformat(), "day_average": round(mean, 2)})
     text = f"average day-ahead price for {label} on {day:%Y-%m-%d} was {euros(mean)} per MWh"
     return Told(text, mean, day, reading, notes, {"lowest_hour": round(min(hours.values()), 2), "highest_hour": round(max(hours.values()), 2)})
+
+
+def extreme(priced, table, hours, day, names, zone, reading, notes, mean):
+    """The lowest or the highest price of the day: of its quarter hours where the market has them, and of the whole hour beside it."""
+    (label, place), pick, word = names, *((min, "lowest") if priced["low"] else (max, "highest"))
+    prices = {at: price for at, price in table.items() if at.astimezone(zone).date() == day.date()}
+    at, hour = pick(sorted(prices), key=prices.get), pick(hours, key=hours.get)
+    step = dt.timedelta(minutes=15) if len(prices) > len(hours) else HOUR
+    text = f"{word} day-ahead price for {label} on {day:%Y-%m-%d} was {euros(prices[at])} per MWh, from {clock(at, zone)} to {clock(at + step, zone)} {place} time"
+    alike = sum(price == prices[at] for price in prices.values())
+    text += f" (the first of {alike} intervals at that price)" if alike > 1 else ""
+    if step < HOUR:
+        text += (f"; the {'cheapest' if priced['low'] else 'most expensive'} whole hour was {clock(hour, zone)} to {clock(hour + HOUR, zone)}, at {euros(hours[hour])} on "
+            f"average")
+    return Told(text, prices[at], at, reading, notes, {"interval_end": (at + step).isoformat(), "day_average": round(mean, 2)})
 
 
 async def one(client, area, start, question):

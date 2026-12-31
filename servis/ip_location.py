@@ -8,7 +8,7 @@ from functools import cache
 
 import maxminddb
 
-from teras import syarikat
+from teras import rekodtampal, syarikat
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -185,6 +185,13 @@ async def answer(ask, client):
         text += f" Only the first address was looked up; not looked up: {', '.join(left)}."
     if WHY_ANYCAST.search(ask.question):
         text = f"{ANYCAST}{text}"
+    if held := rekodtampal.read(ask.question, str(address)):   # the record that the question brings is the one it asks about
+        same = held.held["city"] == spot.get("city")
+        confidence = "agreed" if same else "differs"
+        text = f"{rekodtampal.told(held, address)} {'The DB-IP file agrees.' if same else f'The DB-IP file puts it in {where}.' if where else ''}".rstrip()
+        text += f" It belongs to {net['operator'] or 'an unnamed network'} (AS{net['asn']})." if net else ""
+        spot |= {key: held.held[key] for key in ("country", "city", "region", "latitude", "longitude")}
+        where = where or spot["city"]
     return reply(text, verdict="located" if where else "registered_only", method=METHOD, confidence=confidence, evidence=evidence,
                  fields={"ip": str(address), "country": country, "city": spot.get("city"), "latitude": spot.get("latitude"), "longitude": spot.get("longitude"),
                          "isp": net.get("operator")}, country_code=spot.get("country_code"), region=spot.get("region"), asn=net.get("asn"),

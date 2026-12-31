@@ -14,6 +14,7 @@ SHARE = re.compile(r"(\d{1,3}(?:\.\d+)?)\s?%\s*(?:AbuseIPDB\s+|abuse\s+|maliciou
                    r"|\b(?:confidence|score)(?:\s+of\s+abuse|\s+score)?\s*(?:of|is|:|=)?\s*(\d{1,3}(?:\.\d+)?)\s?(?:%|/\s?100)", re.I)
 HITS = re.compile(r"\b(\d[\d,]*|no|zero)\s+((?:[\w/-]+\s+){0,3}?(?:hits?|attempts?|reports?|attacks?|scans?|detections?|probes?|failed\s+logins?|requests?|engines?"
                   r"|vendors?|blocklists?))\b", re.I)
+LISTED = re.compile(r"(?<!not )(?<!never )\blisted\s+(?:on|in|by)\s+(?:the\s+)?((?!no\b|none\b)[A-Z][\w.-]*(?:\s+[A-Z][\w.-]*){0,3})")
 CLAIM = re.compile(r"\b(?:conclusion\s+under\s+review|proposed\s+conclusion|proposition|conclusion|claim|statement|assertion"
                    r"|inference)\s*:\s*(.{15,400}?)(?:(?<=[a-z\d)])\.(?=\s|$)|$)", re.I | re.S)
 SOURCE = re.compile(r"\b(?:CERTFR-\d{4}-[A-Z]{3}-\d+|AA\d{2}-\d{3}[A-Z]|[A-Z]{2}\d{2}-\d{3}[A-Z]?)\b")
@@ -57,11 +58,12 @@ def by_telemetry(question, address):
         return f"{words[kind]}. {address} is {'a private address (RFC 1918)' if kind == 'private' else 'a reserved address that is not used on the internet'}.", None
     share = SHARE.search(question)
     seen = [(m[0], 0 if m[1].lower() in ("no", "zero") else int(m[1].replace(",", ""))) for m in HITS.finditer(question)]
-    if kind or not share and not (words and seen):
+    lists = LISTED.findall(question) if words else []
+    if kind or not share and not (words and (seen or lists)):
         return None
     percent = float(share[1] or share[2]) if share else None
-    bad = percent >= rules()["confidence_bad"] if percent is not None else any(count for _, count in seen)
-    said = [*([f"{percent:g}% abuse confidence"] if share else []), *(" ".join(text.split()) for text, _ in seen)]
+    bad = percent >= rules()["confidence_bad"] if percent is not None else bool(lists) or any(count for _, count in seen)
+    said = [*(f"listed on {name}" for name in lists), *([f"{percent:g}% abuse confidence"] if share else []), *(" ".join(text.split()) for text, _ in seen)]
     lead = f"{words['bad' if bad else 'good']}. {address}" if words else f"{'Yes' if bad else 'No'}, {address}"
     return f"{lead} {'has a bad reputation' if bad else 'shows no sign of abuse'} by the figures given: {' and '.join(said[:3])}.", bad
 

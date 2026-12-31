@@ -2,7 +2,7 @@
 
 import re
 
-from teras import arah, hadbatal, kreditambang, tambang, tambangkata
+from teras import arah, hadbatal, kreditambang, tambang, tambangkata, tariftampal
 from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
@@ -161,6 +161,8 @@ async def answer(ask, client):
     rule = ask.options
     text = ". ".join(part for part in (ask.get("fare"), ask.question) if part)
     found = tambang.understand(text, client.now().date(), rule)
+    if tariff := tariftampal.read(ask.question):
+        return tariftampal.replied(tariff, METHOD, ask.get("fare"))
     if settled := from_rule(ask, client.now().date(), found):
         return settled
     if not found["cancelled"] and not found["moved_h"] and found["since"] is None and (credit := kreditambang.read(ask.question)):

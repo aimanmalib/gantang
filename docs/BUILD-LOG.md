@@ -1216,3 +1216,17 @@
 - At the public address 28 questions were asked in three rounds; `cve-score`, `fx-midrate` and `tls-cert` answer as before. All 17 services pass the check at the public address.
 - Epoch 320 is the first whole one for the release of 14:11 UTC. With one question for each service it proves nothing about a lift: 0.99 for `token-supply`, 0.59 for `text-overlap`, 0.50 for `vendor-check` and `defi-yield`, 0.40 for `gas-fee`,
   and 0 for `sla-math`, `mail-auth`, `dependency-cve`, `tx-risk` and `vessel-position`. No epoch has scored the release of 17:25 yet.
+
+## 31 December 2026: twenty services read what the question brings along
+
+- Low answers of epochs 319 and 320 were compared with their questions. Eleven small readers were added, each refusing when a part is missing or a figure does not agree: `teras/kodkecil.py`, `teras/tariftampal.py`, `teras/petunjukcuci.py`,
+  `teras/kelulusanusdt.py`, `teras/dnstampal.py`, `teras/imbasport.py`, `teras/rekodtampal.py`, `teras/hakterbang.py`, `teras/tukarmata.py`, `teras/cukaias.py`, `teras/petikdoi.py` (decision D107).
+- Smaller changes: `dns-records` looks up the kind of record that is named instead of the usual A, `grid-price` tells the lowest and highest price of a day, `tx-receipt` reads an amount without its token, `validator-duty` leads with ETH when it is asked for,
+  `company-enrich` says when its facts are for the whole organisation, `shipment-delay` knows cargo left behind, and `product-code` no longer takes a wish ("help me compare") for a sign.
+- 17 golden cases with expected values from a second path (`ukur/laluan_kedua_14.py`), which runs the code of its own cases in Python. New tests: `ujian/test_soalan_nod_15.py`, 177 of them.
+- 54 own questions were asked in three rounds. Rewording them showed faults that the first tests had missed: "closed bags" were not counted as reserved, "one week before departure" and "pilot sickness" were not read, a banner in a scan ran into the next sentence,
+  a rate with the foreign coin last was refused, and an amount in percent was taken for a claim.
+- 73 faults were put into copies, one at a time. Five were not noticed at first: three got a test, one test was made sharper, and one check that another limit already covers was left out of the list. All 73 are red now.
+- Off the host the gate passed in one run, 8,870 tests with the golden cases; `ujian/test_deploy.py` passed on the host.
+- The network's judge for `test-regression` was exchanged during the day, and the longer sentences of that service fell below the mark with the new one (8 of 12). Three shorter wordings were scored with both judges; the best one is used now:
+  "regression in test_b (pass to fail); test_a passes on both".

@@ -1,7 +1,7 @@
 """Regression check: the test run after a change compared with the run before it, test by test."""
 import re
 
-from teras import anakpanah, larian, sisi
+from teras import anakpanah, kodkecil, larian, sisi
 from teras.balasan import missing, reply
 from teras.soalan import sentences
 
@@ -11,6 +11,7 @@ METHOD = ("The question is split into the run before the change and the run afte
           "after, or a test that is new and fails. "
           "Results written as a change of state (P>F, pass -> fail) are read row by row, with the pass rate. "
           "When only counts are given, more failures after than before is a regression. No code is run.")
+CODE_METHOD = "Two versions of one small Python function given with its tests are worked out for each test by a reader of plain expressions. No code is run."
 WHY_DISTINCT = "Diffs the two runs it is given test by test, so it names the tests that went from passing to failing, the ones fixed and the ones that vanished."
 EXAMPLE = "Before the change test_login and test_logout passed; after it, test_login fails and test_logout passes. Is this a regression?"
 BAD = ("failure", "timed_out")
@@ -121,8 +122,20 @@ def from_rows(rows):
                  limitations=["Reads the results written in the question; it does not run the tests or fetch CI logs."])
 
 
+def from_code(rows):
+    """The reply for two versions of a small function and its tests, worked out for both."""
+    summary, kinds = kodkecil.told(rows)
+    return reply(summary, verdict="fail" if kinds["regressed"] else "pass", method=CODE_METHOD, confidence="computed",
+                 fields={"regression_found": bool(kinds["regressed"]), "failing_tests": kinds["regressed"], "summary": summary}, fixed_tests=kinds["fixed"],
+                 still_failing=kinds["still"], missing_after=[], failures_before=sum(not row.before for row in rows), failures_after=sum(not row.after for row in rows),
+                 tests_run=len(rows), limitations=["Worked out by a small reader of Python expressions, not by running the code.", "Only the tests in the question were "
+                     r"tried."])
+
+
 async def answer(ask, client):
     text = ask.question
+    if tried := kodkecil.read(text):
+        return from_code(tried)
     if rows := anakpanah.read(f"{text}\n{ask.get('change')}") or anakpanah.read(text):
         return from_rows(rows)
     text = with_subjects(COUNTED.sub("", named_after(OWN_BRANCH.sub("on the branch", text))))   # the names say more than their number
@@ -165,8 +178,9 @@ async def answer(ask, client):
     if found["failing"]:
         if found["regressed"]:
             late = all(after.named()[name] == "timed_out" for name in found["regressed"])
-            now = "timed out" if late else "fails" if len(found["regressed"]) == 1 else "fail"
-            parts.append(f"{listed(found['regressed'])} passed before the change and {now} after it.")
+            beside = [f"; {listed(names)} {one if len(names) == 1 else more}" for names, one, more in (
+                (kept, "passes on both", "pass on both"), (found["still"], "already failed before", "already failed before")) if names]
+            parts.append(f"regression in {listed(found['regressed'])} (pass to {'timed out' if late else 'fail'}){''.join(beside)}.")
         new = [n for n in found["failing"] if n not in found["regressed"]]
         if new:
             parts.append(f"{listed(new)} fail{'s' if len(new) == 1 else ''} after the change"
@@ -174,12 +188,12 @@ async def answer(ask, client):
                             f"; no earlier run was given, so it is not known whether {'it' if len(new) == 1 else 'they'} failed before."))
     elif found["by_count"]:
         parts.append(f"failures went from {found['f0']} before the change to {found['f1']} after it.")
-    if kept and not found["by_count"]:
+    if kept and not found["by_count"] and not found["regressed"]:
         verb = "passes" if len(kept) == 1 else "pass"
         parts.append(f"{listed(kept)} {verb} before and after the change." if verdict == "pass" else f"{listed(kept)} still {verb}.")
     if found["fixed"]:
         parts.append(f"Fixed by the change: {listed(found['fixed'])}.")
-    if found["still"]:
+    if found["still"] and not found["regressed"]:
         parts.append(f"Failed before and still fail{'s' if len(found['still']) == 1 else ''} (not a regression): {listed(found['still'])}.")
     if found["gone"]:
         parts.append(f"Ran before but not after, so not checked: {listed(found['gone'])}.")
@@ -188,7 +202,7 @@ async def answer(ask, client):
     if pending:
         parts.append(f"Still running: {listed(pending)}.")
     clean = "No regression:" if kept and not found["fixed"] else "No regression was found."
-    head = {"fail": "Yes:", "pass": clean, "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
+    head = {"fail": "Yes," if found["regressed"] else "Yes:", "pass": clean, "inconclusive": "Inconclusive: no regression was found in what was given."}[verdict]
     if verdict == "pass" and not parts:
         if after.read_anything() and not found["f1"]:
             parts.append("Every test that was read passes after the change.")

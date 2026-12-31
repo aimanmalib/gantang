@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import dompetsaring, evm, resit, sekatan, tandatx
+from teras import dompetsaring, evm, kelulusanusdt, resit, sekatan, tandatx
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
@@ -262,6 +262,11 @@ async def of_wallets(ask, client, wallets):
 
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("transaction"), ask.question) if part)
+    if told := kelulusanusdt.read(ask.question):
+        return reply(told, verdict="reverts", method=METHOD, confidence="computed", fields={"risk_level": "LOW", "risk_score": 0, "signals": ["non-zero to non-zero "
+            r"approve()"], "summary": told},
+                     limitations=["Explained from the rule in the contract's code; the transaction itself was not looked up.", "Nothing moves when it reverts; only the "
+                         r"fee is lost."])
     if found := HASH.search(text):
         return await on_chain(ask, client, found.group().lower())
     if odd := next((m for m in HEXISH.finditer(text) if len(m.group()) not in (42,) and len(m.group()) > 20), None):

@@ -25,6 +25,8 @@ YES_NO = re.compile(r"(?:^|[.!?]\s+|,\s*)(?:please\s+)?(?:did|was|is|has|have|do
 FEE = re.compile(r"\b(?:fees?|costs?|(?:cost|pay|paid|spen[dt]) (?:in|on|for|as) gas)\b", re.I)
 FEE_CLAIM = re.compile(rf"{FEE.pattern}[^.?!;]{{0,40}}?\d", re.I)   # "was the fee more than 1 POL": the amount is the fee
 GAS = re.compile(r"\bgas\b[^.?!]{0,30}\b(?:used?|consumed?|units?|burn(?:ed|t)?)\b|\b(?:used?|consumed?|units? of)\s+gas\b|\bhow much gas\b", re.I)
+BARE = re.compile(r"\bamount\s*(?:of|is|was|:|=)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.,]*\d)(?!\s*(?:%|(?:gwei|wei)\b))", re.I)
+KIND = re.compile(r"\b([A-Z][A-Za-z.]{1,9}\d?)\s+(?:token\s+)?(?:transfer|payment)\b")
 IN_BLOCK = re.compile(r"\b(?:in|at|into|inside)\s+(?:\w+\s+)?block\s*(?:number\s*|no\.?\s*|#\s*)?(\d{1,3}(?:,\d{3})+|\d+)\b(?!\s*(?:confirmations|blocks))", re.I)
 DEPTH = re.compile(r"\bhow many (?:\w+ )?confirmations\b|\bnumber of confirmations\b", re.I)
 WHEN = re.compile(r"\b(?:when|what (?:time|date|day)|(?:which|on what) (?:date|day))\b", re.I)
@@ -62,6 +64,11 @@ def claims_in(text, symbols, native, not_tokens):
             if bound := BOUND.search(evm.ADDRESS.sub(" ", rest)[:match.start()].rstrip()):
                 found["bound"] = ("least", "more", "most", "less", "about")[bound.lastindex - 1]
             break
+    plain = evm.ADDRESS.sub(" ", rest)
+    if "amount" not in found and (m := BARE.search(plain)):   # "a USDT transfer ... claimed amount 9.91"
+        found["amount"] = Decimal(m[1].replace(",", ""))
+    if "symbol" not in found and (m := next((m for m in KIND.finditer(plain) if m[1].upper() in symbols), None)):
+        found["symbol"] = m[1].upper()
     return found
 
 

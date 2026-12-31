@@ -141,6 +141,9 @@ def opening(question, index, held, share, duty, now):
     return None, False
 
 
+IN_ETH = re.compile(r"\b(?:in|as)\s+(?:ETH|ether)\b(?!\s+(?:and|or)\s+gwei)|\bnot\s+gwei\b", re.I)
+
+
 async def rewards(client, index, effective):
     """(efficiency in percent, {received, ideal, epoch, missed}, reading) for the newest finalized epoch."""
     checkpoints = (await client.fetch("beacon", path="/states/head/finality_checkpoints")).json()["data"]
@@ -209,6 +212,8 @@ async def answer(ask, client):
             notes.append("The public node could not give the attestation rewards of the newest finalized epoch, so no efficiency is given.")
     text = (f"The effective balance of validator {index} is {effective:,} gwei ({ether(effective)} ETH). It is {STATES.get(status, status)} (status {status}) and "
             f"{'has been slashed' if state['slashed'] else 'has not been slashed'}; its balance is {ether(held['balance'])} ETH.")
+    if IN_ETH.search(ask.question):
+        text = text.replace(f"{effective:,} gwei ({ether(effective)} ETH)", f"{ether(effective)} ETH ({effective:,} gwei)", 1)
     lead, partial = opening(ask.question, index, rows[0], share, duty, client.now())
     if duty and not (lead and did(duty, share) in lead):
         text += f" In{did(duty, share)[2:]}."

@@ -2,7 +2,7 @@
 import ipaddress
 import re
 
-from teras import namadomain, senarai, tarikh, telemetriip
+from teras import imbasport, namadomain, senarai, tarikh, telemetriip
 from teras.arah import asked, led, only_first, plain_lead
 from teras.balasan import missing, reply, unavailable
 from teras.pagar import is_public
@@ -26,6 +26,7 @@ WHEN = re.compile(rf"(?:\b(?:on|in|during|as of|since|before|by|around)\s+)?(?:{
                   r"|\b(?:a|one|two|three|\d{1,3})\s+(?:day|week|month|year)s?\s+ago\b)", re.I)
 TOR = re.compile(r"\bTor\b", re.I)
 THREAT = re.compile(r"\b(?:malicious|threat\w*|safe|bad|dangerous|reputation|abus\w*|attack\w*|block\s?list\w*|blacklist\w*)\b", re.I)
+HOSTED = re.compile(r"\b(?:malware|botnet|c2|phishing|ransomware|scanner|spam\w*)\b", re.I)
 EVER = re.compile(r"\bever\b|\bin the past\b|\bpreviously\b", re.I)
 ANY = re.compile(r"\b(?:any|other|elsewhere|all)\b", re.I)
 FOR_ADDRESSES, FOR_NAMES = ("feodo", "spamhaus-drop", "blocklist-de", "ipsum"), ("phishing-database", "cloudflare-filter", "quad9")
@@ -146,6 +147,11 @@ def given(value, told, kind):
 
 
 async def answer(ask, client):
+    if rows := imbasport.read(ask.question):
+        text, worst = imbasport.told(rows)
+        return reply(text, verdict=worst or "not_listed", method=METHOD, confidence="computed" if worst else "partial", fields={"malicious": None}, indicator=None,
+                     services=[{"port": port, "runs": what, "weakness": row and row["cve"], "severity": row and row["severity"]} for port, what, row in rows],
+                     limitations=["Read from the scan in the question; nothing was scanned.", "Only a short list of well-known weak versions is kept here."])
     kind, value = subject(ask)
     if kind is None:
         return missing([f"an IP address or a domain ({value} is neither)" if value else "the IP address or domain"], EXAMPLE, METHOD)
@@ -157,8 +163,13 @@ async def answer(ask, client):
         if told := telemetriip.by_telemetry(ask.question, value):
             return given(value, told, "telemetry")
         if not is_public(value):
-            return reply(f"{value} is not a public address, so no public threat list covers it.", verdict="not_public", method=METHOD, confidence="computed",
-                         fields={"malicious": None}, indicator=value, limitations=["Private and reserved ranges are used again in every network (RFC 6890)."])
+            inside = ipaddress.ip_address(value).is_private and (THREAT.search(ask.question) or HOSTED.search(ask.question))
+            return reply(f"No (malicious: false): {value} is a private address, used again inside every local network, so it cannot be a botnet or malware host on the "
+                f"internet and "
+                         "no public threat list covers it. If it behaves badly, look at the device behind it." if inside else
+                         f"{value} is not a public address, so no public threat list covers it.", verdict="not_public", method=METHOD, confidence="computed",
+                         fields={"malicious": False if inside else None}, indicator=value, limitations=["Private and reserved ranges are used again in every network (RFC "
+                             r"6890)."])
         rows, unread = await senarai.address_rows(client, value)
         notes = ["Feodo Tracker, IPsum and the Tor exit list hold IPv4 addresses only and were not asked."] if ":" in value else []
     else:

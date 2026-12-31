@@ -16,6 +16,7 @@ METHOD = (
 )
 WHY_DISTINCT = "Works out on hand, available and stock position step by step and shows the sum, instead of repeating the first number in the record."
 COVER = re.compile(r"\bdays\s+(?:of|worth)\b|\bhow\s+(?:long|many\s+days)\b|\bcover\b", re.I)
+SHORTAGE = re.compile(r"\b(?:free|available)\b[^.?!]{0,40}\b(?:shortage|shortfall)\b", re.I)
 ASKS = (  # what the question sentence wants to know first, tried in this order
     ("order", re.compile(r"\bhow\s+(?:many|much)\b(?:(?!\band\b)[^?]){0,60}?\b(?:re-?order|should\s+(?:we|i)\s+(?:order|buy))\b", re.I)),
     ("reorder", re.compile(r"\b(?:re-?order(?!\s+(?:point|level))|replenish|order\s+more|(?:place|raise)\s+an?\s+order)\b", re.I)),
@@ -159,6 +160,13 @@ def cannot_tell(ask, read, known, unsure, sku):
                               "Write each figure with what it counts, for example 300 on hand, 40 received, 25 shipped."])
 
 
+def shortage(text, held, found, unit):
+    """Both figures of "report the free units and the shortage"; empty for any other question."""
+    if not SHORTAGE.search(text) or "needed" not in held or found["available"] < 0:
+        return ""
+    return f"{plain(found['available'])} {unit} are free, shortage {plain(max(held['needed'] - found['available'], Decimal(0)))} for the {plain(held['needed'])} needed. "
+
+
 def worth(text, price, held, total):
     """A sentence with the value of the stock, or of the gap between count and system, when the question asks for it and names one unit price."""
     if price is None or not re.search(r"\b(?:value|worth|cost)\b", arah.asked(text), re.I):
@@ -214,15 +222,10 @@ async def answer(ask, client):
         what = f" for {sku}" if sku else ""
         if not sku and not place:
             return missing(["the sku", "the stock figures (units on hand)"], EXAMPLE, METHOD)
-        return reply(
-            f"No stock figure{what}{f' in {place}' if place else ''} was given, so no count can be stated and none should be guessed. "
-            f"Ask for a WMS export, an ERP snapshot or an API feed with its time; no warehouse system is read here.",
-            verdict="no_record",
-            method=METHOD,
-            confidence="partial",
-            fields={"sku": sku, "warehouse": place or None, "quantity": None, "as_of": None},
-            limitations=["Send the units on hand, and any allocated, damaged or incoming units."],
-        )
+        return reply(f"No stock figure{what}{f' in {place}' if place else ''} was given, so no count can be stated and none should be guessed. "
+                     f"Ask for a WMS export, an ERP snapshot or an API feed with its time; no warehouse system is read here.",
+                     verdict="no_record", method=METHOD, confidence="partial", fields={"sku": sku, "warehouse": place or None, "quantity": None, "as_of": None},
+                     limitations=["Send the units on hand, and any allocated, damaged or incoming units."])
     wanted = (place or read.asked or "").lower()
     chosen = next((name for name in known if wanted and name and (wanted in name.lower() or name.lower() in wanted)), None)
     absent = bool(place) and chosen is None and any(known)
@@ -241,7 +244,8 @@ async def answer(ask, client):
         parts, plan = describe(read.places[name], found), reorder(held, found["position"])
         free = found["available"] != found["quantity"]
         left = plain(found["available"]) if found["available"] > 0 else "none"
-        lead = lasts(text, held, found) + f"{plain(found['quantity'])} {goods} are on hand{where}" + (f", {left} of them available" if free else "") + "."
+        lead = (shortage(text, held, found, read.unit) + lasts(text, held, found) + f"{plain(found['quantity'])} {goods} are on hand{where}"
+                + (f", {left} of them available" if free else "") + ".")
         sums = f"Worked out: {'; '.join(parts)}." if parts else ""
         can, count, turn = needed(held, found), counted(held, {"count_gap_pct": read.margin or ask.options["count_gap_pct"]}), plan[0] if plan else ""
         spare = f"{left} {goods} are available{where}, out of {plain(found['quantity'])} on hand.".replace("none ", "No ", 1) if free else ""
@@ -277,10 +281,7 @@ async def answer(ask, client):
         body += f" The question gives no figure for {place}; the figures are for {', '.join(names)}."
     day = until or next((day for _, day in dates(text, client.now().date())), None)
     return reply(
-        body,
-        value=total["quantity"],
-        unit=read.unit,
-        method=METHOD,
+        body, value=total["quantity"], unit=read.unit, method=METHOD,
         confidence="partial" if absent or read.aside else "computed",
         fields={"sku": sku, "warehouse": place or ", ".join(names) or None, "quantity": total["quantity"], "as_of": day},
         available=total["available"],

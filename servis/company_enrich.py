@@ -94,7 +94,9 @@ def chosen(order, entities, name, domain):
     organisations = [entities[qid] for qid in order if qid in entities and any(entities[qid].get("claims", {}).get(p) for p in ORGANISATION)]
     organisations.sort(key=lambda item: not strength(item))
     if domain:
-        return next(((item, "website") for item in organisations if any(host(value(c) or "") == domain for c in item["claims"].get("P856", []))), (None, None))
+        sites = [(item, [host(value(c) or "") for c in item["claims"].get("P856", [])]) for item in organisations]
+        found = next(((item, "website") for item, held in sites if domain in held), None)
+        return found or next(((item, "sister") for item, held in sites if any(profil.label_of(site) == name for site in held)), (None, None))   # fanuc.co.jp for fanuc.com
     key = syarikat.key(name)
     exact = [item for item in organisations if syarikat.key(item.get("labels", {}).get("en", {}).get("value", "")) == key and strength(item)]
     if exact:
@@ -155,7 +157,7 @@ def facts(item, domain, labels, near, rule):
     trades = [value(claim)["id"] for claim in best(claims.get("P452", []))[: rule["max_industries"]]]
     counts = [(int(float(value(claim)["amount"])), year_of(claim)) for claim in staff]
     return {"company": item.get("labels", {}).get("en", {}).get("value", item["id"]), "domain": domain or (sites[0] if sites else None),
-            "industry": ", ".join(dict.fromkeys(filter(None, (labels.get(qid) for qid in trades)))) or None,
+            "domain_listed": sites[0] if sites else None, "industry": ", ".join(dict.fromkeys(filter(None, (labels.get(qid) for qid in trades)))) or None,
             "headquarters": seat([value(claim)["id"] for claim in best(claims.get("P159", []))[:2]], near, labels), "counts": counts,
             "exchange": ", ".join(dict.fromkeys(filter(None, (labels.get(value(claim)["id"]) for claim in best(claims.get("P414", []))[:3])))) or None}
 
@@ -262,9 +264,13 @@ async def answer(ask, client):
     if entity:
         text = f"{text[:-1]}. In the LEI register: {identiti.told(entity, live()['company-register'].module.country_name)}."
         evidence += entity["evidence"]
+    if part := profil.BRANCH.fullmatch(ask.get("company") or ""):
+        text += f" These facts are for the whole organisation, not for {part[2]} alone."
+        lacks = True
     loose = [name for name, item, how in rows if how == "closest"]
     if domain:
-        text += f" Matched because Wikidata lists {domain} as its official website."
+        text += (f" Matched because Wikidata lists {domain} as its official website." if rows[0][2] != "sister" else
+                 f" Wikidata lists {lead['domain_listed']} as its website, not {domain}; it was matched by the same name.")
     if also := [f"{name} is another name of {item['labels']['en']['value']}" for name, item, how in rows if how == "alias"]:
         text += f" In Wikidata {' and '.join(also)}."
     if loose:

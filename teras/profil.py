@@ -37,6 +37,15 @@ TOGETHER = re.compile(r"\b(?:both|each|between|respectively|combined|compar\w+|t
 SUMMED = re.compile(r"\b(?:combined|together|in total|altogether)\b", re.I)
 
 
+BRANCH = re.compile(r"\s*(.{2,80}?)\s*\(\s*([A-Z][A-Za-z .'-]{3,40})\s*\)\s*")   # "GSMA (France)": a name and the country it is asked for
+
+
+def label_of(host):
+    """The name in a web host: "fanuc" of www.fanuc.co.jp."""
+    labels = host.lower().split(".")
+    return (labels[-3] if len(labels) > 2 and labels[-2] in SECOND_LEVEL else labels[-2]) if len(labels) > 1 else host
+
+
 def undated(text):
     """A date is no part of a name: "Nokia's headcount as of 31 December 2018"."""
     return WHEN.sub(" , ", text)
@@ -83,8 +92,9 @@ def subjects(ask, rule):
     given = (ask.get("company") or "").strip()
     domain = DOMAIN.search(given or ask.question)
     if domain and not domain[1][0].isdigit():
-        labels = domain[1].lower().split(".")
-        return [labels[-3] if len(labels) > 2 and labels[-2] in SECOND_LEVEL else labels[-2]], domain[1].lower().removeprefix("www.")
+        return [label_of(domain[1])], domain[1].lower().removeprefix("www.")
+    if (part := BRANCH.fullmatch(given)) and part[2].lower() in sebutan.countries():
+        return [part[1]], None
     text = undated(AN_AMOUNT.sub(" , ", sebutan.without_adjectives(ask.question)))
     names = runs(text, rule)
     several = linked(text, names)

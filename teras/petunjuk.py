@@ -19,6 +19,10 @@ class Sign(NamedTuple):
     firm: bool   # it settles the matter against the thing, whatever else is right
 
 
+WISH = re.compile(r"\W*(?:please\s+)?(?:help\s+(?:me|us)|compare|let\s+me|i\s+(?:am\s+checking|want|need)"
+    r"|i['’]m\s+checking)\b", re.I)   # says what is wanted, not what was found
+
+
 SHORT = 3   # words of a question without a verb
 
 
@@ -35,6 +39,8 @@ def clauses(text):
         for index, part in enumerate(parts):
             last = index == len(parts) - 1 and sentence.endswith("?")
             if last and len(part.split()) <= SHORT and re.search(rf"[.!:]\s+{re.escape(part)}\W*\?$", sentence):   # "... no lot code. Consistent?" asks, it reports nothing
+                part = ""
+            elif WISH.match(part):
                 part = ""
             elif ASKS.match(part) or last and len(parts) == 1:   # "is it real with a crooked label?" reports the label
                 part = REASON.split(part, maxsplit=1)[1] if REASON.search(part) else ""

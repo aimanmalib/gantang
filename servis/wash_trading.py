@@ -2,7 +2,7 @@
 import asyncio
 from decimal import Decimal
 
-from teras import arah, evm, pertukaran, pindahan, samarata, tandacuci
+from teras import arah, evm, pertukaran, petunjukcuci, pindahan, samarata, tandacuci
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -124,6 +124,19 @@ def from_signs(ask, strong, weak, traded=False):
                  fields={"subject": ask.get("subject") or "the trading described in the question", "verdict": verdict, "signals": strong + weak, "summary": head}
                  | ({"wash_volume_pct": share} if part else {}),
                  limitations=["The facts are taken as the question states them; no trades were counted" + ("." if part else " and no share is given.")])
+
+
+def from_ratios(ask, told):
+    """The reply for figures written as name=value: the share of round trips decides, a common funder beside it makes it certain."""
+    verdict = grade(told.circular, True, ask.options)
+    if verdict == "likely_wash_trading" and (told.funded or 0) >= ask.options["wash_share_pct"]:
+        verdict = "wash_trading"
+    head = f"{label(verdict)}: {listed(told.signs)}, by the figures in the question."
+    return reply(arah.led(ask.question, head), method=METHOD, confidence="partial", verdict=verdict,
+                 fields={"subject": ask.get("subject") or "the trading described in the question", "verdict": verdict, "wash_volume_pct": round(told.circular, 6),
+                         "signals": told.signs, "summary": head},
+                 limitations=[f"The figures are taken as the question states them. {ask.options['wash_share_pct']} % and more is called wash trading, "
+                              f"{ask.options['likely_share_pct']} % and more likely wash trading.", "A pattern is a lead, not proof of intent."])
 
 
 def from_figures(ask, share, some, total):
@@ -255,6 +268,8 @@ async def answer(ask, client):
         return from_signs(ask, strong, weak, traded=True) if strong and body["verdict"] in ("organic", "inconclusive") else body
     if told := tandacuci.looped(ask.question):
         return from_figures(ask, *told)
+    if ratios := petunjukcuci.read(ask.question):
+        return from_ratios(ask, ratios)
     if strong or weak:
         return from_signs(ask, strong, weak)
     if denied and not evm.ADDRESS.search(text):

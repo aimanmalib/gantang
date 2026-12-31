@@ -15,5 +15,6 @@
  {"id": "one-place", "params": {"question": "Online order of $320, billing address in Texas and shipping address in Texas, usual card. Risk?"}, "weights": [], "edge": true, "expected": {"risk_score": 0.0, "risk_level": "LOW"}},
  {"id": "changed-details", "params": {"question": "A vendor emailed new bank details and asks for payment of $86,400 today. Risk?"}, "weights": [0.6, 0.2], "expected": {"risk_score": 0.68, "risk_level": "HIGH"}},
  {"id": "small-deposits", "params": {"question": "Customer made nine cash deposits of $9,000 to $9,900 in five days. Risk grade?"}, "weights": [0.35, 0.5, 0.35], "expected": {"risk_score": 0.79, "risk_level": "HIGH"}},
- {"id": "only-asked", "params": {"question": "A customer pays a $200 invoice to a known supplier. Is this a scam?"}, "weights": [], "edge": true, "expected": {"risk_score": 0.0, "risk_level": "LOW"}}
+ {"id": "only-asked", "params": {"question": "A customer pays a $200 invoice to a known supplier. Is this a scam?"}, "weights": [], "edge": true, "expected": {"risk_score": 0.0, "risk_level": "LOW"}},
+ {"id": "tether-approved-twice", "params": {"question": "USDT.approve(router, 90000000) on Ethereum fails while the existing allowance of 15000000 is active. Why, and what is the fix?"}, "second_approval": [15000000, 90000000], "expected": {"verdict": "reverts", "risk_level": "LOW"}}
 ]

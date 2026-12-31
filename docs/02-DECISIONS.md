@@ -1408,3 +1408,18 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Hours may be the same hours.** Two outages are added only when the question calls them separate; otherwise the reader gives up. The same goes for a part of an outage that was planned.
 - **A paraphrase needs a missing source.** The limits (28 % of the content words, 40 % in the same order) are in `config/servis.yaml`, and they count only when the question says that nothing is cited.
 - **Not done:** the system price of Great Britain, because no licence sentence of its publisher could be read, and code that would have to be run.
+
+## D107. What a question brings along is read first: code, an excerpt, a record, a scan
+
+- **Why.** Several questions of epochs 319 and 320 held everything needed for the answer, and the services looked something else up or asked for more.
+- **What is read now.** `test-regression`: two versions of a small Python function with its tests. `fare-rules`: a tariff excerpt with its own headings. `wash-trading`: figures written as name=value. `tx-risk`: why a second `approve()` of USDT fails.
+  `mail-auth`: a DMARC record in a snapshot, the status of a captured lookup, and a message whose checks passed beside other signs. `threat-ip`: the rows of a port scan. `ip-location`: a place record in the question.
+  `travel-disruption`: the fixed compensation of Regulation 261/2004. `invoice-match`: one order booked at one rate and paid at another. `bin-stock`: free units and the shortage together.
+- **What is looked up now.** `vendor-check`: a US tax ID against the SEC's record of the company. `document-seal`: a citation against Crossref, by title and first author. Both sources were in use already.
+- **Code is worked out, not run.** The reader follows listed kinds of Python expression, with limits on steps, sizes and length. A loop, an import, an attribute or a power makes it give up. Nothing of the question reaches `exec` or `eval`.
+- **Pasted records are told as such.** The reply says "in the question", and no lookup is claimed. A DMARC snapshot is a statement about its day, not about today.
+- **Passing checks do not clear a message.** SPF and DKIM prove only which domain sent it. With a link elsewhere, a forged path or a borrowed brand name the answer is phishing.
+- **The list of weak versions is short on purpose** (`config/versi-lemah.yaml`, eleven rows, each checked against its CVE record). What is not on it is called unchecked, not safe, and the reply says that a distribution may have patched a version without a new number.
+- **A private address is "malicious: false"** when the question asks for a threat, because it cannot be a host on the internet. Without that question the field stays empty.
+- **Compensation is decided only by stated facts.** No cause, or one cause of each kind, and the reader gives up. An extraordinary circumstance still has to be proved by the airline, and the reply says so.
+- **Not done:** the system price of Great Britain, notices of NAFDAC, ships outside the northern Baltic, monthly HICP, two DeFi pools side by side, and code with loops.

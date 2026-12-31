@@ -3,7 +3,7 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import jadualterbang, lalu, laporanlapangan, perjalanan
+from teras import hakterbang, jadualterbang, lalu, laporanlapangan, perjalanan
 from teras.arah import led
 from teras.balasan import missing, reply
 
@@ -36,6 +36,12 @@ def from_case(ask, told):
 async def answer(ask, client):
     if told := jadualterbang.read(ask.question) or laporanlapangan.read(ask.question):
         return from_case(ask, told)
+    if claim := hakterbang.read(ask.question):
+        return reply(claim.text, verdict="compensation_owed" if claim.owed else "no_compensation", method=METHOD, confidence="computed",
+                     fields={"route_or_flight": ask.get("route_or_flight") or None, "disrupted": True, "status": "worked out from the "
+                         r"question", "delay_minutes": None, "reason": None},
+                     compensation_owed=claim.owed, limitations=["Worked out from the facts in the question and Regulation (EC) 261/2004; no live status was read.",
+                                                                "The airline has to prove an extraordinary circumstance; a court can see it differently."])
     asked_text = ". ".join(part for part in (ask.get("route_or_flight"), ask.question) if part)
     asked_text = ROUTE.sub(r"\1 to \2", asked_text)   # "JFK-LAX"
     codes, lines, networks = perjalanan.airports_in(asked_text), perjalanan.lines_in(asked_text), perjalanan.networks_in(asked_text)

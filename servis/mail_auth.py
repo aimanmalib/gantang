@@ -4,7 +4,7 @@ import ipaddress
 import re
 from dataclasses import replace
 
-from teras import kepalasurat, namadomain, surel
+from teras import dnstampal, kepalasurat, namadomain, surel
 from teras.balasan import missing, refused, reply
 from teras.pagar import is_public
 
@@ -87,6 +87,9 @@ def from_headers(judged):
 async def answer(ask, client):
     if judged := kepalasurat.read(ask.question):
         return from_headers(judged)
+    if told := dnstampal.read(ask.question, subject(ask)[0] or "the domain"):
+        return reply(told.text, verdict=told.verdict, method=METHOD, confidence="computed", fields={"lookup_ok": told.ok}, domain=subject(ask)[0], **told.more,
+                     limitations=["Read from the records and headers in the question; no DNS record was looked up."])
     if not (names := compared(ask)):
         return {key: value for key, value in (await about(ask, client)).items() if key != "lead"}
     bodies = await asyncio.gather(*(about(replace(ask, params={**ask.params, "domain": name}), client) for name in names))
