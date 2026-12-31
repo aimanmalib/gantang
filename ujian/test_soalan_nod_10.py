@@ -402,3 +402,7 @@ def test_the_half_that_was_not_asked_is_left_out(params, station, period, agenci
     body = asyncio.run(run(LIVE["weather"], params, Replay("weather")))
     assert ("measured at" in body["answer"], "igh " in body["answer"], "High by agency" in body["answer"]) == (station, period, agencies), body["answer"]
     assert None not in (body["temperature_c"], body["temp_max_c"]) and body["agencies"]
+
+
+def test_raining_is_a_question_about_rain():
+    assert asyncio.run(run(LIVE["weather"], {"question": "Is it raining in Tokyo now?"}, Replay("weather")))["answer"].startswith("Yes, rain or snow is likely in Tokyo")
