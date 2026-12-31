@@ -1,8 +1,8 @@
 {
  "service": "tx-receipt",
  "passed": true,
- "checked_at": "2026-12-30T01:45:20Z",
- "release": "3addc188edd7",
+ "checked_at": "2026-12-31T21:24:07Z",
+ "release": "17045d427124",
  "version": "1.2.0",
  "register": "ONCHAIN_TX_LOOKUP_GENERAL",
  "yaml": {
@@ -15,12 +15,12 @@
   "correct": 15
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
-    "judge": "adapter 2014",
+    "judge": "adapter 2910",
     "cases": 10,
-    "passed": 10
+    "passed": 9
    }
   ]
  },
@@ -44,8 +44,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.91,
-  "max_s": 1.99,
+  "p95_s": 2.29,
+  "max_s": 3.11,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

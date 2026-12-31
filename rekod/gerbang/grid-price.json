@@ -1,8 +1,8 @@
 {
  "service": "grid-price",
  "passed": true,
- "checked_at": "2026-12-31T10:55:47Z",
- "release": "5d9142ac2a48",
+ "checked_at": "2026-12-31T21:21:48Z",
+ "release": "17045d427124",
  "version": "2.1.0",
  "register": "GRID_POWER_PRICE_GENERAL",
  "yaml": {
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 5.31,
-  "max_s": 9.21,
+  "p95_s": 4.87,
+  "max_s": 7.97,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

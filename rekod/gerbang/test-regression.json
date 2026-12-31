@@ -1,8 +1,8 @@
 {
  "service": "test-regression",
  "passed": true,
- "checked_at": "2026-12-31T06:41:24Z",
- "release": "7b06ef091832",
+ "checked_at": "2026-12-31T21:21:46Z",
+ "release": "17045d427124",
  "version": "1.1.0",
  "register": "REGRESSION_VERIFY_GENERAL",
  "yaml": {
@@ -10,15 +10,20 @@
   "sha256": "0xd723b1ff8ae9e7007f43b3683282274ca0dc151caf66fff58100c751ff200b23"
  },
  "golden": {
-  "cases": 16,
-  "edge": 7,
-  "correct": 16
+  "cases": 18,
+  "edge": 8,
+  "correct": 18
  },
  "judge": {
   "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2603",
+    "cases": 12,
+    "passed": 11
+   },
+   {
+    "judge": "adapter 3056",
     "cases": 12,
     "passed": 11
    }
@@ -29,8 +34,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.8,
-  "max_s": 2.9,
+  "p95_s": 0.52,
+  "max_s": 1.57,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

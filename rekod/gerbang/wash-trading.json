@@ -1,8 +1,8 @@
 {
  "service": "wash-trading",
  "passed": true,
- "checked_at": "2026-12-31T17:28:47Z",
- "release": "342e3c898ec9",
+ "checked_at": "2026-12-31T21:23:56Z",
+ "release": "17045d427124",
  "version": "1.2.0",
  "register": "WASH_TRADING_DETECTION_GENERAL",
  "yaml": {
@@ -10,9 +10,9 @@
   "sha256": "0x3eb83998bcf2f1bc41939d020b9161b287bcfccd19cecd89190c4e3c713c5838"
  },
  "golden": {
-  "cases": 25,
-  "edge": 9,
-  "correct": 25
+  "cases": 27,
+  "edge": 10,
+  "correct": 27
  },
  "judge": {
   "record": "2026-12-31.json",
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.7,
-  "max_s": 1.99,
+  "p95_s": 2.1,
+  "max_s": 2.6,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1231,3 +1231,7 @@
 - The network's judge for `test-regression` was exchanged during the day, and the longer sentences of that service fell below the mark with the new one (8 of 12). Three shorter wordings were scored with both judges; the best one is used now:
   "regression in test_b (pass to fail); test_a passes on both".
 - The local judge passes all 20 services, 236 of 252 cases.
+- Released as `17045d427124` at 21:19 UTC. 30 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them. 29 gave the same answer each time; for the transaction on BNB Chain the archive node did not answer
+  the first time, and the reply said so. All 20 services pass the check at the public address.
+- Epoch 321 (questions from 19:10 to 20:14 UTC) is the first whole one for the release of 17:25 UTC, and it shows no lift: of the 16 services of that release that were asked, `document-seal` had 1.00, `product-code` and `text-overlap` 0.50,
+  `sanctions-screen` 0.48, and the other 12 scored 0.03 or less. One question for each service is a small sample either way. No epoch has scored the release of 21:19 yet.

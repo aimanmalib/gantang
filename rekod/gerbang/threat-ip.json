@@ -1,8 +1,8 @@
 {
  "service": "threat-ip",
  "passed": true,
- "checked_at": "2026-12-30T08:43:08Z",
- "release": "572478c5e9f1",
+ "checked_at": "2026-12-31T21:24:00Z",
+ "release": "17045d427124",
  "version": "1.1.0",
  "register": "THREAT_IP_REPUTATION_GENERAL",
  "yaml": {
@@ -10,12 +10,12 @@
   "sha256": "0x0d99b0e81e85bfb577de4592b12e5130c1ce15f37fb9597cf2329da669e5e61a"
  },
  "golden": {
-  "cases": 17,
-  "edge": 9,
-  "correct": 17
+  "cases": 19,
+  "edge": 11,
+  "correct": 19
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "foundation",
@@ -112,8 +112,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.86,
-  "max_s": 1.61,
+  "p95_s": 1.0,
+  "max_s": 3.59,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

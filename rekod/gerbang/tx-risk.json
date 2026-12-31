@@ -1,8 +1,8 @@
 {
  "service": "tx-risk",
  "passed": true,
- "checked_at": "2026-12-31T14:17:43Z",
- "release": "2b4d3ab4c177",
+ "checked_at": "2026-12-31T21:26:44Z",
+ "release": "17045d427124",
  "version": "1.1.2",
  "register": "TRANSACTION_RISK_GENERAL",
  "yaml": {
@@ -10,9 +10,9 @@
   "sha256": "0xe430014b7b4c7b0e98c4bbdaa8ee59d780db4a010643dfffecf1d5933798e5e2"
  },
  "golden": {
-  "cases": 17,
+  "cases": 18,
   "edge": 6,
-  "correct": 17
+  "correct": 18
  },
  "judge": {
   "record": "2026-12-31.json",
@@ -40,8 +40,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.1,
-  "max_s": 3.98,
+  "p95_s": 2.51,
+  "max_s": 4.8,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

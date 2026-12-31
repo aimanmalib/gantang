@@ -1,8 +1,8 @@
 {
  "service": "fare-rules",
  "passed": true,
- "checked_at": "2026-12-31T10:57:17Z",
- "release": "5d9142ac2a48",
+ "checked_at": "2026-12-31T21:35:11Z",
+ "release": "17045d427124",
  "version": "1.2.0",
  "register": "FARE_RULE_VERIFY_GENERAL",
  "yaml": {
@@ -10,9 +10,9 @@
   "sha256": "0xb51f0b773d1c945fbbc41aee49b2862da752bd1f5ec7a9411624a446e338893a"
  },
  "golden": {
-  "cases": 24,
-  "edge": 9,
-  "correct": 24
+  "cases": 26,
+  "edge": 10,
+  "correct": 26
  },
  "judge": {
   "record": "2026-12-31.json",
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.67,
-  "max_s": 1.81,
+  "p95_s": 1.58,
+  "max_s": 1.6,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"
