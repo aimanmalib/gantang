@@ -1250,3 +1250,4 @@
 - The local judge passes the seven services, 88 of 91 cases, and all seven pass the check at the public address. Nothing is said here about the effect on the epoch scores.
 - 16 more questions at the public address showed two further faults in `bin-stock`: a word between the number and the box ("three blue boxes") made single units of the boxes, and "got back one" was left out. Both are read now, and an open box is named as
   unclear. Another batch of 10 had no wrong figure; two of its answers are figures, the rest say what is missing or unclear.
+- Released again as `62b755a2c0c8` at 23:35 UTC. The 24 questions were asked again in three rounds with the same answers each time; the local judge passes `bin-stock` with 13 of 13 cases, and it passes the check at the public address.

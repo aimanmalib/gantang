@@ -39,11 +39,11 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 31 December 2026, 23:20 UTC the public node reported 58 registrations from my wallet: 54 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 36 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 31 December 2026, 23:41 UTC the public node reported 58 registrations from my wallet: 54 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 36 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:scores -->
-After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 31 December 2026, 23:20 UTC, over epochs 293 to 322: 56 of 58 pairs of active services have a score, 15 with a mean of 0.5 or more and 41 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
+After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 31 December 2026, 23:41 UTC, over epochs 293 to 322: 56 of 58 pairs of active services have a score, 15 with a mean of 0.5 or more and 41 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -149,7 +149,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 58 services have 1093 test cases, and at the last check 1093 came out right. Those checks ran between 25 December 2026, 21:47 and 31 December 2026, 23:20 UTC. For 50 services only an adapter judged the wording, not the foundation model.
+Together the 58 services have 1093 test cases, and at the last check 1093 came out right. Those checks ran between 25 December 2026, 21:47 and 31 December 2026, 23:41 UTC. For 50 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

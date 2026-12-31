@@ -33,11 +33,11 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 31 Disember 2026, 23:20 UTC nod awam melaporkan 58 pendaftaran daripada dompet saya: 54 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 36 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 31 Disember 2026, 23:41 UTC nod awam melaporkan 58 pendaftaran daripada dompet saya: 54 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 36 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:scores -->
-Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak 10, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada 31 Disember 2026, 23:20 UTC, bagi epoch 293 hingga 322: 56 daripada 58 pasangan servis aktif mempunyai skor, 15 dengan purata 0.5 atau lebih dan 41 di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus.
+Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak 10, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada 31 Disember 2026, 23:41 UTC, bagi epoch 293 hingga 322: 56 daripada 58 pasangan servis aktif mempunyai skor, 15 dengan purata 0.5 atau lebih dan 41 di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -128,7 +128,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 58 servis mempunyai 1093 kes ujian, dan pada semakan terakhir 1093 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 31 Disember 2026, 23:20 UTC. Bagi 50 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 58 servis mempunyai 1093 kes ujian, dan pada semakan terakhir 1093 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 31 Disember 2026, 23:41 UTC. Bagi 50 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 <!-- figures:blind -->

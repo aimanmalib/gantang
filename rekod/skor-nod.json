@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-31T23:20:50+00:00",
+ "read_at": "2026-12-31T23:41:29+00:00",
  "source": "https://devnode.telegraphprotocol.com/scores?miner={slug}&limit=100",
  "newest": 10,
  "slugs": {

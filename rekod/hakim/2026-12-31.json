@@ -3686,97 +3686,6 @@
    ]
   },
   {
-   "service": "bin-stock",
-   "judge": "adapter 2226",
-   "adapter_hash": "b01f6adc8f05073c86e928bf2cbf1ca1bc03bb1e081f3906af48dd8acb7e46fe",
-   "answers_sha256": "4e939fefef11785b34be96115a4ee3c8903310f52aca7b9068f9f8e6cddfd43d",
-   "load_s": 12.4,
-   "seconds_per_text": 2.11,
-   "cases": 13,
-   "passed": 13,
-   "good_above_bad": 13,
-   "rows": [
-    {
-     "case": "available-and-position",
-     "ours": 5.9782,
-     "good": 5.1522,
-     "bad": -7.5871
-    },
-    {
-     "case": "movements",
-     "ours": 6.1498,
-     "good": 5.9587,
-     "bad": -7.4775
-    },
-    {
-     "case": "two-warehouses",
-     "ours": 5.581,
-     "good": 6.0091,
-     "bad": -7.1105
-    },
-    {
-     "case": "one-of-two-warehouses",
-     "ours": 6.1122,
-     "good": 5.6424,
-     "bad": -7.6592
-    },
-    {
-     "case": "cases",
-     "ours": 6.2465,
-     "good": 5.5666,
-     "bad": -4.3579
-    },
-    {
-     "case": "count-against-system",
-     "ours": 4.7529,
-     "good": 6.4361,
-     "bad": -7.3515
-    },
-    {
-     "case": "lead-time-demand",
-     "ours": 1.5013,
-     "good": 6.2604,
-     "bad": -7.297
-    },
-    {
-     "case": "damaged-and-dated",
-     "ours": 6.248,
-     "good": 4.4917,
-     "bad": -7.1629
-    },
-    {
-     "case": "oversold",
-     "ours": 6.3349,
-     "good": 6.168,
-     "bad": -7.3017
-    },
-    {
-     "case": "lead-time-in-weeks",
-     "ours": -0.5939,
-     "good": 5.4869,
-     "bad": -7.345
-    },
-    {
-     "case": "two-flags-share-units",
-     "ours": -5.5618,
-     "good": -5.5618,
-     "bad": -6.5455
-    },
-    {
-     "case": "count-with-open-picks",
-     "ours": 5.5481,
-     "good": 3.5607,
-     "bad": -5.4458
-    },
-    {
-     "case": "quarantine-in-spanish",
-     "ours": 2.9357,
-     "good": 3.525,
-     "bad": -0.6306
-    }
-   ]
-  },
-  {
    "service": "tx-risk",
    "judge": "adapter 2610",
    "adapter_hash": "274bf59ec0db95c00cded86e50c50558e227df14b566ca9ca1560734b7404edd",
@@ -3943,6 +3852,97 @@
      "ours": 6.1544,
      "good": 6.075,
      "bad": -6.2463
+    }
+   ]
+  },
+  {
+   "service": "bin-stock",
+   "judge": "adapter 2226",
+   "adapter_hash": "b01f6adc8f05073c86e928bf2cbf1ca1bc03bb1e081f3906af48dd8acb7e46fe",
+   "answers_sha256": "4e939fefef11785b34be96115a4ee3c8903310f52aca7b9068f9f8e6cddfd43d",
+   "load_s": 16.3,
+   "seconds_per_text": 2.17,
+   "cases": 13,
+   "passed": 13,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "available-and-position",
+     "ours": 5.9782,
+     "good": 5.1522,
+     "bad": -7.5871
+    },
+    {
+     "case": "movements",
+     "ours": 6.1498,
+     "good": 5.9587,
+     "bad": -7.4775
+    },
+    {
+     "case": "two-warehouses",
+     "ours": 5.581,
+     "good": 6.0091,
+     "bad": -7.1105
+    },
+    {
+     "case": "one-of-two-warehouses",
+     "ours": 6.1122,
+     "good": 5.6424,
+     "bad": -7.6592
+    },
+    {
+     "case": "cases",
+     "ours": 6.2465,
+     "good": 5.5666,
+     "bad": -4.3579
+    },
+    {
+     "case": "count-against-system",
+     "ours": 4.7529,
+     "good": 6.4361,
+     "bad": -7.3515
+    },
+    {
+     "case": "lead-time-demand",
+     "ours": 1.5013,
+     "good": 6.2604,
+     "bad": -7.297
+    },
+    {
+     "case": "damaged-and-dated",
+     "ours": 6.248,
+     "good": 4.4917,
+     "bad": -7.1629
+    },
+    {
+     "case": "oversold",
+     "ours": 6.3349,
+     "good": 6.168,
+     "bad": -7.3017
+    },
+    {
+     "case": "lead-time-in-weeks",
+     "ours": -0.5939,
+     "good": 5.4869,
+     "bad": -7.345
+    },
+    {
+     "case": "two-flags-share-units",
+     "ours": -5.5618,
+     "good": -5.5618,
+     "bad": -6.5455
+    },
+    {
+     "case": "count-with-open-picks",
+     "ours": 5.5481,
+     "good": 3.5607,
+     "bad": -5.4458
+    },
+    {
+     "case": "quarantine-in-spanish",
+     "ours": 2.9357,
+     "good": 3.525,
+     "bad": -0.6306
     }
    ]
   }
