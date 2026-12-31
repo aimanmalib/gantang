@@ -1,8 +1,8 @@
 {
  "service": "bin-stock",
  "passed": true,
- "checked_at": "2026-12-30T23:58:34Z",
- "release": "974d007c330a",
+ "checked_at": "2026-12-31T10:55:46Z",
+ "release": "5d9142ac2a48",
  "version": "1.1.0",
  "register": "WAREHOUSE_INVENTORY_GENERAL",
  "yaml": {
@@ -10,17 +10,17 @@
   "sha256": "0x81ef862aa179550aaf96cdf1a2f8fbbd8b3080d3facc3ce5cf2c7001f3fcadaa"
  },
  "golden": {
-  "cases": 18,
-  "edge": 5,
-  "correct": 18
+  "cases": 20,
+  "edge": 6,
+  "correct": 20
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2226",
-    "cases": 12,
-    "passed": 12
+    "cases": 13,
+    "passed": 13
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.38,
-  "max_s": 0.46,
+  "p95_s": 0.22,
+  "max_s": 0.24,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

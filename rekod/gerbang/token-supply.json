@@ -1,8 +1,8 @@
 {
  "service": "token-supply",
  "passed": false,
- "checked_at": "2026-12-30T19:31:38Z",
- "release": "05329b8a0517",
+ "checked_at": "2026-12-31T10:56:35Z",
+ "release": "5d9142ac2a48",
  "version": "1.3.0",
  "register": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
  "yaml": {
@@ -10,17 +10,17 @@
   "sha256": "0x3d9c91a37ba4846e3c024f210f46d592cd5b82600dd4cec91782fa6642446ca5"
  },
  "golden": {
-  "cases": 19,
-  "edge": 11,
-  "correct": 19
+  "cases": 21,
+  "edge": 12,
+  "correct": 21
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2067",
-    "cases": 10,
-    "passed": 2,
+    "cases": 11,
+    "passed": 3,
     "short": true
    }
   ]
@@ -37,8 +37,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.5,
-  "max_s": 2.2,
+  "p95_s": 1.02,
+  "max_s": 1.02,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

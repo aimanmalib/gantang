@@ -1,8 +1,8 @@
 {
  "service": "grid-price",
  "passed": true,
- "checked_at": "2026-12-30T22:27:50Z",
- "release": "36640b89c1f6",
+ "checked_at": "2026-12-31T10:55:47Z",
+ "release": "5d9142ac2a48",
  "version": "2.1.0",
  "register": "GRID_POWER_PRICE_GENERAL",
  "yaml": {
@@ -10,17 +10,17 @@
   "sha256": "0xabdc36fcc00a9922d65b3d624e614b436613f5886dbde31539baa86487f7f2cb"
  },
  "golden": {
-  "cases": 21,
+  "cases": 22,
   "edge": 6,
-  "correct": 21
+  "correct": 22
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 901",
-    "cases": 10,
-    "passed": 8
+    "cases": 11,
+    "passed": 9
    }
   ]
  },
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.51,
-  "max_s": 7.98,
+  "p95_s": 5.31,
+  "max_s": 9.21,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

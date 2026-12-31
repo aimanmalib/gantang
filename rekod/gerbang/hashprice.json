@@ -1,8 +1,8 @@
 {
  "service": "hashprice",
  "passed": false,
- "checked_at": "2026-12-30T01:42:02Z",
- "release": "3addc188edd7",
+ "checked_at": "2026-12-31T10:55:46Z",
+ "release": "5d9142ac2a48",
  "version": "1.2.0",
  "register": "MINING_HASHPRICE_VERIFY_GENERAL",
  "yaml": {
@@ -10,16 +10,16 @@
   "sha256": "0x746822657c09be94692b5bde94c89b6dc446a263ed9d8c8c916fb16e6821480f"
  },
  "golden": {
-  "cases": 14,
+  "cases": 15,
   "edge": 4,
-  "correct": 14
+  "correct": 15
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2411",
-    "cases": 10,
+    "cases": 11,
     "passed": 7,
     "short": true
    }
@@ -34,8 +34,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.91,
-  "max_s": 2.72,
+  "p95_s": 1.96,
+  "max_s": 2.56,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

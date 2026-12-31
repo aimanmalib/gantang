@@ -1155,3 +1155,17 @@
 - Nine faults were put into copies, one at a time, and all nine turned the tests red. The old pattern for rows of changes had stayed green there until its reader was asked directly with a lower limit.
 - Off the host the gate passed in three parts (2,548, 2,034 and 1,728 tests) and the golden cases in a run of their own. `ujian/test_deploy.py` passed on the host.
 - Released as `21b27d35df16` at 08:49 UTC on 31 December. In three rounds at the public address the long rows were answered within 0.3 seconds, and `cve-score`, `fx-midrate` and `tls-cert` answered as before.
+
+## 31 December 2026: a question's own figures, dead addresses, days named together, parts of a price
+
+- Thirteen services changed; the decision is D102. Seven new modules in `teras/`, from `teras/tempohsetara.py` to `teras/pecahanlmp.py`. No new registration and no new descriptor.
+- 22 golden cases were added, with a second path of their own in `ukur/laluan_kedua_12.py`.
+- Four batches of my own questions (127 in all) found answers that were wrong although they were given with confidence: burned tokens left out of a ratio, two separate days read as the first one, a list of three days that lost its first, a tax on half an invoice applied to all of it.
+  Rewording a test found an older one: `hashprice` took "fees of 0.037 BTC per block" for the whole block reward. Each has a rule and a test.
+- 79 faults were put into copies, one at a time. 16 of the first 74 were not noticed; tests were added, one fault that changes no answer was dropped, and all 79 are red now.
+- Two sentences were chosen by the local judge from several wordings side by side: "The building holds 61 units: 52 released and 9 in quarantine" and "in the hour ending 18:00" in the words of the question.
+- Off the host the gate passed in three parts and the golden cases in a run of their own; one older test held the former CAISO sentence and was changed with it. `ujian/test_deploy.py` passed on the host.
+- The local judge passes eleven of the thirteen services, 161 of 179 cases for all of them. `token-supply` (3 of 11) and `hashprice` (7 of 11) stay below the mark, as in the run of 30 December with the same two adapters (2 of 10 and 7 of 10). The records say so.
+  The adapter of `invoice-match` changed during the day; both judges scored the new answers, 18 and 20 of 20.
+- Released as `5d9142ac2a48` at 10:54 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
+- No epoch has scored this release yet, so nothing is said about its effect.

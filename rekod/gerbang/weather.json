@@ -1,8 +1,8 @@
 {
  "service": "weather",
  "passed": true,
- "checked_at": "2026-12-31T06:38:40Z",
- "release": "7b06ef091832",
+ "checked_at": "2026-12-31T10:57:11Z",
+ "release": "5d9142ac2a48",
  "version": "1.2.0",
  "register": "WEATHER_FORECAST_GENERAL",
  "yaml": {
@@ -10,17 +10,17 @@
   "sha256": "0x2c6af3f7b78ac5f41e3b4f844f67f101152da2a927619b4564afe27b4c9428ab"
  },
  "golden": {
-  "cases": 19,
-  "edge": 8,
-  "correct": 19
+  "cases": 22,
+  "edge": 10,
+  "correct": 22
  },
  "judge": {
   "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2654",
-    "cases": 13,
-    "passed": 13
+    "cases": 15,
+    "passed": 15
    }
   ]
  },
@@ -37,8 +37,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 4.72,
-  "max_s": 7.1,
+  "p95_s": 2.1,
+  "max_s": 2.13,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

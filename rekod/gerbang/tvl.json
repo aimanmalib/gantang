@@ -1,8 +1,8 @@
 {
  "service": "tvl",
  "passed": true,
- "checked_at": "2026-12-31T03:00:48Z",
- "release": "f8c3a136698b",
+ "checked_at": "2026-12-31T10:56:47Z",
+ "release": "5d9142ac2a48",
  "version": "2.0.0",
  "register": "TVL_LOOKUP_GENERAL",
  "yaml": {
@@ -10,17 +10,17 @@
   "sha256": "0xd5f5d748cb31cf58970160baa091d91739d0990f8d9eefe802bc929fc7e74064"
  },
  "golden": {
-  "cases": 19,
+  "cases": 20,
   "edge": 5,
-  "correct": 19
+  "correct": 20
  },
  "judge": {
   "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2462",
-    "cases": 12,
-    "passed": 12
+    "cases": 13,
+    "passed": 13
    }
   ]
  },
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.79,
-  "max_s": 1.61,
+  "p95_s": 0.76,
+  "max_s": 1.48,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
