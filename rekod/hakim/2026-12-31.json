@@ -537,115 +537,6 @@
    ]
   },
   {
-   "service": "sla-math",
-   "judge": "adapter 2889",
-   "adapter_hash": "cb238c267d2aa59f5a69ca4da8a0e1cf1f4b4cff92b387599a09667bf53fe755",
-   "answers_sha256": "91aed8d4bde8e82cb9971e8f8332842af66a34815b1e67e16ce535f59f8f2d1e",
-   "load_s": 10.0,
-   "seconds_per_text": 1.93,
-   "cases": 16,
-   "passed": 16,
-   "good_above_bad": 15,
-   "rows": [
-    {
-     "case": "month-50-minutes",
-     "ours": 0.4017,
-     "good": 3.8789,
-     "bad": -5.8899
-    },
-    {
-     "case": "november-two-outages",
-     "ours": 5.2634,
-     "good": 5.5931,
-     "bad": -0.2365
-    },
-    {
-     "case": "failed-requests-three-nines",
-     "ours": 4.922,
-     "good": 5.3824,
-     "bad": 1.3819
-    },
-    {
-     "case": "params-week",
-     "ours": 3.7386,
-     "good": 5.6697,
-     "bad": -4.9466
-    },
-    {
-     "case": "stated-uptime",
-     "ours": 5.538,
-     "good": 5.4291,
-     "bad": -5.5306
-    },
-    {
-     "case": "seconds-in-a-week",
-     "ours": 1.131,
-     "good": 0.0901,
-     "bad": 0.6867
-    },
-    {
-     "case": "quarter-hours",
-     "ours": 2.2034,
-     "good": 2.8076,
-     "bad": -6.1988
-    },
-    {
-     "case": "budget-only",
-     "ours": 5.1541,
-     "good": 5.4129,
-     "bad": -3.5581
-    },
-    {
-     "case": "github-status-page",
-     "ours": -1.6026,
-     "good": 0.3355,
-     "bad": -6.6877
-    },
-    {
-     "case": "twilio-status-page-target",
-     "ours": 5.5656,
-     "good": 2.1812,
-     "bad": -5.7771
-    },
-    {
-     "case": "late-and-unanswered",
-     "ours": 5.6168,
-     "good": 1.7468,
-     "bad": -6.6787
-    },
-    {
-     "case": "percentile-of-samples",
-     "ours": 5.5657,
-     "good": 5.5858,
-     "bad": 0.9755
-    },
-    {
-     "case": "reply-after-midnight",
-     "ours": 5.589,
-     "good": 5.449,
-     "bad": -3.2202
-    },
-    {
-     "case": "two-limits-at-once",
-     "ours": 4.7845,
-     "good": 4.372,
-     "bad": -3.0783
-    },
-    {
-     "case": "one-of-two-limits-missed",
-     "ours": 4.8066,
-     "good": 5.2495,
-     "bad": -6.4452
-    },
-    {
-     "case": "down-over-ninety-days",
-     "ours": 4.8189,
-     "good": 3.1207,
-     "bad": -2.8914
-    }
-   ]
-  },
-  {
    "service": "endpoint-health",
    "judge": "adapter 2520",
    "adapter_hash": "28f9c230e74aa39b9f9a5a20cc31df4e5ad9d7e8142207cb7faea79a912e580a",
@@ -1485,6 +1376,115 @@
      "ours": -0.2715,
      "good": 5.0849,
      "bad": -6.2967
+    }
+   ]
+  },
+  {
+   "service": "sla-math",
+   "judge": "adapter 2889",
+   "adapter_hash": "cb238c267d2aa59f5a69ca4da8a0e1cf1f4b4cff92b387599a09667bf53fe755",
+   "answers_sha256": "2026c5b4fa3373825ef2d3d37e5771dac26c1327aa7aceb1541e1abc50951a47",
+   "load_s": 10.4,
+   "seconds_per_text": 2.15,
+   "cases": 16,
+   "passed": 16,
+   "good_above_bad": 15,
+   "rows": [
+    {
+     "case": "month-50-minutes",
+     "ours": 0.4017,
+     "good": 3.8789,
+     "bad": -5.8899
+    },
+    {
+     "case": "november-two-outages",
+     "ours": 5.2634,
+     "good": 5.5931,
+     "bad": -0.2365
+    },
+    {
+     "case": "failed-requests-three-nines",
+     "ours": 4.922,
+     "good": 5.3824,
+     "bad": 1.3819
+    },
+    {
+     "case": "params-week",
+     "ours": 3.7386,
+     "good": 5.6697,
+     "bad": -4.9466
+    },
+    {
+     "case": "stated-uptime",
+     "ours": 5.538,
+     "good": 5.4291,
+     "bad": -5.5306
+    },
+    {
+     "case": "seconds-in-a-week",
+     "ours": 1.131,
+     "good": 0.0901,
+     "bad": 0.6867
+    },
+    {
+     "case": "quarter-hours",
+     "ours": 2.2034,
+     "good": 2.8076,
+     "bad": -6.1988
+    },
+    {
+     "case": "budget-only",
+     "ours": 5.1541,
+     "good": 5.4129,
+     "bad": -3.5581
+    },
+    {
+     "case": "github-status-page",
+     "ours": -1.6026,
+     "good": 0.3355,
+     "bad": -6.6877
+    },
+    {
+     "case": "twilio-status-page-target",
+     "ours": 5.5656,
+     "good": 2.1812,
+     "bad": -5.7771
+    },
+    {
+     "case": "late-and-unanswered",
+     "ours": 5.6168,
+     "good": 1.7468,
+     "bad": -6.6787
+    },
+    {
+     "case": "percentile-of-samples",
+     "ours": 5.5657,
+     "good": 5.5858,
+     "bad": 0.9755
+    },
+    {
+     "case": "reply-after-midnight",
+     "ours": 5.589,
+     "good": 5.449,
+     "bad": -3.2202
+    },
+    {
+     "case": "two-limits-at-once",
+     "ours": 4.7845,
+     "good": 4.372,
+     "bad": -3.0783
+    },
+    {
+     "case": "one-of-two-limits-missed",
+     "ours": 4.8066,
+     "good": 5.2495,
+     "bad": -6.4452
+    },
+    {
+     "case": "down-over-ninety-days",
+     "ours": 4.6288,
+     "good": 3.1207,
+     "bad": -2.8914
     }
    ]
   }

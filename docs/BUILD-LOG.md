@@ -1144,4 +1144,6 @@
 - 141 faults were put into copies, one at a time. 26 were not noticed at first; tests were added or made stricter, two faults that change no answer were dropped, and all 141 are red now.
 - A run of 8,000 nines took 8 seconds in the pattern for snow and 2 seconds in the one for timeouts; both are under the limit now.
 - Off the host the gate passed in three parts (2,543, 2,034 and 1,728 tests) and the golden cases in a run of their own. The local judge passes all ten services, 133 of 137 cases, 20 of the 21 new ones.
+- Released as `7b06ef091832` at 06:37 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all ten services. For `sla-math` it asked for a second
+  run of the judge, because one sentence had changed after the first; that run passed 16 of 16.
 - No epoch has scored this release yet, so nothing is said about its effect.
