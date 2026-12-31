@@ -1197,4 +1197,5 @@
 - Off the host the gate passed in three parts and the golden cases in a run of their own; `ujian/test_deploy.py` passed on the host.
 - The local judge passes 17 of the 18 services, 199 of 219 cases for all of them. `token-supply` (3 of 11) stays below the mark, as in the run before.
 - Still open: a swap on one chain asked together with the gas price of another is answered for one chain only, and "rain in Cork or Galway" is answered for the first town.
+- Released as `2b4d3ab4c177` at 14:11 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - No epoch has scored this release yet, so nothing is said about its effect.

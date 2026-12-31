@@ -1,21 +1,21 @@
 {
  "service": "chain-proof",
  "passed": true,
- "checked_at": "2026-12-26T23:00:40Z",
- "release": "06155a5bc49f",
- "version": "1.2.1",
+ "checked_at": "2026-12-31T14:15:32Z",
+ "release": "2b4d3ab4c177",
+ "version": "1.2.3",
  "register": "CROSS_CHAIN_STATE_VERIFY_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/chain-proof-v1.yaml",
   "sha256": "0xeecf956a232e3da1b6d366d8b0095b60887537a3b33f796d6b6bb2cffb5d806d"
  },
  "golden": {
-  "cases": 13,
-  "edge": 6,
-  "correct": 13
+  "cases": 15,
+  "edge": 7,
+  "correct": 15
  },
  "judge": {
-  "record": "2026-12-25.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 1022",
@@ -34,8 +34,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.84,
-  "max_s": 2.02,
+  "p95_s": 2.3,
+  "max_s": 2.91,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

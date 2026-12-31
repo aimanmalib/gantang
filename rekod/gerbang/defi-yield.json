@@ -1,8 +1,8 @@
 {
  "service": "defi-yield",
  "passed": true,
- "checked_at": "2026-12-30T19:35:21Z",
- "release": "05329b8a0517",
+ "checked_at": "2026-12-31T14:17:22Z",
+ "release": "2b4d3ab4c177",
  "version": "1.3.0",
  "register": "CRYPTO_YIELD_RATE_GENERAL",
  "yaml": {
@@ -15,12 +15,12 @@
   "correct": 17
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
-    "judge": "adapter 1041",
+    "judge": "adapter 2885",
     "cases": 10,
-    "passed": 10
+    "passed": 9
    }
   ]
  },
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.9,
-  "max_s": 3.6,
+  "p95_s": 2.99,
+  "max_s": 3.3,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
