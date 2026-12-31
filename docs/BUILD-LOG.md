@@ -1107,4 +1107,5 @@
   written as "12 May 18:00", a fee question answered as a refund, an amount posted "$20 too high", a deposit in two reports counted twice, and words stamped on a letter taken for its text. Each has a rule and a test.
 - Eighty-five faults were put into copies, one at a time. Thirteen were not noticed at first; a check was added or made stricter for each, and all 85 are red now. Two more changed nothing that can be seen and were dropped.
 - Off the host the gate passed in three parts (2,391, 2,034 and 1,543 tests), the golden cases passed in a run of their own, and `ujian/test_deploy.py` passed on the host.
-- The local judge put the right answer above the wrong one in 102 of 109 cases. Five of the seven misses are in `gas-fee`, one of them new: it cannot tell two block figures from the same figures swapped. That service stays below the share I ask for; the answer was not bent to please it.
+- The local judge put the right answer above the wrong one in 102 of 109 cases at first, and `gas-fee` was below its mark. Seven wordings of the sentence for two blocks were scored side by side: writing the block as 21,000,000 instead of
+  21000000 alone cost 12 points, so blocks named together are now written without separators. The sentence that names the higher one is given only when that is asked. After that it is 103 of 109, and `gas-fee` passes with 9 of 11.

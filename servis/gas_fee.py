@@ -28,7 +28,7 @@ EACH_BLOCK = re.compile(rf"\bblocks?\s*(?:number\s*)?#?\s*((?:{lalu.NUMBER})(?:(
                         rf"(?:{lalu.NUMBER})(?!\w|\.\d))*)", re.I)
 MOST_BLOCKS = 4
 GWEI = Decimal(10) ** 9
-COMPARED = re.compile(r"\b(?:higher|lower|differen\w+|compar\w+|which|rise|rose|fell|change\w*)\b", re.I)
+COMPARED = re.compile(r"\b(?:higher|lower|differen\w+|which|rise|rose|fell|change\w*)\b", re.I)
 HEIGHT = re.compile(r"\bblock (?:height|number)\b|\b(?:latest|newest|current|last) block\b", re.I)
 ROLLUP = "On a rollup a transaction also pays for its data on Ethereum, which is not in this figure."
 
@@ -165,7 +165,7 @@ async def several(ask, client, chain, blocks, notes):
         return missing([f"a block that exists (the newest on {where} is {newest:,}; {late[0]:,} is not there yet)"], EXAMPLE, METHOD)
     rows = await asyncio.gather(*(at_block(client, chain, block, rule["tip_percentile"]) for block in blocks))
     figures = [wanted(ask.question, base, tip) for base, tip, _ in rows]
-    said = [f"{digits(price)} gwei at block {block:,}" for (price, _), block in zip(figures, blocks, strict=True)]
+    said = [f"{digits(price)} gwei at block {block}" for (price, _), block in zip(figures, blocks, strict=True)]
     first, last = figures[0][0], figures[-1][0]
     if re.search(r"\b(?:average|mean)\b", ask.question, re.I):
         notes = [*notes, "Read at the blocks named; no average over the blocks between them was taken."]

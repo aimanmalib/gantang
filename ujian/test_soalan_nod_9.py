@@ -181,9 +181,11 @@ def test_the_word_costs_alone_does_not_ask_for_a_transfer(question, cost):
 
 
 def test_two_blocks_are_answered_in_the_order_asked():
-    body = asked("gas-fee", "Compare the Ethereum base fee of block 21000000 with that of block 21007519.", chain="ethereum")
-    assert "18.19 gwei at block 21,000,000 and 14.69 gwei at block 21,007,519. The first is higher" in body["answer"]
+    body = asked("gas-fee", "Which Ethereum block had the higher base fee, block 21000000 or block 21007519?", chain="ethereum")
+    assert "18.19 gwei at block 21000000 and 14.69 gwei at block 21007519. The first is higher" in body["answer"]
     assert [row["block"] for row in body["blocks"]] == [21000000, 21007519] and body["blocks"][1]["gwei"] < body["blocks"][0]["gwei"]
+    plain = asked("gas-fee", "Compare the Ethereum base fee of block 21000000 with that of block 21007519.", chain="ethereum")
+    assert plain["answer"].endswith("at block 21007519.")   # the two figures are the answer
 
 
 def test_two_blocks_are_no_average():
