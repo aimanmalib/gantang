@@ -949,6 +949,10 @@ servis:
         BTC/USD: "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c"
       tiers: [500, 3000, 10000, 100]   # v3 fee tiers tried when none is written
       slot0: "0x3850c7bd"
+      fee: "0xddca3f43"
+      quote: "0xc6a5026a"   # quoteExactInputSingle of Uniswap's QuoterV2
+      quote_out: "0xbd21704a"   # quoteExactOutputSingle of the same
+      quoters: {ethereum: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", polygon: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", arbitrum: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", base: "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"}
     compute: "liquidity = balanceOf(pool) of both tokens x their dollar prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price), at one block, today's or a past one"
     sources: "Uniswap v2 and v3 contracts through the public RPC of Ethereum, Polygon, Base and Arbitrum; Chainlink ETH/USD and BTC/USD feeds"
   - name: mail-auth

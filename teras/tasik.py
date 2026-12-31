@@ -70,6 +70,7 @@ async def read_pool(client, chain, pool, block, rule):
     return {"addresses": addresses, "tokens": tokens, "prices": prices, "liquidity_usd": value, "priced_by": how, "sure_usd": sure}
 
 
+VERSION = re.compile(r"\bv(?:ersion\s*)?([23])\b", re.I)
 PAIR = re.compile(r"(?<![\w.])([A-Za-z0-9.]{2,10})\s?[/\-–]\s?([A-Za-z0-9.]{2,10})(?![\w])")
 WRAPPED = {"ETH": "WETH", "ETHER": "WETH", "BTC": "WBTC", "BITCOIN": "WBTC", "POL": "WPOL", "MATIC": "WPOL"}   # a pool holds the wrapped token
 
@@ -99,10 +100,11 @@ async def candidates(client, chain, text, block, rule):
         return []
     a, b = sorted(two, key=str.lower)
     factories, abi = evm.settings()["pools"]["factories"].get(chain, {}), evm.settings()["abi"]
-    fee = FEE.search(text)
+    fee, named = FEE.search(text), set(VERSION.findall(text))
+    only = named.pop() if len(named) == 1 else None   # "the Uniswap V2 pool" is not the deepest v3 pool
     tiers = [TIERS[fee[1]]] if fee else rule["tiers"]
-    calls = [abi["get_pool"] + evm.address_word(a) + evm.address_word(b) + evm.word(hex(tier)) for tier in tiers] if "v3" in factories else []
+    calls = [abi["get_pool"] + evm.address_word(a) + evm.address_word(b) + evm.word(hex(tier)) for tier in tiers] if "v3" in factories and only != "2" else []
     found = await asyncio.gather(*(first_word(client, chain, factories["v3"], data, block) for data in calls))
-    if not fee and "v2" in factories:
+    if (only == "2" or not fee) and only != "3" and "v2" in factories:
         found.append(await first_word(client, chain, factories["v2"], abi["get_pair"] + evm.address_word(a) + evm.address_word(b), block))
     return [word_address(value) for value in found if value]

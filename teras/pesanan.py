@@ -20,6 +20,11 @@ UNITS = re.compile(rf"(?<![\w.,$€£-])({NUM})\s+(?!{NOT_GOODS}\b)[a-z]+", re.I
 PRICE = re.compile(rf"(?:\bat|@|x|×)\s*{CUR}({NUM})\s*(?:each|per\s+\w+|/\s?\w+|apiece)?", re.I)
 
 
+def items(text):
+    """The matches of ITEM; the digits of an order number in front of "at" are no count."""
+    return [match for match in ITEM.finditer(text) if not re.search(r"(?:\bPO|\border|\bno\.?|\bnumber|#)[\s:#-]*$", text[:match.start()][-20:], re.I)]
+
+
 def amount(text):
     return Decimal(text.replace(",", ""))
 
@@ -72,6 +77,36 @@ def added(text):
         return None
     return Sum(sum((amount(count) * amount(price) for count, price in items), Decimal(0)), [(name.lower(), amount(value)) for name, value in EXTRA.findall(text)],
                amount(totals[-1]))
+
+
+ASKS_TOTAL = re.compile(r"\b(?:what|which|compute|calculate|give|state|work out|find|report|how much)\b[^?;]{0,70}\b(?:total|amount|value|worth|cost)\b"
+                        r"|\btotal_?\w*\b[^?.;]{0,30}\?|_total", re.I)
+WRITTEN = re.compile(rf"\btotal(?:\s+(?:value|amount|price))?\s*(?:is|was|of|:|=|shows)\s*(?:{NUM})(?!\s*[A-Za-z@×]|[\d,.]*\d)", re.I)   # without a currency
+ANY_MONEY = re.compile(rf"{CUR}({NUM})|({NUM})\s?(?:USD|EUR|GBP|MYR|CAD|AUD|SGD)\b", re.I)
+SYMBOL = re.compile(r"[$€£]|USD|EUR|GBP|MYR|RM|CAD|AUD|SGD", re.I)
+
+
+def unstated(text, ceiling):
+    """(currency, [(units, unit price)], extras, total, ceiling or None) of an order whose total is asked and not written. None when an amount, a percentage or a second
+    set of quantities has no part in the sum. `ceiling` = the pattern of the words in front of a budget or limit."""
+    found = items(text)
+    if not found or WRITTEN.search(text) or not ASKS_TOTAL.search(text) or re.search(r"\d\s?(?:%|percent\b)", text):
+        return None
+    extras = {match.start(2): (match[1].lower(), amount(match[2])) for match in EXTRA.finditer(text)}
+    known, limit = {match.start(2) for match in found} | set(extras), None
+    for match in ANY_MONEY.finditer(text):
+        at = match.start(1) if match[1] else match.start(2)
+        if at in known:
+            continue
+        if limit is not None or not ceiling.search(text[max(0, match.start() - 40):match.start()]):
+            return None
+        limit = amount(match[1] or match[2])
+    signs = {sign.upper() for match in found for sign in SYMBOL.findall(match.group())}
+    if len(signs) != 1:
+        return None
+    lines = [(amount(match[1]), amount(match[2])) for match in found]
+    whole = Sum(sum((count * price for count, price in lines), Decimal(0)), list(extras.values()), Decimal(0))
+    return signs.pop(), lines, whole.extras, whole.due, limit
 
 
 def quantities(text):

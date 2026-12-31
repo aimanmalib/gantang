@@ -4,7 +4,7 @@ import re
 
 from teras.kerentanan import CVE
 
-CUT = re.compile(r"[;\n]|(?<=[.?!:])\s+(?=[-*•(]?\s*[A-Z])|\s[-*•]\s+(?=CVE)")
+CUT = re.compile(r"[;\n]|(?<!\d:)(?<=[.?!:])\s+(?=[-*•(]?\s*[A-Z])|\s[-*•]\s+(?=CVE)")
 LINK = re.compile(r"^[\s,/&|()\[\].:*•-]*(?:and|or|then|vs\.?|versus|plus)?[\s,/&|()\[\].:*•-]*$", re.I)
 # What an order can go by, with the words that name it; a figure right behind the word makes it a fact about one CVE and no rule.
 RULES = {
@@ -23,7 +23,10 @@ GIVEN_SCORE = re.compile(r"\bCVSS(?:\s*v?[234]\.[01])?(?:\s+(?:base|score|of|is|
 GIVEN_EPSS = re.compile(r"\bEPSS(?:\s+(?:score|probability|of|is))*\s*[:=]?\s*(\d{1,3}(?:\.\d+)?|\.\d+)\s*(%|percent)?", re.I)
 EXPLOITED = re.compile(r"\b(?:actively|being|known(?:\s+to\s+be)?|widely)\s+exploited\b|\b(?:in|on)\s+(?:the\s+)?(?:CISA\s+)?KEV\b|\bexploited\s+in\s+the\s+wild\b", re.I)
 UNEXPLOITED = re.compile(r"\b(?:not|no|never|isn't|without)\b[^.;,]{0,25}\b(?:exploit\w*|KEV)\b", re.I)
-RULE_WORDS = {"exposure": ("internet-facing systems first", "systems that are not exposed first"),
+PRODUCT = re.compile(r"\b(?:CVSS|EPSS)\b(?:\s+(?:base\s+)?(?:score|probability))?\s*(?:multiplied\s+(?:by|with)|times|[x×*])\s*(?:the\s+)?(?:CVSS|EPSS)\b"
+                     r"|\bproduct of (?:the\s+)?(?:CVSS|EPSS)\b[^.;?]{0,30}\b(?:CVSS|EPSS)\b", re.I)
+RULE_WORDS = {"product": ("CVSS x EPSS from high to low", "CVSS x EPSS from low to high"),
+              "exposure": ("internet-facing systems first", "systems that are not exposed first"),
               "exploited": ("known exploited ones first", "ones without known exploitation first"),
               "epss": ("EPSS from high to low", "EPSS from low to high"), "cvss": ("CVSS base score from high to low", "CVSS base score from low to high")}
 
@@ -56,6 +59,8 @@ def beside(text, cves):
 def wanted(text):
     """[(what, rising)] in the order the question sets ("internet-facing first, then CVSS"), or [] when it sets none."""
     plain, found = CVE.sub(" ", text), []
+    if (both := PRODUCT.search(plain)) and not AGAINST.search(plain[:both.start()]):
+        return [("product", bool(RISING.search(plain[both.end():both.end() + 25])))]
     for match in re.finditer(r"[^;\n?]+?(?:[;\n?]|(?<!\d)\.(?=\s|$)|\.(?=\s+[A-Z])|$)", plain):
         clause = match.group()
         asks = clause.endswith("?")
@@ -81,9 +86,15 @@ def stated(text):
             bool(EXPLOITED.search(text) and not UNEXPLOITED.search(text)))
 
 
-def filled(all_found, words):
-    """The ids whose record lacks a score, completed with the figures the question gives beside them."""
-    used = []
+def filled(all_found, words, ordered=False):
+    """The ids whose record lacks a score, completed with the figures the question gives beside them. When it sets an order and gives both figures
+    for every id, those are the figures to order by."""
+    used, told = [], {found.cve: stated(words.get(found.cve, "")) for found in all_found}
+    if ordered and all(None not in figures[:2] for figures in told.values()):
+        for found in all_found:
+            (found.score, found.epss, known), found.scorer = told[found.cve], "given in the question"
+            found.version, found.percentile, found.said_exploited = None, None, known or bool(found.kev)
+        return list(told)
     for found in all_found:
         score, chance, known = stated(words.get(found.cve, ""))
         if found.score is None and not found.kev and (score is not None or chance is not None):
@@ -93,12 +104,17 @@ def filled(all_found, words):
     return used
 
 
+def product(found):
+    return None if None in (found.score, found.epss) else found.score * found.epss
+
+
 def in_order(rows, rule, moves):
     """The answer for several CVEs in the order the question sets: each with the figures that decide, then the rule."""
-    said = []
+    said, multiplied = [], "product" in dict(rule)
     for number, (found, _, _) in enumerate(rows, 1):
         facts_shown = [moves[found.cve][1], f"CVSS {found.score:.1f}" if found.score is not None else "no CVSS score",
-                       f"EPSS {found.epss:.1%}" if found.epss is not None and "epss" in dict(rule) else None,
+                       f"EPSS {found.epss:.{2 if multiplied else 1}%}" if found.epss is not None and (multiplied or "epss" in dict(rule)) else None,
+                       f"product {product(found):.4g}" if multiplied and product(found) is not None else None,
                        "known exploited" if found.kev or found.said_exploited else None]
         said.append(f"{number}. {found.cve} ({', '.join(filter(None, facts_shown))})")
     return f"Fix in this order: {'; '.join(said)}. The order is the one you set: {', then '.join(RULE_WORDS[what][rising] for what, rising in rule)}."

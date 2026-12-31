@@ -14,7 +14,8 @@ METHOD = (
     "catalogue of known exploited vulnerabilities, or EPSS of 0.5 or more with CVSS of 7 or more; P2 = CVSS of 9 or more, or EPSS of 0.1 or more with CVSS of 7 or more; "
     "P3 = CVSS of 7 or more, or EPSS of 0.1 or more; P4 = the rest. An exposed or critical asset named in the question moves it one step up, an isolated or test one step "
     "down (a known exploited one never below P2); with several CVEs each one gets the asset named beside it. Several CVEs are put in the order the question sets "
-    "(exposure, known exploitation, EPSS, CVSS), else by priority, then EPSS, then CVSS. Figures the question gives for a CVE count only where the registers have none. The "
+    "(exposure, known exploitation, EPSS, CVSS, CVSS x EPSS), else by priority, then EPSS, then CVSS. Figures the question gives for a CVE count where the "
+    "registers have none, and for the order it sets when it gives score and EPSS for every CVE. The "
     "answer gives the base score first, then the priority; a question for the score alone "
     "gets the score, and the priority stands in the fields. Without a CVE id the same table is applied to the figures in the question."
 )
@@ -29,6 +30,7 @@ URGENCY = re.compile(r"\bhow\s+(?:soon|quickly|fast)\b|\burgen(?:t|tly|cy)\b|\b(
 LISTED = re.compile(r"\bKEV\b|\bknown[\s-]exploited\b|\bCISA\b", re.I)
 IN_USE = re.compile(r"\bexploited\b(?!\s+vulnerabilit)", re.I)
 CHANCE = re.compile(r"\bEPSS\b|\b(?:probability|chance|likelihood|how likely)\b[^?]{0,60}\bexploit\w*", re.I)
+EXPLOITATION = re.compile(r"\b(?:known|active|observed|recorded)\s+exploitation\b|\bexploitation\s+(?:status|in the wild)\b", re.I)
 DUE = re.compile(r"\b(?:due date|deadline|by (?:when|what date|which date))\b", re.I)
 RANKING = re.compile(r"\bhow\s+(?:soon|quickly|fast)\b|\burgen\w*|\bpriorit\w*|\bfirst\b|\bwait\b", re.I)
 MEANING = {"P1": "fix now", "P2": "fix next", "P3": "fix in the normal patch cycle", "P4": "low priority"}
@@ -149,6 +151,16 @@ def one_fact(question, rows, today):
     return " ".join(said) + " " if said else ""
 
 
+def known_line(found):
+    """Whether the CVE is known to be exploited, in one sentence, for a question that asks it beside the score."""
+    if not found.kev_read:
+        return "The CISA catalogue of known exploited vulnerabilities did not answer."
+    if not found.kev:
+        return "It is not in the CISA catalogue of known exploited vulnerabilities."
+    used = " and used in ransomware campaigns" if found.kev.get("knownRansomwareCampaignUse") == "Known" else ""
+    return f"It is known to be exploited{used}: in the CISA catalogue since {found.kev['dateAdded']}."
+
+
 def order(row):
     found, priority, _ = row
     return STEPS.index(priority) if priority else 9, -(found.epss or 0), -(found.score or 0), found.cve
@@ -159,7 +171,8 @@ def by_rule(rule, moves):
     def key(row):
         found = row[0]
         have = {"exposure": moves[found.cve][0], "exploited": -bool(found.kev or found.said_exploited),
-                "epss": None if found.epss is None else -found.epss, "cvss": None if found.score is None else -found.score}
+                "epss": None if found.epss is None else -found.epss, "cvss": None if found.score is None else -found.score,
+                "product": None if susunan.product(found) is None else -susunan.product(found)}
         return [(have[what] is None, 0 if have[what] is None else -have[what] if rising else have[what]) for what, rising in rule], order(row)
     return key
 
@@ -181,11 +194,11 @@ async def answer(ask, client):
     if all(found.known is None and not found.kev for found in all_found) and all("NVD" in found.down for found in all_found):
         raise SourceDown("neither the NVD nor the CVE Program answered")
     words_beside, rest = susunan.beside(ask.question, cves) if len(cves) > 1 else ({}, ask.question)
-    given = susunan.filled(all_found, words_beside or {cves[0]: ask.question})
+    wanted = susunan.wanted(ask.question) if len(cves) > 1 else []
+    given = susunan.filled(all_found, words_beside or {cves[0]: ask.question}, bool(wanted))
     own = {cve: asset(words, rule) for cve, words in words_beside.items()}
     shared = asset(rest, rule) if not any(move for move, _ in own.values()) else (0, None)
     moves = {cve: own[cve] if own.get(cve, (0, None))[0] else shared for cve in cves}
-    wanted = susunan.wanted(ask.question) if len(cves) > 1 else []
     rows = sorted(((found, *placed(found, moves[found.cve][0], rule)) for found in all_found), key=by_rule(wanted, moves) if wanted else order)
     top, priority, why = rows[0]
     move, words = moves[top.cve]
@@ -226,11 +239,12 @@ async def answer(ask, client):
         body += f" Not read, because it did not answer: {', '.join(down)}."
     if unknown and len(rows) > 1:
         body += f" Not in the NVD or the CVE list: {', '.join(unknown)}."
-    if given:
+    if given and not wanted:
         body += f" Figures as given in the question, not looked up: {', '.join(given)}."
     extra = []
     if len(rows) == 1 and first and SCORE.search(ask.question) and not URGENCY.search(asked(ask.question) or ask.question):
-        body, extra = first.strip(), [body.removeprefix(first)]   # only the score was asked: the triage stands beside the answer (D59)
+        beside = known_line(top) if LISTED.search(ask.question) or EXPLOITATION.search(ask.question) else ""
+        body, extra = f"{first.strip()} {beside}".strip(), [body.removeprefix(first)]   # only the score was asked: the triage stands beside the answer (D59)
     fact = one_fact(ask.question, [found for found, _, _ in rows if found.known is not False or found.kev], client.now().date())
     body = fact + body
     evidence = {reading.url: reading.evidence() for found in all_found for reading in found.readings}
@@ -244,6 +258,7 @@ async def answer(ask, client):
         priority=priority,
         fix_within_days=rule["due_days"].get(priority),
         asset=words,
+        order=[found.cve for found, _, _ in rows],
         order_asked=[what for what, _ in wanted],
         ranking=[
             {

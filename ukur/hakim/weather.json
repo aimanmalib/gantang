@@ -58,5 +58,17 @@
   "reference": "Madrid over the next 7 days: high about 14 °C, low about 0.5 °C, mainly clear, rain unlikely.",
   "good": "The week in Madrid is mainly clear and dry, between about 0.5 °C and 14 °C.",
   "bad": "Madrid over the next 7 days: high about 31 °C, low about 18 °C, with heavy rain likely."
+ },
+ {
+  "case": "forecast-table-in-the-question",
+  "reference": "In the table for Leeds the temperature runs from -1.6 to 9.2 °C, 0.9 mm of rain falls in all and the strongest gust is 51.4 km/h at 03:00.",
+  "good": "Leeds, by the table given: low -1.6 °C, high 9.2 °C, 0.9 mm of rain and a top gust of 51.4 km/h at 03:00.",
+  "bad": "In the table for Leeds the temperature runs from 4 to 21 °C, 12 mm of rain falls in all and the strongest gust is 90 km/h at 06:00."
+ },
+ {
+  "case": "wind-of-a-past-day",
+  "reference": "The wind in Galway on 5 December 2026 reached about 24 km/h, with gusts up to 40 km/h.",
+  "good": "Galway saw winds up to 24 km/h and gusts of 40 km/h on that day.",
+  "bad": "The wind in Galway on 5 December 2026 reached about 85 km/h, with gusts up to 130 km/h."
  }
 ]

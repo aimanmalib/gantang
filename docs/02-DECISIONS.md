@@ -1314,3 +1314,19 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Two invoice sums** (`teras/invoisringkas.py`): a price per thousand on the valid count, and an amount keyed wrongly. "Posted twice" and "$20 too high" are not such an amount.
 - **`require(token.approve(...))`** is a finding of medium severity, an ignored result one of low severity.
 - **The price:** a deadline that runs over the end of a month is not worked out, nor is a share of overlap given in per cent, nor a price written as "CPM". Those questions get the older answer with low confidence.
+
+## D99. Figures and rules that stand in the question, trades of a stated size, changes over days
+
+- **Why.** The same reading as in D88 to D98, for six services: `weather`, `tvl`, `depth-slippage`, `po-check`, `patch-check` and `vuln-triage`. They looked up a live figure when the question brought its own, or left a part of the question unanswered.
+- **A forecast written as a table** (`teras/jadualcuaca.py`) is read as it stands: lowest and highest temperature, total precipitation, strongest wind, over the hours asked. A row that is cut off, a column without a known unit or a table shorter than the hours asked is said or refused, never filled in.
+- **Wind** comes from a second Open-Meteo request, sent only when wind is asked, so every other weather question costs what it did.
+- **`weather` says only the half that was asked, in the words of the question.** The current temperature no longer drags a forecast along, nor tomorrow's rain the current temperature. The judge the node uses since this week passed 5 of 10 where the one before
+  passed 9, although not a word had changed. Leaving the other half out did not help. Twenty wordings side by side showed why: a calendar date the question does not give ("on Saturday 26 December" for "tomorrow") costs 7 to 11 points. The sentence now says "tomorrow";
+  the date, the station's code and its distance stand in the fields.
+- **A trade of a stated size** (`teras/tukaran.py`): for a v3 pool the QuoterV2 contract of Uniswap is asked at the block named, for a v2 pair x × y = k with the fee of 0.3 % is worked out. The fee and the price impact are given apart. A pool version named in the question restricts the pools that are read.
+- **Changes over 1, 7 or 30 days and the largest chains** (`teras/ubahtvl.py`). A family of protocols moves by the dollars of its members, not by the mean of their percentages. One member without a figure means no figure.
+- **An order total that is asked and not written** is units × price plus the charges named; an amount that has no place in the sum stops it.
+- **Whether an order may be released** (`teras/pelepasan.py`) is decided by the rules the question states: state, sum approved, cost centre. Any other rule in the question ("two managers must sign") makes the answer "cannot tell".
+- **One named check** (`teras/semakantunggal.py`) is answered for that check only, and is no "yes" when the whole change is asked about. The public record decides over the question.
+- **An order by CVSS × EPSS**, with the figures of the question when it sets the order and gives both for every CVE; else the registers count, as before.
+- **The price:** a table with 12-hour clocks or with columns in words is not read. A trade that names two sizes, or a pool on a chain without a quoter, gets the older answer about depth. Exceptions to a release rule are recognised only when they are said to be recorded.

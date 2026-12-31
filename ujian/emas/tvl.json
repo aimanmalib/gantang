@@ -15,5 +15,7 @@
  {"id": "lido-past-day", "params": {"question": "What was the TVL of Lido on 1 January 2025?"}, "history": "lido", "day": "2025-01-01", "expected": {"tvl_usd": 32205543613}},
  {"id": "chain-past-day", "params": {"protocol": "Ethereum", "question": "What was the TVL on 31 December 2023?"}, "history": "Ethereum", "day": "2023-12-31", "expected": {"tvl_usd": 28380179547}},
  {"id": "aave-base-past", "params": {"question": "What was Aave's TVL on Base on 2025-06-01?"}, "history": "aave", "on": "Base", "day": "2025-06-01", "expected": {"chain_tvl_usd": 512862244}},
- {"id": "before-the-history", "params": {"question": "What was the TVL of Lido on 1 January 2019?"}, "verdict": "not_found", "edge": true}
+ {"id": "before-the-history", "params": {"question": "What was the TVL of Lido on 1 January 2019?"}, "verdict": "not_found", "edge": true},
+ {"id": "chain-over-seven-days", "params": {"protocol": "Ethereum", "question": "What was the value locked on Ethereum on 15 March 2024, and how far had it moved in 7 days?"}, "moved": {"day": "2024-03-15", "days": 7, "source": "/historicalChainTvl/Ethereum"}, "expected": {"tvl_usd": 54671013263.0, "change_pct": 1.03}},
+ {"id": "protocol-over-one-day", "edge": true, "params": {"protocol": "Aave", "question": "Aave on 30 December 2023: value locked and daily change?"}, "moved": {"day": "2023-12-30", "days": 1, "source": "/protocol/aave"}, "expected": {"tvl_usd": 6621748014.0, "change_pct": -1.75}}
 ]

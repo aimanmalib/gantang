@@ -24,6 +24,8 @@ class Item:
     chains: dict = field(default_factory=dict, compare=False)
     members: tuple = ()
     category: str = ""
+    change: dict = field(default_factory=dict, compare=False)   # {1: per cent in one day, 7: in seven}
+    moves: tuple = field(default=(), compare=False)             # of a family: (dollars, change) of each member
 
 
 def plain(text):
@@ -40,7 +42,8 @@ def _table(reading):
     """{plain name: Item}: protocols by name and slug, families by the parent's id. The larger one keeps a name that two share."""
     held, families = {}, {}
     for row in reading.json():
-        item = Item(row["name"], row["slug"], "protocol", row.get("tvl") or 0, locked(row), category=row.get("category") or "")
+        item = Item(row["name"], row["slug"], "protocol", row.get("tvl") or 0, locked(row), category=row.get("category") or "",
+                    change={1: row.get("change_1d"), 7: row.get("change_7d")})
         for key in {plain(row["name"]), plain(row["slug"])}:
             if key and (key not in held or held[key].tvl < item.tvl):
                 held[key] = item
@@ -53,7 +56,8 @@ def _table(reading):
             for name, value in item.chains.items():
                 chains[name] = chains.get(name, 0) + value
         label = " ".join(part.capitalize() if part.islower() else part for part in re.split(r"[-_]", parent))
-        whole = Item(label, parent, "family", sum(item.tvl for item in members), chains, tuple((item.name, item.tvl) for item in members if item.tvl > 0))
+        whole = Item(label, parent, "family", sum(item.tvl for item in members), chains, tuple((item.name, item.tvl) for item in members if item.tvl > 0),
+                     moves=tuple((item.tvl, item.change) for item in members))
         if whole.tvl >= held.get(plain(parent), Item("", "", "", -1)).tvl:
             held[plain(parent)] = whole
     return held

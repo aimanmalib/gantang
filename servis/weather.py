@@ -1,9 +1,10 @@
 """Weather forecast from two or three agencies side by side, and the current temperature as the nearest station measured it."""
 import asyncio
 import datetime as dt
+import re
 from collections import Counter
 
-from teras import cuaca, cuacalalu
+from teras import cuaca, cuacalalu, jadualcuaca
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -11,9 +12,13 @@ VERSION = "1.1.1"
 METHOD = ("The place is looked up in GeoNames through Open-Meteo. High and low are the highest and lowest hourly temperature in the period asked, in local time, taken from "
           "each agency's own forecast; the figure given is the mean of the agencies and each one is shown. The current temperature is not a forecast: it is the latest METAR "
           "reading of the nearest reporting station. For past days: the highest, lowest and mean hourly temperature and the precipitation of those days "
-          "in Open-Meteo's historical analysis.")
+          "in Open-Meteo's historical analysis. Wind and gusts are Open-Meteo's hourly values. A forecast table written in the question is read as it stands: "
+          "its lowest and highest temperature, its total precipitation and its strongest wind over the hours asked.")
 WHY_DISTINCT = "Shows two or three forecasting agencies side by side with their spread, and gives the current temperature as a dated station reading, not a model value."
 EXAMPLE = "What is the weather forecast for London tomorrow?"
+AHEAD = re.compile(r"\b(?:tomorrow|tonight|weekend|week|forecast|later|next|coming|following|will|high|highest|low|lowest|maximum|minimum"
+                   r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d+[- ](?:hour|day)s?)\b", re.I)
+WARMTH = re.compile(r"\b(?:temperatures?|temp|warm|hot|cold|cool|chilly|degrees)\b", re.I)
 
 
 def fahrenheit(value):
@@ -52,6 +57,14 @@ def this_hour(agencies, now):
 async def answer(ask, client):
     text = ask.question
     name = ask.get("location") or (coords.group() if (coords := cuaca.COORDS.search(text)) else cuaca.place_name(text))
+    if table := jadualcuaca.read(ask, ask.get("location") or ""):
+        if "gap" in table:
+            return missing([table["gap"]], EXAMPLE, METHOD)
+        held = dict.fromkeys(("temp_max_c", "temp_min_c", "precipitation_probability_pct", "condition"))
+        return reply(table["answer"], verdict="read_from_question", method=METHOD, confidence="computed" if table["full"] else "partial",
+                     fields={"location": ask.get("location") or None, "when": table["when"]} | held | {key: table["fields"][key] for key in held if key in table["fields"]},
+                     rows_read=table["rows"], **{key: value for key, value in table["fields"].items() if key not in held},
+                     limitations=["Read from the forecast written in the question; no other forecast was looked up."])
     if not name:
         return missing(["the location (a city or place name)"], EXAMPLE, METHOD)
     hours = ask.get("window_hours")
@@ -71,6 +84,7 @@ async def answer(ask, client):
     def show(value):
         return f"{value:g} °C" + (f" ({fahrenheit(value)} °F)" if in_f else "")
 
+    rainy, later = asks(text, "rain_words"), bool(hours or cuaca.date_in(text, client.now().date()) or AHEAD.search(text))
     now_text, forecast_text, fields = "", "", {"location": place.name, "when": None, "temp_max_c": None, "temp_min_c": None, "precipitation_probability_pct": None,
                                                "condition": None}
     measured = None
@@ -78,14 +92,15 @@ async def answer(ask, client):
         seen, reading = observed
         measured = seen["temperature"]
         evidence.append(reading.evidence(station=seen["id"], observed_at=seen["observed"].strftime("%Y-%m-%dT%H:%M:%SZ")))
-        now_text = (f"The air temperature in {place.name} is {show(seen['temperature'])}, measured at {seen['observed']:%H:%M} UTC on {seen['observed'].day} "
-                    f"{seen['observed']:%B} by the station {seen['name']} ({seen['id']}), {seen['distance_km']} km away.")
-    agencies = []
+        now_text = (f"The air temperature in {place.name} is {show(seen['temperature'])} at the moment, measured at {seen['name']} "
+                    f"at {seen['observed']:%H:%M} UTC.")
+    agencies, blown = [], {}
     if main:
         zone = dt.timezone(dt.timedelta(seconds=offset))
         window = cuaca.window(text, int(hours) if hours else None, client.now().astimezone(zone))
         start, end = window.start.replace(tzinfo=zone), window.end.replace(tzinfo=zone)
         agencies = [(series, held) for series in (main, *others) if series and (held := series.inside(start, end))]
+        period = cuaca.spoken(text, window)
         fields["when"] = f"{window.label} ({window.start:%Y-%m-%d %H:%M} to {window.end:%Y-%m-%d %H:%M} local time)"
         if agencies:
             evidence += [series.reading.evidence(agency=series.agency) for series, _ in agencies]
@@ -94,32 +109,43 @@ async def answer(ask, client):
             chance = round(sum(chances) / len(chances)) if chances else None
             sky, wet = condition(main, start, end, chance), "rain" if low > cuaca.settings()["dry_snow_above_c"] else "rain or snow"
             fields |= {"temp_max_c": high, "temp_min_c": low, "precipitation_probability_pct": chance, "condition": sky}
-            forecast_text = f"{place.name} {window.label}: high {show(high)}, low {show(low)}" + (f", {sky}" if sky else "")
+            forecast_text = f"{place.name} {period}: high {show(high)}, low {show(low)}" + (f", {sky}" if sky else "")
             forecast_text += f", {wet} {rain_word(chance)} (peak chance {chance} %)." if chance is not None else "."
             if chance is not None and asks(text, "rain_words"):
                 lead = {"likely": f"Yes, {wet} is likely", "possible": f"Possibly: {wet} could fall", "unlikely": f"No, {wet} is unlikely"}[rain_word(chance)]
                 if asks(text, "snow_words") and wet == "rain":
                     lead = f"No, snow is unlikely: it stays above {cuaca.settings()['dry_snow_above_c']} °C. Rain is {rain_word(chance)}"
-                forecast_text = f"{lead} in {place.name} {window.label} (peak chance {chance} %). High {show(high)}, low {show(low)}" + (f", {sky}." if sky else ".")
-            if len(agencies) > 1:
+                forecast_text = f"{lead} in {place.name} {period} (peak chance {chance} %). High {show(high)}, low {show(low)}" + (f", {sky}." if sky else ".")
+            if asks(text, "wind_words"):
+                blows = await cuaca.quiet(jadualcuaca.wind(client, place, window.start, window.end))
+                told = f"{jadualcuaca.wind_text(*blows[:2], False)}" if blows and blows[0] else "The wind could not be read just now."
+                forecast_text = jadualcuaca.joined(text, f"{place.name} {period}", forecast_text, told)
+                forecast_text += (f" Precipitation {blows[2]:g} mm." if blows and blows[0] else "")
+                blown = jadualcuaca.blown(blows)
+                evidence += [blows[3].evidence(agency="Open-Meteo")] if blows else []
+            if len(agencies) > 1 and not (rainy and later):
                 forecast_text += " High by agency: " + ", ".join(f"{series.agency} {round(held[0], 1):g} °C" for series, held in agencies) + "."
         else:
-            forecast_text = f"No forecast covers {place.name} {window.label}; forecasts run from now to 16 days ahead."
+            forecast_text = f"No forecast covers {place.name} {period}; forecasts run from now to 16 days ahead."
             notes.append("The period asked is in the past or too far ahead.")
     if main and not observed and asks(text, "now_words") and (held := this_hour([main, *others], client.now())):
         measured = held[0]
         now_text = (f"The air temperature in {place.name} is about {show(held[0])}: the forecast value for this hour from "
                     f"{' and '.join(held[1])}, because no station near it could be read.")
-    current = bool(now_text) and asks(text, "now_words") and not asks(text, "rain_words")
+    current = bool(now_text) and asks(text, "now_words") and not rainy
     parts = [now_text, forecast_text] if current else [forecast_text, now_text]
     confidence = ("partial" if current and not observed else "single" if current else "agreed" if len(agencies) > 1 else "single" if agencies else "partial")
     if apart := asks(text, "not_given_words"):
         forecast_text += f" No figure for {apart} is given by this service."
         parts, confidence = [now_text, forecast_text] if current else [forecast_text, now_text], "partial"
+    elif current and not later and WARMTH.search(text) and not asks(text, "wind_words"):   # one figure asked: the other half stays in the fields
+        parts = [now_text]
+    elif agencies and later and not asks(text, "now_words"):
+        parts = [forecast_text]
     return reply(" ".join(part for part in parts if part), method=METHOD, confidence=confidence,
                  verdict="observed" if current and observed else "forecast" if agencies else "partly_answered", fields=fields,
                  temperature_c=measured, latitude=place.lat, longitude=place.lon, station=observed[0] if observed else None, evidence=evidence,
-                 agencies=[{"agency": series.agency, "temp_max_c": round(held[0], 1), "temp_min_c": round(held[1], 1), "precipitation_probability_pct": held[2]}
+                 **blown, agencies=[{"agency": series.agency, "temp_max_c": round(held[0], 1), "temp_min_c": round(held[1], 1), "precipitation_probability_pct": held[2]}
                            for series, held in agencies],
                  limitations=[*notes, "Hourly values are used, so a brief peak between two hours is not seen.",
                               "MET Norway publishes hourly values for about two and a half days and gives no rain probability here; the US National Weather Service covers "

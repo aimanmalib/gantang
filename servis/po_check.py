@@ -2,7 +2,7 @@
 import re
 from decimal import Decimal
 
-from teras import arah, eksport, patahbaris, pesanan, sisi
+from teras import arah, eksport, patahbaris, pelepasan, pesanan, sisi
 from teras.balasan import missing, reply
 from teras.soalan import sentences, tokens
 
@@ -11,7 +11,9 @@ METHOD = ("The question is split into the order as presented and the record (ERP
           "side the PO number, vendor, total and status are read, and from the record a budget or approval limit. Verified = the record exists, the PO number "
           "and vendor are the same (legal suffixes such as Inc or Ltd ignored), the totals agree, the record's status is an open one, and the total is "
           "inside the budget and the approval limit. A field given on one side only is named as not compared. In a register the row of the order asked for "
-          "is the record. An order on its own is checked by adding up its lines; ordered, received and billed quantities are compared when all are given. An export "
+          "is the record. Asked whether an order may be released, the rules the question states decide (state, sum approved, cost centre). "
+          " An order on its own is checked by adding up its lines, and a total that is asked and not written is units x unit "
+          "price plus the charges named; ordered, received and billed quantities are compared when all are given. An export "
           "of a system (cells, key=value, JSON) is checked part by part: header, each line, subtotal, total, approval limit and budget headroom.")
 WHY_DISTINCT = "Compares the order with the record field by field and names each mismatch, the budget or limit it breaks, and every field it could not compare."
 EXAMPLE = "Verify PO-4471 from Acme Corp for $12,000. Our ERP record shows PO-4471, vendor Acme Corporation, $12,000, approved."
@@ -20,6 +22,9 @@ PO = re.compile(r"(?<![\w-])(?:(PO[-#]?\s?(?=[\w/-]*\d)[A-Z0-9](?:[\w/-]*[A-Z0-9
 NAME = r"((?:[A-Z0-9][\w&.'’-]*)(?:\s+(?:&\s+)?(?:[A-Z][\w&.'’-]*|of|and|de|und))*)"
 VENDOR = re.compile(rf"\b(?:(?i:vendor|supplier|seller|payee|from|issued\s+to|made\s+out\s+to)(?:\s+(?i:name|is|was))*\s*:?\s*{NAME}|for\s+(?=[A-Z][a-z]){NAME})")
 NO_STATUS = r"(?![\w-]|\s+to\s+(?-i:[A-Z])|\s+(?:vendor|supplier)s?\b)"   # "issued to Acme" and "approved vendors" say nothing about the order
+LABELLED = re.compile(r"\b(?:order|claimed|claim|request|presented|submitted)\s*:\s*(?P<claim>\S.+?)[.;,]?\s+"
+                      r"(?:(?:erp|system)\s+)?(?:record|on file|erp|system)\s*:\s*(?P<record>\S.+)",
+                      re.I | re.S)   # "Order: ... Record: ..." needs no search for words of either side
 BUDGET = re.compile(r"\b(?:budget|remaining|available|left)\b[^$€£\d]{0,30}$", re.I)
 LIMIT = re.compile(r"\b(?:limit|authori[sz]ed\s+up\s+to|authority|threshold|cap)\b[^$€£\d]{0,30}$", re.I)
 
@@ -71,8 +76,9 @@ def read_side(text, opts):
             side["vendor"] = name
             break
     amounts, extra = [], []
+    lines = pesanan.items(text)
     for t in tokens(text):
-        if t.kind != "money":
+        if t.kind != "money" or any(line.start() <= t.start < line.end() for line in lines):   # a price for one unit is no total
             continue
         before = text[max(0, t.start - 40):t.start]
         key = "budget" if BUDGET.search(before) else "limit" if LIMIT.search(before) else None
@@ -84,6 +90,8 @@ def read_side(text, opts):
         side["amount"] = amounts[0] if len(set(amounts)) == 1 else max(amounts)
         if len(set(amounts)) > 1:
             side["several"] = sorted(set(amounts))
+    elif lines:
+        side["amount"] = sum((pesanan.amount(line[1]) * pesanan.amount(line[2]) for line in lines), Decimal(0))
     kind, word = status_of(text, opts)
     if kind:
         side["status"], side["status_ok"] = word, kind == "ok"
@@ -115,6 +123,43 @@ def worked(ask, text):
     return reply(head, verdict="verified" if ok else "not_verified", method=METHOD, confidence="partial", compared=compared,
                  fields={"po_number": po, "verified": ok, "status": "matched" if ok else "mismatch", "amount": total.total if total else None, "vendor": vendor},
                  limitations=["Works on the figures written in the question; it does not look the order up in any system."])
+
+
+CEILING = re.compile(f"{BUDGET.pattern}|{LIMIT.pattern}", re.I)
+
+
+def total_asked(ask, text):
+    """The reply for a question that asks the total of one order and gives units and unit prices, no total; None for any other question."""
+    found = pesanan.unstated(text, CEILING)
+    names = {norm_po(m[1] or m[2]) for m in PO.finditer(text)}
+    if not found or len(names) > 1 or pesanan.quantities(text):
+        return None
+    sign, lines, extras, total, limit = found
+    po, vendor = ask.get("po_number") or next((m[1] or m[2] for m in PO.finditer(text)), None), ask.get("vendor") or read_side(text, ask.options).get("vendor")
+    show = f"{sign}{money(total)}" if sign in "$€£" else f"{sign} {money(total)}"
+    steps = " + ".join(f"{count:,f} x {money(price)}" for count, price in lines)
+    steps += "".join(f" {'-' if key == 'discount' else '+'} {key} {money(value)}" for key, value in extras)
+    kind, word = status_of(without_asked_status(text, ask.options), ask.options)
+    over = limit is not None and total > limit
+    head = f"The total of {f'purchase order {po}' if po else 'the purchase order'} is {show} ({steps})."
+    head += f" That is {'over' if over else 'within'} the limit of {money(limit)}." if limit is not None else ""
+    head += f" The record says: {word}." if word else ""
+    return reply(head, value=float(total), unit=sign, verdict="total_computed", method=METHOD, confidence="computed",
+                 fields={"po_number": po, "verified": kind == "ok" and not over, "status": word or "not_stated", "amount": total, "vendor": vendor},
+                 limitations=["Worked out from the units and unit prices in the question; it does not look the order up in any system."])
+
+
+def released(ask, text):
+    """The reply for a question whether an order may be released, by the rules it states; None for any other question."""
+    found = pelepasan.read(text)
+    if not found:
+        return None
+    po, vendor = ask.get("po_number") or next((m[1] or m[2] for m in PO.finditer(text)), None), ask.get("vendor") or None
+    head, may = pelepasan.answer(f"purchase order {po}" if po else "the purchase order", found, text)
+    return reply(head, verdict="cannot_tell" if may is None else "release" if may else "hold", method=METHOD, confidence="unplaced" if may is None else "computed",
+                 fields={"po_number": po, "verified": may is True, "status": "not_decided" if may is None else "may_be_released" if may else "on_hold",
+                         "amount": found[1], "vendor": vendor},
+                 limitations=["Only the rules and figures written in the question were used; no system was looked up."])
 
 
 def exported(ask, text):
@@ -151,13 +196,15 @@ async def answer(ask, client):
     opts, text = ask.options, pesanan.rows(patahbaris.tables(ask.question))
     if body := exported(ask, ask.question):
         return body
+    if body := released(ask, ask.question):
+        return body
     row = pesanan.register(text, ask.get("po_number") or next((m.group() for m in PO.finditer(arah.asked(text))), ""), PO)
     if row == "":
         return reply(f"Not verified: purchase order {ask.get('po_number') or 'asked for'} is not in the list given.", verdict="not_verified",
                      method=METHOD, confidence="partial",
                      fields={"po_number": ask.get("po_number") or None, "verified": False, "status": "not_listed", "amount": None, "vendor": ask.get("vendor") or None},
                      limitations=["Only the list in the question was read."])
-    if not row and (body := worked(ask, text)):
+    if not row and (body := total_asked(ask, text) or worked(ask, text)):
         return body
     if row:
         seller = norm_vendor(ask.get("vendor"), set(opts["vendor_suffixes"]))
@@ -166,7 +213,8 @@ async def answer(ask, client):
     elif text != ask.question and not sisi.split(text, opts["sides"])["record"]:   # a table of the order beside other papers is the record
         text = f"Record: {text}"
     plain = without_asked_status(text, opts)
-    parts = sisi.split(plain, opts["sides"])
+    marked = LABELLED.search(plain)
+    parts = {"claim": marked["claim"], "record": f": {marked['record']}"} if marked else sisi.split(plain, opts["sides"])
     claim, record = read_side(parts["claim"], opts), read_side(parts["record"], opts)
     record = listed(parts["record"], ask.get("po_number")) | record
     if plain != text and set(record) <= {"po", "vendor"}:   # "Does our ERP show PO-7 as approved?" names the order, not what the record says
@@ -185,11 +233,11 @@ async def answer(ask, client):
     amount = record.get("amount", claim.get("amount"))
     suffixes = set(opts["vendor_suffixes"])
     if not record:
-        head = (f"Not verified: no record of {f'purchase order {po}' if po else 'the purchase order'} was given to check against. "
-                "This service compares an order with the record you give it and holds no purchase-order database.")
+        head = (f"Not verified: no record of {f'purchase order {po}' if po else 'the purchase order'} was given to check against, so it cannot be confirmed.")
         return reply(head, method=METHOD, confidence="partial", verdict="no_record",
                      fields={"po_number": po, "verified": False, "status": "no_record", "amount": amount, "vendor": vendor},
-                     mismatches=[], not_compared=["record"], limitations=["No record was in the question, so nothing could be confirmed."])
+                     mismatches=[], not_compared=["record"],
+                     limitations=["No record was in the question. This service compares an order with the record you give it and holds no purchase-order database."])
     mismatches, compared, not_compared = [], [], []
     pairs = (("po", "PO number", norm_po, str), ("vendor", "vendor", lambda v: norm_vendor(v, suffixes), str),
              ("amount", "total", lambda v: v, money))
@@ -218,6 +266,7 @@ async def answer(ask, client):
         head = f"Verified: {name} matches the record" + (f" ({', '.join(compared)} agree" if compared else " (nothing presented to compare")
         head += f"; status {record['status']})." if record.get("status") else ")."
     elif mismatches:
+        name = f"Purchase order {claim.get('po') or po}" if po else name   # the number that was presented is the one in doubt
         head = f"Not verified: {name} does not match the record: " + "; ".join(mismatches) + "."
     else:
         head = f"Not verified: {name} has a record, but no field was given on both sides to compare."

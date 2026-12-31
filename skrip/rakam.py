@@ -197,7 +197,7 @@ def slim_incidents(http, cases):
                                       separators=(",", ":"))
 
 
-PROTOCOL_FIELDS = ("name", "slug", "tvl", "chainTvls", "parentProtocol", "category")
+PROTOCOL_FIELDS = ("name", "slug", "tvl", "chainTvls", "parentProtocol", "category", "change_1d", "change_7d")
 
 
 def slim_protocols(http, cases):

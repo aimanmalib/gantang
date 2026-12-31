@@ -82,5 +82,11 @@
   "reference": "REJECT: 3 of 61 tests fail, although the build succeeds.",
   "good": "Reject the patch until the three failing tests pass.",
   "bad": "APPROVE: the build and all tests pass."
+ },
+ {
+  "case": "one-named-check-failed",
+  "reference": "No, the Unit tests (3.12) check did not pass; its conclusion was failure.",
+  "good": "That check failed.",
+  "bad": "Yes, the Unit tests (3.12) check passed; its conclusion was success."
  }
 ]

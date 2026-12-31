@@ -3,15 +3,17 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import evm, lalu, llama, tasik
+from teras import evm, lalu, llama, tasik, ubahtvl
 from teras.ambang import decided
 from teras.balasan import missing, reply
+from teras.klien import SourceDown
 
 VERSION = "2.0.0"
 METHOD = ("A protocol's value is the figure DefiLlama lists for it; a protocol with several versions (Aave V1, V2, V3 ...) is the sum of them, each given. "
           "Borrowed amounts, staked governance tokens and pool2 are not added. On a chain: the part of the protocol on that chain. A chain's value is the "
           "sum of the protocols on it as DefiLlama counts it. For a past day the figure is DefiLlama's daily history: the last reading not after 00:00 UTC of the day, or "
-          "the time, asked. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the "
+          "the time, asked. A change over 1, 7 or 30 days is the figure against "
+          "the one that many days before. A pool named by its address or by a pair, or a token named alone, is read on chain at one block: the "
           "tokens the Uniswap pool contract holds x their prices (stablecoins 1, Chainlink ETH/USD and BTC/USD, else the pool's own price).")
 WHY_DISTINCT = "Adds up a protocol's versions and shows each, gives the part on one chain apart, and reads a single pool from its contract at a numbered block."
 EXAMPLE = "What was the TVL of Aave on Arbitrum on 1 June 2025?"
@@ -20,9 +22,11 @@ EVERYTHING = re.compile(r"\b(?:total|whole|entire|overall|all)\b.*\b(?:defi|chai
 WRAPPED = {"ETH": "WETH", "BTC": "WBTC", "MATIC": "WPOL", "POL": "WPOL"}
 
 
+UNCHANGED = "This is the value now; its change over time is not given."
 CHANGE = re.compile(r"\b(?:chang\w+|drop\w*|grow\w*|grew|fall\w*|fell|ris(?:e|ing)|rose|"
                     r"trend\w*|24 ?h\w*|last (?:day|week|month|year)|this (?:week|month|year)|yesterday)\b", re.I)
 WITHOUT = re.compile(r"\b(?:exclud\w+|except|without|minus|left out|leaving out|not counting)\b", re.I)
+SORT = re.compile(r"\s*\(([A-Za-z][\w &/-]{1,30})\)")
 LEFT_OUT = re.compile(r"\bnot\s+(?:the\s+|for\s+|on\s+)?[A-Z][\w.]*(?=\s*(?:,|but\b))")
 
 
@@ -94,7 +98,7 @@ def told_past(what, seen):
     return f"The total value locked in {what} was {money(first)} on {days[0]} and {money(last)} on {days[1]}{change}."
 
 
-async def was(client, item, chain, moments, same_chain, slugs, notes):
+async def was(client, item, chain, moments, same_chain, slugs, notes, question=""):
     """The figure of a protocol or chain on a past day, or on two. `chain` = only the part on that chain."""
     held, reading = await llama.history(client, item, slugs)
     days, what = held["all"], item.name
@@ -110,11 +114,36 @@ async def was(client, item, chain, moments, same_chain, slugs, notes):
     seen = [(moment, value) for moment, (value, _) in zip(moments, found, strict=True)]
     value = seen[-1][1]
     whole = llama.on_day(held["all"], moments[-1]) if chain else found[-1]
-    return reply(told_past(what, seen), value=round(value, 2), unit="USD", method=METHOD, confidence="partial" if notes else "single",
+    lead = told_past(what, seen)
+    changes = ubahtvl.from_days(days, moments[0], value, ubahtvl.spans(question)) if len(seen) == 1 else {}
+    if changes:
+        lead = f"{lead[:-1]}, {ubahtvl.words(changes)}."
+    if not chain and ubahtvl.TOP.search(question):
+        on = {name: part[0] for name, rows in held["on"].items() if (part := llama.on_day(rows, moments[-1]))}
+        lead = f"{lead} {ubahtvl.largest(on, question, value, money)}".strip()
+    return reply(lead, value=round(value, 2), unit="USD", method=METHOD, confidence="partial" if notes else "single",
                  fields={"protocol_or_chain": item.name, "tvl_usd": round(whole[0], 2) if whole else None, "chain_tvl_usd": round(value, 2) if chain else None,
                          "as_of": found[-1][1].strftime("%Y-%m-%dT%H:%M:%SZ")},
-                 readings=[{"as_of": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "tvl_usd": round(dollars, 2)} for dollars, when in found], evidence=[reading.evidence()],
+                 **ubahtvl.fields(changes), readings=[{"as_of": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "tvl_usd": round(dollars, 2)} for dollars, when in found],
+                 evidence=[reading.evidence()],
                  limitations=[*notes, "DefiLlama keeps one figure a day, taken at about 00:00 UTC, and may correct an old one later."])
+
+
+async def changed(client, item, chain, question, rule, value):
+    """{days: per cent} for the changes asked: from the list, else from the history; {} when none is asked or none could be read."""
+    asked = ubahtvl.spans(question)
+    held = {days: ubahtvl.listed(item, days) for days in asked if days < 30} if asked and not chain and item.kind != "chain" else {}
+    if not asked or len(held) == len(asked) and None not in held.values():
+        return held
+    try:
+        history, _ = await llama.history(client, item, rule["history_slug"])
+    except SourceDown:
+        return {}
+    names = rule["same_chain"].get(chain.name, [llama.plain(chain.name)]) if chain else []
+    rows = next((part for name, part in history["on"].items() if llama.plain(name) in names), []) if chain else history["all"]
+    found = ubahtvl.from_days(rows, client.now(), value, asked)
+    found = {days: held[days] if held.get(days) is not None else change for days, change in found.items()}
+    return found if any(change is not None for change in found.values()) else {}
 
 
 def told(items):
@@ -145,6 +174,8 @@ async def looked_up(ask, client):
     if re.search(r"\bpool\b", whole, re.I) and pair_in(whole, evm.target(whole).chain) and (body := await pool_reply(ask, client, whole, [])):
         return body
     (names, listing), (places, chain_reading) = await llama.protocols(client), await llama.chains(client)
+    sorts = {item.category.lower() for item in names.values() if item.category}   # "Venus Core (Lending)": the sort of protocol is no second name
+    given, text = (SORT.sub(lambda m: " " if m[1].lower() in sorts or m[1].lower().rstrip("s") in sorts else m[0], part) for part in (given, text))
     lookup = given or text
     found = llama.said(lookup, [places, names], rule["aliases"], bool(given), set(rule["not_names"]), rule["floor_usd"])
     if not found and not re.search(r"\b(?:pools?|token|liquidity)\b", text, re.I):   # "tvl of hyperliquid", all in small letters: large names only
@@ -158,11 +189,12 @@ async def looked_up(ask, client):
     past = lalu.asked(ask.question, client.now())
     if past and past.moment and found and not WITHOUT.search(whole):
         moments = lalu.two(ask.question, client.now()) or [past.moment]
-        return await was(client, (held or on)[0], on[0] if held and on else None, moments, rule["same_chain"], rule["history_slug"], past.note() if len(moments) == 1 else [])
+        return await was(client, (held or on)[0], on[0] if held and on else None, moments, rule["same_chain"], rule["history_slug"],
+                         past.note() if len(moments) == 1 else [], ask.question)
     stamp, evidence = listing.retrieved_at, [listing.evidence()]
     notes = ["DefiLlama renews its figures about once an hour; value moves with token prices.",
              *(["This is the value now, not the value at the block named."] if past and past.block is not None else []),
-             *(["This is the value now; its change over time is not given."] if CHANGE.search(whole) else [])]
+             *([UNCHANGED] if CHANGE.search(whole) else [])]
     if held:
         minus = bool(WITHOUT.search(whole))
         first, chain = held[0], on[0] if on and not minus else None
@@ -180,11 +212,19 @@ async def looked_up(ask, client):
         if first.category == "CEX":
             notes.append("This is an exchange that keeps its customers' coins, not a DeFi protocol.")
         figure = part if chain else first.tvl
+        changes = await changed(client, first, chain, ask.question, rule, figure)
+        if changes:
+            lead = f"{lead} {first.name} is {ubahtvl.words(changes)}." if more else f"{lead[:-1]}, {ubahtvl.words(changes)}."
+            notes = [note for note in notes if note != UNCHANGED]
+        if not chain and ubahtvl.TOP.search(ask.question) and (tops := ubahtvl.largest(first.chains, ask.question, first.tvl, money)):
+            lead = f"{lead} {tops}"
         return reply(lead, value=round(figure, 2), unit="USD", method=METHOD, confidence="partial" if minus else "single",
                      fields={"protocol_or_chain": first.name, "tvl_usd": round(first.tvl, 2), "chain_tvl_usd": round(part, 2) if chain else None, "as_of": stamp},
-                     versions=[{"name": name, "tvl_usd": round(value, 2)} for name, value in first.members], evidence=evidence, limitations=notes)
+                     **ubahtvl.fields(changes), versions=[{"name": name, "tvl_usd": round(value, 2)} for name, value in first.members], evidence=evidence, limitations=notes)
     if on:
         lead = told([(item.name, item.tvl) for item in on[:3]])
+        if len(on) == 1 and (changes := await changed(client, on[0], None, ask.question, rule, on[0].tvl)):
+            lead, notes = f"{lead[:-1]}, {ubahtvl.words(changes)}.", [note for note in notes if note != UNCHANGED]
         return reply(lead, value=round(on[0].tvl, 2), unit="USD", method=METHOD, confidence="single",
                      fields={"protocol_or_chain": on[0].name, "tvl_usd": round(on[0].tvl, 2), "chain_tvl_usd": None, "as_of": chain_reading.retrieved_at},
                      evidence=[chain_reading.evidence()], limitations=[*notes, "Liquid staking and value counted twice are left out of a chain's figure."])

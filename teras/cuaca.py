@@ -183,6 +183,18 @@ def window(text, hours, now):
     return Window(hour, hour + dt.timedelta(hours=settings()["default_hours"]), f"over the next {settings()['default_hours']} hours")
 
 
+def spoken(text, window):
+    """The period in the question's own words ("tomorrow", "over the next 7 days"). A date the reader did not name stands in the field `when`, not in the sentence."""
+    text, label = text.lower(), window.label
+    if label.startswith("on ") and not date_in(text, window.start.date()):
+        day = next((name for name in DAYS if re.search(rf"\b{name}\b", text)), None)
+        return "the day after tomorrow" if "day after tomorrow" in text else "tomorrow" if "tomorrow" in text else f"on {day.capitalize()}" if day else label
+    days = round((window.end - window.start).total_seconds() / 86400)
+    if label.startswith("over the next") and re.search(rf"\b{days}[- ]days?\b", text):
+        return f"over the next {days} day{'s' if days > 1 else ''}"
+    return label.split(" (")[0].split(", ")[0]
+
+
 @dataclass
 class Series:
     """One agency's hourly forecast, keyed by hour in UTC."""

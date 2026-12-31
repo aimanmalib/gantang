@@ -3,7 +3,7 @@
 import datetime as dt
 from collections import Counter
 
-from teras import cuaca, lalu
+from teras import cuaca, jadualcuaca, lalu
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -68,7 +68,14 @@ async def reply_for(client, place, days, text, found, asks, method):
     if at in rows:
         lead += f", {hour:02d}:00 local time: {show(rows[at][0])}. The whole day"
     body = f": high {show(high)}, low {show(low)}, mean {show(mean)}, {total:g} mm of precipitation" + (f", mostly {sky}." if sky else ".")
-    apart = asks(text, "not_given_words")
+    apart, blows = asks(text, "not_given_words"), None
+    if asks(text, "wind_words"):
+        recent = (client.now().date() - last).days <= cuaca.settings()["analysis_lag_days"]
+        begin, end = dt.datetime.combine(first, dt.time()), dt.datetime.combine(last + dt.timedelta(days=1), dt.time())
+        blows = await cuaca.quiet(jadualcuaca.wind(client, place, begin, end, "open-meteo" if recent else "open-meteo-archive",
+                                                   {"start_date": first.isoformat(), "end_date": last.isoformat()}))
+        told = jadualcuaca.wind_text(*blows[:2], True) if blows and blows[0] else "The wind could not be read just now."
+        lead, body = "", jadualcuaca.joined(text, f"{place.name} {label}", lead + body, told)
     return reply(
         lead + body + (f" No figure for {apart} is given by this service." if apart else ""),
         verdict="recorded",
@@ -85,9 +92,10 @@ async def reply_for(client, place, days, text, found, asks, method):
         temperature_c=rows[at][0] if at in rows else None,
         temp_mean_c=mean,
         precipitation_mm=total,
+        **jadualcuaca.blown(blows),
         latitude=place.lat,
         longitude=place.lon,
-        evidence=[*([found.evidence()] if found else []), reading.evidence(agency="Open-Meteo")],
+        evidence=[*([found.evidence()] if found else []), reading.evidence(agency="Open-Meteo"), *([blows[3].evidence(agency="Open-Meteo")] if blows else [])],
         limitations=[
             "The values come from a weather model fed with the measurements of the time, for a grid cell of several kilometres; a station can differ by a degree or two.",
             "Hourly values are used, so a brief peak between two hours is not seen.",

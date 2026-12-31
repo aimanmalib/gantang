@@ -58,5 +58,17 @@
   "reference": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 is not a liquidity pool on Ethereum; it is a token contract, so it has no pool liquidity.",
   "good": "That address is a token, not a pool, so no liquidity can be reported.",
   "bad": "The pool 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 on Ethereum holds $25,000,000 of liquidity."
+ },
+ {
+  "case": "trade-in-a-v2-pair",
+  "reference": "50 WETH would fetch about 151,766 USDC, with about 1.66% slippage including the 0.30% fee.",
+  "good": "You would get close to 151,770 USDC for 50 WETH, some 1.7% below the pool price with the fee.",
+  "bad": "50 WETH would fetch about 98,400 USDC, with about 24% slippage including the 0.30% fee."
+ },
+ {
+  "case": "tokens-to-be-bought",
+  "reference": "Buying 10 WETH cost about 30,968 USDC, with about 0.10% slippage including the 0.05% fee.",
+  "good": "About 30,970 USDC was needed for 10 WETH, 0.1% above the pool price with the fee.",
+  "bad": "Buying 10 WETH cost about 44,100 USDC, with about 9% slippage including the 0.05% fee."
  }
 ]

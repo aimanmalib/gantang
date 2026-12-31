@@ -64,5 +64,11 @@
   "reference": "1. CVE-2023-38545 (internet-facing, CVSS 9.8); 2. CVE-2024-3400 (internal, CVSS 10.0); 3. CVE-2022-0847 (internal, CVSS 7.8).",
   "good": "CVE-2023-38545 goes first because curl faces the internet, then CVE-2024-3400 with a score of 10.0, and CVE-2022-0847 with 7.8 comes last.",
   "bad": "1. CVE-2022-0847; 2. CVE-2024-3400; 3. CVE-2023-38545."
+ },
+ {
+  "case": "order-by-a-product",
+  "reference": "Fix CVE-2024-3400 first (CVSS x EPSS 5.19), then CVE-2023-38545 (0.0728), then CVE-2022-0847 (0.0718).",
+  "good": "The order is CVE-2024-3400, CVE-2023-38545, CVE-2022-0847.",
+  "bad": "Fix CVE-2023-38545 first, then CVE-2022-0847, then CVE-2024-3400."
  }
 ]

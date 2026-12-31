@@ -1111,3 +1111,10 @@
   21000000 alone cost 12 points, so blocks named together are now written without separators. The sentence that names the higher one is given only when that is asked. After that it is 103 of 109, and `gas-fee` passes with 9 of 11.
 - Released as `974d007c330a` at 23:57 UTC on 30 December and, with the shorter answer for several blocks, as `a2502b481354` at 00:38 UTC on 31 December. The new shapes answered at the public address in three rounds after each release, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all eight services.
 - No epoch has scored this release yet, so nothing is said about its effect.
+
+## 31 December 2026: tables in the question, trades of a stated size, changes over days
+
+- Six services changed; the decision is D99. New modules: `teras/jadualcuaca.py`, `teras/tukaran.py`, `teras/ubahtvl.py`, `teras/semakantunggal.py`, `teras/pelepasan.py`.
+- 15 golden cases were added, with a second path of their own in `ukur/laluan_kedua_10.py`. A trade of 50 WETH in a v2 pair at block 24,000,000 gives 151,766.43 USDC by both paths.
+- Batches of fresh questions and a second look at recorded ones found answers that were wrong although they were given with confidence: a closed order called verified, the words "broken module" read as a failed check, the number of an order taken
+  for a count of units, a known-exploited status left out, "current weather" answered with a temperature alone, and one passed check answered with "yes" when the whole change was asked about. Each has a rule and a test.

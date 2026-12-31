@@ -70,5 +70,17 @@
   "reference": "Verified: LC-PO-2207 passes all rules: header, both line extensions, the 15,000.00 approval cap and the 20,000.00 headroom.",
   "good": "Yes, the order clears every test: lines add up to 9,268.50, the total is 9,418.50, under the cap and the free budget.",
   "bad": "Not verified: LC-PO-2207 fails because its line extensions do not add up."
+ },
+ {
+  "case": "total-from-units-and-price",
+  "reference": "The total of PO-7718 is EUR 3,612.50, which is 85 units at EUR 42.50.",
+  "good": "PO-7718 comes to EUR 3,612.50.",
+  "bad": "The total of PO-7718 is EUR 4,250.00, which is 100 units at EUR 42.50."
+ },
+ {
+  "case": "closed-order-may-not-go-out",
+  "reference": "No, PO-AL3 cannot be released, because its state is Closed and only Open orders may go out.",
+  "good": "PO-AL3 has to stay on hold: it is closed and was not reopened.",
+  "bad": "Yes, PO-AL3 can be released, because its total is within the sum approved."
  }
 ]

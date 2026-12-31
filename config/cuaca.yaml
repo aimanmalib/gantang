@@ -6,8 +6,9 @@ area_list_max: 40              # areas read of one list
 area_names_max: 6              # words that fit more zones or sea areas than this name none of them
 coverage_min: 0.9              # an agency counts only when it has this share of the hours asked
 snow_words: [snow, snowing, snowfall, blizzard]
-rain_words: [rain, umbrella, snow, precipitation, shower, showers, wet, drizzle]
-not_given_words: [wind speed, wind, winds, gusts, humidity, uv index, air quality, pollen, visibility, thunderstorm, storm, typhoon, hurricane, cyclone, tornado]
+rain_words: [rain, raining, rainy, umbrella, snow, precipitation, shower, showers, wet, drizzle]
+wind_words: [wind speed, wind, winds, windy, gust, gusts]
+not_given_words: [humidity, uv index, air quality, pollen, visibility, thunderstorm, storm, typhoon, hurricane, cyclone, tornado]
 now_words: [current, currently, now, right now, at the moment, at present]
 rain_likely_pct: 50            # at or above: "likely"
 rain_possible_pct: 20          # at or above: "possible"; below: "unlikely"

@@ -1,7 +1,7 @@
 """Patch check: the CI result recorded for a run, commit or pull request, or the results written in the question; a diff is checked without running any code."""
 import re
 
-from teras import ci, ci_ayat, ci_nama, keputusan, larian, ringkasan_ci, tampalan
+from teras import ci, ci_ayat, ci_nama, keputusan, larian, ringkasan_ci, semakantunggal, tampalan
 from teras.balasan import missing, reply, unavailable
 from teras.klien import SourceDown
 from teras.soalan import sentences
@@ -202,6 +202,8 @@ async def answer(ask, client):
         text = keputusan.without(text, offer)
     text = keputusan.without_defect(text)   # "Bug: skips the last element" is no skipped check
     ref, rest = ci.find(tampalan.without_code(text))
+    if one := await semakantunggal.answer(client, tampalan.without_code(whole), ref, METHOD):
+        return one
     ours, files = diff_checks(text, ask.options["apply_fuzz_lines"])
     theirs, reading, seen, note = ci_checks(rest, text)
     if ask.question and ask.get("patch") and (not offer or not keputusan.offered(ask.get("patch"))):

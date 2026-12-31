@@ -14,6 +14,8 @@ TEST = re.compile(r"\b(?:regression\s+|unit\s+|new\s+|failing\s+|hidden\s+)?test
                   + OUT + r"(?!\s*/)", re.I)
 MORE = re.compile(r"\s*(?:,|;|and)\s*(?P<what>(?:[^,;.\n(\[]|\([^)\n]*\)|\[[^\]\n]*\]){1,120}?)\s*(?:->|=>|→)\s*" + OUT, re.I)
 DEFECT = re.compile(r"\b(?:bug|defect|issue|problem|symptom)\s*:\s*[^.\n]*?(?=\s*(?:\b(?:patch|fix|diff|change|tests?|build|ci)\b[^:.\n]{0,20}:|[.\n]|$))", re.I)
+BROKEN = re.compile(r"\b(?:broken|buggy|faulty|failing)\s+(?:[\w.-]+\s+){0,3}?(?:implementation|module|function|code|version|file"
+                    r"|class|method|program|solution)\b(?:\s*\([^()]{0,60}\))?", re.I)
 COVERED = re.compile(r"\bcovered\s+by\s+(?:a|the)\s+(?:new\s+)?(?:passing|green)\s+(?:regression\s+)?test|\b(?:new|regression)\s+tests?\b[^.;,\n]{0,60}\bpass(?:es"
                      r"|ed)?\b", re.I)
 ASKS = re.compile(r"(?:[(\[]\s*|\b(?:please\s+)?(?:give|return|state|answer|reply|respond|say|classify|mark|decide|output)\b[^.?!:\n]{0,40})$", re.I)
@@ -71,8 +73,8 @@ def without(text, offer):
 
 
 def without_defect(text):
-    """The text without the clause that describes the defect: its words are no results of a check."""
-    return DEFECT.sub(" ", text)
+    """The text without the clause that describes the defect, and without "broken" in front of the code shown: these are no results of a check."""
+    return BROKEN.sub(" ", DEFECT.sub(" ", text))
 
 
 def tests(text):
