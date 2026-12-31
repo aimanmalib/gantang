@@ -106,5 +106,17 @@
   "reference": "Yes, the invoice is right: USD 2,240.00 at 1.12 USD per CHF is CHF 2,000.00, the amount in the contract.",
   "good": "It is right; at the stated rate USD 2,240 equals CHF 2,000.",
   "bad": "No, the invoice is CHF 240.00 too high."
+ },
+ {
+  "case": "quantity-price-and-no-tax",
+  "reference": "Reconciled. Subtotal $9,200.00, tax $0.00, invoice total $9,200.00, ledger $9,200.00, discrepancy $0.00.",
+  "good": "The invoice and the ledger agree at $9,200.00; tax is zero and there is no discrepancy.",
+  "bad": "Not reconciled: the invoice total is $4,600.00 and the ledger is $4,600.00 higher."
+ },
+ {
+  "case": "quantity-price-and-tax",
+  "reference": "Not reconciled. Subtotal EUR 674.00, tax EUR 128.06, total EUR 802.06; the ledger of EUR 806.00 is EUR 3.94 higher.",
+  "good": "The ledger is EUR 3.94 above the invoice total of EUR 802.06 (674.00 plus 128.06 VAT).",
+  "bad": "Reconciled: the invoice total is EUR 806.00 and there is no discrepancy."
  }
 ]

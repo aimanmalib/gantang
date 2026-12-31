@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from collections import Counter
 
-from teras import cuaca, cuacalalu, harian, jadualcuaca, ribut
+from teras import cuaca, cuacalalu, harian, jadualcuaca, julathari, ribut
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -77,7 +77,7 @@ async def answer(ask, client):
     place, found = await cuaca.find(client, name)
     if place is None:
         return missing([f"a location the gazetteer knows ({name[:60]} was not found)"], EXAMPLE, METHOD)
-    if days := cuacalalu.days_in(text, client.now()):
+    if days := cuacalalu.days_in(text, client.now(), apart=True):
         return await cuacalalu.reply_for(client, place, days, text, found, asks, METHOD)
     main, offset, observed, *others = await gather(client, place)
     if main is None and observed is None:
@@ -127,7 +127,8 @@ async def answer(ask, client):
                 forecast_text += (f" Precipitation {blows[2]:g} mm." if blows and blows[0] else "")
                 blown = jadualcuaca.blown(blows)
                 evidence += [blows[3].evidence(agency="Open-Meteo")] if blows else []
-            if harian.EACH.search(text) and len(days := harian.rows([series for series, _ in agencies], start, end, lambda *part: condition(main, *part))) > 1:
+            single = harian.EACH.search(text) or julathari.read(text, client.now().date())
+            if single and len(days := harian.rows([series for series, _ in agencies], start, end, lambda *part: condition(main, *part))) > 1:
                 forecast_text = f"{place.name}, day by day. {harian.told(days, show)}"
                 blown |= {"days": days}
             elif len(agencies) > 1 and not (rainy and later):

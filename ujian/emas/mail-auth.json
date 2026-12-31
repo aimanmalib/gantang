@@ -12,5 +12,6 @@
  {"id": "type-not-read", "params": {"domain": "example.com", "record_type": "BOGUS"}, "verdict": "insufficient_input", "edge": true},
  {"id": "no-domain", "params": {"question": "Is our email set up correctly?"}, "verdict": "insufficient_input", "edge": true},
  {"id": "dmarc-as-type", "params": {"domain": "google.com", "record_type": "DMARC"}, "dig": ["_dmarc.google.com", "TXT"], "expected": {"lookup_ok": true}},
- {"id": "spf-as-type", "params": {"domain": "github.com", "record_type": "SPF"}, "dig": ["github.com", "TXT"], "edge": true, "expected": {"lookup_ok": true}}
+ {"id": "spf-as-type", "params": {"domain": "github.com", "record_type": "SPF"}, "dig": ["github.com", "TXT"], "edge": true, "expected": {"lookup_ok": true}},
+ {"id": "a-name-that-cannot-exist", "edge": true, "params": {"domain": "no-such-host-771.invalid", "record_type": "MX", "question": "A resolver answers the MX request for no-such-host-771.invalid with HTTP 200, while the DNS status is 3, NXDOMAIN. Which value does lookup_ok get?"}, "dig": ["no-such-host-771.invalid", "MX"], "expected": {"lookup_ok": false}}
 ]

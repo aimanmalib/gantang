@@ -8,7 +8,7 @@ from functools import cache
 
 import yaml
 
-from teras import syarikat, tempat
+from teras import julathari, syarikat, tempat
 from teras.klien import SourceDown
 from teras.tempat import COORDS as COORDS
 from teras.tempat import Place
@@ -174,6 +174,10 @@ def window(text, hours, now):
     ahead = re.search(r"\b(?:next|coming|following)\s+(\d{1,3})\s+(hour|day)s?|\b(\d{1,3})[- ](hour|day)s?\b", text)
     if ahead and not hours:
         hours = int(ahead.group(1) or ahead.group(3)) * (24 if "day" in ahead.group(2, 4) else 1)
+    named = julathari.read(text, today)
+    if named and julathari.whole(named) and len(named := [day for day in named if day >= today]) > 1:
+        start = max(hour, dt.datetime.combine(named[0], dt.time()))
+        return Window(start, dt.datetime.combine(named[-1], dt.time()) + dt.timedelta(days=1), julathari.label(named))
     written = date_in(text, today)
     if written:
         return a_day(written, today)

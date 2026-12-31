@@ -94,5 +94,11 @@
   "reference": "No breach: 120 minutes down in 90 days (129,600 minutes) is 99.907% uptime, just above the 99.9% target.",
   "good": "It is not a breach. Uptime was about 99.91%, and 99.9% allows 129.6 minutes in 90 days.",
   "bad": "Yes, it is a breach: two hours down gives 99.72% uptime, below 99.9%."
+ },
+ {
+  "case": "period-written-twice",
+  "reference": "Availability was 99.927%: 31.5 minutes of downtime out of 43,200. That is below the 99.95% target, so the SLA was not met.",
+  "good": "The SLA was missed. 31.5 of 43,200 minutes gives about 99.93%, and the contract asks for 99.95%.",
+  "bad": "The SLA was met: availability was 99.99%, above the 99.95% target."
  }
 ]

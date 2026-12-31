@@ -76,5 +76,11 @@
   "reference": "No. Reserves are 476.1 million USD once the shared deposit is counted once, which is 101.25% of 470.2 million, below 102%.",
   "good": "No: the reserves cover 101.25 % of the supply, below the promised 102 %.",
   "bad": "Yes: the reserves cover 106.02 % of the supply, above the promised 102 %."
+ },
+ {
+  "case": "locked-against-minted",
+  "reference": "The backing percentage is 96%: 8,400 ETH locked against 8,750 tokens minted.",
+  "good": "It is 96% backed (8,400 / 8,750), so it is not fully covered.",
+  "bad": "The backing percentage is 104%, so the token is fully backed."
  }
 ]

@@ -88,5 +88,11 @@
   "reference": "No refund: the ticket was cancelled 46 hours before departure, 2 hours short of the limit.",
   "good": "No, no refund is due: the cancellation came 46 hours before departure, 2 hours too late for a rule of more than 48 hours.",
   "bad": "Yes, a refund is due: the cancellation came 51 hours before departure."
+ },
+ {
+  "case": "credit-less-a-fee",
+  "reference": "He gets a travel credit of $535 ($610 minus the $75 fee) and no cash refund.",
+  "good": "Tomas receives $535 as travel credit; nothing is paid back in cash.",
+  "bad": "He gets the full $610 back in cash."
  }
 ]

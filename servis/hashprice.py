@@ -21,11 +21,14 @@ WHY_DISTINCT = ("Computes hashprice from the block itself (coinbase outputs and 
 EXAMPLE = "What was the Bitcoin hashprice at block 880000?"
 NUMBER = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
 HASHRATE = re.compile(rf"{NUMBER}\s*(EH|ZH)(?:/s|ash)?", re.I)
-DIFFICULTY = re.compile(rf"\bdifficulty\b\D{{0,20}}{NUMBER}\s*(T|trillion)?\b", re.I)
+DIFFICULTY = re.compile(rf"\bdifficulty\b(?:(?!\b(?:fees?|reward|subsidy)\b)[^\d$]){{0,20}}{NUMBER}\s*(T|trillion)?\b", re.I)
 PRICE = re.compile(rf"[$]\s?{NUMBER}\s*(k)?\b", re.I)
 REWARD = re.compile(rf"\b(?:reward|subsidy)\b\D{{0,20}}{NUMBER}\s*BTC|{NUMBER}\s*BTC\s+(?:block\s+)?(?:reward|subsidy)|{NUMBER}\s*BTC\s+per\s+block", re.I)
 FEES = (re.compile(rf"\bfees?\b\D{{0,20}}{NUMBER}\s*BTC", re.I),   # "3.125 BTC plus fees" is no figure for the fees
         re.compile(rf"{NUMBER}\s*BTC\s+(?:in\s+|of\s+)?(?:(?!(?:plus|and|excluding|excl|without|before|not)\b)\w+\s+)?fees?\b", re.I))
+
+FEE_BEFORE = re.compile(r"\bfees?\b\D{0,20}$", re.I)
+REWARD_NEAR, REWARD_AFTER = re.compile(r"\b(?:reward|subsidy)\b", re.I), re.compile(r"\s+(?:block\s+)?(?:reward|subsidy)\b", re.I)
 
 
 # The amount of such a question is the whole reward.
@@ -39,6 +42,7 @@ PER = re.compile(r"\b(BTC|sats?|satoshis?|USD|dollars?)\s*(?:/|per)\s*(TH|PH|EH)
 IN_UNIT = re.compile(r"\bin (BTC|USD|dollars)\b[^.?!;]{0,30}?\b(?:/|per)\s*(TH|PH|EH)\b", re.I)
 FLEET = re.compile(rf"{NUMBER}\s*(TH|PH|EH)(?:/s|ash/s)?\b(?!\s*(?:per|/)\s*day)", re.I)
 OWNED = re.compile(r"\b(?:miners?|fleet|farm|rigs?|machines?|asics?|earns?|earned|makes?|my|our)\b", re.I)
+IN_DOLLARS = re.compile(r"\b(?:USD|(?:US\s+)?dollars?)\s+(?:per|/|a)\s*PH\b", re.I)
 SAID = re.compile(rf"{NUMBER}\s*(BTC|sats?|satoshis?|USD)\s*(?:/|per)\s*(TH|PH|EH)|([$])\s?{NUMBER}\s*(?:/|per)\s*(TH|PH|EH)", re.I)
 OVER = re.compile(r"\b(?:(above|over|exceed\w*|more than|higher than|greater than|at least)|below|under|less than|lower than|at most)\s*$", re.I)
 SUBSIDY_ONLY = re.compile(r"\bsubsidy (?:alone|only)\b|\b(?:without|excluding|ignoring|before)\s+(?:the\s+|any\s+)?(?:transaction\s+)?fees\b", re.I)
@@ -87,11 +91,27 @@ def whole_reward(question):
     return next((match for match in reversed(found) if match.start() < held.start()), found[0] if found else None)
 
 
+def paid_in(question):
+    """The first block reward in the question. An amount that belongs to the fees ("fees of 0.037 BTC per block") is none."""
+    return next((m for m in REWARD.finditer(question) if "fee" not in m[0].lower() and (REWARD_NEAR.search(m[0]) or not FEE_BEFORE.search(question[:m.start()]))), None)
+
+
+def fees_in(question):
+    """The first amount of fees in the question. The amount of the reward beside the word ("without fees, reward 3.125 BTC") is none."""
+    found = (m for form in FEES for m in form.finditer(question))
+    return next((m for m in found if not REWARD_NEAR.search(m[0]) and not REWARD_AFTER.match(question[m.end():])), None)
+
+
 def number(match):
     return Decimal(next(part for part in match.groups() if part and part[0].isdigit()).replace(",", ""))
 
 
-def from_figures(question, rule):
+def scenario(question):
+    """True when the question brings its own difficulty or hashrate, block reward and BTC price: the block it names is then only a label."""
+    return bool((HASHRATE.search(question) or DIFFICULTY.search(question)) and paid_in(question) and PRICE.search(question) and not SAID.search(question))
+
+
+def from_figures(question, rule, height=None):
     """The reply for a network hashrate or difficulty that the question states, or None."""
     rate, hard = HASHRATE.search(question), DIFFICULTY.search(question)
     if not rate and not hard:
@@ -101,19 +121,21 @@ def from_figures(question, rule):
     else:
         petahash = number(hard) * (10**12 if hard[2] else 1) * TWO_32 / 600 / Decimal(10) ** 15
     whole, dollars, daily = whole_reward(question), PRICE.search(question), BLOCKS.search(question)
-    paid, fees = whole or REWARD.search(question), None if whole else next(filter(None, (form.search(question) for form in FEES)), None)
+    paid, fees = whole or paid_in(question), None if whole else fees_in(question)
     blocks = number(daily) if daily else Decimal(144)
     reward = (number(paid) if paid else Decimal(rule["subsidy_now_btc"])) + (number(fees) if fees else 0)
     sats = reward * 10**8 * blocks / petahash
     price = number(dollars) * (1000 if dollars[2] else 1) if dollars else None
     usd = sats * price / 10**8 if dollars else None
-    text = f"The hashprice is {show(sats)} sats per PH/s per day" + (f" (${show(usd)})" if usd is not None else "") + (
+    figures = f"${show(usd)} per PH/s per day ({show(sats)} sats)" if usd is not None and IN_DOLLARS.search(question) else (
+        f"{show(sats)} sats per PH/s per day" + (f" (${show(usd)})" if usd is not None else ""))
+    text = f"The hashprice is {figures}" + (
         f": {show(reward, 8)} BTC per block{' (fees included)' if whole else ''} x {show(blocks)} blocks a day over {show(petahash / 1000)} EH/s.")
     text = " ".join([text, *beside(question, sats, price)[1]])
     notes = ([] if paid else [f"No block reward was given, so the subsidy of {rule['subsidy_now_btc']} BTC is used."])
     notes += ([] if fees or whole else ["No fees were given; none are counted."])
     return reply(text, value=float(round(sats, 6)), unit="sats per PH/s per day", method=METHOD, confidence="partial" if not paid else "computed",
-                 fields={"hashprice_sats_per_ph_day": float(round(sats, 6)), "block_height": None, "hashrate_eh_s": float(round(petahash / 1000, 6)),
+                 fields={"hashprice_sats_per_ph_day": float(round(sats, 6)), "block_height": height, "hashrate_eh_s": float(round(petahash / 1000, 6)),
                          "hashprice_usd_per_ph_day": None if usd is None else float(round(usd, 6))},
                  limitations=[*notes, f"Computed from the figures in the question at {show(blocks)} blocks a day; no block was read."])
 
@@ -133,6 +155,8 @@ async def answer(ask, client):
     height = height_in(ask, rule)
     if height in ("", "tip") and (computed := from_figures(ask.question, rule)):
         return computed
+    if isinstance(height, int) and scenario(ask.question):
+        return from_figures(ask.question, rule, height)
     if height is None:
         return missing([f"a block height written in digits ({ask.get('block_height')} is not one)"], EXAMPLE, METHOD)
     if height == "":

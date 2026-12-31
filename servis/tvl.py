@@ -176,6 +176,8 @@ async def looked_up(ask, client):
     (names, listing), (places, chain_reading) = await llama.protocols(client), await llama.chains(client)
     sorts = {item.category.lower() for item in names.values() if item.category}   # "Venus Core (Lending)": the sort of protocol is no second name
     given, text = (SORT.sub(lambda m: " " if m[1].lower() in sorts or m[1].lower().rstrip("s") in sorts else m[0], part) for part in (given, text))
+    if second := llama.second_name(given or text, [places, names], rule["aliases"]):   # "Compound V3 (Comet)": the brackets name the same thing again
+        given, text = given.replace(second, " "), text.replace(second, " ")
     lookup = given or text
     found = llama.said(lookup, [places, names], rule["aliases"], bool(given), set(rule["not_names"]), rule["floor_usd"])
     if not found and not re.search(r"\b(?:pools?|token|liquidity)\b", text, re.I):   # "tvl of hyperliquid", all in small letters: large names only

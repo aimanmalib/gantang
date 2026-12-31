@@ -58,5 +58,11 @@
   "reference": "The TXT lookup for _dmarc.google.com succeeded (NOERROR) and returned 1 record, with the DMARC policy reject.",
   "good": "_dmarc.google.com answered without an error. The DMARC policy is reject.",
   "bad": "The TXT lookup for _dmarc.google.com failed with NXDOMAIN; there is no DMARC record."
+ },
+ {
+  "case": "a-name-that-cannot-exist",
+  "reference": "lookup_ok is false: the MX lookup returned NXDOMAIN, so the name does not exist.",
+  "good": "False. The DNS status is NXDOMAIN; the HTTP 200 only shows that the resolver replied.",
+  "bad": "lookup_ok is true, because the resolver returned HTTP 200."
  }
 ]

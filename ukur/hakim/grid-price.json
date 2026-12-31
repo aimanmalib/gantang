@@ -58,5 +58,11 @@
   "reference": "The day-ahead price in Estonia at 12:00 UTC on 1 November 2025 was €58.86 per MWh.",
   "good": "Estonia: €58.86/MWh (day-ahead, 12:00 UTC on 1 November 2025).",
   "bad": "The day-ahead price in Estonia at 12:00 UTC on 1 November 2025 was €158.60 per MWh."
+ },
+ {
+  "case": "caiso-hour-ending-with-parts",
+  "reference": "The day-ahead LMP at SP15 for that hour was $37.43 per MWh: energy $42.23, congestion -$2.97 and loss -$1.82.",
+  "good": "SP15 cleared at $37.43 per MWh day-ahead, made of $42.23 energy, -$2.97 congestion and -$1.82 loss.",
+  "bad": "The day-ahead LMP at SP15 was $88.10 per MWh: energy $60.00, congestion $25.00 and loss $3.10."
  }
 ]

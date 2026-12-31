@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import duasyarat, gangguan, janji, sla, turunatas
+from teras import duasyarat, gangguan, janji, sla, tempohsetara, turunatas
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
@@ -200,6 +200,7 @@ async def answer(ask, client):
     minutes = Decimal(days * 1440)
     if held := sla.service_hours(asked):
         asked, minutes, label, assumed = *held, False
+    asked = tempohsetara.without(asked, minutes)
     told, out, inside = gangguan.without_upkeep(gangguan.clocked(sla.told(asked)), rule["reading"])   # maintenance that the text says is no downtime
     down, seen, doubts = gangguan.downtime(told, rule["reading"])
     if inside and (down or 0) >= inside:

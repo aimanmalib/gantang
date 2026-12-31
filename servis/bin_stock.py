@@ -3,7 +3,7 @@
 import re
 from decimal import ROUND_CEILING, Decimal
 
-from teras import arah, stok, stokkumpulan, stokpek
+from teras import arah, kuarantin, stok, stokkumpulan, stokpek
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
@@ -192,7 +192,7 @@ def from_groups(ask, found, today):
 
 
 async def answer(ask, client):
-    if grouped := stokkumpulan.read(ask.question, ask.get("sku")):
+    if grouped := stokkumpulan.read(ask.question, ask.get("sku")) or kuarantin.read(ask.question, ask.get("sku")):
         return from_groups(ask, grouped, client.now().date())
     text = ask.question or ". ".join(ask.params.values())
     text, price = stokpek.cost(text)

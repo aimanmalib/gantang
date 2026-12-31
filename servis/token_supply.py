@@ -4,7 +4,7 @@ import re
 from dataclasses import replace
 from decimal import Decimal
 
-from teras import arkib, batas, evm, lalu, lambang, mentah
+from teras import arkib, bakaran, batas, evm, lalu, lambang, mentah
 from teras.balasan import missing, reply
 
 VERSION = "1.3.0"
@@ -77,8 +77,12 @@ async def answer(ask, client):
     text = " ".join(part for part in (ask.get("token"), ask.question) if part)
     if given := mentah.supply(ask.question):
         return converted(ask, *given)
+    if burn := bakaran.read(ask.question):
+        return reply(burn.text, method=METHOD, confidence="computed", value=burn.supply, unit="tokens", fields={"total_supply": burn.supply}, at_burn_addresses=burn.dead,
+                     limitations=["Worked out from the figures in the question; no contract was read.", "Tokens the project itself holds may not circulate either."])
     if not text.strip():
         return missing(["the token (symbol or contract address, and its chain)"], EXAMPLE, METHOD)
+    text = bakaran.without_dead(text)
     goal = evm.target(text)
     if goal.other_chain:
         return missing([f"a chain this service reads ({evm.chains()}); {goal.other_chain} is not one of them"], EXAMPLE, METHOD)

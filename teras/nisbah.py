@@ -8,8 +8,9 @@ SCALE = {"": 1, "k": 10**3, "thousand": 10**3, "m": 10**6, "mn": 10**6, "million
 UNIT = r"k|thousand|mn?|million|bn?|billion|t|trillion"
 FIGURE = rf"[$€£]?\s?(\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*({UNIT})?(?![\w%]|:\d|\.\d|-\d|\s*(?:{UNIT})\b)"
 PART = r"(?:cash|treasur\w+|t-?bills|bills|bonds|deposits|repos?|gold|commercial\s+paper|money\s+market\w*)"   # what a reserve is made of
-RESERVE = r"(?:reserves?|assets|collateral|backing|custod\w+|holdings?|held|vaults?|holds)"
+RESERVE = r"(?:reserves?|assets|collateral|backing|custod\w+|holdings?|held|vaults?|holds|locked|escrow\w*)"
 SUPPLY = r"(?:supply|circulat\w+|outstanding|issued|liabilit\w+|minted|tokens?)"
+LOCKED = re.compile(r"\b(?:locked|escrow\w*)\b")
 PEG = re.compile(r"\b1\s?:\s?1\b|\b(?:one|1)[- ](?:to|for)[- ](?:one|1)\b|\b\d+-for-\d+\b")   # a peg is no amount
 REACH = 120   # characters on each side of a figure in which its word is looked for
 WORDS = re.compile(rf"\b(?:({RESERVE})|({SUPPLY})|({PART}))\b", re.I)
@@ -20,6 +21,10 @@ class Stated:
     reserve: Decimal
     supply: Decimal
     yes_no: bool
+
+
+# an amount that changes the sum
+GONE = re.compile(r"\d\s+(?:\w+\s+){0,2}?(?:(?:were|was|are|have\s+been|has\s+been)\s+)?(?:burn\w*|redeem\w*|unlock\w*|withdraw\w*|withdrew)\b")
 
 
 def side(text, start, end):
@@ -38,6 +43,8 @@ def side(text, start, end):
 def stated(question):
     """The one reserve and the one supply the question gives, else None."""
     text, held = PEG.sub(" ", question.lower()), {"reserve": [], "supply": [], "part": []}
+    if LOCKED.search(text) and GONE.search(text):
+        return None
     for match in re.finditer(r"(?<![\w.,$-])" + FIGURE, text):
         if kind := side(text, match.start(), match.end()):
             held[kind].append(Decimal(match[1].replace(",", "")) * SCALE[match[2] or ""])

@@ -70,5 +70,11 @@
   "reference": "Yes, the pen is likely fake: the maker issues only MB and MC serials, so QT is not a genuine prefix, and a valid barcode can be copied.",
   "good": "Likely counterfeit. A serial starting with QT was never issued by the maker; the valid barcode on the sleeve does not change that.",
   "bad": "No, the pen is authentic, because the barcode on the sleeve is valid."
+ },
+ {
+  "case": "fewer-parts-than-standard",
+  "reference": "Likely counterfeit: the jog wheel has 3 screws instead of the standard 5, and a serial that passes a check can be copied.",
+  "good": "Probably fake, because the jog wheel differs from the standard with only 3 screws; a valid serial does not outweigh that.",
+  "bad": "Likely authentic, because the serial number passes the check."
  }
 ]

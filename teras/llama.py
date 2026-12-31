@@ -104,6 +104,19 @@ def said(text, tables, aliases, given, skip, floor):
     return [item for _, item in sorted(found, key=lambda row: row[0])]
 
 
+AGAIN = re.compile(r"\s*\(([A-Za-z][\w .-]{1,30})\)")
+
+
+def second_name(text, tables, aliases):
+    """The brackets of "Compound V3 (Comet)" when they hold another protocol's name behind a listed one, else "". A version or a chain in brackets narrows the first
+    name and stays."""
+    m = AGAIN.search(text)
+    if not m or re.match(r"v\d", m[1], re.I) or not (inside := said(m[1], tables, aliases, True, set(), 0)) or inside[0].kind == "chain":
+        return ""
+    first = said(text[:m.start()], tables, aliases, True, set(), 0)
+    return m[0] if first and first[-1].kind != "chain" else ""
+
+
 def slim_history(content):
     """{"all": [[day, dollars]], "on": {chain: [[day, dollars]]}} of one protocol's history: 32 MB of token amounts become some hundred kB."""
     with PARSING:

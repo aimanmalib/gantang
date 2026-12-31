@@ -3,7 +3,7 @@
 import datetime as dt
 from collections import Counter
 
-from teras import cuaca, jadualcuaca, lalu
+from teras import cuaca, harian, jadualcuaca, julathari, lalu
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -11,8 +11,14 @@ HOURLY = "temperature_2m,precipitation,weather_code"
 SNOW = {71, 73, 75, 77, 85, 86}
 
 
-def days_in(text, now):
-    """(first day, last day, label, hour of the day or None) of the past days a text names, or None. A clock time is read as local time."""
+def days_in(text, now, apart=False):
+    """(first day, last day, label, hour of the day or None) of the past days a text names, or None. A clock time is read as local time. Days that do not follow
+    each other count only with `apart`. A stretch that reaches today is left to the forecast."""
+    if (named := julathari.read(text, now.date())) and (whole := julathari.whole(named)) | apart:
+        if named[-1] < now.date():
+            return named[0], named[-1], julathari.label(named), None
+        if whole:
+            return None
     past = lalu.asked(text, now)
     if past is None or past.moment is None:
         return None
@@ -46,6 +52,16 @@ def fell(asked, total, snow, place, label):
     return f"{'Yes, it rained' if total >= cuaca.settings()['wet_mm'] else 'No, it stayed dry'} in {place} {label}" if asked else f"{place} {label}"
 
 
+def by_day(rows):
+    """[{date, high, low, precipitation}] of the hours, one row for each local day."""
+    held = {}
+    for moment, (heat, wet, *_) in rows.items():
+        held.setdefault(moment.date(), []).append((heat, wet or 0))
+    return [{"date": day.isoformat(), "temp_max_c": max(heat for heat, _ in part), "temp_min_c": min(heat for heat, _ in part),
+             "precipitation_mm": round(sum(wet for _, wet in part), 1)}
+            for day, part in sorted(held.items())]
+
+
 async def reply_for(client, place, days, text, found, asks, method):
     first, last, label, hour = days
     if first < dt.date(*cuaca.settings()["analysis_from"]):
@@ -53,6 +69,8 @@ async def reply_for(client, place, days, text, found, asks, method):
     rows, reading = await read(client, place, first, last)
     if len(rows) < ((last - first).days + 1) * 24 * cuaca.settings()["coverage_min"]:
         raise SourceDown(f"the historical analysis has no full record of {place.name} {label}")
+    if named := julathari.read(text, client.now().date()):
+        rows = {moment: row for moment, row in rows.items() if moment.date() in named}
     in_f = place.country in cuaca.settings()["fahrenheit_countries"] or "fahrenheit" in text.lower()
 
     def show(value):
@@ -62,12 +80,15 @@ async def reply_for(client, place, days, text, found, asks, method):
     high, low, mean = max(heat), min(heat), round(sum(heat) / len(heat), 1)
     total = round(sum(row[1] or 0 for row in rows.values()), 1)
     codes = Counter(row[2] for row in rows.values() if row[2] is not None)
+    each = by_day(rows) if 2 <= len({moment.date() for moment in rows}) <= harian.MOST and named else []
     sky = cuaca.settings()["codes"].get(max(codes, key=lambda code: (codes[code], code))) if codes and first == last else None
     lead = fell(asks(text, "rain_words"), total, bool(SNOW & set(codes)), place.name, label)
     at = dt.datetime.combine(first, dt.time(hour)) if hour is not None else None
     if at in rows:
         lead += f", {hour:02d}:00 local time: {show(rows[at][0])}. The whole day"
     body = f": high {show(high)}, low {show(low)}, mean {show(mean)}, {total:g} mm of precipitation" + (f", mostly {sky}." if sky else ".")
+    if each:
+        body += f" Day by day: {harian.told(each, show)}"
     apart, blows = asks(text, "not_given_words"), None
     if asks(text, "wind_words"):
         recent = (client.now().date() - last).days <= cuaca.settings()["analysis_lag_days"]
@@ -92,6 +113,7 @@ async def reply_for(client, place, days, text, found, asks, method):
         temperature_c=rows[at][0] if at in rows else None,
         temp_mean_c=mean,
         precipitation_mm=total,
+        **({"days": each} if each else {}),
         **jadualcuaca.blown(blows),
         latitude=place.lat,
         longitude=place.lon,

@@ -3,7 +3,7 @@
 import datetime as dt
 import re
 
-from teras import amaran, cuaca, kawasan, ribut, ributsalji
+from teras import amaran, cuaca, julathari, kawasan, ribut, ributsalji
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -163,6 +163,7 @@ async def answer(ask, client):
     rows, over = [row for moment, row in table.items() if start < moment <= end], end <= now
     period = f"{window.start:%Y-%m-%d %H:%M} to {window.end:%Y-%m-%d %H:%M} local time"
     evidence = ([found.evidence()] if found else []) + [reading.evidence()]
+    when = window.label if past else cuaca.spoken(text, window)
     where = place.name + (f" and {spot.others} more area{'s' if spot.others > 1 else ''}" if spot.others else "")
     if len(rows) < span * cuaca.settings()["coverage_min"]:
         return reply(
@@ -183,9 +184,9 @@ async def answer(ask, client):
     score, why = judged(gust, sum(row[1] for row in rows), span, thunder, alerts, rule)
     level = graded(score, rule)
     told = f", with thunderstorms{' possible' if score < 0.5 and not over else ''}" if thunder else ""
-    named = amaran.tail([notice for notice in held if notice.storm or wanted], None if over else now, rule)
-    if given.warning and f"{given.warning}" not in named:
-        named += f" Stated in the question: {given.warning}."
+    warned = amaran.tail([notice for notice in held if notice.storm or wanted], None if over else now, rule)
+    if given.warning and f"{given.warning}" not in warned:
+        warned += f" Stated in the question: {given.warning}."
     fact = f"gusts reached {gust:g} km/h and {wet:g} mm of precipitation fell" if over else f"gusts up to {gust:g} km/h and {wet:g} mm of precipitation are forecast"
     lead = opening(text, level, rule, gust)
     if wanted and sources:
@@ -194,6 +195,10 @@ async def answer(ask, client):
     elif wanted:   # nothing was read, so neither yes nor no
         reason = "the warnings could not be read" if failed else "official warnings are read for the United States only"
         lead = f"Cannot tell whether {amaran.article(amaran.named(wanted.kinds))} {'was' if over else 'is'} in force in {place.name}: {reason}. The"
+    if (named := julathari.read(text, now.date())) and not julathari.whole(named):
+        named_only = " The question names days apart from each other; only the first is judged here."
+    else:
+        named_only = ""
     notes = [f"Not read: {failed[0]}; an official warning may be in force."] if failed else []
     notes += [] if landed or not sources else ["Whether the town's point lies in a sea zone could not be read; on a coast, warnings for the land may be missing."]
     notes += [] if place.country == "US" else ["Official warnings are read for the United States only; elsewhere ask the national weather service."]
@@ -201,8 +206,8 @@ async def answer(ask, client):
     notes += ["Gusts and rain are those of the middle of the state."] if spot.state else []
     notes += ["Values of the past come from a weather model fed with the measurements of the time; a station can differ."] if over else []
     return reply(
-        f"{lead} storm risk in {where} {window.label} {'was' if over else 'is'} {level} (score {score:g} of 1): "
-        f"{fact}{told}.{named}",
+        f"{lead} storm risk in {where} {when} {'was' if over else 'is'} {level} (score {score:g} of 1): "
+        f"{fact}{told}.{named_only}{warned}",
         verdict=level,
         method=METHOD,
         confidence="partial" if failed or wanted and not (sources and landed) else "agreed" if alerts else "single",

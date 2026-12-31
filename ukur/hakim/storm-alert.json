@@ -70,5 +70,17 @@
   "reference": "The storm risk in Halifax is low to moderate: 4 inches (10 cm) of snow with gusts of only 20 mph and visibility of 1 mile are no blizzard.",
   "good": "With 10 cm of snow, light gusts of 32 km/h and visibility of about 1.6 km, the risk in Halifax is moderate at most.",
   "bad": "The storm risk in Halifax is extreme: these are blizzard conditions."
+ },
+ {
+  "case": "a-stretch-of-days",
+  "reference": "The cyclone risk in Jamaica from 27 to 29 October 2025 was severe, with gusts of about 140 km/h and some 345 mm of rain.",
+  "good": "Severe: gusts near 140 km/h and more than 340 mm of rain hit Jamaica in those days.",
+  "bad": "The risk was low, with gusts of 20 km/h and no rain."
+ },
+ {
+  "case": "days-apart",
+  "reference": "The cyclone risk in Jamaica on 28 October 2025 was severe, with gusts of about 140 km/h and 234 mm of rain.",
+  "good": "Severe on 28 October 2025: gusts near 140 km/h and more than 230 mm of rain.",
+  "bad": "The risk was low, with gusts of 20 km/h and no rain."
  }
 ]

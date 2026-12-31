@@ -2,7 +2,7 @@
 
 import re
 
-from teras import arah, hadbatal, tambang, tambangkata
+from teras import arah, hadbatal, kreditambang, tambang, tambangkata
 from teras.balasan import missing, reply
 from teras.klien import stamp
 from teras.soalan import sentences
@@ -163,6 +163,12 @@ async def answer(ask, client):
     found = tambang.understand(text, client.now().date(), rule)
     if settled := from_rule(ask, client.now().date(), found):
         return settled
+    if not found["cancelled"] and not found["moved_h"] and found["since"] is None and (credit := kreditambang.read(ask.question)):
+        return reply(credit.text, verdict="non_refundable", method=METHOD, confidence="computed",
+                     fields={"fare": ask.get("fare") or "the fare in the question", "refundable": False, "change_fee": None,
+                             "rules": ["non-refundable", "a cancellation gives a travel credit less the fee"]},
+                     currency=credit.currency, fare_amount=credit.fare, cancellation_fee=credit.fee, credit_amount=credit.credit,
+                     limitations=["The rules are taken as the question states them; the airline's published conditions are not looked up."])
     found["international"] = bool(tambang.NOTICED.search(text))
     amounts, currency = found["amounts"], found["currency"]
     if "cancel_fee" not in amounts and "fare" in amounts and (share := tambang.penalty_share(text)) is not None:

@@ -25,6 +25,7 @@ TYPES = ("AAAA", "CNAME", "TXT", "SOA", "CAA", "SRV", "PTR", "MX", "NS", "DS", "
 MARKS = {"dmarc": r"^_dmarc\.", "dkim": r"\._domainkey\."}
 HELD_AT = {"dmarc": "_dmarc", "mta-sts": "_mta-sts", "tls-rpt": "_smtp._tls", "bimi": "default._bimi"}   # names that hold a TXT record of their own
 
+LOOKUP_OK = re.compile(r"\blookup_ok\b", re.I)
 FACTS = ("lookup_ok", "spf", "dmarc", "dkim", "mx")
 SIDE = re.compile(r"\s*(?:,\s*(?:and |or )?|(?:[\w-]+ ){0,3}(?:and|or|than|vs\.?|versus|with|&) (?:(?:that|the one|those) of |of |for |on )?)", re.I)
 PREFIX = re.compile(r"^(?:_dmarc|_mta-sts|_smtp\._tls|[\w-]+\._bimi|[\w-]+\._domainkey)\.", re.I)
@@ -164,6 +165,8 @@ async def about(ask, client):
                          else f"Mail goes to {', '.join(hosts[:3])}." if mx else "No MX record is published.")
     then = surel.past(ask.question, client.now())
     lead = surel.first(ask.question, domain, found, focus, rule["mail_hosts"] if kind == "MX" else None, bool(then))
+    if LOOKUP_OK.search(ask.question) and not then:
+        lead = f"lookup_ok is {'true' if ok else 'false'}." + (f" {lead}" if lead else "")
     if then:   # DNS keeps no history: the past is never answered with today's record as if it were the old one
         lead = f"Cannot tell for {then}: only the records published today can be read. Today, {surel.inside(lead or parts.pop(0))}"
         notes.append(f"Asked about {then}; the records are those of {client.now():%-d %B %Y}.")

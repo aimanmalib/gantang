@@ -76,5 +76,17 @@
   "reference": "Madrid over the next three days: one forecast for each day, with highs of about 10 to 14 °C and lows near 0 to 5 °C.",
   "good": "For Madrid, each of the three days is listed: highs of 10 to 14 °C and lows of 0 to 5 °C.",
   "bad": "Madrid will have highs of 35 °C and lows of 24 °C on each of the three days."
+ },
+ {
+  "case": "two-past-days",
+  "reference": "Vienna on 10 and 11 December 2026: a high of about 7.1 °C and a low of about 1.6 °C over the two days, with 12.1 mm of precipitation.",
+  "good": "Vienna was cold and wet on those two days, between 1.6 °C and 7.1 °C, with about 12 mm of rain.",
+  "bad": "Vienna was dry on both days, with highs of 24 °C and lows of 15 °C."
+ },
+ {
+  "case": "past-days-apart",
+  "reference": "Vienna on 10 and 14 December 2026: a high of about 6.7 °C and a low of about 2.6 °C over the two days.",
+  "good": "Vienna was cold on those two days, between 2.6 °C and 6.7 °C.",
+  "bad": "Vienna was warm on both days, with highs of 24 °C and lows of 15 °C."
  }
 ]

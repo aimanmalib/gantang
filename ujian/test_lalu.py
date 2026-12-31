@@ -225,7 +225,7 @@ def test_a_limit_opens_with_yes_or_no(question, start):
         ),
         (
             {"question": "SP15 day-ahead price 1 June 2025, hour ending 19"},
-            "The day-ahead price for CAISO node TH_SP15_GEN-APND at 2025-06-01 18:00 Pacific time was $43.65 per MWh.",
+            "The day-ahead LMP for CAISO node TH_SP15_GEN-APND in the hour ending 19:00 Pacific time on 2025-06-01 was $43.65 per MWh.",
         ),
         (
             {"question": "Was the SP15 day-ahead price above $50 on 2025-06-01 at 6 pm?"},

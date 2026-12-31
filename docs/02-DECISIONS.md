@@ -1358,3 +1358,14 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **More than 1,000 letters or digits in a row, or more than 80 digits that no letter touches** (`max_unbroken_chars` and `max_digits_alone` in `config/had.yaml`) get the reply `input_too_long` before any reader sees them. One limit of 500 was too low; a block header holds up to 512 zeros, and the tests of `chain-proof` said so.
 - **The test** asks the three readers directly, with a lower limit than the one through the service, because the slow pattern stayed under that one on a fast machine. All services are asked five more shapes.
 - **The price:** 1,000 digits behind a letter still cost `datacenter-pue` about 2.5 seconds, spread over a dozen patterns. Letters and digits that alternate are not counted as a row, because call data and addresses look like that. Letters outside A to Z are not counted either, because some languages write without spaces.
+
+## D102. A question's own figures decide, days named together are one period, and a second price is not waited for
+
+- **Why.** Thirteen services gave weak or wrong answers to long questions that carry everything needed: a period written twice was counted as downtime, tokens at a dead address were taken for a token contract, and two dates were read as one.
+- **What is read now.** `sla-math`: a period repeated in minutes. `reserve-ratio`: tokens locked against tokens minted, unless some were burned or withdrawn. `fare-rules`: a travel credit less a fee. `hashprice`: difficulty, reward and price given in the question, also when it names a block.
+  `token-supply`: tokens sent to an address nobody holds, while `totalSupply()` stays the same. `invoice-match`: quantity x price and one tax rate. `bin-stock`: units in quarantine, in English and Spanish. `product-code`: a count of parts that differs from the standard.
+  `weather` and `storm-alert`: several days in one question. `mail-auth`: `lookup_ok`, also for names under `.invalid`. `grid-price`: energy, congestion and loss of a CAISO price, and "hour ending". `tvl`: a second name in brackets.
+- **Each reader refuses what it cannot settle**: a figure left over, two currencies, a tax on part of an invoice, a fee per person, a booking made yesterday (the 24-hour right to a refund may still hold).
+- **Days apart.** `weather` gives each past day named and leaves out the days between. `storm-alert` judges the first day and says so. A stretch that crosses today is a forecast from now on, not a record.
+- **The real-time CAISO price is not fetched beside the day-ahead one.** The operator accepts one request in about five seconds, and two would pass the time limit of the service. The reply gives the day-ahead price and says that the other one is missing.
+- **A fault that was there before:** `hashprice` read "fees of 0.037 BTC per block" as the whole block reward. Amounts of fees and of the reward are now told apart.

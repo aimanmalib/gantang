@@ -7,7 +7,7 @@ import re
 from functools import partial
 from zoneinfo import ZoneInfo
 
-from teras import lalu, pasaran, pasarzon
+from teras import lalu, pasaran, pasarzon, pecahanlmp
 from teras.ambang import decided
 from teras.balasan import missing, reply
 
@@ -152,10 +152,13 @@ async def priced(ask, client):
     if europe and (told := await pasarzon.several(client, getattr(pasarzon, market), zone, label, "Tallinn" if market == "elering" else "Berlin", ask.question,
                                                   ask.get("interval_start"), market_zone)):
         return over(told, zone, market, rule)
-    start = moment(ask.get("interval_start"), market_zone, client.now()) or moment(ask.question, market_zone, client.now()) or moment(text, market_zone, client.now())
+    start = moment(ask.question, market_zone, client.now()) if ENDING.search(ask.question) else None   # an hour ending says more than a time in a parameter
+    start = start or moment(ask.get("interval_start"), market_zone, client.now()) or moment(ask.question, market_zone, client.now()) or moment(text, market_zone, client.now())
     if start is None:
         return missing(["the start of the interval, as a date and hour (2026-12-25 18:00)"], EXAMPLE, METHOD)
     real_time, currency = bool(re.search(rule["real_time_words"], text, re.I)) and not europe, "USD"
+    pair = market == "caiso" and pecahanlmp.both(ask.question)   # both prices are asked: the day-ahead one leads
+    real_time = real_time and not pair
     kind = "real-time" if real_time else "day-ahead"
     ends = real_time and not ENDING.search(ask.question) and bool(CLOSING.search(ask.question) or market == "nyiso" and STAMPED.search(ask.question))
     seek = start - dt.timedelta(seconds=1) if ends else start   # the time asked is the end of the interval, so a moment before it lies inside
@@ -202,8 +205,16 @@ async def priced(ask, client):
     sign = "€" if currency == "EUR" else "$"
     tense = "is" if start > client.now() else "was"
     at = f"in the interval that ends at {start + FIVE:%Y-%m-%d %H:%M}" if ends else f"at {start:%Y-%m-%d %H:%M}"
-    text = f"The {kind} price for {label} {at} {clock} time {tense} {'-' if price < 0 else ''}{sign}{abs(price):,.2f} per MWh"
+    noun = "price"
+    if market == "caiso" and not real_time and ENDING.search(ask.question):   # the hour in the words of the question
+        noun, at, clock = "LMP", f"in the hour ending {start.hour + 1:02d}:00", f"{clock} time on {start:%Y-%m-%d}"
+    else:
+        clock = f"{clock} time"
+    text = f"The {kind} {noun} for {label} {at} {clock} {tense} {'-' if price < 0 else ''}{sign}{abs(price):,.2f} per MWh"
+    split = pecahanlmp.parts(held, when) if market == "caiso" and pecahanlmp.ASKED.search(ask.question) else {}
+    text += pecahanlmp.told(split)
     text += f"{pasarzon.beside(ask.question, price, mean)}{more}." if market == "smard" else "."
+    text += pecahanlmp.APART if pair else ""
     return reply(
         text,
         value=round(price, 4),
@@ -212,6 +223,7 @@ async def priced(ask, client):
         confidence="partial" if notes and not real_time else "single",
         fields=fields,
         evidence=[held.evidence(interval=when.isoformat())],
+        **({"components": split} if split else {}),
         limitations=[*notes, UNREAD, "A real-time price may be revised by the operator after the day."],
     )
 

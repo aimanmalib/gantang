@@ -58,5 +58,11 @@
   "reference": "The Bitcoin hashprice at block 960000 was about 49,900 sats per PH/s per day ($31.87).",
   "good": "At block 960000 one PH/s earned about 49,900 sats a day, or $31.87.",
   "bad": "The Bitcoin hashprice at block 960000 was about 499,004 sats per PH/s per day."
+ },
+ {
+  "case": "scenario-at-a-height",
+  "reference": "About $54.71 a day for each PH/s: 3.162 BTC per block at difficulty 121.5 T and $104,500 per BTC.",
+  "good": "The hashprice comes to roughly $54.7 a day for each PH/s.",
+  "bad": "The hashprice is about $121 a day for each PH/s."
  }
 ]

@@ -70,5 +70,11 @@
   "reference": "The count is 30 units short of the system; 27 are unposted issues, so 3 units remain unexplained.",
   "good": "The count is 30 units below the system (380 against 410), and 3 units are missing without an explanation.",
   "bad": "The count is 30 units below the system and all of it is explained."
+ },
+ {
+  "case": "quarantine-in-spanish",
+  "reference": "61 units: 52 released plus 9 in quarantine inside the building. The six announced units are not counted.",
+  "good": "The building holds 61 units, 52 of them released and 9 in quarantine.",
+  "bad": "67 units: 52 released, 9 in quarantine and 6 announced."
  }
 ]

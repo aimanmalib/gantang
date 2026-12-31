@@ -28,7 +28,8 @@ def told(days, show):
     parts = []
     for row in days[:MOST]:
         day = dt.date.fromisoformat(row["date"])
-        rain = f", chance of rain {row['precipitation_probability_pct']} %" if row["precipitation_probability_pct"] is not None else ""
-        sky = f", {row['condition']}" if row["condition"] else ""
-        parts.append(f"{day:%A} {day.day} {day:%B}: high {show(row['temp_max_c'])}, low {show(row['temp_min_c'])}{sky}{rain}")
+        wet = f", {row['precipitation_mm']:g} mm" if row.get("precipitation_mm") is not None else ""
+        rain = f", chance of rain {row['precipitation_probability_pct']} %" if row.get("precipitation_probability_pct") is not None else ""
+        sky = f", {row['condition']}" if row.get("condition") else ""
+        parts.append(f"{day:%A} {day.day} {day:%B}: high {show(row['temp_max_c'])}, low {show(row['temp_min_c'])}{sky}{wet}{rain}")
     return "; ".join(parts) + "."

@@ -963,7 +963,7 @@ servis:
     register: EMAIL_SECURITY_GENERAL
     later: []
     options:
-      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa, invalid]   # names that only exist inside a network (RFC 6761, 6762, 8375)
+      inside_suffixes: [localhost, local, internal, intranet, lan, home, corp, arpa]   # names that only exist inside a network (RFC 6761, 6762, 8375)
       dkim_selectors: [google, selector1, selector2, default, dkim, mail, k1, k2, s1, s2, smtp, mxvault, zoho, protonmail, fm1, fm2, fm3, mandrill, everlytickey1, key1]
       mail_hosts:          # a provider named in a question -> how the names of its mail servers end
         Google: [google.com, googlemail.com]

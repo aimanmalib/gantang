@@ -5,7 +5,7 @@ All arithmetic is decimal and uses only the figures in the question.
 import re
 from decimal import Decimal
 
-from teras import arah, duamatawang, invoisbaris, invoiskata, invoispesanan, invoisringkas
+from teras import arah, duamatawang, invoisbaris, invoisbutir, invoiskata, invoispesanan, invoisringkas
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 from teras.struktur import hinges, repeated_goods, unmatched
@@ -144,6 +144,8 @@ async def answer(ask, client):
         return finish(short.text, short.good, short.gap, [], short.code, invoice_total=short.invoice, supported_amount=short.other)
     if turned := duamatawang.read(ask.question):
         return finish(turned.text, turned.good, turned.gap, [], turned.code, invoice_total=turned.invoice, supported_amount=turned.order)
+    if short := invoisbutir.read(ask.question):
+        return finish(short.text, short.good, short.gap, [], short.code, invoice_total=short.total, ledger_total=short.ledger, subtotal=short.subtotal, tax=short.tax)
     books = Books(text)
     several = None if books.mixed else many(books)
     if several:
