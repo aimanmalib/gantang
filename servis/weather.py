@@ -4,11 +4,11 @@ import datetime as dt
 import re
 from collections import Counter
 
-from teras import cuaca, cuacalalu, jadualcuaca
+from teras import cuaca, cuacalalu, harian, jadualcuaca, ribut
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 METHOD = ("The place is looked up in GeoNames through Open-Meteo. High and low are the highest and lowest hourly temperature in the period asked, in local time, taken from "
           "each agency's own forecast; the figure given is the mean of the agencies and each one is shown. The current temperature is not a forecast: it is the latest METAR "
           "reading of the nearest reporting station. For past days: the highest, lowest and mean hourly temperature and the precipitation of those days "
@@ -18,6 +18,7 @@ WHY_DISTINCT = "Shows two or three forecasting agencies side by side with their 
 EXAMPLE = "What is the weather forecast for London tomorrow?"
 AHEAD = re.compile(r"\b(?:tomorrow|tonight|weekend|week|forecast|later|next|coming|following|will|high|highest|low|lowest|maximum|minimum"
                    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d+[- ](?:hour|day)s?)\b", re.I)
+FROM_NOW = re.compile(r"\b(?:from|starting|beginning)\s+(?:right\s+)?now\b(?:\s+on)?", re.I)
 WARMTH = re.compile(r"\b(?:temperatures?|temp|warm|hot|cold|cool|chilly|degrees)\b", re.I)
 
 
@@ -39,6 +40,7 @@ def condition(series, start, end, chance):
 
 
 def asks(text, words):
+    text = FROM_NOW.sub(" ", text) if words == "now_words" else text   # "72 hours from now" does not ask how it is now
     padded = f" {''.join(c if c.isalnum() else ' ' for c in text.lower())} "
     return next((word for word in cuaca.settings()[words] if f" {word} " in padded), "")
 
@@ -68,6 +70,8 @@ async def answer(ask, client):
     if not name:
         return missing(["the location (a city or place name)"], EXAMPLE, METHOD)
     hours = ask.get("window_hours")
+    if hours.isdigit():
+        hours = str(ribut.asked_hours(text, int(hours), cuaca.settings()["max_hours"]))   # "the next 5 days" with a 5 in the parameter for hours
     if hours and not (hours.isdigit() and 0 < int(hours) <= cuaca.settings()["max_hours"]):
         return missing([f"window_hours as a whole number from 1 to {cuaca.settings()['max_hours']}"], EXAMPLE, METHOD)
     place, found = await cuaca.find(client, name)
@@ -123,7 +127,10 @@ async def answer(ask, client):
                 forecast_text += (f" Precipitation {blows[2]:g} mm." if blows and blows[0] else "")
                 blown = jadualcuaca.blown(blows)
                 evidence += [blows[3].evidence(agency="Open-Meteo")] if blows else []
-            if len(agencies) > 1 and not (rainy and later):
+            if harian.EACH.search(text) and len(days := harian.rows([series for series, _ in agencies], start, end, lambda *part: condition(main, *part))) > 1:
+                forecast_text = f"{place.name}, day by day. {harian.told(days, show)}"
+                blown |= {"days": days}
+            elif len(agencies) > 1 and not (rainy and later):
                 forecast_text += " High by agency: " + ", ".join(f"{series.agency} {round(held[0], 1):g} °C" for series, held in agencies) + "."
         else:
             forecast_text = f"No forecast covers {place.name} {period}; forecasts run from now to 16 days ahead."

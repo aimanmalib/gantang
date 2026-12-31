@@ -3,11 +3,11 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import jadualterbang, lalu, perjalanan
+from teras import jadualterbang, lalu, laporanlapangan, perjalanan
 from teras.arah import led
 from teras.balasan import missing, reply
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("Airports: the FAA's National Airspace System status, which lists ground stops, ground delay programs, arrival and departure delays of 15 minutes "
           "or more and closures; an airport it does not list has none of these. London lines: TfL's line status; anything other than good service is a "
           "disruption, and the most severe status is given first. disrupted = at least one of the airports or lines asked has one. A closure notice "
@@ -34,7 +34,7 @@ def from_case(ask, told):
 
 
 async def answer(ask, client):
-    if told := jadualterbang.read(ask.question):
+    if told := jadualterbang.read(ask.question) or laporanlapangan.read(ask.question):
         return from_case(ask, told)
     asked_text = ". ".join(part for part in (ask.get("route_or_flight"), ask.question) if part)
     asked_text = ROUTE.sub(r"\1 to \2", asked_text)   # "JFK-LAX"

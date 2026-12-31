@@ -2,15 +2,16 @@
 
 import re
 
-from teras import tindih
+from teras import sumberteks, tindih
 from teras.balasan import missing, reply
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     "Both texts are cut into words without case and punctuation. Overlap = share of the checked text's words that lie in runs of at least four words standing in the same "
     "order in the other text. Winnowing fingerprints (hashes of 12-letter pieces) are compared as a second measure. From 50 % overlap plagiarism is "
     "likely, from 20 % the overlap is partial. When few words are copied but most content words are shared, close rewording is named as possible. "
-    "Asked whether a rewording keeps the meaning, two content words that have changed places are named: the words are the same and the statement is not."
+    "Asked whether a rewording keeps the meaning, two content words that have changed places are named: the words are the same and the statement is not. "
+    "With several labelled sources the copied words of all of them are counted together, and the share of each is given."
 )
 WHY_DISTINCT = "Shows the copied passages themselves and computes the share from them, with a second measure beside it, instead of giving a bare similarity score."
 EXAMPLE = 'Is text B copied from text A? Text A: "The quick brown fox jumps over the lazy dog near the river." Text B: "A quick brown fox jumps over the lazy dog."'
@@ -154,7 +155,28 @@ def grade(share, rule):
     return "plagiarism_likely" if share >= rule["high_pct"] else "partial_overlap" if share >= rule["some_pct"] else "no_significant_overlap"
 
 
+def patched(ask, told, rule):
+    """The reply for one text held against several sources: words copied from any of them count once."""
+    share, copied, every, rows, passages = sumberteks.measured(told, rule["run_words"])
+    verdict = grade(share, rule)
+    used = [(name, part) for name, part in rows if part]
+    lead = {"plagiarism_likely": "Yes, mosaic plagiarism is likely" if len(used) > 1 else "Yes, plagiarism is likely", "partial_overlap": "Partly: some passages are copied",
+            "no_significant_overlap": "No, no significant word-for-word copying was found"}[verdict]
+    text = f"{lead}: {share:g} % of the checked text ({copied} of {every} words) stands word for word in the {len(rows)} sources"
+    text += f" ({', '.join(f'{name} {part:g} %' for name, part in rows)})." if used else "."
+    if cited := CITED.search(ask.question):
+        verdict = "cited_overlap" if verdict == "plagiarism_likely" else verdict
+        text += f' The question says "{cited.group()}": a passage in quotation marks with its source is a quotation, not plagiarism.'
+    return reply(text, verdict=verdict, value=share, unit="% of words copied", method=METHOD, confidence="partial" if cited else "computed", overlap_pct=share,
+                 copied_words=copied, checked_words=every, shared_passages=passages[:20], sources=[{"source": name, "overlap_pct": part} for name, part in rows],
+                 limitations=["Only the texts in the question are compared; no database of published work is searched.",
+                              "Overlap is a measurement. Whether it is plagiarism also depends on quotation marks, citations and permission."])
+
+
 async def answer(ask, client):
+    if several := sumberteks.read(ask.question):
+        if min(len(tindih.words(part)) for part in (*several.sources, several.checked)) >= ask.options["min_words"]:
+            return patched(ask, several, ask.options)
     rule, texts = ask.options, pair(ask.question) or loosely(ask.question)
     if not texts:
         return reported(ask.question, rule) or missing(["two texts to compare (label them Text A: and Text B:, or put both in quotes)"], EXAMPLE, METHOD)

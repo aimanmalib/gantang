@@ -6,11 +6,11 @@ from functools import cache
 
 import yaml
 
-from teras import arah, lalu, polisi, pulangan, tarikh, tempoh
+from teras import arah, lalu, polisi, polisijam, pulangan, tarikh, tempoh
 from teras.balasan import missing, reply
 from teras.tetapan import ROOT
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = ("The retailer is found by its listed names. The return window is the one its own return-policy page states, quoted word for word with the page's "
           "address and the date it was read (config/peruncit.yaml). When the question names a kind of item the page gives a different window for "
           "(electronics, sale items, ...), that window is used. With a purchase or delivery date, the last day to return = "
@@ -178,6 +178,15 @@ def from_terms(case, ask, who):
                  limitations=[*case.notes, "The terms are taken as the question states them; they were not checked with the retailer."])
 
 
+def in_hours(told, ask):
+    """The reply for a deadline in hours that the question states (teras/polisijam.py)."""
+    return reply(told.text, verdict={None: "unknown", True: "allowed", False: "not_allowed"}[told.allowed], value=told.hours, unit="hours", method=METHOD,
+                 confidence="unplaced" if told.allowed is None else "partial" if told.notes else "computed",
+                 fields={"retailer": ask.get("retailer") or None, "return_window_days": round(told.hours / 24, 2), "conditions": [], "verified": False,
+                         "sources": ["policy stated in the question"]}, hours_used=told.used, last_moment=told.until and told.until.isoformat(timespec="minutes"),
+                 limitations=[*told.notes, "The terms are taken as the question states them; they were not checked with the retailer."])
+
+
 def by_terms(ask, own, today):
     """The case under the terms of the question, when it holds more than one plain window that `from_policy` answers."""
     case = polisi.read(ask.question, today, ask.get("retailer"))
@@ -194,6 +203,8 @@ async def answer(ask, client):
     ask = replace(ask, question=lalu.plain_dates(ask.question))   # 12/01/2026
     if both := compared(ask):
         return both
+    if told := polisijam.read(ask.question, client.now().date()):
+        return in_hours(told, ask)
     key, shop = which(ask)
     own = stated(ask.question)
     if case := by_terms(ask, own, client.now().date()):

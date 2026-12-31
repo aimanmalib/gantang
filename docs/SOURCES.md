@@ -141,6 +141,11 @@ example [Verisign](https://www.verisign.com/legal-center/rdap-terms/)). Only the
 ("reimbursement within seven days"), read on 30 December 2026; the [legal notice of EUR-Lex](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html) licenses its own content and the consolidated texts under CC BY 4.0. The limits are in `config/servis.yaml`. `product-code` holds the prefix ranges that
 [GS1](https://www.gs1.org/standards/id-keys/company-prefix) assigns to its offices (`config/kodproduk.yaml`): facts, not a copy of its page.
 
+Rules taken from a page, not read while answering:
+
+- The limits of a blizzard in `storm-alert` (gusts or wind of 35 mph, visibility of a quarter of a mile): [US National Weather Service, winter weather](https://www.weather.gov/safety/winter-ww).
+- The form of VAT numbers by country in `vendor-check` (`config/pakej-vendor.yaml`): [VIES, European Commission](https://ec.europa.eu/taxation_customs/vies/), question 11 of its frequently asked questions.
+
 ## Read only to check our own answers
 
 | Publisher and address | Terms | Used for |

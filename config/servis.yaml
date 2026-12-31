@@ -1294,9 +1294,11 @@ rizab:
       # [value, score] points, straight lines between them. Gusts: 62 = Beaufort 8 (gale), 89 = 10 (storm), 118 = hurricane force, 154 = category 2.
       gust_kmh: [[0, 0], [39, 0.1], [62, 0.35], [89, 0.6], [118, 0.85], [154, 1]]
       rain_mm_24h: [[0, 0], [10, 0.1], [30, 0.35], [60, 0.6], [100, 0.8], [200, 1]]
+      snow_cm_24h: [[0, 0], [5, 0.2], [15, 0.5], [30, 0.75], [60, 1]]   # 15 cm in 12 h or 20 cm in 24 h is about where the US service warns of a winter storm
+      blizzard: {gust_kmh: 56, visibility_m: 403, score: 0.85}   # 35 mph and a quarter of a mile: https://www.weather.gov/safety/winter-ww
       thunder: {95: 0.35, 96: 0.5, 99: 0.6}      # WMO weather codes: thunderstorm, with slight hail, with heavy hail
       alert_floor: {Extreme: 0.85, Severe: 0.6, Moderate: 0.35, Minor: 0.3}   # severity words of the US National Weather Service
-      event_floor: {warning: 0.6, watch: 0.35, advisory: 0.35, tornado warning: 0.85, hurricane warning: 0.85, extreme wind warning: 0.85}   # when only the name is known
+      event_floor: {warning: 0.6, watch: 0.35, advisory: 0.35, tornado warning: 0.85, hurricane warning: 0.85, extreme wind warning: 0.85, blizzard warning: 0.8}   # when only the name is known
       alert_words: [storm, hurricane, tornado, typhoon, wind, gale, flood, blizzard, squall, small craft, marine warning, hazardous seas]
       named_max: 3                               # warnings named in the answer; `alerts` holds all
       past_days_max: 31                          # a longer past window is no storm

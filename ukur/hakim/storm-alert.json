@@ -58,5 +58,17 @@
   "reference": "The storm risk level in Cardiff is HIGH: 60 mph gusts and 2 inches of rain are storm-force conditions.",
   "good": "High. Gusts of 60 mph (about 97 km/h) with 51 mm of rain make a high storm risk in Cardiff.",
   "bad": "The storm risk level in Cardiff is LOW: 60 mph gusts and 2 inches of rain are normal weather."
+ },
+ {
+  "case": "snow-and-poor-sight",
+  "reference": "Yes, the storm risk in Halifax is severe: 12 inches (30 cm) of snow, gusts of 45 mph (72 km/h) and visibility below a quarter mile are blizzard conditions.",
+  "good": "Halifax faces a severe storm risk, with about 30 cm of snow, 72 km/h gusts and very poor visibility.",
+  "bad": "No, the storm risk in Halifax is low; 12 inches of snow with 45 mph gusts is ordinary weather."
+ },
+ {
+  "case": "snow-without-wind",
+  "reference": "The storm risk in Halifax is low to moderate: 4 inches (10 cm) of snow with gusts of only 20 mph and visibility of 1 mile are no blizzard.",
+  "good": "With 10 cm of snow, light gusts of 32 km/h and visibility of about 1.6 km, the risk in Halifax is moderate at most.",
+  "bad": "The storm risk in Halifax is extreme: these are blizzard conditions."
  }
 ]

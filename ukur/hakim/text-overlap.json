@@ -58,5 +58,17 @@
   "reference": "It may be, but a 45 % similarity score is not proof: quotations and references count towards it, so the matched passages must be checked.",
   "good": "Not necessarily. 45 % overlap is worth checking, because quoted or cited passages can be part of that figure.",
   "bad": "No. A 45 % similarity score proves that the essay is fully original."
+ },
+ {
+  "case": "stitched-from-two-sources",
+  "reference": "Yes, the draft is mosaic plagiarism: almost all of it is copied word for word, about half from Source A and about half from Source B, joined with \"and\".",
+  "good": "It is copied. Nearly every word of the draft stands in Source A or Source B, stitched together without credit.",
+  "bad": "No, the draft is original and shares no passage with Source A or Source B."
+ },
+ {
+  "case": "own-words-beside-two-sources",
+  "reference": "No, the essay is not copied: it states similar facts in its own words and shares no passage with either reference.",
+  "good": "No word-for-word copying is found; the essay rewords the facts.",
+  "bad": "Yes, the essay is plagiarism: it copies the sentences of both references word for word."
  }
 ]

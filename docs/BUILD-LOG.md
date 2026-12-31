@@ -1133,3 +1133,15 @@
 - The monitor's log is summed up again: 1,308 rounds in five days, all up. The slower figure (0.27 s instead of 0.25 s for 95% of the requests) stands in the README.
 - The pictures of the page and the preview image are new; the old ones showed 55 services.
 - The entry forms no longer say that my checks came before the registration, and they say that questions arriving through the node are kept privately until the results are recorded.
+
+## 31 December 2026: several limits, several sources, deadlines in hours, packets and winter figures
+
+- Ten services changed; the decision is D100. Eleven new modules in `teras/`, from `teras/duasyarat.py` to `teras/harian.py`, and two word lists in `config/`.
+- 23 golden cases were added, with a second path of their own in `ukur/laluan_kedua_11.py`. That path had a slip in a check digit at first: it called a correct packet wrong, the service did not, and a look at the rule settled it.
+- Five batches of my own questions found answers that were wrong although they were given with confidence: "forty-eight hours" read as eight, either of two limits judged as if both had to hold, a price of five pumps taken for the sum of an order, and a promise of the shop
+  read as a deadline of the buyer. Each has a rule and a test. A quarter of a mile is 402 m, and the limit of 400 m left it out.
+- A first version also took over the plain uptime questions that `sla-math` has answered all along, in other words than before. Two tests of the load check noticed it. The new reader now comes last there.
+- 141 faults were put into copies, one at a time. 26 were not noticed at first; tests were added or made stricter, two faults that change no answer were dropped, and all 141 are red now.
+- A run of 8,000 nines took 8 seconds in the pattern for snow and 2 seconds in the one for timeouts; both are under the limit now.
+- Off the host the gate passed in three parts (2,543, 2,034 and 1,728 tests) and the golden cases in a run of their own. The local judge passes all ten services, 133 of 137 cases, 20 of the 21 new ones.
+- No epoch has scored this release yet, so nothing is said about its effect.

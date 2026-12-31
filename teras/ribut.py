@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from teras import cuaca, cuacalalu, lalu, tarikh
 
-FIGURE = r"(\d+(?:\.\d+)?)"
+FIGURE = r"(?<![\d.])(\d+(?:\.\d+)?)"
 SPEED = r"\s*(km/?h|kmh|kph|kilomet(?:er|re)s?\s+(?:per|an)\s+hour|mph|miles\s+(?:per|an)\s+hour|knots?|kts?|m/s)\b"
 DEPTH = r"\s*(mm|millimet(?:er|re)s?|cm|centimet(?:er|re)s?|in(?:ch(?:es)?)?)\b"
 KMH = {"kn": 1.852, "kt": 1.852, "k": 1, "mp": 1.609344, "mi": 1.609344, "m/": 3.6}   # the first start that fits counts
@@ -28,13 +28,13 @@ class Stated:
 
 def hours_in(text):
     """The length of the window a question gives ("in 12 hours", "over 2 days"), or None."""
-    found = re.search(r"\b(\d{1,3})[- ](hour|day)s?\b", text, re.I)
+    found = re.search(r"\b(\d{1,3})[- ](hour|day)s?\b", cuaca.in_figures(text), re.I)
     return int(found[1]) * (24 if found[2].lower() == "day" else 1) if found else None
 
 
 def days_ahead(text):
     """4 for "in the coming 4 days", else None."""
-    found = re.search(r"\b(?:next|coming|following)\s+(\d{1,2})\s+days\b", text, re.I)
+    found = re.search(r"\b(?:next|coming|following)\s+(\d{1,2})\s+days\b", cuaca.in_figures(text), re.I)
     return int(found[1]) if found else None
 
 

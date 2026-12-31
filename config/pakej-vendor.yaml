@@ -1,0 +1,53 @@
+# A vendor packet written in the question (teras/pakejvendor.py).
+labels:   # field -> how a packet names it; the longest that fits counts
+  name: ["legal name", "vendor name", "supplier name", "company name", "vendor", "supplier"]
+  country: ["country", "country of registration"]
+  day: ["snapshot date", "review date", "as of", "date of review", "check date"]
+  holder: ["bank confirmation account holder", "bank account holder", "account holder", "bank account name", "account name", "beneficiary name", "beneficiary"]
+  certificate: ["iso 9001:2015 certificate", "iso 9001 certificate", "iso 27001 certificate", "iso 14001 certificate", "iso certificate", "certificate number", "certificate"]
+  expires: ["expires", "expiry date", "expiry", "valid until", "certificate expires", "certificate expiry"]
+  extract: ["registry extract name", "register extract name", "registered name", "registry name", "commercial register name"]
+  issued: ["issued", "extract date", "issue date", "extract issued"]
+  tax: ["tax id (vat)", "vat number", "vat id", "tax id", "tax identifier", "vat"]
+  registry: ["registry number", "register number", "registration number", "company number"]
+  registry_state: ["registry status", "register status", "company status"]
+  sanctions: ["sanctions screening", "sanctions check", "sanctions result", "sanctions"]
+  iban: ["iban", "bank account"]
+  policy: ["policy", "rules", "rule"]
+same_words: {ltd: limited, inc: incorporated, corp: corporation, co: company}   # only the forms that mean the same thing
+clean: '\b(?:no\s+(?:hits?|match(?:es)?|results?|findings?)|clear(?:ed)?|clean|none|negative|not\s+listed)\b'
+hit: '\b(?:hits?|match(?:es|ed)?|listed|positive|designated)\b'
+dead: '\b(?:dissolved|struck\s+off|inactive|liquidat\w+|deleted|insolven\w+)\b'
+countries: {Germany: DE, France: FR, Italy: IT, Spain: ES, Netherlands: NL, Belgium: BE, Austria: AT, Ireland: IE, Poland: PL, Portugal: PT, Sweden: SE, Denmark: DK, Finland: FI,
+            Luxembourg: LU, Greece: EL, Czechia: CZ, "Czech Republic": CZ, Hungary: HU, Romania: RO, Bulgaria: BG, Croatia: HR, Slovakia: SK, Slovenia: SI, Estonia: EE, Latvia: LV,
+            Lithuania: LT, Malta: MT, Cyprus: CY}
+vat_forms:   # what follows the prefix, as VIES describes it (https://ec.europa.eu/taxation_customs/vies/, question 11): pattern and words
+  AT: ['U\d{8}', "U and 8 digits"]
+  BE: ['[01]\d{9}', "10 digits"]
+  BG: ['\d{9,10}', "9 or 10 digits"]
+  CY: ['\d{8}[A-Z]', "8 digits and a letter"]
+  CZ: ['\d{8,10}', "8 to 10 digits"]
+  DE: ['\d{9}', "9 digits"]
+  DK: ['\d{8}', "8 digits"]
+  EE: ['\d{9}', "9 digits"]
+  EL: ['\d{9}', "9 digits"]
+  ES: ['[A-Z0-9]\d{7}[A-Z0-9]', "9 characters"]
+  FI: ['\d{8}', "8 digits"]
+  FR: ['[A-Z0-9]{2}\d{9}', "2 characters and 9 digits"]
+  HR: ['\d{11}', "11 digits"]
+  HU: ['\d{8}', "8 digits"]
+  IE: ['\d[A-Z0-9+*]\d{5}[A-Z]{1,2}', "8 or 9 characters"]
+  IT: ['\d{11}', "11 digits"]
+  LT: ['(?:\d{9}|\d{12})', "9 or 12 digits"]
+  LU: ['\d{8}', "8 digits"]
+  LV: ['\d{11}', "11 digits"]
+  MT: ['\d{8}', "8 digits"]
+  NL: ['[A-Z0-9+*]{12}', "12 characters"]
+  PL: ['\d{10}', "10 digits"]
+  PT: ['\d{9}', "9 digits"]
+  RO: ['\d{2,10}', "2 to 10 digits"]
+  SE: ['\d{12}', "12 digits"]
+  SI: ['\d{8}', "8 digits"]
+  SK: ['\d{10}', "10 digits"]
+iban_length: {AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18, EE: 20, ES: 24, FI: 18, FR: 27, GB: 22, GR: 27, HR: 21, HU: 28, IE: 22, IT: 27, LT: 20, LU: 20,
+              LV: 21, MT: 31, NL: 18, "NO": 15, PL: 28, PT: 25, RO: 24, SE: 24, SI: 19, SK: 24}

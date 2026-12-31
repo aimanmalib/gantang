@@ -10,7 +10,18 @@ import re
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 
-from ukur import laluan_kedua_3c, laluan_kedua_4b, laluan_kedua_5, laluan_kedua_6, laluan_kedua_7, laluan_kedua_8, laluan_kedua_9, laluan_kedua_10, laluan_kedua_r
+from ukur import (
+    laluan_kedua_3c,
+    laluan_kedua_4b,
+    laluan_kedua_5,
+    laluan_kedua_6,
+    laluan_kedua_7,
+    laluan_kedua_8,
+    laluan_kedua_9,
+    laluan_kedua_10,
+    laluan_kedua_11,
+    laluan_kedua_r,
+)
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -772,22 +783,17 @@ def tvl(recording, case):
 
 
 PATHS = {"fx-midrate": fx, "dns-records": dig, "invoice-match": invoice, "po-check": purchase_order, "patch-check": patch, "test-regression": regression,
-         "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register,
-         "wash-trading": wash, "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky,
-         "chain-proof": cross_chain, "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket,
-         "bin-stock": stock, "vuln-triage": triage, "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories,
-         "vendor-check": vat_register, "company-enrich": staff, "paper-search": search_totals,
-         "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value, "delivery-window": transit,
-         "payment-id": payment, "sla-math": uptime, "hashprice": block_hashprice, "wallet-balance": held_balance, "mail-auth": mail_lookup,
+         "datacenter-pue": telemetry, "shipment-delay": shipment, "token-supply": supply, "tls-cert": certificate, "company-register": register, "wash-trading": wash,
+         "sanctions-screen": listed, "document-seal": sealed, "ip-location": located, "validator-duty": validator, "weather": sky, "chain-proof": cross_chain,
+         "product-code": product, "defi-yield": pool_rate, "text-overlap": copied_share, "fare-rules": ticket, "bin-stock": stock, "vuln-triage": triage,
+         "cve-score": published_score, "macro-print": world_bank, "dependency-cve": advisories, "vendor-check": vat_register, "company-enrich": staff,
+         "paper-search": search_totals, "gas-fee": gas, "filing-watch": filings, "grid-price": zone_price, "reserve-ratio": reserve, "depth-slippage": pool_value,
+         "delivery-window": transit, "payment-id": payment, "sla-math": uptime, "hashprice": block_hashprice, "wallet-balance": held_balance, "mail-auth": mail_lookup,
          "return-window": policy_days, "tvl": tvl} | laluan_kedua_3c.PATHS | laluan_kedua_5.PATHS | laluan_kedua_r.PATHS
+PARTS = (laluan_kedua_11, laluan_kedua_10, laluan_kedua_9, laluan_kedua_8, laluan_kedua_7, laluan_kedua_6, laluan_kedua_4b)
 
 
 def expected(service, recording, case):
     """What the case should give, or None for a case that expects a refusal or a request for more input."""
-    if "verdict" in case:
-        return None
-    for part in (laluan_kedua_10, laluan_kedua_9, laluan_kedua_8, laluan_kedua_7, laluan_kedua_6, laluan_kedua_4b):
-        new, figures = part.expected(service, recording, case)
-        if new:
-            break
-    return figures if new else PATHS[service](recording, case)
+    told = [figures for new, figures in (part.expected(service, recording, case) for part in PARTS if "verdict" not in case) if new]
+    return None if "verdict" in case else told[0] if told else PATHS[service](recording, case)

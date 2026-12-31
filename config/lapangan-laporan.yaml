@@ -1,0 +1,11 @@
+# Reports of an airport or an airline that a question states itself (teras/laporanlapangan.py).
+levels:   # longest delay in minutes -> how disrupted that is; the FAA lists delays from 15 minutes on
+  - [30, slightly]
+  - [60, moderately]
+  - [120, heavily]
+  - [999, severely]
+no_airport: [FAA, UTC, GMT, EST, EDT, CST, CDT, MST, MDT, PST, PDT, IT, NAS, TFL, GDP, USA, ETA, ETD, AND, THE, FOR, ARE, HOW, XML]
+calm: '\b(?:normal\w*|no\s+(?:active\s+)?(?:advisor\w+|disruptions?|delays?|issues?|restrictions?|notices?|alerts?)|none|clear|on\s+time|nominal|routine|operational|open)\b'
+trouble: '\b(?:clos\w+|suspend\w*|ground\s+stop|delay\w*|cancel\w*|divert\w*|strike|outage|fog|(?:\w*storms?)|snow|evacuat\w+|restrict\w*|disrupt\w*|unavailable|flood\w*)\b'
+airline_causes: {"IT outage": an IT outage, "systems outage": a systems outage, outage: an outage}
+airport_calm: '\b(?:shows?|reports?|lists?|has|have)\s+no\s+(?:FAA\s+|current\s+)?(?:delays?|disruptions?|ground\s+stops?)\b'

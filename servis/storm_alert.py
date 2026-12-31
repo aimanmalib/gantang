@@ -3,16 +3,17 @@
 import datetime as dt
 import re
 
-from teras import amaran, cuaca, kawasan, ribut
+from teras import amaran, cuaca, kawasan, ribut, ributsalji
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = (
     "The place is a town in GeoNames, or a forecast zone, county or sea area of the US National Weather Service. For the window, past or ahead, Open-Meteo gives the "
     "strongest gust, the total precipitation and thunder in the weather code. Each is turned into a score from 0 to 1 by a fixed table (gusts by the Beaufort and "
     "Saffir-Simpson limits, rain per 24 hours), and risk_score is the highest of them. In the United States a storm, wind, flood or tornado warning that is or was in force "
-    "sets a floor. Gusts, rain and warnings that the question states are used as stated; the hours of a warning are held against the time asked. "
+    "sets a floor. Gusts, rain, snow depth, visibility and warnings that the question states are used as stated, with a table for snow and the limits of the US National "
+    "Weather Service for a blizzard; the hours of a warning are held against the time asked. "
     "LOW, MODERATE, HIGH and SEVERE are fixed bands of the score."
 )
 WHY_DISTINCT = (
@@ -54,13 +55,17 @@ async def quiet(call):
         return [], [], True, str(reason)
 
 
-def judged(gust, wet, hours, thunder, alerts, rule):
+def judged(gust, wet, hours, thunder, alerts, rule, winter=None):
     """(score, what decided it). A figure that is not known is None."""
     scores = [
         (on_table(gust or 0, rule["gust_kmh"]), "wind gusts"),
         (on_table((wet or 0) * 24 / max(hours, 24), rule["rain_mm_24h"]), "precipitation"),
         (thunder, "thunderstorms"),
     ]
+    if winter and winter.snow_cm is not None:
+        scores.append((on_table(winter.snow_cm * 24 / max(hours, 24), rule["snow_cm_24h"]), "snow"))
+    if winter and ributsalji.blizzard(gust, winter.visibility_m, rule["blizzard"]):
+        scores.append((rule["blizzard"]["score"], "blizzard conditions"))
     scores += [(ribut.floor(alert["event"], alert["severity"], rule), f"the {alert['event']} in force") for alert in alerts]
     score, why = max(scores, key=lambda pair: pair[0])
     return round(score, 2), why
@@ -99,19 +104,24 @@ async def located(client, name, text, rule):
     return kawasan.Areas(place) if place else None, found
 
 
-def from_question(text, given, hours, label, rule):
+def from_question(text, given, winter, hours, label, rule):
     """The answer from figures the question states; nothing is read."""
     span = hours or 24
-    alerts = [{"event": given.warning, "severity": None}] if given.warning else []
-    score, why = judged(given.gust_kmh, given.rain_mm, span, 0, alerts, rule)
+    warning = given.warning or winter.warning
+    alerts = [{"event": warning, "severity": None}] if warning else []
+    score, why = judged(given.gust_kmh, given.rain_mm, span, 0, alerts, rule, winter)
     level = graded(score, rule)
-    figures = [f"gusts of {given.gust_kmh:g} km/h" if given.gust_kmh is not None else "", f"{given.rain_mm:g} mm of precipitation" if given.rain_mm is not None else ""]
-    told = " and ".join(part for part in figures if part) + (f", with the {given.warning} in force" if given.warning else "")
+    figures = [f"gusts of {given.gust_kmh:g} km/h" if given.gust_kmh is not None else "", f"{given.rain_mm:g} mm of precipitation" if given.rain_mm is not None else "",
+               f"{winter.snow_cm:g} cm of snow" if winter.snow_cm is not None else "", f"visibility of {winter.visibility_m:,} m" if winter.visibility_m is not None else ""]
+    figures = [part for part in figures if part]
+    told = " and ".join([", ".join(figures[:-1]), figures[-1]] if len(figures) > 1 else figures) + (f", with the {warning} in force" if warning else "")
+    if cold := ributsalji.blizzard(given.gust_kmh, winter.visibility_m, rule["blizzard"]):
+        told += ". These are blizzard conditions"
     return reply(
         f"{opening(text, level, rule)} storm risk{f' in {label}' if label else ''} is {level} (score {score:g} of 1) with the figures given: {told}.",
         verdict=level, method=METHOD, confidence="single",
         fields={"location": label or None, "risk_score": score, "risk_level": level, "peak_gust_kmh": given.gust_kmh, "precipitation_mm": given.rain_mm,
-                "window": f"{span} hours"},
+                "window": f"{span} hours"}, snow_cm=winter.snow_cm, visibility_m=winter.visibility_m, blizzard_conditions=cold,
         decided_by=why, alerts=alerts, evidence=[],
         limitations=["The figures of the question were used as stated; no forecast was read.",
                      *([] if given.rain_mm is None or hours else ["The rain was read as the total of 24 hours."])],
@@ -123,14 +133,15 @@ async def answer(ask, client):
     if hours and not (re.fullmatch(r"\d+(?:\.0+)?", hours) and 0 < int(float(hours)) <= cuaca.settings()["max_hours"]):
         return missing([f"window_hours as a whole number from 1 to {cuaca.settings()['max_hours']}"], EXAMPLE, METHOD)
     hours, given, name = ribut.asked_hours(text, int(float(hours)) if hours else None, cuaca.settings()["max_hours"]), ribut.stated(text), ask.get("location")
+    winter = ributsalji.stated(text)
     if timed := ribut.in_effect(text):
         kept, sentence, warning = timed
         return reply(sentence, verdict="in_effect" if kept else "not_in_effect", method=METHOD, confidence="computed",
                      fields=dict.fromkeys(("risk_score", "risk_level", "peak_gust_kmh", "precipitation_mm")) | {"location": name[:80] or None, "window": None},
                      alerts=[{"event": warning, "severity": None}], evidence=[],
                      limitations=["Worked out from the times in the question; no warning was read, and one may have been extended or replaced."])
-    if given.gust_kmh is not None or given.rain_mm is not None:
-        return from_question(text, given, hours or ribut.hours_in(text), name[:80] or cuaca.place_name(re.sub(rule["storm_words"], " ", text)), rule)
+    if any(figure is not None for figure in (given.gust_kmh, given.rain_mm, winter.snow_cm)):
+        return from_question(text, given, winter, hours or ribut.hours_in(text), name[:80] or cuaca.place_name(re.sub(rule["storm_words"], " ", text)), rule)
     spot, found = await located(client, name, text, rule)
     if spot is None:
         named = name or cuaca.place_name(re.sub(rule["storm_words"], " ", text))

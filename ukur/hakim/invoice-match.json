@@ -94,5 +94,17 @@
   "reference": "No, they differ by GBP 90.00: 2,450.00 was keyed as 2,540.00, two digits swapped.",
   "good": "No, the discrepancy is GBP 90.00: the invoice is GBP 2,450.00, but GBP 2,540.00 was entered in the ledger.",
   "bad": "Yes, both are GBP 2,450.00."
+ },
+ {
+  "case": "invoice-in-another-currency",
+  "reference": "No. At 1.08 USD per EUR the invoice of USD 5,450.00 is EUR 5,046.30, which is EUR 46.30 more than the order of EUR 5,000.00.",
+  "good": "The invoice is EUR 46.30 too high: USD 5,450 is worth EUR 5,046.30 and the order is EUR 5,000.",
+  "bad": "Yes, the invoice matches the order exactly at the agreed rate."
+ },
+ {
+  "case": "another-currency-same-worth",
+  "reference": "Yes, the invoice is right: USD 2,240.00 at 1.12 USD per CHF is CHF 2,000.00, the amount in the contract.",
+  "good": "It is right; at the stated rate USD 2,240 equals CHF 2,000.",
+  "bad": "No, the invoice is CHF 240.00 too high."
  }
 ]

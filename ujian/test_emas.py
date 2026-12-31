@@ -18,6 +18,7 @@ from ukur import (
     laluan_kedua_8,
     laluan_kedua_9,
     laluan_kedua_10,
+    laluan_kedua_11,
     laluan_kedua_r,
 )
 from ukur.gerbang import wrong
@@ -55,9 +56,9 @@ def test_expected_values_come_from_the_second_path(name, case):
 def test_second_path_imports_nothing_from_the_services():
     for part, allowed in (
             (laluan_kedua, {"ukur.laluan_kedua_3c", "ukur.laluan_kedua_4b", "ukur.laluan_kedua_5", "ukur.laluan_kedua_6",
-                            "ukur.laluan_kedua_7", "ukur.laluan_kedua_8", "ukur.laluan_kedua_9", "ukur.laluan_kedua_10", "ukur.laluan_kedua_r"}),
+                            "ukur.laluan_kedua_7", "ukur.laluan_kedua_8", "ukur.laluan_kedua_9", "ukur.laluan_kedua_10", "ukur.laluan_kedua_11", "ukur.laluan_kedua_r"}),
             (laluan_kedua_3c, set()), (laluan_kedua_4b, set()), (laluan_kedua_5, set()), (laluan_kedua_6, set()),
-            (laluan_kedua_7, set()), (laluan_kedua_8, set()), (laluan_kedua_9, set()), (laluan_kedua_10, set()), (laluan_kedua_r, set())):
+            (laluan_kedua_7, set()), (laluan_kedua_8, set()), (laluan_kedua_9, set()), (laluan_kedua_10, set()), (laluan_kedua_11, set()), (laluan_kedua_r, set())):
         tree = ast.parse(Path(part.__file__).read_text(encoding="utf-8"))
         names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         names |= {f"{node.module}.{alias.name}" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) for alias in node.names}

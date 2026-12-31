@@ -58,5 +58,17 @@
   "reference": "ESA28015865 is a valid VAT number in VIES. Spain does not share the registered name, so the name Telefonica SA could not be confirmed there.",
   "good": "The Spanish number ESA28015865 is valid; VIES does not show the holder's name.",
   "bad": "ESA28015865 is not a valid VAT number in VIES."
+ },
+ {
+  "case": "packet-with-another-holder",
+  "reference": "Fail: the bank account is held by Jonas Brack and not by Brack Metals GmbH. The VAT number, registration and sanctions check pass.",
+  "good": "It fails on bank account ownership, since the holder is Jonas Brack personally; the other checks are fine.",
+  "bad": "Pass: every check of Brack Metals GmbH is in order."
+ },
+ {
+  "case": "packet-in-order",
+  "reference": "Pass: the VAT number, the bank account, the registration and the sanctions check of Brack Metals GmbH are all in order.",
+  "good": "Brack Metals GmbH passes; the names match and there is no sanctions hit.",
+  "bad": "Fail: the bank account belongs to somebody else."
  }
 ]

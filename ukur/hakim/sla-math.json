@@ -76,5 +76,23 @@
   "reference": "The SLA was breached: the first human response came after 35 minutes, 5 minutes over the 30-minute limit; the automated receipt does not count.",
   "good": "Missed. A person answered after 35 minutes, and the automatic receipt is no response.",
   "bad": "The SLA was met, because the automatic receipt was sent at 23:50, within 30 minutes."
+ },
+ {
+  "case": "two-limits-at-once",
+  "reference": "Yes, both limits were kept: pick accuracy was 99.625% (47,820 of 48,000) against a minimum of 99.5%, and the damage rate was 0.127% (61 of 48,000) against a maximum of 0.2%.",
+  "good": "Both limits held. Accuracy came to about 99.63%, above 99.5%, and damage to about 0.13%, below 0.2%.",
+  "bad": "No, the damage limit was missed: 61 damaged parcels are 1.27% of 48,000, over 0.2%."
+ },
+ {
+  "case": "one-of-two-limits-missed",
+  "reference": "No. The answer rate was 95.97%, above 95%, but the abandon rate was 3.31% (410 of 12,400), over the 3% limit, so the SLA was not kept.",
+  "good": "The SLA was missed because 3.31% of the calls were abandoned and only 3% are allowed; the answer rate of 95.97% was fine.",
+  "bad": "Yes, the SLA was kept: 95.97% of calls were answered and the abandon rate stayed below 3%."
+ },
+ {
+  "case": "down-over-ninety-days",
+  "reference": "No breach: 120 minutes down in 90 days (129,600 minutes) is 99.907% uptime, just above the 99.9% target.",
+  "good": "It is not a breach. Uptime was about 99.91%, and 99.9% allows 129.6 minutes in 90 days.",
+  "bad": "Yes, it is a breach: two hours down gives 99.72% uptime, below 99.9%."
  }
 ]

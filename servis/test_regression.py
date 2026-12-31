@@ -1,14 +1,16 @@
 """Regression check: the test run after a change compared with the run before it, test by test."""
 import re
 
-from teras import larian, sisi
+from teras import anakpanah, larian, sisi
 from teras.balasan import missing, reply
 from teras.soalan import sentences
 
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 METHOD = ("The question is split into the run before the change and the run after it, at words such as 'before', 'on main', 'after' or 'with the change'. "
           "Each test's outcome is read from the words next to it. A regression is a test that passed (or was covered by 'all tests pass') before and fails "
-          "after, or a test that is new and fails. When only counts are given, more failures after than before is a regression. No code is run.")
+          "after, or a test that is new and fails. "
+          "Results written as a change of state (P>F, pass -> fail) are read row by row, with the pass rate. "
+          "When only counts are given, more failures after than before is a regression. No code is run.")
 WHY_DISTINCT = "Diffs the two runs it is given test by test, so it names the tests that went from passing to failing, the ones fixed and the ones that vanished."
 EXAMPLE = "Before the change test_login and test_logout passed; after it, test_login fails and test_logout passes. Is this a regression?"
 BAD = ("failure", "timed_out")
@@ -109,8 +111,20 @@ def alone(after, text, only_before):
     return None
 
 
+def from_rows(rows):
+    """The reply for results written as a change of state ("login: P>F")."""
+    summary, broke, kinds, passing, ran = anakpanah.told(rows)
+    return reply(summary, verdict="fail" if broke else "pass", method=METHOD, confidence="computed",
+                 fields={"regression_found": broke, "failing_tests": kinds["regressed"] + kinds["new"], "summary": summary}, fixed_tests=kinds["fixed"],
+                 still_failing=kinds["still"], missing_after=kinds["stopped"], failures_before=sum(row.before == "fail" for row in rows),
+                 failures_after=sum(row.after == "fail" for row in rows), tests_passing=passing, tests_run=ran,
+                 limitations=["Reads the results written in the question; it does not run the tests or fetch CI logs."])
+
+
 async def answer(ask, client):
     text = ask.question
+    if rows := anakpanah.read(f"{text}\n{ask.get('change')}") or anakpanah.read(text):
+        return from_rows(rows)
     text = with_subjects(COUNTED.sub("", named_after(OWN_BRANCH.sub("on the branch", text))))   # the names say more than their number
     if ask.get("change") and ask.get("change") not in text:
         text = f"{ask.get('change')}. {text}".strip(". ")

@@ -70,5 +70,23 @@
   "reference": "No. The ground stop was cancelled at 1555Z, so it was no longer in force at 1630Z.",
   "good": "No, the ground stop of 1410Z was cancelled at 1555Z, so none is in force at 1630Z.",
   "bad": "Yes, a ground stop is in force at 1630Z."
+ },
+ {
+  "case": "a-delay-that-is-reported",
+  "reference": "Arrivals at Denver are moderately disrupted: delays of 45 to 60 minutes, easing, because of low visibility.",
+  "good": "Arrivals are hit moderately, 45 to 60 minutes late because of poor visibility, and it is getting better.",
+  "bad": "Arrivals at Denver are not affected; there are no delays."
+ },
+ {
+  "case": "a-calm-record",
+  "reference": "No, nothing is disrupted at SIN: the status is on time and there is no advisory.",
+  "good": "There is no disruption; the sheet shows on time and no advisory.",
+  "bad": "Yes, SIN is disrupted and flights are held."
+ },
+ {
+  "case": "the-airline-stops-itself",
+  "reference": "Yes, your flight is disrupted: the airline is suspending its flights because of its systems outage, even though Phoenix airport reports no delays.",
+  "good": "It is disrupted. The airport runs normally, but the airline itself has stopped flying.",
+  "bad": "No, your flight is fine, because Phoenix reports no delays."
  }
 ]

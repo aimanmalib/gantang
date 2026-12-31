@@ -4,17 +4,18 @@ import itertools
 import re
 import time
 
-from teras import sekatan, syarikat, tapisan
+from teras import pakejvendor, sekatan, syarikat, tapisan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import services
 
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 METHOD = (
     "valid is the answer of VIES, the European Commission's VAT number validation, for the member state in the number's prefix (EU states and Northern "
     "Ireland, XI). The vendor name is compared with the registered name after case, punctuation and legal forms are set aside. The vendor name is also "
     "screened against the sanctions lists of sanctions-screen (same score and threshold). valid says only whether the number is registered; the "
-    "verdict adds the name comparison and the screening."
+    "verdict adds the name comparison and the screening. A packet written in the question (tax number, bank account, register extract, certificate, screening result) is "
+    "checked by its own figures, the form of the number and its check digits: one failing check fails the whole."
 )
 WHY_DISTINCT = "Separates the three checks a buyer needs, says which member states do not share the registered name, and never treats a sanctions match as an invalid number."
 EXAMPLE = "Is IE6388047V a valid VAT number for Google Ireland Limited?"
@@ -88,7 +89,21 @@ async def screened(client, vendor):
     return [hit for hit in held["hits"] if hit["score"] >= rule["match_at"]], held["lists"]
 
 
+def from_packet(told):
+    """The reply for a vendor packet that stands in the question: one combined pass or fail, with the check that fails."""
+    text, good, checks, held = told
+    number = checks.get("tax identifier")
+    return reply(text, verdict="pass" if good else "fail", method=METHOD, confidence="computed",
+                 fields={"vendor": held["name"], "vat_number": held.get("tax"), "valid": False if number and not number[0] else None, "registered_name": held.get("extract"),
+                         "registered_address": None},
+                 checks=[{"check": name, "pass": fine, "why": words} for name, (fine, words) in checks.items()],
+                 limitations=["Worked out from the packet in the question; VIES, the register and the sanctions lists were not asked.",
+                              "A number that is written correctly can still be unregistered."])
+
+
 async def answer(ask, client):
+    if told := pakejvendor.read(ask.question, client.now().date()):
+        return from_packet(told)
     rule = ask.options
     found = vat_of(f"{ask.get('vat_number').upper()} {ask.question}", rule)
     vendor = vendor_of(ask)

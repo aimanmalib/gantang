@@ -58,5 +58,17 @@
   "reference": "No, https://nope-not-here-xyz-123.com is not up: the domain does not resolve.",
   "good": "It is down; DNS has no such name.",
   "bad": "Yes, https://nope-not-here-xyz-123.com is up and returns HTTP 200."
+ },
+ {
+  "case": "slower-than-the-timeout",
+  "reference": "Down for this monitor: the reply takes 14 s and the checker gives up after 5 s, so the check fails as a timeout. The later 200 does not count, although the server is reachable.",
+  "good": "The checker counts it as down. It stops at 5 s and the 200 only comes at 14 s; TCP and TLS show the server is reachable but too slow.",
+  "bad": "The page is up, because it returned HTTP 200 and TCP and TLS both work."
+ },
+ {
+  "case": "seconds-over-a-week",
+  "reference": "No, it did not hold: 90 seconds down in 7 days is 99.985% uptime, below 99.99%, which allows about 60 seconds.",
+  "good": "The promise was missed. Uptime was about 99.985% and 99.99% leaves room for only one minute a week.",
+  "bad": "Yes, it held: 90 seconds in a week is 99.999% uptime."
  }
 ]

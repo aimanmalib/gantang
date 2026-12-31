@@ -151,9 +151,25 @@ def date_in(text, today):
     return None
 
 
+COUNTS = {word: number for number, word in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
+COUNTS |= {f"{ten}{join}{word}": value * 10 + number for value, ten in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)
+           for word, number in [("", 0), ("one", 1), *COUNTS.items()] if number < 10 for join in (("-", " ") if word else ("",))}
+SPELLED = re.compile(rf"(?<![\w-])({'|'.join(sorted(COUNTS, key=len, reverse=True))})(?=[- ](?:hours?|days?|weeks?)\b)", re.I)
+WEEKS = re.compile(r"\b(next|coming|following)\s+(\d{1,2})\s+weeks\b", re.I)
+ON_THAT_DAY = re.compile(r"(?<!next )(?<!over )(?<!the )(?<!for )(?<!through )(?<!ahead )(?<!first )\b(\d{1,2})\s+days?\s+from\s+(?:now|today)\b"
+                         r"|\bin\s+(\d{1,2})\s+days['’]?\s+time\b", re.I)
+A_WEEK = re.compile(r"\b(?:the\s+)?(?:next|coming|following)\s+week\b|\bweek\s+ahead\b", re.I)
+
+
+def in_figures(text):
+    """"the next three days" as "the next 3 days", "the coming week" as "the next 7 days"."""
+    text = SPELLED.sub(lambda m: str(COUNTS[m[1].lower()]), text)
+    return A_WEEK.sub("next 7 days", WEEKS.sub(lambda m: f"{m[1]} {int(m[2]) * 7} days", text))
+
+
 def window(text, hours, now):
     """The local hours a question asks about, from `now` (local clock). Without any time word: the next `default_hours`."""
-    text, hour = text.lower(), now.replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    text, hour = in_figures(text.lower()), now.replace(minute=0, second=0, microsecond=0, tzinfo=None)
     today = hour.date()
     ahead = re.search(r"\b(?:next|coming|following)\s+(\d{1,3})\s+(hour|day)s?|\b(\d{1,3})[- ](hour|day)s?\b", text)
     if ahead and not hours:
@@ -165,6 +181,10 @@ def window(text, hours, now):
         return a_day(today + dt.timedelta(days=2), today)
     if "tomorrow" in text:
         return a_day(today + dt.timedelta(days=1), today)
+    if later := ON_THAT_DAY.search(text):   # "two days from now" is one day, not the hours until then
+        return a_day(today + dt.timedelta(days=int(later[1] or later[2])), today)
+    if re.search(r"\bthis\s+week\b", text):
+        return Window(hour, dt.datetime.combine(today + dt.timedelta(days=7 - today.weekday()), dt.time()), "for the rest of this week")
     if hours:
         return Window(hour, hour + dt.timedelta(hours=hours), f"over the next {hours} hours")
     if "tonight" in text:
@@ -185,7 +205,7 @@ def window(text, hours, now):
 
 def spoken(text, window):
     """The period in the question's own words ("tomorrow", "over the next 7 days"). A date the reader did not name stands in the field `when`, not in the sentence."""
-    text, label = text.lower(), window.label
+    text, label = in_figures(text.lower()), window.label
     if label.startswith("on ") and not date_in(text, window.start.date()):
         day = next((name for name in DAYS if re.search(rf"\b{name}\b", text)), None)
         return "the day after tomorrow" if "day after tomorrow" in text else "tomorrow" if "tomorrow" in text else f"on {day.capitalize()}" if day else label

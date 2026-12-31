@@ -4,18 +4,19 @@ import statistics
 from dataclasses import replace
 from urllib.parse import urlsplit
 
-from teras import cubaan, halaman, katalog, lalu, namadomain, pemantau
+from teras import cubaan, hadmasa, halaman, katalog, lalu, namadomain, pemantau, turunatas
 from teras.arah import led, only_first, plain_lead
 from teras.balasan import missing, refused, reply
 from teras.pagar import Unresolved
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 METHOD = ("Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). "
           "Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a "
           "timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and "
           "redirects included. Measured from one location. Uptime over a period comes from the figures in the question (1 - downtime / period, or 1 - failed / "
           "all checks) or from the incident history of a public status page. "
-          "A monitor log in the question (servers that share a service, a rule about how many regions must fail, probes per place) is worked out by its own rule.")
+          "A monitor log in the question (servers that share a service, a rule about how many regions must fail, probes per place) is worked out by its own rule; "
+          "a check described with its reply time and the monitor's timeout is judged by those two.")
 WHY_DISTINCT = "Makes the requests at the moment of the question and reports each try, the status, the median time and the shape of the JSON body."
 EXAMPLE = "Is https://api.github.com up right now?"
 URL = re.compile(r"\bhttps?://[^\s<>\"'`]+", re.I)
@@ -115,8 +116,27 @@ def logged(question):
                  limitations=["Worked out from the log in the question; no address was asked."])
 
 
+def described(question):
+    """The reply for a check that the question describes with its time and the monitor's timeout; None for any other. Nothing is requested for it."""
+    if namadomain.DOMAIN.search(question) and NOW.search(question) or not (held := hadmasa.read(question)):
+        return None
+    sentence, up, code, took = held
+    return reply(sentence, verdict="up" if up else "timeout" if (code or 200) < 500 else "down", method=METHOD, confidence="computed",
+                 fields={"up": up, "healthy": up and (code or 500) < 400, "status_code": code, "latency_ms": took, "json_valid": None},
+                 limitations=["Worked out from the check described in the question; no address was asked."])
+
+
+def summed(question):
+    """The reply for a stated downtime over a stated number of days; None for any other question."""
+    if NOW.search(question) and namadomain.DOMAIN.search(question) or not (held := turunatas.read(question)):
+        return None
+    return reply(led(question, held.text), value=float(round(held.value, 6)), unit="percent", method=METHOD, confidence="computed",
+                 fields=dict.fromkeys(("up", "healthy", "status_code", "latency_ms", "json_valid")), uptime_pct=float(round(held.value, 6)), sla_target_pct=float(held.target),
+                 compliant=held.kept, **held.parts, limitations=["Worked out from the figures in the question; no address was asked."])
+
+
 async def answer(ask, client):
-    if told := logged(ask.question):
+    if told := logged(ask.question) or described(ask.question) or summed(ask.question):
         return told
     if pemantau.half_read(ask.question):
         return missing(["for every place the number of checks and the number that failed"], EXAMPLE, METHOD)

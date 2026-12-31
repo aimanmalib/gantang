@@ -1,0 +1,94 @@
+version: '1'
+kind: miner
+slug: gantang-endpoint-health
+name: Gantang endpoint-health
+description: 'Three timed GET requests: status code, median response time, JSON validity; healthy = every try 200-399; number of locations stated. Makes the requests at the moment of the question and reports each try, the status, the median time and the shape of the JSON body. Sources: direct requests to the address in the question. No language model runs while it answers.'
+protocol: generic
+base_url: https://gantang.aimanmalib.com
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+docs:
+  website: https://gantang.aimanmalib.com
+limitations:
+- code: MAX_PARAM_SIZE
+  message: question is at most 8000 characters
+  param: question
+  property: length
+  value_num: 8000
+  operator: lte
+auth:
+  type: none
+endpoints:
+- path: /m/endpoint-health
+  external_path: /m/endpoint-health
+  method: GET
+  description: Up to three GET requests, one after another, to the address named (public addresses, ports 80 and 443, at most 3 redirects and 1 MB). Healthy = every try ended with a status from 200 to 399. A 4xx means that the server is up and refuses or does not know this address; a 5xx, a timeout or a failed connection means down. The response time is the median from the first byte sent to the body read, name lookup, TLS and redirects included. Measured from one location. Uptime over a period comes from the figures in the question (1 - downtime / period, or 1 - failed / all checks) or from the incident history of a public status page. A monitor log in the question (servers that share a service, a rule about how many regions must fail, probes per place) is worked out by its own rule; a check described with its reply time and the monitor's timeout is judged by those two.
+  intents:
+  - SERVER_UPTIME_MONITOR_GENERAL
+  params:
+    query:
+      optional:
+      - name: question
+        type: string
+        intents:
+        - '*'
+        description: The full question in plain text. Enough on its own.
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      description: The full question in plain text. Enough on its own.
+output_schema:
+  type: object
+  required:
+  - answer
+  - method
+  - evidence
+  - confidence
+  - limits
+  - version
+  properties:
+    answer:
+      type: string
+    verdict:
+      type: string
+    value:
+      type: number
+      description: The figure asked for, in the unit named by unit
+    unit:
+      type: string
+    method:
+      type: string
+      description: How the answer was worked out
+    evidence:
+      type: array
+      description: 'Sources read: name, address and time of reading'
+    confidence:
+      type: number
+      description: From 0 to 1 by a fixed rule
+    limits:
+      type: array
+      description: What the answer does not cover
+    version:
+      type: string
+intent_mapping:
+  SERVER_UPTIME_MONITOR_GENERAL:
+    endpoint: /m/endpoint-health
+    input:
+      question:
+        from: question
+        how: Copy the complete request word for word, with every figure, name, date and unit. Do not shorten it.
+    output:
+      verdict:
+        path: verdict
+      answer:
+        path: answer
+semantics:
+  supported_intents:
+  - SERVER_UPTIME_MONITOR_GENERAL
+  signal_mapping:
+    confidence_field: confidence
+    label_field: verdict
+    reason_field: answer

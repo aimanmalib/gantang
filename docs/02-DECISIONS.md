@@ -1330,3 +1330,21 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **One named check** (`teras/semakantunggal.py`) is answered for that check only, and is no "yes" when the whole change is asked about. The public record decides over the question.
 - **An order by CVSS × EPSS**, with the figures of the question when it sets the order and gives both for every CVE; else the registers count, as before.
 - **The price:** a table with 12-hour clocks or with columns in words is not read. A trade that names two sizes, or a pool on a chain without a quoter, gets the older answer about depth. Exceptions to a release rule are recognised only when they are said to be recorded.
+
+## D100. Several limits, several sources, deadlines in hours, packets and winter figures in the question
+
+- **Why.** The same reading as in D88 to D99, for ten services: `sla-math`, `endpoint-health`, `storm-alert`, `test-regression`, `text-overlap`, `return-window`, `invoice-match`, `travel-disruption`, `vendor-check` and `weather`.
+  Their questions brought the case along, and the service read one limit of two, one source of two, or asked for an address, a retailer or a VAT number that had nothing to do with it.
+- **Two limits in per cent** (`teras/duasyarat.py`) each take the one count that shares their words, and what is left over is the total. All limits have to hold. "Either of them is enough" is another promise and gets no verdict.
+- **Downtime over some days** (`teras/turunatas.py`) is worked out the same way by `sla-math` and `endpoint-health`. Planned maintenance is left to the older reader, which takes it off.
+- **A check that is described** (`teras/hadmasa.py`) is judged by its reply time and the monitor's timeout: a 200 that comes too late counts as down. Retries or two times stop the reading.
+- **Rows of changes** (`teras/anakpanah.py`), "login: P>F", are read row by row, and a heading such as "current > baseline" turns them round. A test that did not run before and fails now is named apart and is no regression.
+- **Several labelled sources** (`teras/sumberteks.py`): a word copied from any of them counts once, and each source gets its share.
+- **A deadline in hours** (`teras/polisijam.py`) is counted between two moments. Two dates without a clock give a span; when the limit lies inside that span the reply is "cannot tell".
+- **An order and an invoice in two currencies** (`teras/duamatawang.py`) need the one rate the question states. Tax, a partial delivery or a third amount stops it, and the reply no longer says that the rate is missing when it was given.
+- **A delay, a record or an airline that holds its flights** (`teras/laporanlapangan.py`) is taken as reported, and no live status is read for it. A question that asks *whether* there is a delay still goes to the FAA.
+- **A vendor packet** (`teras/pakejvendor.py`, `config/pakej-vendor.yaml`) passes or fails as a whole. The VAT number is held against the form VIES describes and, for Germany, against its check digit; the IBAN against its length and its check digits; names against the legal name.
+  The reply says that no register was asked: a number that is written correctly can still belong to nobody.
+- **Snow, visibility and a warning that is only listed** (`teras/ributsalji.py`) count beside gusts and rain. The limits of a blizzard are those of the US National Weather Service (35 mph and a quarter of a mile); the table for snow is our own rule, like the ones for gusts and rain.
+- **`weather` lists each day when each day is asked** (`teras/harian.py`), and reads "the next forty-eight hours" and "two days from now". Before, "forty-eight hours" was read as eight.
+- **The price:** which office issued a warning, a delay without a planned time, a Spanish or Indian tax number without its country, code that would have to be run, and limits joined by "or" are not answered. The names of tests in rows must be single words.

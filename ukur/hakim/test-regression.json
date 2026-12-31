@@ -58,5 +58,17 @@
   "reference": "Yes: the checkout flow test passed before and timed out with the change; search page passes in both.",
   "good": "Regression: checkout flow went from pass to timed out.",
   "bad": "No regression; checkout flow and search page both pass."
+ },
+ {
+  "case": "rows-of-changes",
+  "reference": "cart_total broke: it passed before and fails after. pdf_invoice was fixed, search_box failed both times, and 2 of 4 tests pass now, as before.",
+  "good": "One regression, cart_total. pdf_invoice now passes, search_box still fails, login_page still passes.",
+  "bad": "search_box and pdf_invoice regressed; cart_total was fixed."
+ },
+ {
+  "case": "rows-the-other-way-round",
+  "reference": "Yes, t_sum broke: it passed in the baseline and fails now. t_mul was fixed and t_div passes in both.",
+  "good": "t_sum is the one regression, passing before and failing now; t_mul was repaired.",
+  "bad": "No, nothing broke: t_sum was fixed and t_mul was already failing."
  }
 ]

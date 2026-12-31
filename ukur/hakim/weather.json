@@ -70,5 +70,11 @@
   "reference": "The wind in Galway on 5 December 2026 reached about 24 km/h, with gusts up to 40 km/h.",
   "good": "Galway saw winds up to 24 km/h and gusts of 40 km/h on that day.",
   "bad": "The wind in Galway on 5 December 2026 reached about 85 km/h, with gusts up to 130 km/h."
+ },
+ {
+  "case": "three-days-one-by-one",
+  "reference": "Madrid over the next three days: one forecast for each day, with highs of about 10 to 14 °C and lows near 0 to 5 °C.",
+  "good": "For Madrid, each of the three days is listed: highs of 10 to 14 °C and lows of 0 to 5 °C.",
+  "bad": "Madrid will have highs of 35 °C and lows of 24 °C on each of the three days."
  }
 ]

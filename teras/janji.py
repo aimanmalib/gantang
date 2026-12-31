@@ -138,6 +138,7 @@ def percentile(question):
 # --- limits of measured quantities ---
 
 FIGURE = r"(\d+(?:\.\d+)?)\s*(%|percent\b|ms\b|milliseconds?\b|seconds?\b|s\b|minutes?\b|min\b)"
+MINIMUM = re.compile(rf"{LEAST}\s*\d+(?:\.\d+)?\s*(?:%|percent\b|ms\b)", re.I)
 MEASURE = re.compile(rf"(?:({MOST}|{UNDER})\s*)?{FIGURE}", re.I)
 
 
@@ -157,6 +158,8 @@ def limits(question):
     """Every quantity with one limit and one measured value, or None when a figure has no partner."""
     text = question
     held = {}
+    if MINIMUM.search(text):   # a lower limit is no measured value
+        return None
     for m in MEASURE.finditer(text):
         name = quantity(text, m.start(), m.end())
         if name is None:

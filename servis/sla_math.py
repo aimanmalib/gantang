@@ -4,11 +4,11 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import gangguan, janji, sla
+from teras import duasyarat, gangguan, janji, sla, turunatas
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("With figures in the question: uptime = 1 - downtime / length of the period (or 1 - failed / total requests); the error budget = (1 - target) x "
           "the period; the SLA is met when uptime is at or above the target. Without figures, for a service with a public status page: downtime = the "
           "union of the windows of its major and critical incidents inside the period, from the page's incident history (Atlassian Statuspage API). A promise that is no "
@@ -182,15 +182,16 @@ def not_read(ask, doubts, seen, target, minutes, label, assumed):
 
 
 def from_promise(ask, told, label):
-    """The reply for a promise that is no uptime (teras/janji.py)."""
+    """The reply for a promise that is no uptime (teras/janji.py), or for a downtime over some days (teras/turunatas.py)."""
+    uptime = float(round(told.value, 6)) if "downtime_minutes" in told.parts else None
     return reply(told.text, value=float(round(told.value, 6)), unit=told.unit, method=METHOD, confidence="computed",
-                 fields={"service": ask.get("service") or None, "uptime_pct": None, "sla_target_pct": float(told.target) if told.unit == "percent" else None,
+                 fields={"service": ask.get("service") or None, "uptime_pct": uptime, "sla_target_pct": float(told.target) if told.unit == "percent" else None,
                          "compliant": told.kept, "period": ask.get("period") or label}, promise=told.parts,
                  limitations=[*told.notes, "Worked out from the figures in the question; nothing was measured here."])
 
 
 async def answer(ask, client):
-    if told := janji.read(ask.question):
+    if told := duasyarat.read(ask.question) or janji.read(ask.question):
         return from_promise(ask, told, None)
     rule, today, asked = ask.options, client.now().date(), sla.spelled(janji.tidied(ask.question))
     timed = " ".join(part for part in (ask.get("period"), asked) if part)
@@ -211,7 +212,7 @@ async def answer(ask, client):
         doubts = []
     elif share is not None:   # the two counts are read; any other figure is not
         doubts = [doubt for doubt in gangguan.downtime(sla.without_period(told).replace(share[2], " "), rule["reading"]).doubts if doubt.endswith("was not read")]
-    if measured is None and share is None and (down is None or doubts) and (told := janji.share(ask.question)):
+    if measured is None and share is None and (down is None or doubts) and (told := turunatas.read(ask.question) or janji.share(ask.question)):
         return from_promise(ask, told, label)
     if m := FAILURE_RATE.search(asked):
         doubts = [*doubts, f'"{m.group()}" was not read as a failure rate']
