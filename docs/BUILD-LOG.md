@@ -1147,3 +1147,11 @@
 - Released as `7b06ef091832` at 06:37 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all ten services. For `sla-math` it asked for a second
   run of the judge, because one sentence had changed after the first; that run passed 16 of 16.
 - No epoch has scored this release yet, so nothing is said about its effect.
+
+## 31 December 2026: long rows of one letter
+
+- The gate was red on a busy host after `7b06ef0`, twice, for one test: 8,000 characters of "a.a.a." took `test-regression` 3.7 seconds of processor time, against a limit of 1.5. On a fast machine the same test had passed. The decision is D101.
+- A search with 32 more shapes over all services found the wider case: 8,000 times the letter A held `datacenter-pue` for 218 seconds. Such rows are refused now, and three patterns no longer start again at every letter.
+- Nine faults were put into copies, one at a time, and all nine turned the tests red. The old pattern for rows of changes had stayed green there until its reader was asked directly with a lower limit.
+- Off the host the gate passed in three parts (2,548, 2,034 and 1,728 tests) and the golden cases in a run of their own. `ujian/test_deploy.py` passed on the host.
+- Released as `21b27d35df16` at 08:49 UTC on 31 December. In three rounds at the public address the long rows were answered within 0.3 seconds, and `cve-score`, `fx-midrate` and `tls-cert` answered as before.
