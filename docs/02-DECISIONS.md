@@ -1375,3 +1375,9 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Rows of days.** The reader of "9, 10 and 11 October" walked a long row to its end from each of its numbers: 8,000 characters of "1, 1, 1," cost `weather` and `storm-alert` 1.5 to 1.9 seconds of processor time, over the limit of 1.5 on a busy host. A row is now read up to 31 numbers.
 - **What changes in the answers.** More than 31 numbers in front of a month are refused whole. Before, impossible days in such a row ("30, 31, 32, 33 October") were skipped and the rest was answered. Shorter rows are read as before.
 - **The stop switch.** The registration tests looked at the owner's real stop file, so they were red on a machine where outgoing actions had been stopped. Every test now has a stop file of its own, and no test can write to the owner's list of refusals. The switch itself is unchanged: a test holds that the configured file stops a registration and a bond.
+
+## D104. Two days in a row are no coordinates
+
+- **Why.** "Was there a storm in Tampa on 8, 9 and 10 October 2024?" was answered for the point 8.0, 9.0 in Africa, with risk LOW, because a bare pair of numbers came before the name of the town. `weather`, `storm-alert` and `air-temp` shared this fault.
+- **The rule.** Two whole numbers from 1 to 31 are days when they stand in a row that touches a month or has three numbers or more. Anything with a decimal, a minus sign or a number above 31 is still a place, and so is "10, 20" by itself.
+- **The price.** "Weather at 10, 20, 5 January 2027?" is no longer read as a point. The reply then asks for the location.

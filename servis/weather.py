@@ -58,7 +58,7 @@ def this_hour(agencies, now):
 
 async def answer(ask, client):
     text = ask.question
-    name = ask.get("location") or (coords.group() if (coords := cuaca.COORDS.search(text)) else cuaca.place_name(text))
+    name = ask.get("location") or (coords.group() if (coords := cuaca.pair_in(text)) else cuaca.place_name(text))
     if table := jadualcuaca.read(ask, ask.get("location") or ""):
         if "gap" in table:
             return missing([table["gap"]], EXAMPLE, METHOD)

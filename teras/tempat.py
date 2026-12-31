@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 
-from teras import syarikat
+from teras import julathari, syarikat
 
 COORDS = re.compile(r"(?<![\d.])(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?![\d.])")
 SIDES = re.compile(r"(?<![\d.])(\d{1,2}(?:\.\d+)?)\s*\u00b0?\s*([NS])\b[\s,;/]*(\d{1,3}(?:\.\d+)?)\s*\u00b0?\s*([EW])\b", re.I)
@@ -20,6 +20,19 @@ class Place:
     lat: float
     lon: float
     country: str = ""
+
+
+def pair_in(text):
+    """The first bare "40.7, -74.0" in a sentence, or None. The days in "Tampa on 8, 9 and 10 October" are no place: two whole numbers up to 31 count as
+    days when they stand in a row that touches a month or has three numbers or more."""
+    rows = None
+    for found in COORDS.finditer(text):
+        if not all(part.isdigit() and 1 <= int(part) <= julathari.MOST for part in found.groups()):
+            return found
+        rows = julathari.rows_of_days(text) if rows is None else rows
+        if not any(start <= found.start() < end for start, end in rows):
+            return found
+    return None
 
 
 def by_figures(text, whole=True):

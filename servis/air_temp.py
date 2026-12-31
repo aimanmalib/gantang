@@ -80,7 +80,7 @@ async def past(client, place, found, days, question, show, in_f):
 
 async def answer(ask, client):
     question = ask.question
-    name = ask.get("location") or (coords.group() if (coords := cuaca.COORDS.search(question)) else cuaca.place_name(question))
+    name = ask.get("location") or (coords.group() if (coords := cuaca.pair_in(question)) else cuaca.place_name(question))
     if not name:
         return missing(["the location (a city or place name)"], EXAMPLE, METHOD)
     place, found = await cuaca.find(client, name)

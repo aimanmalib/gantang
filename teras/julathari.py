@@ -11,8 +11,9 @@ MOST = 31
 # "9 to 12 October 2025", "20, 21 and 22 December 2026". At most MOST days, so that a long list is not walked to its
 # end from each of its days; `spread` refuses such a list.
 BEFORE = re.compile(rf"(?<![\w.,:-])(?P<row>{DAY}(?:{TO}{DAY}){{1,{MOST - 1}}})\s+(?:of\s+)?{MON}(?!\w)(?P<year>,?\s+\d{{4}}\b)?")
-RUN = re.compile(rf"(?<!\w){DAY}(?:{TO}{DAY})*+")
+RUN = re.compile(rf"(?<!\w){DAY}(?:(?:{TO}|\s*(?:,\s*)?\bor\b\s*){DAY})*+")
 MONTH_NEXT = re.compile(rf"\s+(?:of\s+)?{MON}(?!\w)")
+MONTH_BEFORE = re.compile(rf"\b{MON}\s+$")
 AFTER = re.compile(rf"\b{MON}\s+{ROW}\b(?!\s*(?:{MON}|:|\d))(?:(?P<year>,?\s+\d{{4}}\b)|(?=\s*(?:[.,;?!)]|$|(?:in|for|at|and|or|UTC)\b)))")   # "October 9-12, 2025"
 YEAR = re.compile(r"\s*,?\s*((?:19|20)\d\d)\b")
 LINKED = re.compile(r"\W*(?:to|until|through|till|and|up\s+to)?\W*(?:on\s+)?(?:the\s+)?", re.I)
@@ -63,6 +64,12 @@ def read(text, today):
             return None
         days += [first + dt.timedelta(days=step) for step in range(1, (last - first).days + 1)] if whole else [last]
     return days
+
+
+def rows_of_days(text):
+    """[(start, end)] of every row of numbers that names days: beside a month, or three numbers and more ("in 6, 12 and 24 hours")."""
+    return [m.span() for m in RUN.finditer(text)
+            if MONTH_NEXT.match(text, m.end()) or MONTH_BEFORE.search(text[max(0, m.start() - 15):m.start()]) or len(re.findall(DAY, m[0])) > 2]
 
 
 def whole(days):

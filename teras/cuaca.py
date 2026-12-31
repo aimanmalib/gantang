@@ -10,8 +10,8 @@ import yaml
 
 from teras import julathari, syarikat, tempat
 from teras.klien import SourceDown
-from teras.tempat import COORDS as COORDS
 from teras.tempat import Place
+from teras.tempat import pair_in as pair_in
 from teras.tetapan import ROOT
 
 WORD = r"[^\W\d_a-z][\w'’.-]*"

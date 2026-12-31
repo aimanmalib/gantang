@@ -92,7 +92,7 @@ async def located(client, name, text, rule):
     if spot:
         return spot, None
     if not name:
-        name = coords.group() if (coords := cuaca.COORDS.search(text)) else cuaca.place_name(re.sub(rule["storm_words"], " ", text))
+        name = coords.group() if (coords := cuaca.pair_in(text)) else cuaca.place_name(re.sub(rule["storm_words"], " ", text))
         if name and (spot := kawasan.whole_state(name, rule["city_states"])):
             return spot, None
     if not name:

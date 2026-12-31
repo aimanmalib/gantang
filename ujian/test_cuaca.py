@@ -252,3 +252,26 @@ def test_the_place_that_is_meant(name, place):
 
 def test_a_place_nobody_knows_stays_unknown():
     assert asyncio.run(cuaca.find(TownList(), "Nowhere Such Place"))[0] is None
+
+
+@pytest.mark.parametrize("text, pair", [
+    ("Was there a storm in Tampa on 8, 9 and 10 October 2024?", None), ("Oslo, October 9, 10 and 11, 2025: rain?", None), ("How warm was Bergen on 3, 4 May 2026?", None),
+    ("Weather in Oslo in 6, 12 and 24 hours?", None), ("Will it snow in Oslo on 2, 3 or 4 January 2027?", None), ("Rain in Kuala Lumpur on January 5, 10 am?", None),
+    ("Weather at 59.91, 10.75 tomorrow?", "59.91, 10.75"), ("Weather at 10, 20 tomorrow?", "10, 20"), ("Weather at 10, 20 on 5 January 2027?", "10, 20"),
+    ("Weather at 40, -74 on 5 January 2027?", "40, -74"), ("Weather at 40.7, -74.0, 5 January 2027?", "40.7, -74.0"), ("Weather at 45, 20, 5 January 2027?", "45, 20"),
+    ("Rain on 5, 6 and 7 January 2027 at 59.91, 10.75?", "59.91, 10.75")])
+def test_days_in_a_row_are_no_coordinates(text, pair):
+    found = tempat.pair_in(text)
+    assert (found.group() if found else None) == pair
+
+
+@pytest.mark.parametrize("name", ["weather", "storm-alert", "air-temp"])
+def test_the_town_is_looked_up_when_the_days_stand_in_a_row(name, monkeypatch):
+    looked_up = []
+
+    async def find(_client, place):
+        looked_up.append(place)
+        return None, None
+    monkeypatch.setattr(cuaca, "find", find)
+    asyncio.run(run(katalog.live()[name], {"question": "How was the weather in Tampa on 8, 9 and 10 October 2024?"}, Replay(name)))
+    assert looked_up == ["Tampa"]

@@ -1177,3 +1177,10 @@
 - The old and the new reader were asked the same 40,000 generated texts. They differ in 540, all of them rows of more than 31 numbers that are refused now. A first repair answered some of those from the end of the row; the comparison found that, and a test holds it.
 - Eight faults were put into copies, one at a time, four for the stop switch and four for the rows, and all eight turned the tests red.
 - Off the host the gate passed with a stop in force; `ujian/test_deploy.py` passed on the host.
+- Released as `8930b58f0db5` at 11:59 UTC on 31 December; `cve-score`, `fx-midrate` and `tls-cert` answered as before in three rounds.
+
+## 31 December 2026: days in a row are no coordinates
+
+- A question put to the public address after that release showed an older fault: "Tampa on 8, 9 and 10 October 2024" gave the risk at the point 8.0, 9.0. The golden cases had missed it because they name the place in a parameter of its own. The decision is D104.
+- Thirteen shapes of question hold the rule, and one test asks each of the three services which place it looks up.
+- Nine faults in the new rule and its three places of use were put into copies, one at a time, and all nine turned the tests red. Off the host the gate passed with 8,371 tests.
