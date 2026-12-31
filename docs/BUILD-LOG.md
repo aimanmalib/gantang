@@ -1209,3 +1209,5 @@
 - The new tests found a fault before the release: the check of gross minus tare against net was never made, because the set of net weights had been emptied one line earlier.
 - Three rounds of own questions (83) were asked in other words than the tests. They led to repairs in the reading of "isn't required", of stock exchanges and of unlimited password attempts.
 - Open: the system price of Great Britain (no readable licence sentence), and questions whose code would have to be run.
+- 46 faults were put into copies, one at a time. Three were not noticed at first: two got a test, and one showed a check that refused a right finding and was removed. All 46 are red now.
+- Off the host the whole gate passed in one run, 8,656 tests with the golden cases; `ujian/test_deploy.py` passed on the host. The local judge passes all 17 services, 218 of 230 cases.
