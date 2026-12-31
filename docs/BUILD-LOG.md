@@ -1184,3 +1184,5 @@
 - A question put to the public address after that release showed an older fault: "Tampa on 8, 9 and 10 October 2024" gave the risk at the point 8.0, 9.0. The golden cases had missed it because they name the place in a parameter of its own. The decision is D104.
 - Thirteen shapes of question hold the rule, and one test asks each of the three services which place it looks up.
 - Nine faults in the new rule and its three places of use were put into copies, one at a time, and all nine turned the tests red. Off the host the gate passed with 8,371 tests.
+- Released as `f7c783b58663` at 12:05 UTC on 31 December. In three rounds at the public address Tampa was SEVERE for those days and Oslo was answered for Oslo; `cve-score`, `fx-midrate` and `tls-cert` answered as before.
+- Still open: "on 2, 3 or 4 January" is answered for 4 January only, and the reply names that day. The local judge was not run again, because its cases hold no such row.
