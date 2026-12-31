@@ -406,3 +406,8 @@ def test_the_half_that_was_not_asked_is_left_out(params, station, period, agenci
 
 def test_raining_is_a_question_about_rain():
     assert asyncio.run(run(LIVE["weather"], {"question": "Is it raining in Tokyo now?"}, Replay("weather")))["answer"].startswith("Yes, rain or snow is likely in Tokyo")
+
+
+def test_an_order_that_totals_a_sum_has_a_total():
+    body = said("po-check", "Order PO-31 totals USD 700. Limit USD 1,000. Can we release it?")
+    assert (body["verdict"], body["amount"]) == ("release", 700)
