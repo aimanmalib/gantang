@@ -458,303 +458,6 @@
    ]
   },
   {
-   "service": "test-regression",
-   "judge": "adapter 2603",
-   "adapter_hash": "7d3e02c40758120b36183074c21d68b181e3c19859c414e0e9bc16d3bb32a82a",
-   "answers_sha256": "c9b2b8d801d01df9846b0c76e3ae1c735c13d53ed9e04f52ce7381741d1a8b58",
-   "load_s": 10.0,
-   "seconds_per_text": 1.57,
-   "cases": 12,
-   "passed": 11,
-   "good_above_bad": 11,
-   "rows": [
-    {
-     "case": "pass-to-fail",
-     "ours": 5.6951,
-     "good": 6.0079,
-     "bad": -6.3148
-    },
-    {
-     "case": "all-pass-baseline",
-     "ours": 5.8244,
-     "good": 5.3584,
-     "bad": 0.432
-    },
-    {
-     "case": "counts-only",
-     "ours": 5.8185,
-     "good": 5.8485,
-     "bad": -3.4884
-    },
-    {
-     "case": "already-failing",
-     "ours": 5.3381,
-     "good": 3.3876,
-     "bad": 3.1393
-    },
-    {
-     "case": "fixed-only",
-     "ours": 5.7689,
-     "good": 5.8866,
-     "bad": -6.7183
-    },
-    {
-     "case": "param-change",
-     "ours": 5.0255,
-     "good": 4.9997,
-     "bad": -5.1649
-    },
-    {
-     "case": "test-vanished",
-     "ours": 5.2188,
-     "good": 5.4987,
-     "bad": 0.4053
-    },
-    {
-     "case": "errored-against-green",
-     "ours": 5.9083,
-     "good": 5.9314,
-     "bad": -0.2406
-    },
-    {
-     "case": "same-results",
-     "ours": 5.8173,
-     "good": 5.8998,
-     "bad": -6.7117
-    },
-    {
-     "case": "timeout-counts",
-     "ours": 4.8737,
-     "good": 5.7351,
-     "bad": 3.8107
-    },
-    {
-     "case": "rows-of-changes",
-     "ours": 2.8019,
-     "good": 4.6806,
-     "bad": 4.8497
-    },
-    {
-     "case": "rows-the-other-way-round",
-     "ours": 5.6807,
-     "good": 5.9519,
-     "bad": -2.5632
-    }
-   ]
-  },
-  {
-   "service": "travel-disruption",
-   "judge": "adapter 1729",
-   "adapter_hash": "f38778e73ce6a88c0bf442b55e5322cedba9dd18c1175e67b155fa5618b9b906",
-   "answers_sha256": "1a8019a133a98a44e6d5e6dd0659de4496e258324cd882c4e81688d81bb3752f",
-   "load_s": 10.0,
-   "seconds_per_text": 0.97,
-   "cases": 15,
-   "passed": 13,
-   "good_above_bad": 13,
-   "rows": [
-    {
-     "case": "line-closed-partly",
-     "ours": 3.2871,
-     "good": -10.026,
-     "bad": -10.7532
-    },
-    {
-     "case": "line-good",
-     "ours": -11.2365,
-     "good": -6.7947,
-     "bad": -13.296
-    },
-    {
-     "case": "elizabeth",
-     "ours": 1.1205,
-     "good": 1.9391,
-     "bad": -12.9803
-    },
-    {
-     "case": "dlr",
-     "ours": -8.6519,
-     "good": -3.9669,
-     "bad": -13.4595
-    },
-    {
-     "case": "two-lines",
-     "ours": 5.426,
-     "good": 5.9187,
-     "bad": -9.2383
-    },
-    {
-     "case": "whole-tube",
-     "ours": 3.798,
-     "good": -4.0172,
-     "bad": -10.1288
-    },
-    {
-     "case": "jfk",
-     "ours": -12.4256,
-     "good": -9.3188,
-     "bad": -0.4159
-    },
-    {
-     "case": "route-param",
-     "ours": -0.869,
-     "good": 2.6728,
-     "bad": -11.0413
-    },
-    {
-     "case": "closed-to-private-jets-only",
-     "ours": 7.377,
-     "good": 2.1127,
-     "bad": -13.5623
-    },
-    {
-     "case": "flight-number-only",
-     "ours": -7.5407,
-     "good": -12.5323,
-     "bad": -9.2126
-    },
-    {
-     "case": "late-aircraft-turns-round",
-     "ours": 5.4767,
-     "good": -5.1359,
-     "bad": -12.1322
-    },
-    {
-     "case": "ground-stop-was-cancelled",
-     "ours": 3.2516,
-     "good": 3.2516,
-     "bad": -12.7893
-    },
-    {
-     "case": "a-delay-that-is-reported",
-     "ours": 0.1028,
-     "good": -1.4053,
-     "bad": -8.4843
-    },
-    {
-     "case": "a-calm-record",
-     "ours": 6.9516,
-     "good": 3.5942,
-     "bad": -8.5781
-    },
-    {
-     "case": "the-airline-stops-itself",
-     "ours": -6.8114,
-     "good": -9.4123,
-     "bad": -10.9083
-    }
-   ]
-  },
-  {
-   "service": "fare-rules",
-   "judge": "adapter 2235",
-   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
-   "answers_sha256": "e324b5f32dc9938787480cd50608afa5a64de8ec91bc90d24c5d33cfc422b77b",
-   "load_s": 11.0,
-   "seconds_per_text": 1.46,
-   "cases": 16,
-   "passed": 16,
-   "good_above_bad": 16,
-   "rows": [
-    {
-     "case": "inside-24-hours",
-     "ours": 4.8324,
-     "good": 4.0387,
-     "bad": -3.8579
-    },
-    {
-     "case": "past-24-hours",
-     "ours": 4.9966,
-     "good": 4.9236,
-     "bad": -5.0685
-    },
-    {
-     "case": "too-close-to-departure",
-     "ours": 0.9735,
-     "good": 4.7093,
-     "bad": -5.3294
-    },
-    {
-     "case": "exactly-seven-days",
-     "ours": 4.9399,
-     "good": 3.1254,
-     "bad": -3.9026
-    },
-    {
-     "case": "refund-after-fee",
-     "ours": 5.0473,
-     "good": 5.0081,
-     "bad": -5.3347
-    },
-    {
-     "case": "cost-of-change",
-     "ours": 4.7569,
-     "good": 4.6758,
-     "bad": -4.1867
-    },
-    {
-     "case": "airline-cancelled",
-     "ours": 5.0162,
-     "good": 4.9931,
-     "bad": -3.8212
-    },
-    {
-     "case": "flight-moved",
-     "ours": 4.8381,
-     "good": 3.4653,
-     "bad": -4.8928
-    },
-    {
-     "case": "flexible",
-     "ours": 3.7492,
-     "good": 4.9506,
-     "bad": -4.7129
-    },
-    {
-     "case": "parameter-only",
-     "ours": 3.734,
-     "good": 3.9427,
-     "bad": -5.3382
-    },
-    {
-     "case": "late-change-by-the-schedule",
-     "ours": 1.6644,
-     "good": 2.5085,
-     "bad": -3.2318
-    },
-    {
-     "case": "half-comes-back",
-     "ours": 3.7239,
-     "good": 0.0842,
-     "bad": -4.3618
-    },
-    {
-     "case": "no-saturday-night",
-     "ours": 4.9508,
-     "good": 4.6988,
-     "bad": -4.766
-    },
-    {
-     "case": "penalty-share-in-days",
-     "ours": -0.2045,
-     "good": -1.6498,
-     "bad": -3.4825
-    },
-    {
-     "case": "deadline-on-two-clocks",
-     "ours": 4.9596,
-     "good": 4.9596,
-     "bad": -5.3357
-    },
-    {
-     "case": "credit-less-a-fee",
-     "ours": 4.922,
-     "good": 4.8841,
-     "bad": -5.2414
-    }
-   ]
-  },
-  {
    "service": "tvl",
    "judge": "adapter 2462",
    "adapter_hash": "507901aa07f054156dda0926e1405971d4d98b4b0f0db7a0848543e11695954b",
@@ -842,85 +545,6 @@
      "ours": 0.4565,
      "good": 0.4861,
      "bad": -0.4297
-    }
-   ]
-  },
-  {
-   "service": "grid-price",
-   "judge": "adapter 901",
-   "adapter_hash": "2453a7dcf463071f519af33dbd0f327da957646af3eeeadd7322028ef33aa807",
-   "answers_sha256": "8ed27e2df13a01bac44abe3fc0820c765f9d47ec6b4dd1e118c8ea6f1746cade",
-   "load_s": 6.9,
-   "seconds_per_text": 1.22,
-   "cases": 11,
-   "passed": 9,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "nyc-day-ahead",
-     "ours": 0.0745,
-     "good": -0.0638,
-     "bad": -2.7926
-    },
-    {
-     "case": "long-island-utc",
-     "ours": -0.987,
-     "good": -0.7655,
-     "bad": -3.4989
-    },
-    {
-     "case": "zone-a-real-time-pm",
-     "ours": -0.4727,
-     "good": -0.0724,
-     "bad": -3.5182
-    },
-    {
-     "case": "hudson-valley-rt",
-     "ours": 0.3619,
-     "good": 0.5433,
-     "bad": -2.8527
-    },
-    {
-     "case": "manhattan-spot",
-     "ours": -0.0601,
-     "good": -0.5288,
-     "bad": -3.5587
-    },
-    {
-     "case": "pjm-refused",
-     "ours": -1.0788,
-     "good": -2.9144,
-     "bad": -3.4297
-    },
-    {
-     "case": "caiso-np15",
-     "ours": -2.3218,
-     "good": -2.0255,
-     "bad": -1.9377
-    },
-    {
-     "case": "caiso-sp15-words",
-     "ours": -0.5932,
-     "good": 0.8682,
-     "bad": -3.5271
-    },
-    {
-     "case": "nyiso-archive",
-     "ours": -0.6757,
-     "good": -1.093,
-     "bad": -2.7746
-    },
-    {
-     "case": "estonia-quarter-hour",
-     "ours": -1.1235,
-     "good": 0.7864,
-     "bad": -2.2633
-    },
-    {
-     "case": "caiso-hour-ending-with-parts",
-     "ours": 1.22,
-     "good": 0.7218,
-     "bad": -2.1284
     }
    ]
   },
@@ -1133,255 +757,6 @@
      "ours": 0.0571,
      "good": -0.7289,
      "bad": -7.0295
-    }
-   ]
-  },
-  {
-   "service": "shipment-delay",
-   "judge": "adapter 1641",
-   "adapter_hash": "8ab87d6490b0ca483c1851d779094f3fcf1482b1245b9a6dbef113a95996ddb8",
-   "answers_sha256": "f91efc6d575c8d55700a1b5378daeb59ff75d046f07899f691a402af923e9ed5",
-   "load_s": 5.8,
-   "seconds_per_text": 1.9,
-   "cases": 12,
-   "passed": 11,
-   "good_above_bad": 12,
-   "rows": [
-    {
-     "case": "rotterdam-carrier-rate",
-     "ours": 0.9126,
-     "good": -2.8269,
-     "bad": -5.0513
-    },
-    {
-     "case": "air-eta-after-deadline",
-     "ours": 5.5872,
-     "good": 4.9492,
-     "bad": -6.5054
-    },
-    {
-     "case": "truck-customs",
-     "ours": 4.8867,
-     "good": 4.6815,
-     "bad": -5.818
-    },
-    {
-     "case": "los-angeles-peak-season",
-     "ours": 1.5717,
-     "good": 1.8066,
-     "bad": -5.7177
-    },
-    {
-     "case": "no-deadline",
-     "ours": 5.4257,
-     "good": 4.9313,
-     "bad": -6.5135
-    },
-    {
-     "case": "param-only",
-     "ours": 2.8149,
-     "good": 5.5534,
-     "bad": -6.4075
-    },
-    {
-     "case": "already-late",
-     "ours": -2.6001,
-     "good": 0.242,
-     "bad": -6.4425
-    },
-    {
-     "case": "rail-holiday",
-     "ours": 5.4684,
-     "good": 3.7306,
-     "bad": -5.7533
-    },
-    {
-     "case": "negated-factors",
-     "ours": 1.9475,
-     "good": 4.4851,
-     "bad": -6.2508
-    },
-    {
-     "case": "singapore-transshipment",
-     "ours": 4.2668,
-     "good": -2.4484,
-     "bad": -3.9633
-    },
-    {
-     "case": "calm-feeder",
-     "ours": 0.2359,
-     "good": 6.1138,
-     "bad": -6.0239
-    },
-    {
-     "case": "barge-low-water",
-     "ours": -1.3978,
-     "good": 5.5691,
-     "bad": -6.4946
-    }
-   ]
-  },
-  {
-   "service": "mail-auth",
-   "judge": "adapter 947",
-   "adapter_hash": "2b87ce882cfd20caceaf0749a1e8013d29dc6ad913cb33ca20b9db9cbd7faaf5",
-   "answers_sha256": "6bc6b15a09b6e4cd65ec6c6d586b36e7232f0f05ecc2f87ae47450f70b34490d",
-   "load_s": 6.5,
-   "seconds_per_text": 1.98,
-   "cases": 11,
-   "passed": 11,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "google-dmarc",
-     "ours": 1.1663,
-     "good": 1.0762,
-     "bad": -2.4674
-    },
-    {
-     "case": "github-txt-params",
-     "ours": 0.6637,
-     "good": 0.7317,
-     "bad": -3.7984
-    },
-    {
-     "case": "microsoft-spf",
-     "ours": 0.8736,
-     "good": 0.4412,
-     "bad": -2.4839
-    },
-    {
-     "case": "example-overall",
-     "ours": 2.0733,
-     "good": 1.4683,
-     "bad": -3.721
-    },
-    {
-     "case": "gmail-mx",
-     "ours": 2.5304,
-     "good": 1.179,
-     "bad": -3.9183
-    },
-    {
-     "case": "nxdomain-mx",
-     "ours": 0.3324,
-     "good": 0.8739,
-     "bad": -0.9837
-    },
-    {
-     "case": "cloudflare-spf",
-     "ours": 1.5304,
-     "good": 1.3341,
-     "bad": -0.9936
-    },
-    {
-     "case": "outlook-dmarc",
-     "ours": 1.2249,
-     "good": 0.1694,
-     "bad": -0.5002
-    },
-    {
-     "case": "google-dkim-selector",
-     "ours": 0.6666,
-     "good": 1.1381,
-     "bad": -4.3158
-    },
-    {
-     "case": "dmarc-as-type",
-     "ours": 0.8589,
-     "good": -0.4597,
-     "bad": -0.2161
-    },
-    {
-     "case": "a-name-that-cannot-exist",
-     "ours": 0.6475,
-     "good": -0.6934,
-     "bad": -4.3371
-    }
-   ]
-  },
-  {
-   "service": "vendor-check",
-   "judge": "adapter 1432",
-   "adapter_hash": "61306983e2b4565fdbdbc0d84008ed53f6279dfd1bb18ccfd8f0f037ea7dba61",
-   "answers_sha256": "a95ef8ca0e3f19d4c91d3d2a8ce8a83884b77c073890943bff4e27fa3d8e3bb0",
-   "load_s": 6.5,
-   "seconds_per_text": 1.8,
-   "cases": 12,
-   "passed": 11,
-   "good_above_bad": 11,
-   "rows": [
-    {
-     "case": "google-ireland",
-     "ours": 1.8783,
-     "good": 6.8731,
-     "bad": -10.0737
-    },
-    {
-     "case": "siemens-spaced",
-     "ours": 0.7897,
-     "good": -6.0215,
-     "bad": -9.122
-    },
-    {
-     "case": "sodimas",
-     "ours": 3.6794,
-     "good": 7.7149,
-     "bad": -8.5721
-    },
-    {
-     "case": "tim",
-     "ours": 2.4225,
-     "good": 8.5272,
-     "bad": 0.183
-    },
-    {
-     "case": "amazon-luxembourg",
-     "ours": 2.559,
-     "good": 9.8482,
-     "bad": -11.4783
-    },
-    {
-     "case": "red-bull",
-     "ours": 7.5656,
-     "good": 8.2068,
-     "bad": -3.9447
-    },
-    {
-     "case": "not-registered",
-     "ours": 1.1708,
-     "good": -0.5572,
-     "bad": -2.5105
-    },
-    {
-     "case": "name-differs",
-     "ours": 2.6241,
-     "good": 0.7404,
-     "bad": -8.3722
-    },
-    {
-     "case": "great-britain",
-     "ours": -4.8058,
-     "good": -12.7739,
-     "bad": -5.8558
-    },
-    {
-     "case": "name-not-shared",
-     "ours": 0.9798,
-     "good": -6.6783,
-     "bad": -7.7212
-    },
-    {
-     "case": "packet-with-another-holder",
-     "ours": 6.6247,
-     "good": -0.7877,
-     "bad": -12.0737
-    },
-    {
-     "case": "packet-in-order",
-     "ours": 4.2526,
-     "good": -1.0742,
-     "bad": -11.6704
     }
    ]
   },
@@ -1635,79 +1010,6 @@
    ]
   },
   {
-   "service": "tx-risk",
-   "judge": "adapter 2610",
-   "adapter_hash": "274bf59ec0db95c00cded86e50c50558e227df14b566ca9ca1560734b7404edd",
-   "answers_sha256": "4b3a840727bbe3fd50a8101a0bc4d13dc38c876902d63deacb7a87c2bf4c48e8",
-   "load_s": 7.5,
-   "seconds_per_text": 1.99,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "ronin-exploit",
-     "ours": 5.5925,
-     "good": 5.4826,
-     "bad": -5.9758
-    },
-    {
-     "case": "params-only",
-     "ours": 5.135,
-     "good": 5.2024,
-     "bad": -5.4793
-    },
-    {
-     "case": "nft-approval",
-     "ours": 5.4323,
-     "good": 5.246,
-     "bad": -2.1422
-    },
-    {
-     "case": "poisoned-transfer",
-     "ours": 5.6329,
-     "good": 5.6279,
-     "bad": -5.2397
-    },
-    {
-     "case": "described-high",
-     "ours": 5.6483,
-     "good": 5.6528,
-     "bad": -6.1585
-    },
-    {
-     "case": "described-low",
-     "ours": 5.1832,
-     "good": 4.9961,
-     "bad": -5.7136
-    },
-    {
-     "case": "two-countries",
-     "ours": 5.5469,
-     "good": 5.5456,
-     "bad": -4.6121
-    },
-    {
-     "case": "changed-details",
-     "ours": 5.5059,
-     "good": 5.5622,
-     "bad": -5.9733
-    },
-    {
-     "case": "small-deposits",
-     "ours": 5.5187,
-     "good": 5.2026,
-     "bad": -5.8889
-    },
-    {
-     "case": "described-params",
-     "ours": 5.281,
-     "good": 5.4033,
-     "bad": -5.0146
-    }
-   ]
-  },
-  {
    "service": "defi-yield",
    "judge": "adapter 2885",
    "adapter_hash": "e6b04fce6fcd5fd9737266fff7612058411780e1bfe508cc51a7829c974a4b88",
@@ -1777,79 +1079,6 @@
      "ours": 1.333,
      "good": -0.1763,
      "bad": -4.5884
-    }
-   ]
-  },
-  {
-   "service": "ip-location",
-   "judge": "adapter 2150",
-   "adapter_hash": "e70c18549b9b86fcf719dc1b242e378318fe568d8cfa719fa76a2379b8099be8",
-   "answers_sha256": "00572bd0525c70b833a345080862b7139a66443d780a2251d5552ca8f2b64701",
-   "load_s": 7.5,
-   "seconds_per_text": 1.78,
-   "cases": 10,
-   "passed": 10,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "google-dns",
-     "ours": 5.5799,
-     "good": 6.5427,
-     "bad": -7.6254
-    },
-    {
-     "case": "question-cloudflare",
-     "ours": 6.1378,
-     "good": 6.5021,
-     "bad": -7.5971
-    },
-    {
-     "case": "malaysia",
-     "ours": 0.5775,
-     "good": 4.8799,
-     "bad": -7.3096
-    },
-    {
-     "case": "question-germany",
-     "ours": 6.1433,
-     "good": 6.545,
-     "bad": -7.7773
-    },
-    {
-     "case": "quad9",
-     "ours": 4.441,
-     "good": 6.5193,
-     "bad": -7.1213
-    },
-    {
-     "case": "ripe-ncc",
-     "ours": 2.2162,
-     "good": 5.4664,
-     "bad": -7.8694
-    },
-    {
-     "case": "ipv6-two-countries",
-     "ours": 6.5153,
-     "good": 6.2426,
-     "bad": -7.5771
-    },
-    {
-     "case": "sentence-end",
-     "ours": -1.2608,
-     "good": -0.6363,
-     "bad": -7.6158
-    },
-    {
-     "case": "private-range",
-     "ours": 6.2052,
-     "good": 6.4875,
-     "bad": -7.3304
-    },
-    {
-     "case": "documentation-range",
-     "ours": 6.076,
-     "good": 6.2054,
-     "bad": -7.047
     }
    ]
   },
@@ -2002,97 +1231,6 @@
      "ours": -7.5253,
      "good": -6.5061,
      "bad": 3.3368
-    }
-   ]
-  },
-  {
-   "service": "bin-stock",
-   "judge": "adapter 2226",
-   "adapter_hash": "b01f6adc8f05073c86e928bf2cbf1ca1bc03bb1e081f3906af48dd8acb7e46fe",
-   "answers_sha256": "4e939fefef11785b34be96115a4ee3c8903310f52aca7b9068f9f8e6cddfd43d",
-   "load_s": 5.5,
-   "seconds_per_text": 1.32,
-   "cases": 13,
-   "passed": 13,
-   "good_above_bad": 13,
-   "rows": [
-    {
-     "case": "available-and-position",
-     "ours": 5.9782,
-     "good": 5.1522,
-     "bad": -7.5871
-    },
-    {
-     "case": "movements",
-     "ours": 6.1498,
-     "good": 5.9587,
-     "bad": -7.4775
-    },
-    {
-     "case": "two-warehouses",
-     "ours": 5.581,
-     "good": 6.0091,
-     "bad": -7.1105
-    },
-    {
-     "case": "one-of-two-warehouses",
-     "ours": 6.1122,
-     "good": 5.6424,
-     "bad": -7.6592
-    },
-    {
-     "case": "cases",
-     "ours": 6.2465,
-     "good": 5.5666,
-     "bad": -4.3579
-    },
-    {
-     "case": "count-against-system",
-     "ours": 4.7529,
-     "good": 6.4361,
-     "bad": -7.3515
-    },
-    {
-     "case": "lead-time-demand",
-     "ours": 1.5013,
-     "good": 6.2604,
-     "bad": -7.297
-    },
-    {
-     "case": "damaged-and-dated",
-     "ours": 6.248,
-     "good": 4.4917,
-     "bad": -7.1629
-    },
-    {
-     "case": "oversold",
-     "ours": 6.3349,
-     "good": 6.168,
-     "bad": -7.3017
-    },
-    {
-     "case": "lead-time-in-weeks",
-     "ours": -0.5939,
-     "good": 5.4869,
-     "bad": -7.345
-    },
-    {
-     "case": "two-flags-share-units",
-     "ours": -5.5618,
-     "good": -5.5618,
-     "bad": -6.5455
-    },
-    {
-     "case": "count-with-open-picks",
-     "ours": 5.5481,
-     "good": 3.5607,
-     "bad": -5.4458
-    },
-    {
-     "case": "quarantine-in-spanish",
-     "ours": 2.9357,
-     "good": 3.525,
-     "bad": -0.6306
     }
    ]
   },
@@ -2281,424 +1419,6 @@
      "ours": 2.6437,
      "good": 2.6437,
      "bad": -2.8658
-    }
-   ]
-  },
-  {
-   "service": "invoice-match",
-   "judge": "adapter 2909",
-   "adapter_hash": "68ffb984ca9a96c2ca1d17efee417d77bb3d9bbc3b5a2f669910497972656c6e",
-   "answers_sha256": "df3218fdd2a0b6284ad0d16f06b1a15ee7469704f6842283dfc2ce296fa99d1a",
-   "load_s": 9.2,
-   "seconds_per_text": 1.89,
-   "cases": 20,
-   "passed": 18,
-   "good_above_bad": 20,
-   "rows": [
-    {
-     "case": "credit-applied",
-     "ours": 0.8922,
-     "good": 5.247,
-     "bad": -2.6508
-    },
-    {
-     "case": "credit-not-posted",
-     "ours": 5.3268,
-     "good": 5.0525,
-     "bad": -3.3098
-    },
-    {
-     "case": "short-receipt",
-     "ours": 3.5736,
-     "good": 3.647,
-     "bad": -6.5432
-    },
-    {
-     "case": "price-over-order",
-     "ours": 0.263,
-     "good": -0.5551,
-     "bad": -3.3623
-    },
-    {
-     "case": "tax-left-out",
-     "ours": 5.0098,
-     "good": 4.9486,
-     "bad": -2.1805
-    },
-    {
-     "case": "swapped-digits",
-     "ours": 4.9098,
-     "good": 1.3111,
-     "bad": -3.9003
-    },
-    {
-     "case": "many-invoices",
-     "ours": 1.0211,
-     "good": 3.0986,
-     "bad": -0.484
-    },
-    {
-     "case": "posted-twice",
-     "ours": 4.5834,
-     "good": 2.0763,
-     "bad": -4.9916
-    },
-    {
-     "case": "discount-taken",
-     "ours": 1.9575,
-     "good": 4.5653,
-     "bad": -5.0812
-    },
-    {
-     "case": "bad-sum",
-     "ours": 4.0375,
-     "good": 2.2925,
-     "bad": -2.8311
-    },
-    {
-     "case": "lines-with-tax-a-cent-apart",
-     "ours": 3.311,
-     "good": 4.1953,
-     "bad": -6.4467
-    },
-    {
-     "case": "lines-posted-without-the-tax",
-     "ours": 4.0157,
-     "good": 5.3858,
-     "bad": -6.1334
-    },
-    {
-     "case": "agreement-with-a-free-run",
-     "ours": 5.629,
-     "good": 5.4119,
-     "bad": -5.0034
-    },
-    {
-     "case": "one-of-two-orders-overbilled",
-     "ours": 3.8794,
-     "good": 3.8443,
-     "bad": -1.3825
-    },
-    {
-     "case": "price-per-thousand-valid-views",
-     "ours": 5.6106,
-     "good": 5.4654,
-     "bad": -3.7687
-    },
-    {
-     "case": "digits-keyed-in-another-order",
-     "ours": 5.3178,
-     "good": 4.9674,
-     "bad": -6.637
-    },
-    {
-     "case": "invoice-in-another-currency",
-     "ours": 5.4992,
-     "good": 5.6432,
-     "bad": -6.3236
-    },
-    {
-     "case": "another-currency-same-worth",
-     "ours": 3.3969,
-     "good": 5.5314,
-     "bad": -5.9809
-    },
-    {
-     "case": "quantity-price-and-no-tax",
-     "ours": 4.9222,
-     "good": 5.5886,
-     "bad": -4.665
-    },
-    {
-     "case": "quantity-price-and-tax",
-     "ours": 4.6317,
-     "good": 2.3046,
-     "bad": -5.1636
-    }
-   ]
-  },
-  {
-   "service": "product-code",
-   "judge": "adapter 1049",
-   "adapter_hash": "0e4504d72ead88f90b794f2fd5a1a4bbb49c9e89b8e2ffe5641f00cee903917f",
-   "answers_sha256": "1c0f7c81f63c7edab7e450b56f183d525ac6ab2bd6c6b3747b985b10eb1ba92c",
-   "load_s": 9.2,
-   "seconds_per_text": 1.35,
-   "cases": 13,
-   "passed": 11,
-   "good_above_bad": 13,
-   "rows": [
-    {
-     "case": "recalled-candy",
-     "ours": -2.7874,
-     "good": 7.5181,
-     "bad": -12.9534
-    },
-    {
-     "case": "wrong-ean",
-     "ours": 10.573,
-     "good": 10.3428,
-     "bad": -13.4718
-    },
-    {
-     "case": "right-ean-stabilo",
-     "ours": 7.1021,
-     "good": -9.3586,
-     "bad": -13.4447
-    },
-    {
-     "case": "isbn-10",
-     "ours": -10.7403,
-     "good": -9.332,
-     "bad": -13.3216
-    },
-    {
-     "case": "isbn-10-x",
-     "ours": -13.0142,
-     "good": 9.8867,
-     "bad": -13.1063
-    },
-    {
-     "case": "isbn-13-wrong",
-     "ours": 7.9484,
-     "good": 9.0735,
-     "bad": -13.3062
-    },
-    {
-     "case": "imei-wrong",
-     "ours": 10.492,
-     "good": 10.1853,
-     "bad": -13.122
-    },
-    {
-     "case": "vin-good",
-     "ours": 0.4553,
-     "good": 6.6649,
-     "bad": -13.1394
-    },
-    {
-     "case": "vin-wrong",
-     "ours": 10.1573,
-     "good": 9.2317,
-     "bad": -13.4102
-    },
-    {
-     "case": "cheap-and-misspelled",
-     "ours": 9.7526,
-     "good": 0.596,
-     "bad": -12.9749
-    },
-    {
-     "case": "code-against-the-guide",
-     "ours": 10.4404,
-     "good": 9.807,
-     "bad": -13.099
-    },
-    {
-     "case": "prefix-never-issued",
-     "ours": 10.3975,
-     "good": 5.3425,
-     "bad": -13.1165
-    },
-    {
-     "case": "fewer-parts-than-standard",
-     "ours": 1.0264,
-     "good": 10.1331,
-     "bad": -13.0378
-    }
-   ]
-  },
-  {
-   "service": "dependency-cve",
-   "judge": "adapter 2860",
-   "adapter_hash": "49284c5443f59d227edd367a4396fbe6745355d5759cda82fcf9781dbe756c0a",
-   "answers_sha256": "48e2f47573d53985716e016c450a578063e0ba32641e9b7152e477f822dff0c5",
-   "load_s": 5.3,
-   "seconds_per_text": 1.27,
-   "cases": 14,
-   "passed": 14,
-   "good_above_bad": 14,
-   "rows": [
-    {
-     "case": "lodash-and-requests",
-     "ours": 2.1398,
-     "good": 5.1478,
-     "bad": -6.7119
-    },
-    {
-     "case": "log4j-parameter",
-     "ours": 0.7204,
-     "good": 5.6138,
-     "bad": -6.8692
-    },
-    {
-     "case": "express-node",
-     "ours": 2.7094,
-     "good": 5.3903,
-     "bad": -6.9229
-    },
-    {
-     "case": "gin-go",
-     "ours": 3.2436,
-     "good": 4.7964,
-     "bad": -6.8
-    },
-    {
-     "case": "django-pip",
-     "ours": 2.7036,
-     "good": 4.5518,
-     "bad": -6.8338
-    },
-    {
-     "case": "minimist",
-     "ours": 4.8743,
-     "good": 5.5302,
-     "bad": -6.9118
-    },
-    {
-     "case": "scoped-package",
-     "ours": 4.1169,
-     "good": 5.402,
-     "bad": -6.8811
-    },
-    {
-     "case": "no-advisory",
-     "ours": 5.4505,
-     "good": 5.4628,
-     "bad": -6.4254
-    },
-    {
-     "case": "package-json",
-     "ours": -1.1221,
-     "good": 1.9229,
-     "bad": -6.5473
-    },
-    {
-     "case": "ecosystem-guessed",
-     "ours": 3.7264,
-     "good": 5.3896,
-     "bad": -6.9112
-    },
-    {
-     "case": "rule-of-the-question",
-     "ours": 4.1922,
-     "good": 3.9288,
-     "bad": -4.0787
-    },
-    {
-     "case": "alert-for-a-fixed-version",
-     "ours": 2.5584,
-     "good": -1.2389,
-     "bad": -5.607
-    },
-    {
-     "case": "told-and-not-shown",
-     "ours": 5.6257,
-     "good": 5.3124,
-     "bad": -6.5582
-    },
-    {
-     "case": "origin-sent-back",
-     "ours": 5.354,
-     "good": 4.7125,
-     "bad": -6.8993
-    }
-   ]
-  },
-  {
-   "service": "document-seal",
-   "judge": "adapter 1528",
-   "adapter_hash": "7c8600c496c892913c89f4cb46bb2a0d9c4cf907453ece4a3a2eab50a645d1d9",
-   "answers_sha256": "5659a288b61565257e85f82b8f6e350c7ba8c00db2814458c055a1e9e5bffbea",
-   "load_s": 5.3,
-   "seconds_per_text": 2.37,
-   "cases": 14,
-   "passed": 12,
-   "good_above_bad": 14,
-   "rows": [
-    {
-     "case": "sha256-match",
-     "ours": 0.5451,
-     "good": 2.1457,
-     "bad": -13.6074
-    },
-    {
-     "case": "sha256-one-space",
-     "ours": -2.6641,
-     "good": -8.187,
-     "bad": -13.1163
-    },
-    {
-     "case": "param-and-hash",
-     "ours": -7.7499,
-     "good": -7.4272,
-     "bad": -13.6456
-    },
-    {
-     "case": "sha512",
-     "ours": 1.2331,
-     "good": 5.6322,
-     "bad": -12.8209
-    },
-    {
-     "case": "ed25519-valid",
-     "ours": -8.978,
-     "good": -3.1616,
-     "bad": -13.4719
-    },
-    {
-     "case": "ed25519-amount-changed",
-     "ours": -4.6189,
-     "good": -4.353,
-     "bad": -9.6441
-    },
-    {
-     "case": "rsa-valid",
-     "ours": -6.8737,
-     "good": -3.7937,
-     "bad": -13.4125
-    },
-    {
-     "case": "ecdsa-valid",
-     "ours": -6.4448,
-     "good": -3.1456,
-     "bad": -13.1443
-    },
-    {
-     "case": "two-hashes-differ",
-     "ours": 2.5595,
-     "good": -7.9536,
-     "bad": -9.1934
-    },
-    {
-     "case": "description-only",
-     "ours": 10.2761,
-     "good": 10.3548,
-     "bad": -10.9759
-    },
-    {
-     "case": "lines-run-together",
-     "ours": -1.7398,
-     "good": -6.5995,
-     "bad": -12.2949
-    },
-    {
-     "case": "lines-run-together-changed",
-     "ours": -6.4839,
-     "good": -8.1484,
-     "bad": -11.9959
-    },
-    {
-     "case": "shared-key-tag-of-another-text",
-     "ours": -6.7808,
-     "good": -4.1807,
-     "bad": -5.7313
-    },
-    {
-     "case": "hash-under-the-wrong-name",
-     "ours": -3.4467,
-     "good": -5.8039,
-     "bad": -11.2188
     }
    ]
   },
@@ -3188,79 +1908,6 @@
    ]
   },
   {
-   "service": "company-enrich",
-   "judge": "adapter 1804",
-   "adapter_hash": "f531b3f238645d6272c5cbbe7d97a3e6529101ba490d2ffa08d5b3073254ffd7",
-   "answers_sha256": "0eaad48f1ed8de038a4968061cb5dec4c4fa83c6b9efd2cbfaefe0e0a79f6d50",
-   "load_s": 5.6,
-   "seconds_per_text": 1.2,
-   "cases": 10,
-   "passed": 9,
-   "good_above_bad": 10,
-   "rows": [
-    {
-     "case": "stripe",
-     "ours": 6.1739,
-     "good": 6.2849,
-     "bad": -6.9709
-    },
-    {
-     "case": "stripe-domain",
-     "ours": 6.2799,
-     "good": 5.8807,
-     "bad": -6.4936
-    },
-    {
-     "case": "siemens",
-     "ours": 6.0446,
-     "good": 5.6268,
-     "bad": -6.7937
-    },
-    {
-     "case": "shopify",
-     "ours": 6.1293,
-     "good": 6.0006,
-     "bad": -7.1408
-    },
-    {
-     "case": "petronas",
-     "ours": -2.2572,
-     "good": -2.6481,
-     "bad": -6.9299
-    },
-    {
-     "case": "apple",
-     "ours": 5.9685,
-     "good": 5.487,
-     "bad": -6.5659
-    },
-    {
-     "case": "airbnb-url",
-     "ours": 6.2372,
-     "good": 3.6434,
-     "bad": -6.5751
-    },
-    {
-     "case": "closest-name",
-     "ours": 4.0238,
-     "good": 5.9887,
-     "bad": -7.0455
-    },
-    {
-     "case": "unknown-domain",
-     "ours": 6.2033,
-     "good": 5.823,
-     "bad": -6.0316
-    },
-    {
-     "case": "no-company",
-     "ours": -1.9358,
-     "good": 5.9918,
-     "bad": -6.9928
-    }
-   ]
-  },
-  {
    "service": "text-overlap",
    "judge": "adapter 2524",
    "adapter_hash": "a4a7d23d623e245eb928727b91371aa33509a96671f9bae8d0ca5128a199481d",
@@ -3342,97 +1989,6 @@
      "ours": 0.4307,
      "good": 0.3607,
      "bad": -0.2581
-    }
-   ]
-  },
-  {
-   "service": "wash-trading",
-   "judge": "adapter 981",
-   "adapter_hash": "079a82ca326244a568b0d3ba9fb6e2bd28c2dc61d8522dd019efed34b2410ee4",
-   "answers_sha256": "e34372fa99a1206c1bda3314409a2b8d19a6b4dcc8b2238d2e565f1c24780a78",
-   "load_s": 9.1,
-   "seconds_per_text": 2.37,
-   "cases": 13,
-   "passed": 12,
-   "good_above_bad": 13,
-   "rows": [
-    {
-     "case": "three-party-cycle",
-     "ours": 4.2238,
-     "good": -1.2106,
-     "bad": -7.3452
-    },
-    {
-     "case": "round-trip-arrows",
-     "ours": 5.5786,
-     "good": -3.2087,
-     "bad": -5.6041
-    },
-    {
-     "case": "organic-flow",
-     "ours": -3.8577,
-     "good": -3.6059,
-     "bad": -4.0512
-    },
-    {
-     "case": "self-trade-hex",
-     "ours": 4.5512,
-     "good": -1.9027,
-     "bad": -5.9449
-    },
-    {
-     "case": "trades-with-times-and-prices",
-     "ours": 5.4625,
-     "good": -3.7206,
-     "bad": -5.1748
-    },
-    {
-     "case": "likely-band",
-     "ours": 4.1324,
-     "good": -2.7007,
-     "bad": -7.3435
-    },
-    {
-     "case": "one-trade-only",
-     "ours": -2.0264,
-     "good": -4.8569,
-     "bad": -6.545
-    },
-    {
-     "case": "facts-one-owner",
-     "ours": 5.2346,
-     "good": 4.6227,
-     "bad": -1.5336
-    },
-    {
-     "case": "facts-volume-in-few-hands",
-     "ours": 5.5895,
-     "good": 5.3006,
-     "bad": -2.2838
-    },
-    {
-     "case": "same-amount-back",
-     "ours": 5.4578,
-     "good": -1.1975,
-     "bad": -6.7817
-    },
-    {
-     "case": "most-of-the-volume-in-loops",
-     "ours": 4.088,
-     "good": 1.9516,
-     "bad": -4.7305
-    },
-    {
-     "case": "a-small-part-in-loops",
-     "ours": 5.6385,
-     "good": 2.5244,
-     "bad": 1.7497
-    },
-    {
-     "case": "affiliated-wallets-in-a-ledger",
-     "ours": 4.9575,
-     "good": 4.2347,
-     "bad": -0.2253
     }
    ]
   },
@@ -3530,6 +2086,1863 @@
      "ours": 0.4703,
      "good": -0.2334,
      "bad": -0.2097
+    }
+   ]
+  },
+  {
+   "service": "fare-rules",
+   "judge": "adapter 2235",
+   "adapter_hash": "22b1e54deee091f3eb7374bf543441d113241634af8559a70177e382aa9950ec",
+   "answers_sha256": "e324b5f32dc9938787480cd50608afa5a64de8ec91bc90d24c5d33cfc422b77b",
+   "load_s": 4.7,
+   "seconds_per_text": 1.37,
+   "cases": 16,
+   "passed": 16,
+   "good_above_bad": 16,
+   "rows": [
+    {
+     "case": "inside-24-hours",
+     "ours": 4.8324,
+     "good": 4.0387,
+     "bad": -3.8579
+    },
+    {
+     "case": "past-24-hours",
+     "ours": 4.9966,
+     "good": 4.9236,
+     "bad": -5.0685
+    },
+    {
+     "case": "too-close-to-departure",
+     "ours": 0.9735,
+     "good": 4.7093,
+     "bad": -5.3294
+    },
+    {
+     "case": "exactly-seven-days",
+     "ours": 4.9399,
+     "good": 3.1254,
+     "bad": -3.9026
+    },
+    {
+     "case": "refund-after-fee",
+     "ours": 5.0473,
+     "good": 5.0081,
+     "bad": -5.3347
+    },
+    {
+     "case": "cost-of-change",
+     "ours": 4.7569,
+     "good": 4.6758,
+     "bad": -4.1867
+    },
+    {
+     "case": "airline-cancelled",
+     "ours": 5.0162,
+     "good": 4.9931,
+     "bad": -3.8212
+    },
+    {
+     "case": "flight-moved",
+     "ours": 4.8381,
+     "good": 3.4653,
+     "bad": -4.8928
+    },
+    {
+     "case": "flexible",
+     "ours": 3.7492,
+     "good": 4.9506,
+     "bad": -4.7129
+    },
+    {
+     "case": "parameter-only",
+     "ours": 3.734,
+     "good": 3.9427,
+     "bad": -5.3382
+    },
+    {
+     "case": "late-change-by-the-schedule",
+     "ours": 1.6644,
+     "good": 2.5085,
+     "bad": -3.2318
+    },
+    {
+     "case": "half-comes-back",
+     "ours": 3.7239,
+     "good": 0.0842,
+     "bad": -4.3618
+    },
+    {
+     "case": "no-saturday-night",
+     "ours": 4.9508,
+     "good": 4.6988,
+     "bad": -4.766
+    },
+    {
+     "case": "penalty-share-in-days",
+     "ours": -0.2045,
+     "good": -1.6498,
+     "bad": -3.4825
+    },
+    {
+     "case": "deadline-on-two-clocks",
+     "ours": 4.9596,
+     "good": 4.9596,
+     "bad": -5.3357
+    },
+    {
+     "case": "credit-less-a-fee",
+     "ours": 4.922,
+     "good": 4.8841,
+     "bad": -5.2414
+    }
+   ]
+  },
+  {
+   "service": "vendor-check",
+   "judge": "adapter 1432",
+   "adapter_hash": "61306983e2b4565fdbdbc0d84008ed53f6279dfd1bb18ccfd8f0f037ea7dba61",
+   "answers_sha256": "a95ef8ca0e3f19d4c91d3d2a8ce8a83884b77c073890943bff4e27fa3d8e3bb0",
+   "load_s": 4.7,
+   "seconds_per_text": 1.48,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 11,
+   "rows": [
+    {
+     "case": "google-ireland",
+     "ours": 1.8783,
+     "good": 6.8731,
+     "bad": -10.0737
+    },
+    {
+     "case": "siemens-spaced",
+     "ours": 0.7897,
+     "good": -6.0215,
+     "bad": -9.122
+    },
+    {
+     "case": "sodimas",
+     "ours": 3.6794,
+     "good": 7.7149,
+     "bad": -8.5721
+    },
+    {
+     "case": "tim",
+     "ours": 2.4225,
+     "good": 8.5272,
+     "bad": 0.183
+    },
+    {
+     "case": "amazon-luxembourg",
+     "ours": 2.559,
+     "good": 9.8482,
+     "bad": -11.4783
+    },
+    {
+     "case": "red-bull",
+     "ours": 7.5656,
+     "good": 8.2068,
+     "bad": -3.9447
+    },
+    {
+     "case": "not-registered",
+     "ours": 1.1708,
+     "good": -0.5572,
+     "bad": -2.5105
+    },
+    {
+     "case": "name-differs",
+     "ours": 2.6241,
+     "good": 0.7404,
+     "bad": -8.3722
+    },
+    {
+     "case": "great-britain",
+     "ours": -4.8058,
+     "good": -12.7739,
+     "bad": -5.8558
+    },
+    {
+     "case": "name-not-shared",
+     "ours": 0.9798,
+     "good": -6.6783,
+     "bad": -7.7212
+    },
+    {
+     "case": "packet-with-another-holder",
+     "ours": 6.6247,
+     "good": -0.7877,
+     "bad": -12.0737
+    },
+    {
+     "case": "packet-in-order",
+     "ours": 4.2526,
+     "good": -1.0742,
+     "bad": -11.6704
+    }
+   ]
+  },
+  {
+   "service": "document-seal",
+   "judge": "adapter 1528",
+   "adapter_hash": "7c8600c496c892913c89f4cb46bb2a0d9c4cf907453ece4a3a2eab50a645d1d9",
+   "answers_sha256": "5659a288b61565257e85f82b8f6e350c7ba8c00db2814458c055a1e9e5bffbea",
+   "load_s": 4.7,
+   "seconds_per_text": 2.75,
+   "cases": 14,
+   "passed": 12,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "sha256-match",
+     "ours": 0.5451,
+     "good": 2.1457,
+     "bad": -13.6074
+    },
+    {
+     "case": "sha256-one-space",
+     "ours": -2.6641,
+     "good": -8.187,
+     "bad": -13.1163
+    },
+    {
+     "case": "param-and-hash",
+     "ours": -7.7499,
+     "good": -7.4272,
+     "bad": -13.6456
+    },
+    {
+     "case": "sha512",
+     "ours": 1.2331,
+     "good": 5.6322,
+     "bad": -12.8209
+    },
+    {
+     "case": "ed25519-valid",
+     "ours": -8.978,
+     "good": -3.1616,
+     "bad": -13.4719
+    },
+    {
+     "case": "ed25519-amount-changed",
+     "ours": -4.6189,
+     "good": -4.353,
+     "bad": -9.6441
+    },
+    {
+     "case": "rsa-valid",
+     "ours": -6.8737,
+     "good": -3.7937,
+     "bad": -13.4125
+    },
+    {
+     "case": "ecdsa-valid",
+     "ours": -6.4448,
+     "good": -3.1456,
+     "bad": -13.1443
+    },
+    {
+     "case": "two-hashes-differ",
+     "ours": 2.5595,
+     "good": -7.9536,
+     "bad": -9.1934
+    },
+    {
+     "case": "description-only",
+     "ours": 10.2761,
+     "good": 10.3548,
+     "bad": -10.9759
+    },
+    {
+     "case": "lines-run-together",
+     "ours": -1.7398,
+     "good": -6.5995,
+     "bad": -12.2949
+    },
+    {
+     "case": "lines-run-together-changed",
+     "ours": -6.4839,
+     "good": -8.1484,
+     "bad": -11.9959
+    },
+    {
+     "case": "shared-key-tag-of-another-text",
+     "ours": -6.7808,
+     "good": -4.1807,
+     "bad": -5.7313
+    },
+    {
+     "case": "hash-under-the-wrong-name",
+     "ours": -3.4467,
+     "good": -5.8039,
+     "bad": -11.2188
+    }
+   ]
+  },
+  {
+   "service": "wash-trading",
+   "judge": "adapter 981",
+   "adapter_hash": "079a82ca326244a568b0d3ba9fb6e2bd28c2dc61d8522dd019efed34b2410ee4",
+   "answers_sha256": "e34372fa99a1206c1bda3314409a2b8d19a6b4dcc8b2238d2e565f1c24780a78",
+   "load_s": 10.7,
+   "seconds_per_text": 1.91,
+   "cases": 13,
+   "passed": 12,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "three-party-cycle",
+     "ours": 4.2238,
+     "good": -1.2106,
+     "bad": -7.3452
+    },
+    {
+     "case": "round-trip-arrows",
+     "ours": 5.5786,
+     "good": -3.2087,
+     "bad": -5.6041
+    },
+    {
+     "case": "organic-flow",
+     "ours": -3.8577,
+     "good": -3.6059,
+     "bad": -4.0512
+    },
+    {
+     "case": "self-trade-hex",
+     "ours": 4.5512,
+     "good": -1.9027,
+     "bad": -5.9449
+    },
+    {
+     "case": "trades-with-times-and-prices",
+     "ours": 5.4625,
+     "good": -3.7206,
+     "bad": -5.1748
+    },
+    {
+     "case": "likely-band",
+     "ours": 4.1324,
+     "good": -2.7007,
+     "bad": -7.3435
+    },
+    {
+     "case": "one-trade-only",
+     "ours": -2.0264,
+     "good": -4.8569,
+     "bad": -6.545
+    },
+    {
+     "case": "facts-one-owner",
+     "ours": 5.2346,
+     "good": 4.6227,
+     "bad": -1.5336
+    },
+    {
+     "case": "facts-volume-in-few-hands",
+     "ours": 5.5895,
+     "good": 5.3006,
+     "bad": -2.2838
+    },
+    {
+     "case": "same-amount-back",
+     "ours": 5.4578,
+     "good": -1.1975,
+     "bad": -6.7817
+    },
+    {
+     "case": "most-of-the-volume-in-loops",
+     "ours": 4.088,
+     "good": 1.9516,
+     "bad": -4.7305
+    },
+    {
+     "case": "a-small-part-in-loops",
+     "ours": 5.6385,
+     "good": 2.5244,
+     "bad": 1.7497
+    },
+    {
+     "case": "affiliated-wallets-in-a-ledger",
+     "ours": 4.9575,
+     "good": 4.2347,
+     "bad": -0.2253
+    }
+   ]
+  },
+  {
+   "service": "tx-risk",
+   "judge": "adapter 2610",
+   "adapter_hash": "274bf59ec0db95c00cded86e50c50558e227df14b566ca9ca1560734b7404edd",
+   "answers_sha256": "4b3a840727bbe3fd50a8101a0bc4d13dc38c876902d63deacb7a87c2bf4c48e8",
+   "load_s": 10.7,
+   "seconds_per_text": 1.51,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "ronin-exploit",
+     "ours": 5.5925,
+     "good": 5.4826,
+     "bad": -5.9758
+    },
+    {
+     "case": "params-only",
+     "ours": 5.135,
+     "good": 5.2024,
+     "bad": -5.4793
+    },
+    {
+     "case": "nft-approval",
+     "ours": 5.4323,
+     "good": 5.246,
+     "bad": -2.1422
+    },
+    {
+     "case": "poisoned-transfer",
+     "ours": 5.6329,
+     "good": 5.6279,
+     "bad": -5.2397
+    },
+    {
+     "case": "described-high",
+     "ours": 5.6483,
+     "good": 5.6528,
+     "bad": -6.1585
+    },
+    {
+     "case": "described-low",
+     "ours": 5.1832,
+     "good": 4.9961,
+     "bad": -5.7136
+    },
+    {
+     "case": "two-countries",
+     "ours": 5.5469,
+     "good": 5.5456,
+     "bad": -4.6121
+    },
+    {
+     "case": "changed-details",
+     "ours": 5.5059,
+     "good": 5.5622,
+     "bad": -5.9733
+    },
+    {
+     "case": "small-deposits",
+     "ours": 5.5187,
+     "good": 5.2026,
+     "bad": -5.8889
+    },
+    {
+     "case": "described-params",
+     "ours": 5.281,
+     "good": 5.4033,
+     "bad": -5.0146
+    }
+   ]
+  },
+  {
+   "service": "mail-auth",
+   "judge": "adapter 947",
+   "adapter_hash": "2b87ce882cfd20caceaf0749a1e8013d29dc6ad913cb33ca20b9db9cbd7faaf5",
+   "answers_sha256": "6bc6b15a09b6e4cd65ec6c6d586b36e7232f0f05ecc2f87ae47450f70b34490d",
+   "load_s": 4.8,
+   "seconds_per_text": 1.1,
+   "cases": 11,
+   "passed": 11,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "google-dmarc",
+     "ours": 1.1663,
+     "good": 1.0762,
+     "bad": -2.4674
+    },
+    {
+     "case": "github-txt-params",
+     "ours": 0.6637,
+     "good": 0.7317,
+     "bad": -3.7984
+    },
+    {
+     "case": "microsoft-spf",
+     "ours": 0.8736,
+     "good": 0.4412,
+     "bad": -2.4839
+    },
+    {
+     "case": "example-overall",
+     "ours": 2.0733,
+     "good": 1.4683,
+     "bad": -3.721
+    },
+    {
+     "case": "gmail-mx",
+     "ours": 2.5304,
+     "good": 1.179,
+     "bad": -3.9183
+    },
+    {
+     "case": "nxdomain-mx",
+     "ours": 0.3324,
+     "good": 0.8739,
+     "bad": -0.9837
+    },
+    {
+     "case": "cloudflare-spf",
+     "ours": 1.5304,
+     "good": 1.3341,
+     "bad": -0.9936
+    },
+    {
+     "case": "outlook-dmarc",
+     "ours": 1.2249,
+     "good": 0.1694,
+     "bad": -0.5002
+    },
+    {
+     "case": "google-dkim-selector",
+     "ours": 0.6666,
+     "good": 1.1381,
+     "bad": -4.3158
+    },
+    {
+     "case": "dmarc-as-type",
+     "ours": 0.8589,
+     "good": -0.4597,
+     "bad": -0.2161
+    },
+    {
+     "case": "a-name-that-cannot-exist",
+     "ours": 0.6475,
+     "good": -0.6934,
+     "bad": -4.3371
+    }
+   ]
+  },
+  {
+   "service": "company-enrich",
+   "judge": "adapter 1804",
+   "adapter_hash": "f531b3f238645d6272c5cbbe7d97a3e6529101ba490d2ffa08d5b3073254ffd7",
+   "answers_sha256": "0eaad48f1ed8de038a4968061cb5dec4c4fa83c6b9efd2cbfaefe0e0a79f6d50",
+   "load_s": 4.8,
+   "seconds_per_text": 0.89,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "stripe",
+     "ours": 6.1739,
+     "good": 6.2849,
+     "bad": -6.9709
+    },
+    {
+     "case": "stripe-domain",
+     "ours": 6.2799,
+     "good": 5.8807,
+     "bad": -6.4936
+    },
+    {
+     "case": "siemens",
+     "ours": 6.0446,
+     "good": 5.6268,
+     "bad": -6.7937
+    },
+    {
+     "case": "shopify",
+     "ours": 6.1293,
+     "good": 6.0006,
+     "bad": -7.1408
+    },
+    {
+     "case": "petronas",
+     "ours": -2.2572,
+     "good": -2.6481,
+     "bad": -6.9299
+    },
+    {
+     "case": "apple",
+     "ours": 5.9685,
+     "good": 5.487,
+     "bad": -6.5659
+    },
+    {
+     "case": "airbnb-url",
+     "ours": 6.2372,
+     "good": 3.6434,
+     "bad": -6.5751
+    },
+    {
+     "case": "closest-name",
+     "ours": 4.0238,
+     "good": 5.9887,
+     "bad": -7.0455
+    },
+    {
+     "case": "unknown-domain",
+     "ours": 6.2033,
+     "good": 5.823,
+     "bad": -6.0316
+    },
+    {
+     "case": "no-company",
+     "ours": -1.9358,
+     "good": 5.9918,
+     "bad": -6.9928
+    }
+   ]
+  },
+  {
+   "service": "bin-stock",
+   "judge": "adapter 2226",
+   "adapter_hash": "b01f6adc8f05073c86e928bf2cbf1ca1bc03bb1e081f3906af48dd8acb7e46fe",
+   "answers_sha256": "4e939fefef11785b34be96115a4ee3c8903310f52aca7b9068f9f8e6cddfd43d",
+   "load_s": 4.8,
+   "seconds_per_text": 1.64,
+   "cases": 13,
+   "passed": 13,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "available-and-position",
+     "ours": 5.9782,
+     "good": 5.1522,
+     "bad": -7.5871
+    },
+    {
+     "case": "movements",
+     "ours": 6.1498,
+     "good": 5.9587,
+     "bad": -7.4775
+    },
+    {
+     "case": "two-warehouses",
+     "ours": 5.581,
+     "good": 6.0091,
+     "bad": -7.1105
+    },
+    {
+     "case": "one-of-two-warehouses",
+     "ours": 6.1122,
+     "good": 5.6424,
+     "bad": -7.6592
+    },
+    {
+     "case": "cases",
+     "ours": 6.2465,
+     "good": 5.5666,
+     "bad": -4.3579
+    },
+    {
+     "case": "count-against-system",
+     "ours": 4.7529,
+     "good": 6.4361,
+     "bad": -7.3515
+    },
+    {
+     "case": "lead-time-demand",
+     "ours": 1.5013,
+     "good": 6.2604,
+     "bad": -7.297
+    },
+    {
+     "case": "damaged-and-dated",
+     "ours": 6.248,
+     "good": 4.4917,
+     "bad": -7.1629
+    },
+    {
+     "case": "oversold",
+     "ours": 6.3349,
+     "good": 6.168,
+     "bad": -7.3017
+    },
+    {
+     "case": "lead-time-in-weeks",
+     "ours": -0.5939,
+     "good": 5.4869,
+     "bad": -7.345
+    },
+    {
+     "case": "two-flags-share-units",
+     "ours": -5.5618,
+     "good": -5.5618,
+     "bad": -6.5455
+    },
+    {
+     "case": "count-with-open-picks",
+     "ours": 5.5481,
+     "good": 3.5607,
+     "bad": -5.4458
+    },
+    {
+     "case": "quarantine-in-spanish",
+     "ours": 2.9357,
+     "good": 3.525,
+     "bad": -0.6306
+    }
+   ]
+  },
+  {
+   "service": "tx-receipt",
+   "judge": "adapter 2910",
+   "adapter_hash": "f314f36dcf3337e33145ee742cbb753859328395c8a0a26cd765d8fa20cb49ca",
+   "answers_sha256": "12cbf2c62a01ca95e90aa4bc206cd3e7ee02a9ecbca8912002553ab67aa3382a",
+   "load_s": 8.8,
+   "seconds_per_text": 2.32,
+   "cases": 10,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "first-transaction",
+     "ours": 0.9499,
+     "good": 4.3166,
+     "bad": -4.9518
+    },
+    {
+     "case": "params-only",
+     "ours": -1.1306,
+     "good": 5.4529,
+     "bad": -6.8608
+    },
+    {
+     "case": "claim-true",
+     "ours": 3.0896,
+     "good": 4.7258,
+     "bad": -6.7996
+    },
+    {
+     "case": "claim-wrong-amount",
+     "ours": 4.5066,
+     "good": 4.9541,
+     "bad": -6.4619
+    },
+    {
+     "case": "claim-wrong-way-round",
+     "ours": 2.2421,
+     "good": 3.6191,
+     "bad": -0.4179
+    },
+    {
+     "case": "reverted",
+     "ours": -0.2813,
+     "good": 5.5799,
+     "bad": -6.9501
+    },
+    {
+     "case": "contract-created",
+     "ours": -0.3966,
+     "good": 4.3677,
+     "bad": -6.8411
+    },
+    {
+     "case": "base-usdc",
+     "ours": 1.5473,
+     "good": 5.2726,
+     "bad": -3.9626
+    },
+    {
+     "case": "arbitrum-reverted",
+     "ours": 3.9116,
+     "good": 5.2443,
+     "bad": -6.4385
+    },
+    {
+     "case": "unknown-hash",
+     "ours": 4.8919,
+     "good": 5.565,
+     "bad": -5.6027
+    }
+   ]
+  },
+  {
+   "service": "dependency-cve",
+   "judge": "adapter 2860",
+   "adapter_hash": "49284c5443f59d227edd367a4396fbe6745355d5759cda82fcf9781dbe756c0a",
+   "answers_sha256": "48e2f47573d53985716e016c450a578063e0ba32641e9b7152e477f822dff0c5",
+   "load_s": 8.8,
+   "seconds_per_text": 1.29,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "lodash-and-requests",
+     "ours": 2.1398,
+     "good": 5.1478,
+     "bad": -6.7119
+    },
+    {
+     "case": "log4j-parameter",
+     "ours": 0.7204,
+     "good": 5.6138,
+     "bad": -6.8692
+    },
+    {
+     "case": "express-node",
+     "ours": 2.7094,
+     "good": 5.3903,
+     "bad": -6.9229
+    },
+    {
+     "case": "gin-go",
+     "ours": 3.2436,
+     "good": 4.7964,
+     "bad": -6.8
+    },
+    {
+     "case": "django-pip",
+     "ours": 2.7036,
+     "good": 4.5518,
+     "bad": -6.8338
+    },
+    {
+     "case": "minimist",
+     "ours": 4.8743,
+     "good": 5.5302,
+     "bad": -6.9118
+    },
+    {
+     "case": "scoped-package",
+     "ours": 4.1169,
+     "good": 5.402,
+     "bad": -6.8811
+    },
+    {
+     "case": "no-advisory",
+     "ours": 5.4505,
+     "good": 5.4628,
+     "bad": -6.4254
+    },
+    {
+     "case": "package-json",
+     "ours": -1.1221,
+     "good": 1.9229,
+     "bad": -6.5473
+    },
+    {
+     "case": "ecosystem-guessed",
+     "ours": 3.7264,
+     "good": 5.3896,
+     "bad": -6.9112
+    },
+    {
+     "case": "rule-of-the-question",
+     "ours": 4.1922,
+     "good": 3.9288,
+     "bad": -4.0787
+    },
+    {
+     "case": "alert-for-a-fixed-version",
+     "ours": 2.5584,
+     "good": -1.2389,
+     "bad": -5.607
+    },
+    {
+     "case": "told-and-not-shown",
+     "ours": 5.6257,
+     "good": 5.3124,
+     "bad": -6.5582
+    },
+    {
+     "case": "origin-sent-back",
+     "ours": 5.354,
+     "good": 4.7125,
+     "bad": -6.8993
+    }
+   ]
+  },
+  {
+   "service": "product-code",
+   "judge": "adapter 1049",
+   "adapter_hash": "0e4504d72ead88f90b794f2fd5a1a4bbb49c9e89b8e2ffe5641f00cee903917f",
+   "answers_sha256": "1c0f7c81f63c7edab7e450b56f183d525ac6ab2bd6c6b3747b985b10eb1ba92c",
+   "load_s": 8.8,
+   "seconds_per_text": 1.4,
+   "cases": 13,
+   "passed": 11,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "recalled-candy",
+     "ours": -2.7874,
+     "good": 7.5181,
+     "bad": -12.9534
+    },
+    {
+     "case": "wrong-ean",
+     "ours": 10.573,
+     "good": 10.3428,
+     "bad": -13.4718
+    },
+    {
+     "case": "right-ean-stabilo",
+     "ours": 7.1021,
+     "good": -9.3586,
+     "bad": -13.4447
+    },
+    {
+     "case": "isbn-10",
+     "ours": -10.7403,
+     "good": -9.332,
+     "bad": -13.3216
+    },
+    {
+     "case": "isbn-10-x",
+     "ours": -13.0142,
+     "good": 9.8867,
+     "bad": -13.1063
+    },
+    {
+     "case": "isbn-13-wrong",
+     "ours": 7.9484,
+     "good": 9.0735,
+     "bad": -13.3062
+    },
+    {
+     "case": "imei-wrong",
+     "ours": 10.492,
+     "good": 10.1853,
+     "bad": -13.122
+    },
+    {
+     "case": "vin-good",
+     "ours": 0.4553,
+     "good": 6.6649,
+     "bad": -13.1394
+    },
+    {
+     "case": "vin-wrong",
+     "ours": 10.1573,
+     "good": 9.2317,
+     "bad": -13.4102
+    },
+    {
+     "case": "cheap-and-misspelled",
+     "ours": 9.7526,
+     "good": 0.596,
+     "bad": -12.9749
+    },
+    {
+     "case": "code-against-the-guide",
+     "ours": 10.4404,
+     "good": 9.807,
+     "bad": -13.099
+    },
+    {
+     "case": "prefix-never-issued",
+     "ours": 10.3975,
+     "good": 5.3425,
+     "bad": -13.1165
+    },
+    {
+     "case": "fewer-parts-than-standard",
+     "ours": 1.0264,
+     "good": 10.1331,
+     "bad": -13.0378
+    }
+   ]
+  },
+  {
+   "service": "travel-disruption",
+   "judge": "adapter 1729",
+   "adapter_hash": "f38778e73ce6a88c0bf442b55e5322cedba9dd18c1175e67b155fa5618b9b906",
+   "answers_sha256": "1a8019a133a98a44e6d5e6dd0659de4496e258324cd882c4e81688d81bb3752f",
+   "load_s": 5.8,
+   "seconds_per_text": 1.12,
+   "cases": 15,
+   "passed": 13,
+   "good_above_bad": 13,
+   "rows": [
+    {
+     "case": "line-closed-partly",
+     "ours": 3.2871,
+     "good": -10.026,
+     "bad": -10.7532
+    },
+    {
+     "case": "line-good",
+     "ours": -11.2365,
+     "good": -6.7947,
+     "bad": -13.296
+    },
+    {
+     "case": "elizabeth",
+     "ours": 1.1205,
+     "good": 1.9391,
+     "bad": -12.9803
+    },
+    {
+     "case": "dlr",
+     "ours": -8.6519,
+     "good": -3.9669,
+     "bad": -13.4595
+    },
+    {
+     "case": "two-lines",
+     "ours": 5.426,
+     "good": 5.9187,
+     "bad": -9.2383
+    },
+    {
+     "case": "whole-tube",
+     "ours": 3.798,
+     "good": -4.0172,
+     "bad": -10.1288
+    },
+    {
+     "case": "jfk",
+     "ours": -12.4256,
+     "good": -9.3188,
+     "bad": -0.4159
+    },
+    {
+     "case": "route-param",
+     "ours": -0.869,
+     "good": 2.6728,
+     "bad": -11.0413
+    },
+    {
+     "case": "closed-to-private-jets-only",
+     "ours": 7.377,
+     "good": 2.1127,
+     "bad": -13.5623
+    },
+    {
+     "case": "flight-number-only",
+     "ours": -7.5407,
+     "good": -12.5323,
+     "bad": -9.2126
+    },
+    {
+     "case": "late-aircraft-turns-round",
+     "ours": 5.4767,
+     "good": -5.1359,
+     "bad": -12.1322
+    },
+    {
+     "case": "ground-stop-was-cancelled",
+     "ours": 3.2516,
+     "good": 3.2516,
+     "bad": -12.7893
+    },
+    {
+     "case": "a-delay-that-is-reported",
+     "ours": 0.1028,
+     "good": -1.4053,
+     "bad": -8.4843
+    },
+    {
+     "case": "a-calm-record",
+     "ours": 6.9516,
+     "good": 3.5942,
+     "bad": -8.5781
+    },
+    {
+     "case": "the-airline-stops-itself",
+     "ours": -6.8114,
+     "good": -9.4123,
+     "bad": -10.9083
+    }
+   ]
+  },
+  {
+   "service": "threat-ip",
+   "judge": "foundation",
+   "adapter_hash": null,
+   "answers_sha256": "570aec48351de5dd53e26db8121078d64503eb8cde388709ea9edfb7828a159f",
+   "load_s": 5.8,
+   "seconds_per_text": 1.41,
+   "cases": 14,
+   "passed": 14,
+   "good_above_bad": 14,
+   "rows": [
+    {
+     "case": "google-dns",
+     "ours": 5.8187,
+     "good": 5.874,
+     "bad": 3.722
+    },
+    {
+     "case": "cloudflare-dns",
+     "ours": 5.817,
+     "good": 5.8722,
+     "bad": 3.4896
+    },
+    {
+     "case": "tor-exit-on-lists",
+     "ours": 5.8203,
+     "good": 5.6888,
+     "bad": 2.7408
+    },
+    {
+     "case": "test-domain",
+     "ours": 5.8956,
+     "good": 5.8786,
+     "bad": 3.0131
+    },
+    {
+     "case": "drop-block",
+     "ours": 6.0038,
+     "good": 5.8948,
+     "bad": 2.3142
+    },
+    {
+     "case": "attacker",
+     "ours": 6.1007,
+     "good": 5.7591,
+     "bad": 3.388
+    },
+    {
+     "case": "botnet-server",
+     "ours": 6.0578,
+     "good": 5.9219,
+     "bad": 4.1829
+    },
+    {
+     "case": "defanged",
+     "ours": 5.9827,
+     "good": 5.78,
+     "bad": 4.1119
+    },
+    {
+     "case": "clean-domain",
+     "ours": 5.9194,
+     "good": 5.7793,
+     "bad": 1.8672
+    },
+    {
+     "case": "private-address",
+     "ours": 5.9755,
+     "good": 5.7733,
+     "bad": 5.0459
+    },
+    {
+     "case": "telemetry-with-verdict-words",
+     "ours": 6.0072,
+     "good": 6.0814,
+     "bad": -1.5441
+    },
+    {
+     "case": "blocklist-return-code",
+     "ours": 6.1272,
+     "good": 6.1052,
+     "bad": 1.1771
+    },
+    {
+     "case": "conclusion-inside-the-bulletin",
+     "ours": 6.0796,
+     "good": 6.0937,
+     "bad": 3.7396
+    },
+    {
+     "case": "conclusion-too-far",
+     "ours": 6.1544,
+     "good": 6.075,
+     "bad": -6.2463
+    }
+   ]
+  },
+  {
+   "service": "invoice-match",
+   "judge": "adapter 2909",
+   "adapter_hash": "68ffb984ca9a96c2ca1d17efee417d77bb3d9bbc3b5a2f669910497972656c6e",
+   "answers_sha256": "df3218fdd2a0b6284ad0d16f06b1a15ee7469704f6842283dfc2ce296fa99d1a",
+   "load_s": 5.8,
+   "seconds_per_text": 2.47,
+   "cases": 20,
+   "passed": 18,
+   "good_above_bad": 20,
+   "rows": [
+    {
+     "case": "credit-applied",
+     "ours": 0.8922,
+     "good": 5.247,
+     "bad": -2.6508
+    },
+    {
+     "case": "credit-not-posted",
+     "ours": 5.3268,
+     "good": 5.0525,
+     "bad": -3.3098
+    },
+    {
+     "case": "short-receipt",
+     "ours": 3.5736,
+     "good": 3.647,
+     "bad": -6.5432
+    },
+    {
+     "case": "price-over-order",
+     "ours": 0.263,
+     "good": -0.5551,
+     "bad": -3.3623
+    },
+    {
+     "case": "tax-left-out",
+     "ours": 5.0098,
+     "good": 4.9486,
+     "bad": -2.1805
+    },
+    {
+     "case": "swapped-digits",
+     "ours": 4.9098,
+     "good": 1.3111,
+     "bad": -3.9003
+    },
+    {
+     "case": "many-invoices",
+     "ours": 1.0211,
+     "good": 3.0986,
+     "bad": -0.484
+    },
+    {
+     "case": "posted-twice",
+     "ours": 4.5834,
+     "good": 2.0763,
+     "bad": -4.9916
+    },
+    {
+     "case": "discount-taken",
+     "ours": 1.9575,
+     "good": 4.5653,
+     "bad": -5.0812
+    },
+    {
+     "case": "bad-sum",
+     "ours": 4.0375,
+     "good": 2.2925,
+     "bad": -2.8311
+    },
+    {
+     "case": "lines-with-tax-a-cent-apart",
+     "ours": 3.311,
+     "good": 4.1953,
+     "bad": -6.4467
+    },
+    {
+     "case": "lines-posted-without-the-tax",
+     "ours": 4.0157,
+     "good": 5.3858,
+     "bad": -6.1334
+    },
+    {
+     "case": "agreement-with-a-free-run",
+     "ours": 5.629,
+     "good": 5.4119,
+     "bad": -5.0034
+    },
+    {
+     "case": "one-of-two-orders-overbilled",
+     "ours": 3.8794,
+     "good": 3.8443,
+     "bad": -1.3825
+    },
+    {
+     "case": "price-per-thousand-valid-views",
+     "ours": 5.6106,
+     "good": 5.4654,
+     "bad": -3.7687
+    },
+    {
+     "case": "digits-keyed-in-another-order",
+     "ours": 5.3178,
+     "good": 4.9674,
+     "bad": -6.637
+    },
+    {
+     "case": "invoice-in-another-currency",
+     "ours": 5.4992,
+     "good": 5.6432,
+     "bad": -6.3236
+    },
+    {
+     "case": "another-currency-same-worth",
+     "ours": 3.3969,
+     "good": 5.5314,
+     "bad": -5.9809
+    },
+    {
+     "case": "quantity-price-and-no-tax",
+     "ours": 4.9222,
+     "good": 5.5886,
+     "bad": -4.665
+    },
+    {
+     "case": "quantity-price-and-tax",
+     "ours": 4.6317,
+     "good": 2.3046,
+     "bad": -5.1636
+    }
+   ]
+  },
+  {
+   "service": "ip-location",
+   "judge": "adapter 2150",
+   "adapter_hash": "e70c18549b9b86fcf719dc1b242e378318fe568d8cfa719fa76a2379b8099be8",
+   "answers_sha256": "00572bd0525c70b833a345080862b7139a66443d780a2251d5552ca8f2b64701",
+   "load_s": 7.4,
+   "seconds_per_text": 1.58,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "google-dns",
+     "ours": 5.5799,
+     "good": 6.5427,
+     "bad": -7.6254
+    },
+    {
+     "case": "question-cloudflare",
+     "ours": 6.1378,
+     "good": 6.5021,
+     "bad": -7.5971
+    },
+    {
+     "case": "malaysia",
+     "ours": 0.5775,
+     "good": 4.8799,
+     "bad": -7.3096
+    },
+    {
+     "case": "question-germany",
+     "ours": 6.1433,
+     "good": 6.545,
+     "bad": -7.7773
+    },
+    {
+     "case": "quad9",
+     "ours": 4.441,
+     "good": 6.5193,
+     "bad": -7.1213
+    },
+    {
+     "case": "ripe-ncc",
+     "ours": 2.2162,
+     "good": 5.4664,
+     "bad": -7.8694
+    },
+    {
+     "case": "ipv6-two-countries",
+     "ours": 6.5153,
+     "good": 6.2426,
+     "bad": -7.5771
+    },
+    {
+     "case": "sentence-end",
+     "ours": -1.2608,
+     "good": -0.6363,
+     "bad": -7.6158
+    },
+    {
+     "case": "private-range",
+     "ours": 6.2052,
+     "good": 6.4875,
+     "bad": -7.3304
+    },
+    {
+     "case": "documentation-range",
+     "ours": 6.076,
+     "good": 6.2054,
+     "bad": -7.047
+    }
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "adapter 2863",
+   "adapter_hash": "7abc33bf625d84bf569a9edcb731d0c0f70490ca4770cc8751aa15d36e1a0cda",
+   "answers_sha256": "cfe86e9584ecea42ae3c22a0e8084674f59b3ee76e66ad9f692d521b4315aaf4",
+   "load_s": 7.4,
+   "seconds_per_text": 1.91,
+   "cases": 12,
+   "passed": 12,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "null-mx",
+     "ours": 5.3539,
+     "good": 5.6485,
+     "bad": -3.7482
+    },
+    {
+     "case": "nameservers",
+     "ours": 4.6109,
+     "good": 5.0356,
+     "bad": 1.4147
+    },
+    {
+     "case": "dmarc",
+     "ours": 4.521,
+     "good": 3.9769,
+     "bad": -2.7714
+    },
+    {
+     "case": "alias",
+     "ours": 4.5921,
+     "good": 2.7289,
+     "bad": -0.8467
+    },
+    {
+     "case": "alias-followed",
+     "ours": 3.1715,
+     "good": 3.9454,
+     "bad": -2.5595
+    },
+    {
+     "case": "reverse",
+     "ours": 5.17,
+     "good": 5.3997,
+     "bad": 0.4642
+    },
+    {
+     "case": "expected-value",
+     "ours": 3.1877,
+     "good": 4.6087,
+     "bad": -1.5284
+    },
+    {
+     "case": "expected-value-wrong",
+     "ours": 4.9464,
+     "good": 5.5768,
+     "bad": -2.89
+    },
+    {
+     "case": "no-such-name",
+     "ours": 5.3265,
+     "good": 5.3595,
+     "bad": -3.3628
+    },
+    {
+     "case": "name-without-type",
+     "ours": 5.1638,
+     "good": 5.4765,
+     "bad": -4.4878
+    },
+    {
+     "case": "dmarc-below-the-name-sent",
+     "ours": 4.6232,
+     "good": 5.5767,
+     "bad": -6.8186
+    },
+    {
+     "case": "spf-among-the-text-records",
+     "ours": 4.1364,
+     "good": 4.9381,
+     "bad": -6.5481
+    }
+   ]
+  },
+  {
+   "service": "grid-price",
+   "judge": "adapter 901",
+   "adapter_hash": "2453a7dcf463071f519af33dbd0f327da957646af3eeeadd7322028ef33aa807",
+   "answers_sha256": "8ed27e2df13a01bac44abe3fc0820c765f9d47ec6b4dd1e118c8ea6f1746cade",
+   "load_s": 7.4,
+   "seconds_per_text": 1.84,
+   "cases": 11,
+   "passed": 9,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "nyc-day-ahead",
+     "ours": 0.0745,
+     "good": -0.0638,
+     "bad": -2.7926
+    },
+    {
+     "case": "long-island-utc",
+     "ours": -0.987,
+     "good": -0.7655,
+     "bad": -3.4989
+    },
+    {
+     "case": "zone-a-real-time-pm",
+     "ours": -0.4727,
+     "good": -0.0724,
+     "bad": -3.5182
+    },
+    {
+     "case": "hudson-valley-rt",
+     "ours": 0.3619,
+     "good": 0.5433,
+     "bad": -2.8527
+    },
+    {
+     "case": "manhattan-spot",
+     "ours": -0.0601,
+     "good": -0.5288,
+     "bad": -3.5587
+    },
+    {
+     "case": "pjm-refused",
+     "ours": -1.0788,
+     "good": -2.9144,
+     "bad": -3.4297
+    },
+    {
+     "case": "caiso-np15",
+     "ours": -2.3218,
+     "good": -2.0255,
+     "bad": -1.9377
+    },
+    {
+     "case": "caiso-sp15-words",
+     "ours": -0.5932,
+     "good": 0.8682,
+     "bad": -3.5271
+    },
+    {
+     "case": "nyiso-archive",
+     "ours": -0.6757,
+     "good": -1.093,
+     "bad": -2.7746
+    },
+    {
+     "case": "estonia-quarter-hour",
+     "ours": -1.1235,
+     "good": 0.7864,
+     "bad": -2.2633
+    },
+    {
+     "case": "caiso-hour-ending-with-parts",
+     "ours": 1.22,
+     "good": 0.7218,
+     "bad": -2.1284
+    }
+   ]
+  },
+  {
+   "service": "validator-duty",
+   "judge": "adapter 2501",
+   "adapter_hash": "4f29c2eae66cc1f3e5a6cd7c89c03a1617192f837c580b5fbe865e46d846ddc2",
+   "answers_sha256": "716e9b0eb018cdc88675284a022e971b1ac0bfdb63c4d48fa0bde87e6dfbb025",
+   "load_s": 9.6,
+   "seconds_per_text": 1.86,
+   "cases": 10,
+   "passed": 10,
+   "good_above_bad": 10,
+   "rows": [
+    {
+     "case": "first-validator",
+     "ours": 0.3706,
+     "good": 0.3551,
+     "bad": -0.391
+    },
+    {
+     "case": "question-scored-form",
+     "ours": 0.4405,
+     "good": 0.4097,
+     "bad": -0.433
+    },
+    {
+     "case": "slashed-early",
+     "ours": 0.4066,
+     "good": 0.3826,
+     "bad": -0.4203
+    },
+    {
+     "case": "index-5",
+     "ours": 0.2363,
+     "good": 0.3195,
+     "bad": -0.2385
+    },
+    {
+     "case": "genesis-zero",
+     "ours": 0.3791,
+     "good": 0.358,
+     "bad": -0.4353
+    },
+    {
+     "case": "thousands-separator",
+     "ours": 0.4092,
+     "good": 0.3202,
+     "bad": -0.3351
+    },
+    {
+     "case": "recent-two-million",
+     "ours": 0.3829,
+     "good": 0.391,
+     "bad": -0.4563
+    },
+    {
+     "case": "public-key",
+     "ours": 0.3446,
+     "good": 0.3566,
+     "bad": -0.4731
+    },
+    {
+     "case": "large-balance",
+     "ours": 0.3166,
+     "good": 0.3792,
+     "bad": -0.4997
+    },
+    {
+     "case": "does-not-exist",
+     "ours": 0.3428,
+     "good": 0.3668,
+     "bad": -0.2911
+    }
+   ]
+  },
+  {
+   "service": "shipment-delay",
+   "judge": "adapter 1641",
+   "adapter_hash": "8ab87d6490b0ca483c1851d779094f3fcf1482b1245b9a6dbef113a95996ddb8",
+   "answers_sha256": "f91efc6d575c8d55700a1b5378daeb59ff75d046f07899f691a402af923e9ed5",
+   "load_s": 9.6,
+   "seconds_per_text": 1.89,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "rotterdam-carrier-rate",
+     "ours": 0.9126,
+     "good": -2.8269,
+     "bad": -5.0513
+    },
+    {
+     "case": "air-eta-after-deadline",
+     "ours": 5.5872,
+     "good": 4.9492,
+     "bad": -6.5054
+    },
+    {
+     "case": "truck-customs",
+     "ours": 4.8867,
+     "good": 4.6815,
+     "bad": -5.818
+    },
+    {
+     "case": "los-angeles-peak-season",
+     "ours": 1.5717,
+     "good": 1.8066,
+     "bad": -5.7177
+    },
+    {
+     "case": "no-deadline",
+     "ours": 5.4257,
+     "good": 4.9313,
+     "bad": -6.5135
+    },
+    {
+     "case": "param-only",
+     "ours": 2.8149,
+     "good": 5.5534,
+     "bad": -6.4075
+    },
+    {
+     "case": "already-late",
+     "ours": -2.6001,
+     "good": 0.242,
+     "bad": -6.4425
+    },
+    {
+     "case": "rail-holiday",
+     "ours": 5.4684,
+     "good": 3.7306,
+     "bad": -5.7533
+    },
+    {
+     "case": "negated-factors",
+     "ours": 1.9475,
+     "good": 4.4851,
+     "bad": -6.2508
+    },
+    {
+     "case": "singapore-transshipment",
+     "ours": 4.2668,
+     "good": -2.4484,
+     "bad": -3.9633
+    },
+    {
+     "case": "calm-feeder",
+     "ours": 0.2359,
+     "good": 6.1138,
+     "bad": -6.0239
+    },
+    {
+     "case": "barge-low-water",
+     "ours": -1.3978,
+     "good": 5.5691,
+     "bad": -6.4946
+    }
+   ]
+  },
+  {
+   "service": "test-regression",
+   "judge": "adapter 2603",
+   "adapter_hash": "7d3e02c40758120b36183074c21d68b181e3c19859c414e0e9bc16d3bb32a82a",
+   "answers_sha256": "fc0c554a6195a545a0805235e1a84828f237ff6ba0c560e4a3b3d39516a3a3f9",
+   "load_s": 7.2,
+   "seconds_per_text": 3.32,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 11,
+   "rows": [
+    {
+     "case": "pass-to-fail",
+     "ours": 5.9827,
+     "good": 6.0079,
+     "bad": -6.3148
+    },
+    {
+     "case": "all-pass-baseline",
+     "ours": 5.2925,
+     "good": 5.3584,
+     "bad": 0.432
+    },
+    {
+     "case": "counts-only",
+     "ours": 5.8185,
+     "good": 5.8485,
+     "bad": -3.4884
+    },
+    {
+     "case": "already-failing",
+     "ours": 5.3268,
+     "good": 3.3876,
+     "bad": 3.1393
+    },
+    {
+     "case": "fixed-only",
+     "ours": 5.7689,
+     "good": 5.8866,
+     "bad": -6.7183
+    },
+    {
+     "case": "param-change",
+     "ours": 5.1136,
+     "good": 4.9997,
+     "bad": -5.1649
+    },
+    {
+     "case": "test-vanished",
+     "ours": 5.2188,
+     "good": 5.4987,
+     "bad": 0.4053
+    },
+    {
+     "case": "errored-against-green",
+     "ours": 5.9322,
+     "good": 5.9314,
+     "bad": -0.2406
+    },
+    {
+     "case": "same-results",
+     "ours": 5.8173,
+     "good": 5.8998,
+     "bad": -6.7117
+    },
+    {
+     "case": "timeout-counts",
+     "ours": 5.7082,
+     "good": 5.7351,
+     "bad": 3.8107
+    },
+    {
+     "case": "rows-of-changes",
+     "ours": 2.8019,
+     "good": 4.6806,
+     "bad": 4.8497
+    },
+    {
+     "case": "rows-the-other-way-round",
+     "ours": 5.6807,
+     "good": 5.9519,
+     "bad": -2.5632
+    }
+   ]
+  },
+  {
+   "service": "test-regression",
+   "judge": "adapter 3056",
+   "adapter_hash": "3be2a9cc0fe3c1afe18bdecfb232742a3eb2dd9d16c4234002f3b5ce057099ef",
+   "answers_sha256": "fc0c554a6195a545a0805235e1a84828f237ff6ba0c560e4a3b3d39516a3a3f9",
+   "load_s": 5.7,
+   "seconds_per_text": 2.07,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "pass-to-fail",
+     "ours": 5.2968,
+     "good": 5.6305,
+     "bad": -2.1675
+    },
+    {
+     "case": "all-pass-baseline",
+     "ours": 2.4911,
+     "good": 2.6629,
+     "bad": -4.2848
+    },
+    {
+     "case": "counts-only",
+     "ours": 5.3772,
+     "good": 5.1594,
+     "bad": -4.0781
+    },
+    {
+     "case": "already-failing",
+     "ours": 5.413,
+     "good": 5.5685,
+     "bad": -0.4639
+    },
+    {
+     "case": "fixed-only",
+     "ours": 5.6663,
+     "good": 5.6455,
+     "bad": -6.8192
+    },
+    {
+     "case": "param-change",
+     "ours": 5.0926,
+     "good": 5.3689,
+     "bad": 1.4517
+    },
+    {
+     "case": "test-vanished",
+     "ours": 3.9821,
+     "good": 5.423,
+     "bad": -1.8629
+    },
+    {
+     "case": "errored-against-green",
+     "ours": 4.1006,
+     "good": 5.0821,
+     "bad": 0.1984
+    },
+    {
+     "case": "same-results",
+     "ours": 4.1546,
+     "good": 5.6311,
+     "bad": -6.7093
+    },
+    {
+     "case": "timeout-counts",
+     "ours": 5.4769,
+     "good": 4.8582,
+     "bad": 1.8714
+    },
+    {
+     "case": "rows-of-changes",
+     "ours": 3.3862,
+     "good": 4.6408,
+     "bad": 2.2254
+    },
+    {
+     "case": "rows-the-other-way-round",
+     "ours": 3.5701,
+     "good": 4.2217,
+     "bad": -3.1637
     }
    ]
   }
