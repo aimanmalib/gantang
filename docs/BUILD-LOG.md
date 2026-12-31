@@ -1211,3 +1211,4 @@
 - Open: the system price of Great Britain (no readable licence sentence), and questions whose code would have to be run.
 - 46 faults were put into copies, one at a time. Three were not noticed at first: two got a test, and one showed a check that refused a right finding and was removed. All 46 are red now.
 - Off the host the whole gate passed in one run, 8,656 tests with the golden cases; `ujian/test_deploy.py` passed on the host. The local judge passes all 17 services, 218 of 230 cases.
+- Released as `cd8942ef3fc8` at 16:32 UTC; 28 questions gave the same answers in three rounds at the public address. They showed one more fault: "is A the same as list entry B" was not read as a pair, and was answered "No". It is read now, and when another entry of the lists fits the name, that is told first.

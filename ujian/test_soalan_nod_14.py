@@ -211,6 +211,8 @@ def test_the_order_of_the_words_is_measured():
 @pytest.mark.parametrize("question, match, words", [
     ("Compare 'Delta Marine Ltd', registered in Malta, against list entry 'Delta Marine LLC', registered in Syria.", None, "Possible match"),
     ("Compare 'Delta Marine Ltd' against list entry 'Delta Marine LLC'.", True, "has the same name"),
+    ("Is 'Delta Marine Ltd', based in Malta, the same as list entry 'Delta Marine LLC', based in Syria?", None, "Possible match"),
+    ("Is 'Delta Marine Ltd' the same party as the SDN entry 'Delta Foods Ltd'?", False, 'share only "delta"'),
     ("Compare 'Delta Marine Ltd' against list entry 'Delta Foods LLC'.", False, 'share only "delta"'),
     ("Compare 'Delta Trading Ltd' against list entry 'Omega Trading LLC'.", False, "no distinctive part")])
 def test_two_names_are_set_side_by_side(question, match, words):
@@ -227,6 +229,14 @@ def test_the_lists_are_searched_beside_the_pair():
     told = pasangannama.read("Compare 'Delta Foods Ltd' against list entry 'Delta Marine LLC'.")
     body = asyncio.run(told.through(answer, Ask("x"), None))
     assert asked == ["Delta Foods Ltd"] and "does not match" in body["answer"] and body["pair_match"] is False
+
+
+def test_another_entry_that_fits_the_name_is_told_first():
+    async def answer(ask, client):
+        return {"answer": "Yes. Delta Foods Ltd is on a list.", "matched": True}
+    told = pasangannama.read("Compare 'Delta Foods Ltd' against list entry 'Delta Marine LLC'.")
+    body = asyncio.run(told.through(answer, Ask("x"), None))
+    assert body["answer"].startswith("Yes. Delta Foods Ltd is on a list. Beside the entry") and body["pair_match"] is False
 
 
 def test_no_count_is_guessed():

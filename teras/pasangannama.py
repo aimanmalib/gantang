@@ -5,7 +5,8 @@ from typing import NamedTuple
 
 QUOTE = r"['\"“‘](?P<{0}>[^'\"“”‘’]{{3,80}})['\"”’]"
 PLACE = r"(?:\s*,?\s*(?:\(\s*)?(?:which\s+is\s+)?(?:registered|based|incorporated|located|domiciled)?\s*(?:in|of)\s+(?:the\s+)?(?P<{0}>[A-Z][A-Za-z]+(?:\s[A-Z][a-z]+)?)\)?)?"
-PAIR = re.compile(rf"{QUOTE.format('one')}{PLACE.format('home')}\s*,?\s*(?:against|versus|vs\.?|with|to)\s+(?P<list>[^'\"“‘.?]{{0,60}}?\b(?:entry|entries|name"
+PAIR = re.compile(rf"{QUOTE.format('one')}{PLACE.format('home')}\s*,?\s*(?:against|versus|vs\.?|with|to|(?:the\s+)?same\s+(?:\w+\s+)?as)"
+                  rf"\s+(?P<list>[^'\"“‘.?]{{0,60}}?\b(?:entry|entries|name"
                   rf"|listing|target|designation)\b)"
                   rf"[^'\"“‘.?]{{0,20}}{QUOTE.format('two')}{PLACE.format('away')}")
 FORMS = frozenset("ltd limited llc inc incorporated co company corp corporation plc gmbh ag sa srl bv nv pte pvt private est establishment the and "
@@ -22,7 +23,10 @@ class Told(NamedTuple):
     async def through(self, answer, ask, client):
         """What the two names say, then the usual search of the lists for the first of them."""
         body = await answer(replace(ask, question=f'Is "{self.name}" on a sanctions list?', params={"name": self.name}), client)
-        return body | {"answer": f"{self.text} The lists themselves: {body['answer']}", "pair_match": self.match}
+        text = f"{self.text} The lists themselves: {body['answer']}"
+        if self.match is False and body.get("matched"):   # another entry fits the name: that comes first
+            text = f"{body['answer']} Beside the entry named in the question: {self.text}"
+        return body | {"answer": text, "pair_match": self.match}
 
 
 def words(name):
