@@ -43,6 +43,9 @@ EACH = re.compile(rf"(?:,\s*)?\b(?:with|holding|containing|at|of)\s+({N})(?:\s+(
 EACH_WITH = re.compile(rf"(?:,\s*)?\beach\s+(?:with|holding|containing|of)\s+({N})(?:\s+([a-z]+))?", re.I)
 OF_WHICH = re.compile(rf"({N})\s+of\s+(?:which|them|those|these)\b", re.I)
 COUNTED = re.compile(rf"({N})(\s+(?:{EXTRA}|{LOOSE}\s+)*)({BOX})\b", re.I)
+JOINS = r"(?:of|per|an?|the|each|every|in|on|to|from|for|with|by|at|and|or|x|is|are|was|were|has|have|had)"
+DESCRIBED_BOX = re.compile(rf"({N})\s+((?:(?!{JOINS}\b)[a-z-]+\s+){{1,2}}?)({BOX})\b", re.I)   # "3 blue boxes" are boxes, not single units
+PART_FULL = re.compile(r"\b(?:open(?:ed)?|part(?:ly|ial|ially)?|started|incomplete)\b", re.I)
 ONE = re.compile(rf"\b({VERB}|got|and|plus|another)\s+(?:an?|one)\s+((?:{EXTRA})*{BOX})\b", re.I)
 WANTED = re.compile(rf"\bhow\s+(?:many|much)\s+(?:{EXTRA}|{LOOSE}\s+|spare\s+|usable\s+|total\s+)*([a-z]+)|\bin\s+({BOX})\s*(?:\?|$|in\s+total|altogether)", re.I)
 RECENT = re.compile(rf"\b(?:sold|used|shipped|consumed|sell|use)\s+({N})\s+(?:[a-z-]+\s+){{0,3}}?(?:in|over|during)\s+(?:the\s+)?(?:last|past"
@@ -138,6 +141,14 @@ def one_unit(text, asked, doubts):
     """(the text with every container count in one unit, the name of that unit)."""
     text, held = factors(text, doubts)
     text = ONE.sub(r"\1 1 \2", text)
+
+    def described(m):
+        if singular(m[3]) not in held or COUNTED.fullmatch(m[0]):
+            return m[0]
+        if PART_FULL.search(m[2]):
+            doubts.append(f"how much the {m[2].strip()} {singular(m[3])} holds")
+        return f"{m[1]} {m[3]}"
+    text = DESCRIBED_BOX.sub(described, text)
     want = singular(asked) if asked else None
     whole = size_of(want, held)[0] if want in held else Decimal(1)
     counted = {singular(m[3]) for m in COUNTED.finditer(text)}
@@ -284,7 +295,9 @@ OF_GOODS = re.compile(   # "a lamp is broken", "one bracket was bent", "six tile
     rf"(?<!per )(?<!in )\b(?:(an?|another)\s+{PLAIN_ONE}((?:{BESIDE}){{0,2}}?([a-z-]+)\s+)(?={BEEN}(?!not\b)[a-z])|(one|{WORD})\s+((?:{BESIDE}){{0,2}}?([a-z-]+))\b"
     rf"(?!\s+(?:is|are|was|were|has|have)\s+(?:not|never)\b)(?=[^.?!]*(?:[.!]|$)))", re.I)
 MOVED_END = re.compile(   # "received 30 and sold two"
-    rf"\b({VERB}|delivered|scrapped|lost|added|removed|broke)\s+({WORD}|one)\b(?=\s*(?:[.,;!?]|$)|\s+(?:and|but|more|yesterday|today|on|to|from|this|last|so)\b)", re.I)
+    rf"\b({VERB}|delivered|scrapped|lost|added|removed|broke"
+    rf"|(?:got|gave|brought|sent|took|put|threw)\s+(?:back|away|out))\s+({WORD}|one)\b(?=\s*(?:[.,;!?]|$)"
+    r"|\s+(?:and|but|more|yesterday|today|on|to|from|this|last|so)\b)", re.I)
 HALF_BOX = re.compile(rf"\bhalf\s+(?:an?\s+)?(?:(?:full|empty|open)\s+)?{BOX}\b|\b{BOX}\s+(?:is\s+|was\s+)?half[\s-]+(?:used|full|empty)\b", re.I)
 BARE = re.compile(rf"\b({WORD}|one)(?=\s+(?:{KEPT_BACK}|on\s+order|in\s+transit|incoming)\b)", re.I)   # "four allocated"
 BEFORE_NOUN = re.compile(rf"\b({N}|{WORD}|one)\s+({KEPT_BACK})\s+((?!(?:and|or|by|for|in|on|at|to|from)\b)[a-z]+)\b", re.I)   # "2 damaged boxes"

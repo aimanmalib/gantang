@@ -81,11 +81,12 @@ HELD = "There are 2 full pallets, 5 boxes per pallet and 20 hooks per box. {} Ho
     ("One damaged box was found.", 180), ("Two damaged boxes were found.", 160), ("2 damaged boxes were found.", 160), ("One hook is reserved.", 199),
     ("Two hooks are reserved.", 198), ("Another box is on hold.", 180), ("Two boxes are reserved and one box is damaged.", 140), ("One customer has reserved 5 boxes.", 100),
     ("One box has been sold.", 180), ("Two hooks were thrown away.", 198), ("Two clients reserved 40 hooks.", 160), ("Three boxes were shipped.", 140),
-    ("One hook is bent.", 199), ("A hook is broken.", 199), ("A shelf is broken.", 200), ("We sold two.", 198), ("Six hooks chipped in handling.", 194),
+    ("One hook is bent.", 199), ("Three blue boxes are reserved.", 140), ("One dusty old box is damaged.", 180), ("A hook is broken.", 199),
+    ("A shelf is broken.", 200), ("We sold two.", 198), ("Six hooks chipped in handling.", 194),
     ("Yesterday we received two and sold three.", 199),
     ("One hook is not reserved.", 200), ("No box is reserved.", 200), ("One box is not reserved.", 200), ("A client has promised to pay.", 200),
     ("Some boxes are reserved.", None), ("Several boxes were sold.", None), ("One hook is purple.", None), ("Six hooks went blue in the sun.", None),
-    ("There is also half a box.", None), ("One box is half used.", None),
+    ("There is also half a box.", None), ("One box is half used.", None), ("One open box is damaged.", None),
     ("A few hooks are reserved.", None), ("Three boxes are reserved, one is damaged.", None)])
 def test_what_is_kept_back_is_taken_off_or_named_as_unclear(told, free):
     body = said("bin-stock", HELD.format(told), sku="H5")
@@ -98,6 +99,7 @@ def test_a_shelf_count_and_bare_words_are_counts():
     assert "28 below the system figure of 900" in body["answer"] and body["read"]["not named"]["allocated"] == 100, body["read"]
     assert said("bin-stock", "On hand 60 chairs, one broken chair, five on order, four allocated. How many can we promise?", sku="P1")["available"] == 55
     assert stokpek.kept_back("3 used tyres are in stock.") == "3 used tyres are in stock."   # "used" says what they are, not that they left
+    assert said("bin-stock", "We had 60 vases, sold seven, broke two and got back one. How many now?", sku="P1")["value"] == 52
     assert stokpek.kept_back("There are 4 boxes. Can one box be sent?") == "There are 4 boxes. Can one box be sent?"
     assert said("bin-stock", "The bin holds 90 units. Two valves are reserved. How many are free?", sku="P1")["available"] == 88
 
@@ -143,7 +145,7 @@ LONG = {
     hakterbang.read: ("EU261 owed not due to ", "EU261 owed no reason ", "EU261 owed 3 hours 4 minutes a b ", "EU261 owed weather was good ", "EU261 owed did not tell us "),
     hakterbang.hours_late: ("one 1 ", "delay a 1 hour and ", "late 1 minutes "),
     stokpek.kept_back: ("one box ", "one a b ", "two damaged ", "one of the ", ": one ", "one has already ", "one box has been ", "two clients reserved ", "a b c is ",
-                          "sold two and ", "1 a b c "),
+                          "sold two and ", "1 blue ", "got back one ", "1 a b c "),
     stokpek.uncounted: ("some ", "another box ", "one a ", "a box reserve "),
     lambda q: tariftampal.for_change(q, "difference", 1.0, "USD"): ("paid USD 1 ", "change ", "new fare is $1 ", "a? "),
     lambda q: dnstampal.PASSED.search(q): ("SPF, ", "pass both ", "passed SPF for a.", "DKIM and SPF ")}
