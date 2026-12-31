@@ -2,6 +2,8 @@
 request_timeout_s: 20        # whole request, all sources together
 upstream_timeout_s: 8        # one call to one source
 max_question_chars: 8000
+max_unbroken_chars: 1000     # letters or digits in a row inside a word; a block header holds up to 512 zeros, and the readers get slow far above that
+max_digits_alone: 80         # digits in a row that no letter touches: a figure; the largest number of a contract has 78
 user_agent: gantang/0.1
 cache_entries: 2000
 yaml_dir: rekod/yaml

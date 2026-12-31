@@ -4,8 +4,9 @@ from typing import NamedTuple
 
 STATE = r"(?:pass(?:ed|es|ing)?|fail(?:ed|s|ing|ure)?|ok|green|red|error(?:ed)?|skip(?:ped)?|P|F|S)"
 ARROW = r"(?:->|=>|→|➔|>|\bto\b)"
-NAME = r"(?P<name>[A-Za-z_][\w./\[\]-]*(?:::[\w\[\]-]+)*)"
-ROW = re.compile(rf"(?<![\w>-]){NAME}[`\"']?\s*(?:[:=|(,]\s*|\s+(?:went\s+|goes\s+|from\s+)*)(?P<old>{STATE})\s*(?P<arrow>{ARROW})\s*(?P<new>{STATE})(?![\w>-])", re.I)
+NAME = r"(?P<name>[A-Za-z_][\w./\[\]-]*+(?:::[\w\[\]-]++)*+)"   # never given back letter by letter: a long run of them took seconds
+GAP = r"(?:\s*+[:=|(,]\s*+|\s++(?:(?:went|goes|from)\s++)*+)"
+ROW = re.compile(rf"(?<![\w>-]){NAME}[`\"']?{GAP}(?P<old>{STATE})\s*(?P<arrow>{ARROW})\s*(?P<new>{STATE})(?![\w>-])", re.I)
 ARROWS = re.compile(rf"(?<![\w-]){STATE}\s*{ARROW}\s*{STATE}(?![\w>-])", re.I)
 SIGNS = re.compile(r"->|=>|→|➔|(?<=\w)>(?=\w)")
 LEGEND = re.compile(r"\b(?P<first>baseline|before|old|previous|main|base|current|after|new|candidate|head)\s*(?:->|=>|→|>|to|/)\s*"

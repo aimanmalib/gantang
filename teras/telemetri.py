@@ -23,7 +23,8 @@ TEXT_PAIR = re.compile(r"\b([A-Za-z]\w*)\s*[=:]\s*\"?([A-Za-z][\w.-]*)\"?")
 SPOKEN = re.compile(rf"^\W*(?:{STAMP.pattern})\W+([\w./-]*)\s*\b([A-Za-z]+)\s+({NUM})\s*({UNIT})?\s*$")  # "[02:05] pod6 inlet 27.3"
 SCRAPE = re.compile(rf"^\s*([A-Za-z_][\w.:]*)(?:\{{([^}}]*)\}})?\s*(?:=\s*[A-Za-z]\w*\s*:\s*|\s)\s*({NUM})\s*({UNIT})?\s*$")
 LISTED = re.compile(
-    rf"((?:[A-Za-z]+[ -])?[A-Z]*[a-z]*[-_]?[A-Z0-9][\w-]{{0,60}}|[A-Z])\s*(?::|=|\(|\bat\b|\bis\b|\bdraws\b|\breads\b|\bshows\b)?\s*(?<![\d.])({NUM})\s*({UNIT})(?!\w|/)"
+    rf"((?:[A-Za-z]{{1,24}}+[ -])?(?:[A-Z][\w-]{{0,80}}|[a-z]{{0,24}}+[-_]?[A-Z0-9][\w-]{{0,60}}))"
+    rf"\s*(?::|=|\(|\bat\b|\bis\b|\bdraws\b|\breads\b|\bshows\b)?\s*(?<![\d.])({NUM})\s*({UNIT})(?!\w|/)"
 )
 RUN = re.compile(rf"(?<![\w.,])(?<!\d, )((?:(?:{NUM})\s*(?:{UNIT})?\s*(?:,(?!\d{{3}}(?!\d))|;|/|\band\b|,\s*and\b)\s*){{2,}}(?:{NUM}))\s*({UNIT})(?!\w)")
 HEADED = re.compile(r"\(\s*(°\s?[CF]|[CF]|kW|W|MW|kWh)\s*\)\s*:?|\bin\s+(°\s?[CF]|[CF]|kW|W|MW|kWh)\s*:")

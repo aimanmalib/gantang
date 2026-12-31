@@ -13,9 +13,12 @@ def added(text):
     return None
 
 
+SHARES = re.compile(r"(?<!\w)(\w{0,2}?[A-Z][\w.&'-]*(?:[ -][A-Z][\w.&'-]*){0,2})\s*(?:[:|;=,(-]|\bat\b|\bis\b)\s*(\d{1,3}(?:\.\d+)?)\s?%")   # a name starts where a word does
+
+
 def of_carrier(text):
     """The on-time share of the carrier the question is about, from a list with the shares of several ("Maersk 71.2 %, MSC 58 %"); None without such a list."""
-    rows = {m[1].strip(): float(m[2]) for m in re.finditer(r"([A-Z][\w.&'-]*(?:[ -][A-Z][\w.&'-]*){0,2})\s*(?:[:|;=,(-]|\bat\b|\bis\b)\s*(\d{1,3}(?:\.\d+)?)\s?%", text)}
+    rows = {m[1].strip(): float(m[2]) for m in SHARES.finditer(text)}
     if len(rows) < 2 or not re.search(r"\b(?:reliab|on[- ]time)", text, re.I):
         return None
     counted = {name: len(re.findall(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text)) for name in rows}

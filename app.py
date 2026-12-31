@@ -23,6 +23,8 @@ from teras.pagar import Blocked
 from teras.tetapan import ROOT, limits
 
 SPACES = re.compile(r"[^\S\n]+")
+MOST_ROW, MOST_ALONE = limits()["max_unbroken_chars"] + 1, limits()["max_digits_alone"] + 1
+UNBROKEN = re.compile(rf"(?<![A-Za-z])[A-Za-z]{{{MOST_ROW}}}|(?<!\d)\d{{{MOST_ROW}}}|(?<!\w)\d{{{MOST_ALONE},}}+(?!\w)")
 YAML_FILE = re.compile(r"[a-z0-9-]+-v[0-9]+\.yaml")
 log = logging.getLogger("gantang")
 OUTLINE = {
@@ -55,6 +57,9 @@ async def run(service, params, client):
     if sum(map(len, clean.values())) + len(question) > size:
         body = balasan.reply(f"The question is longer than {size} characters. Send a shorter one.", verdict="input_too_long", method=method,
                              confidence="none", limitations=["Nothing was computed."])
+    elif any(UNBROKEN.search(value) for value in (question, *clean.values())):
+        body = balasan.reply("The question holds a very long row of letters or digits without a break. Send it without that row.",
+                             verdict="input_too_long", method=method, confidence="none", limitations=["Nothing was computed."])
     else:
         ask = katalog.Ask(question, clean, service.entry.get("options", {}))
         try:

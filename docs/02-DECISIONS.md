@@ -1348,3 +1348,13 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Snow, visibility and a warning that is only listed** (`teras/ributsalji.py`) count beside gusts and rain. The limits of a blizzard are those of the US National Weather Service (35 mph and a quarter of a mile); the table for snow is our own rule, like the ones for gusts and rain.
 - **`weather` lists each day when each day is asked** (`teras/harian.py`), and reads "the next forty-eight hours" and "two days from now". Before, "forty-eight hours" was read as eight.
 - **The price:** which office issued a warning, a delay without a planned time, a Spanish or Indian tax number without its country, code that would have to be run, and limits joined by "or" are not answered. The names of tests in rows must be single words.
+
+## D101. Letters or digits without a break are refused, and three patterns are tried once per word
+
+- **Why.** The gate went red on a busy host and green on a fast machine: 8,000 characters of "a.a.a." held `test-regression` for 4 seconds of processor time. The pattern for rows of changes tried every shorter name again.
+  A search through all patterns and services then showed the wider case: 8,000 times the same letter held `datacenter-pue` for minutes, and a row of zeros held four more services for 2 to 4 seconds. The server answers one question at a time, so one such request stops all the others.
+- **The names** in `teras/anakpanah.py` and `teras/telemetri.py` are now taken whole. Generated texts are read the same way before and after.
+  The pattern for shares of carriers (`teras/pembawa.py`) starts a name only where a word starts; before, it started again at every capital.
+- **More than 1,000 letters or digits in a row, or more than 80 digits that no letter touches** (`max_unbroken_chars` and `max_digits_alone` in `config/had.yaml`) get the reply `input_too_long` before any reader sees them. One limit of 500 was too low; a block header holds up to 512 zeros, and the tests of `chain-proof` said so.
+- **The test** asks the three readers directly, with a lower limit than the one through the service, because the slow pattern stayed under that one on a fast machine. All services are asked five more shapes.
+- **The price:** 1,000 digits behind a letter still cost `datacenter-pue` about 2.5 seconds, spread over a dozen patterns. Letters and digits that alternate are not counted as a row, because call data and addresses look like that. Letters outside A to Z are not counted either, because some languages write without spaces.
