@@ -1,26 +1,26 @@
 {
  "service": "document-seal",
  "passed": true,
- "checked_at": "2026-12-30T03:52:31Z",
- "release": "f3ade2dd0147",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T23:58:34Z",
+ "release": "974d007c330a",
+ "version": "1.2.0",
  "register": "DOCUMENT_AUTHENTICITY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/document-seal-v2.yaml",
-  "sha256": "0x6dcd7bb074ea259b315270f8174f9fb7b3bd11003c23fe10918d9e784432613b"
+  "url": "https://gantang.aimanmalib.com/yaml/document-seal-v3.yaml",
+  "sha256": "0x9540092dde48ba36fef2faca85b7a3a5fc54641ca3a7e18fa665fc44a0e318f7"
  },
  "golden": {
-  "cases": 16,
-  "edge": 7,
-  "correct": 16
+  "cases": 19,
+  "edge": 9,
+  "correct": 19
  },
  "judge": {
   "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 1528",
-    "cases": 12,
-    "passed": 11
+    "cases": 14,
+    "passed": 12
    }
   ]
  },
@@ -32,8 +32,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.31,
-  "max_s": 2.98,
+  "p95_s": 0.11,
+  "max_s": 0.2,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1,26 +1,26 @@
 {
  "service": "travel-disruption",
  "passed": true,
- "checked_at": "2026-12-26T23:00:35Z",
- "release": "06155a5bc49f",
- "version": "1.1.0",
+ "checked_at": "2026-12-30T23:58:34Z",
+ "release": "974d007c330a",
+ "version": "1.2.0",
  "register": "TRAVEL_DISRUPTION_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/travel-disruption-v1.yaml",
-  "sha256": "0xaf484caa5b6f1528580c78714ebc0ccbbfea9127c0f5836f806736a96b90193b"
+  "url": "https://gantang.aimanmalib.com/yaml/travel-disruption-v2.yaml",
+  "sha256": "0xa3d2f9c96451f6bd3947e70599cb42c90d2970b776978739135dbcddf4c2d1e5"
  },
  "golden": {
-  "cases": 12,
-  "edge": 4,
-  "correct": 12
+  "cases": 17,
+  "edge": 6,
+  "correct": 17
  },
  "judge": {
-  "record": "2026-12-26.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "foundation",
-    "cases": 10,
-    "passed": 8
+    "judge": "adapter 1729",
+    "cases": 12,
+    "passed": 10
    }
   ]
  },
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.6,
-  "max_s": 1.63,
+  "p95_s": 0.44,
+  "max_s": 0.55,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

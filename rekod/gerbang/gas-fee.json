@@ -1,26 +1,26 @@
 {
  "service": "gas-fee",
  "passed": true,
- "checked_at": "2026-12-30T14:19:18Z",
- "release": "1922f211f07c",
- "version": "2.1.0",
+ "checked_at": "2026-12-31T00:38:51Z",
+ "release": "a2502b481354",
+ "version": "2.2.0",
  "register": "GAS_PRICE_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/gas-fee-v3.yaml",
-  "sha256": "0x04a2cc715445c11ec5146848637cedde98f85b58609e288e512c0ecf6fedb91d"
+  "url": "https://gantang.aimanmalib.com/yaml/gas-fee-v4.yaml",
+  "sha256": "0x0efcd1a50a7de80488f76a8b0b8b84381a6d860c5790f4fd9c479fbbea68974f"
  },
  "golden": {
-  "cases": 16,
+  "cases": 17,
   "edge": 6,
-  "correct": 16
+  "correct": 17
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 1611",
-    "cases": 10,
-    "passed": 8
+    "cases": 11,
+    "passed": 9
    }
   ]
  },
@@ -36,8 +36,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.71,
-  "max_s": 0.8,
+  "p95_s": 0.59,
+  "max_s": 0.7,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

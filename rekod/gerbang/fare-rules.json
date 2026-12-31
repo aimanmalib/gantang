@@ -1,26 +1,26 @@
 {
  "service": "fare-rules",
  "passed": true,
- "checked_at": "2026-12-30T10:58:14Z",
- "release": "5868fba293b9",
- "version": "1.1.1",
+ "checked_at": "2026-12-30T23:59:11Z",
+ "release": "974d007c330a",
+ "version": "1.2.0",
  "register": "FARE_RULE_VERIFY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/fare-rules-v2.yaml",
-  "sha256": "0xaa1f107d6cad9dc648af7ec78ca5fe17219cf4d9c6c5406b00e93c5fce06e2b4"
+  "url": "https://gantang.aimanmalib.com/yaml/fare-rules-v3.yaml",
+  "sha256": "0xb51f0b773d1c945fbbc41aee49b2862da752bd1f5ec7a9411624a446e338893a"
  },
  "golden": {
-  "cases": 20,
-  "edge": 7,
-  "correct": 20
+  "cases": 22,
+  "edge": 8,
+  "correct": 22
  },
  "judge": {
   "record": "2026-12-30.json",
   "runs": [
    {
     "judge": "adapter 2235",
-    "cases": 14,
-    "passed": 14
+    "cases": 15,
+    "passed": 15
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.61,
-  "max_s": 3.41,
+  "p95_s": 0.33,
+  "max_s": 0.77,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

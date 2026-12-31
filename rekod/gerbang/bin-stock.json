@@ -1,26 +1,26 @@
 {
  "service": "bin-stock",
  "passed": true,
- "checked_at": "2026-12-28T18:11:06Z",
- "release": "1e483cd8eea8",
- "version": "1.0.6",
+ "checked_at": "2026-12-30T23:58:34Z",
+ "release": "974d007c330a",
+ "version": "1.1.0",
  "register": "WAREHOUSE_INVENTORY_GENERAL",
  "yaml": {
-  "url": "https://gantang.aimanmalib.com/yaml/bin-stock-v1.yaml",
-  "sha256": "0x37742265ab7b11822f92c110ae9c038df537412847cd758f5df90a8aeda79b29"
+  "url": "https://gantang.aimanmalib.com/yaml/bin-stock-v2.yaml",
+  "sha256": "0x81ef862aa179550aaf96cdf1a2f8fbbd8b3080d3facc3ce5cf2c7001f3fcadaa"
  },
  "golden": {
-  "cases": 15,
-  "edge": 4,
-  "correct": 15
+  "cases": 18,
+  "edge": 5,
+  "correct": 18
  },
  "judge": {
-  "record": "2026-12-28.json",
+  "record": "2026-12-30.json",
   "runs": [
    {
-    "judge": "adapter 1484",
-    "cases": 10,
-    "passed": 8
+    "judge": "adapter 2226",
+    "cases": 12,
+    "passed": 12
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.21,
-  "max_s": 0.29,
+  "p95_s": 0.38,
+  "max_s": 0.46,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

@@ -1109,3 +1109,5 @@
 - Off the host the gate passed in three parts (2,391, 2,034 and 1,543 tests), the golden cases passed in a run of their own, and `ujian/test_deploy.py` passed on the host.
 - The local judge put the right answer above the wrong one in 102 of 109 cases at first, and `gas-fee` was below its mark. Seven wordings of the sentence for two blocks were scored side by side: writing the block as 21,000,000 instead of
   21000000 alone cost 12 points, so blocks named together are now written without separators. The sentence that names the higher one is given only when that is asked. After that it is 103 of 109, and `gas-fee` passes with 9 of 11.
+- Released as `974d007c330a` at 23:57 UTC on 30 December and, with the shorter answer for several blocks, as `a2502b481354` at 00:38 UTC on 31 December. The new shapes answered at the public address in three rounds after each release, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all eight services.
+- No epoch has scored this release yet, so nothing is said about its effect.
