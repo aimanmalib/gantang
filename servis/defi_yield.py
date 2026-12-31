@@ -52,7 +52,7 @@ def called(pool):
 def wanted(ask, pools, rule):
     """{project, symbol, chain}: the ids meant, from the parameters first. An empty set means not named."""
     text = ask.question
-    symbol = re.sub(r"\s*[/–]\s*", "-", ask.get("symbol").strip().upper())
+    symbol = kolam.pair_named(text, re.sub(r"\s*[/–]\s*", "-", ask.get("symbol").strip().upper()))
     chain = ask.get("chain")
     project = kolam.projects(ask.get("project"), pools, rule["projects"], True) if ask.get("project") else in_text(text, pools, rule)
     asset = [symbol] if symbol else kolam.symbols(without(text, rule["chains"]), pools, set(rule["not_symbols"]), set(rule["assets"]))

@@ -1381,3 +1381,16 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Why.** "Was there a storm in Tampa on 8, 9 and 10 October 2024?" was answered for the point 8.0, 9.0 in Africa, with risk LOW, because a bare pair of numbers came before the name of the town. `weather`, `storm-alert` and `air-temp` shared this fault.
 - **The rule.** Two whole numbers from 1 to 31 are days when they stand in a row that touches a month or has three numbers or more. Anything with a decimal, a minus sign or a number above 31 is still a place, and so is "10, 20" by itself.
 - **The price.** "Weather at 10, 20, 5 January 2027?" is no longer read as a point. The reply then asks for the location.
+
+## D105. A case that is told in full is judged by its rule, and a reader steps aside when a part is missing
+
+- **Why.** Several services answered a question near the one that was asked: maintenance was left out although nobody had been warned, two invoices were read as one, and an Indian tax number with a wrong last character passed.
+- **What is read now.** `sla-math`: maintenance counts as downtime when its notice was shorter than the contract asks. `invoice-match`: several invoices and receipts against one order, paired by quantity.
+  `reserve-ratio`: the parts of a stablecoin reserve against Article 54 of MiCA (30 % in banks, nothing in another currency). `mail-auth`: DMARC from headers in the question, with strict and relaxed alignment.
+  `shipment-delay`: a longer route against the days of stock. `chain-proof`: a Bitcoin header with a Merkle branch, by confirmations. `delivery-window`: first and last day, with the cut-off. `text-overlap`: a quotation told in words.
+  `vendor-check`: check character of a GSTIN, and the form of an IFSC and a CIN. `dependency-cve`: XML external entities, Java deserialisation, fast password hashes. `tx-risk`: an address alone against the sanctions lists.
+- **A pass is not always a clean bill.** DMARC passes for a domain that imitates a name ("paypa1"), because its owner can sign the mail. Such a message is called phishing although the check passes.
+- **A denial needs the file that could hold the report.** `filing-watch` said that a report of 2016 had not been filed, because EDGAR keeps older filings in separate files. Those are now read for the period asked.
+- **Constants.** Six confirmations is the common rule for Bitcoin, not a proof of safety, and the reply lists what else to check. A swap is counted with 134,000 gas, the median of 157 swaps through one pool on Ethereum on 31 December 2026.
+- **Refusals.** Each reader needs every part and gives up when a figure is left over. "The passage is copied word for word" without a word about its source is not judged.
+- **Not done:** code that would have to be run, lists of open ports, the past state of an airport, and wash trading that needs an archive of trades.

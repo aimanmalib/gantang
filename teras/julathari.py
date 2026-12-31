@@ -5,18 +5,18 @@ import re
 from teras.tarikh import DATE, MON, dates
 
 DAY = r"\d{1,2}(?:st|nd|rd|th)?"
-TO = r"\s*(?:,\s*and\b|-|–|—|\bto\b|\buntil\b|\bthrough\b|\btill\b|\band\b|&|,)\s*"
+TO = r"\s*(?:,\s*and\b|-|–|—|\bto\b|\buntil\b|\bthrough\b|\btill\b|\band\b|&|,\s*or\b|\bor\b|,)\s*"
 ROW = rf"(?P<row>{DAY}(?:{TO}{DAY})+)"
 MOST = 31
 # "9 to 12 October 2025", "20, 21 and 22 December 2026". At most MOST days, so that a long list is not walked to its
 # end from each of its days; `spread` refuses such a list.
 BEFORE = re.compile(rf"(?<![\w.,:-])(?P<row>{DAY}(?:{TO}{DAY}){{1,{MOST - 1}}})\s+(?:of\s+)?{MON}(?!\w)(?P<year>,?\s+\d{{4}}\b)?")
-RUN = re.compile(rf"(?<!\w){DAY}(?:(?:{TO}|\s*(?:,\s*)?\bor\b\s*){DAY})*+")
+RUN = re.compile(rf"(?<!\w){DAY}(?:{TO}{DAY})*+")
 MONTH_NEXT = re.compile(rf"\s+(?:of\s+)?{MON}(?!\w)")
 MONTH_BEFORE = re.compile(rf"\b{MON}\s+$")
 AFTER = re.compile(rf"\b{MON}\s+{ROW}\b(?!\s*(?:{MON}|:|\d))(?:(?P<year>,?\s+\d{{4}}\b)|(?=\s*(?:[.,;?!)]|$|(?:in|for|at|and|or|UTC)\b)))")   # "October 9-12, 2025"
 YEAR = re.compile(r"\s*,?\s*((?:19|20)\d\d)\b")
-LINKED = re.compile(r"\W*(?:to|until|through|till|and|up\s+to)?\W*(?:on\s+)?(?:the\s+)?", re.I)
+LINKED = re.compile(r"\W*(?:to|until|through|till|and|or|up\s+to)?\W*(?:on\s+)?(?:the\s+)?", re.I)
 STRETCH = re.compile(r"(?:-|–|—|\bto\b|\buntil\b|\bthrough\b|\btill\b)", re.I)
 BETWEEN = re.compile(r"\bbetween\s*$", re.I)
 

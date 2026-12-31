@@ -113,6 +113,16 @@ def from_sentences(text):
     return found
 
 
+def without_place(text):
+    """The one report without a position ("AIS snapshot: MMSI 235000001, 12.4 knots, destination Leith"): the ship by its number and two facts or more."""
+    numbers = {a or b for a, b in MMSI.findall(text)}
+    stated = " ".join(part for part in re.split(r"(?<=[.;?])\s+", text) if not part.rstrip().endswith("?"))
+    row = {field: m[1].strip() for field, form in SPOKEN.items() if (m := form.search(stated))}
+    if len(numbers) != 1 or len(row) < 2 or not re.search(r"\b(?:AIS|snapshot|telemetry|report\w*)\b", stated, re.I):
+        return []
+    return [{field: float(value) if field in FIGURES else value for field, value in row.items()} | {"mmsi": numbers.pop()}]
+
+
 def fold(name):
     return re.sub(r"[^A-Z0-9]+", " ", re.sub(r"^(?:M/?V|M/?S|M/?T|S/?S)\s+", "", (name or "").upper())).strip()
 
@@ -155,6 +165,9 @@ def read(question, given="", fresh_min=60):
     if not rows:
         rows, head = from_raw(question), question
         rows = rows or from_sentences(question)
+        if not rows and (rows := without_place(question)):
+            question = " ".join(part for part in re.split(r"(?<=[.;?])\s+", question) if part.rstrip().endswith("?")) or question
+            head, given = question, given or rows[0]["mmsi"]
         head = " ".join(part for part in re.split(r"(?<=[.;?])\s+(?=[A-Z\"])|\n+", question) if not SPOT.search(part) and not RAW.search(part)) if rows else question
     row = chosen(rows, head if head.strip() else question, given) if rows else None
     if row is None:

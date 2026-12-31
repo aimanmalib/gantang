@@ -53,9 +53,26 @@ def german(number):
     return (11 - left) % 10 == int(number[8])
 
 
+FIGURES = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def indian(number):
+    """(fine, what was found) for an Indian GST number: its form, its state and its check character (a sum in base 36 with the weights 1 and 2)."""
+    rule = rules()["gstin"]
+    if not (m := re.fullmatch(rule["form"], number)):
+        return False, f"{number} does not have the form of a GSTIN"
+    if not rule["states"][0] <= int(m[1]) <= rule["states"][1] and int(m[1]) not in rule["other_states"]:
+        return False, f"{number} starts with {m[1]}, which is no state code"
+    worth = [FIGURES.index(char) * (1 + at % 2) for at, char in enumerate(number[:14])]
+    right = FIGURES[-sum(value // 36 + value % 36 for value in worth) % 36]
+    return (True, f"{number} is written correctly") if number[14] == right else (False, f"{number} fails its check character ({number[14]}, but {right} is right)")
+
+
 def tax(held):
     """(fine, what was found) for the VAT number; None without one of a member state."""
     number = re.sub(r"[\s.-]", "", held.get("tax", "")).upper()
+    if len(number) == 15 and number[:2].isdigit() and held.get("country", "India").title() == "India":
+        return indian(number)
     prefix, rest = ("EL" if number[:2] == "GR" else number[:2]), number[2:]
     if prefix not in rules()["vat_forms"] or not rest:
         return None
@@ -77,6 +94,8 @@ def bank(held):
         return None
     if plain(held["holder"]) != plain(held["name"]):
         return False, f"the account holder is {held['holder']}, not {held['name']}"
+    if "ifsc" in held and not re.fullmatch(rules()["ifsc"], held["ifsc"].upper()):
+        return False, f"{held['ifsc']} does not have the form of an IFSC"
     code = re.sub(r"\s", "", held.get("iban", "")).upper()
     if code:
         right = re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{10,30}", code) and len(code) == rules()["iban_length"].get(code[:2], len(code))
@@ -86,7 +105,9 @@ def bank(held):
 
 
 def registration(held):
-    if "extract" not in held and "registry" not in held:
+    if "cin" in held and not re.fullmatch(rules()["cin"], held["cin"].upper()):
+        return False, f"{held['cin']} does not have the form of a CIN"
+    if not {"extract", "registry", "cin"} & set(held):
         return None
     if "extract" in held and plain(held["extract"]) != plain(held["name"]):
         return False, f"the register names {held['extract']}, not {held['name']}"

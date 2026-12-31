@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import duasyarat, gangguan, janji, sla, tempohsetara, turunatas
+from teras import duasyarat, gangguan, janji, notisselenggara, sla, tempohsetara, turunatas
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
@@ -191,6 +191,8 @@ def from_promise(ask, told, label):
 
 
 async def answer(ask, client):
+    if noticed := notisselenggara.read(ask.question):
+        return await noticed.through(answer, ask, client)
     if told := duasyarat.read(ask.question) or janji.read(ask.question):
         return from_promise(ask, told, None)
     rule, today, asked = ask.options, client.now().date(), sla.spelled(janji.tidied(ask.question))

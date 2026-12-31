@@ -1186,3 +1186,15 @@
 - Nine faults in the new rule and its three places of use were put into copies, one at a time, and all nine turned the tests red. Off the host the gate passed with 8,371 tests.
 - Released as `f7c783b58663` at 12:05 UTC on 31 December. In three rounds at the public address Tampa was SEVERE for those days and Oslo was answered for Oslo; `cve-score`, `fx-midrate` and `tls-cert` answered as before.
 - Still open: "on 2, 3 or 4 January" is answered for 4 January only, and the reply names that day. The local judge was not run again, because its cases hold no such row.
+
+## 31 December 2026: eighteen services answer the case that is told
+
+- The questions that scored low in the last epochs told a whole case: maintenance with its notice, invoices with their receipts, a reserve with its parts, a message with its headers. The services answered a simpler question beside it. The decision is D105.
+- 149 questions of our own were asked in five rounds, off the host. They showed faults that the golden cases had missed: a strict DMARC alignment read as relaxed, a cut-off hour written before the word "cut-off", a filing of 2016 denied, and "11 extra days" not read.
+- 17 golden cases with expected values from a second path (`ukur/laluan_kedua_13.py`), and a new file of tests, `ujian/test_soalan_nod_13.py`.
+- 44 faults were put into copies, one at a time. Four were not noticed at first; tests were added, and all 44 are red now. None of the old golden questions is taken by a new reader.
+- One new pattern held `dependency-cve` for 1.84 seconds of processor time on "a.a.a."; it now looks at the start of the text only. On the host the slowest long text of that service takes about 0.6 seconds.
+- Off the host the gate passed in three parts and the golden cases in a run of their own; `ujian/test_deploy.py` passed on the host.
+- The local judge passes 17 of the 18 services, 199 of 219 cases for all of them. `token-supply` (3 of 11) stays below the mark, as in the run before.
+- Still open: a swap on one chain asked together with the gas price of another is answered for one chain only, and "rain in Cork or Galway" is answered for the first town.
+- No epoch has scored this release yet, so nothing is said about its effect.

@@ -2,7 +2,7 @@
 
 import re
 
-from teras import sumberteks, tindih
+from teras import petikan, sumberteks, tindih
 from teras.balasan import missing, reply
 
 VERSION = "1.2.0"
@@ -178,6 +178,9 @@ async def answer(ask, client):
         if min(len(tindih.words(part)) for part in (*several.sources, several.checked)) >= ask.options["min_words"]:
             return patched(ask, several, ask.options)
     rule, texts = ask.options, pair(ask.question) or loosely(ask.question)
+    if not texts and (told := petikan.read(ask.question)):
+        return reply(told.text, verdict=told.verdict, method=METHOD, confidence="partial",
+                     limitations=["Judged from the description by the common rules of quoting; no text was compared."])
     if not texts:
         return reported(ask.question, rule) or missing(["two texts to compare (label them Text A: and Text B:, or put both in quotes)"], EXAMPLE, METHOD)
     source, checked = (tindih.words(text) for text in texts)

@@ -47,6 +47,9 @@ def agreed(question, supply):
     return "Yes" if round(supply / scale, max(-said.as_tuple().exponent, 0)) == said else "No"
 
 
+RAW_ASKED = re.compile(r"\b(?:raw|unscaled|base units?|smallest units?|not (?:re)?scaled?)\b|\bnot (?:re)?scale\b", re.I)
+
+
 def lead_of(question, symbol, moment, burned, burns, past):
     """The first sentence for a question about something else than the supply: what sits at the burn addresses, or why balances move without a transfer; "" otherwise."""
     if BURNED.search(question) and HOW_MANY.search(question):
@@ -121,6 +124,9 @@ async def answer(ask, client):
         head = f"{first} {head}"
     if goal.symbol and found.symbol and found.symbol.upper().removesuffix("0") != goal.symbol.upper().removesuffix("0").removesuffix(".E"):
         head += f" The contract calls itself {found.symbol}."
+    if RAW_ASKED.search(ask.question):
+        head = (f"The raw totalSupply() of {symbol} on {goal.chain.capitalize()} {'was' if past else 'is'} {found.raw_supply} {lalu.written(past, block)} "
+                f"({found.decimals} decimals, so {show(found.supply)} whole tokens), read from contract {found.address}.")
     limitations = [*(past.note() if past else []),
                    *([] if goal.chain_named else [f"No chain was named, so {goal.chain.capitalize()} was read."]),
                    *([f"Of the supply, {show(burned)} {'sat' if past else 'sit'} at burn addresses and cannot move; totalSupply() still counts them."] if burned else []),

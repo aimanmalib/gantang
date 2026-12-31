@@ -3,7 +3,7 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import evm, lalu, rizab
+from teras import evm, lalu, rizab, susunrizab
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.nisbah import from_feed, stated
@@ -72,6 +72,15 @@ def from_sheet(sheet, symbol):
                  limitations=[*sheet.notes, "Computed from the figures in the question; no attestation was read."])
 
 
+def from_parts(made, symbol):
+    """The reply for a reserve whose parts are held against the currency and deposit rules of MiCA (teras/susunrizab.py)."""
+    return reply(made.text, value=float(round(made.ratio, 6)), unit="%", method=METHOD, confidence="computed",
+                 fields={"attested_reserve": float(made.reserve * 10**6), "asset": symbol, "block": None, "source": "figures given in the question"},
+                 reserve_ratio=float(round(made.ratio / 100, 8)), fully_backed=made.ratio >= 100, same_currency_reserve=float(made.matched), rules_met=made.complies,
+                 limitations=["Computed from the figures in the question; no attestation was read.",
+                              "Only the currency of the assets and the minimum bank deposit of Article 54 of Regulation (EU) 2023/1114 are tested."])
+
+
 def show(value):
     return f"{value:,.8f}".rstrip("0").rstrip(".")
 
@@ -122,6 +131,8 @@ async def answer(ask, client):
     rule = ask.options
     text = " ".join(part for part in (ask.get("asset"), ask.question) if part)
     found = asset_of(text, rule)
+    if made := susunrizab.read(ask.question):
+        return from_parts(made, found[0] if found else ask.get("asset") or None)
     if (sheet := rizab.read(ask.question)) and not sheet.simple:
         return from_sheet(sheet, found[0] if found else ask.get("asset") or None)
     if figures := stated(ask.question):

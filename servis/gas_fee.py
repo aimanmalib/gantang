@@ -20,7 +20,7 @@ METHOD = (
 )
 WHY_DISTINCT = "Reads the chain's own fee history at a numbered block, past or present, splits base fee and tip, and prices a transfer with the coin's price of that time."
 EXAMPLE = "What was the base fee on Ethereum at block 21000000?"
-COST = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bexpensive\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
+COST = re.compile(r"\btransfer\b|\bswap(?:s|ping)?\b|\bsend(?:ing)?\b|\bexpensive\b|\bcosts?\b|\bdollars?\b|\bUSD\b|\$", re.I)
 BASE = re.compile(r"\bbase[ -]?fees?\b|\bbaseFeePerGas\b", re.I)
 TIP = re.compile(r"\b(?:priority[ -]?fees?|tips?|maxPriorityFeePerGas)\b", re.I)
 SENDS = re.compile(r"\btransfer\b|\bsend(?:ing)?\b|\bdollars?\b|\bUSD\b|\$", re.I)
@@ -28,9 +28,16 @@ EACH_BLOCK = re.compile(rf"\bblocks?\s*(?:number\s*)?#?\s*((?:{lalu.NUMBER})(?:(
                         rf"(?:{lalu.NUMBER})(?!\w|\.\d))*)", re.I)
 MOST_BLOCKS = 4
 GWEI = Decimal(10) ** 9
+SWAP = re.compile(r"\bswap(?:s|ping)?\b", re.I)
+SWAP_NOTE = "A swap is counted with {gas:,} gas, the median of 157 swaps through one pool on Ethereum on 31 December 2026; one with more steps costs more."
 COMPARED = re.compile(r"\b(?:higher|lower|differen\w+|which|rise|rose|fell|change\w*)\b", re.I)
 HEIGHT = re.compile(r"\bblock (?:height|number)\b|\b(?:latest|newest|current|last) block\b", re.I)
 ROLLUP = "On a rollup a transaction also pays for its data on Ethereum, which is not in this figure."
+
+
+def wanted_use(question, rule):
+    """(what is done, its gas) for a question about a token swap, else a plain transfer (None, gas)."""
+    return ("token swap", rule["swap_gas"]) if SWAP.search(question) else (None, rule["transfer_gas"])
 
 
 def show(value, places=6):
@@ -212,10 +219,13 @@ async def was(ask, client, chain, past, notes):
             header, _ = await lalu.read(client, chain, "eth_getBlockByNumber", [hex(block), False], past=True)
             moment = dt.datetime.fromtimestamp(int(header["timestamp"], 16), dt.UTC)
         usd, coin_price, _ = await native_usd(client, chain, rule, moment)
-        fee = price * rule["transfer_gas"] * usd / GWEI if usd is not None else None
+        done, gas = wanted_use(ask.question, rule)
+        fee = price * gas * usd / GWEI if usd is not None else None
+        notes += [SWAP_NOTE.format(gas=gas)] if done else []
         evidence.append(coin_price.evidence())
     if fee is not None:
-        text = f"A plain {lalu.native(chain)} transfer on {where} cost about ${show(fee, 4)} {when}, at a gas price of {digits(price)} gwei."
+        what, size = (done, f" for {gas:,} gas") if done else (f"plain {lalu.native(chain)} transfer", "")
+        text = f"A {what} on {where} cost about ${show(fee, 4)}{size} {when}, at a gas price of {digits(price)} gwei."
     elif past.block is not None:  # the question named the block itself, so the answer is the figure (D61)
         text = f"The {name} was {digits(price)} gwei{parts(ask.question, base, tip)}."
     else:
@@ -251,7 +261,9 @@ async def now(ask, client, chain, notes):
     usd, feed_reading, age = await native_usd(client, chain, rule)
     fee = None
     if usd is not None:
-        fee = price * rule["transfer_gas"] * usd / GWEI
+        done, gas = wanted_use(ask.question, rule)
+        fee = price * gas * usd / GWEI
+        notes += [SWAP_NOTE.format(gas=gas)] if done else []
         if age > rule["feed_max_age_s"]:
             notes.append(f"The {coin}/USD feed was last updated {age // 3600} hours ago, so the dollar figure may be old.")
     else:
@@ -261,7 +273,7 @@ async def now(ask, client, chain, notes):
     if not tips:
         notes.append("The chain reported no priority tips, so the tip is taken as 0.")
     if priced(ask.question) and fee is not None:
-        text = f"A plain {coin} transfer on {where} costs about ${show(fee, 4)}, at a gas price of {digits(price)} gwei."
+        text = f"A {done or f'plain {coin} transfer'} on {where} costs about ${show(fee, 4)}{f' for {gas:,} gas' if done else ''}, at a gas price of {digits(price)} gwei."
     else:
         at = f", and the latest block is {block:,}" if HEIGHT.search(ask.question) else ""
         text = f"The current {name} on {where} is {digits(price)} gwei{parts(ask.question, base, tip)}{at}."

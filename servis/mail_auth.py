@@ -4,7 +4,7 @@ import ipaddress
 import re
 from dataclasses import replace
 
-from teras import namadomain, surel
+from teras import kepalasurat, namadomain, surel
 from teras.balasan import missing, refused, reply
 from teras.pagar import is_public
 
@@ -76,7 +76,17 @@ def compared(ask):
     return [m.group().rstrip(".") for m in found] if all(SIDE.fullmatch(gap) for gap in gaps) else []
 
 
+def from_headers(judged):
+    """The reply for a message whose headers and records stand in the question."""
+    return reply(judged.text, verdict="dmarc_pass" if judged.passed else "dmarc_fail", method=METHOD, confidence="computed", fields={"lookup_ok": None},
+                 domain=judged.domain, dmarc_pass=judged.passed, policy=judged.policy,
+                 limitations=["Worked out from the headers and records in the question; no DNS record was looked up.",
+                              "The registered domain is taken from the last two or three labels of a name, not from the Public Suffix List."])
+
+
 async def answer(ask, client):
+    if judged := kepalasurat.read(ask.question):
+        return from_headers(judged)
     if not (names := compared(ask)):
         return {key: value for key, value in (await about(ask, client)).items() if key != "lead"}
     bodies = await asyncio.gather(*(about(replace(ask, params={**ask.params, "domain": name}), client) for name in names))

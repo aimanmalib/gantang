@@ -20,6 +20,8 @@ LATEST = re.compile(r"(?:^\W*|[.?!:]\s+)(?:when|(?:on |in )?what (?:date|day|mon
 TICKER = re.compile(r"^\s*(?:ticker|symbol|stock)\s*:?\s+(?=[A-Z]{1,5}\b)", re.I)
 WITHIN = re.compile(r"\b(?!(?:Number|List|Count|Filings?|Reports?|Forms?|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))([A-Z][a-z]+) (of|and) (?=[A-Z][a-z])")
 HOLD = "ǁ"   # a letter that no name has: "Bank of America" stays one name while "of" is taken out of the question
+TICKER_FIRST = re.compile(r"\s*(?-i:[A-Z][A-Z.]{0,5})\s*\(([^()]{3,})\)\s*")   # "CB (Chubb Ltd)"
+LAG = re.compile(r"\bhow\s+(?:long|many\s+days|soon|late)\b[^.?!]{0,30}\bafter\b", re.I)
 CIK = re.compile(r"\bCIK\s*:?\s*0*(\d{1,10})\b", re.I)
 
 
@@ -39,7 +41,8 @@ def forms_in(text, rule):
 def entity_text(ask, rule):
     """The words that name the company: the parameter, else the question without the words of the period, the forms and the frame."""
     if ask.get("entity"):
-        return TICKER.sub("", ask.get("entity"))
+        given = TICKER.sub("", ask.get("entity"))
+        return m[1].strip() if (m := TICKER_FIRST.fullmatch(given)) else given
     text = WITHIN.sub(rf"\1{HOLD}\2{HOLD}", sebutan.without_adjectives(ask.question))
     for pattern in rule["frame_words"]:
         text = re.sub(pattern, " ", text, flags=re.I)
@@ -175,6 +178,9 @@ async def answer(ask, client):
         span = tempoh.Period(period, today, f"since {period.isoformat()}")
     elif until and span and (span.start == span.end or failan.AS_OF_MONTH.search(dated)):   # "as of 5 May 2026": the year up to that day
         span = tempoh.Period(until - dt.timedelta(days=rule["default_days"]), until, tempoh.span(until - dt.timedelta(days=rule["default_days"]), until))
+    if period and failan.wants(ask.question) and not any(row.get("reportDate", "") and row["reportDate"] < period.isoformat() for row in every):
+        for path in failan.older_files(record.get("filings", {}).get("files"), period):
+            every += rows({"filings": {"recent": (await client.fetch("edgar", path=path)).json()}})
     if failan.wants(ask.question):
         for form in (wanted or [None])[:rule["latest_forms"]]:
             row = failan.newest(every, [form] if form else [], until or (span.end if span and not period else today), period if form in failan.COVERS or not form else None)
@@ -200,6 +206,8 @@ async def answer(ask, client):
         if DID.search(ask.question) and wanted and not period:
             text = f"{'Yes' if picked else 'No'}. {text} {said}."
         else:
+            if period and LAG.search(ask.question):
+                said += f", {(dt.date.fromisoformat(leads[0]['filingDate']) - period).days} days after the period closed"
             text = f"{yes}{said}." + (f" {text}" if named and not period and (late or len(picked) > len(leads)) else "")
     elif period and failan.wants(ask.question):
         last = failan.newest(every, wanted, until or today)

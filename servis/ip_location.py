@@ -52,6 +52,11 @@ def opened_with(question, address, spot, net, where):
     return f"{address} is located in {where}"
 
 
+WHY_ANYCAST = re.compile(r"\b(?:why|how|explain)\b[^?]*\banycast\b|\banycast\b[^?]*\b(?:why|how\s+(?:can|do|does)|explain)\b", re.I)
+ANYCAST = ("Because an anycast address is announced from many sites at once and each user reaches the nearest one, it has no single place: every database picks one of the "
+           "sites, the registered address of the operator or its own measurement, so their cities differ. ")
+
+
 def others(text, address):
     """Further addresses of the question, which are not looked up."""
     found = [match.group() for match in CANDIDATE.finditer(text) if address_of(match.group())[0]]
@@ -178,6 +183,8 @@ async def answer(ask, client):
     if left := others(ask.question, address):
         confidence = "partial"
         text += f" Only the first address was looked up; not looked up: {', '.join(left)}."
+    if WHY_ANYCAST.search(ask.question):
+        text = f"{ANYCAST}{text}"
     return reply(text, verdict="located" if where else "registered_only", method=METHOD, confidence=confidence, evidence=evidence,
                  fields={"ip": str(address), "country": country, "city": spot.get("city"), "latitude": spot.get("latitude"), "longitude": spot.get("longitude"),
                          "isp": net.get("operator")}, country_code=spot.get("country_code"), region=spot.get("region"), asn=net.get("asn"),

@@ -5,7 +5,7 @@ import re
 from dataclasses import replace
 from decimal import Decimal
 
-from teras import akaunrantai, bukti, evm, jambatan, lalu, silang
+from teras import akaunrantai, bukti, evm, jambatan, lalu, sahkepala, silang
 from teras.akaunrantai import account_text, amount, listed, title
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
@@ -257,6 +257,10 @@ async def answer(ask, client):
     address = evm.ADDRESS.search(text)
     if not hashes and not address and (body := told_transfer(text)):
         return body
+    if not hashes and not address and (told := sahkepala.read(ask.question)):
+        return reply(told.text, verdict="final" if told.safe else "not_final", method=METHOD, confidence="computed", confirmations=told.depth,
+                     fields={"address": None, "chains": ["bitcoin"], "status": "described", "consistent": None, "summary": told.text},
+                     limitations=["Judged from the description; no header was checked. Six confirmations are the usual rule for Bitcoin, not a guarantee."])
     if not hashes and not address:
         return missing(["the reference (a 0x address or a transaction hash)"], EXAMPLE, METHOD)
     chains = silang.chains_in(ask.get("chains") or text)

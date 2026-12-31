@@ -88,7 +88,7 @@ async def answer(ask, client):
     def show(value):
         return f"{value:g} °C" + (f" ({fahrenheit(value)} °F)" if in_f else "")
 
-    rainy, later = asks(text, "rain_words"), bool(hours or cuaca.date_in(text, client.now().date()) or AHEAD.search(text))
+    rainy, later = cuacalalu.wet_asked(asks, text), bool(hours or cuaca.date_in(text, client.now().date()) or AHEAD.search(text))
     now_text, forecast_text, fields = "", "", {"location": place.name, "when": None, "temp_max_c": None, "temp_min_c": None, "precipitation_probability_pct": None,
                                                "condition": None}
     measured = None
@@ -115,7 +115,7 @@ async def answer(ask, client):
             fields |= {"temp_max_c": high, "temp_min_c": low, "precipitation_probability_pct": chance, "condition": sky}
             forecast_text = f"{place.name} {period}: high {show(high)}, low {show(low)}" + (f", {sky}" if sky else "")
             forecast_text += f", {wet} {rain_word(chance)} (peak chance {chance} %)." if chance is not None else "."
-            if chance is not None and asks(text, "rain_words"):
+            if chance is not None and rainy:
                 lead = {"likely": f"Yes, {wet} is likely", "possible": f"Possibly: {wet} could fall", "unlikely": f"No, {wet} is unlikely"}[rain_word(chance)]
                 if asks(text, "snow_words") and wet == "rain":
                     lead = f"No, snow is unlikely: it stays above {cuaca.settings()['dry_snow_above_c']} °C. Rain is {rain_word(chance)}"

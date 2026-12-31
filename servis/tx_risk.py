@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import evm, resit, tandatx
+from teras import dompetsaring, evm, resit, sekatan, tandatx
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
@@ -239,13 +239,37 @@ def graded(subject, signals, rule, evidence, notes, limits_, **details):
     )
 
 
+CUT = re.compile(r"\b(?:transaction|tx|txn|hash)(?:\s+(?:hash|id))?\s*[:=]?\s*0x", re.I)   # what is called a transaction and is too short is a cut hash, no wallet
+
+
+async def of_wallets(ask, client, wallets):
+    """The reply for a question about an address alone: whether the published sanctions lists name it."""
+    held = await dompetsaring.looked_up(client, wallets)
+    hits = [(address, found["hits"][0]) for address, found in held if found["hits"]]
+    names = " and ".join(wallets)
+    rows = [("sanctioned_address", ask.options["weights"]["sanctioned_address"], f"{address} is on the {hit['list']}, as an address of {hit['name'].rstrip('.')}")
+            for address, hit in hits[:3]]
+    score, level = grade(rows, ask.options["bands"])
+    lists = list({entry["name"]: entry for _, found in held for entry in found["lists"]}.values())
+    text = (f"Yes, block it: {'; '.join(detail for *_, detail in rows)}. {level} risk (score {score:g} of 1)." if hits else
+            f"No, a sanctions rule does not block {names}: {'it is' if len(wallets) == 1 else 'they are'} on none of the sanctions lists checked "
+            f"({', '.join(entry['name'] for entry in lists)}). {level} risk by that test alone.")
+    return reply(text, verdict=level, method=METHOD, confidence="partial",
+                 fields={"risk_level": level, "risk_score": score, "signals": [detail for *_, detail in rows], "summary": text},
+                 evidence=[{"source": entry["name"], "url": entry["url"], "retrieved_at": entry["read_at"], "list_date": entry["dated"]} for entry in lists],
+                 limitations=["Only the address itself was held against the lists; its transactions were not read or traced.", dompetsaring.NOTE])
+
+
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("transaction"), ask.question) if part)
     if found := HASH.search(text):
         return await on_chain(ask, client, found.group().lower())
     if odd := next((m for m in HEXISH.finditer(text) if len(m.group()) not in (42,) and len(m.group()) > 20), None):
         return missing([f"a whole transaction hash (0x and 64 hex digits; {odd.group()[:10]}… has {len(odd.group()) - 2})"], EXAMPLE, METHOD)
-    signals, amounts = in_words(text, ask.options)
+    wallets = [] if CUT.search(text) else sekatan.wallets_in(text)
+    signals, amounts = in_words(HEXISH.sub(" ", text), ask.options)
+    if 0 < len(wallets) <= ask.options["max_wallets"] and not amounts and not [name for name, *_ in signals if name != "known_bad"]:
+        return await of_wallets(ask, client, wallets)
     if not signals and not amounts and not COINS.search(text):
         return missing(["the transaction hash (0x followed by 64 hex digits), or its details: amount, receiver, what is unusual"], EXAMPLE, METHOD)
     notes = ["Judged from the description alone: only red flags written in it can be seen. Nothing was looked up."]

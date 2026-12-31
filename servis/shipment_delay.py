@@ -3,7 +3,7 @@ import datetime as dt
 import math
 import re
 
-from teras import arah, pelabuhan, pembawa
+from teras import arah, pelabuhan, pembawa, stokpenampan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import WORDS
@@ -200,6 +200,10 @@ async def answer(ask, client):
     text = ask.question
     if ask.get("shipment") and ask.get("shipment") not in text:
         text = f"{ask.get('shipment')}. {text}".strip(". ")
+    if told := stokpenampan.read(ask.question):
+        return reply(told.text, verdict=told.level, method=METHOD, confidence="computed", days_to_arrival=told.arrives, days_without_stock=max(-told.gap, 0.0) or 0,
+                     fields={"risk_level": told.level, "delay_probability": 1.0, "factors": ["longer route"], "summary": told.text},
+                     limitations=["Worked out from the days in the question: the longer route is taken as certain, and the stock as used from today."])
     today = client.now().date()
     found = understand(text, today, opts)
     have = [k for k in ("eta", "deadline", "buffer", "on_time", "already_late") if k in found] + found["factors"] + found["ports"]

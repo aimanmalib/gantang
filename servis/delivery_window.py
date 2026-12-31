@@ -3,7 +3,7 @@ import datetime as dt
 import re
 from dataclasses import replace
 
-from teras import arah, lalu, tarikh, zonkanada
+from teras import arah, janjihantar, lalu, tarikh, zonkanada
 from teras.balasan import missing, reply
 
 VERSION = "1.2.2"
@@ -34,7 +34,7 @@ STATED = re.compile(
 def stated(question):
     """(fewest days or None, most days, whether only weekdays count) of the one delivery window the question gives, or None."""
     found = {(int(low) if low else None, int(high), bool(re.match(r"business|working|week", kind or "", re.I))) for low, high, kind in STATED.findall(question)}
-    if len(found) != 1 or not re.search(r"\b(?:deliver\w*|transit|ship\w*|arriv\w*|window|estimate\w*)\b", question, re.I):
+    if len(found) != 1 or not re.search(r"\b(?:deliver\w*|transit|ship\w*|arriv\w*|window|estimate\w*|collected|cut-?off)\b", question, re.I):
         return None
     low, high, weekdays = found.pop()
     return (low, high, weekdays) if (low or 0) <= high else None
@@ -58,7 +58,9 @@ def from_window(own, ask, today):
         if low:
             window["earliest"] = add_days(days[0], low, set(), skipped)
         text = f"Shipped on {days[0].isoformat()}, a parcel with a window of {span} is due by {window['latest'].isoformat()}."
-        if len(days) > 1 and days[1] >= days[0]:
+        if both := janjihantar.read(ask.question, own, days):
+            text, window = both
+        elif len(days) > 1 and days[1] >= days[0]:
             took = counted(days[0], days[1], weekdays)
             window |= {"delivered": days[1], "days_taken": took}
             text = (f"{'Yes' if took <= high else 'No'}, it took {took} {kind if took != 1 else kind[:-1]}, "

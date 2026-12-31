@@ -128,3 +128,12 @@ def symbols(text, pools, not_symbols, everyday):
         and word not in not_symbols
     ]
     return list(dict.fromkeys(word.upper().replace("/", "-").rstrip(".") for word in found))
+
+
+def pair_named(text, symbol):
+    """The pair that the question writes for a pool of the one coin in the parameter: "USDC" beside "the USDC/AERO pool" is "USDC-AERO"."""
+    if not symbol or "-" in symbol or not re.search(r"\b(?:LP|pool|pair|liquidity)\b", text, re.I):
+        return symbol
+    pairs = {f"{one}-{two}".upper() for one, two in re.findall(r"(?<![\w/-])([A-Za-z][\w.]{1,9})\s?[/–-]\s?([A-Za-z][\w.]{1,9})(?![\w/-])", text)
+             if symbol in (one.upper(), two.upper()) and one.upper() != two.upper() and any(char.isupper() for char in two[1:] + one[1:])}
+    return pairs.pop() if len(pairs) == 1 else symbol

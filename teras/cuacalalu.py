@@ -1,6 +1,7 @@
 """Weather of days that are over: high, low, mean and precipitation from the hourly values of a historical analysis."""
 
 import datetime as dt
+import re
 from collections import Counter
 
 from teras import cuaca, harian, jadualcuaca, julathari, lalu
@@ -52,6 +53,12 @@ def fell(asked, total, snow, place, label):
     return f"{'Yes, it rained' if total >= cuaca.settings()['wet_mm'] else 'No, it stayed dry'} in {place} {label}" if asked else f"{place} {label}"
 
 
+def wet_asked(asks, text):
+    """The word that asks whether it rains, or "". "Give the temperature and the precipitation probability" asks for a figure, not for yes or no."""
+    word = asks(text, "rain_words")
+    return "" if word == "precipitation" and not re.search(r"\b(?:will|is|was|did|does|any|expect\w*)\b[^?.!,]{0,40}\bprecipitation\b", text, re.I) else word
+
+
 def by_day(rows):
     """[{date, high, low, precipitation}] of the hours, one row for each local day."""
     held = {}
@@ -82,7 +89,7 @@ async def reply_for(client, place, days, text, found, asks, method):
     codes = Counter(row[2] for row in rows.values() if row[2] is not None)
     each = by_day(rows) if 2 <= len({moment.date() for moment in rows}) <= harian.MOST and named else []
     sky = cuaca.settings()["codes"].get(max(codes, key=lambda code: (codes[code], code))) if codes and first == last else None
-    lead = fell(asks(text, "rain_words"), total, bool(SNOW & set(codes)), place.name, label)
+    lead = fell(wet_asked(asks, text), total, bool(SNOW & set(codes)), place.name, label)
     at = dt.datetime.combine(first, dt.time(hour)) if hour is not None else None
     if at in rows:
         lead += f", {hour:02d}:00 local time: {show(rows[at][0])}. The whole day"

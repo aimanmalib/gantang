@@ -7,8 +7,9 @@ from teras import tarikh, tempoh
 LATEST = re.compile(r"\b(?:latest|newest|most\s+recent(?:ly)?|last\s+(?=(?:10|20|40|8|6|filed|filing|annual|quarterly|report))|filing\s+status"
                     r"|filing\s+currency|current\s+in\s+its"
                     r"|up[- ]to[- ]date|accession(?:\s+(?:numbers?|no\.?))?|which\s+fiscal\s+year|what\s+(?:fiscal\s+)?(?:year|period)\s+does)\b", re.I)
-FILED = re.compile(r"\b(?:has|have|had|did)\b[^.?!]{0,80}\b(?:filed?|submitted|submit|been\s+filed)\b", re.I)
-COUNT = re.compile(r"\bhow\s+many\b|(?<!accession\s)\bnumber\s+of\b|\bcount\b(?!\s+returned)", re.I)
+FILED = re.compile(r"\b(?:has|have|had|did)\b[^.?!]{0,80}\b(?:filed?|submitted|submit|been\s+filed|reached|arrived|appeared|landed)\b"
+                   r"|\bis\b[^.?!]{0,80}\bon\s+(?:SEC\s+)?EDGAR\b", re.I)
+COUNT = re.compile(r"\bhow\s+many\b(?!\s+days\b)|(?<!accession\s)\bnumber\s+of\b|\bcount\b(?!\s+returned)", re.I)
 PERIODIC = re.compile(r"\bperiodic\b", re.I)
 AS_OF = re.compile(r"\b(?:as\s+(?:of|at)|by|until|up\s+to)\s+(?:the\s+end\s+of\s+)?$", re.I)
 AS_OF_MONTH = re.compile(rf"\bas\s+(?:of|at)\s+(?:the\s+end\s+of\s+)?{tempoh.NAME}\s+((?:19|20)\d\d)\b", re.I)
@@ -45,6 +46,12 @@ def reported(text, today, days):
         if FOR_PERIOD.search(text[:at]):
             return day
     return next((day for _, day in held if day.isoformat() in days), None)
+
+
+def older_files(files, period):
+    """The names of EDGAR's older files that can hold the report for a period: it is filed within a year and a half of its end."""
+    last = (period + dt.timedelta(days=550)).isoformat()
+    return [f"/{row['name']}" for row in files or [] if row["filingTo"] >= period.isoformat() and row["filingFrom"] <= last][:2]
 
 
 def newest(rows, forms, until, period=None):
