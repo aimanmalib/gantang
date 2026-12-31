@@ -174,7 +174,7 @@ The record is [`rekod/juri-buta.json`](rekod/juri-buta.json): every question, an
 <!-- figures:reliability -->
 **One server with 2 CPUs.** All services share it, so when that machine is down, every service is down.
 
-A monitor on another machine asks 3 addresses every 5 minutes. From 26 December 2026, 15:05 to 27 December 2026, 23:28 UTC it made 390 rounds and 390 were up (100%). A round is up when every address answers with HTTP 200 within 8 seconds. 95% of the requests took 0.25 s or less, and the longest time between two rounds was 6 minutes.
+A monitor on another machine asks 3 addresses every 5 minutes. From 26 December 2026, 15:05 to 31 December 2026, 03:28 UTC it made 1302 rounds and 1302 were up (100%). A round is up when every address answers with HTTP 200 within 8 seconds. 95% of the requests took 0.27 s or less, and the longest time between two rounds was 7 minutes.
 
 The capacity comes from one measurement, on 27 December 2026, 23:28 UTC. Another machine sent 20 requests at the same moment to each of 3 services that compute their answer, one service after the other. Failed or wrong: 1 of 60. For each service 95% of the requests ended within: `invoice-match` 1.02 s, `sla-math` 0.89 s, `test-regression` 1.01 s. The slowest request took 25.00 s. These requests went straight to my server and do not count as use through the network.
 <!-- /figures -->

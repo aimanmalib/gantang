@@ -148,7 +148,7 @@ Rekodnya ialah [`rekod/juri-buta.json`](rekod/juri-buta.json): setiap soalan, ja
 <!-- figures:reliability -->
 **Satu pelayan dengan 2 CPU.** Semua servis berkongsi pelayan itu, jadi jika ia mati, semua servis mati.
 
-Pemantau pada mesin lain bertanya 3 alamat setiap 5 minit. Dari 26 Disember 2026, 15:05 hingga 27 Disember 2026, 23:28 UTC ia membuat 390 pusingan dan 390 berjaya (100%). Satu pusingan berjaya apabila setiap alamat menjawab dengan HTTP 200 dalam 8 saat. 95% daripada permintaan mengambil 0.25 s atau kurang, dan jarak paling lama antara dua pusingan ialah 6 minit.
+Pemantau pada mesin lain bertanya 3 alamat setiap 5 minit. Dari 26 Disember 2026, 15:05 hingga 31 Disember 2026, 03:28 UTC ia membuat 1302 pusingan dan 1302 berjaya (100%). Satu pusingan berjaya apabila setiap alamat menjawab dengan HTTP 200 dalam 8 saat. 95% daripada permintaan mengambil 0.27 s atau kurang, dan jarak paling lama antara dua pusingan ialah 7 minit.
 
 Kapasiti datang daripada satu ukuran, pada 27 Disember 2026, 23:28 UTC. Mesin lain menghantar 20 permintaan serentak kepada setiap satu daripada 3 servis yang mengira jawapannya, satu servis selepas yang lain. Gagal atau salah: 1 daripada 60. Bagi setiap servis, 95% daripada permintaan tamat dalam: `invoice-match` 1.02 s, `sla-math` 0.89 s, `test-regression` 1.01 s. Permintaan paling lambat mengambil 25.00 s. Permintaan ini terus ke pelayan saya dan tidak dikira sebagai penggunaan melalui rangkaian.
 <!-- /figures -->
