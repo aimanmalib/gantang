@@ -1,8 +1,8 @@
 {
  "service": "delivery-window",
  "passed": true,
- "checked_at": "2026-12-31T14:15:15Z",
- "release": "2b4d3ab4c177",
+ "checked_at": "2026-12-31T17:28:43Z",
+ "release": "342e3c898ec9",
  "version": "1.2.2",
  "register": "DELIVERY_WINDOW_VERIFY_GENERAL",
  "yaml": {
@@ -10,9 +10,9 @@
   "sha256": "0x752fcfc8359a0f961634d98e15a5e67999a48b2bc7cd83d2b7ead3a82567f9cd"
  },
  "golden": {
-  "cases": 13,
-  "edge": 5,
-  "correct": 13
+  "cases": 15,
+  "edge": 6,
+  "correct": 15
  },
  "judge": {
   "record": "2026-12-31.json",
@@ -31,8 +31,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.3,
-  "max_s": 1.6,
+  "p95_s": 3.1,
+  "max_s": 3.1,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

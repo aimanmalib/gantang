@@ -1,8 +1,8 @@
 {
  "service": "contract-audit",
  "passed": true,
- "checked_at": "2026-12-30T23:59:39Z",
- "release": "974d007c330a",
+ "checked_at": "2026-12-31T17:32:36Z",
+ "release": "342e3c898ec9",
  "version": "1.3.0",
  "register": "SMART_CONTRACT_AUDIT_GENERAL",
  "yaml": {
@@ -10,12 +10,12 @@
   "sha256": "0x3ad94ca25d9517b072bcb15b863111fd98592c6d361e89584ffcf499eb005e50"
  },
  "golden": {
-  "cases": 23,
-  "edge": 5,
-  "correct": 23
+  "cases": 25,
+  "edge": 6,
+  "correct": 25
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 2482",
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.07,
-  "max_s": 1.97,
+  "p95_s": 1.2,
+  "max_s": 2.0,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1,8 +1,8 @@
 {
  "service": "filing-watch",
  "passed": true,
- "checked_at": "2026-12-31T14:16:38Z",
- "release": "2b4d3ab4c177",
+ "checked_at": "2026-12-31T17:28:52Z",
+ "release": "342e3c898ec9",
  "version": "1.2.0",
  "register": "REGULATORY_FILING_MONITOR_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.9,
-  "max_s": 1.2,
+  "p95_s": 2.0,
+  "max_s": 2.5,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

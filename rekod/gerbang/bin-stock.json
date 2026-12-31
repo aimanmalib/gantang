@@ -1,8 +1,8 @@
 {
  "service": "bin-stock",
  "passed": true,
- "checked_at": "2026-12-31T10:55:46Z",
- "release": "5d9142ac2a48",
+ "checked_at": "2026-12-31T17:30:56Z",
+ "release": "342e3c898ec9",
  "version": "1.1.0",
  "register": "WAREHOUSE_INVENTORY_GENERAL",
  "yaml": {
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.22,
-  "max_s": 0.24,
+  "p95_s": 0.6,
+  "max_s": 1.0,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

@@ -1,8 +1,8 @@
 {
  "service": "company-enrich",
  "passed": true,
- "checked_at": "2026-12-30T22:28:46Z",
- "release": "36640b89c1f6",
+ "checked_at": "2026-12-31T17:34:12Z",
+ "release": "342e3c898ec9",
  "version": "1.1.0",
  "register": "B2B_IDENTITY_ENRICHMENT_GENERAL",
  "yaml": {
@@ -15,7 +15,7 @@
   "correct": 12
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 1804",
@@ -33,8 +33,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.48,
-  "max_s": 2.79,
+  "p95_s": 2.38,
+  "max_s": 3.13,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

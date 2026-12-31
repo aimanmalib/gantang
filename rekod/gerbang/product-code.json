@@ -1,8 +1,8 @@
 {
  "service": "product-code",
  "passed": true,
- "checked_at": "2026-12-31T10:56:24Z",
- "release": "5d9142ac2a48",
+ "checked_at": "2026-12-31T17:34:06Z",
+ "release": "342e3c898ec9",
  "version": "1.1.0",
  "register": "PRODUCT_AUTHENTICITY_GENERAL",
  "yaml": {
@@ -10,9 +10,9 @@
   "sha256": "0x3a702c2cb59001ba17cc0cdbb51c9920f26a6154e41cc956a42367eea2dc78d0"
  },
  "golden": {
-  "cases": 18,
-  "edge": 5,
-  "correct": 18
+  "cases": 20,
+  "edge": 6,
+  "correct": 20
  },
  "judge": {
   "record": "2026-12-31.json",
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.59,
-  "max_s": 1.88,
+  "p95_s": 2.26,
+  "max_s": 2.86,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

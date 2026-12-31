@@ -1212,3 +1212,7 @@
 - 46 faults were put into copies, one at a time. Three were not noticed at first: two got a test, and one showed a check that refused a right finding and was removed. All 46 are red now.
 - Off the host the whole gate passed in one run, 8,656 tests with the golden cases; `ujian/test_deploy.py` passed on the host. The local judge passes all 17 services, 218 of 230 cases.
 - Released as `cd8942ef3fc8` at 16:32 UTC; 28 questions gave the same answers in three rounds at the public address. They showed one more fault: "is A the same as list entry B" was not read as a pair, and was answered "No". It is read now, and when another entry of the lists fits the name, that is told first.
+- Released again as `342e3c898ec9` at 17:25 UTC. The gate passed in parts off the host (1,588, 6,849 and 222 tests), the 10 deploy tests on the host, and 48 of 48 faults are red.
+- At the public address 28 questions were asked in three rounds; `cve-score`, `fx-midrate` and `tls-cert` answer as before. All 17 services pass the check at the public address.
+- Epoch 320 is the first whole one for the release of 14:11 UTC. With one question for each service it proves nothing about a lift: 0.99 for `token-supply`, 0.59 for `text-overlap`, 0.50 for `vendor-check` and `defi-yield`, 0.40 for `gas-fee`,
+  and 0 for `sla-math`, `mail-auth`, `dependency-cve`, `tx-risk` and `vessel-position`. No epoch has scored the release of 17:25 yet.

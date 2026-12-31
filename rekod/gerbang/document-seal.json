@@ -1,8 +1,8 @@
 {
  "service": "document-seal",
  "passed": true,
- "checked_at": "2026-12-30T23:58:34Z",
- "release": "974d007c330a",
+ "checked_at": "2026-12-31T17:34:58Z",
+ "release": "342e3c898ec9",
  "version": "1.2.0",
  "register": "DOCUMENT_AUTHENTICITY_GENERAL",
  "yaml": {
@@ -10,12 +10,12 @@
   "sha256": "0x9540092dde48ba36fef2faca85b7a3a5fc54641ca3a7e18fa665fc44a0e318f7"
  },
  "golden": {
-  "cases": 19,
-  "edge": 9,
-  "correct": 19
+  "cases": 21,
+  "edge": 10,
+  "correct": 21
  },
  "judge": {
-  "record": "2026-12-30.json",
+  "record": "2026-12-31.json",
   "runs": [
    {
     "judge": "adapter 1528",
@@ -32,8 +32,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 0.11,
-  "max_s": 0.2,
+  "p95_s": 0.17,
+  "max_s": 0.24,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
