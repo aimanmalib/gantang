@@ -1125,3 +1125,11 @@
 - Released as `4e093e7c981c` at 02:46 UTC on 31 December. One of my questions at the public address, "What would 25 WETH fetch", was still answered with the depth of the pool only: the reader knew too few words for a trade. It was widened and released again.
 - Released again as `f8c3a136698b` at 02:58 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before. My own check passed for all six services.
 - No epoch has scored this release yet, so nothing is said about its effect.
+
+## 31 December 2026: the inventory for the forms
+
+- Read from the node at 04:00 UTC with `python -m teras.inventori --final`: 58 services registered, 54 active, 4 refused, none waiting. 52 are claimed; `paper-search` and `malware-hash` are active and stay unclaimed, because they were below four of five in the blind check.
+  The 54 active services hold 58 pairs: 36 approved and 22 inconclusive. README, page and forms take their numbers from this file.
+- The monitor's log is summed up again: 1,308 rounds in five days, all up. The slower figure (0.27 s instead of 0.25 s for 95% of the requests) stands in the README.
+- The pictures of the page and the preview image are new; the old ones showed 55 services.
+- The entry forms no longer say that my checks came before the registration, and they say that questions arriving through the node are kept privately until the results are recorded.

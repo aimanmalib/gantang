@@ -33,11 +33,11 @@ menyediakan satu soalan bagi setiap satu. Melalui rangkaian, guna alat `telegrap
 ## Keputusan rangkaian
 
 <!-- figures:node -->
-Pada 31 Disember 2026, 03:02 UTC nod awam melaporkan 58 pendaftaran daripada dompet saya: 54 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 36 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
+Pada 31 Disember 2026, 04:00 UTC nod awam melaporkan 58 pendaftaran daripada dompet saya: 54 aktif, 0 menunggu keputusan dan 4 ditolak. Nod menguji setiap servis dengan soalannya sendiri. 36 pasangan servis dan intent lulus. Bagi 22 lagi nod menulis "inconclusive" dengan 0 soalan ditanya, dan 0 masih dalam giliran atau sedang diuji. Servis itu aktif dan boleh dihala, dan jadual memberi semakan saya sendiri bagi setiap satu.
 <!-- /figures -->
 
 <!-- figures:scores -->
-Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak 10, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada 31 Disember 2026, 03:02 UTC, bagi epoch 287 hingga 315: 56 daripada 58 pasangan servis aktif mempunyai skor, 14 dengan purata 0.5 atau lebih dan 42 di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus.
+Selepas ujian itu nod terus bertanya. Dalam setiap epoch, yang berlangsung beberapa jam, ia bertanya satu soalan kepada setiap pasangan dan memberi skor 0 hingga 1. Jadual disusun mengikut purata epoch terbaharu setiap pasangan, paling banyak 10, dengan bilangan epoch dalam kurungan. Epoch tanpa skor ditinggalkan dan tidak dikira 0. Dibaca pada 31 Disember 2026, 04:00 UTC, bagi epoch 287 hingga 315: 56 daripada 58 pasangan servis aktif mempunyai skor, 14 dengan purata 0.5 atau lebih dan 42 di bawahnya. Purata rendah bermaksud nod menilai kebanyakan jawapan itu salah atau belum cukup baik, walaupun semua kes saya sendiri lulus.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -148,7 +148,7 @@ Rekodnya ialah [`rekod/juri-buta.json`](rekod/juri-buta.json): setiap soalan, ja
 <!-- figures:reliability -->
 **Satu pelayan dengan 2 CPU.** Semua servis berkongsi pelayan itu, jadi jika ia mati, semua servis mati.
 
-Pemantau pada mesin lain bertanya 3 alamat setiap 5 minit. Dari 26 Disember 2026, 15:05 hingga 31 Disember 2026, 03:28 UTC ia membuat 1302 pusingan dan 1302 berjaya (100%). Satu pusingan berjaya apabila setiap alamat menjawab dengan HTTP 200 dalam 8 saat. 95% daripada permintaan mengambil 0.27 s atau kurang, dan jarak paling lama antara dua pusingan ialah 7 minit.
+Pemantau pada mesin lain bertanya 3 alamat setiap 5 minit. Dari 26 Disember 2026, 15:05 hingga 31 Disember 2026, 03:58 UTC ia membuat 1308 pusingan dan 1308 berjaya (100%). Satu pusingan berjaya apabila setiap alamat menjawab dengan HTTP 200 dalam 8 saat. 95% daripada permintaan mengambil 0.27 s atau kurang, dan jarak paling lama antara dua pusingan ialah 7 minit.
 
 Kapasiti datang daripada satu ukuran, pada 27 Disember 2026, 23:28 UTC. Mesin lain menghantar 20 permintaan serentak kepada setiap satu daripada 3 servis yang mengira jawapannya, satu servis selepas yang lain. Gagal atau salah: 1 daripada 60. Bagi setiap servis, 95% daripada permintaan tamat dalam: `invoice-match` 1.02 s, `sla-math` 0.89 s, `test-regression` 1.01 s. Permintaan paling lambat mengambil 25.00 s. Permintaan ini terus ke pelayan saya dan tidak dikira sebagai penggunaan melalui rangkaian.
 <!-- /figures -->

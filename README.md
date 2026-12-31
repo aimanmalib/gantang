@@ -39,11 +39,11 @@ Every service in the table answers at `/m/<service>` in the same way, and the [p
 ## What the network decided
 
 <!-- figures:node -->
-On 31 December 2026, 03:02 UTC the public node reported 58 registrations from my wallet: 54 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 36 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
+On 31 December 2026, 04:00 UTC the public node reported 58 registrations from my wallet: 54 active, 0 waiting for a decision and 4 refused. The node tests each service with its own questions. 36 pairs of service and intent passed. For 22 more the node wrote "inconclusive" with 0 questions asked, and 0 are in its queue or being tested. Those services are active and can be routed to, and the table gives my own check for each.
 <!-- /figures -->
 
 <!-- figures:scores -->
-After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 31 December 2026, 03:02 UTC, over epochs 287 to 315: 56 of 58 pairs of active services have a score, 14 with a mean of 0.5 or more and 42 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
+After the test the node keeps asking. In each epoch, a few hours long, it asks a pair one question and scores the answer from 0 to 1. The table is sorted by the mean of each pair's newest epochs, at most 10, with the number of epochs in brackets. An epoch without a score is left out and does not count as 0. Read on 31 December 2026, 04:00 UTC, over epochs 287 to 315: 56 of 58 pairs of active services have a score, 14 with a mean of 0.5 or more and 42 below it. A low mean says that the node judged most of those answers wrong or not good enough, even where all my own cases pass.
 <!-- /figures -->
 
 <!-- figures:table -->
@@ -174,7 +174,7 @@ The record is [`rekod/juri-buta.json`](rekod/juri-buta.json): every question, an
 <!-- figures:reliability -->
 **One server with 2 CPUs.** All services share it, so when that machine is down, every service is down.
 
-A monitor on another machine asks 3 addresses every 5 minutes. From 26 December 2026, 15:05 to 31 December 2026, 03:28 UTC it made 1302 rounds and 1302 were up (100%). A round is up when every address answers with HTTP 200 within 8 seconds. 95% of the requests took 0.27 s or less, and the longest time between two rounds was 7 minutes.
+A monitor on another machine asks 3 addresses every 5 minutes. From 26 December 2026, 15:05 to 31 December 2026, 03:58 UTC it made 1308 rounds and 1308 were up (100%). A round is up when every address answers with HTTP 200 within 8 seconds. 95% of the requests took 0.27 s or less, and the longest time between two rounds was 7 minutes.
 
 The capacity comes from one measurement, on 27 December 2026, 23:28 UTC. Another machine sent 20 requests at the same moment to each of 3 services that compute their answer, one service after the other. Failed or wrong: 1 of 60. For each service 95% of the requests ended within: `invoice-match` 1.02 s, `sla-math` 0.89 s, `test-regression` 1.01 s. The slowest request took 25.00 s. These requests went straight to my server and do not count as use through the network.
 <!-- /figures -->
