@@ -10,6 +10,7 @@ LATEST = re.compile(r"\b(?:latest|newest|most\s+recent(?:ly)?|last\s+(?=(?:10|20
 FILED = re.compile(r"\b(?:has|have|had|did)\b[^.?!]{0,80}\b(?:filed?|submitted|submit|been\s+filed|reached|arrived|appeared|landed)\b"
                    r"|\bis\b[^.?!]{0,80}\bon\s+(?:SEC\s+)?EDGAR\b", re.I)
 COUNT = re.compile(r"\bhow\s+many\b(?!\s+days\b)|(?<!accession\s)\bnumber\s+of\b|\bcount\b(?!\s+returned)", re.I)
+WEEKDAY = re.compile(r"\bweek\s?day\b|\bday\s+of\s+the\s+week\b", re.I)
 PERIODIC = re.compile(r"\bperiodic\b", re.I)
 AS_OF = re.compile(r"\b(?:as\s+(?:of|at)|by|until|up\s+to)\s+(?:the\s+end\s+of\s+)?$", re.I)
 AS_OF_MONTH = re.compile(rf"\bas\s+(?:of|at)\s+(?:the\s+end\s+of\s+)?{tempoh.NAME}\s+((?:19|20)\d\d)\b", re.I)

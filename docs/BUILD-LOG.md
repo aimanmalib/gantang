@@ -1199,3 +1199,13 @@
 - Still open: a swap on one chain asked together with the gas price of another is answered for one chain only, and "rain in Cork or Galway" is answered for the first town.
 - Released as `2b4d3ab4c177` at 14:11 UTC on 31 December. The new shapes answered at the public address in three rounds, and `cve-score`, `fx-midrate` and `tls-cert` answer as before.
 - No epoch has scored this release yet, so nothing is said about its effect.
+
+## 31 December 2026: seventeen services read the words that carry the case
+
+- Shapes of question that scored low in epochs 318 and 319 were compared with what the services answered. New readers, each refusing when a figure or a part is left over: `teras/tandatangan.py`, `teras/jamtempoh.py`,
+  `teras/invoisberat.py`, `teras/sirisijil.py`, `teras/samarata.py`, `teras/keadaankontrak.py`, `teras/tagdinamik.py`, `teras/rawak.py`, `teras/lemahweb.py`, `teras/pasangannama.py`, `teras/parafrasa.py` (decision D106).
+- `delivery-window` now answers "no signature required" with "No signature is required". `ujian/test_soalan_nod_14.py` holds eleven ways to say it, and one that says both.
+- 17 golden cases were added, with expected values from `ukur/laluan_kedua_13.py`, which imports nothing from the services.
+- The new tests found a fault before the release: the check of gross minus tare against net was never made, because the set of net weights had been emptied one line earlier.
+- Three rounds of own questions (83) were asked in other words than the tests. They led to repairs in the reading of "isn't required", of stock exchanges and of unlimited password attempts.
+- Open: the system price of Great Britain (no readable licence sentence), and questions whose code would have to be run.

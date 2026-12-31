@@ -2,11 +2,11 @@
 import datetime as dt
 import re
 
+from teras import tandatangan
+
 CUT_OFF = re.compile(r"\bcut-?\s?off\b[^.;\d]{0,20}(?P<h>\d{1,2}):(?P<m>\d\d)|(?<![\d:])(?P<h2>\d{1,2}):(?P<m2>\d\d)\s+cut-?\s?off\b", re.I)
 CLOCK = re.compile(r"(?<![\d:])(\d{1,2}):(\d\d)(?![\d:])")
 BOTH = re.compile(r"\b(?:first|earliest)\b[^.?;]{0,30}\b(?:last|latest)\b|\bdelivery\s+dates\b|\bdate\s+range\b|\bbetween\s+which\s+dates\b", re.I)
-SIGN = re.compile(r"\bsignature\b(?:\s+(?:on|at|upon)\s+delivery)?(?:\s+(?:rule|required))?\s*(?::|=|\bis\b)?\s*"
-                  r"(no|yes|not\s+(?:required|needed)|required|needed|none)\b", re.I)
 
 
 def shown(day):
@@ -42,6 +42,6 @@ def read(question, own, days):
     window = {"shipped": days[0], "counted_from": start, "earliest": ahead(start, low, weekdays), "latest": ahead(start, high, weekdays)}
     text = (f"First delivery date {shown(window['earliest'])}, last {shown(window['latest'])}: {low} to {high} {'business ' if weekdays else ''}days from "
             f"{shown(start)}{why}.")
-    if sign := SIGN.search(question):
-        text += " No signature is required." if sign[1].lower() in ("no", "none", "not required", "not needed") else " A signature is required on delivery."
+    if (sign := tandatangan.read(question)) is not None:
+        text += " A signature is required on delivery." if sign else " No signature is required."
     return text, window

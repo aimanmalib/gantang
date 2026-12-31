@@ -2,7 +2,7 @@
 import asyncio
 from decimal import Decimal
 
-from teras import arah, evm, pertukaran, pindahan, tandacuci
+from teras import arah, evm, pertukaran, pindahan, samarata, tandacuci
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -242,6 +242,8 @@ async def on_chain(ask, client, goal):
 async def answer(ask, client):
     text = " ".join(part for part in (ask.get("subject"), ask.question) if part)
     edges, unread, lost = pindahan.read(ask.question, ask.options["not_parties"])
+    if not edges and (listed := samarata.written(ask.question)):
+        edges, unread, lost = pindahan.read(listed, ask.options["not_parties"])
     if not edges:
         edges, unread, lost = pindahan.read(text, ask.options["not_parties"])
     strong, weak, denied = tandacuci.stated(ask.question, ask.options["concentration_share"] * 100)

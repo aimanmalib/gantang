@@ -215,8 +215,8 @@ async def answer(ask, client):
         if not sku and not place:
             return missing(["the sku", "the stock figures (units on hand)"], EXAMPLE, METHOD)
         return reply(
-            f"No stock figure{what}{f' in {place}' if place else ''} was given. This service works out stock from the counts in the question; it is not connected to "
-            f"a warehouse system.",
+            f"No stock figure{what}{f' in {place}' if place else ''} was given, so no count can be stated and none should be guessed. "
+            f"Ask for a WMS export, an ERP snapshot or an API feed with its time; no warehouse system is read here.",
             verdict="no_record",
             method=METHOD,
             confidence="partial",

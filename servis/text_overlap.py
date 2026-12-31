@@ -2,7 +2,7 @@
 
 import re
 
-from teras import petikan, sumberteks, tindih
+from teras import parafrasa, petikan, sumberteks, tindih
 from teras.balasan import missing, reply
 
 VERSION = "1.2.0"
@@ -215,6 +215,10 @@ async def answer(ask, client):
     if cited and verdict == "plagiarism_likely":
         verdict = "cited_overlap"
         lead = "Not by itself plagiarism, because the question says the source is cited; the overlap is high"
+    if not cited and verdict != "plagiarism_likely" and parafrasa.found(ask.question, ours, theirs, vocabulary, rule["rewording"]):
+        verdict, reworded = "paraphrase_plagiarism", False
+        lead = ("Yes, this is plagiarism by paraphrase: the second text keeps the idea and the order of the first and only exchanges words, and no source is named. "
+                "Word for word less is copied")
     if reworded:
         verdict = "possible_paraphrase"
         lead = "Possibly: the text looks like a close rewording"

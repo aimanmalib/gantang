@@ -2,7 +2,7 @@
 import datetime as dt
 import re
 
-from teras import dompetsaring, sebutan, sekatan, tapisan
+from teras import dompetsaring, pasangannama, sebutan, sekatan, tapisan
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
@@ -243,6 +243,8 @@ def several(name, rule, plural):
 
 
 async def answer(ask, client):
+    if pair := pasangannama.read(ask.question):
+        return await pair.through(answer, ask, client)
     rule, given, this_year = ask.options, ask.get("name"), client.now().year
     born, question = tapisan.birth_of(ask.question, this_year)
     asked = tapisan.asked_of(question, this_year)

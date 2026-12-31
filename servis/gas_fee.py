@@ -40,6 +40,12 @@ def wanted_use(question, rule):
     return ("token swap", rule["swap_gas"]) if SWAP.search(question) else (None, rule["transfer_gas"])
 
 
+def in_coin(question, coin, price, gas):
+    """" 0.00066633 AVAX," when the question asks for the cost in the coin of the chain too, else ""."""
+    both = rf"\b(?:in|cost\w*|fee)\b[^.?]{{0,40}}\b{re.escape(coin)}\s+(?:and|or|&|plus)\s+(?:in\s+)?(?:US|\$|dollars)|\bin\s+{re.escape(coin)}\b"
+    return f" {show(price * gas / GWEI, 12)} {coin}," if re.search(both, question) else ""
+
+
 def show(value, places=6):
     text = f"{value:,.{places}f}".rstrip("0").rstrip(".") if places else f"{value:,.0f}"
     return text if text not in ("", "-0") else "0"
@@ -273,7 +279,8 @@ async def now(ask, client, chain, notes):
     if not tips:
         notes.append("The chain reported no priority tips, so the tip is taken as 0.")
     if priced(ask.question) and fee is not None:
-        text = f"A {done or f'plain {coin} transfer'} on {where} costs about ${show(fee, 4)}{f' for {gas:,} gas' if done else ''}, at a gas price of {digits(price)} gwei."
+        native, size = in_coin(ask.question, coin, price, gas), f" for {gas:,} gas" if done else ""
+        text = f"A {done or f'plain {coin} transfer'} on {where} costs{native} about ${show(fee, 4)}{size}, at a gas price of {digits(price)} gwei."
     else:
         at = f", and the latest block is {block:,}" if HEIGHT.search(ask.question) else ""
         text = f"The current {name} on {where} is {digits(price)} gwei{parts(ask.question, base, tip)}{at}."

@@ -385,6 +385,7 @@ servis:
       window: 6                # and how many pieces one fingerprint stands for
       high_pct: 50             # share of copied words: from here "plagiarism likely"
       some_pct: 20             # and from here "partial overlap"
+      rewording: {words_pct: 28, order_pct: 40}   # with no source named: this share of content words in common, and of words in the same order, is a paraphrase
       reworded_pct: 60         # share of content words in common that points to rewording
       passages_shown: 3
       stop: [a, an, the, of, and, or, to, in, on, at, by, for, with, from, as, is, are, was, were, be, been, it, its, this, that, these, those, which, who, has, have, had, not, but, he, she, they, we, i, you, his, her, their, our]
@@ -507,6 +508,8 @@ servis:
         token accepted without its signature: {cwe: CWE-347, severity: high, fix: "verify the signature with a fixed algorithm",
           why: "the token is read without checking who signed it, so anybody can write one", pattern: "(?i)verify_signature[\"']?\\s*:\\s*False|\\balgorithms?[\"']?\\s*[:=]\\s*\\[?\\s*[\"']none[\"']|jwt\\.decode\\([^)\\n]*verify\\s*=\\s*False"}
         SQL injection: {cwe: CWE-89, severity: high, fix: "use bound parameters", pattern: "(?i)[\"'](?:select|insert|update|delete)\\b[^\"'\\n]*(?:=|\\(|like|values)\\s*'?[\"']\\s*(?:\\+|%|\\.\\s*\\$)|f[\"'](?:select|insert|update|delete)\\b[^\"\\n]*\\{|`(?:select|insert|update|delete)\\b[^`]*\\$\\{"}
+        secret from a predictable generator: {cwe: CWE-338, severity: high, fix: "take it from a cryptographic generator: crypto.randomBytes(32), secrets.token_urlsafe(32), random_bytes(32) or SecureRandom",
+          why: "the numbers of this generator can be worked out from a few of them, so a token or password made with it can be guessed", pattern: "(?i)\\A(?=.*\\b(?:tokens?|passwords?|secrets?|session|otp|reset|api_?key)\\w*\\b)(?=.*(?:\\bMath\\.random\\s*\\(|\\brandom\\.(?:random|randint|choices?|getrandbits)\\s*\\(|\\bmt_rand\\s*\\(|\\buniqid\\s*\\(|\\bnew\\s+Random\\s*\\())"}
         OS command injection: {cwe: CWE-78, severity: high, fix: "pass a list of arguments without a shell", pattern: "\\b(?:os\\.(?:system|popen)|child_process\\.exec|exec(?:Sync)?|shell_exec|passthru|system)\\s*\\(\\s*(?:f[\"'][^\"'\\n]*\\{|[\"'`][^\"'`\\n]*(?:[\"']\\s*[+.]|\\$\\{))|subprocess\\.\\w+\\([^)\\n]*shell\\s*=\\s*True"}
         code injection: {cwe: CWE-95, severity: high, fix: "parse the input instead of running it", pattern: "\\beval\\s*\\(\\s*(?:request|req\\.|input\\(|user|\\$_|params|data)"}
         reentrancy: {cwe: CWE-841, severity: high, fix: "update the balance before the call, or add a reentrancy guard", pattern: "(?s)\\.call(?:\\.value\\s*\\(|\\s*\\{\\s*value\\s*:).{0,300}?\\bbalances?\\w*\\[[^\\]]+\\]\\s*(?:-=|=\\s*(?:0|balance))"}

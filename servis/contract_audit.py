@@ -27,6 +27,7 @@ ASKED = {   # a weakness asked about by name -> the rules that look for it, and 
     "selfdestruct": (r"self-?destruct", {"open_selfdestruct", "selfdestruct"}), "overflow": (r"(?:over|under)flow", {"overflow"}),
     "weak randomness": (r"random\w*", {"weak_randomness"}), "missing access control": (r"access control", {"access_control", "open_initializer", "open_selfdestruct"}),
 }
+AGAIN = re.compile(r"\bcan\b[^.?]{0,60}\b(?:again|twice|re-?\w+ed|a second time)\b", re.I)
 YES_NO = re.compile(r"\W*(?:is|does|do|has|have|can|are)\b", re.I)
 
 
@@ -64,6 +65,7 @@ def of_source(ask, text):
     elif found:
         lead = ("No, it is not safe: " if re.search(r"\bsafe|secure\b", put, re.I) else "Yes: ") if YES_NO.match(ask.question) and grave else ""
         head = f"{counted(len(found), 'finding')}, the worst {worst(found)}. "
+        lead = "Yes: " if not lead and found[0].rule == "state_loop" and AGAIN.search(put) else lead
         answer = f"{lead}{head if not lead else head[0].lower() + head[1:]}{told(found, ask.options['told_max'])}."
         if len(found) == 1 or len(functions) == 1:   # one function: the main weakness in full, the others by name
             what, repair = soliditilanjut.parted(found[0].says)

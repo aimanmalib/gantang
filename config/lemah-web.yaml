@@ -1,0 +1,65 @@
+# dependency-cve: weaknesses of web applications that a question describes in words, without a package or code. `words`: every group must be found; `not`: none of these
+# (regular expressions, any case). CWE numbers: https://cwe.mitre.org
+- name: storage bucket open to everybody
+  cwe: CWE-732
+  severity: high
+  words: ['\b(?:s3|bucket|blob|object\s+stor\w+|gcs)\b', '\bpublic(?:ly)?(?:[- ]read(?:able)?)?\b|\banonymous\b|\banyone\b']
+  not: ['\b(?:logo|css|static\s+(?:site|assets?)|not\s+public|block(?:s|ed)?\s+public|made\s+private|now\s+private)\b']
+  why: anybody can read the objects, and names that can be counted or guessed let one visitor fetch every file
+  fix: make the bucket private, block public access, and hand out links signed for one object that expire; check the access log for past downloads
+- name: session token in browser storage
+  cwe: CWE-922
+  severity: high
+  words: ['\b(?:local|session)\s?storage\b', '\b(?:jwt|token|session|credential)s?\b']
+  not: ['\b(?:moved?\s+(?:out|away)|no\s+longer|instead\s+of\s+(?:local|session)\s?storage|not\s+in\s+(?:local|session)\s?storage)\b']
+  why: any script on the page can read browser storage, so one cross-site scripting hole gives the session away
+  fix: keep the session in a cookie with HttpOnly, Secure and SameSite, sanitise HTML that users write, and set a Content-Security-Policy
+- name: weak protection against cross-site request forgery
+  cwe: CWE-352
+  severity: high
+  words: ['\bcsrf\b|\bcross-site\s+request\s+forgery\b', '\bcontent-type\b|\bonly\s+(?:by\s+)?(?:check\w*|the)?\s*(?:the\s+)?refer\w+|\b(?:no|without|missing|lacks?)\s+(?:an?\s+|any\s+)?(?:anti-?)?(?:csrf|token)']
+  not: ['\b(?:synchroni[sz]er\s+token|double[- ]submit|anti-?csrf\s+token\s+is)\b']
+  why: a form on another website can send such a request with the cookies of a signed-in user, because text/plain and form types need no permission of the browser first
+  fix: ask for a CSRF token tied to the session in every request that changes something, set SameSite on the cookie and compare the Origin header
+- name: password stored with a fast hash
+  cwe: CWE-916
+  severity: high
+  words: ['\bpasswords?\b', '\b(?:md5|sha-?1|sha-?256|unsalted|plain\s?text|unhashed)\b', '\b(?:stor\w+|sav\w+|kept|hash\w*|database)\b']
+  not: ['\b(?:bcrypt|argon2\w*|scrypt|pbkdf2)\b']
+  why: whoever gets the table can try billions of passwords a second
+  fix: hash each password with Argon2id, scrypt or bcrypt and its own salt, and change the old hashes at the next login
+- name: object of another user reachable by its number
+  cwe: CWE-639
+  severity: high
+  words: ['\b(?:chang\w+|increment\w*|sequential|guess\w*|other\s+users?|another\s+(?:user|customer|tenant))\b', '\b(?:ids?|numbers?|invoices?|orders?|accounts?)\b', '\b(?:url|endpoint|api|path|parameter|request)\b', '\b(?:without|no|not|never|only)\b[^.?]{0,50}\b(?:check\w*|authori[sz]\w*|owner\w*|permission\w*|verif\w*)']
+  not: []
+  why: a signed-in user reads the records of others by changing the number in the request
+  fix: check on the server, for every request, that the record belongs to the user who asks; random ids alone are not a check
+- name: login without a limit on tries
+  cwe: CWE-307
+  severity: medium
+  words: ['\b(?:login|log-in|sign-?in|password\s+reset|otp|pin|2fa|mfa)\b', '\b(?:no|without|missing|lacks?|unlimited)\s+(?:any\s+|an?\s+)?(?:(?:password|login|sign-?in|guess\w*)\s+)?(?:rate[- ]?limit\w*|limit\w*|lockout|throttl\w*|attempts?|tries)\b']
+  not: []
+  why: a program can try passwords or codes until one fits
+  fix: limit the tries for each account and each address, slow down after a few, and offer a second factor
+- name: secrets written to a log
+  cwe: CWE-532
+  severity: medium
+  words: ['\b(?:logs?|logged|logging)\b', '\b(?:passwords?|tokens?|api\s+keys?|secrets?|card\s+numbers?|authorization\s+headers?)\b', '\b(?:writ\w+|print\w*|contain\w*|includ\w*|stor\w+|full|logs|logged)\b']
+  not: ['\b(?:masked|redacted|never\s+logged|not\s+logged|log[- ]?in|audit\s+log)\b']
+  why: everybody who can read the log, or a copy of it, can use the secret
+  fix: leave secrets out or mask them before the line is written, change the ones already logged, and limit who reads the logs
+- name: redirect to an address the request names
+  cwe: CWE-601
+  severity: medium
+  words: ['\bredirect\w*\b', '\b(?:parameter|query|next|returnurl|return_url|user[- ](?:supplied|controlled))\b', '\b(?:any|unvalidated|without|no|not|arbitrary|user[- ](?:supplied|controlled))\b']
+  not: ['\b(?:allow-?list\w*|whitelist\w*)\b']
+  why: a link to the trusted site sends the visitor on to a hostile one
+  fix: accept only paths of the own site or a fixed list of targets
+- name: address to fetch chosen by the user
+  cwe: CWE-918
+  severity: high
+  words: ['\b(?:requests\.(?:get|post)|urlopen|fetch|axios(?:\.get)?|curl\w*|http\.get)\s*\(\s*\w*(?:user|input|supplied|url_param)\w*']
+  not: ['\b(?:allow-?list\w*|whitelist\w*|validate_url|is_safe\w*)\b']
+  why: the server asks any address for the user, so it can be sent to internal services or to the metadata address 169.254.169.254 of the cloud, across tenants too (SSRF)
+  fix: allow only listed hosts over HTTPS, refuse private and link-local addresses after the name is resolved, follow no redirects, and close the way out of the network

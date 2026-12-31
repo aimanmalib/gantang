@@ -1,6 +1,7 @@
 # contract-audit: how the answer names the weakness that a rule of teras/solidity.py or teras/soliditilanjut.py found.
 names:
   reentrancy: reentrancy
+  state_loop: a state machine that runs backwards
   callback: reentrancy through a callback
   open_selfdestruct: an unprotected selfdestruct
   selfdestruct: a function that destroys the contract

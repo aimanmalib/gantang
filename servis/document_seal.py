@@ -6,7 +6,7 @@ import re
 
 import httpx
 
-from teras import kodmac, meterai, patahbaris, petunjuk, tarikbalik, tarikh
+from teras import kodmac, meterai, patahbaris, petunjuk, sirisijil, tarikbalik, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.pagar import Blocked
@@ -229,7 +229,7 @@ async def answer(ask, client):
         authentic, verdict = False, "Likely forged"
         answer_text = f"No, not valid as it stands and likely forged: {late}. This rests on the dates in the question."
         checks.append(meterai.Check("dates", False, late))
-    elif weighed := reported(text, ask.options["evidence"]):
+    elif weighed := reported(sirisijil.told(text), ask.options["evidence"]):
         verdict, authentic, answer_text, more = weighed
         checks += more
     elif report := stated(text, ask.options["stated"]):

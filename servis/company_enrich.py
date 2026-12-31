@@ -156,7 +156,8 @@ def facts(item, domain, labels, near, rule):
     counts = [(int(float(value(claim)["amount"])), year_of(claim)) for claim in staff]
     return {"company": item.get("labels", {}).get("en", {}).get("value", item["id"]), "domain": domain or (sites[0] if sites else None),
             "industry": ", ".join(dict.fromkeys(filter(None, (labels.get(qid) for qid in trades)))) or None,
-            "headquarters": seat([value(claim)["id"] for claim in best(claims.get("P159", []))[:2]], near, labels), "counts": counts}
+            "headquarters": seat([value(claim)["id"] for claim in best(claims.get("P159", []))[:2]], near, labels), "counts": counts,
+            "exchange": ", ".join(dict.fromkeys(filter(None, (labels.get(value(claim)["id"]) for claim in best(claims.get("P414", []))[:3])))) or None}
 
 
 LEGAL = ("legal_name", "registration_id", "jurisdiction", "active", "registered_address", "headquarters_address", "lei")
@@ -214,10 +215,11 @@ async def answer(ask, client):
         items = [item for _, item, _ in rows if item]
         places = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P159", []))[:2]]
         trades = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P452", []))[: rule["max_industries"]]]
+        listed = [value(claim)["id"] for item in items for claim in best(item.get("claims", {}).get("P414", []))[:3]] if profil.LISTED.search(question) else []
         near = await around(client, places, rule) if legal or profil.SEAT.search(question) else {}   # one request more, so only when it is asked
         labels = {}
-        if (places or trades) and (len(names) == 1 or profil.SEAT.search(question) or profil.TRADE.search(question)):
-            wanted = dict.fromkeys([*places, *trades, *(part for pair in near.values() for part in pair if part)])
+        if (places or trades or listed) and (len(names) == 1 or profil.SEAT.search(question) or profil.TRADE.search(question)):
+            wanted = dict.fromkeys([*places, *trades, *listed, *(part for pair in near.values() for part in pair if part)])
             words = await asked_of(client, action="wbgetentities", ids="|".join(wanted), props="labels", languages="en")
             held.append(words)
             labels = {qid: row.get("labels", {}).get("en", {}).get("value") for qid, row in body_of(words).get("entities", {}).items()}

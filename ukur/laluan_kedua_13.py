@@ -71,8 +71,67 @@ def gst(_, case):
     return {"verdict": "pass" if (total + int(case["gst"][14], 36)) % 36 == 0 else "fail"}
 
 
+def signed_for(_, case):
+    """[day counted from, fewest, most working days, signature needed]: the window, and the end of the sentence."""
+    start, low, high, needed = case["signed_for"]
+    days = [day for day in (date.fromisoformat(start) + timedelta(n) for n in range(1, 60)) if day.isoweekday() < 6]
+    return {"delivery_window": {"shipped": start, "counted_from": start, "earliest": days[low - 1].isoformat(), "latest": days[high - 1].isoformat()},
+            "signature_required": needed}
+
+
+def by_weight(_, case):
+    """{ordered, gross, tare, price in cents, billed, charges in cents}: only the goods without their packing are owed, and no more than was ordered."""
+    told = case["by_weight"]
+    asked, owed = told["billed"] * told["price"] + told["charges"], min(told["ordered"], told["gross"] - told["tare"]) * told["price"] + told["charges"]
+    return {"invoice_total": asked / 100, "supported_amount": owed / 100, "discrepancy": (asked - owed) / 100, "reconciled": asked == owed}
+
+
+def hours_down(_, case):
+    """{hours, down: [...], target}."""
+    told = case["hours_down"]
+    up = 1 - Fraction(sum(told["down"]), told["hours"])
+    return {"uptime_pct": round(float(up * 100), 6), "compliant": up * 100 >= Fraction(told["target"])}
+
+
+def ring(_, case):
+    """[[sender, receiver, amount]...]: with one amount for all, a ring is whole when everybody gives as often as he gets."""
+    legs = case["ring"]
+    whole = sorted(a for a, _, _ in legs) == sorted(b for _, b, _ in legs)
+    return {"wash_volume_pct": 100 if whole else 0, "verdict": "wash_trading" if whole else "organic"}
+
+
+def bits(_, case):
+    good = case["random_bytes"] * 8 >= 128
+    return {"verdict": "Secure" if good else "Needs changes", "vulnerability_count": 0 if good else 1}
+
+
+def on_list(_, case):
+    """[own serial, [revoked serials]]"""
+    own, revoked = case["on_list"]
+    return {"authentic": int(own.replace(":", ""), 16) not in [int(one.replace(":", ""), 16) for one in revoked]}
+
+
+def goes_back(_, case):
+    """{accepts: {state set: [states accepted]}, order}: a later state from which a step sets an earlier one again."""
+    told = case["goes_back"]
+    back = [to for to, held in told["accepts"].items() if any(told["order"].index(state) > told["order"].index(to) for state in held)]
+    return {"rules": ["state_loop"] if back else []}
+
+
+def set_against(_, case):
+    reserve, supply = (Fraction(part) for part in case["set_against"])
+    return {"reserve_ratio": round(float(reserve / supply), 8), "fully_backed": reserve >= supply}
+
+
+def fixed_answer(_, case):
+    """A rule of thumb with one answer for each kind of tag: [new code at every tap, signed]."""
+    fresh, signed = case["copied_tag"]
+    return {"verdict": "copy_fails" if fresh and signed else "copy_works"}
+
+
 PATHS = {"noticed": noticed, "held_against": receipts, "made_of": made_of, "aligned": aligned, "detour": detour, "on_top": on_top, "told_copy": told_copy,
-         "both_days": both_days, "gst": gst}
+         "both_days": both_days, "gst": gst, "signed_for": signed_for, "by_weight": by_weight, "hours_down": hours_down, "ring": ring, "random_bytes": bits,
+         "on_list": on_list, "goes_back": goes_back, "set_against": set_against, "copied_tag": fixed_answer}
 
 
 def expected(_, recording, case):

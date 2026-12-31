@@ -21,6 +21,7 @@ WHY_DISTINCT = (
 )
 EXAMPLE = "What is the storm risk in Miami over the next 48 hours?"
 HOURLY = "wind_gusts_10m,precipitation,weather_code"
+FIGURES = re.compile(r"\b(?:peak|strongest|maximum|max|highest)\s+(?:wind\s+)?gusts?\b[^?;]{0,60}\b(?:rain\w*|precipitation)\b", re.I)
 
 
 def on_table(value, table):
@@ -205,9 +206,12 @@ async def answer(ask, client):
     notes += [f"Gusts and rain are those of {place.name}; warnings are read for every area named."] if spot.others and not days else []
     notes += ["Gusts and rain are those of the middle of the state."] if spot.state else []
     notes += ["Values of the past come from a weather model fed with the measurements of the time; a station can differ."] if over else []
+    sentence = f"{lead} storm risk in {where} {when} {'was' if over else 'is'} {level} (score {score:g} of 1): {fact}{told}."
+    if lead == "The" and FIGURES.search(text):   # the figures are asked for, so they stand first, with the hours they cover
+        sentence = (f"Peak gust {gust:g} km/h and total precipitation {wet:g} mm in {where} {when}: {window.start:%Y-%m-%d %H:%M} to {window.end:%Y-%m-%d %H:%M} local time. "
+                    f"Storm risk {level} (score {score:g} of 1){told}.")
     return reply(
-        f"{lead} storm risk in {where} {when} {'was' if over else 'is'} {level} (score {score:g} of 1): "
-        f"{fact}{told}.{named_only}{warned}",
+        f"{sentence}{named_only}{warned}",
         verdict=level,
         method=METHOD,
         confidence="partial" if failed or wanted and not (sources and landed) else "agreed" if alerts else "single",

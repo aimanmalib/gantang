@@ -4,7 +4,7 @@ import asyncio
 import re
 from decimal import Decimal
 
-from teras import arah, aturankod, kodproduk, petunjuk
+from teras import arah, aturankod, kodproduk, petunjuk, tagdinamik
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import tokens
@@ -231,6 +231,9 @@ def described(question, bad, ok, rule):
 async def answer(ask, client):
     rule = product_codes()
     text = " ".join(part for part in (ask.get("product"), ask.question) if part)
+    if copy := tagdinamik.read(ask.question):
+        return reply(copy[1], method=METHOD, confidence="partial", fields={"product": ask.get("product") or None, "verdict": copy[0], "authentic": None},
+                     limitations=["Judged from the description of the tag; no tag was read."])
     codes, _ = kodproduk.codes(text)
     name = product_name(ask, kodproduk.codes(ask.question)[1], rule)
     bad, ok = found_signs(text, rule)

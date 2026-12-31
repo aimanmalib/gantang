@@ -5,6 +5,7 @@ from functools import cache
 
 import yaml
 
+from teras.keadaankontrak import one_way, reopened
 from teras.solidity import LOCKED, ORDER, PLAIN, SENDS, Finding, blanked, functions, is_open
 from teras.solidity import findings as first_rules
 from teras.tetapan import ROOT
@@ -170,6 +171,7 @@ def findings(source):
             hit = rule(function)
             if hit and not any(old.rule == hit.rule and old.where == hit.where for old in found):
                 found = [old for old in found if old.where != hit.where or old.rule not in COVERS.get(hit.rule, ())] + [hit]
+    found += reopened(source)
     return sorted(found, key=lambda hit: ORDER.index(hit.severity))
 
 
@@ -190,6 +192,8 @@ def guards(source):
             said.append("a signature works only once")
         if re.search(r"\brequire\s*\([^;]*\[\s*msg\.sender\s*\]\s*>=", f.body):
             said.append("the balance of the caller is checked")
+    if one_way(source):
+        said.insert(0, "every step accepts one state only, so a finished one cannot start again")
     return list(dict.fromkeys(said))[:3]
 
 

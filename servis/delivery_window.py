@@ -3,7 +3,7 @@ import datetime as dt
 import re
 from dataclasses import replace
 
-from teras import arah, janjihantar, lalu, tarikh, zonkanada
+from teras import arah, janjihantar, lalu, tandatangan, tarikh, zonkanada
 from teras.balasan import missing, reply
 
 VERSION = "1.2.2"
@@ -67,7 +67,7 @@ def from_window(own, ask, today):
                     f"{'within' if took <= high else 'longer than'} the window of {span}; the last day was {window['latest'].isoformat()}.")
     return reply(text, value=high, unit=kind, method=METHOD, confidence="computed" if window else "partial",
                  fields={"carrier": ask.get("carrier") or None, "transit_days_max": high, "transit_days_min": low, "route": ask.get("route") or None, "is_estimate": True},
-                 delivery_window=window or None, days_taken=window.get("days_taken"),
+                 signature_required=tandatangan.read(ask.question), delivery_window=window or None, days_taken=window.get("days_taken"),
                  limitations=["The window is taken as the question states it; it was not checked with the carrier.",
                               *(["Weekends are left out of the count; public holidays are not, because the country's calendar was not read."] if weekdays and window else [])])
 

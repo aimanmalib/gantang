@@ -25,6 +25,9 @@ SHOP = re.compile(r"\b(?i:at|from|to|by|does|will|with)\s+((?:[A-Z][\w'’&.-]*)
 NO_SHOP = re.compile(r"(?:The\s+)?(?:US|USA|UK|U\.S\.|EU|United\s+(?:States|Kingdom)|Canada|Australia|Europe|What|How|When|My|I|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
                      r"|Christmas|Black\s+Friday)\b(?!\s+[A-Z])|(?i:" + tempoh.NAME + ")")
 DAYS_LEFT = re.compile(r"\bhow\s+(?:many\s+(?:more\s+)?days|much\s+(?:more\s+)?time|long)\b[^?]{0,40}\b(?:left|remain\w*|still\s+have)\b", re.I)
+OUTCOME = re.compile(r"\bcut-?\s?off\s+(?:date|day)\b|\b(?:last|final|latest)\s+(?:possible\s+)?(?:day|date)\b|\bcan\s+(?:it|this|I|we|they)\b[^.?]{0,30}\breturn", re.I)
+PAID = re.compile(r"[$€£]\s?\d|\b(?:USD|EUR|GBP)\s?\d")
+BACK = re.compile(r"\brefund\b|\bhow\s+much\b[^.?]{0,30}\bback\b", re.I)
 HOW = re.compile(r"\W*(?:how|what|which|when|until)\b", re.I)
 
 
@@ -156,6 +159,9 @@ def from_policy(days, ask, today, who):
         used = asked
         window = {"days_used": used}
         lead, text = "Yes, " if used <= days else "No, ", f"{used} days is {'within' if used <= days else 'past'} the {days}-day return window"
+    if not bought and not asked and OUTCOME.search(ask.question):
+        text += ", but no purchase or delivery date is given, so the last day and whether it can still go back cannot be told. Count the days from that date"
+        text += "" if PAID.search(ask.question) else "; the refund cannot be told either, because no price is given" if BACK.search(ask.question) else ""
     if bought and LAST_DAY.search(arah.asked(ask.question)) and not arah.STARTS.match(arah.asked(ask.question)):
         lead, text = "", f"The last day {'is' if last >= today else 'was'} {last.isoformat()}, counted from {bought[0].isoformat()}: the return window is {days} days"
     text = lead + text + "."

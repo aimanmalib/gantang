@@ -208,6 +208,8 @@ async def answer(ask, client):
         else:
             if period and LAG.search(ask.question):
                 said += f", {(dt.date.fromisoformat(leads[0]['filingDate']) - period).days} days after the period closed"
+            if failan.WEEKDAY.search(ask.question):
+                said = said.replace(f" on {leads[0]['filingDate']}", f" on {dt.date.fromisoformat(leads[0]['filingDate']):%A} {leads[0]['filingDate']}", 1)
             text = f"{yes}{said}." + (f" {text}" if named and not period and (late or len(picked) > len(leads)) else "")
     elif period and failan.wants(ask.question):
         last = failan.newest(every, wanted, until or today)

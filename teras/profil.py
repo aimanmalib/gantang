@@ -25,6 +25,7 @@ SINCE = re.compile(rf"\bsince\s+(?:\w+\s+){{0,3}}{YEAR}\b", re.I)
 STAFF = re.compile(r"\b(?:employ\w*|staff|headcount|people|workers|workforce|how (?:big|large)|size)\b", re.I)
 A_FIGURE = re.compile(r"\b(?:figures?|counts?|numbers?|data)\b", re.I)
 COUNTED = re.compile(r"\bhow\s+(?:many|big|large)\b|\b(?:head\s?count|workforce|size|number\s+of\s+(?:employees|people|staff|workers))\b", re.I)
+LISTED = re.compile(r"\b(?:stock\s+)?exchanges?\b|\bwhere\b[^?]{0,40}\b(?:listed|traded)\b|\bstock\s+listing\b", re.I)
 SEAT = re.compile(r"\b(?:headquarter\w*|head office|based|where|city|country)\b", re.I)
 SITED = re.compile(r"\b(?:headquartered|based|where|city|country)\b", re.I)
 TRADE = re.compile(r"\b(?:industry|industries|sector|line of business|kind of (?:company|business)|what does [^?]{1,60} (?:do|make))\b", re.I)
@@ -123,8 +124,8 @@ def outside(question, rule, domain):
     put = asked(question) or question
     other = list(dict.fromkeys(word.lower() for word in re.findall("|".join(rule["not_given"]), put, re.I)))
     if other:
-        return other, not any(pattern.search(put) for pattern in (COUNTED, MORE, SITED, TRADE))
-    known = domain or any(pattern.search(question) for pattern in (STAFF, SEAT, TRADE, OTHERWISE))
+        return other, not any(pattern.search(put) for pattern in (COUNTED, MORE, SITED, TRADE, LISTED))
+    known = domain or any(pattern.search(question) for pattern in (STAFF, SEAT, TRADE, LISTED, OTHERWISE))
     return [], bool(asked(question)) and not known
 
 
@@ -229,4 +230,6 @@ def one_company(row, question, years, newest):
         doubt = f"Cannot tell the {' or the '.join(lacking)}: Wikidata lists none for {row['company']}." if lacking else ""
         lead = f"{doubt} {lead}".lstrip()
         parts = [part for _, _, part in sorted((not ask, ask.start() if ask else at, part) for at, (ask, part) in enumerate(zip(asks, parts, strict=True)))]
+    if LISTED.search(question):
+        parts.append(f"listed on {row['exchange']}" if row.get("exchange") else "no stock exchange listed")
     return lead + "; ".join(parts), bool(doubt)

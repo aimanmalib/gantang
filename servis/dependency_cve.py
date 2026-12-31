@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import amaranpakej, cvss, pakej
+from teras import amaranpakej, cvss, lemahweb, pakej, rawak
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -184,6 +184,14 @@ async def answer(ask, client):
             return reply(told[1], verdict="Demonstrated" if told[0] else "Not demonstrated", method=METHOD, confidence="partial",
                          fields={"vulnerability_count": int(told[0]), "issues": [], "summary": told[1]},
                          limitations=["The facts are taken as the question states them; nothing was tested and no code was read."])
+        if made := rawak.read(text):
+            return reply(made[1], verdict="Secure" if made[0] else "Needs changes", method=METHOD, confidence="partial",
+                         fields={"vulnerability_count": int(not made[0]), "issues": [] if made[0] else ["token too short (CWE-331)"], "summary": made[1]},
+                         limitations=["Only the line given was read; how the token is stored, sent and checked is not seen."])
+        if known := lemahweb.read(text):
+            return reply(known["text"], verdict="Insecure" if RANK[known["severity"]] >= RANK[rule["insecure_from"]] else "Needs changes", method=METHOD, confidence="partial",
+                         fields={"vulnerability_count": 1, "issues": [f"{known['name']} ({known['cwe']})"], "summary": known["text"]}, severity=known["severity"],
+                         limitations=["The weakness is taken as the question describes it; no system was tested."])
         return missing(["a package with its version (such as lodash@4.17.15 or requests==2.19.0), or code with a weakness this service knows"], EXAMPLE, METHOD)
     reviews = await asyncio.gather(*(review(client, package, rule["guess_ecosystems"]) for package in wanted))
     if wanted and all(held is None for _, held, _, _ in reviews):

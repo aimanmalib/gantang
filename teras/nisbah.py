@@ -52,9 +52,27 @@ def stated(question):
             return None
     if held["part"]:   # "1.2bn in treasuries and 300m in cash": the parts make up the reserve, unless the whole is given too
         held["reserve"] = [sum(held["part"])] if not held["reserve"] else held["reserve"]
+    if not held["reserve"] and not held["part"] and (set_apart := against(text)):
+        return set_apart
     if len(held["reserve"]) != 1 or len(held["supply"]) != 1 or not held["supply"][0] or not held["reserve"][0]:
         return None
     return Stated(held["reserve"][0], held["supply"][0], bool(re.search(r"(?:^|[.?!]\s+)(?:is|are|does|do|was)\b[^.?!]*\?", text)))
+
+
+def against(text):
+    """"$80.4m of bonds kept by a trustee vs 80m tokens issued": one figure on each side, a word of a reserve after the first and one of
+    supply after the second."""
+    sides = re.split(r"\s+(?:vs\.?|versus|against)\s+", text)
+    if len(sides) != 2:
+        return None
+    found = [list(re.finditer(r"(?<![\w.,$-])" + FIGURE, part)) for part in sides]
+    if any(len(part) != 1 for part in found):
+        return None
+    (one,), (two,) = found
+    if not re.search(rf"\b{RESERVE}\b", sides[0][one.end():]) or not re.match(rf"[^.;?]{{0,40}}?\b(?:{SUPPLY}|shares?)\b", sides[1][two.end():]):
+        return None
+    reserve, supply = (Decimal(m[1].replace(",", "")) * SCALE[m[2] or ""] for m in (one, two))
+    return Stated(reserve, supply, False) if reserve and supply else None
 
 
 CALLED = r"answer|latestrounddata\s*\(?\)?|latestanswer\s*\(?\)?|returns?|returned|raw(?: (?:value|answer))?|reports?"

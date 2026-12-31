@@ -1394,3 +1394,17 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Constants.** Six confirmations is the common rule for Bitcoin, not a proof of safety, and the reply lists what else to check. A swap is counted with 134,000 gas, the median of 157 swaps through one pool on Ethereum on 31 December 2026.
 - **Refusals.** Each reader needs every part and gives up when a figure is left over. "The passage is copied word for word" without a word about its source is not judged.
 - **Not done:** code that would have to be run, lists of open ports, the past state of an airport, and wash trading that needs an archive of trades.
+
+## D106. Words that carry the case are read, and what a question does not give is named
+
+- **Why.** Questions of recent epochs were answered beside the point: a rule about the signature was dropped, a period in hours was called unclear, and a weakness told in words was sent away for want of a package.
+- **What is read now.** `delivery-window`: whether a signature is needed, yes or no. `sla-math`: a period in hours, with several separate outages. `invoice-match`: goods sold by weight, where the gross weight was billed.
+  `document-seal`: a certificate serial against the revoked ones. `wash-trading`: transfers that share one amount. `contract-audit`: a state machine whose guard shuts out one state only, so a finished job starts again.
+  `product-code`: whether a copied tag can pass. `dependency-cve`: nine web weaknesses told in words (`config/lemah-web.yaml`), and random values by their bits. `text-overlap`: a rewording when the question says that no source is named.
+  `sanctions-screen`: two names side by side, then the usual search. `reserve-ratio`: a holding against the shares minted.
+- **What is said now.** `storm-alert` leads with the peak gust and the rain when they are asked for, `gas-fee` gives the cost in the coin too, `company-enrich` names the stock exchange, `filing-watch` the weekday.
+  `return-window` and `bin-stock` say which figure is missing instead of only repeating the rule.
+- **A name is not a party.** The same name in two countries is a possible match, never a yes. A shared part such as "Delta" is no match, and the reply says what to compare before clearing it.
+- **Hours may be the same hours.** Two outages are added only when the question calls them separate; otherwise the reader gives up. The same goes for a part of an outage that was planned.
+- **A paraphrase needs a missing source.** The limits (28 % of the content words, 40 % in the same order) are in `config/servis.yaml`, and they count only when the question says that nothing is cited.
+- **Not done:** the system price of Great Britain, because no licence sentence of its publisher could be read, and code that would have to be run.
