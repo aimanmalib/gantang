@@ -1,8 +1,8 @@
 {
  "service": "tx-risk",
  "passed": true,
- "checked_at": "2026-12-31T21:26:44Z",
- "release": "17045d427124",
+ "checked_at": "2026-12-31T23:19:28Z",
+ "release": "a1896704d9f1",
  "version": "1.1.2",
  "register": "TRANSACTION_RISK_GENERAL",
  "yaml": {
@@ -40,8 +40,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.51,
-  "max_s": 4.8,
+  "p95_s": 2.59,
+  "max_s": 4.09,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

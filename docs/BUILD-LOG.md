@@ -1246,3 +1246,5 @@
 - New tests: `ujian/test_soalan_nod_16.py`. Six golden cases were added, with expected values from `ukur/laluan_kedua_14.py`.
 - 53 faults were put into copies, one at a time. Five were not noticed at first; tests were added, and all 53 are red now.
 - Off the host the gate passed in one run, 9,002 tests with the golden cases; `ujian/test_deploy.py` passed on the host.
+- Released as `a1896704d9f1` at 23:09 UTC on 31 December. 24 questions were asked in three rounds at the public address, the three rejected ones among them, together with `cve-score`, `fx-midrate` and `tls-cert`; each gave the same answer every time.
+- The local judge passes the seven services, 88 of 91 cases, and all seven pass the check at the public address. Nothing is said here about the effect on the epoch scores.
