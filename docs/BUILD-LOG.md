@@ -1270,9 +1270,9 @@
   "Yesterday was wild. Will Aberdeen see gusts above 80 km/h in the next 24 hours?" is answered for yesterday, with that date in the reply.
 - Epochs 322 and 323 are the first after the repairs of 31 December; the mean of the services that were asked is 0.46 and 0.39, and 0.31 in epoch 321. They ask one question for each service, so this shows no lift yet. No epoch has scored this release.
 
-## 1 January 2027: the terms of the question before any source (decision D110)
+## 1 January 2027: stated terms read before a source (decision D110)
 
-- Ten services passed over figures that stood in the question, or read them for another question. Readers were added for tables of service credits, bullion counted in bars, SPF and DKIM results told in words, Stripe test cards and logs of a ship.
+- Ten services passed over figures that stood in the question, or read them for another question. Readers were added for tables of service credits, bullion counted in bars, SPF and DKIM results told in words, Stripe test cards and, in one layout, the log of a ship.
   `macro-print` has two more official sources: the Bureau of Labor Statistics and the US Treasury.
 - About 190 own questions were asked in seven batches. They showed answers told too surely, each repaired or turned into a doubt: an ignored `sp=`, gold and cash added together, a purity taken for a promise, a national rate given for one state, and "DKIM survives" taken for a failure.
   A question about one pool on Curve got the value of the whole protocol; it is now told as not covered.
@@ -1285,22 +1285,22 @@
 - Released as `d8ba8bb63c7d` at 04:29 UTC. 24 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All 12 services whose readers changed pass the check at the public address.
 - Epoch 324 was still running when the scores were read at 04:34 UTC: 20 pairs so far, with a mean of 0.33. It began before this release, so it says nothing about its effect; epochs 322 and 323 have 0.46 and 0.39.
 
-## 1 January 2027: the figure asked, or none (decision D111)
+## 1 January 2027: forms named as not read (decision D111)
 
 - Two sentences of D110 were not true of the running service. US core inflation for December 2024 got the yearly rate of all items, and "the 3pool on Curve" got the value of all of Curve, both at 0.85. The tests had looked at the reader, which rightly returned nothing, and not
   at the reply, for which the next source had stepped in. D110 is corrected, and every new test goes through the whole service.
-- `macro-print` names a form that it does not read and gives no figure; `tvl` does the same for a pool, vault, gauge or market of a protocol; `reserve-ratio` reads "backed by one ounce" and no longer divides bars by tokens when a weight is not understood.
-- 128 own questions in four batches showed more of the same kind, all repaired: a pool of DAI, USDC and USDT got the value of a Uniswap pool, a pool on a past day got the value of now, the WBTC pool on Uniswap got the value of WBTC, and a fiscal year of US debt got a share of GDP.
+- `macro-print` names the forms listed in D111 and gives no figure for them; `tvl` does the same for the pools, the vault, the gauge and the market listed there; `reserve-ratio` reads "backed by one ounce" and no longer divides bars by tokens when a weight is not understood.
+- 128 own questions in four batches showed more of the same kind, repaired in the wordings asked: a pool of DAI, USDC and USDT got the value of a Uniswap pool, a pool on a past day got the value of now, the WBTC pool on Uniswap got the value of WBTC, and a fiscal year of US debt got a share of GDP.
 - `ujian/test_soalan_nod_19.py` has 91 tests. 34 faults were put into copies, one at a time. Three were not noticed at first and got a sharper test; all 34 are red now.
 - Off the host the gate passed in one run, 9,362 tests with the golden cases; the 10 tests of `ujian/test_deploy.py` passed on the host.
 - The local judge passes the three services, 41 of 41 cases.
 - Released as `63ae6d8334cd` at 05:43 UTC. 16 questions were asked in three rounds at the public address, the rejected ones, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All three services pass the check at the public address.
 - No epoch has scored this release, so nothing is said here about its effect on the epoch scores.
 
-## 1 January 2027: a part gets no figure of the whole (decision D112)
+## 1 January 2027: places, tokens in a protocol and a full quota (decision D112)
 
 - Two sentences of D111 were not true of the running service. "How much WBTC is locked in Aave?" got the totals of both, because WBTC is a protocol of its own at DefiLlama, and "inflation rate in Miami, US in 2023" got the rate of the country. Both decisions are corrected.
-- `macro-print` takes a name for a place unless its words are known to name none, in every country; `tvl` gives no figure for one token in a protocol, listed as a protocol or not.
+- `macro-print` takes a name in the positions listed in D112 for a place when one of its words is not known; `tvl` gives no figure for one token in a protocol in the wordings tested there.
 - The Bureau of Labor Statistics had used up its quota for this address and said so with status 200, which was kept as an empty reading for 12 hours. Such a reply is now no reading, and the answer says that the Bureau did not answer.
 - 137 own questions in four batches, asked off the host where the Bureau does answer, showed seven more faults, all repaired: among them "US inflation 2023 Seattle" with the rate of the country, "In Aave, how much WBTC is deposited?" with both totals, and two false refusals
   (Cote d'Ivoire, and "Modeled ILO Estimate" taken for a place).
@@ -1308,3 +1308,12 @@
 - Off the host the gate passed in one run, 9,492 tests with the golden cases; the 10 tests of `ujian/test_deploy.py` passed on the host. The local judge passes the three services, 41 of 41 cases.
 - Released as `23d9528dc3c5` at 07:18 UTC. 19 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All three services pass the check at the public address.
 - The quota for this address was still used up at 07:19 UTC, so a month of a US series got no monthly figure there, and the answer said why. No epoch has scored this release.
+
+## 1 January 2027: what the three decisions of the day may say
+
+- No code changed. The sentences of D110, D111 and D112 promised more than their tests showed, so they now say what was built, what was asked and which forms are known to be wrong.
+- 80 own questions were asked for this, the examples of the three decisions among them: 76 at the public address, and 4 that need the Bureau of Labor Statistics from another machine. 70 were answered as meant.
+- Ten were not. "The DAI, USDC and USDT pool on Ethereum" and "tvl of wbtc in aave" got the figure of something larger. "Runaway inflation" was refused. For October 2025 the newest index is printed with a percent sign. One reply named a missing country where a city was meant.
+  Five questions about a ship's log were answered by looking the ship up. D110 had said that the highest entry of a log is read; it is not, and the sentence is gone. These faults stay in the services and are listed under the limits.
+- The node was read again at 09:40 UTC: 58 registrations, 54 active, 36 pairs approved, as before. The monitor counts 1,664 of 1,665 rounds up.
+- The newest epoch with scores, 325, has a mean of 0.38 over 42 pairs, and 324 has 0.38 over 41. No lift is shown.

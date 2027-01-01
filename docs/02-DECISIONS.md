@@ -1449,39 +1449,41 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Time.** The first pattern for the head of a table took exponential time on a long line. Each new reader now has a question of 8,000 characters in the tests.
 - **Limit.** The rules were tested with our own questions, and other wordings can still be misread.
 
-## D110. The question's own terms come before any source
+## D110. Stated terms are read before a source is asked, in the forms listed here
 
 - **Why.** More questions stated the whole case and still got a live lookup: a table of service credits, bullion counted in bars, an e-mail with its SPF and DKIM results, a test card, a ship's log. A live figure beside such a case answers another question.
-- **What is read now.** `sla-math`: the credit of the lowest tier that applies, and its amount. `reserve-ratio`: bars as weights, less those held for others. `mail-auth`: DMARC from results told in words, with alignment, `sp=` and `pct`.
-  `payment-id`: what a Stripe test card does in test mode. `vessel-position`: speed between two logged positions, and the first, highest or timed entry of a log. `storm-alert` and the other weather services: a stated number of days or hours before "this week" or "tomorrow".
-- **Two official sources.** `macro-print` reads monthly US figures from the Bureau of Labor Statistics and the public debt from the Treasury (Debt to the Penny). Both are public without a key; the licences are in `docs/SOURCES.md`. A month that was not published is named as such.
-  When the Bureau's daily quota is used up it answers with status 200 and no figures, which was taken for a reading until D112.
-  For one state, the core rate and a monthly change the reply still gave the national yearly rate; corrected by D111.
-- **What stops the reading.** Terms left over beside a credit table, bars of two sizes, purity, an SPF or DKIM result without its domain, a result told in a way that is not read. The reply names the unclear part.
-- **Not covered is said.** Filings at Companies House, a pool on Solana or Curve written as a pair, and tests that should be run here have no reader, and the reply says so. A pool named without a pair ("3pool") still got the value of its protocol; corrected by D111.
+- **What was built.** `sla-math`: the credit of the lowest tier that applies, and its amount. `reserve-ratio`: bars as weights, less those held for others. `mail-auth`: DMARC from results told in words, with alignment, `sp=` and `pct`.
+  `payment-id`: what a Stripe test card does in test mode. `vessel-position`: speed between two logged positions, and the newest, the first or an exactly timed entry of a log. `storm-alert`: a stated number of days or hours before "this week" or "tomorrow".
+- **Two official sources.** `macro-print` can read three monthly US series (unemployment, labour force participation, consumer prices of all items) from the Bureau of Labor Statistics, and the public debt on a day from the Treasury (Debt to the Penny). Both are public without a key; the licences are in `docs/SOURCES.md`.
+  The Bureau allows this address 25 requests a day. When they are used up there is no monthly figure until the next day; see D112.
+- **What ended in a doubt when it was tested.** A cap beside a credit table, bars of two sizes, a purity, and an SPF result without its domain.
+- **What was told as not covered.** Filings at Companies House, the RAY/SOL pool on Raydium, the stETH/ETH pool on Curve, and tests that should be run here.
 - **Time.** One new pattern took cubic time on long text and was replaced before any release. Each new reader has a question of 8,000 characters in the tests.
-- **Limit.** The rules were tested with our own questions, and other wordings can still be misread. Two dates of US debt, a fiscal year and debt for each person fell back to the yearly series until D111.
+- **Tested.** The questions are our own, so they say nothing about wordings we did not think of. The count for D110 to D112 together stands under D112.
+- **Limit.** The highest entry of a ship's log is not read, and a log in another layout is not recognised: the service then looks the ship up and says that it is not heard. For a month without a published index (October 2025) the reply says so, but it prints the newest index with a percent sign.
 
-## D111. The figure asked, or none
+## D111. Forms of a figure that are named as not read
 
 - **Why.** A reader that did not know a form returned nothing, and the next source answered: US core inflation for December 2024 got the yearly rate of all items, and the 3pool of Curve got the value of all of Curve. The tests had looked at the reader and not at the reply.
-- **`macro-print`.** The core rate, a monthly or quarterly change, another price index, a group of people, a state of the US: the reply names the form and gives no figure. Only four cities were known by name; corrected by D112. So does a word beside "inflation" or "unemployment" that is not in the list of plain words.
-  The public debt asked as an amount is never answered with a share of GDP; a fiscal year, two dates and an amount for each person are named as not read. A yearly figure for a question about one month or quarter says that it is the yearly one and has confidence 0.5.
-- **`tvl`.** A pool, vault, gauge or market named beside a protocol, three tokens, a pair on another exchange than Uniswap, and a pool at a past time get no figure.
-  One token held by a protocol was recognised only when the token is no protocol itself and "how much" is asked; corrected by D112. Words that name no pool ("liquidity pool") are in the configuration, and a protocol
-  such as Rocket Pool keeps its value.
-- **`reserve-ratio`.** "Backed by one ounce" is read as a weight. Bars or a weight behind one token that are not understood end in a doubt; the figures are not divided as if they were a reserve and a supply.
+- **`macro-print`.** These forms were asked and got no figure: the core rate, a month-over-month and a quarterly change, PCE inflation, the rate for veterans, the rate for Texas, and US public debt for a fiscal year, between two dates and for each person.
+  A word beside "inflation" or "unemployment" that is not in the list of plain words is treated in the same way. Inflation in Germany in March 2023 got the yearly figure, with a sentence that says so and confidence 0.5.
+- **`tvl`.** These were asked and got no figure: the 3pool and tricrypto2 on Curve, a gauge on Curve, a vault on Morpho, a market on Compound, "the DAI/USDC/USDT pool", a pair on SushiSwap, the WBTC pool on Uniswap and a pair on a past day.
+  Words that name no pool ("liquidity pool") are in the configuration, and Rocket Pool keeps its value.
+- **`reserve-ratio`.** "Backed by one ounce" is read as a weight. Bars of two sizes end in a doubt and are not divided as if they were a reserve and a supply.
 - **Tests.** Every test of this decision goes through the whole service and looks at the reply.
-- **Limit.** The lists of words are our own. An adjective that is not in them ("runaway inflation") gives no figure although the plain rate was meant, and a form told without any of the known words can still get the yearly rate.
+- **Limit.** The lists of words are our own, so a form told in other words can still get the yearly rate or the value of the whole. "The DAI, USDC and USDT pool on Ethereum", with commas, still gets the value of the DAI pools on Uniswap.
+  The other way round, "runaway inflation" gets no figure although the plain rate was meant.
 
-## D112. A part gets no figure of the whole, and a full quota is no reading
+## D112. Places, tokens in a protocol, and a full quota
 
 - **Why.** Two sentences of D111 were not true of the running service. WBTC is a protocol of its own at DefiLlama, so "How much WBTC is locked in Aave?" got the totals of both; and only four cities of the US were known, so Miami got the rate of the country.
-- **`macro-print`.** The rule is turned round. A name after "in", "for" or "of", a name before the indicator, one that stands alone after a comma or a year, and one before "metro area", "city" or "county" is a place unless each of its words is known: a word of a country's name, a month, or one of `plain_words`
-  and `plain_names` in the configuration. This holds for every country, for the country parameter, and for the monthly series. The reply names the place.
-- **`tvl`.** A token in a protocol ("WBTC locked in Aave", "TVL of USDC on Aave", "Aave's WBTC") gets no figure, whether or not the token is a listed protocol too. Two protocols that are joined or compared keep their values.
+- **`macro-print`.** The rule is turned round. A name after "in", "for" or "of", a name before the indicator, one that stands alone after a comma or a year, and one before "metro area", "city" or "county" is taken for a place when one of its words is not known. Known are the words of country names, the months, and `plain_words`
+  and `plain_names` in the configuration. Asked with Miami, Phoenix, Seattle, Chicago, Cook County, Munich and Ontario, the reply named the place and gave no figure, also with "Miami, US" as the country parameter.
+- **`tvl`.** A token in a protocol got no figure in the seven wordings asked that are not under the limit below, among them "TVL of USDC on Aave", "Aave's WBTC" and "What portion of Aave is USDC?". "Compare the TVL of Aave and Lido" keeps both values.
 - **The Bureau's quota.** Without a key 25 requests a day are allowed, and the next one gets status 200 with `REQUEST_NOT_PROCESSED`. `must_hold` in `config/sumber.yaml` names the word a usable reply carries; any other reply counts as no answer, is not kept,
-  and the source is left alone for half an hour (`rest_s`). The reply then says that the Bureau did not answer, and has confidence 0.5 at most. Months older than about three years are asked ten fixed years at a time, so many questions share one reading.
+  and the source is left alone for half an hour (`rest_s`). This state was seen at the public address on 1 January 2027, 07:18 UTC: May 2026 got no figure, and March 2023 got the figure of the year, both with confidence 0.5. Months older than about three years are asked ten fixed years at a time, so many questions share one reading.
 - **Ounces against grams.** Two tests set troy ounces against tokens of one gram, with the ounce worked out from 480 grains; the older tests had ounces on both sides, where a wrong ounce cancels out.
-- **Limit.** A word that is not in the lists is taken for a place, so a country's figure can be refused although it was meant. A place written in small letters is seen only before a comma, a year, the name of the US or the end of the sentence. A token written in
-  small letters is seen only after "how much" or "how many".
+- **Tested.** 80 own questions on 1 January 2027, 76 at the public address and the 4 that need the Bureau from another machine with the same code: 70 of 80 were answered as meant. The questions include every example of D110 to D112; labour force participation was not among them.
+  The ten others stand under the limits of the three decisions: two got the figure of something larger, one was refused although it was meant, one got a wrong unit, one a wrong reason, and five were questions about ship's logs.
+- **Limit.** "tvl of wbtc in aave", in small letters, still gets the value of all of Aave: such a token is seen only after "how much" or "how many". A place in small letters is seen only before a comma, a year, the name of the US or the end of the sentence; "across seattle for 2023 in the us" got no figure, but the reason
+  given was a missing country. A word that is not in the lists is taken for a place, so a country's figure can be refused although it was meant.
