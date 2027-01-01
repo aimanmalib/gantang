@@ -1,8 +1,8 @@
 {
  "service": "tvl",
  "passed": true,
- "checked_at": "2027-01-01T04:32:26Z",
- "release": "d8ba8bb63c7d",
+ "checked_at": "2027-01-01T05:44:57Z",
+ "release": "63ae6d8334cd",
  "version": "2.1.0",
  "register": "TVL_LOOKUP_GENERAL",
  "yaml": {
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.2,
-  "max_s": 2.4,
+  "p95_s": 0.7,
+  "max_s": 1.19,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

@@ -1293,3 +1293,6 @@
 - 128 own questions in four batches showed more of the same kind, all repaired: a pool of DAI, USDC and USDT got the value of a Uniswap pool, a pool on a past day got the value of now, the WBTC pool on Uniswap got the value of WBTC, and a fiscal year of US debt got a share of GDP.
 - `ujian/test_soalan_nod_19.py` has 91 tests. 34 faults were put into copies, one at a time. Three were not noticed at first and got a sharper test; all 34 are red now.
 - Off the host the gate passed in one run, 9,362 tests with the golden cases; the 10 tests of `ujian/test_deploy.py` passed on the host.
+- The local judge passes the three services, 41 of 41 cases.
+- Released as `63ae6d8334cd` at 05:43 UTC. 16 questions were asked in three rounds at the public address, the rejected ones, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All three services pass the check at the public address.
+- No epoch has scored this release, so nothing is said here about its effect on the epoch scores.
