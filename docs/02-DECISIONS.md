@@ -1500,3 +1500,14 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Tested.** `ujian/test_soalan_nod_21.py` has 232 tests with names and figures of our own. 25 faults were put into copies, one at a time, and all are red. Off the host the gate passed with 9,724 tests.
   24 own questions were asked at the public address in three rounds on 1 January 2027, after the release: the 24 replies were as meant, and only the addresses of a name that rotates changed between rounds.
 - **Limit.** A community list of BINs can be out of date, and two such lists name different issuers for 411111. British prices are read for one settlement period, not for a day. No epoch has scored this release yet.
+
+## D114. The last reserve, port-congestion, is registered
+
+- **What was wrong.** D73 left this service out because the shared quota of IMF PortWatch was used up. On 1 January 2027 three readings between 11:46 and 11:53 UTC were answered. Own questions then showed that it found a port mostly after "port of" or before "port": "Is Colombo congested",
+  "ROTTERDAM PORT", two ports in one question and Vancouver in Washington were refused or misread.
+- **What was changed.** `teras/nama_pelabuhan.py` sends the words of the question that can be a name in one request and takes a row only when its name or code stands in the text. A name inside a longer one ("London" in "New London") is not taken, and of two ports with one name the country decides. Two to four ports
+  are ranked. Requests to PortWatch keep 0.3 s apart, because 13 of 98 questions asked twelve at a time met a refusal, and the same 13 asked one after another did not.
+- **Tested.** `ujian/test_nama_pelabuhan.py` has 43 tests; 22 faults were put into copies, one at a time, and are red. The local judge passes 11 of 12 cases.
+- **Limit.** No source read here counts the ships that wait, except at anchor near ports of Finland and Estonia, so `wait_hours` is empty unless the question states a queue. The newest day was 25 December on 1 January. Terminals ("Rotterdam Maasvlakte") and ports the list does not hold (Izmit) are not found.
+  The quota is shared with other readers and can be used up again; the reply then says that PortWatch did not answer.
+- Replaces: the part of D73 about `port-congestion`.

@@ -66,7 +66,7 @@ def test_a_wait_that_is_stated_counts_and_a_limit_does_not(question, wait):
 
 def test_a_queue_and_a_rate_that_are_stated_need_no_source():
     body = ask("port-congestion", "18 container ships are waiting at Savannah and the berths handle 9 ships a day. How long is the wait?", {})
-    assert body["wait_hours"] == 48 and body["congestion_level"] == "high" and body["answer"].startswith("The average wait at Savannah is about 48 hours")
+    assert body["wait_hours"] == 48 and body["congestion_level"] == "high" and "the average wait at Savannah is about 48 hours" in body["answer"]
 
 
 def test_a_past_day_is_read_up_to_that_day():
@@ -87,12 +87,12 @@ def test_a_port_code_is_looked_up_as_a_code():
         asked.append(params["where"])
         return PORTS
     ask("port-congestion", {"port": "FIKTK"}, {"portwatch-ports": ports, "portwatch-daily": daily(7)})
-    assert asked == ["LOCODE IN ('FIKTK','FI KTK')"]
+    assert len(asked) == 1 and asked[0].endswith("LOCODE IN ('FIKTK','FI KTK')")
 
 
 def test_the_missing_hours_are_named_when_they_are_asked_for():
-    assert "Nobody publishes the hours" in port("How many hours do ships wait at the port of Kotka?")["answer"]
-    assert "Nobody publishes" not in port("How congested is the port of Kotka?")["answer"]
+    assert "No source read here gives the hours" in port("How many hours do ships wait at the port of Kotka?")["answer"]
+    assert "No source read here" not in port("How congested is the port of Kotka?")["answer"]
 
 
 # --- onchain-metric ---

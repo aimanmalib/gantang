@@ -1423,7 +1423,7 @@ rizab:
     module: port_congestion
     slug: gantang-port-congestion
     wave: R
-    hidup: false
+    hidup: true
     register: LIVE_PORT_CONGESTION_GENERAL
     later: []
     options:
@@ -1431,8 +1431,30 @@ rizab:
       wait_h: [8, 24, 72]          # the same steps for the waiting time
       ais_countries: [Finland, Estonia]   # where Fintraffic's receivers hear the anchorages
       anchor_km: 15               # at 30 the anchorage of Porvoo was counted for Helsinki
-      names: {long beach: Los Angeles, shenzhen: Shekou, nhava sheva: Mumbai, jakarta: Tanjung Priok, ho chi minh city: Cat Lai, saigon: Cat Lai, haiphong: Hai Phong,
-              new jersey: New York, pusan: Busan, genoa: Genova}   # names in questions -> how a name in the list begins
+      names: {long beach: Los Angeles, shenzhen: Shekou, nhava sheva: Mumbai, jakarta: Tanjung Priok, ho chi minh: Cat Lai, ho chi minh city: Cat Lai, saigon: Cat Lai, haiphong: Hai Phong,
+              new jersey: New York, pusan: Busan, genoa: Genova, tanger med: Tangier-Mediterranean, tangier: Tangier-Mediterranean,
+              san pedro bay: Los Angeles, ningbo-zhoushan: Ningbo, port kelang: Port Klang, itaguai: Porto de Itaguai, jnpt: Mumbai, jawaharlal nehru: Mumbai,
+              antwerp-bruges: Antwerp, la: Los Angeles, uslax: Los Angeles, uslgb: Los Angeles, cnsha: Shanghai}   # names in questions -> how a name in the list begins
+      plain: [a, coast, about, above, access, according, actual, after, ago, all, am, an, anchor, anchorage, anchored, any, april, are, around, as, ask, asked,
+              at, august, available, average, averages, away, backed, backlog, bad, bar, been, before, being, below, berth, berthing, berths, between,
+              boat, boats, both, bulk, busier, busiest, busy, by, call, calls, can, cargo, carrier, carriers, check, city, clear, closed, compare,
+              compared, compares, condition, conditions, congested, congestion, container, containers, containership, could, country, current, currently,
+              daily, data, date, day, days, december, delay, delayed, delays, departures, did, do, does, down, dry, due, during, dwell, each, ende,
+              estimate, estimated, expect, expected, february, for, forecast, freight, friday, from, gate, get, give, had, handling, harbor, harbour, has,
+              have, heavy, high, hour, hours, how, hows, i, idle, idling, if, in, index, info, information, is, it, its, january, july, june, just, know,
+              last, latest, least, level, levels, light, like, line, list, live, load, loading, low, mainly, major, male, many, march, marine,
+              maritime, may, me, mean, measure, median, minutes, moderate, monday, month, months, more, most, much, my, near, need, next, nice, "no",
+              normal, normally, not, november, now, occupancy, october, of, "off", "on", one, ongoing, open, operating, operations, or, other, our,
+              out, outside, over, per, please, point, port, ports, position, present, provide, queue, queued, queues, queuing, rank, ranking, rate,
+              reading, real, record, relative, report, reported, reporting, right, rough, saturday, score, sea, september, severe, severity, share, ship,
+              shipping, ships, should, show, sit, situation, slow, state, stats, status, strike, sunday, tanker, tankers, tell, terminal, terminals,
+              than, that, the, their, them, there, these, they, this, throughput, thursday, time, times, to, today, tomorrow, tonnage, total, traffic,
+              trend, tuesday, turnaround, typical, uno, up, update, updated, us, usa, usual, utc, value, verify, versus, vessel, vessels, via, vs, wait,
+              waiting, waits, was, we, wednesday, week, weekly, weeks, were, what, whats, when, where, whether, which, while, will, with, worse,
+              worst, would, year, years, "yes", yesterday, yet, you, your]   # words of questions, which are no port names
+      lands: {US: United States, USA: United States, U.S: United States, America: United States, Texas: United States, Washington: United States, Massachusetts: United States,
+              Maine: United States, Oregon: United States, New York: United States, UK: United Kingdom, U.K: United Kingdom, England: United Kingdom, Scotland: United Kingdom,
+              British Columbia: Canada, BC: Canada, Bahamas: The Bahamas, Cayman: Cayman Islands, Brunei: Brunei Darussalam}   # words that name a port's country
       heard_min: 5                 # fewer ships than this near the port = not covered
     compute: "load = ship calls a day in the last week / 95th percentile of the year's weeks; wait_hours = ships waiting / calls a day x 24"
     sources: "IMF PortWatch daily port calls; Fintraffic Digitraffic AIS"

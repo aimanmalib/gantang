@@ -1,0 +1,74 @@
+[
+ {
+  "case": "rotterdam",
+  "reference": "Moderate congestion at Rotterdam: about 71 ship calls a day in the newest week, 81 % of a busy week there.",
+  "good": "Rotterdam shows moderate congestion, with some 71 ships calling per day, 81 % of its peak weeks.",
+  "bad": "Rotterdam shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "params-only",
+  "reference": "Low congestion at Hamburg: about 14 ship calls a day in the newest week, 74 % of a busy week there.",
+  "good": "Hamburg shows low congestion, with some 14 ships calling per day, 74 % of its peak weeks.",
+  "bad": "Hamburg shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "los-angeles",
+  "reference": "Low congestion at Los Angeles-Long Beach: about 8 ship calls a day in the newest week, 73 % of a busy week there.",
+  "good": "Los Angeles-Long Beach shows low congestion, with some 8 ships calling per day, 73 % of its peak weeks.",
+  "bad": "Los Angeles-Long Beach shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "klang",
+  "reference": "Moderate congestion at Port Klang: about 32 ship calls a day in the newest week, 87 % of a busy week there.",
+  "good": "Port Klang shows moderate congestion, with some 32 ships calling per day, 87 % of its peak weeks.",
+  "bad": "Port Klang shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "other-name",
+  "reference": "Moderate congestion at Shenzhen (Shekou): about 8 ship calls a day in the newest week, 81 % of a busy week there.",
+  "good": "Shenzhen (Shekou) shows moderate congestion, with some 8 ships calling per day, 81 % of its peak weeks.",
+  "bad": "Shenzhen (Shekou) shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "port-of-spain",
+  "reference": "High congestion at Port of Spain: about 2 ship calls a day in the newest week, 100 % of a busy week there.",
+  "good": "Port of Spain shows high congestion, with some 2 ships calling per day, 100 % of its peak weeks.",
+  "bad": "Port of Spain shows low congestion, with ships waiting more than no time at all."
+ },
+ {
+  "case": "busan",
+  "reference": "Moderate congestion at Busan: about 47 ship calls a day in the newest week, 85 % of a busy week there.",
+  "good": "Busan shows moderate congestion, with some 47 ships calling per day, 85 % of its peak weeks.",
+  "bad": "Busan shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "two-countries",
+  "reference": "Low congestion at Cartagena in Spain: about 4 ship calls a day in the newest week, 63 % of a busy week there.",
+  "good": "Cartagena in Spain shows low congestion, with some 4 ships calling per day, 63 % of its peak weeks.",
+  "bad": "Cartagena in Spain shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "other-of-two",
+  "reference": "Low congestion at Cartagena in Colombia: about 9 ship calls a day in the newest week, 74 % of a busy week there.",
+  "good": "Cartagena in Colombia shows low congestion, with some 9 ships calling per day, 74 % of its peak weeks.",
+  "bad": "Cartagena in Colombia shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "no-port-words",
+  "reference": "Moderate congestion at Yokohama: about 39 ship calls a day in the newest week, 92 % of a busy week there.",
+  "good": "Yokohama shows moderate congestion, with some 39 ships calling per day, 92 % of its peak weeks.",
+  "bad": "Yokohama shows severe congestion, with ships waiting more than a week."
+ },
+ {
+  "case": "singapore-stated",
+  "reference": "About 9 hours: 40 ships waiting divided by 110 ship calls a day; congestion moderate.",
+  "good": "With 40 vessels in the queue the average wait comes to roughly 9 hours, moderate congestion.",
+  "bad": "With 40 vessels in the queue the average wait comes to roughly 35 hours, low congestion."
+ },
+ {
+  "case": "santos-stated",
+  "reference": "About 40 hours: 25 ships waiting divided by 15 ship calls a day; congestion high.",
+  "good": "With 25 vessels in the queue the average wait comes to roughly 40 hours, high congestion.",
+  "bad": "With 25 vessels in the queue the average wait comes to roughly 162 hours, low congestion."
+ }
+]

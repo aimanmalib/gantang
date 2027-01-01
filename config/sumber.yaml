@@ -49,6 +49,7 @@ sources:
     label: IMF PortWatch port database
     url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query
     error_body: true   # the quota is reported with status 200
+    gap_s: 0.3   # twelve questions at once were partly refused on 1 January 2027, one after another none was
     cache_s: 86400
   portwatch-disruptions:
     label: IMF PortWatch disruption events by port
@@ -565,6 +566,7 @@ sources:
     label: IMF PortWatch daily ship calls by port
     url: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query
     error_body: true   # the quota is reported with status 200
+    gap_s: 0.3   # twelve questions at once were partly refused on 1 January 2027, one after another none was
     cache_s: 21600
   ais-locations:
     label: Fintraffic Digitraffic AIS positions

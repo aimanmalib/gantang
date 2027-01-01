@@ -2008,6 +2008,91 @@
      "bad": -0.4297
     }
    ]
+  },
+  {
+   "service": "port-congestion",
+   "judge": "adapter 3014",
+   "adapter_hash": "664f368a9e404c7ec4ba77be088e6fd4171b54f04be06d5f215b3f6908a9569b",
+   "answers_sha256": "9c112328e65aaba651ab7c74289b7595a7954d51cc3d99c0f16fe8d5b622b899",
+   "load_s": 8.5,
+   "seconds_per_text": 1.0,
+   "cases": 12,
+   "passed": 11,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "rotterdam",
+     "ours": 3.1847,
+     "good": 5.1422,
+     "bad": -6.7921
+    },
+    {
+     "case": "params-only",
+     "ours": 3.9216,
+     "good": 5.2466,
+     "bad": -6.8743
+    },
+    {
+     "case": "los-angeles",
+     "ours": 2.9692,
+     "good": 5.2581,
+     "bad": -6.7963
+    },
+    {
+     "case": "klang",
+     "ours": 3.1376,
+     "good": 4.9738,
+     "bad": -6.4998
+    },
+    {
+     "case": "other-name",
+     "ours": 3.2392,
+     "good": 5.2033,
+     "bad": -6.5213
+    },
+    {
+     "case": "port-of-spain",
+     "ours": 0.7915,
+     "good": 3.9427,
+     "bad": -6.358
+    },
+    {
+     "case": "busan",
+     "ours": 2.6933,
+     "good": 5.1511,
+     "bad": -6.6926
+    },
+    {
+     "case": "two-countries",
+     "ours": -1.6137,
+     "good": 4.9424,
+     "bad": -6.8768
+    },
+    {
+     "case": "other-of-two",
+     "ours": 4.1854,
+     "good": 5.0831,
+     "bad": -6.712
+    },
+    {
+     "case": "no-port-words",
+     "ours": 2.7681,
+     "good": 4.9474,
+     "bad": -6.6699
+    },
+    {
+     "case": "singapore-stated",
+     "ours": 5.5662,
+     "good": 5.1239,
+     "bad": -2.2014
+    },
+    {
+     "case": "santos-stated",
+     "ours": 5.6164,
+     "good": 5.4912,
+     "bad": -4.4574
+    }
+   ]
   }
  ]
 }

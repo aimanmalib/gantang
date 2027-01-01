@@ -17,7 +17,8 @@ from teras.tetapan import sources
 
 SPARE = katalog.spare()
 BUILT = katalog.live() | SPARE
-TAKEN = {"malware-hash", "route-eta", "storm-alert", "onchain-metric", "tx-risk", "contract-audit", "vessel-position"}   # three replace a refused service, the rest are extra
+TAKEN = {"malware-hash", "route-eta", "storm-alert", "onchain-metric", "tx-risk", "contract-audit", "vessel-position",
+         "port-congestion"}   # three replace a refused service, the rest are extra
 
 
 class Typed(Lists):
@@ -49,6 +50,14 @@ def test_eight_reserves_are_built_and_only_those_taken_are_served():
     assert not set(SPARE) & set(server.get("/healthz").json()["live"])
     for name in SPARE:
         assert server.get(f"/m/{name}", params={"question": "x"}).status_code == 404
+
+
+def test_a_reserve_that_is_switched_off_leaves_the_catalogue(monkeypatch):
+    held = copy.deepcopy(tetapan._catalogue())
+    next(entry for entry in held["rizab"] if entry["name"] == "port-congestion")["hidup"] = False
+    monkeypatch.setattr(tetapan, "_catalogue", lambda: held)
+    assert [entry["name"] for entry in tetapan.reserves.__wrapped__()] == ["port-congestion"]
+    assert "port-congestion" not in {entry["name"] for entry in tetapan.services.__wrapped__()}
 
 
 def test_a_reserve_that_is_switched_on_joins_the_catalogue(monkeypatch):
@@ -152,7 +161,7 @@ def test_a_port_with_a_short_history_gets_no_level():
     ("Is the port of St. Petersburg busy?", "St. Petersburg"),
     ("What is the congestion level at Los Angeles port?", "Los Angeles"), ("How long do ships wait?", "")])
 def test_port_named_in_a_question(question, name):
-    assert SPARE["port-congestion"].module.port_in(question) == name
+    assert BUILT["port-congestion"].module.port_in(question) == name
 
 
 # --- onchain-metric ---
