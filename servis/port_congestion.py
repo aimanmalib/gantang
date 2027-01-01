@@ -34,7 +34,13 @@ RATE = re.compile(r"(?<![\w.,-])(\d{1,4}(?:\.\d+)?)\s+(?:\w+\s+)?(?:(?:ships?|ve
                   r"|(?=(?:are|is|get)\s+(?:serv|handl|berth|clear|dock|process)))"
                   r"(?:(?:(?:are|is|get|can)\s+)?(?:berth|handle|serve|dock|clear|process)(?:e?d)?\s+)?(?:a|per|each|every|/)\s*day\b", re.I)
 BANDS = re.compile(rf"\b(low|medium|moderate|high|severe)\b\W{{0,3}}(?:is\s+|means\s+)?(?:from|above|over|at\s+least|[>≥]=?)\s*{HOURS}", re.I)
-SIGN = re.compile(r"(?:\b(?:from|up\s+to|until|to)|[<>≥≤]=?)\s*$", re.I)
+RANGE = re.compile(rf"\b(low|medium|moderate|high|severe)\b\W{{0,3}}(?:from\s+)?(\d{{1,4}})\s*(?:-|–|to)\s*{HOURS}", re.I)
+NUMBERS = dict(zip("zero one two three four five six seven eight nine ten eleven twelve".split(), range(13), strict=True))
+SPELT = re.compile(rf"\b({'|'.join(NUMBERS)})\b(?=\s+(?:\w+\s+)?(?:ships?|vessels?|tankers?|carriers?|days?|hours?)\b|\s+(?:a|per)\s+day\b)", re.I)
+NONE_WAIT = re.compile(r"\b(?:no|0)\s+(?:\w+\s+)?(?:ships?|vessels?)\s+(?:(?:are|is|were)\s+)?(?:(?:now|currently)\s+)?(?:waiting|at\s+anchor|anchored|queu\w+)\b", re.I)
+QUEUE = re.compile(r"\b(?:queue|backlog)\s+(?:is|of|at|stands\s+at)\s+(\d{1,4})\s+(?:\w+\s+)?(?:ships?|vessels?)\b", re.I)
+PACE = re.compile(r"\b(?:clear|handl|serv|berth|process)\w*\s+(\d{1,4}(?:\.\d+)?)\s+(?:a|per|each)\s+day\b", re.I)
+SIGN = re.compile(r"(?:\b(?:from|up\s+to|until)|[<>≥≤]=?)\s*$", re.I)
 PROOF = re.compile(r"\b(?:certif(?:y|ies)|guarantees?|prov(?:e|es)|rules?\s+out)\b", re.I)
 YARD = re.compile(r"\b(?:dwell|yard|turnaround|occupancy|berth\s+productivity)\b", re.I)
 DWELL = re.compile(rf"\bdwell\w*\b[^.?!;\d]{{0,30}}{HOURS}", re.I)
@@ -64,8 +70,8 @@ def stated_wait(text):
     """Hours of waiting that the question gives as a fact, or None. A limit it asks about ("above 24 hours?") is no fact."""
     for held in STATED_WAIT.finditer(text):
         value, unit = [part for part in held.groups() if part]
-        if SIGN.search(held[0][:held[0].index(value)]):
-            continue   # "high from 30 hours" sets a limit
+        if SIGN.search(held[0][:held[0].index(value)]) or re.search(r"\b(?:threshold|limit)\b[^.?!]*$", text[:held.start()], re.I):
+            continue   # "high from 30 hours" and "the threshold is a 2 day wait" set a limit
         if not (ribut.LIMIT.search(held[0]) and ribut.is_question(text, held.start())):
             return round(float(value) * (24 if unit.lower().startswith("d") else 1), 1)
     return None
@@ -73,7 +79,16 @@ def stated_wait(text):
 
 def own_bands(text):
     """{level: hours from which it holds} where the question sets its own limits."""
-    return {held[1].lower().replace("medium", "moderate"): float(held[2]) * (24 if held[3].lower().startswith("d") else 1) for held in BANDS.finditer(text)}
+    found = [(held[1], held[2], held[3]) for held in BANDS.finditer(text)] + [(held[1], held[2], held[4]) for held in RANGE.finditer(text)]
+    return {name.lower().replace("medium", "moderate"): float(hours) * (24 if unit.lower().startswith("d") else 1) for name, hours, unit in found}
+
+
+def told_figures(text):
+    """(ships waiting, ships served a day, hours of waiting) as the text states them, None for each that it does not. Numbers up to twelve may be words."""
+    text = SPELT.sub(lambda held: str(NUMBERS[held[1].lower()]), text)
+    queue, pace, none = WAITING.search(text) or QUEUE.search(text), RATE.search(text) or PACE.search(text), NONE_WAIT.search(text)
+    waiting = 0 if none and not ribut.is_question(text, none.start()) else int(queue[1]) if queue else None
+    return waiting, float(pace[1]) if pace and float(pace[1]) else None, stated_wait(text)
 
 
 def limit_asked(text):
@@ -180,9 +195,9 @@ def from_figures(waiting, rate, name, table):
 
 async def answer(ask, client):
     rule, text, name = ask.options, ask.question, ask.get("port") or port_in(ask.question)
-    queue, pace, told = WAITING.search(text), RATE.search(text), stated_wait(text)
-    if queue and pace and float(pace[1]):
-        return from_figures(int(queue[1]), float(pace[1]), name[:60], rule["wait_h"])
+    queue, pace, told = told_figures(text)
+    if queue and pace:
+        return from_figures(queue, pace, name[:60], rule["wait_h"])
     given = ask.get("port")
     ports, lost, found = await nama_pelabuhan.read(client, given or text, rule, loose=bool(given))
     if not ports:
@@ -197,7 +212,7 @@ async def answer(ask, client):
     days, reading = await calls(client, port, until)
     rate, load, newest, weeks = load_of(days)
     evidence, notes = [found.evidence(), reading.evidence()], past.note() if past and until else []
-    waiting, wait = (int(queue[1]), round(int(queue[1]) / rate * 24, 1) if rate else None) if queue else (None, None)
+    waiting, wait = (None, None) if queue is None else (queue, round(queue / rate * 24, 1) if rate else None)
     wait = wait if told is None else told
     if waiting is None and told is None and until is None and port["country"] in rule["ais_countries"]:
         try:
@@ -220,6 +235,8 @@ async def answer(ask, client):
     if told is not None:
         sentence = f"{lead} at {label} {be} {level}: a wait of {wait:g} hours{f' with {ships} waiting' if queue else ''}, as stated, and {week}."
         notes.append("The wait is the one stated in the question.")
+    elif queue == 0:
+        sentence = f"With no ships waiting at {label}, as stated, the wait is 0 hours and congestion is low."
     elif queue and wait is not None:
         sentence = f"With {ships} waiting and about {about(rate)} ship calls a day, the average wait at {label} is about {wait:.0f} hours; congestion is {level}."
         notes.append("Ships waiting: stated in the question. The wait assumes that ships leave the queue as fast as the port took calls that week.")
@@ -263,7 +280,7 @@ async def answer(ask, client):
         method=METHOD,
         confidence="partial" if wait is None else "single",
         fields={"port": port["portname"], "vessels_waiting": waiting, "wait_hours": wait, "congestion_level": level,
-                "as_of": f"{seen:%Y-%m-%dT%H:%M:%SZ}" if empty else f"{newest.isoformat()}T00:00:00Z"},
+                "as_of": f"{seen:%Y-%m-%dT%H:%M:%SZ}" if empty and queue is None else f"{newest.isoformat()}T00:00:00Z"},
         calls_per_day=round(rate, 2),
         load=round(load, 3),
         country=port["country"],

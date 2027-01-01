@@ -159,3 +159,15 @@ def test_an_empty_anchorage_is_low_whatever_the_ship_calls():
     assert body["answer"].startswith("No ships wait at anchor at Kotka, so the average wait is 0 hours")
     held["ais-locations"] = {"features": [vessel(at, 60.0, 25.0, state=1) for at in range(6)]}
     assert ask("port-congestion", "Ships queueing off Kotka?", held)["congestion_level"] == "severe"
+
+
+@pytest.mark.parametrize(("question", "waiting", "wait", "level"), [
+    ("Seven ships at anchor at Rotterdam and berths clearing two a day. Hours?", 7, 84, "severe"),
+    ("The queue is 9 ships at Rotterdam and 6 are handled per day.", 9, 36, "high"),
+    ("The wait at Rotterdam climbed to 3 days", None, 72, "severe"),
+    ("Is Rotterdam severe if the threshold for severe is a 2 day wait?", None, None, "low"),
+    ("No ships are waiting at Rotterdam this morning. Grade it.", 0, 0, "low"), ("Are no ships waiting at Rotterdam?", None, None, "severe"),
+    ("Rotterdam with a wait of 15 hours. Grade: low (<10 h), moderate (10-30 h), high (>30 h).", None, 15, "moderate")])
+def test_figures_told_in_other_forms(question, waiting, wait, level):
+    body = port(question, last=12 if "Are no" in question or "No ships" in question else 7)
+    assert (body["vessels_waiting"], body["wait_hours"], body["congestion_level"]) == (waiting, wait, level)

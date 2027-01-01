@@ -1507,9 +1507,11 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   "ROTTERDAM PORT", two ports in one question and Vancouver in Washington were refused or misread.
 - **What was changed.** `teras/nama_pelabuhan.py` sends the words of the question that can be a name in one request and takes a row only when its name or code stands in the text. A name inside a longer one ("London" in "New London") is not taken, and of two ports with one name the country decides. Two to four ports
   are ranked. Requests to PortWatch keep 0.3 s apart, because 13 of 98 questions asked twelve at a time met a refusal, and the same 13 asked one after another did not.
-- **Tested.** `ujian/test_nama_pelabuhan.py` has 51 tests; 29 faults were put into copies, one at a time, and are red. The local judge passes 13 of 14 cases.
+- **Tested.** `ujian/test_nama_pelabuhan.py` has 58 tests; 36 faults were put into copies, one at a time, and are red. The local judge passes 13 of 14 cases.
 - **First refusal.** The node refused the first version at 13:04 UTC on 1 January 2027, 2 of 5 answers passed and 3 needed. Found, by form: limits set in the question were read as a stated wait; ships that "await" a berth were not a queue; an empty anchorage was still called moderate because of the ship calls;
-  and a question whether the counts prove something got no yes or no. All four were repaired (version 1.3.0).
+  and a question whether the counts prove something got no yes or no. All four were repaired (version 1.3.0), and at 13:29 UTC the node passed 4 of 5.
+- **After that.** 18 own questions with stated figures showed five more faults, repaired without a change to the registered file: numbers told as words, "no ships are waiting", ranges such as "moderate (12-36 h)", "climbed to 2.5 days", and a threshold taken for a wait.
 - **Limit.** No source read here counts the ships that wait, except at anchor near ports of Finland and Estonia, so `wait_hours` is empty unless the question states a queue. The newest day was 25 December on 1 January. Terminals ("Rotterdam Maasvlakte") and ports the list does not hold (Izmit) are not found.
+  Of "between 20 and 30 vessels" the lower number is used, and a question what "high" means gets the level of the port.
   The quota is shared with other readers and can be used up again; the reply then says that PortWatch did not answer.
 - Replaces: the part of D73 about `port-congestion`.
