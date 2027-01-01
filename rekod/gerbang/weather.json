@@ -1,8 +1,8 @@
 {
  "service": "weather",
  "passed": true,
- "checked_at": "2027-01-01T02:03:22Z",
- "release": "c8e6389697f0",
+ "checked_at": "2027-01-01T04:33:07Z",
+ "release": "d8ba8bb63c7d",
  "version": "1.2.0",
  "register": "WEATHER_FORECAST_GENERAL",
  "yaml": {
@@ -15,7 +15,7 @@
   "correct": 22
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
     "judge": "adapter 2654",
@@ -37,8 +37,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.6,
-  "max_s": 3.77,
+  "p95_s": 2.1,
+  "max_s": 3.9,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

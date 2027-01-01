@@ -1,8 +1,8 @@
 {
  "service": "vessel-position",
  "passed": true,
- "checked_at": "2027-01-01T02:03:26Z",
- "release": "c8e6389697f0",
+ "checked_at": "2027-01-01T04:32:20Z",
+ "release": "d8ba8bb63c7d",
  "version": "1.2.0",
  "register": "VESSEL_TELEMETRY_VERIFY_GENERAL",
  "yaml": {
@@ -10,9 +10,9 @@
   "sha256": "0xa8fdf77fbb1dd43097e8ec27a007bc243f48a3a243cdeb5efac19e9114e7f66a"
  },
  "golden": {
-  "cases": 17,
-  "edge": 6,
-  "correct": 17
+  "cases": 18,
+  "edge": 7,
+  "correct": 18
  },
  "judge": {
   "record": "2027-01-01.json",
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.66,
-  "max_s": 0.72,
+  "p95_s": 1.69,
+  "max_s": 1.81,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

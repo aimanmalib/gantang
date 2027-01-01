@@ -1,8 +1,8 @@
 {
  "service": "dns-records",
  "passed": true,
- "checked_at": "2026-12-31T21:36:26Z",
- "release": "17045d427124",
+ "checked_at": "2027-01-01T04:32:11Z",
+ "release": "d8ba8bb63c7d",
  "version": "1.1.1",
  "register": "DNS_RECORD_LOOKUP_GENERAL",
  "yaml": {
@@ -15,7 +15,7 @@
   "correct": 16
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
     "judge": "adapter 2863",
@@ -35,8 +35,8 @@
  },
  "timing": {
   "requests": 30,
-  "p95_s": 1.08,
-  "max_s": 1.91,
+  "p95_s": 0.7,
+  "max_s": 1.0,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
