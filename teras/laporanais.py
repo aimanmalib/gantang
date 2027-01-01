@@ -21,7 +21,8 @@ SPOKEN = {"speed_knots": re.compile(rf"\b(?:speed(?:\s+over\s+(?:the\s+)?ground)
           "heading_deg": re.compile(rf"\b(?:true\s+)?heading\b\s*(?:of|is|was|:|=)?\s*{N}", re.I),
           "draft_m": re.compile(rf"\bdra(?:ft|ught)\b\s*(?:of|is|was|:|=)?\s*{N}\s*m", re.I),
           "destination": re.compile(r"\bdestination\b\s*(?:of|is|was|:|=)?\s*([A-Z][\w *'.>/-]*?)(?=\s*[,;.(]|$)"),
-          "status": re.compile(r"\bstatus\b\s*(?:of|is|was|:|=)?\s*([A-Za-z][\w '-]*?)(?=\s*[,;.]|$)", re.I),
+          "status": re.compile(r"(?:\bstatus|\bnav(?:igation(?:al)?)?\s?status)\b(?:\s*[:=]\s*\d{1,2}\s*(?=\())?\s*\(?\s*"
+                               r"(?:of|is|was|:|=)?\s*([A-Za-z][\w '-]*?)(?=\s*[,;.)`]|$)", re.I),
           "imo": re.compile(r"\bIMO\s*:?\s*(\d{7})\b"), "call_sign": re.compile(r"\bcall\s?sign\s*:?\s*([A-Z0-9]{3,8})\b")}
 WHO = re.compile(r"\b([A-Z][\w.'&-]*(?:\s+[A-Z0-9][\w.'&-]*){0,4})\s*\(?\s*(?:MMSI|IMO)\b")
 SCALED = re.compile(r"\bdivide\s+SOG,?\s*(?:and\s+)?COG\s+by\s+(\d+),?\s+and\s+LAT,?\s*(?:and\s+)?LON\s+by\s+([\d,]+)", re.I)
@@ -31,7 +32,7 @@ ASKS = [("name", r"which\s+(?:vessel|ship)|\bname\b"), ("imo", r"\bIMO\b(?!\s*:?
         ("speed_knots", r"\bspeed|\bSOG\b|how\s+fast|\bmoving\b"),
         ("position", r"\bposition|\bwhere\b|\bcoordinates?\b|\blatitude\b"), ("course_deg", r"\bcourse\b|\bCOG\b"), ("heading_deg", r"\bheading\b(?!\s+(?:to|for)\b)"),
         ("draft_m", r"\bdra(?:ft|ught)\b"), ("destination", r"\bdestination\b|\bwhere\b[^.?!]*\bheading\b|\bbound\s+for\b"),
-        ("status", r"\b(?:navigational\s+)?status\b|\bnavstat\b"), ("time", r"\btime\b|\bwhen\b")]
+        ("status", r"\b(?:navigational\s+)?status\b|\bnavstat\b|\boperational\s+(?:state|condition)\b"), ("time", r"\btime\b|\bwhen\b")]
 SAME = re.compile(r"\b(?:match\w*|agree\w*|the\s+same|differ\w*|consistent)\b", re.I)
 HOW_LONG = re.compile(r"\bhow\s+(?:long|far|many\s+hours)\b|\btime\s+to\s+(?:reach|arriv\w+)\b|\bETA\b", re.I)
 CURRENT = re.compile(r"\b(?:current|fresh|stale|up[- ]to[- ]date|how\s+old|age)\b", re.I)
@@ -174,6 +175,8 @@ def read(question, given="", fresh_min=60):
         return None
     asks = [field for field, words in ASKS if re.search(words, head, re.I)]
     wanted = [field for field in asks if field != "time"] or ["speed_knots", "position", "course_deg"]
+    if re.search(r"\boperational\s+(?:state|condition)\b", head, re.I):   # what the ship is doing: its status with its speed and course
+        wanted = ["status", *(field for field in ("speed_knots", "course_deg", "draft_m") if field in row)]
     facts, absent = [text for field in wanted if (text := told(field, row))], [NAMES[field] for field in wanted if not told(field, row)]
     who = row.get("name") or f"MMSI {row.get('mmsi')}"
     who += f" (MMSI {row['mmsi']})" if row.get("name") and row.get("mmsi") else ""

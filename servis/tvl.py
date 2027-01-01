@@ -8,7 +8,7 @@ from teras.ambang import decided
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 METHOD = ("A protocol's value is the figure DefiLlama lists for it; a protocol with several versions (Aave V1, V2, V3 ...) is the sum of them, each given. "
           "Borrowed amounts, staked governance tokens and pool2 are not added. On a chain: the part of the protocol on that chain. A chain's value is the "
           "sum of the protocols on it as DefiLlama counts it. For a past day the figure is DefiLlama's daily history: the last reading not after 00:00 UTC of the day, or "

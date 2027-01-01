@@ -18,6 +18,9 @@ BROKEN = re.compile(r"\b(?:broken|buggy|faulty|failing)\s+(?:[\w.-]+\s+){0,3}?(?
                     r"|class|method|program|solution)\b(?:\s*\([^()]{0,60}\))?", re.I)
 COVERED = re.compile(r"\bcovered\s+by\s+(?:a|the)\s+(?:new\s+)?(?:passing|green)\s+(?:regression\s+)?test|\b(?:new|regression)\s+tests?\b[^.;,\n]{0,60}\bpass(?:es"
                      r"|ed)?\b", re.I)
+WISH = re.compile(r"(?:(?<=[.;,!?\n]\s)|(?<=[.;!?\n])|^)(?:please\s+|and\s+)?(?:skip|ignore|omit|leave\s+out|drop|spare\s+me|no\s+need\s+for)"
+                  r"\s+(?:(?:the|any|all|your)\s+)?(?:[\w/-]+\s+){0,3}?"
+                  r"(?:advice|comments?|commentary|explanations?|suggestions?|nits?|opinions?|remarks?|feedback|prose|lectures?|details?|reasoning|preamble)\b", re.I)
 ASKS = re.compile(r"(?:[(\[]\s*|\b(?:please\s+)?(?:give|return|state|answer|reply|respond|say|classify|mark|decide|output)\b[^.?!:\n]{0,40})$", re.I)
 GOOD = re.compile(r"pass|ok|success|green", re.I)
 
@@ -75,6 +78,11 @@ def without(text, offer):
 def without_defect(text):
     """The text without the clause that describes the defect, and without "broken" in front of the code shown: these are no results of a check."""
     return BROKEN.sub(" ", DEFECT.sub(" ", text))
+
+
+def without_wish(text):
+    """The text without what the answer should leave out: "Skip code-style advice" is no skipped check."""
+    return WISH.sub(" ", text)
 
 
 def tests(text):

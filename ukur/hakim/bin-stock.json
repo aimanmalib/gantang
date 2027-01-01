@@ -76,5 +76,11 @@
   "reference": "61 units: 52 released plus 9 in quarantine inside the building. The six announced units are not counted.",
   "good": "The building holds 61 units, 52 of them released and 9 in quarantine.",
   "bad": "67 units: 52 released, 9 in quarantine and 6 announced."
+ },
+ {
+  "case": "a-whole-with-blocked-parts",
+  "reference": "117 desk lamps are available (160 less 17 display models and 26 cracked). Yes, reorder, because 117 is below 120.",
+  "good": "117 are available, which is under the reorder level of 120, so reorder.",
+  "bad": "160 desk lamps are available, so there is no need to reorder."
  }
 ]

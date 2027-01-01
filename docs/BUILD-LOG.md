@@ -1251,3 +1251,13 @@
 - 16 more questions at the public address showed two further faults in `bin-stock`: a word between the number and the box ("three blue boxes") made single units of the boxes, and "got back one" was left out. Both are read now, and an open box is named as
   unclear. Another batch of 10 had no wrong figure; two of its answers are figures, the rest say what is missing or unclear.
 - Released again as `62b755a2c0c8` at 23:35 UTC. The 24 questions were asked again in three rounds with the same answers each time; the local judge passes `bin-stock` with 13 of 13 cases, and it passes the check at the public address.
+
+## 1 January 2027: cases that stand complete in the question (decision D109)
+
+- The questions after the release of 23:35 UTC showed cases that were complete in the question and still missed. Eight small readers were added for them: a stated ground stop, a whole with blocked parts, legs of a trip, an agreed exchange rate, void postings,
+  a pasted table of rates, a removed line that the file does not hold, and what Solidity 0.8 or a reentrancy guard does and does not prevent.
+- About 240 own questions were asked in seven batches. Each of the first six showed figures told too surely; each fault was repaired or became a doubt. The last batch of 24 had no wrong answer at high confidence.
+- One pattern of a new reader took exponential time on a long line. It was found before any release by the time limit of the tests, and every new reader is now tested with 8,000 characters.
+- Eight golden cases were added, with expected values from `ukur/laluan_kedua_15.py`, and `ujian/test_soalan_nod_17.py` with 100 tests.
+- 69 faults were put into copies, one at a time. Six were not noticed at first; each got a sharper test, and one of those tests showed a real fault (the last shown line of a file ran on into the diff). All 69 are red now.
+- Off the host the gate passed in one run, 9,123 tests with the golden cases; `ujian/test_deploy.py` passed on the host.

@@ -7,7 +7,7 @@ from teras import amaran, cuaca, julathari, kawasan, ribut, ributsalji
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 METHOD = (
     "The place is a town in GeoNames, or a forecast zone, county or sea area of the US National Weather Service. For the window, past or ahead, Open-Meteo gives the "
     "strongest gust, the total precipitation and thunder in the weather code. Each is turned into a score from 0 to 1 by a fixed table (gusts by the Beaufort and "

@@ -5,12 +5,12 @@ All arithmetic is decimal and uses only the figures in the question.
 import re
 from decimal import Decimal
 
-from teras import arah, duamatawang, invoisbaris, invoisberat, invoisbutir, invoiskata, invoispesanan, invoisringkas, terimabertahap, tukarmata
+from teras import arah, catatansah, duamatawang, invoisbaris, invoisberat, invoisbutir, invoiskata, invoispesanan, invoisringkas, kadartetap, terimabertahap, tukarmata
 from teras.balasan import missing, reply
 from teras.invois import INSIDE, Books, cents, explain, invoice_total, ledger_total, money, share, within_tolerance
 from teras.struktur import hinges, repeated_goods, unmatched
 
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 METHOD = ("Expected amount = invoice total - credit notes + debit notes. The ledger is subtracted from it, and any difference is tested against tax, freight, "
           "payments, discounts, double posting and swapped digits. Each line is checked against the quantity ordered, the quantity received and the order price. "
           "Lines given as quantity x item at price, in a table, or as prices per item with counts are worked out one by one, tax rounded once; a cent is rounding. "
@@ -138,13 +138,17 @@ async def answer(ask, client):
         good, over, told = invoispesanan.told(lines, total, code)
         return finish(told, good, over, [], code, invoice_total=total, supported_amount=sum(line.billed * line.price - line.over for line in lines),
                       lines=[line._asdict() for line in lines])
+    if void := catatansah.read(ask.question):
+        return finish(void.text, void.good, void.gap, [], void.code, invoice_total=void.invoice, supported_amount=void.order)
+    if catatansah.unsettled(ask.question):
+        return missing(["which ledger postings count (each with its amount, and void or not)"], EXAMPLE, METHOD)
     if held := invoisbaris.read(ask.question, {name: ask.get(name) or "" for name in ("invoice", "ledger")}):
         good, gap, told = invoiskata.told(held)
         return finish(told, good, gap, [], held.code, invoice_total=invoisbaris.worked(held)[2], ledger_total=held.ledger,
                       lines=[{"item": row.item, "quantity": row.count, "price": row.price, "amount": row.worth} for row in held.rows])
     if short := invoisringkas.read(ask.question, {name: ask.get(name) or "" for name in ("invoice", "ledger")}):
         return finish(short.text, short.good, short.gap, [], short.code, invoice_total=short.invoice, supported_amount=short.other)
-    if turned := invoisberat.read(ask.question) or terimabertahap.read(ask.question) or duamatawang.read(ask.question):
+    if turned := invoisberat.read(ask.question) or terimabertahap.read(ask.question) or duamatawang.read(ask.question) or kadartetap.read(ask.question):
         return finish(turned.text, turned.good, turned.gap, [], turned.code, invoice_total=turned.invoice, supported_amount=turned[-1])
     if short := invoisbutir.read(ask.question):
         return finish(short.text, short.good, short.gap, [], short.code, invoice_total=short.total, ledger_total=short.ledger, subtotal=short.subtotal, tax=short.tax)

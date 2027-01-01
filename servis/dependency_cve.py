@@ -7,7 +7,7 @@ from teras import amaranpakej, cvss, lemahweb, pakej, rawak
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 METHOD = (
     'Packages are read from the forms name@version (npm), name==version (PyPI), group:artifact:version (Maven), module vX (Go), "name": "version" '
     "(package.json) and 'name 1.2.3' with the ecosystem named in the question (else npm and PyPI are both asked, and that is said). Each version is looked "

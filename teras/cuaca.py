@@ -158,6 +158,7 @@ SPELLED = re.compile(rf"(?<![\w-])({'|'.join(sorted(COUNTS, key=len, reverse=Tru
 WEEKS = re.compile(r"\b(next|coming|following)\s+(\d{1,2})\s+weeks\b", re.I)
 ON_THAT_DAY = re.compile(r"(?<!next )(?<!over )(?<!the )(?<!for )(?<!through )(?<!ahead )(?<!first )\b(\d{1,2})\s+days?\s+from\s+(?:now|today)\b"
                          r"|\bin\s+(\d{1,2})\s+days['’]?\s+time\b", re.I)
+NEXT_HOURS = re.compile(r"\b(?:next|coming|following)\s+\d{1,3}\s+hours?\b", re.I)
 A_WEEK = re.compile(r"\b(?:the\s+)?(?:next|coming|following)\s+week\b|\bweek\s+ahead\b", re.I)
 
 
@@ -187,7 +188,7 @@ def window(text, hours, now):
         return a_day(today + dt.timedelta(days=1), today)
     if later := ON_THAT_DAY.search(text):   # "two days from now" is one day, not the hours until then
         return a_day(today + dt.timedelta(days=int(later[1] or later[2])), today)
-    if re.search(r"\bthis\s+week\b", text):
+    if re.search(r"\bthis\s+week\b", text) and not (hours and NEXT_HOURS.search(text)):   # "netting goes up this week; outlook for the next 36 hours"
         return Window(hour, dt.datetime.combine(today + dt.timedelta(days=7 - today.weekday()), dt.time()), "for the rest of this week")
     if hours:
         return Window(hour, hour + dt.timedelta(hours=hours), f"over the next {hours} hours")

@@ -100,5 +100,11 @@
   "reference": "Availability was 99.927%: 31.5 minutes of downtime out of 43,200. That is below the 99.95% target, so the SLA was not met.",
   "good": "The SLA was missed. 31.5 of 43,200 minutes gives about 99.93%, and the contract asks for 99.95%.",
   "bad": "The SLA was met: availability was 99.99%, above the 99.95% target."
+ },
+ {
+  "case": "late-by-a-stated-span",
+  "reference": "No. 171 of 180 labels were on time, 95%, below the target of 96%.",
+  "good": "No, 95% were sent in time, which is under the 96% target.",
+  "bad": "Yes, all labels were sent within the SLA."
  }
 ]

@@ -1434,3 +1434,17 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Counts written in words become figures** when they stand beside goods that the question counts. A figure that no label explains was already refused, so a word such as "purple" now gives "cannot tell" instead of the full stock. "Some boxes are reserved" and
   half a box are named as unclear.
 - **Limit.** The rules were tested with our own questions. Other wordings can still be misread.
+
+## D109. A part that changes the meaning stops the reading
+
+- **Why.** The first questions after the release of D108 showed cases that stood complete in the question and were still missed: a ground stop beside a departure, a whole with its blocked parts, legs of a trip, a rate agreed for an order, postings of which one is void, a table of rates.
+- **What is read now.** `travel-disruption`: the end of a stated ground stop against the departure. `bin-stock`: "out of 64, 5 are torn". `shipment-delay`: the joined chance of independent legs, graded by the limits in the question.
+  `invoice-match`: a bill against the agreed rate, and active postings only. `defi-yield`: the row of the pool and day in a pasted table. `patch-check`: a removed line that the file does not hold. `contract-audit`: arithmetic since Solidity 0.8, and what a reentrancy guard
+  leaves open. `dependency-cve`: debug mode and open host names in production. `tvl`: every chain that holds a protocol.
+- **What stops the reading.** Another day, two clocks, "only" or "except" beside a stop; a buffer beside the legs; a rate that was cancelled; a posting that "belongs to another invoice"; a table without the row. The reply then names the unclear part, and no live
+  figure takes its place.
+- **Clocks.** A stop and a departure are compared only when both airports share one clock (`clocks` in `config/perjalanan.yaml`).
+- **Older faults found on the way.** "46 of 50 on time, 4 late" was told as 0 of 50, because the words of the next count turned the pair round. "Skip the style advice" was told as a skipped check. "This week" in a remark replaced the stated next 36 hours.
+  A parcel under a ground stop was graded as sea freight.
+- **Time.** The first pattern for the head of a table took exponential time on a long line. Each new reader now has a question of 8,000 characters in the tests.
+- **Limit.** The rules were tested with our own questions, and other wordings can still be misread.

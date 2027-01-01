@@ -58,5 +58,11 @@
   "reference": "The supply APY of the WETH pool of aave-v3 on Base is about 1.42 % (142 basis points).",
   "good": "WETH supplied to Aave v3 on Base earns 142.45 basis points, 1.42 % a year.",
   "bad": "The supply APY of the WETH pool of aave-v3 on Base is about 14.2 % (1,420 basis points)."
+ },
+ {
+  "case": "row-of-a-rate-table",
+  "reference": "Base 320 bps, reward 113 bps, gap +207 bps.",
+  "good": "The base APY is 320 bps and the reward APY 113 bps, a gap of 207 bps.",
+  "bad": "Base 312 bps, reward 110 bps, gap 202 bps."
  }
 ]

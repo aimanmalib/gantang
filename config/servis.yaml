@@ -133,7 +133,9 @@ servis:
         barge: [barge, barges, inland waterway, river vessel, river cargo]
       mode_hints:  # words that suggest a mode only when no mode above is named (containers also travel by rail and truck)
         ocean: [container, containers, teu, feu]
+        air: [ground stop, ground delay, faa, airport, airline]
       factors:  # odds of a late arrival are multiplied by `odds` when one of the words is in the question (not after "no" / "without")
+        air_hold: {odds: 5, words: [ground stop, ground stops, ground delay program, airport closed, airport closure, airspace closed]}
         customs: {odds: 1.8, words: [customs inspection, customs hold, customs exam, held by customs, inspection, x-ray]}
         documents: {odds: 2.0, words: [missing documents, documents missing, incomplete documents, paperwork missing, missing paperwork, missing certificate]}
         transshipment: {odds: 1.4, words: [transshipment, transhipment, transship, tranship, transshipped, transhipped]}

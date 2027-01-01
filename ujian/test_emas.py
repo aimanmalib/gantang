@@ -22,6 +22,7 @@ from ukur import (
     laluan_kedua_12,
     laluan_kedua_13,
     laluan_kedua_14,
+    laluan_kedua_15,
     laluan_kedua_r,
 )
 from ukur.gerbang import wrong
@@ -63,7 +64,7 @@ def test_second_path_imports_nothing_from_the_services():
                             "ukur.laluan_kedua_12", "ukur.laluan_kedua_13", "ukur.laluan_kedua_14", "ukur.laluan_kedua_r"}),
             (laluan_kedua_3c, set()), (laluan_kedua_4b, set()), (laluan_kedua_5, set()), (laluan_kedua_6, set()),
             (laluan_kedua_7, set()), (laluan_kedua_8, set()), (laluan_kedua_9, set()), (laluan_kedua_10, set()), (laluan_kedua_11, set()), (laluan_kedua_12, set()),
-            (laluan_kedua_13, set()), (laluan_kedua_14, set()),
+            (laluan_kedua_13, set()), (laluan_kedua_14, {"ukur.laluan_kedua_15"}), (laluan_kedua_15, set()),
             (laluan_kedua_r, set())):
         tree = ast.parse(Path(part.__file__).read_text(encoding="utf-8"))
         names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}

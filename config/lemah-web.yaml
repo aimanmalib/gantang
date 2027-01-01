@@ -63,3 +63,24 @@
   not: ['\b(?:allow-?list\w*|whitelist\w*|validate_url|is_safe\w*)\b']
   why: the server asks any address for the user, so it can be sent to internal services or to the metadata address 169.254.169.254 of the cloud, across tenants too (SSRF)
   fix: allow only listed hosts over HTTPS, refuse private and link-local addresses after the name is resolved, follow no redirects, and close the way out of the network
+- name: debug mode and any host name accepted in production
+  cwe: CWE-489, CWE-644
+  severity: high
+  words: ['\bDEBUG\s*=\s*True\b', '\bALLOWED_HOSTS\s*=\s*[\[(]\s*["'']\*["'']', '\b(?:settings\w*|django|production|prod|deploy\w*|live)\b']
+  not: &nondebug ['\b(?:not|never|isn''t)\s+(?:yet\s+)?(?:deployed|in\s+production|live)\b', '\b(?:local|dev(?:elopment)?|test|staging)\s+(?:settings|only|environment|machine|server)\b|\bonly\s+(?:in\s+)?(?:local|dev\w*|test\w*)\b|\blocalhost\b']
+  why: with DEBUG on, every error page shows settings, paths and code to the visitor, and ALLOWED_HOSTS set to "*" takes any Host header, which allows poisoned links and caches
+  fix: 'set DEBUG = False, list the real host names in ALLOWED_HOSTS, read both from the environment, and run manage.py check --deploy'
+- name: debug mode on in production
+  cwe: CWE-489
+  severity: high
+  words: ['\b(?:DEBUG\s*=\s*True|debug\s*=\s*True|FLASK_DEBUG\s*=\s*1|APP_DEBUG\s*=\s*true)\b', '\b(?:settings\w*|django|flask|laravel|production|prod|deploy\w*|live)\b']
+  not: *nondebug
+  why: an error page then shows settings, paths and code to every visitor, and some frameworks offer a console that runs commands
+  fix: turn debug mode off in production, read it from the environment, and send errors to a log
+- name: any host name accepted
+  cwe: CWE-644
+  severity: medium
+  words: ['\bALLOWED_HOSTS\s*=\s*[\[(]\s*["'']\*["'']']
+  not: *nondebug
+  why: the site takes any Host header, which allows poisoned password-reset links and caches
+  fix: list the real host names in ALLOWED_HOSTS

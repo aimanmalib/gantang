@@ -88,5 +88,11 @@
   "reference": "Yes, your flight is disrupted: the airline is suspending its flights because of its systems outage, even though Phoenix airport reports no delays.",
   "good": "It is disrupted. The airport runs normally, but the airline itself has stopped flying.",
   "bad": "No, your flight is fine, because Phoenix reports no delays."
+ },
+ {
+  "case": "held-by-a-stated-ground-stop",
+  "reference": "Yes, it is delayed: departures for Charlotte are held until 17:25 because of thunderstorms, so the 16:10 flight leaves at least 75 minutes late.",
+  "good": "Yes. The ground stop for CLT runs until 17:25, 75 minutes after the planned 16:10 departure.",
+  "bad": "No, there is no ground stop at Cleveland or Charlotte."
  }
 ]

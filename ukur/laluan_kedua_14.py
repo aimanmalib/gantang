@@ -2,6 +2,8 @@
 a Tether allowance, a DMARC record in a snapshot and packs with some of them reserved. Nothing is imported from the services or their helpers."""
 from fractions import Fraction
 
+from ukur import laluan_kedua_15
+
 
 def code_run(_, case):
     """{old, new: source of f with its line breaks, tests: [[name, call, value as written]]}: the code of this file's own cases is run by Python itself."""
@@ -59,6 +61,7 @@ def packed(_, case):
 
 PATHS = {"code_run": code_run, "two_rates": two_rates, "flight_claim": flight_claim, "excerpt": excerpt, "ratios": ratios, "second_approval": second_approval,
          "snapshot": snapshot, "packed": packed}
+PATHS |= laluan_kedua_15.PATHS
 
 
 def expected(_, recording, case):

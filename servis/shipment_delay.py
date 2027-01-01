@@ -3,13 +3,13 @@ import datetime as dt
 import math
 import re
 
-from teras import arah, pelabuhan, pembawa, stokpenampan
+from teras import arah, kakihantar, pelabuhan, pembawa, stokpenampan
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.soalan import WORDS
 from teras.tarikh import DATE, dates
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = ("P(late) starts at 1 − the on-time rate (the carrier's when the question gives one, else the configured default for the mode). Each risk "
           "factor multiplies the odds of a late arrival by its configured factor: words in the question (customs inspection, transshipment, strike, "
           "peak season, low water, a reported transport problem, ...; under 1 for what is said to be in order, such as a calm sea or cleared papers), "
@@ -204,6 +204,10 @@ async def answer(ask, client):
         return reply(told.text, verdict=told.level, method=METHOD, confidence="computed", days_to_arrival=told.arrives, days_without_stock=max(-told.gap, 0.0) or 0,
                      fields={"risk_level": told.level, "delay_probability": 1.0, "factors": ["longer route"], "summary": told.text},
                      limitations=["Worked out from the days in the question: the longer route is taken as certain, and the stock as used from today."])
+    if legs := kakihantar.read(ask.question, opts["levels"]):
+        return reply(legs.text, verdict=legs.level or "unknown", method=METHOD, confidence="unplaced" if legs.level is None else "computed",
+                     fields={"risk_level": legs.level, "delay_probability": legs.chance, "factors": ["legs of the trip"], "summary": legs.text},
+                     limitations=["Worked out from the shares in the question; the legs are taken as independent only when the question says so."])
     today = client.now().date()
     found = understand(text, today, opts)
     have = [k for k in ("eta", "deadline", "buffer", "on_time", "already_late") if k in found] + found["factors"] + found["ports"]

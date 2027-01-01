@@ -2,12 +2,12 @@
 
 import re
 
-from teras import evm, lemah, soliditilanjut, solidity
+from teras import evm, lemah, perisaikontrak, soliditilanjut, solidity
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.silang import checksum
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 METHOD = (
     "Source code in the question is cut into functions and tested by fixed rules: state written after an external call (reentrancy), open selfdestruct, delegatecall to a "
     "given address, tx.origin, powerful functions without an access check, ignored call results, unsafe token approvals, randomness from block "
@@ -211,6 +211,10 @@ async def answer(ask, client):
     if solidity.is_source(text):
         return of_source(ask, text)
     target = evm.target(text)
+    if not evm.ADDRESS.search(text) and (held := perisaikontrak.read(text)):
+        rule, verdict, told = held
+        return reply(told, verdict=verdict, method=METHOD, confidence="partial", findings=[], rules=[rule],
+                     limitations=["Answered from the description; no code was read.", NOT_AN_AUDIT])
     if not evm.ADDRESS.search(text) and (known := lemah.described(text)):
         return of_words(text, known)
     if not target.address or target.other_chain:

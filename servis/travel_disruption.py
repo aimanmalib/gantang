@@ -3,11 +3,11 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import hakterbang, jadualterbang, lalu, laporanlapangan, perjalanan
+from teras import hakterbang, hentibumi, jadualterbang, lalu, laporanlapangan, perjalanan
 from teras.arah import led
 from teras.balasan import missing, reply
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 METHOD = ("Airports: the FAA's National Airspace System status, which lists ground stops, ground delay programs, arrival and departure delays of 15 minutes "
           "or more and closures; an airport it does not list has none of these. London lines: TfL's line status; anything other than good service is a "
           "disruption, and the most severe status is given first. disrupted = at least one of the airports or lines asked has one. A closure notice "
@@ -27,14 +27,15 @@ def joined(parts):
 
 def from_case(ask, told):
     """The reply for a flight whose times stand in the question (teras/jadualterbang.py)."""
-    return reply(told.text, verdict="disrupted" if told.disrupted else "normal", method=METHOD, confidence="computed",
+    return reply(told.text, verdict="unknown" if told.disrupted is None else "disrupted" if told.disrupted else "normal", method=METHOD,
+                 confidence="unplaced" if told.disrupted is None else "computed",
                  fields={"route_or_flight": ask.get("route_or_flight") or perjalanan.flight_in(ask.question), "disrupted": told.disrupted,
                          "status": "worked out from the question", "delay_minutes": told.minutes, "reason": told.reason}, **told.more,
                  limitations=["Worked out from the times in the question; no live status was read."])
 
 
 async def answer(ask, client):
-    if told := jadualterbang.read(ask.question) or laporanlapangan.read(ask.question):
+    if told := jadualterbang.read(ask.question) or hentibumi.read(ask.question, ask.get("route_or_flight")) or laporanlapangan.read(ask.question):
         return from_case(ask, told)
     if claim := hakterbang.read(ask.question):
         return reply(claim.text, verdict="compensation_owed" if claim.owed else "no_compensation", method=METHOD, confidence="computed",

@@ -4,11 +4,11 @@ import datetime as dt
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from teras import hasil, kolam, lalu
+from teras import hasil, jadualapy, kolam, lalu
 from teras.arah import STARTS, compared
 from teras.balasan import missing, reply
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 METHOD = (
     "The pool is found by protocol, asset and chain in the DefiLlama list; when several fit, the largest one is used and the others are counted. supply_apy = the base APY "
     "(paid by borrowers or by the protocol itself) x 100, in basis points. Reward tokens are given apart, because they can stop at any time; a pool that pays only "
@@ -179,10 +179,15 @@ async def answer(ask, client):
     text = " ".join([ask.question, *ask.params.values()])
     if not re.search(r"[A-Za-z]{2}", text):
         return missing(["the project, the symbol (asset) and the chain"], EXAMPLE, METHOD)
-    if worked := hasil.stated(ask.question):
+    row = jadualapy.read(ask.question, client.now().date())
+    if (row is None or row.more.pop("open", False)) and (worked := hasil.stated(ask.question)):
         rate, told = worked
         return reply(told, value=points(rate), unit="basis points", method=METHOD, confidence="computed", fields={"supply_apy": points(rate)},
                      limitations=["Computed from the rates in the question; no pool was read."])
+    if row:
+        return reply(row.text, value=row.points, unit=None if row.points is None else "basis points", verdict="unknown" if row.points is None else None, method=METHOD,
+                     confidence="unplaced" if row.points is None else "computed", fields={"supply_apy": row.more.get("base_bps")}, **row.more,
+                     limitations=["Read from the table in the question, rounded half up to whole basis points; no pool was read."])
     pools, reading = await kolam.listed(client)
     named = POOL_ID.search(text.lower())
     want = wanted(ask, pools, rule)

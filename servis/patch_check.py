@@ -1,13 +1,13 @@
 """Patch check: the CI result recorded for a run, commit or pull request, or the results written in the question; a diff is checked without running any code."""
 import re
 
-from teras import ci, ci_ayat, ci_nama, keputusan, larian, ringkasan_ci, semakantunggal, tampalan
+from teras import ci, ci_ayat, ci_nama, keputusan, larian, ringkasan_ci, semakantunggal, tampalan, tampalansasaran
 from teras.balasan import missing, reply, unavailable
 from teras.klien import SourceDown
 from teras.soalan import sentences
 from teras.tetapan import ci_records
 
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 METHOD = ("A GitHub Actions run or job, a commit, a pull request, or a GitLab.com pipeline, job, commit or merge request named in the question is read from the "
           "host's public API, and the conclusion recorded there is the answer. When the question lists results itself, those are read instead: the outcome next "
           "to each name (build: success, test_login failed, 12 passed, 1 failed), JSON, JUnit totals, exit codes or a sentence (the re-run went through); the "
@@ -200,7 +200,9 @@ async def answer(ask, client):
     offer = keputusan.offered(text)
     if offer:   # "FIXED / INCOMPLETE / FAILED" is the choice, not a result
         text = keputusan.without(text, offer)
-    text = keputusan.without_defect(text)   # "Bug: skips the last element" is no skipped check
+    if clash := tampalansasaran.replied(METHOD, whole, ask.get("patch")):
+        return clash
+    text = keputusan.without_wish(keputusan.without_defect(text))   # "Bug: skips the last element" is no skipped check
     ref, rest = ci.find(tampalan.without_code(text))
     if one := await semakantunggal.answer(client, tampalan.without_code(whole), ref, METHOD):
         return one

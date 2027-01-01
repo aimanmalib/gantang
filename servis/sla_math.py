@@ -8,7 +8,7 @@ from teras import duasyarat, gangguan, jamtempoh, janji, notisselenggara, sla, t
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 METHOD = ("With figures in the question: uptime = 1 - downtime / length of the period (or 1 - failed / total requests); the error budget = (1 - target) x "
           "the period; the SLA is met when uptime is at or above the target. Without figures, for a service with a public status page: downtime = the "
           "union of the windows of its major and critical incidents inside the period, from the page's incident history (Atlassian Statuspage API). A promise that is no "

@@ -80,3 +80,10 @@ closed_hours: [20]          # Service Closed: outside operating hours
 reasons: {WX: weather, VOL: traffic volume, MIT: spacing between aircraft, SWAP: rerouting around severe weather, VIPM: VIP movement, RWY: runway, EQ: equipment, STAFF: staffing}
 restricted: '\bCLSD\s+(?:TO|EXC)\b'    # a notice that closes the airport to some aircraft only (private jets, V-22), not to airline flights
 aircraft: '^(?:A3\d\d|B7\d\d|E1\d\d)$'      # aircraft types look like flight numbers
+clocks:   # airports whose clocks always show the same time; a stop and a departure are compared only within one row
+  eastern: [ATL, BOS, BWI, CLE, CLT, CMH, CVG, DCA, DTW, EWR, FLL, IAD, IND, JFK, LGA, MCO, MIA, PHL, PIT, RDU, TPA]
+  central: [AUS, BNA, DFW, DAL, HOU, IAH, MCI, MDW, MEM, MSP, MSY, ORD, STL]
+  mountain: [DEN, SLC]
+  arizona: [PHX]
+  pacific: [LAS, LAX, OAK, PDX, SAN, SEA, SFO, SJC]
+  hawaii: [HNL]

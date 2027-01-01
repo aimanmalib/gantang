@@ -118,5 +118,17 @@
   "reference": "Not reconciled. Subtotal EUR 674.00, tax EUR 128.06, total EUR 802.06; the ledger of EUR 806.00 is EUR 3.94 higher.",
   "good": "The ledger is EUR 3.94 above the invoice total of EUR 802.06 (674.00 plus 128.06 VAT).",
   "bad": "Reconciled: the invoice total is EUR 806.00 and there is no discrepancy."
+ },
+ {
+  "case": "billed-at-the-market-rate",
+  "reference": "No. At the contract rate the bill should be GBP 3,400, so GBP 3,480 is GBP 80 too high; the supplier used the market rate of 0.87.",
+  "good": "No, EUR 4,000 at 0.85 is GBP 3,400, so the bill is GBP 80 too high.",
+  "bad": "Yes, the bill of GBP 3,480 agrees with the contract."
+ },
+ {
+  "case": "one-posting-is-void",
+  "reference": "Yes. The invoice is GBP 1,350, and the active postings P1 and P3 add up to GBP 1,350; P2 was reversed. The difference is zero.",
+  "good": "Yes, both come to GBP 1,350 once the reversed posting P2 is left out.",
+  "bad": "No, the ledger is GBP 750 higher than the invoice."
  }
 ]

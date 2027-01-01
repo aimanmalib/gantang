@@ -88,5 +88,11 @@
   "reference": "No, the Unit tests (3.12) check did not pass; its conclusion was failure.",
   "good": "That check failed.",
   "bad": "Yes, the Unit tests (3.12) check passed; its conclusion was success."
+ },
+ {
+  "case": "removes-a-line-that-is-not-there",
+  "reference": "No. The patch does not apply to basket.py, because the line it removes is not in the file.",
+  "good": "No, the diff fails to apply: line 13 differs from the line it removes.",
+  "bad": "Yes, the patch applies and basket_test passes."
  }
 ]

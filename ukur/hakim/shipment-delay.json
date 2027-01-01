@@ -70,5 +70,11 @@
   "reference": "High to severe delay risk: low water on the Danube limits the load and slows or stops barges.",
   "good": "The risk is severe, because the low-water restriction halves what the barge can carry.",
   "bad": "Low risk: water levels do not affect barge traffic."
+ },
+ {
+  "case": "two-legs-that-run-apart",
+  "reference": "Medium risk: the chance that at least one leg is delayed is 1 - 0.92 x 0.75 = 31%.",
+  "good": "The delay risk is medium, with a 31% chance that one or both legs run late.",
+  "bad": "Low risk: the chance of a delay is 8%."
  }
 ]

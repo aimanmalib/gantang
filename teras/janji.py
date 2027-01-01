@@ -297,8 +297,23 @@ def plain(text):
     return LABEL.sub(" ", SMALL_LIMIT.sub(" within the limit ", text))
 
 
+def timed(question):
+    """The spans in hours as words: "at 50-61h" is "late" and "after 20h" is "on time" when the one limit is 48 hours."""
+    question = re.sub(r"(?<=\d)\s?h(?:rs?)?\b", " hours", question)
+    most = {int(m) for m in re.findall(r"\bwithin\s+(\d{1,3})\s+hours\b", question, re.I)}
+    if len(most) != 1:
+        return question
+    most = most.pop()
+
+    def told(m):
+        low, high = int(m[1]), int(m[2] or m[1])
+        return "late" if min(low, high) > most else "on time" if max(low, high) <= most else m[0]
+    return re.sub(r"\b(?:at|after|in|took)\s+(\d{1,3})(?:\s*(?:-|–|to)\s*(\d{1,3}))?\s+hours\b", told, question, flags=re.I)
+
+
 def share(question):
     """How many of the counted things kept the promise, or None when the counts do not fit together."""
+    question = timed(question)
     if not (wanted := goal(question)) or _any("unsettled").search(question):
         return None
     target, ceiling, text = wanted
@@ -322,7 +337,8 @@ def share(question):
             return None
         held[kind].append(int(value))
     if pair and (part := number(pair[1])) <= (every := number(pair[2])):   # "41 of the 44 closed cases": these two belong together
-        lead = kind_of("", re.split(r"[.;:?]", text[pair.end():])[0]) if not (own := kind_of("", text[pair.end(1):pair.start(2)])) else own
+        after = re.split(r"[.;:?]|(?:,|\band\b|\bbut\b|\bwhile\b)\s*(?=\d)", text[pair.end():])[0]   # the words of this pair, not of the next count
+        lead = kind_of("", text[pair.end(1):pair.start(2)]) or kind_of("", after)
         named = "bad" if lead == "bad" or (int(part) in held["bad"] and lead != "good") else "good"
         for rows in held.values():
             rows[:] = [value for value in rows if value not in (int(part), int(every))] if named == "good" or rows is not held["bad"] else [

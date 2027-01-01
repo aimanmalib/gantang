@@ -10,7 +10,10 @@ SPANS = {1: re.compile(r"\b(?:1|one)[- ]?d(?:ay)?\b|\b24[- ]?h(?:(?:ou)?rs?)?\b|
          7: re.compile(r"\b(?:7|seven)[- ]?d(?:ays?)?\b|\b(?:1|one)[- ]?w(?:eek)?\b|\bweekly\b|\bweek[- ](?:over|on)[- ]week\b|\b(?:past|last|this) week\b", re.I),
          30: re.compile(r"\b(?:30|thirty)[- ]?d(?:ays?)?\b|\b(?:1|one)[- ]?m(?:onth)\b|\bmonthly\b|\bmonth[- ](?:over|on)[- ]month\b|\b(?:past|last|this) month\b", re.I)}
 TOP = re.compile(r"\b(?:top|largest|biggest|main|leading)\s+(?:\w+\s+){0,2}chains\b|\bchain (?:breakdown|split)\b"
-                 r"|\b(?:split|broken down|breakdown|breaks? down)\s+(?:by|per|across)\s+(?:\w+\s+)?chains?\b", re.I)
+                 r"|\b(?:split|broken down|breakdown|breaks? down)\s+(?:by|per|across)\s+(?:\w+\s+)?chains?\b"
+                 r"|\b(?:which|what|list\s+the|name\s+the|every|each)\s+(?:block)?(?:chains|networks)\b", re.I)
+EACH = re.compile(r"\b(?:which|what|list\s+the|name\s+the|every|each)\s+(?:block)?(?:chains|networks)\b", re.I)
+SHOWN = 8   # chains named when all are asked
 HOW_MANY = re.compile(r"\b(?:top|largest|biggest)\s+(\d|two|three|four|five)\b", re.I)
 WORDS = {"two": 2, "three": 3, "four": 4, "five": 5}
 
@@ -59,8 +62,13 @@ def fields(changes):
 def largest(chains, question, whole, money):
     """The sentence with the chains that hold most, each with its share."""
     many = HOW_MANY.search(question)
-    many = int(WORDS.get(many[1].lower(), many[1])) if many else 3
-    rows = sorted(((value, name) for name, value in chains.items() if value > 0), reverse=True)[:many]
+    every = not many and EACH.search(question)
+    many = int(WORDS.get(many[1].lower(), many[1])) if many else SHOWN if every else 3
+    held = sorted(((value, name) for name, value in chains.items() if value > 0), reverse=True)
+    rows = held[:many]
     if not rows or not whole:
         return ""
+    if every:
+        more = f" and {len(held) - many} more with less" if len(held) > many else ""
+        return f"It is held on {len(held)} chain{'s' * (len(held) != 1)}: " + ", ".join(f"{name} {money(value)}" for value, name in rows) + f"{more}."
     return "Largest chains: " + ", ".join(f"{name} {money(value)} ({value / whole * 100:.1f}%)" for value, name in rows) + "."

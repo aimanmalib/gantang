@@ -3,11 +3,11 @@
 import re
 from decimal import ROUND_CEILING, Decimal
 
-from teras import arah, kuarantin, stok, stokkumpulan, stokpek
+from teras import arah, daripadastok, kuarantin, stok, stokkumpulan, stokpek
 from teras.balasan import missing, reply
 from teras.tarikh import dates
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 METHOD = (
     "Every number in the question takes the label of its own clause; a case or pallet count is multiplied out. On hand = stated stock (a physical count wins over the system "
     "figure) + received + returned − shipped. Available = on hand − allocated − damaged. Stock position = available + on order. Reorder when the position is "
@@ -200,7 +200,7 @@ def from_groups(ask, found, today):
 
 
 async def answer(ask, client):
-    if grouped := stokkumpulan.read(ask.question, ask.get("sku")) or kuarantin.read(ask.question, ask.get("sku")):
+    if grouped := next(filter(None, (reader.read(ask.question, ask.get("sku")) for reader in (stokkumpulan, kuarantin, daripadastok))), None):
         return from_groups(ask, grouped, client.now().date())
     text = ask.question or ". ".join(ask.params.values())
     text, price = stokpek.cost(text)
