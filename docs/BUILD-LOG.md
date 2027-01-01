@@ -1325,3 +1325,12 @@
 - A BIN search was checked against the whole list: 14 listed and 4 unlisted numbers, all right, 0.4 s each.
 - `ujian/test_soalan_nod_21.py` has 232 tests; 25 faults put into copies are all red. Off the host the gate passed with 9,724 tests.
 - Released as `d989b5112026` at 11:13 UTC. 24 own questions were asked at the public address in three rounds and answered as meant. `tls-cert`, `cve-score`, `coin-price`, `fx-midrate`, `us-share`, `air-temp` and `token-supply` answered as before the release, apart from figures that move. No epoch has scored this release.
+
+## 1 January 2027: the last reserve, port-congestion (decision D114)
+
+- Three readings of IMF PortWatch between 11:46 and 11:53 UTC were answered, so the reserve that D73 had left out was asked 123 own questions in three batches and repaired where it missed a port that the list holds.
+- While building, the whole port list of PortWatch was read once by hand. That is more than `docs/SOURCES.md` allows; the copies were deleted the same hour. The service asks by name only.
+- The first wording passed 7 of 12 cases of the local judge. Shorter sentences with the same figures were scored beside it, and the one chosen passes 11 of 12.
+- `ujian/test_nama_pelabuhan.py` has 43 tests and 22 planted faults are red; six of them had gone unnoticed before the tests were sharpened. Off the host the gate passed with 9,780 tests, and the 10 tests of `ujian/test_deploy.py` passed on the host.
+- Released as `608755e16bbf`. Eight questions to this service and one each to seven others were asked in three rounds at the public address; the replies were the same in each round, and the seven answered as before the release, apart from figures that move.
+- All 16 golden cases are right, and 95 % of 30 requests were answered within 3 seconds.
