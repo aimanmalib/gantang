@@ -1,5 +1,5 @@
 {
- "read_at": "2027-01-01T05:45:37+00:00",
+ "read_at": "2027-01-01T07:19:58+00:00",
  "source": "https://devnode.telegraphprotocol.com/scores?miner={slug}&limit=100",
  "newest": 10,
  "slugs": {
@@ -65,11 +65,11 @@
  "services": {
   "air-temp": {
    "WEATHER_CHECK_TEMPERATURE": {
-    "purata": 0.8313,
-    "bilangan": 8,
+    "purata": 0.8167,
+    "bilangan": 9,
     "epoch_pertama": 308,
-    "epoch_terakhir": 324,
-    "masa_terakhir": "2027-01-01T04:11:07.261743Z",
+    "epoch_terakhir": 325,
+    "masa_terakhir": "2027-01-01T07:11:41.018107Z",
     "skor": {
      "308": 1,
      "309": 0.725,
@@ -78,7 +78,8 @@
      "315": 0.925,
      "317": 0.85,
      "321": 0.5,
-     "324": 0.925
+     "324": 0.925,
+     "325": 0.7
     }
    }
   },
@@ -126,13 +127,12 @@
   },
   "coin-price": {
    "CRYPTO_PRICE_USD": {
-    "purata": 0.9863,
+    "purata": 0.9868,
     "bilangan": 10,
-    "epoch_pertama": 307,
-    "epoch_terakhir": 323,
-    "masa_terakhir": "2027-01-01T01:11:11.894459Z",
+    "epoch_pertama": 308,
+    "epoch_terakhir": 325,
+    "masa_terakhir": "2027-01-01T07:10:58.182127Z",
     "skor": {
-     "307": 0.985,
      "308": 0.995,
      "311": 0.985,
      "314": 0.99,
@@ -141,7 +141,8 @@
      "320": 0.9625,
      "321": 0.995,
      "322": 0.995,
-     "323": 0.985
+     "323": 0.985,
+     "325": 0.99
     }
    }
   },
@@ -212,11 +213,10 @@
    "CVE_LOOKUP_CVSS": {
     "purata": 1.0,
     "bilangan": 10,
-    "epoch_pertama": 310,
-    "epoch_terakhir": 324,
-    "masa_terakhir": "2027-01-01T04:10:44.196871Z",
+    "epoch_pertama": 313,
+    "epoch_terakhir": 325,
+    "masa_terakhir": "2027-01-01T07:12:57.806861Z",
     "skor": {
-     "310": 1,
      "313": 1,
      "314": 1,
      "315": 1,
@@ -225,7 +225,8 @@
      "319": 1,
      "320": 1,
      "321": 1,
-     "324": 1
+     "324": 1,
+     "325": 1
     }
    }
   },
@@ -652,13 +653,12 @@
   },
   "patch-check": {
    "CODE_PATCH_VERIFY_GENERAL": {
-    "purata": 0.3898,
+    "purata": 0.2942,
     "bilangan": 10,
-    "epoch_pertama": 315,
-    "epoch_terakhir": 324,
-    "masa_terakhir": "2027-01-01T04:40:00.414339Z",
+    "epoch_pertama": 316,
+    "epoch_terakhir": 325,
+    "masa_terakhir": "2027-01-01T07:11:53.431751Z",
     "skor": {
-     "315": 0.9562,
      "316": 0.0012,
      "317": 0.9699,
      "318": 0.0011,
@@ -667,7 +667,8 @@
      "321": 0.0014,
      "322": 0,
      "323": 0.0016,
-     "324": 0.9699
+     "324": 0.9699,
+     "325": 0
     }
    }
   },
@@ -1076,13 +1077,12 @@
   },
   "us-share": {
    "STOCK_PRICE_US_EQUITY": {
-    "purata": 0.9171,
+    "purata": 0.9266,
     "bilangan": 10,
-    "epoch_pertama": 311,
-    "epoch_terakhir": 323,
-    "masa_terakhir": "2027-01-01T01:11:10.864324Z",
+    "epoch_pertama": 313,
+    "epoch_terakhir": 325,
+    "masa_terakhir": "2027-01-01T07:10:28.170484Z",
     "skor": {
-     "311": 0.87,
      "313": 0.855,
      "315": 0.995,
      "316": 0.963333,
@@ -1091,7 +1091,8 @@
      "320": 0.925,
      "321": 0.965,
      "322": 0.92,
-     "323": 0.9125
+     "323": 0.9125,
+     "325": 0.965
     }
    }
   },

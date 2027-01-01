@@ -1,8 +1,8 @@
 {
  "service": "reserve-ratio",
  "passed": true,
- "checked_at": "2027-01-01T05:44:52Z",
- "release": "63ae6d8334cd",
+ "checked_at": "2027-01-01T07:19:34Z",
+ "release": "23d9528dc3c5",
  "version": "1.4.0",
  "register": "ASSET_RESERVE_ATTESTATION_GENERAL",
  "yaml": {
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.99,
-  "max_s": 1.39,
+  "p95_s": 0.89,
+  "max_s": 1.19,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

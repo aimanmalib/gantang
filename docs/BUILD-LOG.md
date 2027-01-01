@@ -1296,3 +1296,15 @@
 - The local judge passes the three services, 41 of 41 cases.
 - Released as `63ae6d8334cd` at 05:43 UTC. 16 questions were asked in three rounds at the public address, the rejected ones, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All three services pass the check at the public address.
 - No epoch has scored this release, so nothing is said here about its effect on the epoch scores.
+
+## 1 January 2027: a part gets no figure of the whole (decision D112)
+
+- Two sentences of D111 were not true of the running service. "How much WBTC is locked in Aave?" got the totals of both, because WBTC is a protocol of its own at DefiLlama, and "inflation rate in Miami, US in 2023" got the rate of the country. Both decisions are corrected.
+- `macro-print` takes a name for a place unless its words are known to name none, in every country; `tvl` gives no figure for one token in a protocol, listed as a protocol or not.
+- The Bureau of Labor Statistics had used up its quota for this address and said so with status 200, which was kept as an empty reading for 12 hours. Such a reply is now no reading, and the answer says that the Bureau did not answer.
+- 137 own questions in four batches, asked off the host where the Bureau does answer, showed seven more faults, all repaired: among them "US inflation 2023 Seattle" with the rate of the country, "In Aave, how much WBTC is deposited?" with both totals, and two false refusals
+  (Cote d'Ivoire, and "Modeled ILO Estimate" taken for a place).
+- `ujian/test_soalan_nod_20.py` has 130 tests. 23 faults were put into copies, one at a time, and all are red, a wrong ounce among them. Two faults of the first run were not noticed: one got a sharper test, and the step behind the other was taken out.
+- Off the host the gate passed in one run, 9,492 tests with the golden cases; the 10 tests of `ujian/test_deploy.py` passed on the host. The local judge passes the three services, 41 of 41 cases.
+- Released as `23d9528dc3c5` at 07:18 UTC. 19 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All three services pass the check at the public address.
+- The quota for this address was still used up at 07:19 UTC, so a month of a US series got no monthly figure there, and the answer said why. No epoch has scored this release.
