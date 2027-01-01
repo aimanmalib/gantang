@@ -1515,3 +1515,11 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   Of "between 20 and 30 vessels" the lower number is used, and a question what "high" means gets the level of the port.
   The quota is shared with other readers and can be used up again; the reply then says that PortWatch did not answer.
 - Replaces: the part of D73 about `port-congestion`.
+
+## D115. The page links to the source only while the repository is public
+
+- **What was wrong.** The page did not say where the code is. The repository opens shortly before the deadline, and a link before that would be dead.
+- **What was changed.** `teras/repoawam.py` asks the address of the repository without an account, at most once in `recheck_s` (`config/laman.yaml`), and only on the server, where `GANTANG_REPO_CHECK` is set. A 200 shows the link in both languages; a 404 or a redirect hides it;
+  a reply of 429 or 5xx, an error or a slow reply keeps what was known. No release is needed when the repository opens.
+- **README.** A block for judges stands under the live address in both languages, and the film is linked there once, with its length and the date of its figures.
+- **Limit.** After the repository opens it can take up to `recheck_s` until the page shows the link, and as long until it goes when the repository is closed again.

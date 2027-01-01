@@ -81,6 +81,8 @@
   "check_text": "Setiap servis menjawab permintaan web biasa. Tanya dua kali dengan angka anda sendiri dan hasil kiraannya sama.",
   "check_node": "Rangkaian menyimpan rekodnya sendiri bagi setiap pendaftaran. Buka satu untuk membaca keputusannya.",
   "check_link": "Pendaftaran {id} di nod",
+  "source_text": "Kod, ujian dan rekod di sebalik angka pada halaman ini terbuka kepada umum.",
+  "source_link": "Kod sumber di GitHub",
   "copy": "Salin",
   "copied": "Disalin",
   "footer": "Penyertaan Telegraph Season II Hackathon, Part 2. Rangkaian ujian sahaja; tiada wang sebenar bergerak.",

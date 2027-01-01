@@ -81,6 +81,8 @@
   "check_text": "Every service answers a plain web request. Ask twice with figures of your own and the sum comes out the same.",
   "check_node": "The network keeps its own record of every registration. Open one to read its verdict.",
   "check_link": "Registration {id} on the node",
+  "source_text": "The code, the tests and the records behind the figures on this page are public.",
+  "source_link": "Source on GitHub",
   "copy": "Copy",
   "copied": "Copied",
   "footer": "Entry for the Telegraph Season II Hackathon, Part 2. Test network only; no real money moves.",

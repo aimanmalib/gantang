@@ -292,8 +292,11 @@ def test_the_page_reads_the_file_that_the_inventory_writes():
 
 
 def test_the_film_is_the_one_in_the_readme(pages):
-    film, readme = tetapan.page()["film"], (ROOT / "README.md").read_text(encoding="utf-8")
-    assert f"Video, {film['minutes']} min {film['seconds']} s" in readme and re.findall(r"https://youtu\.be/[\w-]+", readme) == [film["url"]]
+    film = tetapan.page()["film"]
+    for name in ("README.md", "README.ms.md"):  # linked once, with its length, where a reader sees it first
+        whole = (ROOT / name).read_text(encoding="utf-8")
+        line = next(line for line in whole.splitlines()[:25] if "▶" in line)
+        assert f"{film['minutes']} min {film['seconds']} s]({film['url']})" in line and re.findall(r"https://youtu\.be/[\w-]+", whole) == [film["url"]]
     for text in pages.values():
         assert [attrs["href"] for attrs in Reader(text).every("a", class_="film")] == [film["url"]]
         assert f"{film['minutes']} min {film['seconds']} s" in shown(text)

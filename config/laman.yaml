@@ -7,6 +7,8 @@ score_record: rekod/skor-nod.json        # the node's epoch scores; `score_file`
 first_service: invoice-match            # chosen when the page opens; its reply is computed from the question, so the example needs no network
 question_timeout_s: 30
 film: {url: "https://youtu.be/9ZrYU2tZSmw", minutes: 2, seconds: 39}   # the same film as in README.md
+# The page links to the source only while this address answers 200 without an account (teras/repoawam.py); it is asked at most once in `recheck_s`.
+repository: {url: "https://github.com/aimanmalib/gantang", recheck_s: 300, timeout_s: 2}
 # Requests this team made through the Telegraph MCP server. skrip/lalu_telegraph.py writes the record; what each answer decided is in mesej/ (`through`).
 through:
   record: rekod/telegraph.json

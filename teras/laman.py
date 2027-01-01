@@ -15,7 +15,7 @@ from html import escape
 
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from teras import papan, skor
+from teras import papan, repoawam, skor
 from teras.tetapan import ROOT, intent_sets, intents_of, limits, page, registration
 
 PAGE = ROOT / "laman"
@@ -143,8 +143,8 @@ def shared_intents():
     return sum(times > 1 for times in seen.values())
 
 
-def render(services, board, language, sample):
-    """The whole page as text. `sample` is the reply shown before the visitor asks anything."""
+def render(services, board, language, sample, source=""):
+    """The whole page as text. `sample` is the reply shown before the visitor asks anything; `source` is the repository, empty while it is private."""
     cfg, base = page(), registration()["public_base"]
     judged = {name: board["services"].get(name, {}) for name in services}
     count = Counter(row.get("state", "unregistered") for row in judged.values())
@@ -185,13 +185,14 @@ def render(services, board, language, sample):
             "group": group, "group_title": words(language)["groups"][group],
             "rows": "".join(_row(service, question, judged[service.name], language, text) for service, question in rows)}) for group, rows in groups),
         "film": raw["film"].format(**cfg["film"]), "film_url": cfg["film"]["url"], "deposit_url": cfg["through"]["deposit"],
+        "source": fill("sumber", text | {"source_url": source}) if source else "",
         "ledger": _ledger(language, text), "sets": _set_columns(text),
         "data": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")})
 
 
 def mount(app, services, ask):
     """Routes of the page. `ask(name, question)` answers like /m/<name> and is used once, for the example."""
-    cfg, held = page(), {}
+    cfg, held, repository = page(), {}, repoawam.Repository()
 
     async def example():
         if "sample" not in held:
@@ -202,9 +203,10 @@ def mount(app, services, ask):
     def show(language):
         async def endpoint():
             board = papan.load(os.environ.get("GANTANG_STATUS", ""), ROOT / cfg["status_record"])
-            stamp = (language, board["read_at"])
+            source = await repository.link()
+            stamp = (language, board["read_at"], source)
             if held.get(language, (None,))[0] != stamp:
-                held[language] = (stamp, render(services, board, language, await example()))
+                held[language] = (stamp, render(services, board, language, await example(), source))
             return HTMLResponse(held[language][1], headers={"Cache-Control": "no-cache", "Content-Security-Policy": POLICY})
         return endpoint
 

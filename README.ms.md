@@ -16,7 +16,9 @@ Setiap balasan memberi kaedah dan apa yang tidak diliputi. Balasan yang dibaca d
 
 Penyertaan **Telegraph Season II Hackathon: Part 2**, trek Miners / Providers.
 
-Langsung (Live): https://gantang.aimanmalib.com/ms/ · Video, 2 min 39 s, bahasa Inggeris, dengan angka 28 Disember 2026: https://youtu.be/9ZrYU2tZSmw · Adapter penilai: https://github.com/aimanmalib/gantang-penilai
+Langsung (Live): https://gantang.aimanmalib.com/ms/ · Adapter penilai: https://github.com/aimanmalib/gantang-penilai
+
+**Juri, dua minit.** 1. Tanya satu servis dengan `curl` di bawah "Tanya satu": tanpa kunci, tanpa dompet. 2. Buka mana-mana pendaftaran dalam jadual di bawah "Keputusan rangkaian" untuk membaca rekod nod sendiri. 3. Tonton: ▶︎ [video demo, 2 min 39 s](https://youtu.be/9ZrYU2tZSmw), dalam bahasa Inggeris, dengan angka 28 Disember 2026. 4. Ulang ujian dengan `bash scripts/gate.sh`.
 
 ## Tanya satu
 

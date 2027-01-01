@@ -14,6 +14,7 @@ services:
       GANTANG_GEO_DB: /data/dbip-city-lite.mmdb      # DB-IP City Lite, published monthly; without it ip-location gives the routing facts alone
       GANTANG_STATUS: /data/status.json              # how the network judged each service, written by teras/pantau.py; without it the page shows the committed record
       GANTANG_QUESTIONS: /soalan                     # private record of questions that come through the node (D82); empty = nothing is kept
+      GANTANG_REPO_CHECK: "1"                        # the page asks GitHub whether the repository is public and links to it only then
     volumes:
       - ${DATA_DIR:?set by deploy.sh}:/data:ro
       - ${QUESTIONS_DIR:?set by deploy.sh}:/soalan   # the only place the container may write to
