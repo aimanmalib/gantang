@@ -131,7 +131,7 @@ def test_only_active_postings_count(more, good, gap):
 
 @pytest.mark.parametrize("more", [" L3 was reversed, then reinstated.", " L3 belongs to another invoice.", " L3 is pending.", " One posting, pending.",
                                   " L9 is void.", " A fee of EUR 5 applies.",
-                                  " L3 may be void.", " L2 was reversed and then L3 too.", " L3 is void, the others stand."])
+                                  " L3 may be void.", " L3 was voided in error.", " L2 was reversed and then L3 too.", " L3 is void, the others stand."])
 def test_a_posting_whose_state_is_unclear_is_asked_for(more):
     assert catatansah.read(HIRE + more + " Do they agree?") is None
     assert said("invoice-match", HIRE + more + " Do they agree?")["verdict"] == "insufficient_input"
@@ -201,6 +201,7 @@ def test_solidity_checks_arithmetic_since_0_8():
 def test_a_reentrancy_guard_alone_does_not_make_a_contract_safe():
     assert perisaikontrak.read("withdraw() has a reentrancy guard. Is the contract safe?")[2].startswith("No, not by itself")
     assert perisaikontrak.read("Is a nonReentrant modifier enough to prevent reentrancy?")[2].startswith("Only for the functions that carry it")
+    assert perisaikontrak.read("Does nonReentrant on every external function make this vault safe?")[1] == "warnings"
     assert perisaikontrak.read("The contract has no reentrancy guard. Is it safe?") is None
     assert perisaikontrak.read("deposit() is nonReentrant, withdraw() has no guard. Is the contract safe?") is None
 
@@ -227,10 +228,22 @@ def test_the_count_after_a_pair_does_not_turn_the_pair_round(question, value):
     assert said("sla-math", question)["value"] == value
 
 
+@pytest.mark.parametrize("question, place", [
+    ("This week I visit Naples. Peak gust tomorrow?", "Naples"), ("That wind! Is Dublin getting a storm?", "Dublin"),
+    ("My plane lands soon, will Porto be windy?", "Porto"),
+    ("Next week I am in Lisbon. Any storm coming?", "Lisbon"), ("My tent is near Cardiff. Peak gust tonight?", "Cardiff"),
+    ("Storm risk in St. Louis tonight?", "St. Louis"), ("Storm risk in Storm Lake, Iowa?", "Storm Lake, Iowa"), ("Is it warm in My Tho?", "My Tho"),
+    ("Temperature in Washington D.C. now?", "Washington D.C")])
+def test_the_place_ends_with_its_sentence(question, place):
+    assert cuaca.place_name(question) == place
+
+
 def test_stated_hours_win_over_this_week():
     now = dt.datetime(2026, 12, 29, 9, tzinfo=dt.UTC)
     text = "The tent goes up this week. Outlook for the next 36 hours?"
     assert cuaca.window(text, 36, now).end - cuaca.window(text, 36, now).start == dt.timedelta(hours=36)
+    assert "36 hours" in cuaca.in_figures("Next week we leave. Outlook for the next 36 hours?") and "7 days" in cuaca.in_figures("Outlook for next week?")
+    assert "7 days" not in cuaca.in_figures("Next week we leave. Outlook for the next 36 hours?")
     assert cuaca.window("Outlook for this week?", 36, now).label == "for the rest of this week"
 
 

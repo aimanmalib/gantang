@@ -16,7 +16,7 @@ SAME = re.compile(rf"\ball\s+(?:the\s+)?(?P<count>{N})\s+[a-z]+", re.I)
 ALIVE = re.compile(rf"\b(?P<name>{NAME})\s+(?:is|was|has)\s+(?:not|never)\s+(?:been\s+)?(?:void(?:ed)?|cancel+ed|reversed|withdrawn)\b", re.I)
 LEDGER = re.compile(r"\b(?:ledger|AP|GL|account|postings?)\b", re.I)
 MORE = re.compile(r"\b(?:tax|vat|gst|fees?|freight|shipping|discount|deposit|tolerance|refund|partial\w*|debits?|exchange"
-                  r"|rate\s+of|perhaps|maybe|pending|unposted|draft|disputed|not\s+sure|too|also"
+                  r"|rate\s+of|perhaps|maybe|pending|unposted|draft|disputed|not\s+sure|too|also|(?:in|by)\s+(?:error|mistake)|wrong\w*|incorrect\w*"
                   r"|as\s+well|both|others?|same|latter|former|reinstated|restored|again)\b|%", re.I)
 
 

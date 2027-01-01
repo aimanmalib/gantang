@@ -1261,3 +1261,8 @@
 - Eight golden cases were added, with expected values from `ukur/laluan_kedua_15.py`, and `ujian/test_soalan_nod_17.py` with 100 tests.
 - 69 faults were put into copies, one at a time. Six were not noticed at first; each got a sharper test, and one of those tests showed a real fault (the last shown line of a file ran on into the diff). All 69 are red now.
 - Off the host the gate passed in one run, 9,123 tests with the golden cases; `ujian/test_deploy.py` passed on the host.
+- Released as `d8a1fff16054` at 01:11 UTC. 28 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time.
+- 25 more questions in new words showed three further faults: a posting "voided in error" counted as void, `nonReentrant` on every function was told as both safe and vulnerable, and "This week I visit Naples" gave the weather of a village named This.
+  The last one is old and concerned all weather services: a place name now ends with its sentence, and words such as "this" or "that" are no places. Stated hours also win over "next week".
+- Nine more faults were planted for these repairs; two were not noticed at first and got a test. All 78 are red now. On the loaded host the gate went off in four parts, 9,133 tests together, all passed.
+- The local judge passes all 13 changed services, 180 of 190 cases.

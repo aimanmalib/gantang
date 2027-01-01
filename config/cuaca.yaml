@@ -61,7 +61,10 @@ model_past_days: 90            # how far back the forecast address keeps its pas
 wet_mm: 0.2                    # from this much on, "it rained"
 not_places: [What, Will, Is, How, Should, Do, Does, Can, Weather, Forecast, Temperature, The, Today, Tomorrow, Tonight, Weekend, Celsius, Fahrenheit, UTC, GMT, Give, Tell, Show,
              Current, Please, Next, High, Low, Rain, Snow, C, F, I, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, January, February, March, April, May, June,
-             July, August, September, October, November, December, Christmas, Degrees, Air, Hourly, Daily, Chance, Expected, Predicted, Which, When, Check, Get]
+             July, August, September, October, November, December, Christmas, Degrees, Air, Hourly, Daily, Chance, Expected, Predicted, Which, When, Check, Get,
+             This, That, These, Those, We, Our, Any, Your, His, Her, Their, It, Its, There, Here, Where, Would, Could, Did, Has, Have, If, "On", After, Before, During, Since,
+             Also, And, But, So, Then, Thanks, Hello, Now, Later, Yesterday, Planning, Flying, Driving, Going, Hiking, Camping]
+lone_words: [My, Peak, Storm, Wind, Gusts, Hi]   # no place when they stand alone; My Tho and Storm Lake are places
 stop_words: [today, tomorrow, tonight, this, next, "on", in, now, right, at, over, during, and, for, be, will, is, celsius, fahrenheit, degrees, please, currently, the, weekend, a, an,
              degree, terms, general, detail, monday, tuesday, wednesday, thursday, friday, saturday, sunday]
 dry_snow_above_c: 4            # with a low above this, the answer says "rain" instead of "rain or snow"

@@ -5,7 +5,8 @@ VERSION = re.compile(r"\b(?:solidity|solc|pragma|compiler(?:\s+version)?)\s*(?:v
 FLOW = re.compile(r"\b(?:over|under)flow\w*", re.I)
 RAW = re.compile(r"\bunchecked\b|\bassembly\b|\byul\b|\bcast\w*|\bdowncast\w*|\btruncat\w*|\buint(?:8|16|32|64|96|128)\b|\bbefore\b|\b(?:upgrad|migrat)\w*\s+from\b", re.I)
 GUARDED = re.compile(r"\b(?:has|have|uses?|with|carries|got|adds?|added)\s+(?:a\s+|an\s+|the\s+)?(?:openzeppelin(?:['’]s)?\s+)?(?:re-?entrancy\s?guard|nonreentrant)\b"
-                     r"|\bis\s+(?:marked\s+|protected\s+(?:by|with)\s+)?(?:a\s+)?(?:nonreentrant|re-?entrancy\s?guard\w*)\b", re.I)
+                     r"|\bis\s+(?:marked\s+|protected\s+(?:by|with)\s+)?(?:a\s+)?(?:nonreentrant|re-?entrancy\s?guard\w*)\b"
+                     r"|\bnonreentrant\s+(?:modifier\s+)?on\s+(?:all|every|each)\b", re.I)
 LACKS = re.compile(r"\b(?:no|not|without|lacks?|missing|never|n['’]t\s+have)\b[^.?!]{0,25}\b(?:guard|nonreentrant)\b", re.I)
 SAFE = re.compile(r"\b(?:safe|secure|enough|sufficient|protect\w*|prevent\w*|rule\s+out|guarantee\w*|stop)\b[^.!]*\?", re.I)
 

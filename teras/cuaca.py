@@ -19,6 +19,7 @@ NAME = rf"{WORD}(?:\s+(?:(?:de|la|le|el|of|upon|am|an|der|du|sur|da|do|di|des|de
 AFTER = re.compile(rf"\b(?:[Ii]n|[Ff]or|[Aa]t|[Nn]ear|[Aa]round|[Oo]f)\s+(?:the\s+)?(?:city\s+of\s+)?({NAME}(?:,\s*{NAME}){{0,2}})")
 ANY = re.compile(rf"{NAME}(?:,\s*{NAME}){{0,2}}")
 PLAIN = re.compile(r"\b(?:in|for|at|near)\s+([a-z][a-z' -]{2,60})")
+ENDS = re.compile(r"(?<=[^\W\d_]{4})\.\s+(?=\w)")   # the end of a sentence; "St. Louis" and "Washington D.C." hold shorter words
 DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
@@ -42,8 +43,9 @@ def trimmed(name):
 
 def place_name(text):
     """The place a question names, or None. Capitalised words after "in", "for", "at"; then any capitalised words; then plain words after "in"."""
+    text = ENDS.sub(" ; ", text)
     for pattern in (AFTER, ANY):
-        found = [name for m in pattern.finditer(text) if (name := trimmed(m.group(m.lastindex or 0)))]
+        found = [name for m in pattern.finditer(text) if (name := trimmed(m.group(m.lastindex or 0))) and name not in settings()["lone_words"]]
         if found:
             return found[0]
     for match in PLAIN.finditer(text):
@@ -165,7 +167,8 @@ A_WEEK = re.compile(r"\b(?:the\s+)?(?:next|coming|following)\s+week\b|\bweek\s+a
 def in_figures(text):
     """"the next three days" as "the next 3 days", "the coming week" as "the next 7 days"."""
     text = SPELLED.sub(lambda m: str(COUNTS[m[1].lower()]), text)
-    return A_WEEK.sub("next 7 days", WEEKS.sub(lambda m: f"{m[1]} {int(m[2]) * 7} days", text))
+    text = WEEKS.sub(lambda m: f"{m[1]} {int(m[2]) * 7} days", text)
+    return text if NEXT_HOURS.search(text) else A_WEEK.sub("next 7 days", text)   # "next week I am away; any storm in the next 36 hours?"
 
 
 def window(text, hours, now):
