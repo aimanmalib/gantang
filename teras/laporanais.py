@@ -24,6 +24,13 @@ SPOKEN = {"speed_knots": re.compile(rf"\b(?:speed(?:\s+over\s+(?:the\s+)?ground)
           "status": re.compile(r"(?:\bstatus|\bnav(?:igation(?:al)?)?\s?status)\b(?:\s*[:=]\s*\d{1,2}\s*(?=\())?\s*\(?\s*"
                                r"(?:of|is|was|:|=)?\s*([A-Za-z][\w '-]*?)(?=\s*[,;.)`]|$)", re.I),
           "imo": re.compile(r"\bIMO\s*:?\s*(\d{7})\b"), "call_sign": re.compile(r"\bcall\s?sign\s*:?\s*([A-Z0-9]{3,8})\b")}
+LETTERED = re.compile(r"\b(\d{1,2}(?:\.\d+)?)\s*°?\s*([NS])\b\W{0,3}(\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])\b", re.I)
+LOG = re.compile(r"(?<![\d:])(\d\d:\d\d(?::\d\d)?)(?:\s*(?:UTC|Z|GMT))?\s*(?:at|[:,-])?\s*" + LETTERED.pattern + r"(?:[\s,]*(\d+(?:\.\d+)?)\s*(?:knots?|kn|kts?)\b)?"
+                 r"(?:[\s,]*(?:course|COG)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(?:°|deg(?:rees)?)?)?", re.I)
+DAY = re.compile(r"\b\d{4}-\d\d-\d\d\b")
+MORE_THAN_ONE = re.compile(r"\b(?:average|mean|between|highest|lowest|maximum|max|minimum|fastest|slowest|top|peak|chang\w*|sp[eé]e?d(?:ing)?\s+up|sped|slow\w*|accelerat\w*|"
+                           r"decelerat\w*|faster|slower|turn\w*|distance|how\s+far|travell?ed|covered|trend|implied|consistent|each|both|all)\b", re.I)
+EARLIEST = re.compile(r"\b(?:first|earliest|oldest)\b", re.I)
 WHO = re.compile(r"\b([A-Z][\w.'&-]*(?:\s+[A-Z0-9][\w.'&-]*){0,4})\s*\(?\s*(?:MMSI|IMO)\b")
 SCALED = re.compile(r"\bdivide\s+SOG,?\s*(?:and\s+)?COG\s+by\s+(\d+),?\s+and\s+LAT,?\s*(?:and\s+)?LON\s+by\s+([\d,]+)", re.I)
 RAW = re.compile(r"(\d\d:\d\d(?::\d\d)?)\D{0,6}SOG\s*=\s*(-?\d+)\D+COG\s*=\s*(-?\d+)\D+LAT\s*=\s*(-?\d+)\D+LON\s*=\s*(-?\d+)", re.I)
@@ -98,6 +105,20 @@ def from_raw(text):
     return held if day else []
 
 
+def from_log(text):
+    """The lines of a log under one date ("2026-11-02: 04:10 at 60.1 N, 20.2 E, 9 kn, course 80; 04:20 at ...") of one ship. Every position must be read."""
+    lines, days, numbers = list(LOG.finditer(text)), set(DAY.findall(text)), {a or b for a, b in MMSI.findall(text)}
+    if not lines or len(days) != 1 or len(numbers) != 1 or len(LETTERED.findall(text)) != len(lines):
+        return []
+    day, number, who = days.pop(), numbers.pop(), WHO.search(text)
+    rows = []
+    for m in lines:
+        clock, lat, ns, lon, ew, speed, course = m.groups()
+        rows.append({"time": moment(day, clock), "latitude": float(lat) * (1 if ns in "Nn" else -1), "longitude": float(lon) * (1 if ew in "Ee" else -1), "mmsi": number}
+                    | ({"speed_knots": float(speed)} if speed else {}) | ({"course_deg": float(course)} if course else {}) | ({"name": who[1]} if who else {}))
+    return rows if len({row["time"] for row in rows}) == len(rows) else []
+
+
 def from_sentences(text):
     """The reports of a log in words: a part that holds a position and a speed or a course, with the ship and the time named in it."""
     found = []
@@ -165,11 +186,23 @@ def read(question, given="", fresh_min=60):
     rows, head = from_rows(question)
     if not rows:
         rows, head = from_raw(question), question
+        if not rows and (rows := from_log(question)):
+            asking = [part for part in re.split(r"(?<=[.;?])\s+", question) if not LETTERED.search(part)]
+            if MORE_THAN_ONE.search(" ".join(asking)):   # an average or a change needs more than one line
+                return None
+            rows = [min(rows, key=lambda row: row["time"])] if EARLIEST.search(" ".join(asking)) else rows
+            clocks = {moment(f"{rows[0]['time']:%Y-%m-%d}", clock) for clock in ONLY_CLOCK.findall(" ".join(asking))}
+            rows = [row for row in rows if row["time"] in clocks] if clocks else rows   # "at 10:00:00" asks for that line, "the latest" for the newest
+            return described(rows, " ".join(asking), rows[0]["mmsi"], question, fresh_min) if rows else None
         rows = rows or from_sentences(question)
         if not rows and (rows := without_place(question)):
             question = " ".join(part for part in re.split(r"(?<=[.;?])\s+", question) if part.rstrip().endswith("?")) or question
             head, given = question, given or rows[0]["mmsi"]
         head = " ".join(part for part in re.split(r"(?<=[.;?])\s+(?=[A-Z\"])|\n+", question) if not SPOT.search(part) and not RAW.search(part)) if rows else question
+    return described(rows, head, given, question, fresh_min)
+
+
+def described(rows, head, given, question, fresh_min):
     row = chosen(rows, head if head.strip() else question, given) if rows else None
     if row is None:
         return None

@@ -1448,3 +1448,15 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
   A parcel under a ground stop was graded as sea freight.
 - **Time.** The first pattern for the head of a table took exponential time on a long line. Each new reader now has a question of 8,000 characters in the tests.
 - **Limit.** The rules were tested with our own questions, and other wordings can still be misread.
+
+## D110. The question's own terms come before any source
+
+- **Why.** More questions stated the whole case and still got a live lookup: a table of service credits, bullion counted in bars, an e-mail with its SPF and DKIM results, a test card, a ship's log. A live figure beside such a case answers another question.
+- **What is read now.** `sla-math`: the credit of the lowest tier that applies, and its amount. `reserve-ratio`: bars as weights, less those held for others. `mail-auth`: DMARC from results told in words, with alignment, `sp=` and `pct`.
+  `payment-id`: what a Stripe test card does in test mode. `vessel-position`: speed between two logged positions, and the first, highest or timed entry of a log. `storm-alert` and the other weather services: a stated number of days or hours before "this week" or "tomorrow".
+- **Two official sources.** `macro-print` reads monthly US figures from the Bureau of Labor Statistics and the public debt from the Treasury (Debt to the Penny). Both are public without a key; the licences are in `docs/SOURCES.md`. A month that was not published is named as such.
+  A figure for one state, the core rate and a monthly change are not replaced by the national yearly rate.
+- **What stops the reading.** Terms left over beside a credit table, bars of two sizes, purity, an SPF or DKIM result without its domain, a result told in a way that is not read. The reply names the unclear part.
+- **Not covered is said.** Filings at Companies House, a single pool on Solana or Curve, and tests that should be run here have no reader, and no nearby figure stands in for them.
+- **Time.** One new pattern took cubic time on long text and was replaced before any release. Each new reader has a question of 8,000 characters in the tests.
+- **Limit.** The rules were tested with our own questions, and other wordings can still be misread. Two dates of US debt, a fiscal year and debt for each person still fall back to the yearly series.

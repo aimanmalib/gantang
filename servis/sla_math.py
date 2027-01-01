@@ -1,10 +1,9 @@
-"""SLA arithmetic: uptime from downtime or failed requests, the error budget a target allows, and by how much it was missed. Without figures, a named
-service's downtime is taken from the incidents on its public status page."""
+"""SLA arithmetic: uptime from downtime or failed requests, the error budget and the miss; without figures, a named service's downtime from its status page."""
 import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import duasyarat, gangguan, jamtempoh, janji, notisselenggara, sla, tempohsetara, turunatas
+from teras import duasyarat, gangguan, jamtempoh, janji, kreditsla, notisselenggara, sla, tempohsetara, turunatas
 from teras.balasan import missing, reply
 from teras.soalan import SCALE
 
@@ -193,6 +192,9 @@ def from_promise(ask, told, label):
 async def answer(ask, client):
     if noticed := notisselenggara.read(ask.question) or jamtempoh.read(ask.question):
         return await noticed.through(answer, ask, client)
+    _, _, days, label, assumed = window(" ".join(part for part in (ask.get("period"), ask.question) if part), client.now().date(), ask.options)
+    if credited := kreditsla.body(ask, None if assumed else Decimal(days * 1440), label, METHOD):
+        return credited
     if told := duasyarat.read(ask.question) or janji.read(ask.question):
         return from_promise(ask, told, None)
     rule, today, asked = ask.options, client.now().date(), sla.spelled(janji.tidied(ask.question))
@@ -250,8 +252,7 @@ async def answer(ask, client):
     else:
         uptime, how = (1 - down / minutes) * 100, f"{show(down, 2)} minutes down out of {show(minutes, 0)}" + (
             f", {show(out, 2)} minutes of maintenance left out" if out else "")
-    if measured is not None and janji.MIXED.search(asked):   # an uptime and "95% of tickets" are two promises
-        doubts = [*doubts, "an uptime and a share of cases are two promises"]
+    doubts = [*doubts, *(["an uptime and a share of cases are two promises"] if measured is not None and janji.MIXED.search(asked) else [])]
     if several := sla.single_months(timed, today):
         doubts = [*doubts, several] if down is not None and (target is not None or several.startswith("downtime")) else doubts
     if doubts:   # the figures would rest on something that was not understood
@@ -263,8 +264,7 @@ async def answer(ask, client):
         down = (100 - measured) / 100 * minutes
     compliant = budget = over = None
     if target is not None:
-        compliant = uptime >= target
-        budget = (100 - target) / 100 * minutes
+        compliant, budget = uptime >= target, (100 - target) / 100 * minutes
         sentence += f", {'at or above' if compliant else 'below'} the {show(target)}% target, so the SLA was {'met' if compliant else 'not met'}"
         if share is None and measured is None:
             over = down - budget

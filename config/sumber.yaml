@@ -193,6 +193,14 @@ sources:
     url: https://api.worldbank.org/v2/country
     cache_s: 86400
     timeout_s: 16      # a series that nobody asked for lately took 11.4 s on 29 Dec 2026, and 0.3 s the second time
+  bls:
+    label: US Bureau of Labor Statistics, Public Data API
+    url: https://api.bls.gov/publicAPI/v1/timeseries/data
+    cache_s: 43200     # 25 requests a day without a key; a series changes once a month
+  treasury-debt:
+    label: US Treasury Fiscal Data, Debt to the Penny
+    url: https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny
+    cache_s: 43200
   worldbank-countries:
     label: World Bank country list
     url: https://api.worldbank.org/v2/country

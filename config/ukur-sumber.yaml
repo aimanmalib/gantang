@@ -245,6 +245,14 @@ probes:
     path: /MY/indicator/SL.UEM.TOTL.ZS
     query: format=json&per_page=1
     expect: value
+  bls:
+    source: bls
+    path: /LNS14000000
+    expect: REQUEST_SUCCEEDED
+  treasury-debt:
+    source: treasury-debt
+    query: sort=-record_date&page%5Bsize%5D=1
+    expect: tot_pub_debt_out_amt
   worldbank-countries:
     source: worldbank-countries
     query: format=json&per_page=400

@@ -96,12 +96,17 @@ def not_told(why, failing, limitations, **counts):
                  fixed_tests=[], still_failing=[], missing_after=[], **({"failures_before": None, "failures_after": None} | counts), limitations=limitations)
 
 
+RUN_THEM = re.compile(r"(?:^|[.?!;:]\s+|\bplease\s+|\byou\s+|\band\s+)(?:run|execute|re-?run|launch|trigger)\s+(?:\w+\s+){0,3}(?:tests?|suite|CI)\b", re.I)
+
+
 def alone(after, text, only_before):
     """The reply for one run without another to compare it with, or None when that run answers by itself (every test passes)."""
     limits = ["Reads the results written in the question; it does not run the tests or fetch CI logs.", "Give the results of the run before the change as well."]
     failures, failing = side_failures(after), [name for name, c in after.named().items() if c in BAD]
     if after.conflicts or counted_twice(text) and not failing:
         return not_told("results of more than one run or suite are given, but not which of them is from before the change", [], limits)
+    if RUN_THEM.search(text) and not after.named() and (failures is None or after.all_pass and not after.counts):   # an older run that passed is not the one asked for
+        return not_told("no test result is given, and the tests of a repository are not run here", [], limits)
     if only_before:
         return not_told("only the run before the change is given, and none after it", [], limits, failures_before=failures)
     if failing and ASKS.search(text):
@@ -151,6 +156,9 @@ async def answer(ask, client):
     swapped = after.empty()
     if swapped:
         if before.empty():
+            if RUN_THEM.search(text):
+                return not_told("no test result is given, and the tests of a repository are not run here", [],
+                                ["Reads the results written in the question; it does not run the tests or fetch CI logs."])
             return missing(["the test results after the change"], EXAMPLE, METHOD)
         after, before = before, larian.Reading()  # one run, written with a 'before' word only
     if not before.read_anything() and (body := alone(after, text, swapped)):

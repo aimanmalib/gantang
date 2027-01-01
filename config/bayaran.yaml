@@ -15,6 +15,20 @@ networks:
   Verve: {ranges: ["506099-506198", "650002-650027", "507865-507964"], lengths: [16, 18, 19]}
   Troy: {ranges: ["9792"], lengths: [16]}
   UATP: {ranges: ["1"], lengths: [15]}
+# Test cards of Stripe with the outcome of a charge, from its page "Test card numbers" (read 1 Jan 2027).
+test_cards:
+  url: https://docs.stripe.com/testing
+  read: "2027-01-01"
+  cards:
+    "4242424242424242": {charge: true, says: is the basic Visa test card for a payment that succeeds}
+    "4000000000000002": {charge: false, code: generic_decline, says: "always gives card_declined, decline code generic_decline"}
+    "4000000000009995": {charge: false, code: insufficient_funds, says: "always gives card_declined, decline code insufficient_funds"}
+    "4000000000009987": {charge: false, code: lost_card, says: "always gives card_declined, decline code lost_card"}
+    "4000000000009979": {charge: false, code: stolen_card, says: "always gives card_declined, decline code stolen_card"}
+    "4000000000000069": {charge: false, code: expired_card, says: always gives the error expired_card}
+    "4000000000000127": {charge: false, code: incorrect_cvc, says: gives the error incorrect_cvc when a CVC is sent}
+    "4000000000000119": {charge: false, code: processing_error, says: always gives the error processing_error}
+    "4000000000006975": {charge: false, code: card_velocity_exceeded, says: "always gives card_declined, decline code card_velocity_exceeded"}
 bin_digits: [6, 8]          # a BIN is the first 6 to 8 digits of a card number
 card_digits: [12, 19]       # digit runs of this length (spaces and dashes allowed) are read as card numbers
 # IBAN length per country, from the SWIFT IBAN Registry (ISO 13616), https://www.swift.com/standards/data-standards/iban (read 26 Dec 2026).

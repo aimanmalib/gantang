@@ -19,7 +19,9 @@ WORDS = {"MX": r"mail (?:server|exchanger?|host|record)s?", "NS": r"name ?server
          "CAA": r"certificat\w+ authorit\w+", "SOA": r"start of authority", "CNAME": r"canonical name|alias", "PTR": r"reverse (?:dns|lookup)",
          "DS": r"dnssec|delegation signer", "A": r"ipv4|ip address(?:es)?"}
 IP = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|(?=[0-9a-f:]*:[0-9a-f]*:)[0-9a-f:]{3,39})(?![\w:]|\.\d)", re.I)
-RESOLVER_BEFORE = re.compile(r"(?:using|via|from|through|resolver|@)\s*(?:\w+\s+)?$", re.I)
+RESOLVER_BEFORE = re.compile(r"(?:using|via|from|through|resolver|@)\s*(?:\w+\s+)?$"
+                             r"|\b(?:quer(?:y|ied|ying)|ask(?:ed|ing)?|lookup|request|using|via|through|resolver)\b"
+                             r"(?:[^.?!]|\.(?=\w)){0,60}\b(?:Cloudflare|Google|Quad9|OpenDNS|resolver)\b[^.?!\w]{0,3}(?:at\s+)?$", re.I)
 EXPECTS = re.compile(r"\b(?:to|contains?|includes?|equals?|matche?s?|is|be|as|with)\b[^?]*$", re.I)
 ARTICLE = {"A": "an A", "AAAA": "an AAAA", "MX": "an MX", "NS": "an NS", "SOA": "an SOA", "SRV": "an SRV"}
 

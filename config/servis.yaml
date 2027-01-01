@@ -638,6 +638,16 @@ servis:
     later: []
     options:
       default_indicator: unemployment rate     # the intent names this one; a question that names no indicator gets it
+      us_places: &us_places [Alabama, Alaska, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, Florida, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky,
+                             Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, Nevada, New Hampshire, New Jersey, New Mexico,
+                             New York, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont,
+                             Virginia, Washington, Wisconsin, Wyoming, Puerto Rico, Chicago, Los Angeles, Houston, Detroit]
+      us:                                      # monthly series of the US Bureau of Labor Statistics; the first whose words fit wins
+        places: *us_places                     # a part of the country is not the country
+        bls:
+          labour force participation rate: {id: LNS11300000, unit: percent, title: 'labor force participation rate, seasonally adjusted', words: ['labou?r force participation', participation rate]}
+          unemployment rate: {id: LNS14000000, unit: percent, title: 'unemployment rate, seasonally adjusted', words: [unemployment rate, unemployment, jobless rate]}
+          inflation rate: {id: CUUR0000SA0, unit: percent, yearly_change: true, title: 'CPI-U, all items, not seasonally adjusted', words: ['(?:cpi )?inflation(?: rate)?']}
       max_figures: 6                           # figures in one answer when a question names several countries, years or indicators
       indicators:                              # name -> World Bank code; between two names that fit the same words the first one here wins
         unemployment rate: SL.UEM.TOTL.ZS
@@ -741,7 +751,7 @@ servis:
       not_held: [Taiwan, Scotland, Wales, Northern Ireland, England, Western Sahara, Vatican City, Jersey, Guernsey]   # places without an entry in the World Bank's list; the country they lie in or claim is not given instead
       with_the: [United States, United Kingdom, Philippines, Netherlands, Euro area, European Union, Maldives, Seychelles, Solomon Islands, Marshall Islands, Comoros, United Arab Emirates, Central African Republic, Dominican Republic, Kyrgyz Republic, Slovak Republic, Russian Federation, Syrian Arab Republic, Lao PDR]
     compute: "the World Bank's value of an indicator for a country and year, or the newest year with a value, with the date of the release; a missing year stays missing"
-    sources: "World Bank Indicators API"
+    sources: "World Bank Indicators API; US Bureau of Labor Statistics public data; US Treasury Debt to the Penny"
   - name: reserve-ratio
     module: reserve_ratio
     slug: gantang-reserve-ratio

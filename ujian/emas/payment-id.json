@@ -13,5 +13,6 @@
  {"id": "iban-norway-short", "params": {"question": "Is NO93 8601 1117 947 a correct IBAN?"}, "number": "NO9386011117947", "kind": "iban", "expected": {"valid": true}},
  {"id": "aba-routing", "params": {"question": "Is routing number 021000021 valid?"}, "number": "021000021", "kind": "aba", "expected": {"valid": true}},
  {"id": "nothing-to-check", "params": {"question": "Is this payment method valid?"}, "verdict": "insufficient_input", "edge": true},
- {"id": "iban-placeholder-check-digits", "edge": true, "params": {"bin": "37040044", "question": "Validate the placeholder IBAN DE12370400440532013000: which check digits does it need, and what is its bank code?"}, "number": "DE12 3704 0044 0532 0130 00", "kind": "iban", "bank": "37040044", "expected": {"valid": false, "check_digits_needed": "89", "bank_code": "37040044"}}
+ {"id": "iban-placeholder-check-digits", "edge": true, "params": {"bin": "37040044", "question": "Validate the placeholder IBAN DE12370400440532013000: which check digits does it need, and what is its bank code?"}, "number": "DE12 3704 0044 0532 0130 00", "kind": "iban", "bank": "37040044", "expected": {"valid": false, "check_digits_needed": "89", "bank_code": "37040044"}},
+ {"id": "stripe-test-card-declines", "edge": true, "params": {"bin": "400000", "question": "QA on Stripe: our checkout sent card number 4000000000009995 in the sandbox. Should that payment be declined, given that its checksum is fine?"}, "test_card": "4000000000009995", "expected": {"valid": true, "decline_code": "insufficient_funds"}}
 ]

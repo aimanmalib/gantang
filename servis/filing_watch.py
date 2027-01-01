@@ -143,7 +143,20 @@ def link(cik, row):
     return f"https://www.sec.gov/Archives/edgar/data/{cik}/{row['accessionNumber'].replace('-', '')}/{row['primaryDocument']}"
 
 
+HOUSE = re.compile(r"\bCompanies\s+House\b", re.I)   # the register of the United Kingdom: its filing history is not read here
+OURS = re.compile(r"\b(?:SEC|EDGAR|10-?[KQ]|8-?K|20-?F|6-?K)\b")
+
+
+def elsewhere(ask):
+    who = ask.get("entity")[:80] or "the company"
+    return reply(f"Cannot tell: the filings of {who} at Companies House are not read here, so they are not counted. Only filings with the US SEC (EDGAR) are read.",
+                 verdict="not_covered", method=METHOD, confidence="none", fields={"entity": ask.get("entity") or None, "filing_count": None, "filings": [], "urls": []},
+                 limitations=["A count from EDGAR would say nothing about Companies House, so none is given in its place."])
+
+
 async def answer(ask, client):
+    if HOUSE.search(ask.question) and not OURS.search(ask.question):
+        return elsewhere(ask)
     rule = ask.options
     text = f"{ask.get('entity') or ''} {ask.get('period') or ''} {ask.question}"
     numbers = {m[1] for m in CIK.finditer(ask.question)}   # a CIK in the question decides, whatever the name beside it

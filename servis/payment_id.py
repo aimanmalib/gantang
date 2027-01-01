@@ -25,6 +25,8 @@ UNREAD = {"which bank it belongs to": re.compile(r"\b(?:which|what|whose|name of
           "whether it is a prepaid, debit or credit card": re.compile(
               r"\bpre-?paid\b|\bdebit\b|\bcredit (?:or|vs)\b|\b(?:is|are) (?:it|this|they|these) (?:a )?credit\b|\bcard type\b|\bwh(?:at|ich) (?:type|kind) of card\b", re.I),
           "which country it was issued in": re.compile(r"\b(?:which|what) country\b|\bcountry of issue\b|\bissuing country\b|\bissued in\b", re.I),
+          "whether a charge goes through": re.compile(r"\bdeclin\w+|\battach\w*"
+                                                       r"|\bgo(?:es)?\s+through\b|\b(?:charge|payment)\b[^.?!]*\b(?:succeed|accepted|approved|work)\b", re.I),
           "whether it is active, funded or stolen": re.compile(r"\b(?:stolen|active|funds|balance|blocked|expired|still open)\b", re.I)}
 CHECKED = re.compile(r"\b(?:valid\w*|correct|network|brand|scheme|well[- ]formed|checksum|luhn|genuine|check digits?)\b", re.I)
 LIMIT = "Only the structure is checked: a well-formed number can still be closed, blocked or never issued."
@@ -160,7 +162,32 @@ def detailed(body, question):
     return body | {"answer": body["answer"] + more}
 
 
+TEST_MODE = re.compile(r"\bstripe\b", re.I)   # another processor gives the same numbers other outcomes
+
+
+CHARGE = re.compile(r"\b(?:charges?d?|payments?|go(?:es)?\s+through|succeed\w*|declined?|declines|approved?|accepted|work)\b", re.I)
+
+
+def in_test_mode(question):
+    """The reply for a test card of Stripe whose outcome its documentation lists, or None."""
+    if not (TEST_MODE.search(question) and CHARGE.search(question)):
+        return None
+    rule, numbers = bayaran.settings()["test_cards"], {plain(m.group()) for m in CARD.finditer(question)}
+    if len(numbers) != 1 or not (held := rule["cards"].get(digits := numbers.pop())):
+        return None
+    body, goes = card_reply(digits, False), held["charge"]
+    lead = "Yes, the charge succeeds" if goes else "No, the charge is declined"
+    text = f"{lead} in Stripe test mode: card {bayaran.masked(digits)} {held['says']}."
+    if body["valid"] and not goes:
+        text += " Passing the Luhn check says only that the number is well formed."
+    return body | {"answer": text, "verdict": "succeeds" if goes else "declined", "decline_code": held.get("code"), "test_card": True,
+                   "evidence": [{"source": "Stripe documentation, test card numbers", "url": rule["url"], "retrieved_at": rule["read"]}],
+                   "limitations": ["A test card works in Stripe's test mode only; the outcome is the one Stripe's documentation lists, no charge was made.", LIMIT]}
+
+
 async def answer(ask, client):
+    if tested := in_test_mode(ask.question):
+        return tested
     first = await checked(ask)
     if first.get("verdict") not in ("valid", "invalid"):
         return first

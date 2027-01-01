@@ -1269,3 +1269,16 @@
 - Released again as `c8e6389697f0` at 01:59 UTC. The 28 questions gave the same answers in three rounds, and all 15 services whose readers changed pass the check at the public address. 24 more questions showed one weak spot that stays open:
   "Yesterday was wild. Will Aberdeen see gusts above 80 km/h in the next 24 hours?" is answered for yesterday, with that date in the reply.
 - Epochs 322 and 323 are the first after the repairs of 31 December; the mean of the services that were asked is 0.46 and 0.39, and 0.31 in epoch 321. They ask one question for each service, so this shows no lift yet. No epoch has scored this release.
+
+## 1 January 2027: the terms of the question before any source (decision D110)
+
+- Ten services passed over figures that stood in the question, or read them for another question. Readers were added for tables of service credits, bullion counted in bars, SPF and DKIM results told in words, Stripe test cards and logs of a ship.
+  `macro-print` has two more official sources: the Bureau of Labor Statistics and the US Treasury.
+- About 190 own questions were asked in seven batches. They showed answers told too surely, each repaired or turned into a doubt: an ignored `sp=`, gold and cash added together, a purity taken for a promise, a national rate given for one state, and "DKIM survives" taken for a failure.
+  A question about one pool on Curve got the value of the whole protocol; it is now told as not covered.
+- A figure that the agency did not publish (the consumer price index of October 2025) is named as missing.
+- One pattern took cubic time on long text. It was found before any release and replaced.
+- Ten golden cases were added, with expected values from `ukur/laluan_kedua_16.py`, and `ujian/test_soalan_nod_18.py` with 116 tests.
+- 75 faults were put into copies, one at a time. Five were not noticed at first and got a sharper test; all 75 are red now.
+- On the loaded host the gate went off in parts, 9,271 tests together, all passed; `ujian/test_deploy.py` passed on the host.
+- The local judge passes the 12 services it was run for, 151 of 154 cases.

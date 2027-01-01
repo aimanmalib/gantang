@@ -18,6 +18,10 @@ METHOD = ("A protocol's value is the figure DefiLlama lists for it; a protocol w
 WHY_DISTINCT = "Adds up a protocol's versions and shows each, gives the part on one chain apart, and reads a single pool from its contract at a numbered block."
 EXAMPLE = "What was the TVL of Aave on Arbitrum on 1 June 2025?"
 PAIR = re.compile(r"\b([A-Za-z][A-Za-z0-9.]{1,9})\s?[/-]\s?([A-Za-z][A-Za-z0-9.]{1,9})\b")
+POOL = re.compile(r"\bpool\b", re.I)
+SOLANA = re.compile(r"\b[1-9A-HJ-NP-Za-km-z]{32,44}\b")   # an account of Solana in base 58
+TICKERS = re.compile(r"(?<![\w/])(?!TVL)[a-z]{0,4}[A-Z][A-Za-z0-9.]{1,9}/(?!TVL)[a-z]{0,4}[A-Z][A-Za-z0-9.]{1,9}\b(?!/)")   # "SOL/USDC": a pair not read here
+ELSEWHERE = re.compile(r"\b(?:on|of|at)\s+(?!Uniswap|Ethereum|Arbitrum|Base|Optimism|Polygon)[A-Z][a-z]+\b")   # "on Curve": not the Uniswap pool of that pair
 EVERYTHING = re.compile(r"\b(?:total|whole|entire|overall|all)\b.*\b(?:defi|chains)\b|\bdefi\b.*\b(?:total|overall|tvl)\b", re.I)
 WRAPPED = {"ETH": "WETH", "BTC": "WBTC", "MATIC": "WPOL", "POL": "WPOL"}
 
@@ -173,6 +177,12 @@ async def looked_up(ask, client):
         return await pool_reply(ask, client, whole, []) or missing(["a protocol, chain or Uniswap pool (the address given is no pool that can be priced)"], EXAMPLE, METHOD)
     if re.search(r"\bpool\b", whole, re.I) and pair_in(whole, evm.target(whole).chain) and (body := await pool_reply(ask, client, whole, [])):
         return body
+    if POOL.search(whole) and (pool := next((m[0] for m in SOLANA.finditer(whole) if all(re.search(kind, m[0]) for kind in ("[0-9]", "[A-Z]", "[a-z]"))), None)
+                                or (pair := TICKERS.search(whole)) and (not pair_in(whole, evm.target(whole).chain) or ELSEWHERE.search(whole)) and pair[0]):
+        return reply(f"Cannot tell: the pool {pool} is not one of those read here, so its value locked is not given.", verdict="not_covered", method=METHOD,
+                     confidence="none", fields={"protocol_or_chain": pool, "tvl_usd": None, "chain_tvl_usd": None, "as_of": None},
+                     limitations=["The value of the whole protocol is not the value of one pool, so it is not given in its place.",
+                                  "Single pools are read from Uniswap contracts on Ethereum and its rollups only."])
     (names, listing), (places, chain_reading) = await llama.protocols(client), await llama.chains(client)
     sorts = {item.category.lower() for item in names.values() if item.category}   # "Venus Core (Lending)": the sort of protocol is no second name
     given, text = (SORT.sub(lambda m: " " if m[1].lower() in sorts or m[1].lower().rstrip("s") in sorts else m[0], part) for part in (given, text))

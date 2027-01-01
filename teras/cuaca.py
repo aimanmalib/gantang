@@ -160,7 +160,7 @@ SPELLED = re.compile(rf"(?<![\w-])({'|'.join(sorted(COUNTS, key=len, reverse=Tru
 WEEKS = re.compile(r"\b(next|coming|following)\s+(\d{1,2})\s+weeks\b", re.I)
 ON_THAT_DAY = re.compile(r"(?<!next )(?<!over )(?<!the )(?<!for )(?<!through )(?<!ahead )(?<!first )\b(\d{1,2})\s+days?\s+from\s+(?:now|today)\b"
                          r"|\bin\s+(\d{1,2})\s+days['’]?\s+time\b", re.I)
-NEXT_HOURS = re.compile(r"\b(?:next|coming|following)\s+\d{1,3}\s+hours?\b", re.I)
+NEXT_HOURS = re.compile(r"\b(?:next|coming|following)\s+\d{1,3}\s+(?:hours?|days?)\b", re.I)
 A_WEEK = re.compile(r"\b(?:the\s+)?(?:next|coming|following)\s+week\b|\bweek\s+ahead\b", re.I)
 
 
@@ -169,6 +169,11 @@ def in_figures(text):
     text = SPELLED.sub(lambda m: str(COUNTS[m[1].lower()]), text)
     text = WEEKS.sub(lambda m: f"{m[1]} {int(m[2]) * 7} days", text)
     return text if NEXT_HOURS.search(text) else A_WEEK.sub("next 7 days", text)   # "next week I am away; any storm in the next 36 hours?"
+
+
+def apart(text):
+    """Whether the next hours or days are asked about in another sentence than tomorrow: "We sail tomorrow. Any gale in the next 3 days?"."""
+    return any(NEXT_HOURS.search(part) and "tomorrow" not in part for part in re.split(r"[.?!;]\s", text))
 
 
 def window(text, hours, now):
@@ -187,7 +192,7 @@ def window(text, hours, now):
         return a_day(written, today)
     if "day after tomorrow" in text:
         return a_day(today + dt.timedelta(days=2), today)
-    if "tomorrow" in text:
+    if "tomorrow" in text and not (hours and apart(text)):
         return a_day(today + dt.timedelta(days=1), today)
     if later := ON_THAT_DAY.search(text):   # "two days from now" is one day, not the hours until then
         return a_day(today + dt.timedelta(days=int(later[1] or later[2])), today)

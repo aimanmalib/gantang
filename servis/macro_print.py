@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import arah, ekonomi
+from teras import arah, ekonomi, statistikas
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 
@@ -12,7 +12,8 @@ METHOD = (
     "The country is found in the World Bank's own country list (name, ISO code, or a common name listed in the configuration); the indicator by its World "
     "Bank code or a listed name; the series is read from the World Bank Indicators API. Without a year the newest year that has a value is reported. "
     "rate_pct is the World Bank's figure as published, in percent; a level, such as GDP in US dollars or a population, stands in value with its unit. Two "
-    "countries or two years are read one by one and compared. Nothing is estimated or filled in."
+    "countries or two years are read one by one and compared. A month of a US series comes from the "
+    "Bureau of Labor Statistics, and the US public debt from the Treasury's Debt to the Penny. Nothing is estimated or filled in."
 )
 WHY_DISTINCT = "Reports the year and release date with the figure, names the World Bank code and its estimate method, and never fills in a missing year."
 EXAMPLE = "What was the unemployment rate in Malaysia in 2023?"
@@ -131,8 +132,29 @@ def compared(found, labels):
     return f"The {label} was higher in {high['where']} than in {low['where']}{f' by {size}' if one['unit'].startswith('%') else ''}. "
 
 
+async def from_agency(ask, client, rule):
+    """The reply from the US agency that publishes the month or the debt asked, or None."""
+    try:
+        found = await statistikas.read(client, ask.get("country"), ask.get("indicator"), ask.question, rule["us"], client.now().date())
+    except SourceDown:   # the yearly series of the World Bank is read instead, and says its own year
+        found = None
+    if not found:
+        return None
+    told, reading = found
+    share = told.unit == "percent"
+    verdict = "no_data" if told.value is None else arah.compared(ask.question, told.value) if share and "earlier_value" not in told.fields else None
+    text = f"{verdict}. {told.text}" if verdict in ("Yes", "No") else told.text
+    return reply(text, verdict="no_data" if told.value is None else None, value=told.value, unit=told.unit, method=METHOD, confidence=told.sure,
+                 fields={"rate_pct": told.value if share else None}, country="USA", **told.fields, evidence=[reading.evidence()],
+                 limitations=["The agency may revise a figure after its first release.",
+                              *(["BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov."]
+                                if "Labor Statistics" in told.text else [])])
+
+
 async def answer(ask, client):
     rule = ask.options
+    if official := await from_agency(ask, client, rule):
+        return official
     chosen = indicators_of(ask, rule)
     if not chosen:
         listed = ", ".join(rule["indicators"])

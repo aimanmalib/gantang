@@ -78,7 +78,8 @@ def compared(ask):
 
 def from_headers(judged):
     """The reply for a message whose headers and records stand in the question."""
-    return reply(judged.text, verdict="dmarc_pass" if judged.passed else "dmarc_fail", method=METHOD, confidence="computed", fields={"lookup_ok": None},
+    return reply(judged.text, verdict={True: "dmarc_pass", False: "dmarc_fail"}.get(judged.passed, "unknown"), method=METHOD,
+                 confidence="unplaced" if judged.passed is None else "computed", fields={"lookup_ok": None},
                  domain=judged.domain, dmarc_pass=judged.passed, policy=judged.policy,
                  limitations=["Worked out from the headers and records in the question; no DNS record was looked up.",
                               "The registered domain is taken from the last two or three labels of a name, not from the Public Suffix List."])

@@ -3,7 +3,7 @@ import datetime as dt
 import re
 from decimal import Decimal
 
-from teras import evm, lalu, rizab, susunrizab
+from teras import bar, evm, lalu, rizab, susunrizab
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.nisbah import from_feed, stated
@@ -133,7 +133,8 @@ async def answer(ask, client):
     found = asset_of(text, rule)
     if made := susunrizab.read(ask.question):
         return from_parts(made, found[0] if found else ask.get("asset") or None)
-    if (sheet := rizab.read(ask.question)) and not sheet.simple:
+    sheet, in_bars = bar.read(ask.question, rizab.read)
+    if sheet and (in_bars or not sheet.simple):
         return from_sheet(sheet, found[0] if found else ask.get("asset") or None)
     if figures := stated(ask.question):
         return from_figures(figures, found[0] if found else ask.get("asset") or None)

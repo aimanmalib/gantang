@@ -86,8 +86,11 @@ KM = {"n": 1.852, "k": 1.0, "m": 1.609344}   # by the first letter of the unit
 LEG = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(nautical miles?|nmi?|km|kilomet(?:er|re)s?|miles?)\b[^?!;]{0,40}?"
                  r"\b(?:in|over|within|during)\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|days?)\b", re.I)
 SPOT = re.compile(r"(\d{1,2}(?:\.\d+)?)\s*°?\s*([NS])\W{1,3}(\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])\b")
-TIME = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
+TIME = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?![\d:]))?\b")
 KNOTS = re.compile(r"(?<![\w.])(\d{1,2}(?:\.\d+)?)[\s-]*(?:knots?|kts?|kn)\b", re.I)
+
+
+DAY = re.compile(r"\b\d{4}-\d\d-\d\d\b")
 
 
 def worked_out(text):
@@ -98,13 +101,15 @@ def worked_out(text):
             km = float(held[1].replace(",", "")) * KM[held[2][0].lower()]
             return km / 1.852 / hours, f"{held[1]} {held[2]} in {held[3]} {held[4]}"
     spots, times = SPOT.findall(text), TIME.findall(text)
-    if len(spots) == 2 and len(times) == 2:
+    if len(spots) == 2 and len(times) == 2 and len(KNOTS.findall(text)) < 2:   # each position with its own speed: those are reports
         ends = [(float(lat) * (1 if ns == "N" else -1), float(lon) * (1 if ew == "E" else -1)) for lat, ns, lon, ew in spots]
-        first, last = (int(hour) * 60 + int(minute) for hour, minute in times)
+        first, last = (int(hour) * 60 + int(minute) + int(second or 0) / 60 for hour, minute, second in times)
+        if last < first and len(set(DAY.findall(text))) == 1:   # one day and the newer position first
+            first, last = last, first
         minutes = (last - first) % 1440
         if minutes:
             miles = distance_km(*ends[0], *ends[1]) / 1.852
-            return miles / (minutes / 60), f"{miles:.1f} nautical miles between the two positions in {minutes} minutes"
+            return miles / (minutes / 60), f"{miles:.1f} nautical miles between the two positions in {minutes:g} minutes"
     return None
 
 

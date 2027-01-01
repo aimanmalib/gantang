@@ -21,6 +21,7 @@ EACH = re.compile(rf"\b(?:(?:per|one|a)\s+token\s+(?:is\s+|=\s+)?|worth\s+)?[$�
 MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 DATE = re.compile(rf"\b\d{{1,2}}\s+{MONTH}(?:\s+\d{{4}})?|\b{MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|\b\d{{4}}-\d\d-\d\d\b"
                   r"|\b(?:19|20)\d\d\b(?!\s*(?:kg|tokens?))", re.I)
+CASH = re.compile(r"[$€£]\s?\d|\b\d[\d,.]*\s*(?:million\s+|billion\s+)?(?:USD|EUR|GBP|dollars|euros|pounds)\b", re.I)
 MOST_AMOUNTS = 14   # a sheet with more figures is no question of this kind
 UNSETTLED = re.compile(r"\b(?:of\s+which|including|rose|fell|grew|from\s+[$€£]?\d|burn\w*|retired|redeemed|last\s+(?:month|year|quarter)"
                        r"|before|previously|(?:not|n't)\s+count|exclud\w*|ineligible|haircuts?)\b", re.I)   # no plain sum
@@ -100,6 +101,8 @@ def read(question):
             weighed, value = True, value * WEIGHT[re.sub(r"s$", "", weight[1].lower())]
         held[kind].append(value)
         last = kind if kind in ("supply", "reserve") else last
+    if weighed and CASH.search(text):   # gold and money are not added without a price
+        return None
     grams = re.sub(r"^troy\s+|s$", "", unit)
     if weighed != (grams in WEIGHT):   # a weight against tokens without a weight says nothing
         return None
