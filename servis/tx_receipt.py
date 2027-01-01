@@ -9,7 +9,8 @@ from teras.klien import SourceDown
 
 VERSION = "1.2.0"
 METHOD = ("eth_getTransactionByHash and eth_getTransactionReceipt on the chain named (ten can be), else on Ethereum, Polygon, Base and Arbitrum until one "
-          "knows the hash. Status is the receipt's status bit; confirmations = newest block - its block + 1; fee = gasUsed x effectiveGasPrice (plus l1Fee where "
+          "knows the hash. Status is the receipt's status bit; confirmations = newest block - its block + 1, or counted at the block the question "
+          "names; fee = gasUsed x effectiveGasPrice (plus l1Fee where "
           "the receipt has one). Token movements are the ERC-20 Transfer events of the receipt, divided by each token's own decimals. When the question claims a "
           "sender, a receiver, an amount or a block, each claim is compared with the receipt and named as right or "
           "wrong. Figures asked for one by one (sender, recipient, gas used, gas "
@@ -217,7 +218,9 @@ def listed(found, tx_hash, question, native):
     """The figures asked for one by one, each in full."""
     held = {"status": found.status, "block": found.block, "when": found.when, "from": resit.show(found.sender), "value": found.value, "gas": found.gas,
             "limit": found.gas_limit, "to": resit.show(found.receiver) if found.receiver else None, "price": found.gas_price, "fee": found.fee,
-            "l1_fee": found.l1_fee, "nonce": found.nonce, "depth": found.confirmations}
+            "l1_fee": found.l1_fee, "nonce": found.nonce, "depth": found.confirmations, "burn": found.burned if found.chain == "ethereum" else None}
+    if head := resitlembar.head_in(resitlembar.asked_part(question)):
+        held["depth"] = resitlembar.depth_at(head, found.block, question)
     tokens = [move for move in found.moves if move.contract]
     more = f" It moved {' and '.join(moved(move, str) for move in tokens[:2])}{f' and {len(tokens) - 2} more' if len(tokens) > 2 else ''}." if tokens else ""
     return f"Transaction {short(tx_hash)} on {lalu.label(found.chain)}: {resitlembar.sheet(held, resitlembar.asked(question), native)}.{more}"
@@ -261,9 +264,9 @@ async def answer(ask, client):
                      limitations=[*unread, "A hash can belong to a chain that is not read here, or to a transaction that was dropped before a block took it."])
     native = evm.entry(found.chain)["native"]
     symbols = {move.symbol.upper() for move in found.moves} | set(evm.listed(found.chain)) | {native}
-    claims = claims_in(ask.question, symbols, native, ask.options["not_tokens"])
+    claims = claims_in(resitlembar.asked_part(ask.question) if held else ask.question, symbols, native, ask.options["not_tokens"])
     figure, agrees = asked_figure(found, ask.question, claims, native)
-    if agrees is not None:   # the amount in the question is the fee, not a transfer
+    if agrees is not None or (set(claims) <= {"amount", "symbol"} and claims.get("amount") == 0):   # "whether 0 ETH was transferred" claims no transfer; a fee is none either
         claims = {}
     said = IN_BLOCK.search(ask.question) if asks else None
     block = int(said[1].replace(",", "")) if said else None
@@ -271,8 +274,8 @@ async def answer(ask, client):
     notes = [f"Contracts in this transaction not read as tokens: {found.more_tokens}."] if found.more_tokens else []
     notes += [] if found.status_known else ["Receipts from before October 2017 carry no status bit: confirmed means that a block holds it."]
     told = sentence(found, tx_hash, claims, match, asks and not figure, block)
-    told = f"{told} {figure}" if figure and claims and asks else f"{figure} {told}" if figure else told   # a claimed transfer is judged first
-    if not claims and agrees is None and block is None and found.block and resitlembar.wanted(ask.question):
+    told = f"{told} {figure}" if figure and asks and (claims or block not in (None, found.block)) else f"{figure} {told}" if figure else told   # a claim is judged first
+    if set(claims) <= {"symbol"} and agrees is None and found.block and block in (None, found.block) and resitlembar.wanted(ask.question):
         told = listed(found, tx_hash, ask.question, native)
     return reply(told, verdict=found.status, method=METHOD, confidence="partial" if unread and not named else "single",
                  fields={"tx_hash": tx_hash, "status": found.status, "from": resit.show(found.sender), "to": resit.show(found.receiver) if found.receiver else None,

@@ -49,3 +49,5 @@ aba_prefixes: ["00-12", "21-32", "61-72", "80"]
 aba_districts: [Boston, New York, Philadelphia, Cleveland, Richmond, Atlanta, Chicago, St. Louis, Minneapolis, Kansas City, Dallas, San Francisco]
 aba_words: '\b(?:routing|aba|rtn|transit number)\b'
 iban_words: '\biban\b'
+# The community BIN list (source `bin-list` in config/sumber.yaml) is searched in pieces: an upper bound for its size, the size of a piece, pieces read at once.
+bin_list: {name: bin-list-data, file_bytes_most: 40000000, piece_bytes: 4096, pieces_at_once: 8}

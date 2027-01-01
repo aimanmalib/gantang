@@ -23,6 +23,7 @@ RESOLVER_BEFORE = re.compile(r"(?:using|via|from|through|resolver|@)\s*(?:\w+\s+
                              r"|\b(?:quer(?:y|ied|ying)|ask(?:ed|ing)?|lookup|request|using|via|through|resolver)\b"
                              r"(?:[^.?!]|\.(?=\w)){0,60}\b(?:Cloudflare|Google|Quad9|OpenDNS|resolver)\b[^.?!\w]{0,3}(?:at\s+)?$", re.I)
 EXPECTS = re.compile(r"\b(?:to|contains?|includes?|equals?|matche?s?|is|be|as|with)\b[^?]*$", re.I)
+SETS_SHOWN = 12   # records of all parties together that are still written out when the parties differ
 ARTICLE = {"A": "an A", "AAAA": "an AAAA", "MX": "an MX", "NS": "an NS", "SOA": "an SOA", "SRV": "an SRV"}
 
 
@@ -130,7 +131,9 @@ def describe(name, kind, own, public, reason, signed):
     if differs:
         notes.append("The parties disagree: " + ", ".join(f"{v.who} returns {len(v.records)} record(s)" for v in views) + ".")
     elif len(sets) > 1:
-        notes.append("Each party returned a different set, which is normal for names that rotate or answer by region.")
+        told = dict.fromkeys(f"{v.who} {', '.join(v.records)}" + (f" (TTL {v.ttl} s)" if v.ttl is not None else "") for v in views if v.records)
+        notes.append("Each party returned a different set, which is normal for names that rotate or answer by region"
+                     + (f": {'; '.join(told)}." if sum(len(v.records) for v in views) <= SETS_SHOWN else "."))
     whose = f"The authoritative server{'s' if len(own) > 1 else ''} {' and '.join(v.who for v in own)}" if own else ""
     if own and not differs and not failed and len(sets) <= 1:
         notes.append(f"{whose} and the resolvers {' and '.join(v.who for v in public)} agree." if public else f"{whose} answered; the public resolvers did not.")
@@ -213,7 +216,7 @@ async def answer(ask, client):
         old = (client.now() - past.moment).days > settings["recent_days"]
         head = "" if old else head
         if old:
-            notes.insert(0, f"These are the records of now, read on {client.now():%-d %B %Y}; those of {day} cannot be read.")
+            notes.append(f"Read on {client.now():%-d %B %Y}; DNS keeps no history, so those of {day} cannot be read.")
             rules.append("partial")
         else:
             sentences[-1] += f", as read on {client.now():%-d %B %Y}"

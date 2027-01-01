@@ -26,7 +26,13 @@ async def record(client, doi):
     return rows[0] if rows else None, held
 
 
-def told(doi, title, before, paper):
+def published_in(question, doi, paper):
+    """The journal of the work when the question names it ("published Science paper"), or None."""
+    rest = question.replace(doi, " ")
+    return paper.venue if paper.venue and re.search(rf"(?<![\w-]){re.escape(paper.venue)}(?![\w-])", rest, 0 if " " not in paper.venue else re.I) else None
+
+
+def told(doi, title, before, paper, question=""):
     """(genuine or None, sentence)."""
     if paper is None:
         return None, (f"Not confirmed: Crossref holds no work with the DOI {doi}. It may be invented, or registered with another agency (DataCite); open "
@@ -34,6 +40,8 @@ def told(doi, title, before, paper):
     who = f"{paper.first_author} and others" if len(paper.authors) > 1 else paper.first_author
     where = ", ".join(part for part in (paper.venue, paper.year) if part)
     is_ = f"“{paper.title}”{f' by {who}' if who else ''}{f' ({where})' if where else ''}"
+    if not title and (journal := published_in(question, doi, paper)):
+        return True, f"Yes, likely authentic: the DOI {doi} is registered at Crossref for {is_}, and the question names the same journal, {journal}."
     if not title:
         return None, f"The DOI {doi} exists: it belongs to {is_}. The question gives no title to compare with it."
     likeness = SequenceMatcher(None, makalah.title_key(title), makalah.title_key(paper.title), autojunk=False).ratio()

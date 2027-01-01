@@ -792,10 +792,40 @@ servis:
         eu: European Union
         euro zone: Euro area
         eurozone: Euro area
+      eurostat_areas:        # code at the World Bank -> code at Eurostat, whose monthly HICP is read when a month is named
+        EMU: {geo: EA, name: euro area}
+        EUU: {geo: EU27_2020, name: EU}
+        AUT: {geo: AT, name: Austria}
+        BEL: {geo: BE, name: Belgium}
+        BGR: {geo: BG, name: Bulgaria}
+        HRV: {geo: HR, name: Croatia}
+        CYP: {geo: CY, name: Cyprus}
+        CZE: {geo: CZ, name: Czechia}
+        DNK: {geo: DK, name: Denmark}
+        EST: {geo: EE, name: Estonia}
+        FIN: {geo: FI, name: Finland}
+        FRA: {geo: FR, name: France}
+        DEU: {geo: DE, name: Germany}
+        GRC: {geo: EL, name: Greece}
+        HUN: {geo: HU, name: Hungary}
+        IRL: {geo: IE, name: Ireland}
+        ITA: {geo: IT, name: Italy}
+        LVA: {geo: LV, name: Latvia}
+        LTU: {geo: LT, name: Lithuania}
+        LUX: {geo: LU, name: Luxembourg}
+        MLT: {geo: MT, name: Malta}
+        NLD: {geo: NL, name: Netherlands}
+        POL: {geo: PL, name: Poland}
+        PRT: {geo: PT, name: Portugal}
+        ROU: {geo: RO, name: Romania}
+        SVK: {geo: SK, name: Slovakia}
+        SVN: {geo: SI, name: Slovenia}
+        ESP: {geo: ES, name: Spain}
+        SWE: {geo: SE, name: Sweden}
       not_held: [Taiwan, Scotland, Wales, Northern Ireland, England, Western Sahara, Vatican City, Jersey, Guernsey]   # places without an entry in the World Bank's list; the country they lie in or claim is not given instead
       with_the: [United States, United Kingdom, Philippines, Netherlands, Euro area, European Union, Maldives, Seychelles, Solomon Islands, Marshall Islands, Comoros, United Arab Emirates, Central African Republic, Dominican Republic, Kyrgyz Republic, Slovak Republic, Russian Federation, Syrian Arab Republic, Lao PDR]
     compute: "the World Bank's value of an indicator for a country and year, or the newest year with a value, with the date of the release; a missing year stays missing"
-    sources: "World Bank Indicators API; US Bureau of Labor Statistics public data; US Treasury Debt to the Penny"
+    sources: "World Bank Indicators API; US Bureau of Labor Statistics public data; US Treasury Debt to the Penny; Eurostat HICP"
   - name: reserve-ratio
     module: reserve_ratio
     slug: gantang-reserve-ratio
@@ -934,6 +964,7 @@ servis:
     options:
       real_time_words: '\b(?:real[- ]?time|rt|rtm|spot|5[- ]?minute|five[- ]?minute|realtime|interval lmp)\b'
       day_ahead_words: '\b(?:day[- ]?ahead|dam|da|ifm)\b'
+      unread_markets: '\b(?:ERCOT|PJM|MISO|ISO-?NE|ISO New England|SPP|AESO|IESO|AEMO|(?i:southwest power pool|midcontinent iso|alberta|ontario|texas))\b'
       markets:   # words that name the market; without one, a zone's own name decides
         nyiso: {time: America/New_York, words: '\b(?:nyiso|new york iso)\b'}
         caiso: {time: America/Los_Angeles, words: '\b(?:caiso|california)\b|[NSZ]P[- ]?(?:15|26)\b|\b(?:TH|DLAP|SLAP|PGAE|SCE|SDGE)_'}
@@ -976,7 +1007,7 @@ servis:
         N.Y.C.: [NYC, New York City, Zone J, Manhattan]
         LONGIL: [Long Island, Zone K]
     compute: "NYISO zonal LBMP, CAISO LMP of a hub or node, or the day-ahead price of 19 European areas: for the hour (or quarter hour) containing the time asked, the mean of the hours named, or the cheapest hours in a row; real-time for the dispatch interval; LMP = energy + congestion + loss when the question gives the parts"
-    sources: "NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices); SMARD of the German Bundesnetzagentur (day-ahead prices of 14 European areas)"
+    sources: "NYISO day-ahead and real-time zonal LBMP files; CAISO OASIS PRC_LMP and PRC_INTVL_LMP; Elering dashboard API (Nord Pool day-ahead prices); SMARD of the German Bundesnetzagentur (day-ahead prices of 14 European areas); Elexon BMRS system prices"
   - name: filing-watch
     module: filing_watch
     slug: gantang-filing-watch
@@ -1079,7 +1110,7 @@ servis:
     later: []
     asks_opposite: [invalid, fake, 'fraud\w*', stolen, 'not', '\w+n''t']
     compute: "card number: Luhn check and a length its network publishes; BIN: inside a published IIN range (longest prefix wins); IBAN: registry length and ISO 7064 mod 97-10; ABA routing number: 3-7-1 checksum and an assigned routing symbol"
-    sources: "figures in the question; published IIN ranges and the SWIFT IBAN Registry lengths (config/bayaran.yaml)"
+    sources: "figures in the question; published IIN ranges and the SWIFT IBAN Registry lengths (config/bayaran.yaml); the community list bin-list-data"
   - name: sla-math
     module: sla_math
     slug: gantang-sla-math

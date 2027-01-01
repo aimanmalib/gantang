@@ -7,7 +7,7 @@ import re
 from functools import partial
 from zoneinfo import ZoneInfo
 
-from teras import lalu, pasaran, pasarzon, pecahanlmp
+from teras import hargagb, lalu, pasaran, pasarzon, pecahanlmp
 from teras.ambang import decided
 from teras.balasan import missing, reply
 
@@ -19,6 +19,7 @@ METHOD = (
     "southern Sweden and Switzerland: the day-ahead price that the German Bundesnetzagentur publishes on SMARD, by the hour (the mean of its quarters) or the quarter hour "
     "when that is asked. For the European areas also the mean over the hours named, the cheapest or dearest hours in a row, and the day's average. Day-ahead: the hour, or in "
     "the Nord Pool areas since October 2025 the quarter hour, that contains the time asked. "
+    "Great Britain: the system price of a settlement period, from Elexon. "
     "Real-time: the dispatch interval that contains it. A time without a zone is read as market time. "
     "Energy + congestion + loss given in the question are added without reading a market."
 )
@@ -140,6 +141,14 @@ async def priced(ask, client):
     text = " ".join(part for part in (ask.get("node_or_zone"), ask.get("interval_start"), ask.question) if part)
     if found := added(ask.question):
         return found
+    if found := await hargagb.read(client, ask.get("node_or_zone"), ask.get("interval_start"), ask.question, METHOD):
+        return found
+    whole = f"{ask.get('node_or_zone')} {ask.question}"
+    other = re.search(rule["unread_markets"], whole)
+    if other and not any(re.search(entry["words"], whole, re.I) for entry in rule["markets"].values()):   # a northern hub of Texas is not the zone NORTH of New York
+        return reply(f"Cannot tell: prices of {other[0]} are not read here, so no figure is given.", verdict="insufficient_input", method=METHOD, confidence="none",
+                     fields=dict.fromkeys(("lmp_usd_per_mwh", "node_or_zone", "market", "interval_start", "currency")),
+                     missing=["a market this service reads"], limitations=[UNREAD])
     market, zone = market_of(ask.get("node_or_zone"), ask.question, rule)
     if zone is None:
         names = {"nyiso": list(rule["zones"]), "caiso": list(rule["caiso_nodes"]), "elering": ["Estonia", "Latvia", "Lithuania", "Finland"],

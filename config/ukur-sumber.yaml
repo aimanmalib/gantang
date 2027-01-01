@@ -249,6 +249,22 @@ probes:
     source: bls
     path: /LNS14000000
     expect: REQUEST_SUCCEEDED
+  bls-key:
+    source: bls-key
+    path: LNS14000000
+    expect: REQUEST_SUCCEEDED
+  eurostat-hicp:
+    source: eurostat-hicp
+    query: geo=EA&coicop18=TOTAL&unit=RCH_A&time=2025-12
+    expect: RCH_A
+  elexon-system-price:
+    source: elexon-system-price
+    path: /2026-03-26/4
+    query: format=json
+    expect: systemSellPrice
+  bin-list:
+    source: bin-list
+    expect: CountryName
   treasury-debt:
     source: treasury-debt
     query: sort=-record_date&page%5Bsize%5D=1

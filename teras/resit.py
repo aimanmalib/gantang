@@ -34,6 +34,7 @@ class Found:
     gas_limit: int | None = None
     gas_price: int | None = None      # wei
     l1_fee: Decimal | None = None     # part of `fee`: what a rollup pays for its data on Ethereum
+    burned: Decimal | None = None     # base fee x gas used: what the chain destroys of the fee
     nonce: int | None = None
     moves: list = field(default_factory=list)
     created: str | None = None
@@ -93,11 +94,13 @@ async def look(client, chain, tx_hash, most):
     number, good = int(sent["blockNumber"], 16), receipt.get("status") != "0x0"
     price, data = int(receipt.get("effectiveGasPrice") or sent["gasPrice"], 16), int(receipt.get("l1Fee") or "0x0", 16)
     fee = int(receipt["gasUsed"], 16) * price + data
+    base = (block or {}).get("baseFeePerGas")
     moves, left = await token_moves(client, chain, receipt.get("logs"), most) if receipt.get("logs") else ([], 0)
     if value and good:
         moves.insert(0, Move(native, value, parties["sender"], parties["receiver"]))
     return Found(chain, "confirmed" if good else "reverted", evidence=reading.evidence(block=number), block=number, confirmations=max(head - number + 1, 1),
                  when=dt.datetime.fromtimestamp(int(block["timestamp"], 16), dt.UTC) if block else None, fee=Decimal(fee).scaleb(-18), moves=moves,
+                 burned=Decimal(int(base, 16) * int(receipt["gasUsed"], 16)).scaleb(-18) if base else None,
                  gas=int(receipt["gasUsed"], 16), gas_price=price, l1_fee=Decimal(data).scaleb(-18) if data else None,
                  gas_limit=int(sent["gas"], 16) if sent.get("gas") else None, nonce=int(sent["nonce"], 16) if sent.get("nonce") else None,
                  created=(receipt.get("contractAddress") or None), more_tokens=left, status_known="status" in receipt, **parties)

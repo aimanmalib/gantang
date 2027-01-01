@@ -1317,3 +1317,10 @@
   Five questions about a ship's log were answered by looking the ship up. D110 had said that the highest entry of a log is read; it is not, and the sentence is gone. These faults stay in the services and are listed under the limits.
 - The node was read again at 09:40 UTC: 58 registrations, 54 active, 36 pairs approved, as before. The monitor counts 1,664 of 1,665 rounds up.
 - The newest epoch with scores, 325, has a mean of 0.38 over 42 pairs, and 324 has 0.38 over 41. No lift is shown.
+
+## 1 January 2027: causes of node scores near zero (decision D113)
+
+- The low scores of epochs 313 to 326 in seven services were read beside the replies. Six services changed; `threat-ip` did not, because its two low scores of the newest epochs were low for the whole field.
+- Three new sources, each with its licence in `docs/SOURCES.md`: Eurostat (monthly HICP), Elexon (British system price) and a community list of card BINs, which is searched in pieces of 4 KB instead of being loaded.
+- A BIN search was checked against the whole list: 14 listed and 4 unlisted numbers, all right, 0.4 s each.
+- `ujian/test_soalan_nod_21.py` has 232 tests; 25 faults put into copies are all red. Off the host the gate passed with 9,724 tests.

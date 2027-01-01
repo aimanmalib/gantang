@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import arah, bentukekonomi, ekonomi, statistikas, tempatdalam
+from teras import arah, bentukekonomi, ekonomi, hargahicp, statistikas, tempatdalam
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import limits
@@ -14,7 +14,8 @@ METHOD = (
     "Bank code or a listed name; the series is read from the World Bank Indicators API. Without a year the newest year that has a value is reported. "
     "rate_pct is the World Bank's figure as published, in percent; a level, such as GDP in US dollars or a population, stands in value with its unit. Two "
     "countries or two years are read one by one and compared. A month of a US series comes from the "
-    "Bureau of Labor Statistics, and the US public debt from the Treasury's Debt to the Penny. Nothing is estimated or filled in."
+    "Bureau of Labor Statistics, the US public debt from the Treasury's Debt to the Penny, "
+    "and a month of inflation in the euro area or an EU country from Eurostat (HICP). Nothing is estimated or filled in."
 )
 WHY_DISTINCT = "Reports the year and release date with the figure, names the World Bank code and its estimate method, and never fills in a missing year."
 EXAMPLE = "What was the unemployment rate in Malaysia in 2023?"
@@ -180,7 +181,8 @@ async def answer(ask, client):
     if bentukekonomi.dollars_of_debt(whole):
         return not_read("the US public debt for the time or in the form asked", "The Treasury's count is read for one day, month or quarter that is over; the yearly series "
                         "is a share of GDP and is not given in its place.")
-    return of_the_year(await yearly(ask, client, rule, whole), bentukekonomi.one_month(ask.question), silent)
+    body = await hargahicp.monthly(client, ask.question, await yearly(ask, client, rule, whole), rule["eurostat_areas"], METHOD)
+    return body if "series" in body else of_the_year(body, bentukekonomi.one_month(ask.question), silent)
 
 
 async def yearly(ask, client, rule, whole):
@@ -200,9 +202,7 @@ async def yearly(ask, client, rule, whole):
     if outside and (not country or outside in rule["not_held"]):
         return reply(
             f"Cannot tell: the World Bank's country list has no entry for {outside}, so it publishes no {label} for it. No figure is given.",
-            verdict="insufficient_input",
-            method=METHOD,
-            confidence="partial",
+            verdict="insufficient_input", method=METHOD, confidence="partial",
             fields={"rate_pct": None},
             missing=["a country the World Bank lists"],
             indicator=code,

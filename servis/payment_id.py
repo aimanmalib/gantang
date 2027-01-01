@@ -1,16 +1,17 @@
 """Is a payment identifier well formed: a card number (Luhn and length), a BIN (published network ranges), an IBAN (mod 97) or an ABA routing number."""
 import re
 
-from teras import arah, bayaran
+from teras import arah, bayaran, daftarbin
 from teras.balasan import missing, reply
 from teras.tetapan import limits
 
 VERSION = "1.1.0"
-METHOD = ("Arithmetic on the identifier, nothing looked up: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network "
+METHOD = ("Arithmetic on the identifier: a card number must pass the Luhn check (ISO/IEC 7812-1) and have a length its network "
           "publishes; a BIN (first 6 to 8 digits) must fall in a network's published IIN range, the longest matching prefix deciding; an IBAN must have "
           "its country's length in the SWIFT IBAN Registry and leave 1 under ISO 7064 mod 97-10; an ABA routing number must pass the 3-7-1 checksum and "
           "start with a Federal Reserve routing symbol. For an IBAN the mod 97 remainder, the check digits it needs and the bank code inside it are given. "
-          "Several identifiers in one question are each tested. Ranges and lengths are in config/bayaran.yaml.")
+          "The issuer, country and kind of a card are read from the community list bin-list-data when asked, or from a list in the "
+          "question. Several identifiers in one question are each tested. Ranges and lengths are in config/bayaran.yaml.")
 WHY_DISTINCT = "Checks card numbers, BINs, IBANs and routing numbers with the published checksums and ranges, says which check failed, and masks card numbers."
 EXAMPLE = "Is BIN 457173 a valid card prefix, and which network is it?"
 IBAN = re.compile(r"(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]){10,32}(?![A-Za-z0-9])")
@@ -112,15 +113,22 @@ def aba_reply(digits):
                  limitations=[LIMIT, "The bank that holds the routing number is not looked up."])
 
 
-def faced(body, question):
+LISTED = ("bank", "prepaid", "country")   # what a BIN list tells
+
+
+def faced(body, question, listed=False):
     """The reply turned to the question: what cannot be read from a number is said first, and the check never stands as a yes to it."""
     asked = [what for what, words in UNREAD.items() if words.search(question)]
     if body.get("verdict") not in ("valid", "invalid"):
         return body
     if body.get("issuing_country"):   # an IBAN and a routing number name their country
         asked = [what for what in asked if "country" not in what]
+    if listed:
+        asked = [what for what in asked if not any(word in what for word in LISTED)]
     if not asked:
         return body
+    if listed:
+        return body | {"answer": f"{body['answer']} Cannot tell {' or '.join(asked)}."}
     cannot = f"Cannot tell {' or '.join(asked)}: only the number itself is checked, no register of banks or cards is read."
     text = f"{body['answer']} {cannot}" if CHECKED.search(question) or body["kind"] == "ABA routing number" else f"{cannot} {arah.plain_lead(body['answer'])}"
     return body | {"answer": text, "confidence": limits()["confidence"]["partial"], "confidence_rule": "partial"}
@@ -185,6 +193,28 @@ def in_test_mode(question):
                    "limitations": ["A test card works in Stripe's test mode only; the outcome is the one Stripe's documentation lists, no charge was made.", LIMIT]}
 
 
+WHOSE = re.compile(r"\b(?:issu\w+|banks?|countr\w+|card type|type of card|wh(?:at|ich) cards?|belongs?|debit|credit|pre-?paid|look ?up|details|identify|whose)\b", re.I)
+
+
+async def with_issuer(client, body, ask):
+    """The reply with what a BIN list says of the card, when the question asks for it: the list that the question brings, else the community list."""
+    digits = plain(ask.get("bin")) if body.get("kind") == "BIN" else ""
+    found = digits or next((plain(m.group()) for m in (CARD if body.get("kind") == "card number" else BIN_TEXT).finditer(ask.question)), "")
+    digits = plain(re.search(r"\d[\d ]*", found)[0]) if re.search(r"\d", found) else ""
+    if body.get("kind") not in ("BIN", "card number") or len(digits) < 6 or not WHOSE.search(ask.question):
+        return body, False
+    row, reading = await daftarbin.find(client, digits, ask.question, bayaran.settings()["bin_list"])
+    if row is None:
+        return body, False
+    source = "the list in the question" if row.given else f"{bayaran.settings()['bin_list']['name']}, a community list"
+    told = f"BIN {row.number} is {row.told()}, by {source}."
+    text = f"{told} {arah.plain_lead(body['answer'])}" if body["kind"] == "BIN" else f"{body['answer']} {told}"
+    return body | {"answer": text, "issuing_bank": row.issuer or None, "issuing_country": row.code or row.country or None, "card_type": row.kind.lower() or None,
+                   "card_level": row.level or None, "brand_listed": row.brand or None, "confidence": limits()["confidence"]["single"], "confidence_rule": "single",
+                   "evidence": [*body.get("evidence", []), *([reading.evidence(bin=row.number)] if reading else [])],
+                   "limitations": [LIMIT, "No official open register of BINs exists: a list names the issuer as somebody reported it, and it can be out of date."]}, True
+
+
 async def answer(ask, client):
     if tested := in_test_mode(ask.question):
         return tested
@@ -192,13 +222,14 @@ async def answer(ask, client):
     if first.get("verdict") not in ("valid", "invalid"):
         return first
     bodies = [detailed(on_network(body, ask.question), ask.question) for body in (first, *others(ask.question, first))]
+    bodies[0], listed = await with_issuer(client, bodies[0], ask)
     if len(bodies) == 1:
-        return faced(bodies[0], ask.question)
+        return faced(bodies[0], ask.question, listed)
     bodies.sort(key=lambda body: body["kind"] != "BIN")   # the BIN is what the intent asks for
     valid = all(body["valid"] for body in bodies)
     whole = bodies[0] | {"answer": " ".join(body["answer"] for body in bodies), "valid": valid, "verdict": "valid" if valid else "invalid",
                          "identifiers": [{key: body[key] for key in ("kind", "network", "valid", "checks") if key in body} for body in bodies]}
-    asked = [what for what, words in UNREAD.items() if words.search(ask.question)]
+    asked = [what for what, words in UNREAD.items() if words.search(ask.question) and not (listed and any(word in what for word in LISTED))]
     if not asked:
         return whole
     cannot = f" Cannot tell {' or '.join(asked)}: only the numbers themselves are checked, no register of banks or cards is read."

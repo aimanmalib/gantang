@@ -6,7 +6,7 @@ import re
 
 import httpx
 
-from teras import kodmac, meterai, patahbaris, petikdoi, petunjuk, sirisijil, tarikbalik, tarikh
+from teras import duasalinan, kodmac, meterai, patahbaris, petikdoi, petunjuk, sirisijil, tarikbalik, tarikh
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.pagar import Blocked
@@ -16,7 +16,9 @@ VERSION = "1.2.0"
 METHOD = ("Hashes are recomputed over the exact bytes of the quoted text or of the linked file and compared with the claimed ones. Signatures are checked with the public key "
           "given (RSA, ECDSA, Ed25519, or a signed token), an HMAC with the shared key, and each certificate with the one that issued it, its dates and the Mozilla root "
           "store; a revocation the question reports is set beside the "
-          "date of signing. Line breaks that were lost on the way are put back when that makes the hash or signature fit. One failed check = not authentic. With nothing to "
+          "date of signing. Line breaks that were lost on the way are put back when that makes the hash or signature fit. "
+          "One failed check = not authentic; when a second copy in the question holds the hash, the words that differ are named. "
+          "With nothing to "
           "compute, the findings the question reports are weighed and named.")
 WHY_DISTINCT = "Recomputes the hash or signature and shows the value, so the verdict can be repeated with openssl; it says inconclusive when there is nothing to compute."
 EXAMPLE = 'Is the document "hello" authentic? Its SHA-256 is 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
@@ -165,10 +167,10 @@ def reported(text, rule):
             [meterai.Check("reported finding", s.good, s.text) for s in signs])
 
 
-async def of_citation(client, doi, title, before):
+async def of_citation(client, question, doi, title, before):
     """The reply for a citation with a DOI: the registration agency's record decides."""
     paper, held = await petikdoi.record(client, doi)
-    genuine, told = petikdoi.told(doi, title, before, paper)
+    genuine, told = petikdoi.told(doi, title, before, paper, question)
     return reply(told, method=METHOD, confidence="partial" if genuine is None else "single", evidence=[held.evidence()],
                  fields={"document": doi, "authentic": genuine, "verdict": {True: "Likely authentic", False: "Likely "
                      r"forged", None: "Inconclusive"}[genuine]}, checks=[], certificates=[],
@@ -184,7 +186,7 @@ async def answer(ask, client):
     if (held := kodmac.read(question)) and (told := from_mac(ask, held)):
         return told
     if (cited := petikdoi.read(text)) and not meterai.HEX.search(meterai.PEM.sub(" ", text).replace(cited[0], " ")) and not meterai.JWS.search(text):
-        return await of_citation(client, *cited)
+        return await of_citation(client, text, *cited)
     found, evidence, checks, notes = meterai.pems(text), [], [], []
     key, content, link = meterai.public_key(found, text), meterai.content_of(text), LINK.search(meterai.PEM.sub(" ", text))
     if content is None and not link:
@@ -229,6 +231,8 @@ async def answer(ask, client):
             rest = "; ".join(c.detail.rstrip(".") for c in checks if c.what not in ("revocation", "signature"))
             answer_text = (f"No, do not rely on {subject}: {next(c.detail for c in checks if c.what == 'revocation')}. The signature itself does verify with the key given, "
                            f"but whoever took the key could have made it. Also checked: {rest}.")
+        if authentic is False and (other := await asyncio.to_thread(duasalinan.compared, text, content, claimed, ask.options["breaks_most"]["hash"])):
+            answer_text += f" {other}"
     elif data is not None:
         digest = hashlib.sha256(data).hexdigest()
         wanted = next((kind for kind, title in meterai.TITLES.items() if re.search(rf"\bwhat\b[^?]{{0,60}}\b{title.replace('-', '[- ]?')}\b", question, re.I)), None)

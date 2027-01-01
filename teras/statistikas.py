@@ -3,9 +3,11 @@ import calendar
 import datetime as dt
 import re
 from decimal import Decimal
+from pathlib import Path
 from typing import NamedTuple
 
 from teras.tempatdalam import place_in
+from teras.tetapan import sources
 
 MONTHS = {name.lower(): number for names in (calendar.month_name, calendar.month_abbr) for number, name in enumerate(names) if name} | {"sept": 9}
 NAMES = "|".join(sorted(MONTHS, key=len, reverse=True))
@@ -84,15 +86,33 @@ async def debt(client, text, today):
                 float(total), "US dollars", {"series": "Debt to the Penny", "as_of": on.isoformat()}, "single"), held
 
 
+def key_held():
+    """The key of the Bureau's API from the file named in the settings, or None. It is read at every call and written nowhere."""
+    try:
+        return Path(sources()["bls"]["key_file"]).read_text(encoding="utf-8").strip() or None
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+async def asked_of(client, entry, start=None, end=None):
+    """One reading of a series: with a key from version 2 of the API, the key in the body and never in the address; else from version 1."""
+    if key := key_held():
+        year = client.now().year
+        return await client.fetch("bls-key", payload={"seriesid": [entry["id"]], "startyear": str(start or year - 3), "endyear": str(end or year), "registrationkey": key})
+    if start is None:
+        return await client.fetch("bls", path=f"/{entry['id']}")
+    return await client.fetch("bls", path="/", payload={"seriesid": [entry["id"]], "startyear": str(start), "endyear": str(end)})
+
+
 async def rows_of(client, entry, need, today):
     """({(year, month): value}, reading) of a series that reaches back to `need`. The plain reading holds about three years; older months are asked ten fixed years at a
     time, so that many questions share one of the 25 readings a day."""
     for recent in (True, False) if not need or need[0] >= today.year - 3 else (False,):
         if recent:
-            held = await client.fetch("bls", path=f"/{entry['id']}")
+            held = await asked_of(client, entry)
         else:
             start = 2000 + (need[0] - 2000) // 9 * 9
-            held = await client.fetch("bls", path="/", payload={"seriesid": [entry["id"]], "startyear": str(start), "endyear": str(min(start + 9, today.year))})
+            held = await asked_of(client, entry, start, min(start + 9, today.year))
         rows = {(int(row["year"]), int(row["period"][1:])): row["value"] for series in (held.json().get("Results") or {}).get("series", [])
                 for row in series["data"] if re.fullmatch(r"M(?:0[1-9]|1[0-2])", row["period"]) and re.fullmatch(r"-?[\d.]+", row["value"])}
         if rows and (not need or need >= min(rows)):

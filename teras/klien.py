@@ -79,6 +79,7 @@ class Client:
         self._locks = {}
         self._last = {}
         self._refused = {}
+        self._used = {}
 
     def now(self):
         return dt.datetime.now(dt.UTC)
@@ -109,6 +110,15 @@ class Client:
         """Wait between two requests to a source that takes only one in `gap_s` seconds."""
         if seconds > 0:
             await asyncio.sleep(seconds)
+
+    def _count(self, source, entry):
+        """A source with `per_day` is not asked more often than that between two midnights UTC."""
+        if "per_day" in entry:
+            day, used = self._used.get(source, (None, 0))
+            used = used + 1 if day == self.now().date() else 1
+            if used > entry["per_day"]:
+                raise SourceDown(f"{entry['label']} did not answer")
+            self._used[source] = (self.now().date(), used)
 
     async def _once(self, key, seconds, read):
         """One reading per key while it is fresh; callers that arrive together share it."""
@@ -157,6 +167,7 @@ class Client:
         async def ask():
             if time.monotonic() < self._refused.get(source, 0):
                 raise SourceDown(f"{entry['label']} did not answer")
+            self._count(source, entry)
             for base in [entry["url"], *entry.get("fallback", [])]:
                 try:
                     status, content = await self._http("GET" if body is None else "POST", base + query, sent, body)

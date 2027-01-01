@@ -196,9 +196,30 @@ sources:
   bls:
     label: US Bureau of Labor Statistics, Public Data API
     url: https://api.bls.gov/publicAPI/v1/timeseries/data
-    cache_s: 43200     # 25 requests a day without a key; a series changes once a month
+    cache_s: 43200     # a series changes once a month
+    per_day: 25        # what the Bureau allows an address without a key
+    key_file: /data/bls-key   # read at every call; when it holds a key, `bls-key` is asked instead
     must_hold: REQUEST_SUCCEEDED   # over the quota it answers with status 200 and REQUEST_NOT_PROCESSED
     rest_s: 1800       # after such a refusal it is left alone for this long
+  bls-key:
+    label: US Bureau of Labor Statistics, Public Data API
+    url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+    cache_s: 43200
+    per_day: 500       # what the Bureau allows a registered key
+    must_hold: REQUEST_SUCCEEDED
+    rest_s: 1800
+  eurostat-hicp:
+    label: Eurostat, HICP monthly data
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr
+    cache_s: 43200
+  elexon-system-price:
+    label: Elexon BMRS, system prices
+    url: https://data.elexon.co.uk/bmrs/api/v1/balancing/settlement/system-prices
+    cache_s: 900
+  bin-list:
+    label: bin-list-data, a community list of card BINs
+    url: https://raw.githubusercontent.com/venelinkochev/bin-list-data/master/bin-list-data.csv
+    cache_s: 86400
   treasury-debt:
     label: US Treasury Fiscal Data, Debt to the Penny
     url: https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny
