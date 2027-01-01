@@ -1358,3 +1358,13 @@
 
 - Two deliberate faults had passed the tests: the burned base fee read with 9 decimals in place of 18, and another unit asked of Eurostat. Two tests in `ujian/test_soalan_nod_21.py` now hold them. One lets `tx-receipt` read a transaction from a made-up node, so the amount, the fee and the burned fee are worked out from raw figures; the other reads the address that `macro-print` sends to Eurostat for a month of inflation.
 - Six faults were put in one at a time, off the host: these two, the amount and the fee with 9 decimals, a month without its zero, and another group of goods. The tests failed for each of the six. No service changed.
+
+## 1 January 2027: last reading of the node before the repository opens
+
+- The node was read at 17:45 UTC with `python -m teras.inventori --final`: 59 registrations, 55 active, 4 refused, none waiting. 53 are claimed. `port-congestion` is active now and has no epoch score yet. The 55 active services hold 59 pairs: 37 approved and 22 inconclusive.
+- Epoch 328 is the second after the release of D113. It scored all eight pairs of D113: `payment-id` 1.00, `threat-ip` 0.99, `tx-receipt` 0.90 and 0.86, `dns-records` 0.77, and 0.50 each for `grid-price`, `document-seal` and `macro-print`.
+  The mean of `tx-receipt` for `ONCHAIN_TX_LOOKUP_GENERAL` over its newest ten epochs is 0.73; it was 0.61 at 09:40 UTC. Three scores of 0.50 left the ten, and 0.92, 0.94 and 0.90 came in; the first of these three is of epoch 326, which began before the release. The means of `grid-price`, `document-seal` and `macro-print` are lower than at 09:40 UTC,
+  and so is that of `token-supply`: 0.63 after 0.69, with 0.17, 0.16 and 0.50 in epochs 326 to 328. The cause was not looked into before this release.
+- The monitor counts 1,759 of 1,760 rounds up (99.94%).
+- Five of the services that D113 changed were checked again at the public address against `d181c3a6fb54`: `dns-records`, `tx-receipt`, `grid-price`, `payment-id` and `document-seal`, 90 of 90 test cases right. The local judge scored the new answers of `dns-records` (12 of 12 with each of two adapters) and `grid-price` (10 of 11).
+  `macro-print` was not checked again, because its timing questions would use up the day's readings at the Bureau of Labor Statistics.

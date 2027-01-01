@@ -1227,91 +1227,6 @@
    ]
   },
   {
-   "service": "dns-records",
-   "judge": "adapter 2863",
-   "adapter_hash": "7abc33bf625d84bf569a9edcb731d0c0f70490ca4770cc8751aa15d36e1a0cda",
-   "answers_sha256": "cfe86e9584ecea42ae3c22a0e8084674f59b3ee76e66ad9f692d521b4315aaf4",
-   "load_s": 5.1,
-   "seconds_per_text": 1.14,
-   "cases": 12,
-   "passed": 12,
-   "good_above_bad": 12,
-   "rows": [
-    {
-     "case": "null-mx",
-     "ours": 5.3539,
-     "good": 5.6485,
-     "bad": -3.7482
-    },
-    {
-     "case": "nameservers",
-     "ours": 4.6109,
-     "good": 5.0356,
-     "bad": 1.4147
-    },
-    {
-     "case": "dmarc",
-     "ours": 4.521,
-     "good": 3.9769,
-     "bad": -2.7714
-    },
-    {
-     "case": "alias",
-     "ours": 4.5921,
-     "good": 2.7289,
-     "bad": -0.8467
-    },
-    {
-     "case": "alias-followed",
-     "ours": 3.1715,
-     "good": 3.9454,
-     "bad": -2.5595
-    },
-    {
-     "case": "reverse",
-     "ours": 5.17,
-     "good": 5.3997,
-     "bad": 0.4642
-    },
-    {
-     "case": "expected-value",
-     "ours": 3.1877,
-     "good": 4.6087,
-     "bad": -1.5284
-    },
-    {
-     "case": "expected-value-wrong",
-     "ours": 4.9464,
-     "good": 5.5768,
-     "bad": -2.89
-    },
-    {
-     "case": "no-such-name",
-     "ours": 5.3265,
-     "good": 5.3595,
-     "bad": -3.3628
-    },
-    {
-     "case": "name-without-type",
-     "ours": 5.1638,
-     "good": 5.4765,
-     "bad": -4.4878
-    },
-    {
-     "case": "dmarc-below-the-name-sent",
-     "ours": 4.6232,
-     "good": 5.5767,
-     "bad": -6.8186
-    },
-    {
-     "case": "spf-among-the-text-records",
-     "ours": 4.1364,
-     "good": 4.9381,
-     "bad": -6.5481
-    }
-   ]
-  },
-  {
    "service": "vessel-position",
    "judge": "adapter 1103",
    "adapter_hash": "66c8a99452db9007bd5f46ecd90591613a42110f1224b6401d3273e94f28d4c9",
@@ -2103,6 +2018,255 @@
      "ours": 4.6421,
      "good": 5.5967,
      "bad": -6.7511
+    }
+   ]
+  },
+  {
+   "service": "grid-price",
+   "judge": "adapter 3285",
+   "adapter_hash": "7115ef08b323072bba824701a5e308b0c269da5da0a1746c7d31373039c4979e",
+   "answers_sha256": "f6e4337a53b5f58ba412821167976c4f16a2d930d1ed7597a5e47dd8342f2056",
+   "load_s": 6.2,
+   "seconds_per_text": 1.27,
+   "cases": 11,
+   "passed": 10,
+   "good_above_bad": 11,
+   "rows": [
+    {
+     "case": "nyc-day-ahead",
+     "ours": 4.7435,
+     "good": 5.21,
+     "bad": -6.3792
+    },
+    {
+     "case": "long-island-utc",
+     "ours": 1.8673,
+     "good": 4.8818,
+     "bad": -6.5515
+    },
+    {
+     "case": "zone-a-real-time-pm",
+     "ours": 0.3656,
+     "good": 5.1378,
+     "bad": -6.4494
+    },
+    {
+     "case": "hudson-valley-rt",
+     "ours": 3.7003,
+     "good": 5.3759,
+     "bad": -6.6271
+    },
+    {
+     "case": "manhattan-spot",
+     "ours": 5.0796,
+     "good": 5.4261,
+     "bad": -6.7014
+    },
+    {
+     "case": "pjm-refused",
+     "ours": 3.4961,
+     "good": 3.5335,
+     "bad": -5.8542
+    },
+    {
+     "case": "caiso-np15",
+     "ours": -2.8007,
+     "good": -0.7433,
+     "bad": -6.014
+    },
+    {
+     "case": "caiso-sp15-words",
+     "ours": 2.037,
+     "good": 5.2009,
+     "bad": -6.1503
+    },
+    {
+     "case": "nyiso-archive",
+     "ours": 5.2769,
+     "good": 5.2913,
+     "bad": -6.4337
+    },
+    {
+     "case": "estonia-quarter-hour",
+     "ours": -2.699,
+     "good": 4.7115,
+     "bad": -5.878
+    },
+    {
+     "case": "caiso-hour-ending-with-parts",
+     "ours": 1.3922,
+     "good": 4.7948,
+     "bad": -5.1389
+    }
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "adapter 2863",
+   "adapter_hash": "7abc33bf625d84bf569a9edcb731d0c0f70490ca4770cc8751aa15d36e1a0cda",
+   "answers_sha256": "d14b8cf577be392fc8dbacee9c9a69ee51776927e91f6a30f335e7b4485d8a52",
+   "load_s": 5.9,
+   "seconds_per_text": 1.23,
+   "cases": 12,
+   "passed": 12,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "null-mx",
+     "ours": 5.3539,
+     "good": 5.6485,
+     "bad": -3.7482
+    },
+    {
+     "case": "nameservers",
+     "ours": 4.6109,
+     "good": 5.0356,
+     "bad": 1.4147
+    },
+    {
+     "case": "dmarc",
+     "ours": 4.521,
+     "good": 3.9769,
+     "bad": -2.7714
+    },
+    {
+     "case": "alias",
+     "ours": 4.5921,
+     "good": 2.7289,
+     "bad": -0.8467
+    },
+    {
+     "case": "alias-followed",
+     "ours": 4.6658,
+     "good": 3.9454,
+     "bad": -2.5595
+    },
+    {
+     "case": "reverse",
+     "ours": 5.17,
+     "good": 5.3997,
+     "bad": 0.4642
+    },
+    {
+     "case": "expected-value",
+     "ours": 3.1877,
+     "good": 4.6087,
+     "bad": -1.5284
+    },
+    {
+     "case": "expected-value-wrong",
+     "ours": 4.9464,
+     "good": 5.5768,
+     "bad": -2.89
+    },
+    {
+     "case": "no-such-name",
+     "ours": 5.3265,
+     "good": 5.3595,
+     "bad": -3.3628
+    },
+    {
+     "case": "name-without-type",
+     "ours": 5.1638,
+     "good": 5.4765,
+     "bad": -4.4878
+    },
+    {
+     "case": "dmarc-below-the-name-sent",
+     "ours": 4.6232,
+     "good": 5.5767,
+     "bad": -6.8186
+    },
+    {
+     "case": "spf-among-the-text-records",
+     "ours": 4.1364,
+     "good": 4.9381,
+     "bad": -6.5481
+    }
+   ]
+  },
+  {
+   "service": "dns-records",
+   "judge": "adapter 3337",
+   "adapter_hash": "625d7a8febd4a5db974198c90234a61f145c65e9be1997c8bc4ea4e597444ae4",
+   "answers_sha256": "d14b8cf577be392fc8dbacee9c9a69ee51776927e91f6a30f335e7b4485d8a52",
+   "load_s": 4.4,
+   "seconds_per_text": 1.2,
+   "cases": 12,
+   "passed": 12,
+   "good_above_bad": 12,
+   "rows": [
+    {
+     "case": "null-mx",
+     "ours": 4.5181,
+     "good": 5.226,
+     "bad": -3.6434
+    },
+    {
+     "case": "nameservers",
+     "ours": 3.4247,
+     "good": 4.2767,
+     "bad": 0.5735
+    },
+    {
+     "case": "dmarc",
+     "ours": 3.7747,
+     "good": 3.7077,
+     "bad": -2.6027
+    },
+    {
+     "case": "alias",
+     "ours": 3.312,
+     "good": 0.885,
+     "bad": -1.1176
+    },
+    {
+     "case": "alias-followed",
+     "ours": 3.3838,
+     "good": 3.3239,
+     "bad": -1.7909
+    },
+    {
+     "case": "reverse",
+     "ours": 4.5048,
+     "good": 4.4325,
+     "bad": -0.6732
+    },
+    {
+     "case": "expected-value",
+     "ours": 2.4712,
+     "good": 3.6586,
+     "bad": -2.2078
+    },
+    {
+     "case": "expected-value-wrong",
+     "ours": 4.3173,
+     "good": 4.9461,
+     "bad": -3.2785
+    },
+    {
+     "case": "no-such-name",
+     "ours": 4.7563,
+     "good": 4.9487,
+     "bad": -2.3971
+    },
+    {
+     "case": "name-without-type",
+     "ours": 4.4719,
+     "good": 5.1466,
+     "bad": -4.2473
+    },
+    {
+     "case": "dmarc-below-the-name-sent",
+     "ours": 3.846,
+     "good": 5.2731,
+     "bad": -6.5095
+    },
+    {
+     "case": "spf-among-the-text-records",
+     "ours": 3.0125,
+     "good": 4.4784,
+     "bad": -6.3749
     }
    ]
   }

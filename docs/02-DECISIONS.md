@@ -1500,7 +1500,8 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **Tested.** `ujian/test_soalan_nod_21.py` has 232 tests with names and figures of our own. 25 faults were put into copies, one at a time, and all are red. Off the host the gate passed with 9,724 tests.
   24 own questions were asked at the public address in three rounds on 1 January 2027, after the release: the 24 replies were as meant, and only the addresses of a name that rotates changed between rounds.
 - **Limit.** A community list of BINs can be out of date, and two such lists name different issuers for 411111. British prices are read for one settlement period, not for a day. Epoch 327 is the first to score this release, with one question for a pair:
-  `payment-id` 1.00, `dns-records` 0.99, `tx-receipt` 0.94 and 0.83, `macro-print` 0.50, `threat-ip` 0.00. At 15:04 UTC on 1 January 2027 it had no score for `grid-price` and `document-seal`. That is too few questions to show a lift.
+  `payment-id` 1.00, `dns-records` 0.99, `tx-receipt` 0.94 and 0.83, `macro-print` 0.50, `threat-ip` 0.00. At 15:04 UTC on 1 January 2027 it had no score for `grid-price` and `document-seal`.
+  Epoch 328, read at 17:45 UTC: `payment-id` 1.00, `threat-ip` 0.99, `tx-receipt` 0.90 and 0.86, `dns-records` 0.77, and 0.50 each for `grid-price`, `document-seal` and `macro-print`. Two questions for a pair at most are too few to show a lift.
 
 ## D114. The last reserve, port-congestion, is registered
 
