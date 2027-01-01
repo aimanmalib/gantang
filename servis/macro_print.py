@@ -3,9 +3,10 @@
 import asyncio
 import re
 
-from teras import arah, ekonomi, statistikas
+from teras import arah, bentukekonomi, ekonomi, statistikas
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
+from teras.tetapan import limits
 
 VERSION = "1.1.0"
 METHOD = (
@@ -136,7 +137,9 @@ async def from_agency(ask, client, rule):
     """The reply from the US agency that publishes the month or the debt asked, or None."""
     try:
         found = await statistikas.read(client, ask.get("country"), ask.get("indicator"), ask.question, rule["us"], client.now().date())
-    except SourceDown:   # the yearly series of the World Bank is read instead, and says its own year
+    except SourceDown:   # the yearly series of the World Bank is read instead, and says its own year; its share of GDP is no amount of debt
+        if bentukekonomi.dollars_of_debt(f"{ask.get('country')} {ask.get('indicator')}. {ask.question}"):
+            raise
         found = None
     if not found:
         return None
@@ -151,10 +154,35 @@ async def from_agency(ask, client, rule):
                                 if "Labor Statistics" in told.text else [])])
 
 
+def not_read(what, why, evidence=()):
+    """The reply for a figure that is not read here: it is named, and the nearest one is not given for it."""
+    return reply(f"Cannot tell: {what} is not read here, so no figure is given.", verdict="not_covered", method=METHOD, confidence="none", fields={"rate_pct": None},
+                 evidence=evidence, limitations=[why])
+
+
+def of_the_year(body, month):
+    """The reply of a yearly series to a question about one month or quarter: it says that the figure is the one of the whole year."""
+    if month and body.get("rate_pct") is None and body.get("value") is None:
+        return body
+    if month:
+        body |= {"answer": f"{body['answer']} This is the yearly figure; no separate one for {month} is read here.", "confidence_rule": "partial",
+                 "confidence": min(body["confidence"], limits()["confidence"]["partial"])}
+    return body
+
+
 async def answer(ask, client):
     rule = ask.options
     if official := await from_agency(ask, client, rule):
         return official
+    whole = f"{ask.get('country')} {ask.get('indicator')}. {ask.question}"
+    if bentukekonomi.dollars_of_debt(whole):
+        return not_read("the US public debt for the time or in the form asked", "The Treasury's count is read for one day, month or quarter that is over; the yearly series "
+                        "is a share of GDP and is not given in its place.")
+    return of_the_year(await yearly(ask, client, rule, whole), bentukekonomi.one_month(ask.question))
+
+
+async def yearly(ask, client, rule, whole):
+    """The reply from the yearly series of the World Bank."""
     chosen = indicators_of(ask, rule)
     if not chosen:
         listed = ", ".join(rule["indicators"])
@@ -181,6 +209,11 @@ async def answer(ask, client):
         )
     if not country:
         return missing(["the country"], EXAMPLE, METHOD)
+    known = {word for row in countries for word in re.findall(r"[a-z-]+", row["name"].lower())} | {word for name in rule["country_aliases"] for word in name.split()}
+    place = bentukekonomi.part_of_america(whole, rule) if country["id"] == "USA" else ""
+    if form := place or bentukekonomi.other_form(f"{ask.get('indicator')}. {asked}", [name for _, name in chosen], rule, known):
+        return not_read(f'the {label} of {place}' if place else f'the figure asked as "{form}"',
+                        f"Only the {label} of the whole country, for all items or people together, is read; it is another figure.", [list_held.evidence()])
     years = ekonomi.years(ask.get("year"), ask.question)
     others = other_countries(asked, country, countries, rule["country_aliases"])
     if len(chosen) * (1 + len(others)) * max(len(years), 1) > 1:

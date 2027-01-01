@@ -13,12 +13,15 @@ ORDINAL = ("first", "second", "third", "fourth")
 DAY = re.compile(rf"\b(20\d\d)-(\d\d)-(\d\d)\b|\b(\d{{1,2}})\s+({NAMES})\.?,?\s+(20\d\d)\b|\b({NAMES})\.?\s+(\d{{1,2}}),?\s+(20\d\d)\b", re.I)
 AMERICA = re.compile(r"\b(?:US|U\.S\.|USA|United\s+States|America(?:n|['’]s)?)(?![\w])")
 BUREAU = re.compile(r"\b(?:US\s*)?BLS\b|\bBureau\s+of\s+Labor\s+Statistics\b", re.I)
-DEBT = re.compile(r"\btotal\s+public\s+debt(?:\s+outstanding)?\b|\bdebt\s+to\s+the\s+penny\b"
-                  r"|\b(?:US|U\.S\.|United\s+States|America['’]s)\s+(?:national|federal)\s+debt\b", re.I)
+OWNER = r"(?:US|U\.S\.|United\s+States|America(?:n|['’]s)?)(?:['’]s?)?"
+DEBT = re.compile(rf"\btotal\s+public\s+debt(?:\s+outstanding)?\b|\bdebt\s+to\s+the\s+penny\b"
+                  rf"|\b{OWNER}\s+(?:(?:total|gross|outstanding|overall)\s+){{0,2}}(?:national|federal|public)\s+debt\b"
+                  rf"|\b(?:national|federal|public)\s+debt\s+of\s+(?:the\s+)?(?:US|U\.S\.|United\s+States|America)(?!\w)", re.I)
 FISCAL = re.compile(r"\bfiscal\s+(?:year|quarter)|\bFY\s?\d", re.I)
 SHARE = re.compile(r"%\s+of\s+GDP|\bpercent(?:age)?\s+of\s+GDP\b|\bto[- ]GDP\b|\bper\s+(?:capita|person|head)\b", re.I)
 OTHER_FORM = re.compile(r"\b(?:youth|teen\w*|female|women|male|men|black|hispanic|asian|white|veterans?|state|U-?[1-6]|not\s+seasonally|unadjusted|NSA"
-                        r"|core|monthly|month[- ](?:over|on)[- ]month|MoM|index|excluding|food|energy|people|persons)\b", re.I)
+                        r"|core|monthly\s+(?:change|rise|fall|increase|decrease|drop)|(?<!\w)monthly(?=[^.?!]{0,30}\b(?:inflation|CPI))"
+                        r"|month[- ](?:over|on)[- ]month|MoM|index|excluding|food|energy|people|persons)\b", re.I)
 
 
 class Told(NamedTuple):

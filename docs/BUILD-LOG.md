@@ -1284,3 +1284,12 @@
 - The local judge passes the 12 services it was run for, 151 of 154 cases.
 - Released as `d8ba8bb63c7d` at 04:29 UTC. 24 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All 12 services whose readers changed pass the check at the public address.
 - Epoch 324 was still running when the scores were read at 04:34 UTC: 20 pairs so far, with a mean of 0.33. It began before this release, so it says nothing about its effect; epochs 322 and 323 have 0.46 and 0.39.
+
+## 1 January 2027: the figure asked, or none (decision D111)
+
+- Two sentences of D110 were not true of the running service. US core inflation for December 2024 got the yearly rate of all items, and "the 3pool on Curve" got the value of all of Curve, both at 0.85. The tests had looked at the reader, which rightly returned nothing, and not
+  at the reply, for which the next source had stepped in. D110 is corrected, and every new test goes through the whole service.
+- `macro-print` names a form that it does not read and gives no figure; `tvl` does the same for a pool, vault, gauge or market of a protocol; `reserve-ratio` reads "backed by one ounce" and no longer divides bars by tokens when a weight is not understood.
+- 128 own questions in four batches showed more of the same kind, all repaired: a pool of DAI, USDC and USDT got the value of a Uniswap pool, a pool on a past day got the value of now, the WBTC pool on Uniswap got the value of WBTC, and a fiscal year of US debt got a share of GDP.
+- `ujian/test_soalan_nod_19.py` has 91 tests. 34 faults were put into copies, one at a time. Three were not noticed at first and got a sharper test; all 34 are red now.
+- Off the host the gate passed in one run, 9,362 tests with the golden cases; the 10 tests of `ujian/test_deploy.py` passed on the host.

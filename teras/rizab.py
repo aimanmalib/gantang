@@ -11,7 +11,7 @@ AMOUNT = re.compile(rf"(?<![\w.,-])[$€£]?\s?(\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?
 PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*(?:%|percent\b)", re.I)
 OUNCE = Decimal("31.1034768")   # the troy ounce, in grams
 WEIGHT = {"kg": Decimal(1000), "kilogram": Decimal(1000), "g": Decimal(1), "gram": Decimal(1), "tonne": Decimal(10**6), "ounce": OUNCE, "oz": OUNCE}
-WEIGHED = re.compile(r"\s*(?:of\s+)?(?:fine\s+|troy\s+)?(kg|kilograms?|g|grams?|tonnes?|ounces?|oz)\b", re.I)
+WEIGHED = re.compile(r"\s*(?:of\s+)?(?:fine\s+)?(?:troy\s+)?(kg|kilograms?|g|grams?|tonnes?|ounces?|oz)\b", re.I)
 UNIT_EACH = r"(USD|EUR|AUD|GBP|CHF|SGD|dollars?|euros?|grams?|g|kg|troy\s+ounces?|ounces?|oz)"
 AT = r"(?:(?<=\btokens)|(?<=\btoken)|(?<=\bcirculate)|(?<=\bcirculation)|(?<=\boutstanding))\s+(?:at|worth)\s+"
 EACH = re.compile(rf"\b(?:(?:per|one|a)\s+token\s+(?:is\s+|=\s+)?|worth\s+)?[$€£]?\s?(\d+(?:\.\d+)?)\s*{UNIT_EACH}?\s*(?:each|apiece|per\s+token)\b"

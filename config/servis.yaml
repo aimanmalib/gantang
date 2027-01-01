@@ -648,6 +648,35 @@ servis:
           labour force participation rate: {id: LNS11300000, unit: percent, title: 'labor force participation rate, seasonally adjusted', words: ['labou?r force participation', participation rate]}
           unemployment rate: {id: LNS14000000, unit: percent, title: 'unemployment rate, seasonally adjusted', words: [unemployment rate, unemployment, jobless rate]}
           inflation rate: {id: CUUR0000SA0, unit: percent, yearly_change: true, title: 'CPI-U, all items, not seasonally adjusted', words: ['(?:cpi )?inflation(?: rate)?']}
+      other_forms:                             # words that ask for another figure than the one under this name: none is read here, and the name's own figure does not stand in
+        inflation rate:
+          - 'core|underlying|trimmed[- ]mean|median cpi|sticky|supercore'
+          - '(?:ex|excl|excluding|without|less|stripping out)\.?[- ](?:the )?(?:food|energy|volatile|fuel|housing|shelter)'
+          - 'monthly|month[- ](?:over|on|to)[- ]month|m[/-]?o[/-]?m|m/m|(?:from|on|over) the (?:previous|prior|preceding) month|(?:one|1)[- ]month'
+          - 'quarterly|quarter[- ](?:over|on)[- ]quarter|q[/-]?o[/-]?q|q/q|annuali[sz]ed'
+          - 'producer[- ]prices?|ppi|wholesale[- ]prices?|pce|personal consumption expenditures?|rpi|retail price index|import prices?'
+          - '(?:food|energy|shelter|housing|rent|wage|services|goods|medical|fuel|petrol|gasoline|house[- ]price|asset[- ]price)(?: price)? (?:inflation|cpi|prices?)'
+          - '(?:inflation|cpi)[^.?!]{0,20}\b(?:for|of|in) (?:food|energy|shelter|housing|rents?|services|goods|medical|fuel|petrol|gasoline)'
+          - '(?:inflation )?expectations?|expected inflation|forecast\w*|index (?:level|value|points?|number)|cpi(?:-u)? index'
+        unemployment rate:
+          - 'u-?[1-6]|(?:black|hispanic|latino|asian|white|veterans?|teen\w*|foreign-born|native-born|immigrants?|graduates?|college|long-term|rural|urban)'
+          - '(?:how many|number of)[^.?!]{0,40}\b(?:unemployed|jobless|out of work)|jobless claims|unemployment (?:claims|benefits?|insurance)|unemployed (?:people|persons|workers)'
+          - 'month[- ](?:over|on)[- ]month|monthly (?:change|rise|fall|increase|decrease|drop)|forecast\w*'
+        labour force participation rate:
+          - 'prime[- ]age|women|woman|female|men|male|youth|young|teen\w*|black|hispanic|asian|white|veterans?|aged?|month[- ](?:over|on)[- ]month|monthly (?:change|rise|fall)'
+        GDP growth:
+          - 'quarterly|quarter[- ](?:over|on)[- ]quarter|q[/-]?o[/-]?q|q/q|annuali[sz]ed|month[- ](?:over|on)[- ]month|monthly|forecast\w*|nominal'
+      word_beside:                             # the word before (or after "among") the indicator; one that is not plain may name another figure
+        inflation rate: ['(?:^|(?<=\s))([a-z][a-z-]+)\s+(?:inflation|CPI)\b', '(?:^|[.?!]\s+)(?![A-Za-z]+(?:an|ese|ish|ch)\b)([A-Z][a-z-]+)\s+inflation\b']
+        unemployment rate: ['(?:^|(?<=\s))([a-z][a-z-]+)\s+unemployment\b', '\bunemployment(?:\s+rate)?\s+among\s+(?:the\s+)?([a-z][a-z-]+)']
+      plain_words: [the, a, an, of, 'on', in, for, by, to, at, as, and, or, 'no', was, were, is, are, be, been, did, does, do, has, have, had, how, much, many, what, which, when, why, where, whether, that, this,
+                    its, their, his, her, our, my, your, from, with, than, between, both, about, vs, versus, against, during, until, since, if, would, will, can, could, should, not, any, all, all-items,
+                    average, mean, annual, annually, yearly, year-on-year, year-over-year, year-to-year, yoy, full-year, calendar-year, twelve-month, headline, overall, total, general, national,
+                    country-wide, nationwide, official, standard, consumer, price, prices, harmonised, harmonized, hicp, cpi, ilo, modeled, modelled, estimated, latest, current, newest, most, recent,
+                    last, reported, published, recorded, actual, measured, high, low, higher, lower, highest, lowest, rising, falling, record, peak, give, show, find, get, state, report, tell,
+                    me, us, compare, check, pull, retrieve, quote, name, cite, need, want, know, hyper, percent, percentage, world, bank, adult, civilian, labour, labor, force, seasonally, adjusted,
+                    people, workers, population, see, saw, showed, reach, reached, year, rate, value, figure, data, number, statistic, covering, call, called, considered, bank's, country's,
+                    german, french, british, american, japanese, chinese, indian, italian, spanish, turkish, canadian, australian, brazilian, mexican]
       max_figures: 6                           # figures in one answer when a question names several countries, years or indicators
       indicators:                              # name -> World Bank code; between two names that fit the same words the first one here wins
         unemployment rate: SL.UEM.TOTL.ZS
@@ -1105,6 +1134,12 @@ servis:
       floor_small_letters_usd: 50000000   # the same for a name written in small letters
       floor_usd: 100000          # in a question, a listed name with less than this is taken for an ordinary word
       not_names: [tvl, defi, total, value, locked, what, how, usd, current, the, protocol, chain, pool, dex, liquidity, token, much, is, in, on, of, now, today, dollars, across, all, network, show, give, find, tell, compare, get, which, currently, latest, 2025, 2026, '24', '1', '2', '3']
+      pool_now_s: 86400                        # a pool is read as it stands now: a question about a time longer ago than this gets no figure
+      other_exchanges: [curve, balancer, sushi, sushiswap, pancakeswap, pancake, aerodrome, velodrome, camelot, trader joe, lfj, orca, raydium, meteora, fluid, maverick, bancor, kyberswap, kyber, dodo,
+                        quickswap, convex, beets, beethoven x, thena, ramses, shadow, wombat, solidly, baseswap, hyperswap, aave, compound, morpho, yearn, euler, gmx, pendle]   # their pools are not read
+      plain_pool_words: [liquid, crypto, money, big, biggest, new, old, the, a, an, its, this, that, whole, entire, each, every, any, single, one, all, total, main, largest, biggest, liquidity, staking, lending, stake, deposit, dex, amm, defi, yield,
+                         is, in, of, "on", for, by, and, or, to, at, from, tvl, usd, utc, gmt, api, what, whats, which, how, much, does, do, has, hold, holds, held, value, locked, give, show, get, tell, me, current,
+                         currently, now, latest, today, protocol, chain, network, per, with, as, was, were, sits, money, us, eu, id, faq, defillama, dao, token, tokens, smart, contract, mainnet, l1, l2, rwa, lst, lrt, cex, pool, vault]   # words beside "pool" that name no pool
       aliases:   # everyday name -> name or id at DefiLlama
         maker: maker
         makerdao: maker

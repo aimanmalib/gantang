@@ -136,7 +136,13 @@ async def answer(ask, client):
     sheet, in_bars = bar.read(ask.question, rizab.read)
     if sheet and (in_bars or not sheet.simple):
         return from_sheet(sheet, found[0] if found else ask.get("asset") or None)
-    if figures := stated(ask.question):
+    figures = stated(ask.question)
+    if (figures or found is None) and bar.unclear(ask.question):
+        return reply("Cannot tell: the weight of the bars or of one token in the question is not understood, so no reserve ratio is given.", verdict="unknown", method=METHOD,
+                     confidence="unplaced", fields={"attested_reserve": None, "asset": found[0] if found else ask.get("asset") or None, "block": None,
+                                                     "source": "figures given in the question"},
+                     limitations=["Send the whole weight of the reserve, the number of tokens, and the weight behind one token."])
+    if figures:
         return from_figures(figures, found[0] if found else ask.get("asset") or None)
     if (raw := from_feed(ask.question)) is not None:
         return raw_answer(raw, found[0] if found else ask.get("asset") or None)

@@ -3,7 +3,7 @@ import asyncio
 import datetime as dt
 import re
 
-from teras import evm, lalu, llama, tasik, ubahtvl
+from teras import evm, lalu, llama, satukolam, tasik, ubahtvl
 from teras.ambang import decided
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
@@ -76,6 +76,9 @@ async def pool_reply(ask, client, text, named):
     alone = not named and not pair and goal.address
     if goal.other_chain or not (evm.ADDRESS.search(text) or pair or alone):
         return None
+    past = lalu.asked(ask.question, client.now())
+    if past and (past.block is not None or past.moment and (client.now() - past.moment).total_seconds() > rule["pool_now_s"]):
+        return unread("past value of a single pool", None)
     block, reading = await evm.head(client, goal.chain)
     if evm.ADDRESS.search(text):
         pools, label = [goal.address], ""
@@ -163,6 +166,14 @@ def made_of(item):
     return f"{item.name} is the sum of {', '.join(f'{name} {money(value)}' for name, value in item.members[:4])}{' and others' if len(item.members) > 4 else ''}."
 
 
+def unread(what, name):
+    """The reply for one pool or vault that is not read here."""
+    return reply(f"Cannot tell: the {what} is not one of those read here, so its value locked is not given.", verdict="not_covered", method=METHOD,
+                 confidence="none", fields={"protocol_or_chain": name, "tvl_usd": None, "chain_tvl_usd": None, "as_of": None},
+                 limitations=["The value of the whole protocol is not the value of one pool, so it is not given in its place.",
+                              "Single pools are read from Uniswap contracts on Ethereum and its rollups only."])
+
+
 async def answer(ask, client):
     return decided(ask.question, await looked_up(ask, client))
 
@@ -175,14 +186,13 @@ async def looked_up(ask, client):
         return missing(["the protocol, pool or chain"], EXAMPLE, METHOD)
     if evm.ADDRESS.search(whole):
         return await pool_reply(ask, client, whole, []) or missing(["a protocol, chain or Uniswap pool (the address given is no pool that can be priced)"], EXAMPLE, METHOD)
+    if POOL.search(whole) and (other := satukolam.elsewhere(whole, rule)):   # the Uniswap pool of the same pair is another pool
+        return unread(other, other)
     if re.search(r"\bpool\b", whole, re.I) and pair_in(whole, evm.target(whole).chain) and (body := await pool_reply(ask, client, whole, [])):
         return body
     if POOL.search(whole) and (pool := next((m[0] for m in SOLANA.finditer(whole) if all(re.search(kind, m[0]) for kind in ("[0-9]", "[A-Z]", "[a-z]"))), None)
                                 or (pair := TICKERS.search(whole)) and (not pair_in(whole, evm.target(whole).chain) or ELSEWHERE.search(whole)) and pair[0]):
-        return reply(f"Cannot tell: the pool {pool} is not one of those read here, so its value locked is not given.", verdict="not_covered", method=METHOD,
-                     confidence="none", fields={"protocol_or_chain": pool, "tvl_usd": None, "chain_tvl_usd": None, "as_of": None},
-                     limitations=["The value of the whole protocol is not the value of one pool, so it is not given in its place.",
-                                  "Single pools are read from Uniswap contracts on Ethereum and its rollups only."])
+        return unread(f"pool {pool}", pool)
     (names, listing), (places, chain_reading) = await llama.protocols(client), await llama.chains(client)
     sorts = {item.category.lower() for item in names.values() if item.category}   # "Venus Core (Lending)": the sort of protocol is no second name
     given, text = (SORT.sub(lambda m: " " if m[1].lower() in sorts or m[1].lower().rstrip("s") in sorts else m[0], part) for part in (given, text))
@@ -198,6 +208,8 @@ async def looked_up(ask, client):
     held = [item for item in found if item.kind != "chain"]
     if not held and (not found or re.search(r"\b(?:pools?|token|liquidity)\b", whole, re.I)) and (body := await pool_reply(ask, client, whole, held)):
         return body
+    if found and (single := satukolam.named(whole, [item.name for item in found], rule, [item.name for item in held])):
+        return unread(single, single)
     past = lalu.asked(ask.question, client.now())
     if past and past.moment and found and not WITHOUT.search(whole):
         moments = lalu.two(ask.question, client.now()) or [past.moment]
