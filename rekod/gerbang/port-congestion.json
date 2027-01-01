@@ -1,8 +1,8 @@
 {
  "service": "port-congestion",
  "passed": true,
- "checked_at": "2027-01-01T13:15:58Z",
- "release": "125bd544464c",
+ "checked_at": "2027-01-01T13:44:14Z",
+ "release": "ca7c86c27c3c",
  "version": "1.3.0",
  "register": "LIVE_PORT_CONGESTION_GENERAL",
  "yaml": {
@@ -33,8 +33,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 3.3,
-  "max_s": 3.3,
+  "p95_s": 2.86,
+  "max_s": 3.24,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

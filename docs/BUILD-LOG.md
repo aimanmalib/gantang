@@ -1336,3 +1336,4 @@
 - All 16 golden cases are right, and 95 % of 30 requests were answered within 3 seconds.
 - Registered as 7971 at 12:54 UTC and refused by the node at 13:04 UTC, 2 of 5. Four faults were repaired the same hour (D114): 51 tests, 29 faults red, 9,792 tests in the gate, 13 of 14 cases with the local judge.
 - The node asked again at 13:29 UTC and passed 4 of 5. 18 more own questions showed five faults with stated figures; they were repaired while the registered file stayed the same. `ujian/test_nama_pelabuhan.py` now has 58 tests, and 36 planted faults are red.
+- Released as `ca7c86c27c3c` at 13:42 UTC. The same 15 questions were asked in three rounds at the public address and answered as before, apart from figures that move. The registration is approved by the node and waits for its activation; no epoch has scored it.

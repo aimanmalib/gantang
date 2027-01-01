@@ -150,7 +150,7 @@ uv run uvicorn app:app --port 8000                         # the same server on 
 ```
 
 <!-- figures:checks -->
-Together the 59 services have 1130 test cases, and at the last check 1130 came out right. Those checks ran between 25 December 2026, 21:47 and 1 January 2027, 13:15 UTC. For 51 services only an adapter judged the wording, not the foundation model.
+Together the 59 services have 1130 test cases, and at the last check 1130 came out right. Those checks ran between 25 December 2026, 21:47 and 1 January 2027, 13:44 UTC. For 51 services only an adapter judged the wording, not the foundation model.
 <!-- /figures -->
 
 The cases are in [`ujian/emas/`](ujian/emas) and the record of each check, with response times, is in [`rekod/gerbang/`](rekod/gerbang). The judge itself is not in this repository. It is

@@ -129,7 +129,7 @@ uv run uvicorn app:app --port 8000                         # pelayan yang sama p
 ```
 
 <!-- figures:checks -->
-Kesemua 59 servis mempunyai 1130 kes ujian, dan pada semakan terakhir 1130 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 1 Januari 2027, 13:15 UTC. Bagi 51 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
+Kesemua 59 servis mempunyai 1130 kes ujian, dan pada semakan terakhir 1130 betul. Semakan itu berjalan antara 25 Disember 2026, 21:47 dan 1 Januari 2027, 13:44 UTC. Bagi 51 servis hanya adapter yang menilai ayat jawapan, bukan model asas.
 <!-- /figures -->
 
 <!-- figures:blind -->
