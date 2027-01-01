@@ -1353,3 +1353,8 @@
 - The one new score under 0.3 is that of `threat-ip`, for an address that none of its lists holds. Six more public lists (FireHOL levels 1 to 4, CINS and Emerging Threats) were searched for it and for two such addresses of earlier epochs, and none holds them; the best service of the field scored 0.50 for it. None of the six would change the answer, so no code changed.
 - The Bureau of Labor Statistics is still read without a key.
 - The 24 own questions of D113 and the seven to other services were asked once more at the public address. The replies were those of the release, apart from figures that move.
+
+## 1 January 2027: two tests for figures that no test held
+
+- Two deliberate faults had passed the tests: the burned base fee read with 9 decimals in place of 18, and another unit asked of Eurostat. Two tests in `ujian/test_soalan_nod_21.py` now hold them. One lets `tx-receipt` read a transaction from a made-up node, so the amount, the fee and the burned fee are worked out from raw figures; the other reads the address that `macro-print` sends to Eurostat for a month of inflation.
+- Six faults were put in one at a time, off the host: these two, the amount and the fee with 9 decimals, a month without its zero, and another group of goods. The tests failed for each of the six. No service changed.

@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from decimal import Decimal
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -99,6 +100,23 @@ def test_zero_coins_are_no_claim_and_the_burned_fee_is_told(monkeypatch):
     assert "amount 0 ETH" in answer and "base fee burned 0.0011 ETH" in answer and not answer.startswith("No"), answer
 
 
+class Node(Silent):
+    """One Ethereum node that holds one transaction: 1.5 ETH, 21,000 gas at 12 gwei, a base fee of 10 gwei, three blocks under the head."""
+    RESULTS = {"eth_getTransactionByHash": {"from": GIVER, "to": TAKER, "value": hex(15 * 10**17), "blockNumber": "0x1406f40", "gasPrice": hex(12 * 10**9), "gas": hex(30_000),
+                                            "nonce": "0x7"},
+               "eth_getTransactionReceipt": {"status": "0x1", "gasUsed": hex(21_000), "effectiveGasPrice": hex(12 * 10**9), "logs": []},
+               "eth_getBlockByNumber": {"timestamp": "0x67132e02", "baseFeePerGas": hex(10 * 10**9)}, "eth_blockNumber": "0x1406f42"}
+
+    async def _http(self, method, url, headers, body):
+        asked = json.loads(body)
+        return 200, json.dumps({"jsonrpc": "2.0", "id": asked["id"], "result": self.RESULTS[asked["method"]]}).encode()
+
+
+def test_coins_read_from_a_node_are_told_in_ether():
+    answer = asyncio.run(run(LIVE["tx-receipt"], {"question": f"For {HASH} on Ethereum give the amount, sender, fee and the base fee burned."}, Node()))["answer"]
+    assert "amount 1.5 ETH" in answer and "fee 0.000252 ETH" in answer and "base fee burned 0.00021 ETH" in answer, answer
+
+
 def test_two_stated_heads_are_not_chosen_between():
     assert resitlembar.head_in("confirmations at block 500,000 or at block 600,000, snapshot 700000") is None
 
@@ -185,6 +203,15 @@ MONTHLY = {"indicator/": YEARLY, "v2/country": COUNTRIES, "prc_hicp_minr": {"val
 def test_a_month_of_inflation_comes_from_eurostat(question, country, rate):
     body = told("macro-print", question, MONTHLY, country=country, indicator="inflation rate")
     assert body["rate_pct"] == rate and ("Eurostat" in body["answer"]) == (rate == 3.4)
+
+
+@pytest.mark.parametrize("month, time", [("March", "2025-03"), ("October", "2025-10")])
+def test_eurostat_is_asked_for_the_annual_rate_of_all_items(month, time):
+    client = Holds(MONTHLY)
+    params = {"question": f"What was inflation in Austria in {month} 2025?", "country": "Austria", "indicator": "inflation rate"}
+    asyncio.run(run(LIVE["macro-print"], params, client))
+    asked = [parse_qs(urlsplit(url).query) for _, url, *_ in client.sent if "prc_hicp_minr" in url]
+    assert len(asked) == 1 and asked[0].items() >= {"geo": ["AT"], "coicop18": ["TOTAL"], "unit": ["RCH_A"], "time": [time]}.items(), asked
 
 
 def test_when_eurostat_is_silent_the_year_is_named_as_the_year():
