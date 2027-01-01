@@ -1,26 +1,26 @@
 {
  "service": "patch-check",
  "passed": true,
- "checked_at": "2026-12-31T03:00:47Z",
- "release": "f8c3a136698b",
- "version": "1.4.1",
+ "checked_at": "2027-01-01T02:01:45Z",
+ "release": "c8e6389697f0",
+ "version": "1.5.0",
  "register": "CODE_PATCH_VERIFY_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/patch-check-v5.yaml",
   "sha256": "0x9f0d586acfb03c79fe34f70205c9795f86f7249b9945611053954958cd4253a9"
  },
  "golden": {
-  "cases": 28,
+  "cases": 29,
   "edge": 13,
-  "correct": 28
+  "correct": 29
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
     "judge": "adapter 2336",
-    "cases": 15,
-    "passed": 15
+    "cases": 16,
+    "passed": 16
    }
   ]
  },
@@ -32,8 +32,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.49,
-  "max_s": 2.5,
+  "p95_s": 1.38,
+  "max_s": 2.89,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

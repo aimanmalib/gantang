@@ -1,9 +1,9 @@
 {
  "service": "tvl",
  "passed": true,
- "checked_at": "2026-12-31T10:56:47Z",
- "release": "5d9142ac2a48",
- "version": "2.0.0",
+ "checked_at": "2027-01-01T02:02:23Z",
+ "release": "c8e6389697f0",
+ "version": "2.1.0",
  "register": "TVL_LOOKUP_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/tvl-v3.yaml",
@@ -15,7 +15,7 @@
   "correct": 20
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
     "judge": "adapter 2462",
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.76,
-  "max_s": 1.48,
+  "p95_s": 0.62,
+  "max_s": 1.67,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"

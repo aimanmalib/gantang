@@ -1,31 +1,26 @@
 {
  "service": "invoice-match",
  "passed": true,
- "checked_at": "2026-12-31T21:27:34Z",
- "release": "17045d427124",
- "version": "1.7.0",
+ "checked_at": "2027-01-01T02:02:52Z",
+ "release": "c8e6389697f0",
+ "version": "1.8.0",
  "register": "INVOICE_LEDGER_RECONCILE_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/invoice-match-v4.yaml",
   "sha256": "0x4585d8b904211ac19a31f0b8b1cde904312da7af33788f3eeb3d847d612d723f"
  },
  "golden": {
-  "cases": 40,
+  "cases": 42,
   "edge": 13,
-  "correct": 40
+  "correct": 42
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
-    "judge": "adapter 2268",
-    "cases": 20,
-    "passed": 20
-   },
-   {
     "judge": "adapter 2909",
-    "cases": 20,
-    "passed": 18
+    "cases": 22,
+    "passed": 20
    }
   ]
  },
@@ -34,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 1.2,
-  "max_s": 5.2,
+  "p95_s": 0.19,
+  "max_s": 0.3,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

@@ -1266,3 +1266,6 @@
   The last one is old and concerned all weather services: a place name now ends with its sentence, and words such as "this" or "that" are no places. Stated hours also win over "next week".
 - Nine more faults were planted for these repairs; two were not noticed at first and got a test. All 78 are red now. On the loaded host the gate went off in four parts, 9,133 tests together, all passed.
 - The local judge passes all 13 changed services, 180 of 190 cases.
+- Released again as `c8e6389697f0` at 01:59 UTC. The 28 questions gave the same answers in three rounds, and all 15 services whose readers changed pass the check at the public address. 24 more questions showed one weak spot that stays open:
+  "Yesterday was wild. Will Aberdeen see gusts above 80 km/h in the next 24 hours?" is answered for yesterday, with that date in the reply.
+- Epochs 322 and 323 are the first after the repairs of 31 December; the mean of the services that were asked is 0.46 and 0.39, and 0.31 in epoch 321. They ask one question for each service, so this shows no lift yet. No epoch has scored this release.

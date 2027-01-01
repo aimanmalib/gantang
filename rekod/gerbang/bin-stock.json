@@ -1,26 +1,26 @@
 {
  "service": "bin-stock",
  "passed": true,
- "checked_at": "2026-12-31T23:41:13Z",
- "release": "62b755a2c0c8",
- "version": "1.1.0",
+ "checked_at": "2027-01-01T02:01:43Z",
+ "release": "c8e6389697f0",
+ "version": "1.2.0",
  "register": "WAREHOUSE_INVENTORY_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/bin-stock-v2.yaml",
   "sha256": "0x81ef862aa179550aaf96cdf1a2f8fbbd8b3080d3facc3ce5cf2c7001f3fcadaa"
  },
  "golden": {
-  "cases": 23,
+  "cases": 24,
   "edge": 7,
-  "correct": 23
+  "correct": 24
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
     "judge": "adapter 2226",
-    "cases": 13,
-    "passed": 13
+    "cases": 14,
+    "passed": 14
    }
   ]
  },
@@ -29,8 +29,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 0.6,
-  "max_s": 1.09,
+  "p95_s": 0.42,
+  "max_s": 0.82,
   "limit_s": 3
  },
  "intent_sets": "apart, checked against the node"

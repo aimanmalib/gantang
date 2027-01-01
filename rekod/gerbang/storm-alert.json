@@ -1,9 +1,9 @@
 {
  "service": "storm-alert",
  "passed": true,
- "checked_at": "2026-12-31T17:32:43Z",
- "release": "342e3c898ec9",
- "version": "1.3.0",
+ "checked_at": "2027-01-01T02:02:55Z",
+ "release": "c8e6389697f0",
+ "version": "1.3.1",
  "register": "STORM_ALERT_GENERAL",
  "yaml": {
   "url": "https://gantang.aimanmalib.com/yaml/storm-alert-v3.yaml",
@@ -15,7 +15,7 @@
   "correct": 25
  },
  "judge": {
-  "record": "2026-12-31.json",
+  "record": "2027-01-01.json",
   "runs": [
    {
     "judge": "adapter 2876",
@@ -35,8 +35,8 @@
  "ssrf": null,
  "timing": {
   "requests": 30,
-  "p95_s": 2.5,
-  "max_s": 2.99,
+  "p95_s": 2.28,
+  "max_s": 2.37,
   "limit_s": 8
  },
  "intent_sets": "apart, checked against the node"
