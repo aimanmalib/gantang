@@ -1372,3 +1372,4 @@
 ## 2 January 2027: the two README pictures taken again
 
 - The pictures in the README still said 58 services. Both were taken again from a local copy of the page with the node's reading of 1 January, 17:45 UTC: 59 services, 33 approved, 22 live and not yet decided, 4 refused. A local copy was used because the node's API validation was returning no test results at the time.
+- The preview picture that a shared link shows also said 58. It was taken again from the same copy of the page and now says 59. No service changed.
