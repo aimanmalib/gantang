@@ -1345,3 +1345,11 @@
 - `ujian/test_repoawam.py` has the tests. 12 faults were put into copies, one at a time, and all are red; an unchanged copy is green.
 - Looked at in WebKit at 320, 390 and 1440 pixels in both languages, with and without the link: nothing is wider than the screen.
 - Released as `d181c3a6fb54`. 15 questions were asked at the public address before and after; the replies differ only in figures that move and in a station reading that came with one of them. No service changed.
+
+## 1 January 2027: the first epoch after the release of D113
+
+- The scores were read again at 15:04 UTC. Epoch 327 is the first that began after the release of 11:13 UTC. Of the eight pairs of D113 it scored six: `payment-id` 1.00, `dns-records` 0.99, `tx-receipt` 0.94 and 0.83, `macro-print` 0.50 and `threat-ip` 0.00.
+  `grid-price` and `document-seal` had no score in it yet. One question for a pair shows no lift.
+- The one new score under 0.3 is that of `threat-ip`, for an address that none of its lists holds. Six more public lists (FireHOL levels 1 to 4, CINS and Emerging Threats) were searched for it and for two such addresses of earlier epochs, and none holds them; the best service of the field scored 0.50 for it. None of the six would change the answer, so no code changed.
+- The Bureau of Labor Statistics is still read without a key.
+- The 24 own questions of D113 and the seven to other services were asked once more at the public address. The replies were those of the release, apart from figures that move.
