@@ -1324,3 +1324,4 @@
 - Three new sources, each with its licence in `docs/SOURCES.md`: Eurostat (monthly HICP), Elexon (British system price) and a community list of card BINs, which is searched in pieces of 4 KB instead of being loaded.
 - A BIN search was checked against the whole list: 14 listed and 4 unlisted numbers, all right, 0.4 s each.
 - `ujian/test_soalan_nod_21.py` has 232 tests; 25 faults put into copies are all red. Off the host the gate passed with 9,724 tests.
+- Released as `d989b5112026` at 11:13 UTC. 24 own questions were asked at the public address in three rounds and answered as meant. `tls-cert`, `cve-score`, `coin-price`, `fx-midrate`, `us-share`, `air-temp` and `token-supply` answered as before the release, apart from figures that move. No epoch has scored this release.
