@@ -127,3 +127,35 @@ def test_one_request_names_only_words_of_the_question():
     assert len(asked) == 1
     assert {held.rstrip("%") for held in re.findall(r"'([^']*)'", asked[0])} == {"ROTTERDAM", "PORT ROTTERDAM", "ROTTERDAM PORT", "ROTTERDAM (", "ROTTERDAM-"}
     assert nama_pelabuhan.literal("l'x") == "L''X" and NOW.tzinfo is dt.UTC
+
+
+@pytest.mark.parametrize(("question", "wait", "level"), [
+    ("Rotterdam: queue and hours, graded medium (from 20 h) or severe (from 50 h)?", None, "low"),
+    ("Ships at Rotterdam face a wait of 30 hours. Call it moderate from 20 h and severe from 50 h. Which is it?", 30, "moderate"),
+    ("Ships at Rotterdam face a wait of 60 hours. Call it moderate from 20 h and severe from 50 h. Which is it?", 60, "severe"),
+    ("Ships at Rotterdam face a wait of 9 hours. Call it moderate from 20 h and severe from 50 h. Which is it?", 9, "low"),
+    ("Ships at Rotterdam face a wait of 30 hours. Which level is it?", 30, "high")])
+def test_limits_in_the_question_are_no_wait_and_grade_it(question, wait, level):
+    body = port(question)
+    assert (body["wait_hours"], body["congestion_level"]) == (wait, level) and ("limits in the question" in body["answer"]) is ("from 50 h" in question)
+
+
+def test_ships_that_await_a_berth_are_a_queue():
+    body = port("Grade Rotterdam: 14 box ships awaiting berths, yard dwell at 6 days")
+    assert (body["vessels_waiting"], body["wait_hours"], body["congestion_level"]) == (14, 48, "high") and "A dwell of 6 days is stated as well." in body["answer"]
+
+
+def test_counts_prove_nothing_about_containers():
+    assert port("Does this prove that Rotterdam has no boxes stuck in the yard?")["answer"].startswith("No, ship calls alone cannot prove that")
+    assert port("Yard occupancy at Rotterdam?")["answer"].endswith("Ship calls do not show dwell or berth use.")
+    assert "do not show dwell" not in port("How full is Rotterdam?")["answer"]
+
+
+def test_an_empty_anchorage_is_low_whatever_the_ship_calls():
+    from ujian.test_rizab import PORTS, vessel
+    held = {"portwatch-ports": PORTS, "portwatch-daily": daily(12), "ais-locations": {"features": [vessel(at, 60.0, 25.0) for at in range(6)]}}
+    body = ask("port-congestion", "Ships queueing off Kotka?", held)
+    assert (body["vessels_waiting"], body["wait_hours"], body["congestion_level"]) == (0, 0, "low") and body["as_of"] == f"{NOW:%Y-%m-%dT%H:%M:%SZ}"
+    assert body["answer"].startswith("No ships wait at anchor at Kotka, so the average wait is 0 hours")
+    held["ais-locations"] = {"features": [vessel(at, 60.0, 25.0, state=1) for at in range(6)]}
+    assert ask("port-congestion", "Ships queueing off Kotka?", held)["congestion_level"] == "severe"

@@ -104,6 +104,7 @@ def port(recording, case):
     if "anchor" in case:
         ships = next(body for _, body in replies(recording, "/ais/v1/locations"))["features"]
         found["vessels_waiting"] = sum(ship["properties"]["navStat"] == 1 and apart_km(ship["geometry"]["coordinates"][::-1], case["anchor"]) <= 15 for ship in ships)
+        level = level if found["vessels_waiting"] else 0
     return found | {"congestion_level": ("low", "moderate", "high", "severe")[level]}
 
 

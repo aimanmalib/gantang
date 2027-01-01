@@ -91,7 +91,7 @@ def test_a_port_code_is_looked_up_as_a_code():
 
 
 def test_the_missing_hours_are_named_when_they_are_asked_for():
-    assert "No source read here gives the hours" in port("How many hours do ships wait at the port of Kotka?")["answer"]
+    assert "No source read here gives the number" in port("How many hours do ships wait at the port of Kotka?")["answer"]
     assert "No source read here" not in port("How congested is the port of Kotka?")["answer"]
 
 

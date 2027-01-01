@@ -6,7 +6,7 @@
  {"id": "klang", "params": {"question": "Is there congestion at Port Klang?"}, "portid": "port960", "expected": {"calls_per_day": 31.71, "load": 0.867, "congestion_level": "moderate"}},
  {"id": "santos-stated", "params": {"question": "There are 25 ships waiting off the port of Santos. What is the average waiting time?"}, "portid": "port1160", "waiting": 25, "expected": {"calls_per_day": 14.86, "load": 0.867, "wait_hours": 40.4, "vessels_waiting": 25, "congestion_level": "high"}},
  {"id": "other-name", "params": {"question": "Current congestion at the port of Shenzhen"}, "portid": "port1189", "edge": true, "expected": {"calls_per_day": 8.29, "load": 0.806, "congestion_level": "moderate"}},
- {"id": "helsinki-anchorage", "params": {"question": "How many vessels are waiting at the port of Helsinki?"}, "portid": "port460", "anchor": [60.16, 24.95], "expected": {"calls_per_day": 2.29, "load": 0.889, "vessels_waiting": 0, "congestion_level": "moderate"}},
+ {"id": "helsinki-anchorage", "params": {"question": "How many vessels are waiting at the port of Helsinki?"}, "portid": "port460", "anchor": [60.16, 24.95], "expected": {"calls_per_day": 2.29, "load": 0.889, "vessels_waiting": 0, "congestion_level": "low"}},
  {"id": "port-of-spain", "params": {"question": "Is Port of Spain congested?"}, "portid": "port989", "edge": true, "expected": {"calls_per_day": 2.43, "load": 1.0, "congestion_level": "high"}},
  {"id": "busan", "params": {"question": "How busy is the port of Busan?"}, "portid": "port1065", "expected": {"calls_per_day": 47.14, "load": 0.853, "congestion_level": "moderate"}},
  {"id": "unknown-port", "params": {"port": "Xqzzvport"}, "verdict": "insufficient_input", "edge": true},
@@ -14,5 +14,7 @@
  {"id": "two-countries", "params": {"question": "How full is the port of Cartagena in Spain?"}, "portid": "port219", "edge": true, "expected": {"calls_per_day": 3.86, "load": 0.628, "congestion_level": "low"}},
  {"id": "other-of-two", "params": {"question": "cartagena colombia berth queue"}, "portid": "port218", "edge": true, "expected": {"calls_per_day": 9.0, "load": 0.741, "congestion_level": "low"}},
  {"id": "no-port-words", "params": {"question": "Yokohama: how busy this week?"}, "portid": "port1417", "expected": {"calls_per_day": 38.57, "load": 0.918, "congestion_level": "moderate"}},
- {"id": "part-of-a-name", "params": {"question": "Ships held in the Panama Canal"}, "verdict": "insufficient_input", "edge": true}
+ {"id": "part-of-a-name", "params": {"question": "Ships held in the Panama Canal"}, "verdict": "insufficient_input", "edge": true},
+ {"id": "awaiting-berths", "params": {"question": "Grade Antwerp: 30 box ships awaiting berths"}, "portid": "port57", "waiting": 30, "expected": {"calls_per_day": 49.57, "load": 0.813, "wait_hours": 14.5, "vessels_waiting": 30, "congestion_level": "moderate"}},
+ {"id": "proof-asked", "params": {"question": "Does this prove that Oakland has no boxes stuck in the yard?"}, "portid": "port839", "edge": true, "expected": {"calls_per_day": 2.57, "load": 0.818, "congestion_level": "moderate"}}
 ]

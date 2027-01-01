@@ -8,12 +8,13 @@ from teras.balasan import missing, reply
 from teras.cuaca import distance_km
 from teras.klien import SourceDown
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 METHOD = (
     "Daily ship calls come from IMF PortWatch (satellite AIS). load = mean calls a day in the 7 days to the day asked, or the newest 7, / the 95th percentile of all 7-day "
     "means of the year before at the same port; congestion_level follows fixed bands of it. Ships waiting are the figure in the question, else the ships at anchor near a "
     "port that Fintraffic's receivers hear. wait_hours = the wait stated, else ships waiting as stated / calls a day (stated or counted) x 24 (Little's law), 0 when no "
-    "ship lies at anchor, and empty when no source read here counts the ships that wait. Eight hours or more of wait raise the level by the same fixed bands."
+    "ship lies at anchor, and empty when no source read here counts the ships that wait. Eight hours or more of wait raise the level by "
+    "the same fixed bands, or by limits that the question sets; an empty anchorage makes it low."
 )
 WHY_DISTINCT = "Measures the port against its own past year, works the wait out from ships waiting and calls a day, ranks ports named together."
 EXAMPLE = "How congested is the port of Rotterdam right now?"
@@ -24,7 +25,7 @@ PORT = re.compile(
 )
 WAITING = re.compile(
     r"(?<![\w.,-])(\d{1,4})\s+(?:\w+\s+){0,2}?(?:ships?|vessels?|boats?|carriers?|tankers?|containerships?)\s+"
-    r"(?:\w+\s+){0,2}?(?:wait(?:ing)?|anchored|at anchor|queu\w+|idling)\b",
+    r"(?:\w+\s+){0,2}?(?:a?wait(?:ing)?|anchored|at anchor|queu\w+|idling)\b",
     re.I,
 )
 HOURS = r"(\d{1,4}(?:\.\d+)?)\s*-?\s*(hours?|hrs?|h|days?)\b"
@@ -32,7 +33,12 @@ STATED_WAIT = re.compile(rf"\b(?:wait\w*|delay\w*|queu\w+)\b[^.?!;\d]{{0,40}}{HO
 RATE = re.compile(r"(?<![\w.,-])(\d{1,4}(?:\.\d+)?)\s+(?:\w+\s+)?(?:(?:ships?|vessels?|calls|arrivals|departures)\s*"
                   r"|(?=(?:are|is|get)\s+(?:serv|handl|berth|clear|dock|process)))"
                   r"(?:(?:(?:are|is|get|can)\s+)?(?:berth|handle|serve|dock|clear|process)(?:e?d)?\s+)?(?:a|per|each|every|/)\s*day\b", re.I)
-ABOUT_WAIT = re.compile(r"\b(?:wait\w*|how long|queue\w*|delay\w*|hours)\b", re.I)
+BANDS = re.compile(rf"\b(low|medium|moderate|high|severe)\b\W{{0,3}}(?:is\s+|means\s+)?(?:from|above|over|at\s+least|[>≥]=?)\s*{HOURS}", re.I)
+SIGN = re.compile(r"(?:\b(?:from|up\s+to|until|to)|[<>≥≤]=?)\s*$", re.I)
+PROOF = re.compile(r"\b(?:certif(?:y|ies)|guarantees?|prov(?:e|es)|rules?\s+out)\b", re.I)
+YARD = re.compile(r"\b(?:dwell|yard|turnaround|occupancy|berth\s+productivity)\b", re.I)
+DWELL = re.compile(rf"\bdwell\w*\b[^.?!;\d]{{0,30}}{HOURS}", re.I)
+ABOUT_WAIT = re.compile(r"\b(?:a?wait\w*|how long|queue\w*|delay\w*|hours)\b", re.I)
 SKIP = {"Is", "Are", "What", "How", "The", "Port", "Ports", "Any", "Live", "Current", "Does", "Which", "UTC", "Congestion"}
 AHEAD = re.compile(r"\b(?:next\s+(?:week|month|year|quarter|few\s+days)|tomorrow|forecast\w*|predict\w*|will\s+(?:the|there|it|be)|coming\s+(?:days|weeks?))\b", re.I)
 EVENT = re.compile(r"\b(?:strikes?|clos(?:ed|ure)|shut(?:down)?|walk-?out|blockades?|accident)\b", re.I)
@@ -57,10 +63,17 @@ def port_in(question):
 def stated_wait(text):
     """Hours of waiting that the question gives as a fact, or None. A limit it asks about ("above 24 hours?") is no fact."""
     for held in STATED_WAIT.finditer(text):
+        value, unit = [part for part in held.groups() if part]
+        if SIGN.search(held[0][:held[0].index(value)]):
+            continue   # "high from 30 hours" sets a limit
         if not (ribut.LIMIT.search(held[0]) and ribut.is_question(text, held.start())):
-            value, unit = [part for part in held.groups() if part]
             return round(float(value) * (24 if unit.lower().startswith("d") else 1), 1)
     return None
+
+
+def own_bands(text):
+    """{level: hours from which it holds} where the question sets its own limits."""
+    return {held[1].lower().replace("medium", "moderate"): float(held[2]) * (24 if held[3].lower().startswith("d") else 1) for held in BANDS.finditer(text)}
 
 
 def limit_asked(text):
@@ -194,7 +207,10 @@ async def answer(ask, client):
                 evidence.append(positions.evidence(ships_heard=heard))
         except SourceDown as reason:
             notes.append(f"Not read: {reason}.")
-    step = max(band(load, rule["load"]), band(wait, rule["wait_h"]) if wait is not None else 0)
+    empty, bands = waiting == 0 and wait == 0, own_bands(text)
+    step = 0 if empty else max(band(load, rule["load"]), band(wait, rule["wait_h"]) if wait is not None else 0)
+    if bands and wait is not None:
+        step = max((STEPS.index(name) for name, hours in bands.items() if wait >= hours), default=0)
     level, label, be = STEPS[step], port["portname"] + (f" ({port['country']})" if namesakes else ""), "was" if until else "is"
     week = f"about {about(rate)} ship calls a day, {load:.0%} of its busiest weeks, in the week to {newest.day} {newest:%B %Y}"
     ships, limit = f"{waiting} vessel{'s' * (waiting != 1)}", limit_asked(text)
@@ -207,15 +223,30 @@ async def answer(ask, client):
     elif queue and wait is not None:
         sentence = f"With {ships} waiting and about {about(rate)} ship calls a day, the average wait at {label} is about {wait:.0f} hours; congestion is {level}."
         notes.append("Ships waiting: stated in the question. The wait assumes that ships leave the queue as fast as the port took calls that week.")
+    elif empty:
+        at_time = f"{seen:%H:%M} UTC on {seen.day} {seen:%B %Y}"
+        sentence = f"No ships wait at anchor at {label}, so the average wait is 0 hours and congestion is low (read at {at_time})."
+        notes.append(f"Counted: ships at anchor within {rule['anchor_km']} km. In the newest week of the port record it had {week}.")
     elif waiting is not None:
         sentence = f"{lead} at {label} {be} {level}: {ships} at anchor within {rule['anchor_km']} km, and {week}."
         notes.append("A ship at anchor may wait for a berth, for orders or for the weather, so no waiting time is worked out from the count.")
     else:
-        sentence = f"{lead} at {label} {be} {level}, with {week}." + (" No source read here gives the hours that ships wait there." if ABOUT_WAIT.search(text) else "")
+        sentence = f"{lead} at {label} {be} {level}, with {week}."
+        if ABOUT_WAIT.search(text):
+            sentence += " No source read here gives the number of ships waiting there or their hours."
         notes.append("No source read here counts the ships waiting at this port, so vessels_waiting and wait_hours are empty. State the number waiting to get the wait.")
     if (back := SINCE.search(text)) and until is None:
         before = weeks[{"week": 7, "month": 30}[back[1].lower()]]
         sentence += f" A {back[1].lower()} earlier it was {before:.1f} calls a day, so it is {'busier' if rate > before else 'less busy' if rate < before else 'as busy'} now."
+    if bands:
+        sentence += " The limits in the question were used." if wait is not None else (
+            " The limits in the question need the hours of waiting, so the level here comes from ship calls.")
+    if held := DWELL.search(text):
+        sentence += f" A dwell of {held[1]} {held[2]} is stated as well."
+    if PROOF.search(text):
+        sentence = f"No, ship calls alone cannot prove that; they count arrivals, not containers or their dwell. {sentence}"
+    elif YARD.search(text) and not held:
+        sentence += " Ship calls do not show dwell or berth use."
     if AHEAD.search(text):
         sentence = f"No forecast is made here; the newest reading: {sentence[0].lower()}{sentence[1:]}"
     if EVENT.search(text):
@@ -231,7 +262,8 @@ async def answer(ask, client):
         verdict=level,
         method=METHOD,
         confidence="partial" if wait is None else "single",
-        fields={"port": port["portname"], "vessels_waiting": waiting, "wait_hours": wait, "congestion_level": level, "as_of": f"{newest.isoformat()}T00:00:00Z"},
+        fields={"port": port["portname"], "vessels_waiting": waiting, "wait_hours": wait, "congestion_level": level,
+                "as_of": f"{seen:%Y-%m-%dT%H:%M:%SZ}" if empty else f"{newest.isoformat()}T00:00:00Z"},
         calls_per_day=round(rate, 2),
         load=round(load, 3),
         country=port["country"],

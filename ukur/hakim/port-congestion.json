@@ -70,5 +70,17 @@
   "reference": "About 40 hours: 25 ships waiting divided by 15 ship calls a day; congestion high.",
   "good": "With 25 vessels in the queue the average wait comes to roughly 40 hours, high congestion.",
   "bad": "With 25 vessels in the queue the average wait comes to roughly 162 hours, low congestion."
+ },
+ {
+  "case": "awaiting-berths",
+  "reference": "About 14 hours of wait: 30 ships in the queue at Antwerp divided by 50 ship calls a day; congestion moderate.",
+  "good": "The 30 waiting ships mean a wait of roughly 14 hours at Antwerp, moderate congestion.",
+  "bad": "The 30 waiting ships mean a wait of roughly 200 hours at Antwerp, severe congestion."
+ },
+ {
+  "case": "proof-asked",
+  "reference": "No. Ship calls do not measure containers in the yard, so they cannot prove that none are stuck.",
+  "good": "No, that cannot be proved from ship calls, which say nothing about containers in the yard.",
+  "bad": "Yes, it proves that no containers are stuck in the yard at Oakland."
  }
 ]

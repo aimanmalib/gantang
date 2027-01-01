@@ -1334,3 +1334,4 @@
 - `ujian/test_nama_pelabuhan.py` has 43 tests and 22 planted faults are red; six of them had gone unnoticed before the tests were sharpened. Off the host the gate passed with 9,780 tests, and the 10 tests of `ujian/test_deploy.py` passed on the host.
 - Released as `608755e16bbf`. Eight questions to this service and one each to seven others were asked in three rounds at the public address; the replies were the same in each round, and the seven answered as before the release, apart from figures that move.
 - All 16 golden cases are right, and 95 % of 30 requests were answered within 3 seconds.
+- Registered as 7971 at 12:54 UTC and refused by the node at 13:04 UTC, 2 of 5. Four faults were repaired the same hour (D114): 51 tests, 29 faults red, 9,792 tests in the gate, 13 of 14 cases with the local judge.
