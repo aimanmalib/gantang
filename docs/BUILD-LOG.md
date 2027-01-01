@@ -1368,3 +1368,7 @@
 - The monitor counts 1,759 of 1,760 rounds up (99.94%).
 - Five of the services that D113 changed were checked again at the public address against `d181c3a6fb54`: `dns-records`, `tx-receipt`, `grid-price`, `payment-id` and `document-seal`, 90 of 90 test cases right. The local judge scored the new answers of `dns-records` (12 of 12 with each of two adapters) and `grid-price` (10 of 11).
   `macro-print` was not checked again, because its timing questions would use up the day's readings at the Bureau of Labor Statistics.
+
+## 2 January 2027: the two README pictures taken again
+
+- The pictures in the README still said 58 services. Both were taken again from a local copy of the page with the node's reading of 1 January, 17:45 UTC: 59 services, 33 approved, 22 live and not yet decided, 4 refused. A local copy was used because the node's API validation was returning no test results at the time.
