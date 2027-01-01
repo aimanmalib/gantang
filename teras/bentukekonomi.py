@@ -21,7 +21,7 @@ def other_form(text, labels, rule, known):
             for found in re.finditer(pattern, text):
                 word = found[1].lower()
                 if word not in rule["plain_words"] and word not in known:
-                    return " ".join(found[0].split())
+                    return " ".join(found[0].split()).strip(" .?!")
     return ""
 
 

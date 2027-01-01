@@ -78,6 +78,7 @@ class Client:
         self._cache = OrderedDict()
         self._locks = {}
         self._last = {}
+        self._refused = {}
 
     def now(self):
         return dt.datetime.now(dt.UTC)
@@ -133,7 +134,8 @@ class Client:
         that nothing matches; its reply is then a reading like any other. A source with `error_body`
         reports a refusal with status 200 and an "error" member. `shrink` turns the bytes into fewer bytes before they are kept: a long history is
         up to 32 MB, and the cache holds many readings; `part` names what is kept when the same address
-        is shrunk in several ways."""
+        is shrunk in several ways. `must_hold` is the word a source puts at the head of every reply that tells something; one without it
+        is no reading, and the source is then left alone for `rest_s`."""
         entry = sources()[source]
         usable = (200, *empty) if isinstance(empty, tuple) else (200, empty)
         body = None if payload is None else json.dumps(payload, sort_keys=True).encode()
@@ -153,12 +155,17 @@ class Client:
             return await ask()
 
         async def ask():
+            if time.monotonic() < self._refused.get(source, 0):
+                raise SourceDown(f"{entry['label']} did not answer")
             for base in [entry["url"], *entry.get("fallback", [])]:
                 try:
                     status, content = await self._http("GET" if body is None else "POST", base + query, sent, body)
                 except (httpx.HTTPError, OSError):
                     continue
                 if entry.get("error_body") and content[:40].lstrip().startswith(b'{"error"'):   # over the quota: nothing was looked up
+                    continue
+                if status == 200 and "must_hold" in entry and entry["must_hold"].encode() not in content[:300]:
+                    self._refused[source] = time.monotonic() + entry.get("rest_s", 0)
                     continue
                 if status in usable and not (body and not errors_ok and b'"error"' in content[:2000]):
                     held = await asyncio.to_thread(shrink, content) if shrink else content

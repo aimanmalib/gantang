@@ -66,4 +66,51 @@ def named(text, names, rule, protocols=()):
     if found := MARKET.search(rest):
         return found[0] if special(found[0].split()[0]) else ""
     found = HELD.search(rest)
-    return f"{found[1]} part" if found and special(found[1]) else ""
+    return f"{found[1]} part" if found and special(found[1]) and found[1].lower() not in rule["plain_amounts"] else ""
+
+
+ONE = "[\ue000-\uf8ff]"   # one found protocol each: the same sign wherever it is named
+COIN = rf"(?:{ONE}|{TOKEN.pattern})"
+JOINS = re.compile(r"[;:?!]|\.\s|\b(?:and|or|but|vs|versus|against|than|compared?|comparison|relative|more|less|lead|ahead|behind|ratio|difference|plus|while)\b|,|&", re.I)
+NEXT = re.compile(rf"({COIN})(?=([^\n]{{0,80}}?)(?<![\w-])(?:in|on|at|inside|within|into|through|via|under"
+                  rf"|(?:held|locked|staked|deposited|supplied|lent|kept|parked|used|owned)\s+(?:by|with|to))\s+(?:the\s+)?({ONE}))")   # "TVL of USDC on Aave"
+MUCH = re.compile(rf"\bhow\s+(?:much|many)\s+(?:of\s+)?(?:the\s+)?({ONE}|[\w.$₮-]*\w)([^.?!;]*)", re.I)
+OWN = re.compile(rf"({ONE})(?:['’]s)?\s+(?:(?:holds?|held|has|have|in|for|total|overall|current)\s+){{0,3}}({COIN})(?![\w-])")   # "Aave's WBTC", "Aave holds WBTC"
+BEFORE = re.compile(rf"({COIN})\s+({ONE})(?:['’]s)?(?![\w-])")   # "USDC Aave TVL"
+PLACED = re.compile(rf"\b(?:in|on|at|by|with|inside|within|do|does|did|has|have)\s+(?:the\s+)?{ONE}", re.I)
+SHARE = re.compile(rf"\b(?:how\s+much|share|portion|part|fraction|percent(?:age)?|proportion|%)\s+of\s+(?:the\s+)?({ONE})([^.?!;]*)", re.I)   # "how much of Aave is USDC"
+
+
+def token_in(text, protocols, rule):
+    """The token whose part in a protocol is asked ("How much WBTC is locked in Aave?"), as "WBTC part", or "". A token may be a listed protocol too, so `protocols` can
+    hold both; two that are joined or compared are two protocols."""
+    signs = {}
+    for name in sorted(dict.fromkeys(protocols), key=len, reverse=True):
+        sign = chr(0xE000 + len(signs))
+        signs[sign], text = name, without(text, [name], rule["aliases"]).replace(HERE, sign)
+    if not any(sign in text for sign in signs):
+        return ""
+    plain = set(rule["plain_pool_words"]) | set(rule["plain_amounts"])
+
+    def coin(word, home):
+        low = word.strip("$.").lower()
+        return word != home and low not in plain and not VERSION.fullmatch(low) and not re.fullmatch(r"[\d.,%]+", low)
+
+    for found in MUCH.finditer(text):
+        homes = [sign for sign in signs if sign in text and sign != found[1]]
+        home = PLACED.search(found[2]) or PLACED.search(text[:found.start()].rpartition(".")[2])   # "in Aave, how much WBTC is deposited?"
+        if homes and coin(found[1], "") and (found[1] not in signs or home):
+            return f"{signs.get(found[1], found[1])} part"
+    for found in SHARE.finditer(text):
+        if token := next((m[0] for m in re.finditer(COIN, found[2]) if coin(m[0], found[1])), None):
+            return f"{signs.get(token, token)} part"
+    for found in NEXT.finditer(text):
+        if coin(found[1], found[3]) and not JOINS.search(found[2]) and not re.search(ONE, found[2]):
+            return f"{signs.get(found[1], found[1])} part"
+    for found in OWN.finditer(text):
+        if coin(found[2], found[1]):
+            return f"{signs.get(found[2], found[2])} part"
+    for found in BEFORE.finditer(text):
+        if coin(found[1], found[2]):
+            return f"{signs.get(found[1], found[1])} part"
+    return ""

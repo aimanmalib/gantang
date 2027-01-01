@@ -250,10 +250,10 @@ def test_another_question_is_left_to_the_yearly_source(question, country):
     assert agency(question, country) is None
 
 
-def test_an_old_month_is_asked_with_its_years():
+def test_an_old_month_is_asked_with_ten_years():
     client = Agency()
     asyncio.run(statistikas.read(client, "US", "", "US unemployment rate in June 2019?", RULE, dt.date(2027, 1, 1)))
-    assert client.asked[0][2] == {"seriesid": ["LNS14000000"], "startyear": "2018", "endyear": "2019"}
+    assert client.asked[0][2] == {"seriesid": ["LNS14000000"], "startyear": "2018", "endyear": "2027"}
 
 
 # --- time of long questions ---

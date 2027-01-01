@@ -5,6 +5,8 @@ import re
 from decimal import Decimal
 from typing import NamedTuple
 
+from teras.tempatdalam import place_in
+
 MONTHS = {name.lower(): number for names in (calendar.month_name, calendar.month_abbr) for number, name in enumerate(names) if name} | {"sept": 9}
 NAMES = "|".join(sorted(MONTHS, key=len, reverse=True))
 MONTH = re.compile(rf"\b(20\d\d)[- ]?M(1[0-2]|0?[1-9])\b|\b(20\d\d)-(1[0-2]|0[1-9])\b(?!-?\d)|\b({NAMES})\.?,?\s+(?:of\s+)?(20\d\d)\b", re.I)
@@ -82,17 +84,33 @@ async def debt(client, text, today):
                 float(total), "US dollars", {"series": "Debt to the Penny", "as_of": on.isoformat()}, "single"), held
 
 
+async def rows_of(client, entry, need, today):
+    """({(year, month): value}, reading) of a series that reaches back to `need`. The plain reading holds about three years; older months are asked ten fixed years at a
+    time, so that many questions share one of the 25 readings a day."""
+    for recent in (True, False) if not need or need[0] >= today.year - 3 else (False,):
+        if recent:
+            held = await client.fetch("bls", path=f"/{entry['id']}")
+        else:
+            start = 2000 + (need[0] - 2000) // 9 * 9
+            held = await client.fetch("bls", path="/", payload={"seriesid": [entry["id"]], "startyear": str(start), "endyear": str(min(start + 9, today.year))})
+        rows = {(int(row["year"]), int(row["period"][1:])): row["value"] for series in (held.json().get("Results") or {}).get("series", [])
+                for row in series["data"] if re.fullmatch(r"M(?:0[1-9]|1[0-2])", row["period"]) and re.fullmatch(r"-?[\d.]+", row["value"])}
+        if rows and (not need or need >= min(rows)):
+            break
+    return rows, held
+
+
 async def monthly(client, text, asked, rule, today, earlier=None):
     """A month of a BLS series. `asked` = (year, month), or None for the newest."""
-    if not (named := series_of(text, rule)) or OTHER_FORM.search(re.sub(r"(?i)consumer price index", " ", text)) or any(place in text for place in rule["places"]):
+    if not (named := series_of(text, rule)) or OTHER_FORM.search(re.sub(r"(?i)consumer price index", " ", text)):
+        return None
+    if any(place in text for place in rule["places"]) or place_in(text, rule):   # a state or a city has a series of its own, which is not read here
         return None
     name, entry = named
-    old = asked and asked[0] < today.year - 2   # the plain reading holds the last three years
-    held = await (client.fetch("bls", path="/", payload={"seriesid": [entry["id"]], "startyear": str(asked[0] - 1), "endyear": str(asked[0])}) if old
-                  else client.fetch("bls", path=f"/{entry['id']}"))
-    rows = {(int(row["year"]), int(row["period"][1:])): row["value"] for series in (held.json().get("Results") or {}).get("series", [])
-            for row in series["data"] if re.fullmatch(r"M(?:0[1-9]|1[0-2])", row["period"]) and re.fullmatch(r"-?[\d.]+", row["value"])}
-    if not rows:
+    need = asked and min(asked, earlier or asked)
+    need = (need[0] - 1, need[1]) if need and entry.get("yearly_change") else need
+    rows, held = await rows_of(client, entry, need, today)
+    if not rows or need and need < min(rows) or earlier and asked[0] > need[0] + 9:   # older than the reading holds: the yearly source answers
         return None
     newest = max(rows)
     when = asked or newest
@@ -100,8 +118,6 @@ async def monthly(client, text, asked, rule, today, earlier=None):
     source = f"by the US Bureau of Labor Statistics ({entry['title']}, {entry['id']})"
     more = {"series": entry["id"], "as_of": f"{when[0]}-{when[1]:02d}"}
     if when not in rows:
-        if when < min(rows):
-            return None   # older than the public reading holds: the yearly source answers
         last = f"{calendar.month_name[newest[1]]} {newest[0]}"
         return Told(f"No {name} for {said} is published {source}; the newest is {figure(rows[newest], entry)} in {last}.", None, entry["unit"], more, "partial"), held
     if earlier:
@@ -147,4 +163,4 @@ async def read(client, country, indicator, question, rule, today):
     months, latest = months_of(question), BUREAU.search(question) and not re.search(r"\b20\d\d\b", question)
     if not (country or AMERICA.search(question) or BUREAU.search(question)) or not (months or latest) or len(months) > 2:
         return None
-    return await monthly(client, text, months[-1] if months else None, rule, today, months[0] if len(months) == 2 else None)
+    return await monthly(client, f"in {country}. {text}", months[-1] if months else None, rule, today, months[0] if len(months) == 2 else None)

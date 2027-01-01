@@ -644,6 +644,28 @@ servis:
                              Virginia, Washington, Wisconsin, Wyoming, Puerto Rico, Chicago, Los Angeles, Houston, Detroit]
       us:                                      # monthly series of the US Bureau of Labor Statistics; the first whose words fit wins
         places: *us_places                     # a part of the country is not the country
+        plain_words: &plain_words [the, a, an, of, 'on', in, for, by, to, at, as, and, or, 'no', was, were, is, are, be, been, did, does, do, has, have, had, how, much, many, what, which, when, why, where, whether, that, this,
+                                    its, their, his, her, our, my, your, from, with, than, between, both, about, vs, versus, against, during, until, since, if, would, will, can, could, should, not, any, all, all-items,
+                                    average, mean, annual, annually, yearly, year-on-year, year-over-year, year-to-year, yoy, full-year, calendar-year, twelve-month, headline, overall, total, general, national,
+                                    country-wide, nationwide, official, standard, consumer, price, prices, harmonised, harmonized, hicp, cpi, ilo, modeled, modelled, estimated, latest, current, newest, most, recent,
+                                    last, reported, published, recorded, actual, measured, high, low, higher, lower, highest, lowest, rising, falling, record, peak, give, show, find, get, state, report, tell,
+                                    me, us, compare, check, pull, retrieve, quote, name, cite, need, want, know, hyper, percent, percentage, world, bank, adult, civilian, labour, labor, force, seasonally, adjusted,
+                                    people, workers, population, see, saw, showed, reach, reached, year, rate, value, figure, data, number, statistic, covering, call, called, considered, bank's, country's,
+                                    german, french, british, american, japanese, chinese, indian, italian, spanish, turkish, canadian, australian, brazilian, mexican]
+        plain_names: &plain_names [estimate, estimates, ministry, finance, research, desk, team, client, clients, investors, memo, briefing, newsletter, bls, service, snapshot, below, above, table, attached, adjusted, administration, aged, bank, board, bureau, calendar, census, central, commerce, commission, commonwealth, consumer, consumers, covid, covid-19, currency, current, danish,
+                                   department, development, dollars, domestic, dutch, economic, economics, economy, eurostat, fed, federal, federative, financial, fiscal, force, fred, full, fund, gdp, german,
+                                   global, gni, greek, gross, growth, hashemite, hicp, ilo, imf, income, index, indicator, indicators, inflation, international, irish, islamic, kingdom, labor, labour, lcu,
+                                   macro, million, modeled, modelled, monetary, nation, national, nsa, number, oecd, office, organisation, organization, outlook, parity, plurinational, polish, power, ppp,
+                                   pandemic, population, prices, product, public, purchasing, quarter, q1, q2, q3, q4, rate, rates, real, report, republic, reserve, reserves, sa, scottish, serie, series, social, spanish,
+                                   statistical, statistics, summary, survey, swiss, system, table, treasury, trillion, billion, unemployment, union, united, usa, usd, us$, america, american, americans, states, u.s,
+                                   university, wdi, weo, welsh, world, year-end, mid-year, january, february, march, april, may, june, july, august, september, october, november, december, jan, feb, mar, apr,
+                                   jun, jul, aug, sep, sept, oct, nov, dec, monday, tuesday, wednesday, thursday, friday, saturday, sunday, ii, iii, iv, i,
+                                   jobless, participation, cpi-u, cpiu, interest, lending, deflator, exports, imports, export, import, debt, gini, life, expectancy, birth, account, balance, capita, goods,
+                                   foreign, direct, investment, trade, percent, percentage, gdp-weighted, 15-64, 15+, adults, persons, people, country, countries, economies, context, comparison, reference, terms,
+                                   total, one, two, three, four, five, six, ten, past, previous, prior, same, each, every, whole, entire, these, those, following, next, late, early, mid, end, start, beginning,
+                                   month, months, years, decade, period, fact, question, example, instance, me, it, them, use, analysis, purposes, mind, particular, general, short, long, order, response, line,
+                                   addition, case, size, part, share, males, females, women, men, youth, young, sexes, ages, age, groups, both, items, all-items, urban, consumers, food, energy,
+                                   nominal, ppps, equivalent, units, local, millions, billions, trillions, decline, recession, crisis, lockdown, lockdowns, pre-pandemic, post-pandemic, post-covid, 2020s, 2010s]   # words that name no place
         bls:
           labour force participation rate: {id: LNS11300000, unit: percent, title: 'labor force participation rate, seasonally adjusted', words: ['labou?r force participation', participation rate]}
           unemployment rate: {id: LNS14000000, unit: percent, title: 'unemployment rate, seasonally adjusted', words: [unemployment rate, unemployment, jobless rate]}
@@ -669,14 +691,7 @@ servis:
       word_beside:                             # the word before (or after "among") the indicator; one that is not plain may name another figure
         inflation rate: ['(?:^|(?<=\s))([a-z][a-z-]+)\s+(?:inflation|CPI)\b', '(?:^|[.?!]\s+)(?![A-Za-z]+(?:an|ese|ish|ch)\b)([A-Z][a-z-]+)\s+inflation\b']
         unemployment rate: ['(?:^|(?<=\s))([a-z][a-z-]+)\s+unemployment\b', '\bunemployment(?:\s+rate)?\s+among\s+(?:the\s+)?([a-z][a-z-]+)']
-      plain_words: [the, a, an, of, 'on', in, for, by, to, at, as, and, or, 'no', was, were, is, are, be, been, did, does, do, has, have, had, how, much, many, what, which, when, why, where, whether, that, this,
-                    its, their, his, her, our, my, your, from, with, than, between, both, about, vs, versus, against, during, until, since, if, would, will, can, could, should, not, any, all, all-items,
-                    average, mean, annual, annually, yearly, year-on-year, year-over-year, year-to-year, yoy, full-year, calendar-year, twelve-month, headline, overall, total, general, national,
-                    country-wide, nationwide, official, standard, consumer, price, prices, harmonised, harmonized, hicp, cpi, ilo, modeled, modelled, estimated, latest, current, newest, most, recent,
-                    last, reported, published, recorded, actual, measured, high, low, higher, lower, highest, lowest, rising, falling, record, peak, give, show, find, get, state, report, tell,
-                    me, us, compare, check, pull, retrieve, quote, name, cite, need, want, know, hyper, percent, percentage, world, bank, adult, civilian, labour, labor, force, seasonally, adjusted,
-                    people, workers, population, see, saw, showed, reach, reached, year, rate, value, figure, data, number, statistic, covering, call, called, considered, bank's, country's,
-                    german, french, british, american, japanese, chinese, indian, italian, spanish, turkish, canadian, australian, brazilian, mexican]
+      plain_words: *plain_words
       max_figures: 6                           # figures in one answer when a question names several countries, years or indicators
       indicators:                              # name -> World Bank code; between two names that fit the same words the first one here wins
         unemployment rate: SL.UEM.TOTL.ZS
@@ -1140,6 +1155,10 @@ servis:
       plain_pool_words: [liquid, crypto, money, big, biggest, new, old, the, a, an, its, this, that, whole, entire, each, every, any, single, one, all, total, main, largest, biggest, liquidity, staking, lending, stake, deposit, dex, amm, defi, yield,
                          is, in, of, "on", for, by, and, or, to, at, from, tvl, usd, utc, gmt, api, what, whats, which, how, much, does, do, has, hold, holds, held, value, locked, give, show, get, tell, me, current,
                          currently, now, latest, today, protocol, chain, network, per, with, as, was, were, sits, money, us, eu, id, faq, defillama, dao, token, tokens, smart, contract, mainnet, l1, l2, rwa, lst, lrt, cex, pool, vault]   # words beside "pool" that name no pool
+      plain_amounts: [capital, collateral, assets, asset, funds, fund, cash, dollars, dollar, worth, been, more, less, liquid, deposits, deposited, usd-value, other, customer, user, users, people, chains, chain's,
+                      blockchains, networks, protocols, versions, pools, markets, higher, lower, bigger, larger, did, are, there, will, could, would, can, should, it, they, he, she, we, bigger, percent, growth,
+                      change, time, million, billion, trillion, in, went, moved, market, borrowed, lent, wealth, bridged, native, active, net, gross, aggregate, utc, json, iso, csv, ok, am, pm, url, http, https,
+                      aum, apy, apr, nft, lp, cdp, clob, perp, perps, evm, defi, cefi, cedefi, tradfi, q1, q2, q3, q4, 1d, 7d, 30d, 24h, 1h, 1w, 1m, 1y]   # words after "how much" or beside a protocol that name no token
       aliases:   # everyday name -> name or id at DefiLlama
         maker: maker
         makerdao: maker

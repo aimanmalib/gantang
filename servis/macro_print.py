@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from teras import arah, bentukekonomi, ekonomi, statistikas
+from teras import arah, bentukekonomi, ekonomi, statistikas, tempatdalam
 from teras.balasan import missing, reply
 from teras.klien import SourceDown
 from teras.tetapan import limits
@@ -134,15 +134,15 @@ def compared(found, labels):
 
 
 async def from_agency(ask, client, rule):
-    """The reply from the US agency that publishes the month or the debt asked, or None."""
+    """(reply from the US agency that publishes the month or the debt asked, or None; whether the agency was asked and did not answer)."""
     try:
         found = await statistikas.read(client, ask.get("country"), ask.get("indicator"), ask.question, rule["us"], client.now().date())
     except SourceDown:   # the yearly series of the World Bank is read instead, and says its own year; its share of GDP is no amount of debt
         if bentukekonomi.dollars_of_debt(f"{ask.get('country')} {ask.get('indicator')}. {ask.question}"):
             raise
-        found = None
+        return None, True
     if not found:
-        return None
+        return None, False
     told, reading = found
     share = told.unit == "percent"
     verdict = "no_data" if told.value is None else arah.compared(ask.question, told.value) if share and "earlier_value" not in told.fields else None
@@ -151,7 +151,7 @@ async def from_agency(ask, client, rule):
                  fields={"rate_pct": told.value if share else None}, country="USA", **told.fields, evidence=[reading.evidence()],
                  limitations=["The agency may revise a figure after its first release.",
                               *(["BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov."]
-                                if "Labor Statistics" in told.text else [])])
+                                if "Labor Statistics" in told.text else [])]), False
 
 
 def not_read(what, why, evidence=()):
@@ -160,25 +160,27 @@ def not_read(what, why, evidence=()):
                  evidence=evidence, limitations=[why])
 
 
-def of_the_year(body, month):
-    """The reply of a yearly series to a question about one month or quarter: it says that the figure is the one of the whole year."""
-    if month and body.get("rate_pct") is None and body.get("value") is None:
+def of_the_year(body, month, silent):
+    """The reply of a yearly series to a question about one month or quarter: it says that the figure is the one of the whole year, and `silent` that the agency with the
+    monthly figures did not answer."""
+    told = body.get("rate_pct") is not None or body.get("value") is not None
+    if body.get("verdict") in ("not_covered", "insufficient_input") or not (month and told or silent):
         return body
-    if month:
-        body |= {"answer": f"{body['answer']} This is the yearly figure; no separate one for {month} is read here.", "confidence_rule": "partial",
-                 "confidence": min(body["confidence"], limits()["confidence"]["partial"])}
-    return body
+    why = f"no separate one for {month} is read here" if not silent else f"the US Bureau of Labor Statistics, which publishes the one for {month or 'a month'}, did not answer"
+    tail = f"This is the yearly figure; {why}." if told else f"{why[0].upper()}{why[1:]}, so this says nothing about that figure."
+    return body | {"answer": f"{body['answer']} {tail}", "confidence_rule": "partial", "confidence": min(body["confidence"], limits()["confidence"]["partial"])}
 
 
 async def answer(ask, client):
     rule = ask.options
-    if official := await from_agency(ask, client, rule):
+    official, silent = await from_agency(ask, client, rule)
+    if official:
         return official
     whole = f"{ask.get('country')} {ask.get('indicator')}. {ask.question}"
     if bentukekonomi.dollars_of_debt(whole):
         return not_read("the US public debt for the time or in the form asked", "The Treasury's count is read for one day, month or quarter that is over; the yearly series "
                         "is a share of GDP and is not given in its place.")
-    return of_the_year(await yearly(ask, client, rule, whole), bentukekonomi.one_month(ask.question))
+    return of_the_year(await yearly(ask, client, rule, whole), bentukekonomi.one_month(ask.question), silent)
 
 
 async def yearly(ask, client, rule, whole):
@@ -211,7 +213,10 @@ async def yearly(ask, client, rule, whole):
         return missing(["the country"], EXAMPLE, METHOD)
     known = {word for row in countries for word in re.findall(r"[a-z-]+", row["name"].lower())} | {word for name in rule["country_aliases"] for word in name.split()}
     place = bentukekonomi.part_of_america(whole, rule) if country["id"] == "USA" else ""
-    if form := place or bentukekonomi.other_form(f"{ask.get('indicator')}. {asked}", [name for _, name in chosen], rule, known):
+    form = bentukekonomi.other_form(f"{ask.get('indicator')}. {asked}", [name for _, name in chosen], rule, known)
+    place = place or not form and tempatdalam.place_in(PUBLISHER.sub(" ", f"in {'' if len(given or '') < 4 else given}. {ask.get('indicator')}. {ask.question}"),
+                                                            rule["us"], known)
+    if form := place or form:
         return not_read(f'the {label} of {place}' if place else f'the figure asked as "{form}"',
                         f"Only the {label} of the whole country, for all items or people together, is read; it is another figure.", [list_held.evidence()])
     years = ekonomi.years(ask.get("year"), ask.question)

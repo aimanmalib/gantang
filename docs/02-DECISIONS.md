@@ -1455,6 +1455,7 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 - **What is read now.** `sla-math`: the credit of the lowest tier that applies, and its amount. `reserve-ratio`: bars as weights, less those held for others. `mail-auth`: DMARC from results told in words, with alignment, `sp=` and `pct`.
   `payment-id`: what a Stripe test card does in test mode. `vessel-position`: speed between two logged positions, and the first, highest or timed entry of a log. `storm-alert` and the other weather services: a stated number of days or hours before "this week" or "tomorrow".
 - **Two official sources.** `macro-print` reads monthly US figures from the Bureau of Labor Statistics and the public debt from the Treasury (Debt to the Penny). Both are public without a key; the licences are in `docs/SOURCES.md`. A month that was not published is named as such.
+  When the Bureau's daily quota is used up it answers with status 200 and no figures, which was taken for a reading until D112.
   For one state, the core rate and a monthly change the reply still gave the national yearly rate; corrected by D111.
 - **What stops the reading.** Terms left over beside a credit table, bars of two sizes, purity, an SPF or DKIM result without its domain, a result told in a way that is not read. The reply names the unclear part.
 - **Not covered is said.** Filings at Companies House, a pool on Solana or Curve written as a pair, and tests that should be run here have no reader, and the reply says so. A pool named without a pair ("3pool") still got the value of its protocol; corrected by D111.
@@ -1464,10 +1465,23 @@ Menindih: D51, for the sentence that `WEATHER_CHECK_TEMPERATURE` is not claimed.
 ## D111. The figure asked, or none
 
 - **Why.** A reader that did not know a form returned nothing, and the next source answered: US core inflation for December 2024 got the yearly rate of all items, and the 3pool of Curve got the value of all of Curve. The tests had looked at the reader and not at the reply.
-- **`macro-print`.** The core rate, a monthly or quarterly change, another price index, a group of people, a state or city of the US: the reply names the form and gives no figure. So does a word beside "inflation" or "unemployment" that is not in the list of plain words.
+- **`macro-print`.** The core rate, a monthly or quarterly change, another price index, a group of people, a state of the US: the reply names the form and gives no figure. Only four cities were known by name; corrected by D112. So does a word beside "inflation" or "unemployment" that is not in the list of plain words.
   The public debt asked as an amount is never answered with a share of GDP; a fiscal year, two dates and an amount for each person are named as not read. A yearly figure for a question about one month or quarter says that it is the yearly one and has confidence 0.5.
-- **`tvl`.** A pool, vault, gauge or market named beside a protocol, three tokens, a pair on another exchange than Uniswap, one token held by a protocol, and a pool at a past time get no figure. Words that name no pool ("liquidity pool") are in the configuration, and a protocol
+- **`tvl`.** A pool, vault, gauge or market named beside a protocol, three tokens, a pair on another exchange than Uniswap, and a pool at a past time get no figure.
+  One token held by a protocol was recognised only when the token is no protocol itself and "how much" is asked; corrected by D112. Words that name no pool ("liquidity pool") are in the configuration, and a protocol
   such as Rocket Pool keeps its value.
 - **`reserve-ratio`.** "Backed by one ounce" is read as a weight. Bars or a weight behind one token that are not understood end in a doubt; the figures are not divided as if they were a reserve and a supply.
 - **Tests.** Every test of this decision goes through the whole service and looks at the reply.
 - **Limit.** The lists of words are our own. An adjective that is not in them ("runaway inflation") gives no figure although the plain rate was meant, and a form told without any of the known words can still get the yearly rate.
+
+## D112. A part gets no figure of the whole, and a full quota is no reading
+
+- **Why.** Two sentences of D111 were not true of the running service. WBTC is a protocol of its own at DefiLlama, so "How much WBTC is locked in Aave?" got the totals of both; and only four cities of the US were known, so Miami got the rate of the country.
+- **`macro-print`.** The rule is turned round. A name after "in", "for" or "of", a name before the indicator, one that stands alone after a comma or a year, and one before "metro area", "city" or "county" is a place unless each of its words is known: a word of a country's name, a month, or one of `plain_words`
+  and `plain_names` in the configuration. This holds for every country, for the country parameter, and for the monthly series. The reply names the place.
+- **`tvl`.** A token in a protocol ("WBTC locked in Aave", "TVL of USDC on Aave", "Aave's WBTC") gets no figure, whether or not the token is a listed protocol too. Two protocols that are joined or compared keep their values.
+- **The Bureau's quota.** Without a key 25 requests a day are allowed, and the next one gets status 200 with `REQUEST_NOT_PROCESSED`. `must_hold` in `config/sumber.yaml` names the word a usable reply carries; any other reply counts as no answer, is not kept,
+  and the source is left alone for half an hour (`rest_s`). The reply then says that the Bureau did not answer, and has confidence 0.5 at most. Months older than about three years are asked ten fixed years at a time, so many questions share one reading.
+- **Ounces against grams.** Two tests set troy ounces against tokens of one gram, with the ounce worked out from 480 grains; the older tests had ounces on both sides, where a wrong ounce cancels out.
+- **Limit.** A word that is not in the lists is taken for a place, so a country's figure can be refused although it was meant. A place written in small letters is seen only before a comma, a year, the name of the US or the end of the sentence. A token written in
+  small letters is seen only after "how much" or "how many".

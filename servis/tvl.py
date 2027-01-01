@@ -208,7 +208,8 @@ async def looked_up(ask, client):
     held = [item for item in found if item.kind != "chain"]
     if not held and (not found or re.search(r"\b(?:pools?|token|liquidity)\b", whole, re.I)) and (body := await pool_reply(ask, client, whole, held)):
         return body
-    if found and (single := satukolam.named(whole, [item.name for item in found], rule, [item.name for item in held])):
+    own = [item.name for item in held]
+    if found and (single := satukolam.named(whole, [item.name for item in found], rule, own) or satukolam.token_in(whole, own, rule)):
         return unread(single, single)
     past = lalu.asked(ask.question, client.now())
     if past and past.moment and found and not WITHOUT.search(whole):

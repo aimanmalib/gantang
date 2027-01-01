@@ -197,6 +197,8 @@ sources:
     label: US Bureau of Labor Statistics, Public Data API
     url: https://api.bls.gov/publicAPI/v1/timeseries/data
     cache_s: 43200     # 25 requests a day without a key; a series changes once a month
+    must_hold: REQUEST_SUCCEEDED   # over the quota it answers with status 200 and REQUEST_NOT_PROCESSED
+    rest_s: 1800       # after such a refusal it is left alone for this long
   treasury-debt:
     label: US Treasury Fiscal Data, Debt to the Penny
     url: https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny
