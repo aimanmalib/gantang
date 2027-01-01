@@ -1282,3 +1282,5 @@
 - 75 faults were put into copies, one at a time. Five were not noticed at first and got a sharper test; all 75 are red now.
 - On the loaded host the gate went off in parts, 9,271 tests together, all passed; `ujian/test_deploy.py` passed on the host.
 - The local judge passes the 12 services it was run for, 151 of 154 cases.
+- Released as `d8ba8bb63c7d` at 04:29 UTC. 24 questions were asked in three rounds at the public address, `cve-score`, `fx-midrate` and `tls-cert` among them; each gave the same answer every time. All 12 services whose readers changed pass the check at the public address.
+- Epoch 324 was still running when the scores were read at 04:34 UTC: 20 pairs so far, with a mean of 0.33. It began before this release, so it says nothing about its effect; epochs 322 and 323 have 0.46 and 0.39.
