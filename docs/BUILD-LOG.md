@@ -1373,3 +1373,11 @@
 
 - The pictures in the README still said 58 services. Both were taken again from a local copy of the page with the node's reading of 1 January, 17:45 UTC: 59 services, 33 approved, 22 live and not yet decided, 4 refused. A local copy was used because the node's API validation was returning no test results at the time.
 - The preview picture that a shared link shows also said 58. It was taken again from the same copy of the page and now says 59. No service changed.
+
+## 1 January 2027, 21:11 UTC: last reading of the node, after the repository opened
+
+- The node no longer shows its test results: `/api/miners/{id}/validation` answers "mode off, migration 0051 not applied" for the services asked. `python -m teras.inventori --final` therefore refused to write, as it should.
+  The test results in `rekod/inventori.json` stay those of 17:45 UTC. The state of all 59 registrations was read again and is the same: 55 active, 4 refused.
+- The epoch scores were read again with `skrip/skor_nod.py`. Epoch 329 scored 42 of our pairs, with a mean of 0.41. `port-congestion` has its first score, 0.36.
+  The mean of `document-seal` fell from 0.71 to 0.61, with 0 in epoch 329. `payment-id` and `grid-price` also got 0 in that epoch. The causes were not looked into; the code is frozen.
+- The monitor counts 1,801 of 1,802 rounds up (99.94%). No service changed and nothing was deployed.
